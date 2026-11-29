@@ -1,0 +1,27 @@
+{
+  "pr": 659,
+  "head": "3753568ad2a7b8fba9e90f00bf13c1f2ba30962b",
+  "run": 46248802852,
+  "runURL": "https://github.com/bubkoo/html-to-image/actions/runs/46248802852",
+  "conclusion": "failure",
+  "coverage": {
+    "passed": 1554,
+    "failed": 1,
+    "existingSkipped": 4
+  },
+  "onlyFailure": {
+    "engine": "webkit",
+    "case": "root layout content-visibility-auto matches its source border box",
+    "differentChannels": 12800
+  },
+  "explicitSourceExecuted": false,
+  "packageExecuted": false,
+  "coveralls": "skipped",
+  "codecov": "skipped",
+  "rawArchiveSHA256": "b78979eedb6e0dcd6532347bd722ed8fef2316e65163846b025e69c550ab02fc",
+  "rawMembers": 21,
+  "limits": [
+    "This is a failing exact-head CI receipt, not merge acceptance.",
+    "Local source and final 36 targeted package checks are separate evidence."
+  ]
+}

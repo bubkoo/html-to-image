@@ -1900,5 +1900,78 @@
       "skipped": 0
     },
     "oldFailureUnchanged": true
+  },
+  "latestPrivateRasterContextDiagnostic": {
+    "date": "2026-11-29",
+    "scope": "Fixed opaque white integer DPR1 fixtures; actual API private cache flags only.",
+    "evidence": "docs/evidence/private-raster-context-20261129/assessment.json",
+    "comparisons": 18,
+    "pngFilesVerified": 36,
+    "archiveMembers": 109,
+    "productionEdits": false,
+    "isFix": false,
+    "webkitVisibleTextDifferentChannels": {
+      "before": 264,
+      "candidate": 246
+    },
+    "webkitPaddingShadowDifferentChannels": {
+      "before": 234,
+      "candidate": 234
+    },
+    "publicCanvasClearAlphaAll18": 0,
+    "toSvgDrawCountAll18": 0,
+    "originalFractionalDPR2Validated": false
+  },
+  "latestRootMarginCascadeRepair": {
+    "date": "2026-11-29",
+    "pr": 659,
+    "draft": true,
+    "head": "3753568ad2a7b8fba9e90f00bf13c1f2ba30962b",
+    "base": "ea167089b69932f00c78c9a9d7cded5309846d6c",
+    "changedFiles": 10,
+    "userSemantics": {
+      "unchangedOriginal24pxAfterColorClassChange": "remove",
+      "explicitCallback16px": "preserve"
+    },
+    "original141": {
+      "beforePassed": 63,
+      "beforeFailed": 78,
+      "candidatePassed": 140,
+      "candidateFailed": 1
+    },
+    "finalAdded210": {
+      "passed": 209,
+      "failed": 1,
+      "priorOutputSafetyControlsNotFixes": 6
+    },
+    "local": {
+      "source": {
+        "passed": 1435,
+        "failed": 1,
+        "existingSkipped": 4
+      },
+      "coverage": {
+        "passed": 1554,
+        "failed": 1,
+        "existingSkipped": 4
+      },
+      "finalTargetedBuiltPackagesPassed": 36,
+      "fullFinalBuiltPackageAcceptance": false
+    },
+    "remote": {
+      "run": 46248802852,
+      "conclusion": "failure",
+      "coverage": {
+        "passed": 1554,
+        "failed": 1,
+        "existingSkipped": 4
+      },
+      "onlyFailure": "WebKit content-visibility:auto:12800 different channels",
+      "explicitSourceExecuted": false,
+      "packagesExecuted": false
+    },
+    "evidence": "docs/evidence/root-margin-cascade-3753568/summary.json",
+    "remoteEvidence": "docs/evidence/root-margin-cascade-3753568-remote/summary.json",
+    "isWholeGoalComplete": false
   }
 }

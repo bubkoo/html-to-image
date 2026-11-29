@@ -1,5 +1,17 @@
 # V2 Issue / PR 回应台账
 
+## 2026-11-29 外边距级联修复草稿 #659
+
+[草稿 #659](https://github.com/bubkoo/html-to-image/pull/659) 的 `3753568` 基于 #658 `ea16708`，独立修改10文件。普通水平块根节点及已确认首部折叠链在用户回调前去掉原页面留白；回调明确设置的16px、0px及新激活规则继续保留。仅切换颜色类而原24px规则不变时仍去掉24px。保留的平坦重要声明以基本值记录原匹配关系，由输出CSS自身处理优先级，不读取脱离页面的虚假computed结果，也不新增Image/Canvas或改写LINK地址。层叠层、样式属性选择器等不支持域仍明确保留原行为，不算修复。
+
+[990份原件与独立复验](evidence/root-margin-cascade-3753568/summary.json)保留所有中间失败、修正及缺图边界：原141场同输入从63通过/78失败到140通过/1失败；最终新增210场为209通过/1失败，其中六项只验证unknown域保持原输出，不是期望像素修复。完整源码 **1435通过/1失败/4既有跳过**，coverage **1554通过/1失败/4既有跳过**；最终字节ESM/UMD定向36包全通过，构建、lint、类型与tarball消费者通过。较早完整228包属于前一字节版本，未借为最终完整包验收。独立校验重算238对真实PNG及606文件PNG/102内嵌PNG；87项native组未保存配对capture PNG，不以自动viewport图补作对照。
+
+[准确head的CI 46248802852](https://github.com/bubkoo/html-to-image/actions/runs/46248802852) **失败**，实际coverage同为1554通过/1失败/4跳过，唯一失败为WebKit `content-visibility:auto` 的12800通道差异。后续显式源码、完整构建包及覆盖率上传未执行；不称远端验收完成。[21份远端原件及复验](evidence/root-margin-cascade-3753568-remote/summary.json)核对测试合并 `7ed5b8c` 的父 `[ea16708,3753568]`、树与head一致，并校验ZIP摘要/CRC/六成员。草稿未合并，长期目标继续，未发布npm或改动电脑网络。
+
+## 2026-11-29 原生绘制上下文的否定对照
+
+实际 API 的私有栅格 Canvas 改用 `alpha:false / willReadFrequently:true` 后，固定三引擎18场中 Chromium/Firefox仍精确，WebKit文字差异仅从264降为246通道、阴影仍差234通道，不能作为修复。公开 `toCanvas()` 仍经原有独立副本返回，18场清空后alpha均为0、复制像素零差；`toSvg()` 未提前绘制。这只证明该固定不透明输入中的公开副本合同，未实现通用不透明度判别，也未修改生产代码。fractional对照使用DPR1，不作为原DPR2边界的通过证据。[109份原件、36张PNG及独立复验](evidence/private-raster-context-20261129/assessment.json)保留上述限制。
+
 ## 2026-11-29 恢复推进：嵌套 SVG 就绪条件
 
 长期目标已恢复。#658新head `ea16708` 在 `dce7635` 上仅增加13行测试夹具依赖控制，生产源码树、135份构建产物、package与lock均不变。外层SVG有绿色后备矩形，故原BBox正值不能证明内层 `file-media-active.svg#icon` 到达；该内层文件只有内嵌CSS，并不存在另一个外部CSS请求。受控HTTP响应与纯原生对照证实：旧截图可在内层响应pending时完成，库捕获之前页面自身也会从green变yellow。不能据此追溯断定旧失败的唯一原因。

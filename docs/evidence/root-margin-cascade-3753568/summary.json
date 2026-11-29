@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "scope": "Local implementation evidence only; no remote CI payload is included. No archived code is executed by the verifier.",
+  "head": "3753568ad2a7b8fba9e90f00bf13c1f2ba30962b",
+  "base": "ea167089b69932f00c78c9a9d7cded5309846d6c",
+  "tree": "151cec78b07d5ed79d3a4b60d6166f36c4049f4e",
+  "pr": "https://github.com/bubkoo/html-to-image/pull/659",
+  "draft": true,
+  "originals": 989,
+  "originalBytes": 13280939,
+  "archiveMembers": 990,
+  "license": "repository-LICENSE is an additional verbatim repository MIT license; original989 unchanged.",
+  "archiveSHA256": "f74ccdc59e954e763cbc10c13beb6aee192baddf441d8a04b44d145d128ed82a",
+  "indexSHA256": "114944e8b5291c7b63263da92f3f6e60ef6238707277c7adb5ecd7669946f6ec",
+  "independentChecks": {
+    "reportStages": 9,
+    "historicalPackage": {
+      "passed": 228,
+      "embeddedNativePNGs": 66
+    },
+    "finalPackage": {
+      "passed": 36,
+      "embeddedNativePNGs": 36
+    },
+    "pngPairs": {
+      "before-attachments": {
+        "pairs": 17,
+        "intent": 17,
+        "rgbNonzero": 17,
+        "alphaNonzero": 14,
+        "alphaZero": 3
+      },
+      "expanded-after-191-4-attachments": {
+        "pairs": 54,
+        "cascade": 54,
+        "rgbZero": 48,
+        "alphaZero": 48,
+        "rgbNonzero": 6,
+        "alphaNonzero": 6,
+        "unknownPriorOnly": 6
+      },
+      "expanded-after-194-1-attachments": {
+        "pairs": 54,
+        "cascade": 54,
+        "rgbZero": 48,
+        "alphaZero": 48,
+        "rgbNonzero": 6,
+        "alphaNonzero": 6,
+        "unknownPriorOnly": 6
+      },
+      "expanded-before-incomplete-attachments": {
+        "pairs": 45,
+        "cascade": 34,
+        "rgbNonzero": 35,
+        "alphaNonzero": 33,
+        "rgbZero": 10,
+        "alphaZero": 12,
+        "unknownPriorOnly": 4,
+        "intent": 11
+      },
+      "expanded-before-no-auto-screenshot-attachments": {
+        "pairs": 68,
+        "cascade": 51,
+        "rgbNonzero": 53,
+        "alphaNonzero": 50,
+        "rgbZero": 15,
+        "alphaZero": 18,
+        "unknownPriorOnly": 6,
+        "intent": 17
+      }
+    }
+  },
+  "outcome": {
+    "source": [1435, 1, 4],
+    "coverage": [1554, 1, 4],
+    "finalBuiltPackage": [36, 0, 0],
+    "historicalDifferentBytePackage": [228, 0, 0],
+    "finalNativeRootGroup": [86, 1, 0],
+    "finalIntentGroup": [54, 0, 0],
+    "finalCascadePositive": [48, 0, 0],
+    "unknownPriorOutputSafetyNegatives": 6,
+    "logicalPositive": 9,
+    "parserRefusalSVG": 3,
+    "sourceIframeLifetime": 3
+  },
+  "limits": [
+    "One unchanged content-visibility:auto native comparison remains failing; root/important margin is not fully accepted. Six layer/style-attribute controls preserve prior output and unresolved desired differences; they are not fixes.",
+    "The87 native group has result JSON but did not save paired actual capture PNGs. Automatic failure viewport screenshots are not native pixel oracles. Independent pixel recomputation covers every genuinely stored intent/cascade pair and verifies CRC/dimensions of all file/embedded native PNGs; final54 successful intent cases have runtime assertions but no saved success PNG pairs.",
+    "Historical full228 used pre-parser-refusal-catch UMD b0ec0713; final36 used UMD0e467be8. Do not combine them into final-byte full-package acceptance.",
+    "The incomplete expanded before run has no final counts; retained Node sample/logs/owned-process termination receipt do not prove a product cause. The named-form native screenshot changed absent input style to empty style; capture itself left source unchanged. Three initialized hidden-input baselines distinguish final194/1 from original191/4.",
+    "The original targeted210 retains two Firefox GC-command errors; final source and coverage pass GC with the same original3 commands/deadlines. No unique cause for those old command errors is proved. WebKit collection is not asserted past its existing native-removal boundary.",
+    "The298-entry file named final-expanded-inputs-during.json was observed after source completed, before coverage; its old phase label is inaccurate and is not full pre-source proof. The74 pre-source and180 pre-package hashes and normal-hook commit stability are separately retained.",
+    "New private channels do not imply grouped/layered/imported/dynamic/ambiguous CSS support. Native/public browser URI semantics, source DOM and original STYLE callback visibility are the measured contract, within guarded ordinary/scalar scope."
+  ],
+  "privacy": {
+    "credentialOrSignedDownloadURLHits": 0,
+    "redactions": 0,
+    "scope": "Only this implementation directory plus public repository LICENSE; no phone folder, user page, token/config, node_modules or .git. All original bytes retained."
+  },
+  "reproduce": "Copy these four files into an empty directory; python3 verify.py --temp-root /tmp. It safely extracts into its own temporary directory and cleans it; it never runs archive scripts or uses network."
+}
