@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-11-29 动画快照的有限机制证明
+
+[238份原件与独立复验](evidence/animation-cascade-mirror-20261129/summary.json)使用冻结UMD `9c090fc2`：原33场同输入从基线12通过/21失败到候选33项像素精确；新增九项候选也精确，涵盖重要源规则后新重要delay、native duration2000后回调duration2000及回调重写相同源CSS1000文本。最后一组实际native Animation对象未更换、effect仍2000，不能仅凭写入动作猜测时序被重置。源STYLE/LINK内容及URI保持原字节。
+
+首次42调度只有39场完成，另三场参考脚本在活动列表中取不到已越过end的旧对象，候选尚未执行。原失败保留；独立supplemental只修已知句柄seek/query顺序并补这三场，不重跑39场。校验器重算84份成功栅格输出，不把它写成单次42全绿。另三引擎身份控制证明同名的element/before/after效果可由真实 `target/pseudoElement` getter区分；仅覆盖当前同realm能力，不是源iframe回收验收。
+
+这仍是有限selector、单实例、完整replace-transform端点和数字时间的output原型，包含回调前seed，不是生产分支、完整检查或远端CI通过。静态审查发现新激活的none/不同规则不能无条件映射为旧snapshot；style属性选择器、all、层级及MutationObserver也须处理。生产方案改为回调前只记基本值、原序列化时点完整preflight，未知沿用原路径；成功时在未暴露的inert SVG副本安装私有规则。该接入及MO控制尚待实际实现验证，不能借原型绿色授予生产验收。
+
 ## 2026-11-29 双作者伪元素滚动修复草稿 #660
 
 [草稿 #660](https://github.com/bubkoo/html-to-image/pull/660) 的 `b1b94c7` 基于 #651 `a2caa9d`，仅改四文件。作者同时使用before/after时，旧回退把绝对定位伪元素当流内补偿点，内容错移50px并隐藏原生滚动条。候选在已实测的普通light DOM、无变换、水平LTR、整数几何域重用既有块作为原生snap目标；私有规则不修改目标/竞争目标的style、class或DOM身份，私类只从库实际生成的伪元素STYLE确认。未知回调、重设尺寸及其他域仍保留原回退，不称整个 #345 完成。

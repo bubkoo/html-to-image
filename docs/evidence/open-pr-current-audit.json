@@ -2044,5 +2044,35 @@
     },
     "isFix": false,
     "doesNotValidateLinuxOrDPR2": true
+  },
+  "latestAnimationCascadeMechanism": {
+    "date": "2026-11-29",
+    "evidence": "docs/evidence/animation-cascade-mirror-20261129/summary.json",
+    "frozenUMDPrefix": "9c090fc2",
+    "original33": {
+      "baselinePassed": 12,
+      "baselineFailed": 21,
+      "candidateExact": 33
+    },
+    "new9CandidateExact": 9,
+    "attempts": {
+      "firstScheduled": 42,
+      "firstCompleted": 39,
+      "firstOracleErrors": 3,
+      "supplementalOnlyMissing": 3
+    },
+    "successfulRasterOutputsVerified": 84,
+    "sourceStylesLinksURIsUnchanged": true,
+    "nativeIdentityControlEngines": 3,
+    "prototypeBeforeHookSeed": true,
+    "isProductionImplementation": false,
+    "productionAcceptanceGranted": false,
+    "productionPlan": "posthook preflight; unknown returns original SVG; install only on unexposed inert SVG copy at original serialize microtask",
+    "pending": [
+      "implementation review",
+      "MO and custom-element reaction controls",
+      "held-source-iframe GC",
+      "full checks and exact-head CI"
+    ]
   }
 }

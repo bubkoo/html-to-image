@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "scope": "Finite seed-beforehook private-animation cascade mechanism plus separate native effect identity metadata; not production integration, general CSSAnimation support, CI or iPhone acceptance. No source/runtime/375 files changed.",
+  "sourcePayloads": 235,
+  "sourceSealIndices": 2,
+  "additionalMITLicense": 1,
+  "archiveMembers": 238,
+  "components": {
+    "mirror": {
+      "payloadCount": 232,
+      "payloadBytes": 3015218,
+      "sealIndexSHA256": "802b2ca01a2d12b19f022ed6602463096d3974175542ed76dd7fffcb8e20ad09"
+    },
+    "identity": {
+      "payloadCount": 3,
+      "payloadBytes": 10742,
+      "sealIndexSHA256": "c0a54a9d9f600cc921f6bb6b524160b43e0e3d9c5af874778c57a34847db1ce8"
+    }
+  },
+  "archiveSHA256": "00f375150648726aeeb14280c549689fea872bf1fb6e348dc15023f4108513b5",
+  "indexSHA256": "001ffab22cbd4b50c705b595138e7fb1db4f20c82564de63a21f9d964cb6a020",
+  "independentChecks": {
+    "mechanism": {
+      "original33": {
+        "baselineExact": 12,
+        "baselineFail": 21,
+        "candidateExact": 33
+      },
+      "new9CandidateExact": 9,
+      "successfulRasterOutputs": 84,
+      "firstAttempt": {
+        "scheduled": 42,
+        "completed": 39,
+        "oracleHarnessErrors": 3
+      },
+      "supplementalOnlyMissingControls": 3,
+      "sourceStylesLinksAndURIsUnchanged": true
+    },
+    "identity": {
+      "engines": 3,
+      "sameNameElementBeforeAfterPerEngine": 3,
+      "framesImagesCanvasHTTP": 0,
+      "browserGCClaimed": false
+    }
+  },
+  "outcome": "Original33 baseline12exact/21fail -> candidate33exact/0fail. New9 candidate9exact across two attempts: first42 scheduled,39 completed and3 oracle harness errors; only those3 supplemented with corrected oracle seek0. This is not a single42-all-green run.",
+  "boundaries": [
+    "Frozen9c09 reported UMD digest is consistent across both reports; this seals the author allowlist, not a new build or final production-head acceptance. Helper3c619ded/setup8b918131 hashes and source STYLE/LINK URIs stay unchanged in the measured fixture.",
+    "The helper intentionally hardcodes a small selector grammar, one CSSAnimation, explicit linear replace transform endpoints and finite interior numeric time. Layers/all/style-attribute/structural selectors/complex values/name or keyframe changes are guarded. Experimental throws cannot become default API errors.",
+    "Only seed-beforehook was measured. The new posthook-only production proposal/raw-lane patch is outside this archive and not implied tested by these poses. No arbitrary selector mapping or unknown complete-old-path proof is claimed.",
+    "Native D2000 controls retain actual duration despite CSS1s and same-value STYLE rewrite; this controlled native result is not detection of equal-value write intent. The important callback delay3 controls use the documented native seek0 oracle correction; their initial missing-animation errors remain intact.",
+    "Identity3 shows sameName element/::before/::after target/pseudo getters in all3 engines with frame/Image/Canvas/HTTP0 and cleanup. Node-vm primitive-copy control and identity metadata are not browser source-iframe3GC acceptance.",
+    "No browser was launched by packaging. The new stdlib verifier adapts the sealed author PNG/identity checks, validates every tar member and both original indices, and never executes any archived script."
+  ],
+  "privacy": {
+    "credentialOrSignedDownloadURLHits": 0,
+    "redactions": 0,
+    "scope": "Only both exact allowlists, their original seal indices and verbatim public repository MIT license; no phone/private user page/node_modules/.git/credential store."
+  },
+  "reproduce": "Copy all four files to an empty directory and run python3 verify.py --temp-root /tmp. Safe extraction is temporary and cleaned."
+}
