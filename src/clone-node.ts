@@ -23,6 +23,8 @@ import { getTask } from './task.js'
 import { embedSVGReferences, getSVGReference } from './svg-references.js'
 import { cloneScrollState } from './clone-scroll.js'
 import { cloneFragmentedBlockSize } from './clone-fragments.js'
+import { normalizeRootLayout, type RootLayoutPlan } from './root-layout.js'
+import { getStyleParent } from './style-parent.js'
 
 function createCloneDocument(source: Document) {
   // A detached element in a browsing document can still load resources in
@@ -175,6 +177,7 @@ async function cloneChildren<T extends HTMLElement>(
   options: Options,
   targetDocument: Document,
   resolveSymbols: boolean,
+  rootLayout?: RootLayoutPlan,
 ): Promise<T> {
   let children: T[]
 
@@ -209,7 +212,14 @@ async function cloneChildren<T extends HTMLElement>(
     (deferred, child) =>
       deferred
         .then(() =>
-          cloneNode(child, options, false, resolveSymbols, targetDocument),
+          cloneNode(
+            child,
+            options,
+            false,
+            resolveSymbols,
+            targetDocument,
+            rootLayout,
+          ),
         )
         .then((clonedChild: HTMLElement | null) => {
           if (clonedChild) {
@@ -255,15 +265,7 @@ function cloneCSSStyle<T extends HTMLElement>(
   } else {
     let inheritedStyle: CSSStyleDeclaration | undefined
     const task = getTask(options)
-    const shadowHost = readDOMProperty(
-      readDOMMethod(nativeNode, 'getRootNode')() as ShadowRoot,
-      'host',
-    )
-    const parent = isRoot
-      ? null
-      : readDOMProperty(nativeNode, 'assignedSlot') ||
-        readDOMProperty(nativeNode, 'parentElement') ||
-        shadowHost
+    const parent = isRoot ? null : getStyleParent(nativeNode)
     getStyleProperties(sourceStyle, selected).forEach((name) => {
       let value = readDOMMethod(sourceStyle, 'getPropertyValue')(name)
       if (selected == null && parent && name.startsWith('--')) {
@@ -498,6 +500,7 @@ function decorate<T extends HTMLElement>(
   clonedNode: T,
   options: Options,
   isRoot?: boolean,
+  rootLayout?: RootLayoutPlan,
 ): T {
   if (isInstanceOfElement(clonedNode, Element)) {
     const selected = options.stylePropertiesForNode
@@ -562,6 +565,8 @@ function decorate<T extends HTMLElement>(
     }
     if (sourceStyle)
       restoreScrollbarBox(nativeNode, clonedNode, sourceStyle, selected)
+    if (rootLayout)
+      normalizeRootLayout(rootLayout, nativeNode, clonedNode, isRoot)
     options.onCloneNode?.(nativeNode, clonedNode)
   }
 
@@ -591,6 +596,7 @@ export async function cloneNode<T extends HTMLElement>(
   isRoot?: boolean,
   resolveSymbols = true,
   targetDocument?: Document,
+  rootLayout?: RootLayoutPlan,
 ): Promise<T | null> {
   const task = getTask(options)
   task?.check()
@@ -637,9 +643,12 @@ export async function cloneNode<T extends HTMLElement>(
         options,
         copyDocument,
         resolveSymbols,
+        rootLayout,
       )
     })
-    .then((clonedNode) => decorate(node, clonedNode, options, isRoot))
+    .then((clonedNode) =>
+      decorate(node, clonedNode, options, isRoot, rootLayout),
+    )
     .then((clonedNode) =>
       isRoot && resolveSymbols
         ? ensureSVGSymbols(node, clonedNode, options)
