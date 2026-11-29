@@ -735,3 +735,71 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })),
   )
 })
+
+;(['esm', 'umd'] as const).forEach((format) => {
+  test(`built ${format.toUpperCase()} freezes CSS animation poses and preserves callback timing`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'umd')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('animationNativePNG', async (id: string) =>
+      (
+        await page
+          .locator('#' + id)
+          .screenshot({ scale: 'css', animations: 'allow' })
+      ).toString('base64'),
+    )
+    const results = await page.evaluate(async (bundleFormat) => {
+      const fixtureURL = '/test/browser/fixtures/css-animation-snapshots.mjs'
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      const esmURL = '/es/index.js'
+      const api =
+        bundleFormat === 'esm'
+          ? await import(/* @vite-ignore */ esmURL)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const rows = []
+      for (let index = 0; index < fixture.animationCases.length; index += 1) {
+        rows.push(
+          // eslint-disable-next-line no-await-in-loop
+          await fixture.checkCSSAnimationSnapshot(
+            api,
+            fixture.animationCases[index],
+            async (id: string) => {
+              const data = await (
+                window as typeof window & {
+                  animationNativePNG: (id: string) => Promise<string>
+                }
+              ).animationNativePNG(id)
+              const image = new Image()
+              image.src = 'data:image/png;base64,' + data
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              canvas.getContext('2d')!.drawImage(image, 0, 0)
+              return canvas
+                .getContext('2d')!
+                .getImageData(0, 0, canvas.width, canvas.height)
+            },
+          ),
+        )
+      }
+      return rows
+    }, format)
+    expect(results).toHaveLength(14)
+    results.forEach((row) =>
+      expect(row).toEqual({
+        mode: row.mode,
+        differentChannels: 0,
+        sourceUnchanged: true,
+        hrefsUnchanged: true,
+        sourceStylesRetained: true,
+      }),
+    )
+  })
+})
