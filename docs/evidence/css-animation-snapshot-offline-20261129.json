@@ -39,5 +39,8 @@
   },
   "phoneAcceptance": "not_tested",
   "networkConfigurationChanges": false,
-  "materialDistribution": "Local preparation only; HTML not part of this publication. SHA identifies the locally retained file, not a published or device-tested artifact."
+  "materialDistribution": "Local preparation only; HTML not part of this publication. SHA identifies the locally retained file, not a published or device-tested artifact.",
+  "unsatisfiedPrecondition": "The current page compares pixelRatio1 at40x20. A genuine device crop atDPR2/3 may be80x40/120x60 and must returnunknown. No device screenshot API has yet proved an unscaled40x20 native crop; static generation is not a runnable-device acceptance claim.",
+  "possibleNextPlan": "First measure viewport, DPR and screenshot pixel scale. A separate explicit DPR output plan may match native physical pixels without resampling; it has not been generated or validated.",
+  "freshGeometryRequired": "begin() measures the ordinary-flow oracle before report() rewrites preceding status text. That report may move the oracle; its returned rectangle cannot be trusted for cropping. A future driver must read fresh geometry after reporting/scrolling and prove screenshot scale/origin, viewport state and integral pixel boundaries before comparison."
 }
