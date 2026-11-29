@@ -1,0 +1,110 @@
+{
+  "createdUTC": "2026-11-29T10:28:10.727506+00:00",
+  "scope": "Local native scrollbar existing-anchor repair and its retained chronological controls; remote CI is separate, not substituted by local results.",
+  "pr": "https://github.com/bubkoo/html-to-image/pull/660",
+  "draft": true,
+  "head": "b1b94c79aa7fdedbff20f3deb73b521c222ebb49",
+  "tree": "7c0fcfc6c2463d10ca2cdf08785135e0c3289dcd",
+  "base": "a2caa9df24cdfaac5f54ee59ff61696b3de8bdfb",
+  "sourceManifestSHA256": "da7b50e5275c8664315f0e55663537a20e9fa2f2b91985dd5e121cbfe166a8f8",
+  "sourceCount": 304,
+  "compiledCount": 147,
+  "finalHelperSHA256": "6a12d9dd3cad5c2f9efbe9fdbc6d5c65b42d9b21d9a35516e4efa33a745f9bbd",
+  "finalResults": {
+    "lint": "passed",
+    "build": "passed",
+    "browserTypes": "passed",
+    "packageConsumers": "passed",
+    "fiveFirefoxCompatibilityControls": "passed; selected-empty preserves existing117-channel mismatch, not native acceptance",
+    "coverage": {
+      "passed": 1616,
+      "failed": 39,
+      "skipped": 45
+    },
+    "source": {
+      "passed": 1503,
+      "failed": 33,
+      "skipped": 45
+    },
+    "packages": {
+      "passed": 201,
+      "failed": 7,
+      "skipped": 2,
+      "total": 210,
+      "allTerminal": true,
+      "flaky": 0
+    },
+    "newSourceCases": "15 passed in both final coverage and final source",
+    "newPackageCases": "30 expected in complete final210, final bytes; not borrowed from earlier45 controls"
+  },
+  "packageFailureBoundaries": {
+    "firefoxStartupBeforeBody": 4,
+    "firefoxImportsPageStillRunningAt60000ms": 1,
+    "webkitStrictNativeGroups": 2,
+    "webkitKindsPerGroup": [
+      "visible-text",
+      "fractional at DPR2",
+      "padding-shadow"
+    ]
+  },
+  "sourceFailureBoundaries": "Separate exact logs/groups show native screenshot timeout, native SVG policy readiness rejection, driver runner-frame selector1000ms errors, and WK pixels. Runner errors did not reach collected boolean. No global timing or patch causality is inferred from absent direct call paths.",
+  "mechanism": "Both authored container pseudos previously force fallback hidden overflow, losing reserved bars and a positioned vertical offset. A guarded actual existing child supplies a scrollport-sized snap area. Private important-layer rules reuse one actual generated BEFORE pseudo class and qualified same-type paths; no newly introduced marker/target attribute/class/node. Source references are not stored in new task fields.",
+  "chronology": [
+    {
+      "stage": "initial33-file native probe",
+      "boundary": "Initial Chromium default hide-scrollbars calibration was invalid and retained; FF/WK controls independently exposed both-pseudo fallback. Do not call all initial Chrome reds product regressions."
+    },
+    {
+      "stage": "pixel-pair18",
+      "boundary": "Exact a2 versus early8b1d prototype, repository scrollbar flags. Nine candidate whole-image RGBA matches, six baseline positives match and three baseline both-scrolled fail. This is not final6a12 runtime acceptance."
+    },
+    {
+      "stage": "formal9",
+      "boundary": "Before6pass3fail/after9pass. Original diagnostic omitted nativeDifferentChannels, so before PNG attachments were filtered: only logs/results preserved here. Earlier claims of formal before PNG were corrected."
+    },
+    {
+      "stage": "old full",
+      "boundary": "Earlier94dac/6f4d runtime full red retained separately;304source/actual147compiled. Prior135 count and cross-file one-cache claim have explicit correction files."
+    },
+    {
+      "stage": "style identity6",
+      "boundary": "Native green remains but early6f4d candidate becomes cyan by author style-attribute selector. Complete native/capture PNG verified. Executed fixture reconstructed from pre-existing frozencc34 bytes and recorded SHA, labeled derived."
+    },
+    {
+      "stage": "private v2",
+      "boundary": "before6/9 versus candidate13/2; new font-root test assumed100 output although existing API client viewport is90 on reserved-bar engines. Original failure retained."
+    },
+    {
+      "stage": "private v3",
+      "boundary": "a094 source pair6/9→15/0 and30built pass; newfont control explicitly crops native to independent source client viewport. Other four controls remain full100 border screenshot. Not final ownership-based code."
+    },
+    {
+      "stage": "final full",
+      "boundary": "Final6a12 source+three test files. All304source/147compiled unchanged, normal hooks/commit blobs unchanged; coverage/source/package red preserved. Package naturally ended10:11:06.546Z before stop preparation checked identity. No SIGINT or other signal was sent; all210 terminal."
+    }
+  ],
+  "provenanceCorrections": [
+    "v2 candidate-attachments21 files and v3 candidate-attachments27 files are byte-identical stale copies of before output. They are preserved and indexed as stale, not candidate PNG proof.",
+    "The old full default-evidence-early was captured after source and can contain overwritten source artifacts; not pristine default PNG evidence. Final full now snapshots each phase immediately using file modification timestamps.",
+    "Initial formal before PNG absent because of the callback filter key, not because a saved screenshot showed success.",
+    "Font-prepend case isolates selector-path stability via unused supplied FONT CSS. Its client crop is not full reserved-bar acceptance; the other four retain full border pixels.",
+    "Generic grouped first errors are not mapped independently to every parameter scalar. Readiness snapshots are distinct attempts, not one cross-file cached request."
+  ],
+  "limits": [
+    "Only measured ordinary light-DOM untransformed integer geometry is established; resizing/hook/style/selection and unknown paths keep their existing fallback. Original ShadowRoot/hover/DPR/font/shadow and physical Windows app acceptance remain open.",
+    "All RGBA assertions remain strict; no added test skips, tolerances, waits, GC calls, UA branching or network-configuration changes.",
+    "The portable verifier can recompute early paired18 and style-negative6 PNGs, final compiled/source blob identities and final counts. Final passing45 use actual in-browser native screenshots/API pixel comparisons and saved package native/results; there are no separately saved final capture PNGs for every passing case.",
+    "Remote exact-head CI belongs to a separate root-owned evidence publication and is not merged into this local archive."
+  ],
+  "cleanup": "closed-receipt actual tracked PIDs and all ms-playwright processes absent;4213/63315/63316 no listener at10:12:45.278978Z. Authorized stop preparation found original master already absent before os.kill, signalCount0.",
+  "excluded": [
+    "output/playwright/native-scroll-existing-anchor-20261129/full/passive-host-observation.json"
+  ],
+  "credentialScan": {
+    "scope": "Strict GitHub/AWS private-key and cloud signed-URL credential patterns across payload and trace text members; synthetic test data is preserved. Not a proof against every secret format.",
+    "hits": []
+  },
+  "payloadFiles": 1171,
+  "payloadBytes": 14513353,
+  "verificationBoundary": "Terse full logs omit fast passing file summaries. Official post-run cache independently records allthree source projects passed the new unskipped5-case file. Coverage inclusion follows the frozen full configuration/totals/no failure for that file; no per-case coverage JSON was preserved. Verifier initial line assumption and its correction are retained."
+}

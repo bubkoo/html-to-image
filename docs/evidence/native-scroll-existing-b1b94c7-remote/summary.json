@@ -1,0 +1,36 @@
+{
+  "pr": 660,
+  "head": "b1b94c79aa7fdedbff20f3deb73b521c222ebb49",
+  "base": "a2caa9df24cdfaac5f54ee59ff61696b3de8bdfb",
+  "run": 46251577416,
+  "job": 141310761899,
+  "runURL": "https://github.com/bubkoo/html-to-image/actions/runs/46251577416",
+  "conclusion": "failure",
+  "coverage": {
+    "passed": 1654,
+    "failed": 1,
+    "existingSkipped": 45
+  },
+  "newExistingTargetCasesPassed": 15,
+  "onlyFailure": {
+    "engine": "chromium",
+    "case": "native scroll visible-text preserves native glyph placement",
+    "differentChannels": 214,
+    "firstChannel": 37,
+    "native": 231,
+    "capture": 255
+  },
+  "explicitSourceExecuted": false,
+  "packageExecuted": false,
+  "coveralls": "skipped",
+  "codecov": "skipped",
+  "zipMembers": 13,
+  "rawMembers": 20,
+  "rawArchiveSHA256": "1f73446bd109aee9afb525bf446584b34509fd4f0460d863a920ce7da1bddc6b",
+  "limits": [
+    "The native glyph failure remains a merge blocker.",
+    "Opaque replay controls are diagnostics, not a production API fix.",
+    "Local complete package 201/7/2 and new30 are separate from skipped remote package phase.",
+    "An extra gutter diagnostic differs in22 channels but is not the failing assertion."
+  ]
+}

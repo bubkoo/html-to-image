@@ -1973,5 +1973,76 @@
     "evidence": "docs/evidence/root-margin-cascade-3753568/summary.json",
     "remoteEvidence": "docs/evidence/root-margin-cascade-3753568-remote/summary.json",
     "isWholeGoalComplete": false
+  },
+  "latestExistingScrollTargetRepair": {
+    "date": "2026-11-29",
+    "pr": 660,
+    "draft": true,
+    "head": "b1b94c79aa7fdedbff20f3deb73b521c222ebb49",
+    "base": "a2caa9df24cdfaac5f54ee59ff61696b3de8bdfb",
+    "changedFiles": 4,
+    "local": {
+      "coverage": {
+        "passed": 1616,
+        "failed": 39,
+        "existingSkipped": 45
+      },
+      "source": {
+        "passed": 1503,
+        "failed": 33,
+        "existingSkipped": 45
+      },
+      "builtPackages": {
+        "passed": 201,
+        "failed": 7,
+        "existingSkipped": 2,
+        "all210Terminal": true,
+        "new30Passed": true
+      },
+      "new15SourcePassedBothPhases": true,
+      "SIGINTActuallySent": 0,
+      "sourceInputsRechecked": 304,
+      "compiledFiles": 147,
+      "candidateAttachmentsStaleCopiesNotAfterEvidence": 48
+    },
+    "remote": {
+      "run": 46251577416,
+      "conclusion": "failure",
+      "coverage": {
+        "passed": 1654,
+        "failed": 1,
+        "existingSkipped": 45
+      },
+      "new15Passed": true,
+      "soleAssertion": "Chromium native scroll visible-text glyph",
+      "differentChannels": 214,
+      "firstChannel": 37,
+      "capture": 255,
+      "native": 231,
+      "explicitSourceExecuted": false,
+      "packageExecuted": false
+    },
+    "evidence": "docs/evidence/native-scroll-existing-b1b94c7/assessment.json",
+    "remoteEvidence": "docs/evidence/native-scroll-existing-b1b94c7-remote/summary.json",
+    "isWholeGoalComplete": false
+  },
+  "latestDrawImageOverloadDiagnostic": {
+    "date": "2026-11-29",
+    "scope": "Local macOS, fixed integer DPR1 inputs only",
+    "evidence": "docs/evidence/private-raster-overload-20261129/assessment.json",
+    "cases": 18,
+    "pngFilesVerified": 36,
+    "productionEdits": false,
+    "naturalAndTargetSizeEqualAll18": true,
+    "webkitVisibleText": {
+      "before": 264,
+      "candidate": 264
+    },
+    "webkitPaddingShadow": {
+      "before": 234,
+      "candidate": 234
+    },
+    "isFix": false,
+    "doesNotValidateLinuxOrDPR2": true
   }
 }

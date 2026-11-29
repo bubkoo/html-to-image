@@ -1,0 +1,130 @@
+{
+  "status": "diagnostic-only-not-a-fix",
+  "pngFilesChecked": 36,
+  "comparisons": [
+    {
+      "engine": "chromium",
+      "kind": "visible-text",
+      "variant": "before",
+      "differentChannels": 0
+    },
+    {
+      "engine": "chromium",
+      "kind": "visible-text",
+      "variant": "candidate",
+      "differentChannels": 0
+    },
+    {
+      "engine": "chromium",
+      "kind": "fractional",
+      "variant": "before",
+      "differentChannels": 0
+    },
+    {
+      "engine": "chromium",
+      "kind": "fractional",
+      "variant": "candidate",
+      "differentChannels": 0
+    },
+    {
+      "engine": "chromium",
+      "kind": "padding-shadow",
+      "variant": "before",
+      "differentChannels": 0
+    },
+    {
+      "engine": "chromium",
+      "kind": "padding-shadow",
+      "variant": "candidate",
+      "differentChannels": 0
+    },
+    {
+      "engine": "firefox",
+      "kind": "visible-text",
+      "variant": "before",
+      "differentChannels": 0
+    },
+    {
+      "engine": "firefox",
+      "kind": "visible-text",
+      "variant": "candidate",
+      "differentChannels": 0
+    },
+    {
+      "engine": "firefox",
+      "kind": "fractional",
+      "variant": "before",
+      "differentChannels": 0
+    },
+    {
+      "engine": "firefox",
+      "kind": "fractional",
+      "variant": "candidate",
+      "differentChannels": 0
+    },
+    {
+      "engine": "firefox",
+      "kind": "padding-shadow",
+      "variant": "before",
+      "differentChannels": 0
+    },
+    {
+      "engine": "firefox",
+      "kind": "padding-shadow",
+      "variant": "candidate",
+      "differentChannels": 0
+    },
+    {
+      "engine": "webkit",
+      "kind": "visible-text",
+      "variant": "before",
+      "differentChannels": 264
+    },
+    {
+      "engine": "webkit",
+      "kind": "visible-text",
+      "variant": "candidate",
+      "differentChannels": 264
+    },
+    {
+      "engine": "webkit",
+      "kind": "fractional",
+      "variant": "before",
+      "differentChannels": 0
+    },
+    {
+      "engine": "webkit",
+      "kind": "fractional",
+      "variant": "candidate",
+      "differentChannels": 0
+    },
+    {
+      "engine": "webkit",
+      "kind": "padding-shadow",
+      "variant": "before",
+      "differentChannels": 234
+    },
+    {
+      "engine": "webkit",
+      "kind": "padding-shadow",
+      "variant": "candidate",
+      "differentChannels": 234
+    }
+  ],
+  "limits": [
+    "Fixed integer DPR1 fixtures only; no production overload/scaling change.",
+    "Fractional case used DPR1; does not validate the original DPR2 boundary.",
+    "Three-argument drawImage does not fix remaining WebKit text/shadow errors.",
+    "No production source files edited."
+  ],
+  "rawArchive": {
+    "path": "raw.tar.gz",
+    "bytes": 145061,
+    "sha256": "ac6cc657ce7c1b4a8d84d3fd275eda3cd71ded12057a5310cfb672d34d2b057a"
+  },
+  "sourceTree": "f7b8a4fdb88aca1a31149dc18df436455b25b42d",
+  "startedUTC": "2026-11-29T10:15:52.724Z",
+  "endedUTC": "2026-11-29T10:16:00.033Z",
+  "productionEdits": false,
+  "publicCanvasTransparencyPreservedInAll18": true
+}

@@ -1,5 +1,13 @@
 # V2 Issue / PR 回应台账
 
+## 2026-11-29 双作者伪元素滚动修复草稿 #660
+
+[草稿 #660](https://github.com/bubkoo/html-to-image/pull/660) 的 `b1b94c7` 基于 #651 `a2caa9d`，仅改四文件。作者同时使用before/after时，旧回退把绝对定位伪元素当流内补偿点，内容错移50px并隐藏原生滚动条。候选在已实测的普通light DOM、无变换、水平LTR、整数几何域重用既有块作为原生snap目标；私有规则不修改目标/竞争目标的style、class或DOM身份，私类只从库实际生成的伪元素STYLE确认。未知回调、重设尺寸及其他域仍保留原回退，不称整个 #345 完成。
+
+[1171份原件及独立复验](evidence/native-scroll-existing-b1b94c7/assessment.json)保留原生条/作者伪元素、样式身份回归和全部旧失败。最终新增15项在coverage/source均通过，30项ESM/UMD包在最终完整210项中全部通过；最终完整结果仍为 **coverage 1616通过/39失败/45既有跳过，源码1503通过/33失败/45既有跳过，包201通过/7失败/2既有跳过**。包的七红为四次Firefox启动180秒超时（未进入主体）、一次外SVG页Running超时（原因未定）及两组WebKit严格原生像素差异。原运行自然结束，实际SIGINT为零，未以重跑替换；304输入与147构建产物稳定，正常hooks完成。另从该提交工作树逐SHA复核304项。早期candidate附件中48份实际是before残留副本，归档逐SHA标明，不冒充独立after图；最终通过用例也并非每项都保存配对capture PNG。
+
+[准确head的CI 46251577416](https://github.com/bubkoo/html-to-image/actions/runs/46251577416) **失败**：coverage **1654通过/1失败/45既有跳过**，新增15项全通过。唯一失败为Chromium156原生字形，实际214通道差、首差异通道37为capture255/native231；后续显式源码、完整包与覆盖率上传未执行。本机Firefox启动失败未在此CI出现，不能据此追溯唯一原因。[20份远端原件与复验](evidence/native-scroll-existing-b1b94c7-remote/summary.json)核对合并 `87714f6` 的父 `[a2caa9d,b1b94c7]`、相同树、ZIP摘要/CRC/13成员及真实PNG差异。opaque replay归零只是诊断，未改默认Canvas或把它称为API修复。未合并、发布npm、操作手机或修改电脑网络。
+
 ## 2026-11-29 外边距级联修复草稿 #659
 
 [草稿 #659](https://github.com/bubkoo/html-to-image/pull/659) 的 `3753568` 基于 #658 `ea16708`，独立修改10文件。普通水平块根节点及已确认首部折叠链在用户回调前去掉原页面留白；回调明确设置的16px、0px及新激活规则继续保留。仅切换颜色类而原24px规则不变时仍去掉24px。保留的平坦重要声明以基本值记录原匹配关系，由输出CSS自身处理优先级，不读取脱离页面的虚假computed结果，也不新增Image/Canvas或改写LINK地址。层叠层、样式属性选择器等不支持域仍明确保留原行为，不算修复。
@@ -9,6 +17,8 @@
 [准确head的CI 46248802852](https://github.com/bubkoo/html-to-image/actions/runs/46248802852) **失败**，实际coverage同为1554通过/1失败/4跳过，唯一失败为WebKit `content-visibility:auto` 的12800通道差异。后续显式源码、完整构建包及覆盖率上传未执行；不称远端验收完成。[21份远端原件及复验](evidence/root-margin-cascade-3753568-remote/summary.json)核对测试合并 `7ed5b8c` 的父 `[ea16708,3753568]`、树与head一致，并校验ZIP摘要/CRC/六成员。草稿未合并，长期目标继续，未发布npm或改动电脑网络。
 
 ## 2026-11-29 原生绘制上下文的否定对照
+
+本机另18场实际API对照只改私有 `drawImage` 的三/五参数形式：自然图像尺寸与目标尺寸逐项相同，文字仍差264通道、阴影仍差234通道；Chromium/Firefox保持零差，公开副本与惰性绘制合同保持。该差异不是本机剩余像素问题的修复方向；仅DPR1固定输入，不推广到缩放/DPR2或远端Linux。[108份原件与36张PNG复验](evidence/private-raster-overload-20261129/assessment.json)。
 
 实际 API 的私有栅格 Canvas 改用 `alpha:false / willReadFrequently:true` 后，固定三引擎18场中 Chromium/Firefox仍精确，WebKit文字差异仅从264降为246通道、阴影仍差234通道，不能作为修复。公开 `toCanvas()` 仍经原有独立副本返回，18场清空后alpha均为0、复制像素零差；`toSvg()` 未提前绘制。这只证明该固定不透明输入中的公开副本合同，未实现通用不透明度判别，也未修改生产代码。fractional对照使用DPR1，不作为原DPR2边界的通过证据。[109份原件、36张PNG及独立复验](evidence/private-raster-context-20261129/assessment.json)保留上述限制。
 
