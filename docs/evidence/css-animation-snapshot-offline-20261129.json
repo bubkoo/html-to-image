@@ -1,0 +1,43 @@
+{
+  "head": "bef750d516b88e16859750cc00fa3389cc27c8eb",
+  "html": {
+    "file": "bef-animation-offline.html",
+    "bytes": 146337,
+    "sha256": "839144d0a49a824b00846be3f5f29f6a596c406984f0b4bdde112eb251714b55"
+  },
+  "umd": {
+    "bytes": 96846,
+    "sha256": "c095baeb2f54d299474cfb462082cdb661281d5f242165e35fae7d70e0b5dd39",
+    "source": "WK frozen built-candidate/dist/html-to-image.js; decoded bytes embedded without edits; temporary owned blob script revoked after loading"
+  },
+  "fixture": {
+    "bytes": 6787,
+    "sha256": "020e9805d6eb536dc46954bb610109f8fc68d2547a53b3c9ed1cf66ddc7549ad",
+    "module": "Exact formal css-animation-snapshots.mjs as data-module; createCSSAnimationFixture export reused, no14-mode reimplementation"
+  },
+  "API": [
+    "window.iosAnimation.begin(mode)",
+    "window.iosAnimation.check(nativePNG, nonce)",
+    "window.iosAnimation.cleanup()"
+  ],
+  "nativeOracle": "Caller must provide a genuine device screenshot PNG crop for the returned oracleId/rect. This page never uses library rendering as the native oracle. Provenance is caller-attested, not authenticated by the nonce.",
+  "dimensions": "40x20 PNG pixels required; any other native size returns unknown, never resampled. DPR/rect are returned for external driver decisions.",
+  "scope": "Static material generation only; no desktop browser, phone, Safari driver, network configuration or native acceptance performed. No GC/whole-browser cleanup claim.",
+  "resources": "No external resources; original UMD is embedded base64, formal fixture imported from data URL, formal fixture CSS uses data URLs.",
+  "cleanup": "Owned snapshots/renderers disposed and formal scenes removed/cancelled; module UMD Blob URL revoked. API results contain only primitive leaves, not DOM/ImageData objects.",
+  "license": {
+    "bytes": 1066,
+    "sha256": "dcfe4a33fbd700305cf9308c02e8800dbef57c46ecc26ce2f4438b28a0bd9571",
+    "retention": "Repository MIT notice embedded verbatim inside HTML comment"
+  },
+  "staticChecks": {
+    "decodedUMDAndFixtureExactSHA": true,
+    "HTMLExternalSrcHrefAttributes": 0,
+    "moduleGlueLines": 65,
+    "nodeCheck": ["glue.mjs", "fixture.mjs", "original UMD.js"],
+    "browserOrDeviceExecuted": false
+  },
+  "phoneAcceptance": "not_tested",
+  "networkConfigurationChanges": false,
+  "materialDistribution": "Local preparation only; HTML not part of this publication. SHA identifies the locally retained file, not a published or device-tested artifact."
+}

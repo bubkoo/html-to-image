@@ -2074,5 +2074,49 @@
       "held-source-iframe GC",
       "full checks and exact-head CI"
     ]
+  },
+  "latestCSSAnimationProduction": {
+    "head": "bef750d516b88e16859750cc00fa3389cc27c8eb",
+    "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+    "pr": 661,
+    "draft": true,
+    "localEvidence": "docs/evidence/css-animation-snapshot-bef750d/summary.json",
+    "remoteEvidence": "docs/evidence/css-animation-snapshot-bef750d-remote/summary.json",
+    "pairedSmokeEvidence": "docs/evidence/animation-smoke-paired-20261129/summary.json",
+    "localFull": {
+      "coverage": 1358,
+      "source": 1239,
+      "skippedEach": 6,
+      "builtPackagePassed": 166,
+      "builtPackageFailed": 2
+    },
+    "remoteFull": {
+      "run": 46264098844,
+      "job": 141350065439,
+      "conclusion": "success",
+      "coverage": 1358,
+      "source": 1239,
+      "skippedEach": 6,
+      "builtPackagePassed": 168
+    },
+    "skips": {
+      "existing": 4,
+      "newWebKitLifetime": 2
+    },
+    "scope": "Single explicit linear replace translateX(px) CSSAnimation with known flat cascade and numeric interior time; unknown plans preserve legacy serializer.",
+    "doesNotResolveLocalTimeoutCause": true,
+    "physicalIPhone": "not_tested",
+    "wholeIssueCompletion": false,
+    "npmPublication": false,
+    "codecov": {
+      "patch": "failure",
+      "patchPercent": 75.55,
+      "targetPercent": 88.59,
+      "project": "failure",
+      "projectPercent": 86.3,
+      "projectChange": -2.29,
+      "checks": [141352685008, 141352682856]
+    },
+    "offlineMaterial": "docs/evidence/css-animation-snapshot-offline-20261129.json"
   }
 }

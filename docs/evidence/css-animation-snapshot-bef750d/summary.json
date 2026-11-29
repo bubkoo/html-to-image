@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "UTC": "2026-11-29T12:55:27.026760+00:00",
+  "PR": "https://github.com/bubkoo/html-to-image/pull/661",
+  "draft": true,
+  "head": "bef750d516b88e16859750cc00fa3389cc27c8eb",
+  "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+  "productionFiles": 6,
+  "testFiles": 5,
+  "sourceScope": "Single CSSAnimation, full explicit strictly-increasing linear replace translateX(px) frames, numeric interior time, one normal iteration, default copied styles and flat known CSS. Unknown plans keep legacy serializer. STYLE/LINK URI/content remains literal.",
+  "original33": {
+    "beforeExact": 12,
+    "afterExact": 33
+  },
+  "new9": {
+    "beforeExact": 3,
+    "afterExact": 9
+  },
+  "formalSourcePair": {
+    "tests": 48,
+    "before": {
+      "passed": 19,
+      "failed": 27,
+      "skipped": 2
+    },
+    "candidate": {
+      "passed": 46,
+      "failed": 0,
+      "skipped": 2
+    },
+    "sameTestsAtPair": true,
+    "inputCountDifference": "Candidate adds the new production helper; same test files. Subsequent observer/export-only fixture changes are separately indexed."
+  },
+  "observerHistory": {
+    "first": {
+      "passed": 10,
+      "failed": 2,
+      "invalidAssumption": "Zero total style notifications; original resource embedding already rewrites the same backgrounds."
+    },
+    "correctedBaseline": {
+      "passed": 6,
+      "failed": 6
+    },
+    "correctedCandidate": {
+      "passed": 12,
+      "failed": 0
+    },
+    "contract": "Private payload absent in current and old style values, real private path, exact native RGBA; total style notifications are diagnostic only. Later Image-constructor instrumentation is stronger and included in final default pass."
+  },
+  "hiddenIs": "Initial Firefox candidate lost synthetic XML is; original failure remains. Native HTML serialization exposes hidden is in Chromium/Firefox, and the final whole-plan guard preserves legacy serialization. WebKit controls show no hidden is capability in these inputs.",
+  "finalGates": {
+    "lint": 0,
+    "build": 0,
+    "browserTypes": 0,
+    "packageConsumers": 0,
+    "defaultExit": 0,
+    "coverage": {
+      "passed": 1358,
+      "skipped": 6
+    },
+    "source": {
+      "passed": 1239,
+      "skipped": 6
+    },
+    "fullBuiltPackage": {
+      "exit": 1,
+      "passed": 166,
+      "failed": 2,
+      "total": 168,
+      "failures": [
+        "Firefox full mobile smoke 90000ms timeout",
+        "WebKit full mobile smoke 90000ms timeout"
+      ],
+      "newAnimationGroupsPassed": 6
+    }
+  },
+  "skipBoundary": {
+    "existing": 4,
+    "new": 2,
+    "newReason": "WebKit removed-iframe lifetime controls inherit the existing native noncollection domain. Not three-engine GC acceptance."
+  },
+  "lifecycle": "Chromium/Firefox paired source/native controls use exactly three original collection requests before lazy rendering and after disposal. No existing assertion/timeout/skip/flag changed.",
+  "identity": {
+    "sourceInputs": 294,
+    "allMatchCommittedBlobs": true,
+    "compiledFiles": 135,
+    "compiledStable": "Captured during full package and unchanged at terminal and through normal hooks; generated mtimes match final-build window. Not represented as a before-package-start checksum observation."
+  },
+  "runtime": {
+    "node": "22.17.0",
+    "ciNode": "24",
+    "playwright": "1.64.1",
+    "engines": ["Chromium156", "Firefox157", "WebKit27.2"]
+  },
+  "limits": [
+    "Full built-package run remains red; no flaky or causal classification.",
+    "No device/npm acceptance. No universal animation, arbitrary cascade, or three-engine GC claim.",
+    "Old full42 candidate UMD checksum is retained in results, but that intermediate bundle copy was not preserved; its PNG/SVG outputs are independently verifiable. Final committed UMD and exact original877 UMD are preserved.",
+    "Full compiled copies, dependencies and Git objects excluded; built-candidate remains an ignored local input.",
+    "First failures and raw traces are retained unchanged, with controlled fixture fonts under repository MIT license."
+  ],
+  "indexSHA256": "7eab6417f270c5b9399e1fdb5ebd03874f4ee1f36cbb00d008ef31bbad02ec6b",
+  "archiveSHA256": "e0a45d9fdd24ce741961f2fb6f3e8a1b037fa09bae5b57aa6a255fac1e4e06c5",
+  "payloadCount": 534,
+  "payloadBytes": 14811286
+}

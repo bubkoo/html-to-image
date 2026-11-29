@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "scope": "Accurate-head remote CI evidence for draft PR661. No browser, CI rerun, source change, merge or npm publication by packaging.",
+  "PR": "https://github.com/bubkoo/html-to-image/pull/661",
+  "CI": "https://github.com/bubkoo/html-to-image/actions/runs/46264098844",
+  "head": "bef750d516b88e16859750cc00fa3389cc27c8eb",
+  "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+  "merge": "c7095950205d6de5ffb2315371a17dc5ec776458",
+  "tree": "bbc5583e515ed0f1cb329bd80bc7b717ff346fcc",
+  "rawInputs": 18,
+  "derived": [
+    "zip-members.json (8 members CRC/size/SHA256)",
+    "codeql-policy-at-head.yml (read from exact bef Git object)"
+  ],
+  "archiveMembers": 20,
+  "archiveSHA256": "8e384800203118074eaa567ce2cfdf0303096cf933faab3ef2127a9f2c1c16c5",
+  "indexSHA256": "b45411cf1f2b9ee7204dca12471bc00d2751a84eed1d7f70fe35a24aa76579ea",
+  "independentChecks": {
+    "head": "bef750d516b88e16859750cc00fa3389cc27c8eb",
+    "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+    "merge": "c7095950205d6de5ffb2315371a17dc5ec776458",
+    "tree": "bbc5583e515ed0f1cb329bd80bc7b717ff346fcc",
+    "CI": "success",
+    "coverage": {
+      "passed": 1358,
+      "skipped": 6
+    },
+    "source": {
+      "passed": 1239,
+      "skipped": 6
+    },
+    "packagePassed": 168,
+    "skipBoundary": {
+      "existing": 4,
+      "newWebKitGC": 2
+    },
+    "CodecovUpload": "queued/step17success",
+    "CodecovExternal": {
+      "patch": "failure",
+      "project": "failure"
+    },
+    "CodeQL": "not scheduled for non-master base; no success claimed",
+    "zipMembers": 8,
+    "retainedGutterChannels": 22
+  },
+  "acceptance": "CI success and all three actual phases executed: coverage1358pass/6skip, source1239pass/6skip, package168pass. Six skips are existing4 plus two newly added WebKit native-GC capability gates; these are not all old skips.",
+  "Codecov": {
+    "upload": "Job step17 succeeded; upload log says queued for processing.",
+    "patch": {
+      "id": 141352685008,
+      "state": "failure",
+      "title": "75.55% of diff hit (target 88.59%)"
+    },
+    "project": {
+      "id": 141352682856,
+      "state": "failure",
+      "title": "86.30% (-2.29%) compared to 877c476"
+    },
+    "boundary": "Final saved head-check API already contains both external failures; do not report only queued or all checks green."
+  },
+  "CodeQL": "Not scheduled for this non-master stacked PR by fixed-head push/pull_request master filters; no CodeQL success claimed.",
+  "artifact": {
+    "id": 15311259334,
+    "bytes": 272512,
+    "sha256": "1170d0f29599f8f06fda3c2f06bc686bdd64d4688725653438b7e4e9b954c9d7",
+    "members": 8,
+    "checks": "All ZIP CRC and per-member SHA verified; no archived script/HTML executed."
+  },
+  "limits": [
+    "Original ZIP and18 raw responses/logs preserved byte-for-byte. Independent gutter PNG difference is retained as artifact metadata, not silently converted to zero despite passing CI.",
+    "CI success does not clear the external Codecov failures, claim untested CSS domains, provide a CodeQL result or establish iPhone/GC acceptance beyond the actual per-phase test/gate scope.",
+    "Native/genuine phone screenshot and offline HTML validation remain separate; none is part of this remote run archive."
+  ],
+  "privacy": {
+    "credentialOrSignedDownloadURLHits": 0,
+    "redactions": 0,
+    "source": "Only copied root remote directory and exact-head CodeQL policy; no phone/private folder or credentials accessed."
+  },
+  "reproduce": "Copy four files to an empty directory; python3 verify.py --temp-root /tmp. It safely extracts its own temporary directory, checks metadata/logs/ZIP/PNG, then cleans it. No archived code execution/network."
+}

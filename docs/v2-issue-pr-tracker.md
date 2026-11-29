@@ -1,5 +1,17 @@
 # V2 Issue / PR 回应台账
 
+## 2026-11-29 动画快照生产草稿 #661
+
+[草稿 #661](https://github.com/bubkoo/html-to-image/pull/661) 的 `bef750d` 基于 #650 的准确 `877c476`，修改六份生产文件和五份测试文件。修复源 CSSAnimation 被克隆后从头播放的有限情形：单实例、完整显式线性 replace translateX(px) 端点、一次 normal 迭代、活动区间数字时间及已确认的平坦样式。回调前只记录基本值，最终序列化时才检查并在未暴露的新文档副本安装私有规则；保留源 STYLE/LINK 的文字和 URI。未知 CSS、激活新动画、多动画及隐藏 customized-built-in 身份等沿用旧路径，不声称一般动画已完整支持。
+
+[534份本地原件及独立复验](evidence/css-animation-snapshot-bef750d/summary.json)保留所有中间失败。原33场从12项精确到33项精确，新增九场从3项精确到9项精确；相同48项正式测试从27失败/19通过/2跳过到46通过/2跳过。最终完整 lint、构建、消费者及类型检查通过；coverage **1358通过/6跳过**、source **1239通过/6跳过**。六跳过包括四项旧跳过及两项新增 WebKit 移除 iframe 生命周期控制，不能称三引擎回收通过。最终本地完整构建包仍为 **166通过/2失败**：Firefox、WebKit 完整手机预览页各一次90秒超时；新增六组动画包测试均通过。294输入与135产物身份已核对。较早42场中间候选只保留校验值和PNG/SVG，未保留该中间UMD；最终bef及原877的UMD保留，不冒称旧中间包可重放。
+
+[准确提交 CI 46264098844](https://github.com/bubkoo/html-to-image/actions/runs/46264098844)完整通过：**1358 coverage /1239 source /168构建包**，前两阶段各六跳过。测试合并 `c709595` 的父为 `[877c476,bef750d]`，树与head相同。[远端原件及复验](evidence/css-animation-snapshot-bef750d-remote/summary.json)核对身份、日志和上传ZIP。CI中的Codecov上传步骤成功后，独立检查已给出两项失败：patch **75.55%（目标88.59%）**、project **86.30%（相对877下降2.29%）**。所以PR检查尚未全绿，仍须处理实际未覆盖分支；本堆叠分支没有当前head的CodeQL执行结果。
+
+[独立手机预览页诊断](evidence/animation-smoke-paired-20261129/summary.json)在Firefox/WebKit各执行877与bef一次，四场通过。其ESM基线是按877重建，UMD与原冻结字节相同；诊断添加Promise观察及资源路由，调度上下文不同。它只表明本轮未重现旧超时，不能改写原166/2、宣称环境原因或性能提升。
+
+[离线真机验证材料身份](evidence/css-animation-snapshot-offline-20261129.json)已静态检查，尚无本候选设备验收；未操作手机、电脑网络、旧贡献者PR状态或npm发布。#585的其他资源、字体与渲染边界仍开放。
+
 ## 2026-11-29 动画快照的有限机制证明
 
 [238份原件与独立复验](evidence/animation-cascade-mirror-20261129/summary.json)使用冻结UMD `9c090fc2`：原33场同输入从基线12通过/21失败到候选33项像素精确；新增九项候选也精确，涵盖重要源规则后新重要delay、native duration2000后回调duration2000及回调重写相同源CSS1000文本。最后一组实际native Animation对象未更换、effect仍2000，不能仅凭写入动作猜测时序被重置。源STYLE/LINK内容及URI保持原字节。

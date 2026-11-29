@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "title": "Animation full-smoke phase diagnostic, paired877/candidate",
+  "verdict": "4diagnostic tests passed once; old complete package166passed2failed remains failed and unresolved. No production fix or stability conclusion follows.",
+  "versions": {
+    "before": "877c476888bbc2146a15d3c673f7a3385f3b9ddb; ESM reconstructed now from exact Git source with matching lock; rebuilt UMD equals original archived3208fe30970d07df52b74c4437eafeb9aca76feb4643d1fa6f140da624478307",
+    "candidate": "bef750d516b88e16859750cc00fa3389cc27c8eb; parent877; owner frozen135compiled and294source identities"
+  },
+  "result": {
+    "expected": 4,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "nativeStyleInvocations": 224,
+    "engineModeCoverage": "Firefox/WebKit x before/candidate; each full smoke includes28SVGcases x ESM/UMD"
+  },
+  "execution": {
+    "startedUTC": "2026-11-29T12:46:55.247Z",
+    "endedUTC": "2026-11-29T12:48:24.815Z",
+    "code": 0,
+    "cleanupUTC": "2026-11-29T12:48:55.958237+00:00",
+    "allClosed": true
+  },
+  "immutableBoundaries": [
+    "Original full smoke test function, case data,90s test/locator timeouts,60BBox+2RAF, all assertions, zero retries/extra GC preserved.",
+    "Only SVG fixture API facade and existing stage callback primitives were added; no extra DOM or geometry reads. Capture facade adds one then continuation; console callbacks and frozen-runtime routing add scheduling/transport cost.",
+    "native-ready marker observes control-flow arrival at capture, not a new native paint oracle. Original failure lacked capture exit/raster entry markers; no old stage is recovered from this new pass.",
+    "No browser/source/branch/network settings operation during publication. Original185 payload bytes and read-only assessment untouched.",
+    "Source original full package166pass2fail, FF/WK90s failures, and exact old ZIP SHA are referenced by read-only assessment. Old raw trace ZIP, owner294source and candidate135compiled originals are NOT included here; portable verifier cannot independently re-prove those external bytes or old causal mapping.",
+    "Original report gitHead is own server transport receipt(b1), distinct from pinned runtime877/bef identities. It is not presented as runtimehead."
+  ],
+  "archiveScope": "185unchanged paired payload + original source-index metadata + unchanged read-only timeout assessment =187regular tar members. No symlinks or absolute tar paths.",
+  "portableVerification": "python3 verify.py verifies gzip/tar/memberSHA, original source-index185 linkage,4green counts,224complete stage chains, original test excerpt inclusion,originallimits,UMD hash,cleanup, and boundaries. Optional --source-root checks original185 origins against current source folder.",
+  "files": {
+    "summary": "summary.json",
+    "index": "index.json",
+    "raw": "raw.tar.gz",
+    "verify": "verify.py"
+  }
+}
