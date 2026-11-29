@@ -1,0 +1,34 @@
+{
+  "reviewedUTC": "2026-11-29T08:08:57.548317+00:00",
+  "mode": "stdlib pixel verification from sealed archive in independent temporary directory; no browser/network/source execution",
+  "exitCode": 0,
+  "result": {
+    "verifiedCases": 6,
+    "pixels": [
+      {
+        "case": "chromium-before",
+        "recomputedDifferentChannels": 1200
+      },
+      {
+        "case": "chromium-candidate",
+        "recomputedDifferentChannels": 0
+      },
+      {
+        "case": "firefox-before",
+        "recomputedDifferentChannels": 800
+      },
+      {
+        "case": "firefox-candidate",
+        "recomputedDifferentChannels": 0
+      },
+      {
+        "case": "webkit-before",
+        "recomputedDifferentChannels": 0
+      },
+      {
+        "case": "webkit-candidate",
+        "recomputedDifferentChannels": 0
+      }
+    ]
+  }
+}

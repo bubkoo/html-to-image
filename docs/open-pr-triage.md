@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-11-29 恢复推进：嵌套 SVG 就绪条件
+
+长期目标已恢复。#658新head `ea16708` 在 `dce7635` 上仅增加13行测试夹具依赖控制，生产源码树、135份构建产物、package与lock均不变。外层SVG有绿色后备矩形，故原BBox正值不能证明内层 `file-media-active.svg#icon` 到达；该内层文件只有内嵌CSS，并不存在另一个外部CSS请求。受控HTTP响应与纯原生对照证实：旧截图可在内层响应pending时完成，库捕获之前页面自身也会从green变yellow。不能据此追溯断定旧失败的唯一原因。
+
+[226份原件与逐成员校验](evidence/svg-nested-readiness-ea16708/assessment.json)保留原两个harness超时、native-only事件、固定六场对照和旧源码失败。相同250ms网络输入下，旧条件C/FF分别差1200/800通道、WK为0；新条件等实际native依赖use的BBox就绪，三引擎均为0。原60次BBox检查、两帧、期限、颜色、GC和断言不变，控制在finally清理；不以服务器finish代替浏览器消费，也不声称解决一般加载中页面的冻结语义。
+
+新head完整本地 **1345 coverage / 1226 source / 192包通过**，两个单元阶段各4项既有跳过；292输入与提交一致。[CI 46240719373](https://github.com/bubkoo/html-to-image/actions/runs/46240719373)已成功，实际日志同样为 **1345 / 1226 / 192**，两个单元阶段各4跳过。[新head独立远端回执](evidence/svg-nested-readiness-ea16708-remote/summary.json)核对合并 `1c197be` 的父 `[877c476,ea16708]`、树与head一致，以及原ZIP摘要/CRC/全部14成员；不借旧head绿色。Codecov只确认上传排队成功，保存的回读没有patch/project外部结论；CodeQL因堆叠目标分支过滤未调度。其余路径继续推进：原141项根外边距及新级联控制全部保留，WebKit内部呈现生命周期另按引擎证据处理，不重开已否决的decoder等待方案。
+
 ## 2026-11-29 分栏尺寸独立修复 #658
 
 [草稿 #658](https://github.com/bubkoo/html-to-image/pull/658) 的 `dce7635` 仅在 #650 `877c476` 上修改五文件，不包含根外边距或WebKit自动可见性实验。Firefox分栏块的computed高度可能只有首片段28px，原内容40px因此丢失960个蓝像素；候选仅在有实证的零垂直边框/内边距、水平、无变换、light DOM普通后代块域恢复片段总高度，并保持用户回调和选中样式合同。其他域保留原处理，不算已修。

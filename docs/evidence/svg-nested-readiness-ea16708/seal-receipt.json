@@ -1,0 +1,13 @@
+{
+  "sealedUTC": "2026-11-29T08:03:03.004660+00:00",
+  "files": 226,
+  "payloadBytes": 3146213,
+  "allOriginalsRechecked": true,
+  "tokenOrSignedURLMatches": 0,
+  "sha256": {
+    "assessment.json": "a89963749cc86b24c91f0f55005f446344fe4881e324c393585edbaeb5af55bc",
+    "sha256-index.json": "e3aed7788bd6b102685df6026798808085e74026e8336ad61b1fd0bedfc233ec",
+    "raw.tar.gz": "614ec1dbd25ed3ccea7e14faab8303cc464dd0b7b8e6eb5b72aaaa15badc1504",
+    "verify-archive.py": "3f5247e3b5ebc640f28955f5501a4744fd6866440ed8ac8ae59ac1a59792ca77"
+  }
+}

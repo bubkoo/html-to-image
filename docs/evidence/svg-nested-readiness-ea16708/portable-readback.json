@@ -1,0 +1,18 @@
+{
+  "verifiedUTC": "2026-11-29T08:03:25.005571+00:00",
+  "scope": "Outer source-independent temporary-directory verification, after immutable archive seal; not a new browser or product test run. Temporary copies automatically removed.",
+  "rawSHA256": "614ec1dbd25ed3ccea7e14faab8303cc464dd0b7b8e6eb5b72aaaa15badc1504",
+  "archiveBytes": 418288,
+  "results": [
+    {
+      "kind": "archive-index",
+      "exitCode": 0,
+      "stdout": "{\"verifiedFiles\": 226, \"rawSHA256\": \"614ec1dbd25ed3ccea7e14faab8303cc464dd0b7b8e6eb5b72aaaa15badc1504\", \"status\": \"verified\"}\n"
+    },
+    {
+      "kind": "controlled-pair-all-native-export-pixels",
+      "exitCode": 0,
+      "stdout": "{\"verifiedCases\": 6, \"pixels\": [{\"case\": \"chromium-before\", \"recomputedDifferentChannels\": 1200}, {\"case\": \"chromium-candidate\", \"recomputedDifferentChannels\": 0}, {\"case\": \"firefox-before\", \"recomputedDifferentChannels\": 800}, {\"case\": \"firefox-candidate\", \"recomputedDifferentChannels\": 0}, {\"case\": \"webkit-before\", \"recomputedDifferentChannels\": 0}, {\"case\": \"webkit-candidate\", \"recomputedDifferentChannels\": 0}]}\n"
+    }
+  ]
+}

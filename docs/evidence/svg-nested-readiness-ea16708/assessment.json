@@ -1,0 +1,79 @@
+{
+  "recordedUTC": "2026-11-29T08:03:02.650124+00:00",
+  "scope": "Test-only known nested SVG dependency readiness correction, direct child of dce; no product API/runtime/source/package/lock changes.",
+  "commit": "ea167089b69932f00c78c9a9d7cded5309846d6c",
+  "tree": "07b7be7c717b2d401ccfe4516e5d504cc4f7d087",
+  "parent": "dce76354d64fb2ed31dc5cab5a08f705fffb558c",
+  "diff": "One fixture file, thirteen added lines: append offscreen native-use dependency control, include in existing60RAF BBox readiness, clean in existing finally. Original source root/colors/twoRAF/timeout/GC/assertions unchanged.",
+  "causalEvidence": "With the actual nested native response held, old outer-use BBox was already positive from green fallback. Native-only source turned yellow after nested delivery without product capture. Same250ms controlled delay: old Chromium1200/Firefox800 exported-vs-earlier-native channels and authored-reference failures; WebKit0. Candidate all three actual native/exportRGBA0.",
+  "readinessProof": "Before each candidate screenshot, a direct native use of the known nested file had a positiveBBox. This proves browser document/target consumption for this inlineCSS-only fixture graph; serverfinish alone was not used as candidate readiness.",
+  "limits": [
+    "This does not retrospectively prove exact timing of the original dce full-run failure.",
+    "The added offscreen sibling is a fixture resource-readiness control, not a product fix for arbitrary inflight source snapshots.",
+    "No claim for arbitrary SVG dependency/CSS import graphs.",
+    "The first diagnostic harness two requestfinished timeouts are preserved; Firefox did not expose those nested native requests to page-level Playwright events."
+  ],
+  "finalGates": {
+    "coverage": {
+      "passed": 1345,
+      "failed": 0,
+      "skipped": 4
+    },
+    "source": {
+      "passed": 1226,
+      "failed": 0,
+      "skipped": 4
+    },
+    "package": {
+      "startTime": "2026-11-29T07:59:16.589Z",
+      "duration": 146047.396,
+      "expected": 192,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "lintBuildTypesConsumers": "all exit0"
+  },
+  "inputs": {
+    "count": 292,
+    "manifestSHA256": "0b8ac55b5c32d8032f56617b53658d0922c2e94cc70d5d81234bbd0f1a1587ba",
+    "unchangedDuringEveryGateAndCommit": true
+  },
+  "priorRed": "Original dce source1225pass/1Firefox nested-external fail/4skip and its800-channel PNGs remain untouched and included as original-dce-failure. No rerun replaces that head.",
+  "cleanup": {
+    "observedUTC": "2026-11-29T08:02:09.199300+00:00",
+    "stagePIDs": {
+      "16626": {
+        "exitCode": 1,
+        "stdout": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "16652": {
+        "exitCode": 1,
+        "stdout": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "16832": {
+        "exitCode": 1,
+        "stdout": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "16890": {
+        "exitCode": 1,
+        "stdout": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "16940": {
+        "exitCode": 1,
+        "stdout": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "17220": {
+        "exitCode": 1,
+        "stdout": "  PID  PPID ELAPSED COMMAND\n"
+      }
+    },
+    "port4213": {
+      "exitCode": 1,
+      "stdout": ""
+    },
+    "allOwnedStagesTerminal": true,
+    "compiledFileCountIdenticalToDce": 135,
+    "fiveDceFeatureFilesUnchanged": true
+  }
+}

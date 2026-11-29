@@ -1839,5 +1839,66 @@
     "Codecov": "upload queued successfully; patch/project verdict absent in saved readback",
     "pausedAfterMilestone": true,
     "pauseReason": "User requested pause after completing the small milestone. Full long-term objective remains incomplete."
+  },
+  "latestNestedSVGReadiness": {
+    "date": "2026-11-29",
+    "goalResumed": true,
+    "pr": 658,
+    "head": "ea167089b69932f00c78c9a9d7cded5309846d6c",
+    "parent": "dce76354d64fb2ed31dc5cab5a08f705fffb558c",
+    "tree": "07b7be7c717b2d401ccfe4516e5d504cc4f7d087",
+    "runtimeSourceTree": "aa9ff2fc87b4ce8e3049aba192441946a7e6ed7c",
+    "runtimeUnchangedFromDce": true,
+    "testFixtureLinesAdded": 13,
+    "changedFilesRelative650": 6,
+    "controlledBeforeChannels": {
+      "chromium": 1200,
+      "firefox": 800,
+      "webkit": 0
+    },
+    "controlledAfterChannels": {
+      "chromium": 0,
+      "firefox": 0,
+      "webkit": 0
+    },
+    "inputCount": 292,
+    "inputManifestSHA256": "0b8ac55b5c32d8032f56617b53658d0922c2e94cc70d5d81234bbd0f1a1587ba",
+    "coverage": {
+      "passed": 1345,
+      "skipped": 4
+    },
+    "source": {
+      "passed": 1226,
+      "skipped": 4
+    },
+    "packages": {
+      "passed": 192,
+      "skipped": 0
+    },
+    "localFullGatePassed": true,
+    "remoteRun": 46240719373,
+    "remoteStatus": "completed",
+    "evidence": "docs/evidence/svg-nested-readiness-ea16708/assessment.json",
+    "oldFailureRetained": true,
+    "oldFailureUniqueCauseProven": false,
+    "inflightSourceSnapshotSemanticsSolved": false,
+    "rootMarginWorkContinues": true,
+    "goalStatus": "active",
+    "remoteConclusion": "success",
+    "testedMerge": "1c197be4644ff6193a771500b183c04266b498b8",
+    "remoteEvidence": "docs/evidence/svg-nested-readiness-ea16708-remote/summary.json",
+    "remoteCoverage": {
+      "passed": 1345,
+      "skipped": 4
+    },
+    "remoteSource": {
+      "passed": 1226,
+      "skipped": 4
+    },
+    "remotePackages": {
+      "passed": 192,
+      "skipped": 0
+    },
+    "oldFailureUnchanged": true
   }
 }

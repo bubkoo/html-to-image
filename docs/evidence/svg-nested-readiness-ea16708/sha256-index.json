@@ -1,0 +1,1361 @@
+{
+  "scope": "Payload excludes own outer index/archive/seal receipt. SHA checked against originals before and after archive verification.",
+  "files": [
+    {
+      "path": "assets/file-media-active.svg",
+      "original": "test/browser/fixtures/svg-styles/file-media-active.svg",
+      "bytes": 186,
+      "sha256": "aeba798187c665ce49aca06543d6d843fa9d771b34e4d29bee691197d2800234"
+    },
+    {
+      "path": "assets/native-policy.svg",
+      "original": "test/browser/fixtures/svg-styles/native-policy.svg",
+      "bytes": 491,
+      "sha256": "b3accb067064ef7a85a92d976f611319608b8f131c21203ca1ad374b4a4d2560"
+    },
+    {
+      "path": "assets/nested-external.svg",
+      "original": "test/browser/fixtures/svg-styles/nested-external.svg",
+      "bytes": 200,
+      "sha256": "6b3fe3e8c13652d807f3e46c507a0a3d178ee7d40e800ae38002dee75ad8fdec"
+    },
+    {
+      "path": "assets/other.svg",
+      "original": "test/browser/fixtures/svg-styles/other.svg",
+      "bytes": 176,
+      "sha256": "30d15426dfde9b1fed542fe9f612ceaf5b87d74c11308203546520e2a4889d60"
+    },
+    {
+      "path": "causal/assessment.json",
+      "original": "output/playwright/nested-external-readiness-20261129/assessment.json",
+      "bytes": 1188,
+      "sha256": "cf3539699918cb67d0ac32e6ef480e722917b2515bd823b10ce29509ffbb6271"
+    },
+    {
+      "path": "causal/immediate-real-library-capture.png",
+      "original": "output/playwright/nested-external-readiness-20261129/immediate-real-library-capture.png",
+      "bytes": 136,
+      "sha256": "b7e97b79ba0662a5913002c7c2ac8c2a83e1dbe18908a10c758192b34ebb1d5c"
+    },
+    {
+      "path": "causal/immediate-real-library-frozen.svg",
+      "original": "output/playwright/nested-external-readiness-20261129/immediate-real-library-frozen.svg",
+      "bytes": 109805,
+      "sha256": "c0555a3698724cd2c813fe0e66dccfbc14fa9d7d08059e5368057113f7754e15"
+    },
+    {
+      "path": "causal/immediate-real-library-native-before.png",
+      "original": "output/playwright/nested-external-readiness-20261129/immediate-real-library-native-before.png",
+      "bytes": 108,
+      "sha256": "bbf92f1ab77942d458715a1469c826e1903c95cbe124451c78a28326e7e9e6a2"
+    },
+    {
+      "path": "causal/immediate-real-library-native.png",
+      "original": "output/playwright/nested-external-readiness-20261129/immediate-real-library-native.png",
+      "bytes": 136,
+      "sha256": "b7e97b79ba0662a5913002c7c2ac8c2a83e1dbe18908a10c758192b34ebb1d5c"
+    },
+    {
+      "path": "causal/inputs.json",
+      "original": "output/playwright/nested-external-readiness-20261129/inputs.json",
+      "bytes": 1012,
+      "sha256": "faab842b73ef0377e89711fcc6c7945f6c4859ceddc668e4da5935be548f4671"
+    },
+    {
+      "path": "causal/nested-response-gated-native-only-native-before.png",
+      "original": "output/playwright/nested-external-readiness-20261129/nested-response-gated-native-only-native-before.png",
+      "bytes": 127,
+      "sha256": "1ee061ffdbf4accd8936bf5d34c568d8035cd32fd60a36b6d6c3a4f2ec471d0a"
+    },
+    {
+      "path": "causal/nested-response-gated-real-library-native-before.png",
+      "original": "output/playwright/nested-external-readiness-20261129/nested-response-gated-real-library-native-before.png",
+      "bytes": 127,
+      "sha256": "1ee061ffdbf4accd8936bf5d34c568d8035cd32fd60a36b6d6c3a4f2ec471d0a"
+    },
+    {
+      "path": "causal/pixel-centers.json",
+      "original": "output/playwright/nested-external-readiness-20261129/pixel-centers.json",
+      "bytes": 4462,
+      "sha256": "b9da81fe77f8fcae7a288f1cf6507e89fbaa7665ebaedb45af969c856f07943c"
+    },
+    {
+      "path": "causal/probe.mjs",
+      "original": "output/playwright/nested-external-readiness-20261129/probe.mjs",
+      "bytes": 9846,
+      "sha256": "be3a1b67d1fa95508212512193b9de82720f83ccd9200bdbcf9712885230dc0f"
+    },
+    {
+      "path": "causal/response-finish/inputs.json",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/inputs.json",
+      "bytes": 1012,
+      "sha256": "faab842b73ef0377e89711fcc6c7945f6c4859ceddc668e4da5935be548f4671"
+    },
+    {
+      "path": "causal/response-finish/nested-response-gated-native-only-native-after-response.png",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/nested-response-gated-native-only-native-after-response.png",
+      "bytes": 108,
+      "sha256": "bbf92f1ab77942d458715a1469c826e1903c95cbe124451c78a28326e7e9e6a2"
+    },
+    {
+      "path": "causal/response-finish/nested-response-gated-native-only-native-before.png",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/nested-response-gated-native-only-native-before.png",
+      "bytes": 127,
+      "sha256": "1ee061ffdbf4accd8936bf5d34c568d8035cd32fd60a36b6d6c3a4f2ec471d0a"
+    },
+    {
+      "path": "causal/response-finish/nested-response-gated-real-library-capture.png",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/nested-response-gated-real-library-capture.png",
+      "bytes": 136,
+      "sha256": "c28ad3137ea6a6971c7a8d19e8156baeb3d85f93bd6ae6ca2388949c88b26d39"
+    },
+    {
+      "path": "causal/response-finish/nested-response-gated-real-library-frozen.svg",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/nested-response-gated-real-library-frozen.svg",
+      "bytes": 109805,
+      "sha256": "d7d248ff2aea6b654b5f923881a7c6b487c08e56bbff2c1e7c2c39c9f015f094"
+    },
+    {
+      "path": "causal/response-finish/nested-response-gated-real-library-native-after-response.png",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/nested-response-gated-real-library-native-after-response.png",
+      "bytes": 108,
+      "sha256": "bbf92f1ab77942d458715a1469c826e1903c95cbe124451c78a28326e7e9e6a2"
+    },
+    {
+      "path": "causal/response-finish/nested-response-gated-real-library-native-before.png",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/nested-response-gated-real-library-native-before.png",
+      "bytes": 127,
+      "sha256": "1ee061ffdbf4accd8936bf5d34c568d8035cd32fd60a36b6d6c3a4f2ec471d0a"
+    },
+    {
+      "path": "causal/response-finish/nested-response-gated-real-library-native.png",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/nested-response-gated-real-library-native.png",
+      "bytes": 155,
+      "sha256": "24fe6d9d24832cf72c439a5902a7428ef6d871f435a13ec54785abcf1682715e"
+    },
+    {
+      "path": "causal/response-finish/probe.mjs",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/probe.mjs",
+      "bytes": 10147,
+      "sha256": "a4319c88ade25cb19d3ad0e9bdb2309f7c8792e221c123b6faa5401e3656a922"
+    },
+    {
+      "path": "causal/response-finish/results.json",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/results.json",
+      "bytes": 61532,
+      "sha256": "766c104ccd609c3e541ac8723b13bf8643bd5b5d8db3673a234db3dfa309b9b1"
+    },
+    {
+      "path": "causal/response-finish/run.log",
+      "original": "output/playwright/nested-external-readiness-20261129/response-finish/run.log",
+      "bytes": 712,
+      "sha256": "bd14d481df877448d9027e4e4471d28df6a8343104bd896d44bbb1a006976a4c"
+    },
+    {
+      "path": "causal/results.json",
+      "original": "output/playwright/nested-external-readiness-20261129/results.json",
+      "bytes": 82450,
+      "sha256": "199584a9d679b6bd0f87d380cafff936413fece6d5ba969e84c9bd58201df8d4"
+    },
+    {
+      "path": "causal/run.log",
+      "original": "output/playwright/nested-external-readiness-20261129/run.log",
+      "bytes": 967,
+      "sha256": "5dbc438465938f39d2c7e4e8bd1f929809cbac5ba60b312171bd291d69bd1f30"
+    },
+    {
+      "path": "causal/sha256-index.json",
+      "original": "output/playwright/nested-external-readiness-20261129/sha256-index.json",
+      "bytes": 4007,
+      "sha256": "bc0498d2407cd83b85c2bfbf31b017a857fa43fe734afcb9eb6c89e610285e44"
+    },
+    {
+      "path": "controlled-pair/assessment.json",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/assessment.json",
+      "bytes": 4266,
+      "sha256": "1919b6a295cef4b1fbbc85a9ec7ebd7f5d9d3df3a4962c73fcfa85279ecebab9"
+    },
+    {
+      "path": "controlled-pair/before.mjs",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/before.mjs",
+      "bytes": 15517,
+      "sha256": "868dd0e38cbaca440829bc054a38f8c3d8c5dfa30912be0a83e19744c45b489f"
+    },
+    {
+      "path": "controlled-pair/candidate.mjs",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/candidate.mjs",
+      "bytes": 16218,
+      "sha256": "b36487a0561cb1ff329ec6f1ddbaf9960bf540940d7460374b28400d1dc11792"
+    },
+    {
+      "path": "controlled-pair/chromium-before-capture-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/chromium-before-capture-record.png",
+      "bytes": 161,
+      "sha256": "3ce53a51da68cf2551639dd65c4158dfe271d67eae1aa81097277138d7e8a96c"
+    },
+    {
+      "path": "controlled-pair/chromium-before-frozen.svg",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/chromium-before-frozen.svg",
+      "bytes": 130321,
+      "sha256": "84be8964803c462158baa4bfcf5905209f448a36a809f90752fb6fd3a16087ae"
+    },
+    {
+      "path": "controlled-pair/chromium-before-native-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/chromium-before-native-record.png",
+      "bytes": 160,
+      "sha256": "157bad7c9b19779a593bb0e4677e769102e6861864abd679fc568a0dc757088c"
+    },
+    {
+      "path": "controlled-pair/chromium-before-native.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/chromium-before-native.png",
+      "bytes": 132,
+      "sha256": "b4214e99c16966367377ecfbc93f669318a365fa8cfe9989e924d90a233a40e9"
+    },
+    {
+      "path": "controlled-pair/chromium-candidate-capture-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/chromium-candidate-capture-record.png",
+      "bytes": 161,
+      "sha256": "3ce53a51da68cf2551639dd65c4158dfe271d67eae1aa81097277138d7e8a96c"
+    },
+    {
+      "path": "controlled-pair/chromium-candidate-frozen.svg",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/chromium-candidate-frozen.svg",
+      "bytes": 130321,
+      "sha256": "e731f57186cf31b62144032859cc4fa48f7c522da9470636f2764a49b1e928b4"
+    },
+    {
+      "path": "controlled-pair/chromium-candidate-native-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/chromium-candidate-native-record.png",
+      "bytes": 161,
+      "sha256": "3ce53a51da68cf2551639dd65c4158dfe271d67eae1aa81097277138d7e8a96c"
+    },
+    {
+      "path": "controlled-pair/chromium-candidate-native.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/chromium-candidate-native.png",
+      "bytes": 133,
+      "sha256": "7d8f9da87cc3d4ed79e5b34bc2099b667eb8263cff453c0cbf5a0cd23cb36c5a"
+    },
+    {
+      "path": "controlled-pair/firefox-before-capture-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/firefox-before-capture-record.png",
+      "bytes": 136,
+      "sha256": "c0c2f4870ecad48b51848991e3970f7597192b7b2ec1d6a0da65e9a316cb23ff"
+    },
+    {
+      "path": "controlled-pair/firefox-before-frozen.svg",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/firefox-before-frozen.svg",
+      "bytes": 109805,
+      "sha256": "a918c122d3c1ec9596bf93c3dd8a1e87a23537eb95d03ba6c0620d7e1673d3d4"
+    },
+    {
+      "path": "controlled-pair/firefox-before-native-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/firefox-before-native-record.png",
+      "bytes": 155,
+      "sha256": "9abb29c263b26838e5340d4463f6a72698a83e789a1ea8fc80e8c5fe3ddbdccf"
+    },
+    {
+      "path": "controlled-pair/firefox-before-native.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/firefox-before-native.png",
+      "bytes": 127,
+      "sha256": "1ee061ffdbf4accd8936bf5d34c568d8035cd32fd60a36b6d6c3a4f2ec471d0a"
+    },
+    {
+      "path": "controlled-pair/firefox-candidate-capture-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/firefox-candidate-capture-record.png",
+      "bytes": 136,
+      "sha256": "7917345c646c81b0bcdfcfae32c9b87093680b5befb4456edbb626fb1ee3ed01"
+    },
+    {
+      "path": "controlled-pair/firefox-candidate-frozen.svg",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/firefox-candidate-frozen.svg",
+      "bytes": 109805,
+      "sha256": "ac128ac2afff03e71855556befef0db6b0ee61c41197fc2eccd240bb5e23f89e"
+    },
+    {
+      "path": "controlled-pair/firefox-candidate-native-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/firefox-candidate-native-record.png",
+      "bytes": 136,
+      "sha256": "7917345c646c81b0bcdfcfae32c9b87093680b5befb4456edbb626fb1ee3ed01"
+    },
+    {
+      "path": "controlled-pair/firefox-candidate-native.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/firefox-candidate-native.png",
+      "bytes": 108,
+      "sha256": "bbf92f1ab77942d458715a1469c826e1903c95cbe124451c78a28326e7e9e6a2"
+    },
+    {
+      "path": "controlled-pair/probe.mjs",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/probe.mjs",
+      "bytes": 7743,
+      "sha256": "e91d6df62a9c78312d7fa9543d29183ed35f4dfee98bfa62b24f77e4fce82d9f"
+    },
+    {
+      "path": "controlled-pair/results.json",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/results.json",
+      "bytes": 219488,
+      "sha256": "6ba4a753ab5469149b7058a7ba1deb8eaa0082f96209fa239bdf62849f08f046"
+    },
+    {
+      "path": "controlled-pair/run.log",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/run.log",
+      "bytes": 2590,
+      "sha256": "5b7dd893650d0a0cc60dfc969f7ef095e948afc4f3d8b5287084bcb4136eabd2"
+    },
+    {
+      "path": "controlled-pair/sha256-index.json",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/sha256-index.json",
+      "bytes": 5004,
+      "sha256": "87f6095195b1a8c36591b17d124c042e98cad16d4e164bb4f3dea6c183608ea9"
+    },
+    {
+      "path": "controlled-pair/verify.py",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/verify.py",
+      "bytes": 3021,
+      "sha256": "1789f62470c5b49e1838ef38af2a358830e45e67b482cb88c72f1fda6191c079"
+    },
+    {
+      "path": "controlled-pair/webkit-before-capture-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/webkit-before-capture-record.png",
+      "bytes": 239,
+      "sha256": "9d50fa33e6b06fdf5893e079ce8e2b8606cac1236631c5c1b3e1b3287a974cb7"
+    },
+    {
+      "path": "controlled-pair/webkit-before-frozen.svg",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/webkit-before-frozen.svg",
+      "bytes": 131367,
+      "sha256": "84707d864747872a8f091d33dc2b10b9bc94d42c5bed7fb7fe03488a5b90f044"
+    },
+    {
+      "path": "controlled-pair/webkit-before-native-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/webkit-before-native-record.png",
+      "bytes": 239,
+      "sha256": "9d50fa33e6b06fdf5893e079ce8e2b8606cac1236631c5c1b3e1b3287a974cb7"
+    },
+    {
+      "path": "controlled-pair/webkit-before-native.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/webkit-before-native.png",
+      "bytes": 239,
+      "sha256": "9d50fa33e6b06fdf5893e079ce8e2b8606cac1236631c5c1b3e1b3287a974cb7"
+    },
+    {
+      "path": "controlled-pair/webkit-candidate-capture-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/webkit-candidate-capture-record.png",
+      "bytes": 239,
+      "sha256": "9d50fa33e6b06fdf5893e079ce8e2b8606cac1236631c5c1b3e1b3287a974cb7"
+    },
+    {
+      "path": "controlled-pair/webkit-candidate-frozen.svg",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/webkit-candidate-frozen.svg",
+      "bytes": 131367,
+      "sha256": "6523899362793bed3edbd470b624f03193b75a91ec961a87500ed41dec338b24"
+    },
+    {
+      "path": "controlled-pair/webkit-candidate-native-record.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/webkit-candidate-native-record.png",
+      "bytes": 239,
+      "sha256": "9d50fa33e6b06fdf5893e079ce8e2b8606cac1236631c5c1b3e1b3287a974cb7"
+    },
+    {
+      "path": "controlled-pair/webkit-candidate-native.png",
+      "original": "output/playwright/nested-external-controlled-pair-20261129/webkit-candidate-native.png",
+      "bytes": 239,
+      "sha256": "9d50fa33e6b06fdf5893e079ce8e2b8606cac1236631c5c1b3e1b3287a974cb7"
+    },
+    {
+      "path": "final/assessment.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/assessment.json",
+      "bytes": 3397,
+      "sha256": "a89963749cc86b24c91f0f55005f446344fe4881e324c393585edbaeb5af55bc"
+    },
+    {
+      "path": "final/browser-types.log",
+      "original": "output/playwright/nested-external-fixture-final-20261129/browser-types.log",
+      "bytes": 162,
+      "sha256": "7a0c91f934c32ebb1e3b92af8a117f1e2dd2a81f22627225907c58ca31d453cc"
+    },
+    {
+      "path": "final/build.log",
+      "original": "output/playwright/nested-external-fixture-final-20261129/build.log",
+      "bytes": 1177,
+      "sha256": "d6f719c88e86f664a173a13a0c0bea7159b7328db0af71ab9e751121a4a1d689"
+    },
+    {
+      "path": "final/built-final/dist/html-to-image.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/dist/html-to-image.js",
+      "bytes": 84481,
+      "sha256": "486b67c5de11bae360a8a17db5d0f556dc7387a13885362d79d80ff6cee52a5a"
+    },
+    {
+      "path": "final/built-final/dist/html-to-image.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/dist/html-to-image.js.map",
+      "bytes": 126502,
+      "sha256": "9eb6910f38d291c48bd622a37bb53abfcc8012aebbc2a01060641e6db1cce7bc"
+    },
+    {
+      "path": "final/built-final/es/apply-style.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/apply-style.d.ts",
+      "bytes": 132,
+      "sha256": "fde145d40d112f268b619465a2b68e19544acfc32d7768189df9cb8439b8bb88"
+    },
+    {
+      "path": "final/built-final/es/apply-style.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/apply-style.js",
+      "bytes": 721,
+      "sha256": "13191d189820e317dc2a822e4b02e0f93b5db1040116179c1b6f1ba6444b51cb"
+    },
+    {
+      "path": "final/built-final/es/apply-style.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/apply-style.js.map",
+      "bytes": 910,
+      "sha256": "be66e38cbe703d402c29b6884b5aaa18ee0f867023eb567164fd78ba9d3cc6e6"
+    },
+    {
+      "path": "final/built-final/es/capture.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/capture.d.ts",
+      "bytes": 241,
+      "sha256": "3d384f7de2014bff2a7a25c0f4ab7ad273ce7c4f7b6fad6a8500b9e2cdcb83f1"
+    },
+    {
+      "path": "final/built-final/es/capture.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/capture.js",
+      "bytes": 8330,
+      "sha256": "c0ea56d4e3061b83e86cf201398a834cc0dd308c4b5725ce27b19e7fa2a327a1"
+    },
+    {
+      "path": "final/built-final/es/capture.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/capture.js.map",
+      "bytes": 7017,
+      "sha256": "d9585e3e50c3ed2684c5b7236327aa1231167309d82ec73f5274385cdf7e628a"
+    },
+    {
+      "path": "final/built-final/es/clone-fragments.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-fragments.d.ts",
+      "bytes": 484,
+      "sha256": "0aef926379d2501976963a84e8d40145ad12b91b8607fe56d71c1e3992f9fa5f"
+    },
+    {
+      "path": "final/built-final/es/clone-fragments.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-fragments.js",
+      "bytes": 5650,
+      "sha256": "a3ae1dd58c79601ea0e3bb7e5947bba83d74c7ad75a7b3f4dd6377c69e22e2b3"
+    },
+    {
+      "path": "final/built-final/es/clone-fragments.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-fragments.js.map",
+      "bytes": 4461,
+      "sha256": "f8b34d2f0ba313d448c4263638fd6d27fb1704ff2eb9cefbf69b1f886388d27c"
+    },
+    {
+      "path": "final/built-final/es/clone-node.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-node.d.ts",
+      "bytes": 334,
+      "sha256": "24025887e72a843532083da0896d92e1391332aedf1fc85b948c58ebd2e3a67f"
+    },
+    {
+      "path": "final/built-final/es/clone-node.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-node.js",
+      "bytes": 18548,
+      "sha256": "1bbd1744bbd67684d262d98b5549124faadc7891575136eadcf921f5709662c3"
+    },
+    {
+      "path": "final/built-final/es/clone-node.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-node.js.map",
+      "bytes": 15908,
+      "sha256": "130b9000d38baa7b734ba2292238108ea26952041a631e625bb844c78849912c"
+    },
+    {
+      "path": "final/built-final/es/clone-pseudos.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-pseudos.d.ts",
+      "bytes": 134,
+      "sha256": "8b5c0d9ddfdaff1f6da0c22c97218ee30d29bb35315f847c45dd11f0b91d2c1a"
+    },
+    {
+      "path": "final/built-final/es/clone-pseudos.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-pseudos.js",
+      "bytes": 2208,
+      "sha256": "eb1b1b048df443ebdc809299b929ad0fbba71f82d16b1f6201d5f03fa5e9bfe5"
+    },
+    {
+      "path": "final/built-final/es/clone-pseudos.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-pseudos.js.map",
+      "bytes": 2278,
+      "sha256": "b81353e11f0c17eb9c569ed31318a7098ab62a2846687d9298d09c8ff4be7397"
+    },
+    {
+      "path": "final/built-final/es/clone-scroll.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-scroll.d.ts",
+      "bytes": 220,
+      "sha256": "8a26fd07da3a3b82619f1b71e0478bfb89f87d0dc8d14c180150b4fbff5efecd"
+    },
+    {
+      "path": "final/built-final/es/clone-scroll.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-scroll.js",
+      "bytes": 14418,
+      "sha256": "1a68eb98d0fc70246b0a5ed4275838553bd7bec14db0e370c21e0639c79742df"
+    },
+    {
+      "path": "final/built-final/es/clone-scroll.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/clone-scroll.js.map",
+      "bytes": 11875,
+      "sha256": "dd58bcc880a18712dd07160b390c4c9cf339b44b633e5d7e0bc1897a7db6110e"
+    },
+    {
+      "path": "final/built-final/es/dataurl.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/dataurl.d.ts",
+      "bytes": 644,
+      "sha256": "822efbe9bbf13893b2a82b2caf84db98b56f3dcba0ce3d1fd0ff213ec29e1bf0"
+    },
+    {
+      "path": "final/built-final/es/dataurl.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/dataurl.js",
+      "bytes": 1887,
+      "sha256": "4bf48b34633a09acd2b71de71f3cc4cea6fa7247ca72cfc4ac103e2b9f5100ac"
+    },
+    {
+      "path": "final/built-final/es/dataurl.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/dataurl.js.map",
+      "bytes": 1882,
+      "sha256": "d7cbad51e098fd812ff0bc1aa06128a212fcb2e92c97ed784a112a99e1fd341d"
+    },
+    {
+      "path": "final/built-final/es/document.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/document.d.ts",
+      "bytes": 163,
+      "sha256": "7ee0b2bd8ed309b879fb7362eea6e108fc53e199f329449d67d95212ecd62987"
+    },
+    {
+      "path": "final/built-final/es/document.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/document.js",
+      "bytes": 199,
+      "sha256": "72a420971b2b50fbad0c016c8b8bff4975758505e0d9109017565eb62fa2ab24"
+    },
+    {
+      "path": "final/built-final/es/document.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/document.js.map",
+      "bytes": 208,
+      "sha256": "85e21e2aaf0db063d4f9d89ce22d9b9f97612cd90c8ff7bdae5eb37fcc3fe6db"
+    },
+    {
+      "path": "final/built-final/es/dom.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/dom.d.ts",
+      "bytes": 919,
+      "sha256": "1c3f16e746fb58f8d2dd029024f8ffee1a55cbba4c796c7746d722230087fce7"
+    },
+    {
+      "path": "final/built-final/es/dom.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/dom.js",
+      "bytes": 1936,
+      "sha256": "f2a32c68a782c37cccb4768e57ed04ae11b9d79bb811f0aeb03877c44429cf55"
+    },
+    {
+      "path": "final/built-final/es/dom.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/dom.js.map",
+      "bytes": 1502,
+      "sha256": "ace28b2b49f05bee379ebc260c6713a9cb87c2af29e2465dc877c3a395e299e3"
+    },
+    {
+      "path": "final/built-final/es/embed-images.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-images.d.ts",
+      "bytes": 146,
+      "sha256": "529b4f7b106f678985cb8b90687ebaa3ad3c94766aa70f956a645d9cbf828a67"
+    },
+    {
+      "path": "final/built-final/es/embed-images.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-images.js",
+      "bytes": 6763,
+      "sha256": "07f8851c7feb42fbd614d9aab439684ee3d3a913f36204cf90eb8ad495bcbc61"
+    },
+    {
+      "path": "final/built-final/es/embed-images.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-images.js.map",
+      "bytes": 6347,
+      "sha256": "f6a04a12bde424be45f09a2030c3d92e4dedd6aba67bafa9bb41bf764c4cafdd"
+    },
+    {
+      "path": "final/built-final/es/embed-resources.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-resources.d.ts",
+      "bytes": 518,
+      "sha256": "9e465157b9fd7f9db1210e2e13f8561a03eeadced54cb48a09b336211dc9dd31"
+    },
+    {
+      "path": "final/built-final/es/embed-resources.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-resources.js",
+      "bytes": 2492,
+      "sha256": "b0200b9ec8ed5c1f845845ab7080610050c15d97a2a2a5bafb5adbfd425f54c9"
+    },
+    {
+      "path": "final/built-final/es/embed-resources.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-resources.js.map",
+      "bytes": 2614,
+      "sha256": "4b17798ae9512b2bd66c3910cac411e60f5b20344b633538505f5f8566c2bc6c"
+    },
+    {
+      "path": "final/built-final/es/embed-webfonts.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-webfonts.d.ts",
+      "bytes": 465,
+      "sha256": "b9001f2e5c96f9b1b1265773cf306c5299890708006c94613edac708a1c2a630"
+    },
+    {
+      "path": "final/built-final/es/embed-webfonts.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-webfonts.js",
+      "bytes": 18403,
+      "sha256": "53fe5e1d61eb550a9c66250805f71ee14a77821a32316ba44c2e902e355a16ac"
+    },
+    {
+      "path": "final/built-final/es/embed-webfonts.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/embed-webfonts.js.map",
+      "bytes": 17928,
+      "sha256": "c73d652d76f93065a34c9c3dbedae2a085bdc16c5b78faa527416ba38a3f8ad4"
+    },
+    {
+      "path": "final/built-final/es/index.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/index.d.ts",
+      "bytes": 1222,
+      "sha256": "5723dbdbe240c179595b06fe77606250da7e968162783dabc253bd344a2e239e"
+    },
+    {
+      "path": "final/built-final/es/index.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/index.js",
+      "bytes": 993,
+      "sha256": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8"
+    },
+    {
+      "path": "final/built-final/es/index.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/index.js.map",
+      "bytes": 1145,
+      "sha256": "4b4e915eae1d623bfa96516c08a725d77d607552b0a73bc7ebe895800d71a1fd"
+    },
+    {
+      "path": "final/built-final/es/mimes.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/mimes.d.ts",
+      "bytes": 58,
+      "sha256": "c28a887f9e8e81bec306c5fa30354d80631dba3b36297478b8663f4d9bc6ffd8"
+    },
+    {
+      "path": "final/built-final/es/mimes.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/mimes.js",
+      "bytes": 616,
+      "sha256": "8d6a4a9d628422ff83c661444a27ab7f72de9f2cecc23a330be2289ff2198659"
+    },
+    {
+      "path": "final/built-final/es/mimes.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/mimes.js.map",
+      "bytes": 744,
+      "sha256": "a6060614d18e7eee547879bc933a30b23c30b2847f5e1118bc49a9b93e64226b"
+    },
+    {
+      "path": "final/built-final/es/package.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/package.json",
+      "bytes": 18,
+      "sha256": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae"
+    },
+    {
+      "path": "final/built-final/es/renderer.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/renderer.d.ts",
+      "bytes": 123,
+      "sha256": "becbdaa246877e156938346c67de17083edd8ca09e4c0f330f5eb0a7f0ce1517"
+    },
+    {
+      "path": "final/built-final/es/renderer.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/renderer.js",
+      "bytes": 2923,
+      "sha256": "9bc4fec2a07ecfd3ba0c67f4dcfd9cc352be128d9a45e12dc77ae65fc1773d7f"
+    },
+    {
+      "path": "final/built-final/es/renderer.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/renderer.js.map",
+      "bytes": 3329,
+      "sha256": "23fe6c375163ae63b210d2aaa7a443581e22579ab15e2e01894c6a0dd765cf8e"
+    },
+    {
+      "path": "final/built-final/es/resource-loader.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/resource-loader.d.ts",
+      "bytes": 932,
+      "sha256": "eafa4765961aba593c726ab5d130eb7e2225586d2dc34159ec9538782172e9e6"
+    },
+    {
+      "path": "final/built-final/es/resource-loader.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/resource-loader.js",
+      "bytes": 6431,
+      "sha256": "e06de02bdb332ecc9c88c83f2dce1f4e81a5fee8b3a821d1975bcac23b3f95d2"
+    },
+    {
+      "path": "final/built-final/es/resource-loader.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/resource-loader.js.map",
+      "bytes": 6603,
+      "sha256": "7fad5f9afa27d50ab540aa63d63d767f871e088fdfcb5c5a0c07d4489fde991a"
+    },
+    {
+      "path": "final/built-final/es/svg-references.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-references.d.ts",
+      "bytes": 422,
+      "sha256": "2d02765d679d3d49f3b4bffe551d811d59f873ee919a354e4db7cf361f6de71b"
+    },
+    {
+      "path": "final/built-final/es/svg-references.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-references.js",
+      "bytes": 24085,
+      "sha256": "425f193811a1d182bd136c208f72b27742c49c91a1438afc0b9741c34df54283"
+    },
+    {
+      "path": "final/built-final/es/svg-references.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-references.js.map",
+      "bytes": 22466,
+      "sha256": "0d40c8cd03510f82abca9c0454e17ec9596304949c45344b2c309e215880c1f4"
+    },
+    {
+      "path": "final/built-final/es/svg-style-imports.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-style-imports.d.ts",
+      "bytes": 536,
+      "sha256": "df705d705acd13bf800d3fca9d5cf072946caae3c66ce87aa34ed261cb7c4049"
+    },
+    {
+      "path": "final/built-final/es/svg-style-imports.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-style-imports.js",
+      "bytes": 13232,
+      "sha256": "5430ec6e8e0d52a60fd594986a9fbc9be960dfce661e26e1b89faddfd9daaba5"
+    },
+    {
+      "path": "final/built-final/es/svg-style-imports.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-style-imports.js.map",
+      "bytes": 12212,
+      "sha256": "5180bba4d672ba3f7eda0031cd725dd758973b510681e15d72f77c003bc0c5d2"
+    },
+    {
+      "path": "final/built-final/es/svg-style-scope.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-style-scope.d.ts",
+      "bytes": 1512,
+      "sha256": "369f24bc05ef3f1f0662e1264202604f9bfa4203ccd0b28b5f555683c481d167"
+    },
+    {
+      "path": "final/built-final/es/svg-style-scope.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-style-scope.js",
+      "bytes": 27589,
+      "sha256": "520896fc9011b7baefe3ae85447453d62dded26bd161d636b7999cc61f7419af"
+    },
+    {
+      "path": "final/built-final/es/svg-style-scope.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/svg-style-scope.js.map",
+      "bytes": 24459,
+      "sha256": "274e7de8c3c17015dfd41b29630cf3feb3aa4fe02c8047935f317b36283f763e"
+    },
+    {
+      "path": "final/built-final/es/task.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/task.d.ts",
+      "bytes": 1420,
+      "sha256": "2aaa83381672c9566e44a022d17e7f4f7ca54fd72d3af91581edcd07b4959347"
+    },
+    {
+      "path": "final/built-final/es/task.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/task.js",
+      "bytes": 8792,
+      "sha256": "e703a3b7a4c3d091b9815e98912fc004fa2ee08b2b04ae26f9a76ede6510e94c"
+    },
+    {
+      "path": "final/built-final/es/task.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/task.js.map",
+      "bytes": 8227,
+      "sha256": "a95a994ed5587dc2fc4786a2350df60a50f7a8a4b99873b465818dd0ea711feb"
+    },
+    {
+      "path": "final/built-final/es/types.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/types.d.ts",
+      "bytes": 7222,
+      "sha256": "c1e28de10196498db1acf065c7cd79224fb85aecb1b19a00644a03ef1d877303"
+    },
+    {
+      "path": "final/built-final/es/types.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/types.js",
+      "bytes": 44,
+      "sha256": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2"
+    },
+    {
+      "path": "final/built-final/es/types.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/types.js.map",
+      "bytes": 102,
+      "sha256": "a7de897b48fe57bf54d6f84169135ff2e89e2fc95ea0a0a815761cc29a41efee"
+    },
+    {
+      "path": "final/built-final/es/util.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/util.d.ts",
+      "bytes": 1326,
+      "sha256": "7bcce8ec333567a425f719bbe14cb5c5f8a865bbb3ffd14873ac24439eca5ffb"
+    },
+    {
+      "path": "final/built-final/es/util.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/util.js",
+      "bytes": 10300,
+      "sha256": "6c99e525ab1983853cf357c187a64bc6781e46aef29edff86f2dc9bc7fec8a2a"
+    },
+    {
+      "path": "final/built-final/es/util.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/es/util.js.map",
+      "bytes": 9755,
+      "sha256": "35cc4c326bb2d677fe941660a664809c1ad3c8cd242938e6b83d9e4309df8e0c"
+    },
+    {
+      "path": "final/built-final/index.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/index.json",
+      "bytes": 20819,
+      "sha256": "efc9a8f65688d613cd1aef5a0b8617af2f3786f6c6ac43122d8268ff113f585a"
+    },
+    {
+      "path": "final/built-final/lib/apply-style.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/apply-style.d.ts",
+      "bytes": 132,
+      "sha256": "fde145d40d112f268b619465a2b68e19544acfc32d7768189df9cb8439b8bb88"
+    },
+    {
+      "path": "final/built-final/lib/apply-style.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/apply-style.js",
+      "bytes": 890,
+      "sha256": "ac529bba101d7950639200e4741e9c549a624fa9af9ee0d8ba3b9b4c4e37ce4c"
+    },
+    {
+      "path": "final/built-final/lib/apply-style.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/apply-style.js.map",
+      "bytes": 897,
+      "sha256": "336e87cc856d28328a035a4116cecc6034ab8b4f9f0c36ed8bc1709e422808e3"
+    },
+    {
+      "path": "final/built-final/lib/capture.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/capture.d.ts",
+      "bytes": 241,
+      "sha256": "3d384f7de2014bff2a7a25c0f4ab7ad273ce7c4f7b6fad6a8500b9e2cdcb83f1"
+    },
+    {
+      "path": "final/built-final/lib/capture.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/capture.js",
+      "bytes": 18756,
+      "sha256": "56b44d2f09b3476e646400b856d37e3fe7983e92c5f9f7b0094ae67e318c411c"
+    },
+    {
+      "path": "final/built-final/lib/capture.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/capture.js.map",
+      "bytes": 7196,
+      "sha256": "b7678984d85fdcfc6d30314678c7d26fc0de209c454d090fcadc82985b73334c"
+    },
+    {
+      "path": "final/built-final/lib/clone-fragments.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-fragments.d.ts",
+      "bytes": 484,
+      "sha256": "0aef926379d2501976963a84e8d40145ad12b91b8607fe56d71c1e3992f9fa5f"
+    },
+    {
+      "path": "final/built-final/lib/clone-fragments.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-fragments.js",
+      "bytes": 6218,
+      "sha256": "5f2cd9fd9ca353216d4e7ac96a1be7a2095b3c6e2f588894677dd6cb0b9c6d54"
+    },
+    {
+      "path": "final/built-final/lib/clone-fragments.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-fragments.js.map",
+      "bytes": 4484,
+      "sha256": "ecd9b5f2cd72641297dae52dfe0e3678a23a9f66ba31893a63aa70e761812f72"
+    },
+    {
+      "path": "final/built-final/lib/clone-node.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-node.d.ts",
+      "bytes": 334,
+      "sha256": "24025887e72a843532083da0896d92e1391332aedf1fc85b948c58ebd2e3a67f"
+    },
+    {
+      "path": "final/built-final/lib/clone-node.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-node.js",
+      "bytes": 28335,
+      "sha256": "45972c237d512a34c6c6e509849e4e4d3cabf5bd20f9081e12884973fe2e3a4f"
+    },
+    {
+      "path": "final/built-final/lib/clone-node.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-node.js.map",
+      "bytes": 16555,
+      "sha256": "69f494e96330bd069af2d78c00fe85bd9773ee4c1ee2120796c36c34075a83fc"
+    },
+    {
+      "path": "final/built-final/lib/clone-pseudos.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-pseudos.d.ts",
+      "bytes": 134,
+      "sha256": "8b5c0d9ddfdaff1f6da0c22c97218ee30d29bb35315f847c45dd11f0b91d2c1a"
+    },
+    {
+      "path": "final/built-final/lib/clone-pseudos.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-pseudos.js",
+      "bytes": 2585,
+      "sha256": "5bfbcc59a65e1a79515f07dd468a509a9784f3926778b5ff4f27a2fe74cd5e3b"
+    },
+    {
+      "path": "final/built-final/lib/clone-pseudos.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-pseudos.js.map",
+      "bytes": 2244,
+      "sha256": "8c6c5a058264ad6256a414ee375f4b1ef8b04fb9fd42fc8dd842628d50dd2404"
+    },
+    {
+      "path": "final/built-final/lib/clone-scroll.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-scroll.d.ts",
+      "bytes": 220,
+      "sha256": "8a26fd07da3a3b82619f1b71e0478bfb89f87d0dc8d14c180150b4fbff5efecd"
+    },
+    {
+      "path": "final/built-final/lib/clone-scroll.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-scroll.js",
+      "bytes": 16846,
+      "sha256": "f981cc8c964f8092811955faf07cfeaad5558f7a3c58f5ace92834fd585871a0"
+    },
+    {
+      "path": "final/built-final/lib/clone-scroll.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/clone-scroll.js.map",
+      "bytes": 12409,
+      "sha256": "403c13dea69013ade5bb2e24c4c9c7f9f70e635c4febc66e0c994a6d06db0851"
+    },
+    {
+      "path": "final/built-final/lib/dataurl.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/dataurl.d.ts",
+      "bytes": 644,
+      "sha256": "822efbe9bbf13893b2a82b2caf84db98b56f3dcba0ce3d1fd0ff213ec29e1bf0"
+    },
+    {
+      "path": "final/built-final/lib/dataurl.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/dataurl.js",
+      "bytes": 6380,
+      "sha256": "6418d0babd6b72a5fa072f7cc758b2e5758a31fbaac41008f124418b84425f4a"
+    },
+    {
+      "path": "final/built-final/lib/dataurl.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/dataurl.js.map",
+      "bytes": 1982,
+      "sha256": "3b748d3684048d4c6969a87f080ce006fef833adc0cfe9584ea861090754c515"
+    },
+    {
+      "path": "final/built-final/lib/document.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/document.d.ts",
+      "bytes": 163,
+      "sha256": "7ee0b2bd8ed309b879fb7362eea6e108fc53e199f329449d67d95212ecd62987"
+    },
+    {
+      "path": "final/built-final/lib/document.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/document.js",
+      "bytes": 667,
+      "sha256": "a54ef8ad04e4803d3564bf8b19c5457e05f213db094656ff201dfb860ec322a1"
+    },
+    {
+      "path": "final/built-final/lib/document.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/document.js.map",
+      "bytes": 192,
+      "sha256": "4ebf2b87ad7e1f2cc959cdee0983ec3013579b8814a2242a5c507f0e65b4c13d"
+    },
+    {
+      "path": "final/built-final/lib/dom.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/dom.d.ts",
+      "bytes": 919,
+      "sha256": "1c3f16e746fb58f8d2dd029024f8ffee1a55cbba4c796c7746d722230087fce7"
+    },
+    {
+      "path": "final/built-final/lib/dom.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/dom.js",
+      "bytes": 2397,
+      "sha256": "b144018fe2c78c34f4483abcce9d1553536cd880a8046ad612c78ede63b99d14"
+    },
+    {
+      "path": "final/built-final/lib/dom.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/dom.js.map",
+      "bytes": 1601,
+      "sha256": "ad70136335f026ee883882cde39bd9281c31ae32186d66feec0a24b9e381d5dc"
+    },
+    {
+      "path": "final/built-final/lib/embed-images.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-images.d.ts",
+      "bytes": 146,
+      "sha256": "529b4f7b106f678985cb8b90687ebaa3ad3c94766aa70f956a645d9cbf828a67"
+    },
+    {
+      "path": "final/built-final/lib/embed-images.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-images.js",
+      "bytes": 17538,
+      "sha256": "0b107056342d3554ad733b97ff9babb94e15b24088419576210459025f195f5d"
+    },
+    {
+      "path": "final/built-final/lib/embed-images.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-images.js.map",
+      "bytes": 6800,
+      "sha256": "2f9fc0bb9e000a85f4725baa8684a80e708260daa4e836f9aae2c4539d76a91b"
+    },
+    {
+      "path": "final/built-final/lib/embed-resources.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-resources.d.ts",
+      "bytes": 518,
+      "sha256": "9e465157b9fd7f9db1210e2e13f8561a03eeadced54cb48a09b336211dc9dd31"
+    },
+    {
+      "path": "final/built-final/lib/embed-resources.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-resources.js",
+      "bytes": 6486,
+      "sha256": "af6510622a230d396f6ead360451fcc5f211dae2e6485dc7d655ef02d1fc3299"
+    },
+    {
+      "path": "final/built-final/lib/embed-resources.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-resources.js.map",
+      "bytes": 2604,
+      "sha256": "c8a74625013bb4de6a78d1c2021e63f18da674245e0df7c948cb23f761a04045"
+    },
+    {
+      "path": "final/built-final/lib/embed-webfonts.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-webfonts.d.ts",
+      "bytes": 465,
+      "sha256": "b9001f2e5c96f9b1b1265773cf306c5299890708006c94613edac708a1c2a630"
+    },
+    {
+      "path": "final/built-final/lib/embed-webfonts.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-webfonts.js",
+      "bytes": 33040,
+      "sha256": "edc6677a4b8660ae2d1b4c20922dd34476fd1ab483c1065309b92d35d3e38cae"
+    },
+    {
+      "path": "final/built-final/lib/embed-webfonts.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/embed-webfonts.js.map",
+      "bytes": 18304,
+      "sha256": "b5c4bf5b366ca9331856f8955483d9824d2174422ec9dc43a82d6c725273053a"
+    },
+    {
+      "path": "final/built-final/lib/index.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/index.d.ts",
+      "bytes": 1222,
+      "sha256": "5723dbdbe240c179595b06fe77606250da7e968162783dabc253bd344a2e239e"
+    },
+    {
+      "path": "final/built-final/lib/index.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/index.js",
+      "bytes": 1757,
+      "sha256": "afaf272a39a8c63582e202f4c7c2941dd6fdadedeccee8d49c7510bf1b47394f"
+    },
+    {
+      "path": "final/built-final/lib/index.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/index.js.map",
+      "bytes": 1322,
+      "sha256": "c58f6a94b094d94a2ebab05e98715ceadc8e86c9d2e6d97662c34c5026b5f37b"
+    },
+    {
+      "path": "final/built-final/lib/mimes.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/mimes.d.ts",
+      "bytes": 58,
+      "sha256": "c28a887f9e8e81bec306c5fa30354d80631dba3b36297478b8663f4d9bc6ffd8"
+    },
+    {
+      "path": "final/built-final/lib/mimes.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/mimes.js",
+      "bytes": 711,
+      "sha256": "4dc007171c832f373d6756c31d5b2974d5af9124ea3559b313cc4fd993e7e6bc"
+    },
+    {
+      "path": "final/built-final/lib/mimes.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/mimes.js.map",
+      "bytes": 755,
+      "sha256": "ea9bb04f01bdaae8b5923408a34f591ae5e7daf4a8857e592bdd5f099a60a836"
+    },
+    {
+      "path": "final/built-final/lib/renderer.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/renderer.d.ts",
+      "bytes": 123,
+      "sha256": "becbdaa246877e156938346c67de17083edd8ca09e4c0f330f5eb0a7f0ce1517"
+    },
+    {
+      "path": "final/built-final/lib/renderer.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/renderer.js",
+      "bytes": 9112,
+      "sha256": "175a9b04384c4b6df2944e4dc23c7812a53dad31d80c368d7272323f5d5391d2"
+    },
+    {
+      "path": "final/built-final/lib/renderer.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/renderer.js.map",
+      "bytes": 3552,
+      "sha256": "e2a37a942135c8736a99195ec2d3d6b83d9b4b1710c9519fa08957d339422d50"
+    },
+    {
+      "path": "final/built-final/lib/resource-loader.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/resource-loader.d.ts",
+      "bytes": 932,
+      "sha256": "eafa4765961aba593c726ab5d130eb7e2225586d2dc34159ec9538782172e9e6"
+    },
+    {
+      "path": "final/built-final/lib/resource-loader.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/resource-loader.js",
+      "bytes": 13912,
+      "sha256": "1eb93762b8d2ba046eca4a3cd8d285ba0945d966d894eaacca3189e1d368cf49"
+    },
+    {
+      "path": "final/built-final/lib/resource-loader.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/resource-loader.js.map",
+      "bytes": 6669,
+      "sha256": "1ef8b9138d2518d2ca3170d29d09815acdb0066ac826f483f4456fbc4f58197b"
+    },
+    {
+      "path": "final/built-final/lib/svg-references.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-references.d.ts",
+      "bytes": 422,
+      "sha256": "2d02765d679d3d49f3b4bffe551d811d59f873ee919a354e4db7cf361f6de71b"
+    },
+    {
+      "path": "final/built-final/lib/svg-references.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-references.js",
+      "bytes": 49959,
+      "sha256": "d5cf7a40fdc65fc2ae4e3c2ba113fcb3195445a200a109f3fbc5c3f19e4df441"
+    },
+    {
+      "path": "final/built-final/lib/svg-references.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-references.js.map",
+      "bytes": 22638,
+      "sha256": "f57a365b9516c0060efa10b9d96bf94e9fa99e347fcbbdcafc24235f10490928"
+    },
+    {
+      "path": "final/built-final/lib/svg-style-imports.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-style-imports.d.ts",
+      "bytes": 536,
+      "sha256": "df705d705acd13bf800d3fca9d5cf072946caae3c66ce87aa34ed261cb7c4049"
+    },
+    {
+      "path": "final/built-final/lib/svg-style-imports.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-style-imports.js",
+      "bytes": 23218,
+      "sha256": "29bb89e100ba242c5577a5b85d0710544b4ce7206f26adc7f504b323652ab058"
+    },
+    {
+      "path": "final/built-final/lib/svg-style-imports.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-style-imports.js.map",
+      "bytes": 12150,
+      "sha256": "3789a070d1c2bba18ee107ef595d0ae2cd966b5f94a23d71c3a5eed306b75f07"
+    },
+    {
+      "path": "final/built-final/lib/svg-style-scope.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-style-scope.d.ts",
+      "bytes": 1512,
+      "sha256": "369f24bc05ef3f1f0662e1264202604f9bfa4203ccd0b28b5f555683c481d167"
+    },
+    {
+      "path": "final/built-final/lib/svg-style-scope.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-style-scope.js",
+      "bytes": 44607,
+      "sha256": "81b7e7eb6c347172aadf65195e0dba6ce4dc393e536b412a1be554a5c31dd083"
+    },
+    {
+      "path": "final/built-final/lib/svg-style-scope.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/svg-style-scope.js.map",
+      "bytes": 25339,
+      "sha256": "2c6c7cb1ffbf5caee6ea23229b0c79fa51d8ac44210392385226d4c8ad16b797"
+    },
+    {
+      "path": "final/built-final/lib/task.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/task.d.ts",
+      "bytes": 1420,
+      "sha256": "2aaa83381672c9566e44a022d17e7f4f7ca54fd72d3af91581edcd07b4959347"
+    },
+    {
+      "path": "final/built-final/lib/task.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/task.js",
+      "bytes": 13926,
+      "sha256": "f3ebee9242c6b75c0877dbd54ded5f665bfb5f35c4e67f8ec7c91f7f7de964d5"
+    },
+    {
+      "path": "final/built-final/lib/task.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/task.js.map",
+      "bytes": 8272,
+      "sha256": "c1fd39b589db07e37a1935af27853e726559e016b910d06952c190f829682643"
+    },
+    {
+      "path": "final/built-final/lib/types.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/types.d.ts",
+      "bytes": 7222,
+      "sha256": "c1e28de10196498db1acf065c7cd79224fb85aecb1b19a00644a03ef1d877303"
+    },
+    {
+      "path": "final/built-final/lib/types.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/types.js",
+      "bytes": 110,
+      "sha256": "b0d2bc4142d0c62d43f996aaeb64f22c4889ac853f8a3765758b505d972d0149"
+    },
+    {
+      "path": "final/built-final/lib/types.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/types.js.map",
+      "bytes": 102,
+      "sha256": "a7de897b48fe57bf54d6f84169135ff2e89e2fc95ea0a0a815761cc29a41efee"
+    },
+    {
+      "path": "final/built-final/lib/util.d.ts",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/util.d.ts",
+      "bytes": 1326,
+      "sha256": "7bcce8ec333567a425f719bbe14cb5c5f8a865bbb3ffd14873ac24439eca5ffb"
+    },
+    {
+      "path": "final/built-final/lib/util.js",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/util.js",
+      "bytes": 15540,
+      "sha256": "e36c1fbddb5f83a3f5ee185aeff38cb568aa1ca40740d3458cc3e4782356926b"
+    },
+    {
+      "path": "final/built-final/lib/util.js.map",
+      "original": "output/playwright/nested-external-fixture-final-20261129/built-final/lib/util.js.map",
+      "bytes": 10166,
+      "sha256": "bcb327bf7144ac09f98794d920b6f425839e6a69a72b1a23b6005dbb4d2ea4c3"
+    },
+    {
+      "path": "final/candidate.patch",
+      "original": "output/playwright/nested-external-fixture-final-20261129/candidate.patch",
+      "bytes": 2160,
+      "sha256": "ed5cfdfc4844af6595cc6b8911359e18738b29b722274b1895cb1f80dbd9a126"
+    },
+    {
+      "path": "final/cleanup-receipt.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/cleanup-receipt.json",
+      "bytes": 796,
+      "sha256": "e268d1d7097dcabd7cd2fbbfd802a549ab3943c1332bb9ec59a4736186a26a4e"
+    },
+    {
+      "path": "final/commit-receipt.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/commit-receipt.json",
+      "bytes": 809,
+      "sha256": "e165a8ea7c0114828f18252e18b8ebf4ccc201b81a830849fd651fc08b1a4e11"
+    },
+    {
+      "path": "final/default.log",
+      "original": "output/playwright/nested-external-fixture-final-20261129/default.log",
+      "bytes": 1377,
+      "sha256": "dfbb3b96576cca586998678a8ccc5735a64c4d862df74047b2e6bc17f74c15e2"
+    },
+    {
+      "path": "final/full-completed.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/full-completed.json",
+      "bytes": 3461,
+      "sha256": "ad95a771a57eea832c4ef0327ae166419539295d322ac808ba68a4f0850b8533"
+    },
+    {
+      "path": "final/full-input-manifest.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/full-input-manifest.json",
+      "bytes": 46692,
+      "sha256": "0b8ac55b5c32d8032f56617b53658d0922c2e94cc70d5d81234bbd0f1a1587ba"
+    },
+    {
+      "path": "final/full-live.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/full-live.json",
+      "bytes": 778,
+      "sha256": "fbf244169f387dd125a1a48573564cdb8e86386e34894707f36dc765d810e0d7"
+    },
+    {
+      "path": "final/full-receipts.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/full-receipts.json",
+      "bytes": 2982,
+      "sha256": "5a17db742a1d01b0617bdd078210aea93f58c7db686a1e2d5df899c694418f83"
+    },
+    {
+      "path": "final/lint.log",
+      "original": "output/playwright/nested-external-fixture-final-20261129/lint.log",
+      "bytes": 366,
+      "sha256": "bed99d7378ea32921098c56c6fee01598dd79a5faa9e8f954daa43fde0ede4fb"
+    },
+    {
+      "path": "final/lock-identity.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/lock-identity.json",
+      "bytes": 497,
+      "sha256": "708a2082dddcaf4e2cb4501857144202a34348d5e9e8cd1a6c7e5ba9f4d91efa"
+    },
+    {
+      "path": "final/package-browser.log",
+      "original": "output/playwright/nested-external-fixture-final-20261129/package-browser.log",
+      "bytes": 24079,
+      "sha256": "634141e2365f96c667bed4dfe9a7adfe9194d6cb228e5415a85956b7f3dc868d"
+    },
+    {
+      "path": "final/package-consumers.log",
+      "original": "output/playwright/nested-external-fixture-final-20261129/package-consumers.log",
+      "bytes": 227,
+      "sha256": "e0ac3fc16885ded5cfc4ad7faac0435f7be8b6c8fa7f102c3d30f9801d0d08f2"
+    },
+    {
+      "path": "final/package-results.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/package-results.json",
+      "bytes": 352917,
+      "sha256": "fde60deef1803dffabbc1371862a8a26cd625cb220905c134366d07ccc54a81c"
+    },
+    {
+      "path": "final/package-test-results/.last-run.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/package-test-results/.last-run.json",
+      "bytes": 45,
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "path": "final/push-receipt.json",
+      "original": "output/playwright/nested-external-fixture-final-20261129/push-receipt.json",
+      "bytes": 369,
+      "sha256": "5cffabf4ac5f8840baae247f801348f68d509a9dd5639e88328206069171a9a9"
+    },
+    {
+      "path": "final/run-full.py",
+      "original": "output/playwright/nested-external-fixture-final-20261129/run-full.py",
+      "bytes": 3822,
+      "sha256": "a732cf56c412f91df7b19fc95f4e25ce7c2bb6262063abd8112842c8bc42afc3"
+    },
+    {
+      "path": "final/seal.py",
+      "original": "output/playwright/nested-external-fixture-final-20261129/seal.py",
+      "bytes": 5465,
+      "sha256": "8edeff619d63e2a82d511ff4a9bd9d24f113734ab6e79fea7fe0d4a873233665"
+    },
+    {
+      "path": "final/source-final/test/browser/fixtures/svg-native-styles.mjs",
+      "original": "output/playwright/nested-external-fixture-final-20261129/source-final/test/browser/fixtures/svg-native-styles.mjs",
+      "bytes": 16218,
+      "sha256": "b36487a0561cb1ff329ec6f1ddbaf9960bf540940d7460374b28400d1dc11792"
+    },
+    {
+      "path": "final/verify-archive.py",
+      "original": "output/playwright/nested-external-fixture-final-20261129/verify-archive.py",
+      "bytes": 980,
+      "sha256": "3f5247e3b5ebc640f28955f5501a4744fd6866440ed8ac8ae59ac1a59792ca77"
+    },
+    {
+      "path": "original-dce-failure/commit-receipt.json",
+      "original": "output/playwright/fragmented-block-size-20261129/native-metadata-final/commit-receipt.json",
+      "bytes": 1356,
+      "sha256": "6b727a0048575dc28c057af2577838c431318fde356d3dda777dc1e665292edd"
+    },
+    {
+      "path": "original-dce-failure/default.log",
+      "original": "output/playwright/fragmented-block-size-20261129/native-metadata-final/default.log",
+      "bytes": 6618,
+      "sha256": "b811c05b2b8f38d031cd4910177160ce1d571c650f8f3704071c0df253b2b50a"
+    },
+    {
+      "path": "original-dce-failure/external-SVG-nested-external-preserves-current-native-page-pixels.png",
+      "original": "output/playwright/fragmented-block-size-20261129/native-metadata-final/source-failure/external-SVG-nested-external-preserves-current-native-page-pixels.png",
+      "bytes": 3219,
+      "sha256": "99a021f65820861ea7929b52cc75a46cdc57aa55e4639acdb46f4af73959fe4a"
+    },
+    {
+      "path": "original-dce-failure/firefox-external-style-nested-external-capture.png",
+      "original": "output/playwright/fragmented-block-size-20261129/native-metadata-final/source-failure/firefox-external-style-nested-external-capture.png",
+      "bytes": 136,
+      "sha256": "16eca48684a29c1b05ab766c0f0d51805b8a60817ad3a46d9d1fda5bae442ffe"
+    },
+    {
+      "path": "original-dce-failure/firefox-external-style-nested-external-native.png",
+      "original": "output/playwright/fragmented-block-size-20261129/native-metadata-final/source-failure/firefox-external-style-nested-external-native.png",
+      "bytes": 155,
+      "sha256": "c28b0a94bec4709341529b598666ea83ebb4ad4c844652b2b594e107df0ab41d"
+    },
+    {
+      "path": "original-dce-failure/firefox-external-style-nested-external.json",
+      "original": "output/playwright/fragmented-block-size-20261129/native-metadata-final/source-failure/firefox-external-style-nested-external.json",
+      "bytes": 110495,
+      "sha256": "31a4a18e66053109cb55d830e44cd288f9f96f848d96c2ab6f2bb2799ab29872"
+    },
+    {
+      "path": "original-dce-failure/full-input-manifest.json",
+      "original": "output/playwright/fragmented-block-size-20261129/native-metadata-final/full-input-manifest.json",
+      "bytes": 46692,
+      "sha256": "2c6f882b306cb824de0a5785ddfc5b58d136ee7a542b4d8ac3b78e1a39f91012"
+    },
+    {
+      "path": "original-dce-failure/receipt.json",
+      "original": "output/playwright/fragmented-block-size-20261129/native-metadata-final/source-failure/receipt.json",
+      "bytes": 1479,
+      "sha256": "422a562308d1b45db2ffbdecf9680dea893427ce1b9caf0c9ce7e0651640a482"
+    }
+  ]
+}

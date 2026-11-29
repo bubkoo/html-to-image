@@ -1,0 +1,81 @@
+{
+  "createdUTC": "2026-11-29T08:16:17.571535+00:00",
+  "archiveSHA256": "73934cfe7bc2f839066faa264db9d51c42db05a064a1d539f166fb7eb9bca59f",
+  "files": [
+    {
+      "path": "codeql.yml",
+      "bytes": 849,
+      "sha256": "516000d654219bcc4dc9925780af1fc2dc1d1bdef41dd5479713d7faef755400"
+    },
+    {
+      "path": "collector.py",
+      "bytes": 1725,
+      "sha256": "ee8c380fcc24f7b8065c6a5104e3ef6c20950a975fd757ba20bb597d022e9dc0"
+    },
+    {
+      "path": "final/artifacts.json",
+      "bytes": 738,
+      "sha256": "2b6a34923212ce7d128db20faf867add2ea459592e3d46c9b313d681785b643a"
+    },
+    {
+      "path": "final/checks.json",
+      "bytes": 37487,
+      "sha256": "67f56275dd527ed4ddade70b04fb91ca71e73801adafcee24b83931d7d2c9393"
+    },
+    {
+      "path": "final/head.json",
+      "bytes": 1140,
+      "sha256": "1ca41e70d5aff40959aab2db26cd0101cd6018ffde2081e842c7d83d014476ba"
+    },
+    {
+      "path": "final/jobs.json",
+      "bytes": 4407,
+      "sha256": "c0ca7094bc3d68fafd3b3aad86223c433d5be2bcf62f8567e905b21d96e3c655"
+    },
+    {
+      "path": "final/merge.json",
+      "bytes": 2607,
+      "sha256": "29c94f248388a317a8b86bf66d944afd5a8a3eb811fdd598e5bd7c10daac0448"
+    },
+    {
+      "path": "final/pr.json",
+      "bytes": 19640,
+      "sha256": "09ced602783524899c97534c3674b8fa22a625d97567638440b311870e693c0c"
+    },
+    {
+      "path": "final/run.json",
+      "bytes": 12692,
+      "sha256": "88d606af131c49dfb36a27113e9f9390b4dd1859677760e0f6759eabba0fc32a"
+    },
+    {
+      "path": "final/statuses.json",
+      "bytes": 4965,
+      "sha256": "55b489c86a3dfd40f240feab0c6d505da0e34b0c456a4d5e6a7aa71528433912"
+    },
+    {
+      "path": "head-root-tree.json",
+      "bytes": 6169,
+      "sha256": "148e77740890e09d6bef11e6822ed316910d46d102e414a5cc22ff3de1299775"
+    },
+    {
+      "path": "job.log",
+      "bytes": 290639,
+      "sha256": "b0e1b7161c3eaac4301feb3072b59097bc6a4fb5bae75dd5982649ed430be1b0"
+    },
+    {
+      "path": "parent-root-tree.json",
+      "bytes": 6169,
+      "sha256": "6890fc530260bec32551a9e972a4f14bd0d7e2fa152500be41ced925da1bda71"
+    },
+    {
+      "path": "playwright-report.zip",
+      "bytes": 277640,
+      "sha256": "e7fb72ba55e417920848a9faeaf1e65f49ebd629e10a7fe205f7cdabacb03203"
+    },
+    {
+      "path": "zip-members.json",
+      "bytes": 2639,
+      "sha256": "0754ea832851d5b9537805f30f254408b882cd88dd45c151282fc9e29e948906"
+    }
+  ]
+}

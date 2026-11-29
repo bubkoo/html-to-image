@@ -1,0 +1,43 @@
+{
+  "recordedUTC": "2026-11-29T08:16:17.571535+00:00",
+  "pr": 658,
+  "draft": true,
+  "head": "ea167089b69932f00c78c9a9d7cded5309846d6c",
+  "parent": "dce76354d64fb2ed31dc5cab5a08f705fffb558c",
+  "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+  "testedMerge": "1c197be4644ff6193a771500b183c04266b498b8",
+  "tree": "07b7be7c717b2d401ccfe4516e5d504cc4f7d087",
+  "sourceTree": "aa9ff2fc87b4ce8e3049aba192441946a7e6ed7c",
+  "sourceAndDependencyTreesUnchangedFromDce": true,
+  "run": 46240719373,
+  "job": 141276666832,
+  "runAttempt": 1,
+  "conclusion": "success",
+  "coverage": {
+    "passed": 1345,
+    "skipped": 4
+  },
+  "source": {
+    "passed": 1226,
+    "skipped": 4
+  },
+  "packages": {
+    "passed": 192,
+    "skipped": 0
+  },
+  "artifact": {
+    "id": 15301937482,
+    "bytes": 277640,
+    "members": 14,
+    "sha256": "e7fb72ba55e417920848a9faeaf1e65f49ebd629e10a7fe205f7cdabacb03203",
+    "CRC": "passed"
+  },
+  "CodeQL": "not scheduled: master-only pull_request filter",
+  "Codecov": "upload queued successfully; external patch/project verdicts absent in saved readback",
+  "localEvidence": "../svg-nested-readiness-ea16708/assessment.json",
+  "oldDceFailure": "Retained; new controlled timing establishes fixture readiness gap without proving unique old-run cause or general inflight snapshot semantics.",
+  "payloadFiles": 15,
+  "verification": "python3 verify.py; standard-library-only archive hashes, exact merge/head/tree and checkout log, counts, same production/dependency trees, original ZIP hash/CRC/all14 member hashes.",
+  "npmPublished": false,
+  "merged": false
+}
