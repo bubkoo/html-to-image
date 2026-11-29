@@ -1,0 +1,41 @@
+{
+  "recordedUTC": "2026-11-29T07:46:49.855808+00:00",
+  "pr": 658,
+  "draft": true,
+  "head": "dce76354d64fb2ed31dc5cab5a08f705fffb558c",
+  "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+  "testedMerge": "fc23f10dc70d4270b08da009419eef1842e85f1a",
+  "tree": "ea2fba809f340cc7f1c18ba87ee4b886cb6b04e8",
+  "run": 46238928961,
+  "job": 141271099015,
+  "runAttempt": 1,
+  "conclusion": "success",
+  "coverage": {
+    "passed": 1345,
+    "skipped": 4
+  },
+  "source": {
+    "passed": 1226,
+    "skipped": 4
+  },
+  "package": {
+    "passed": 192,
+    "skipped": 0
+  },
+  "artifact": {
+    "id": 15301870406,
+    "members": 14,
+    "sha256": "a975bbc4385d4ee3a8052ba647790fc73355af6c9964b80b2379f903b0db7b71",
+    "bytes": 275757,
+    "CRC": "passed"
+  },
+  "codecovUpload": "Queued successfully; external patch/project verdicts not present in the saved status readback. Upload success is not an external verdict.",
+  "CodeQL": "Not scheduled: pull_request branch filter only master; this PR targets codex/document-property-lifetime.",
+  "localFailureRetained": "Final local source run remains1225 passed/1 Firefox nested-external SVG reference failure/4 skips. Remote success does not establish or exclude causality for that failure.",
+  "localEvidence": "../fragmented-block-size-dce7635/assessment.json",
+  "verification": "Run python3 verify.py; checks all archived hashes, exact commit/merge/tree/API and checkout log, terminal job and counts, original ZIP digest/CRC/all14 members.",
+  "rawFiles": 23,
+  "signedDownloadURLsArchived": false,
+  "npmPublished": false,
+  "merged": false
+}

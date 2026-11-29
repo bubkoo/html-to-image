@@ -1,0 +1,146 @@
+{
+  "recordedUTC": "2026-11-29T07:38:23.256432+00:00",
+  "branch": "codex/fragmented-block-size",
+  "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+  "commit": "dce76354d64fb2ed31dc5cab5a08f705fffb558c",
+  "tree": "ea2fba809f340cc7f1c18ba87ee4b886cb6b04e8",
+  "scope": "Independent fragmented ordinary block-size correction. No root-margin, important-rule bridge, content-visibility fix or mobile validation is included.",
+  "featureDomain": "Nonroot horizontal HTML ordinary block containers, real multiple fragments of clientWidth, zero vertical padding/border, slice decoration, visible overflow, light DOM and untransformed source/ancestors under multicol layout. Only already-selected height/block-size declarations change before user hooks.",
+  "unknownDomain": [
+    "Capture root dimensions",
+    "Vertical edges or clone decorations",
+    "Transforms/zoom",
+    "Shadow/slot geometry",
+    "Replaced/internal-content boxes"
+  ],
+  "sourcePair36": {
+    "before": {
+      "passed": 30,
+      "failed": 6
+    },
+    "candidate": {
+      "passed": 36,
+      "failed": 0
+    },
+    "scope": "Fixed earlier helper/fixture bytes, exact877 clone-node before vs candidate after; all six failed cases were Firefox. Twelve negative-domain instances verify unchanged prior handling, not repaired geometry."
+  },
+  "finalTargeted45": {
+    "numPassedTests": 45,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTotalTests": 45
+  },
+  "namedPropertyControl": "Actual three engines x getClientRects/parentElement/getRootNode; named fields shadow platform metadata. Unsafe parent hops FORM>INPUT>FORM; native getter FORM>SECTION>BODY. Final helper resolves caller-realm native descriptors, not named properties.",
+  "screenshotSideEffect": "The separate native-only screenshot changes absent input style to empty style in all three engines. Original intermediate39=36pass/3 source-unchanged failures remain raw. Final fixture starts with explicit display:none and retains full beforeNative/afterNative/afterCapture equality.",
+  "intermediate39Limit": "The intermediate diagnostic logs/results and disk checkpoint hashes are preserved; no claim that a complete independent source snapshot of that intermediate version exists.",
+  "finalGates": {
+    "coverage": {
+      "passed": 1345,
+      "failed": 0,
+      "skipped": 4
+    },
+    "source": {
+      "passed": 1225,
+      "failed": 1,
+      "skipped": 4
+    },
+    "package": {
+      "startTime": "2026-11-29T07:34:25.248Z",
+      "duration": 156157.767,
+      "expected": 192,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "lintBuildTypesConsumers": "All exit0; see stage receipts."
+  },
+  "sourceFailure": {
+    "case": "Firefox external SVG nested-external preserves current native-page pixels",
+    "assertion": "Authored reference differs from native nested-external",
+    "source": "test/browser/fixtures/svg-native-styles.mjs:447",
+    "nativeCenters": [
+      [
+        0,
+        128,
+        0,
+        255
+      ],
+      [
+        255,
+        255,
+        0,
+        255
+      ],
+      [
+        255,
+        255,
+        0,
+        255
+      ]
+    ],
+    "captureCenters": [
+      [
+        255,
+        255,
+        0,
+        255
+      ],
+      [
+        255,
+        255,
+        0,
+        255
+      ],
+      [
+        255,
+        255,
+        0,
+        255
+      ]
+    ],
+    "nativeDifferentChannels": 800,
+    "limit": "Capture already ran before the thrown authored-reference/native assertion; no cause attributed to or excluded from this patch, and no rerun substitutes for this failure."
+  },
+  "finalInputManifestSHA256": "2c6f882b306cb824de0a5785ddfc5b58d136ee7a542b4d8ac3b78e1a39f91012",
+  "inputCount": 292,
+  "verificationBoundary": "Local full source gate is red. This is a reviewable draft, not complete acceptance. Earlier green full run belongs to older metadata helper bytes and does not cancel the final source failure. No assertion/GC/retry/timeout/skip change.",
+  "archiveExclusions": [
+    "Unrelated preexisting .vitest attachment snapshots copied during the initial36 pair",
+    "node_modules and unrelated outputs",
+    "Root-layout141 experimental work retained on other branch/output"
+  ],
+  "cleanup": {
+    "observedUTC": "2026-11-29T07:37:33.010777+00:00",
+    "stagePIDs": {
+      "2007": {
+        "psExitCode": 1,
+        "output": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "2027": {
+        "psExitCode": 1,
+        "output": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "2246": {
+        "psExitCode": 1,
+        "output": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "2303": {
+        "psExitCode": 1,
+        "output": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "2368": {
+        "psExitCode": 1,
+        "output": "  PID  PPID ELAPSED COMMAND\n"
+      },
+      "3412": {
+        "psExitCode": 1,
+        "output": "  PID  PPID ELAPSED COMMAND\n"
+      }
+    },
+    "port4213": {
+      "exitCode": 1,
+      "output": ""
+    },
+    "scope": "All owned stage processes terminal and server4213 listener absent; no unrelated user browser/process was changed."
+  }
+}

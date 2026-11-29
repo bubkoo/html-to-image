@@ -1,0 +1,121 @@
+{
+  "createdUTC": "2026-11-29T07:46:49.855808+00:00",
+  "archiveSHA256": "7077771205f6589e94aa52015652faac169bd0f55803843a03db4ff540c3a16d",
+  "files": [
+    {
+      "path": "codeql.yml",
+      "bytes": 849,
+      "sha256": "516000d654219bcc4dc9925780af1fc2dc1d1bdef41dd5479713d7faef755400"
+    },
+    {
+      "path": "collector.py",
+      "bytes": 1726,
+      "sha256": "37152d24f56c4210c1a49cd1da281b1a7305452bc64238026841801acac6005a"
+    },
+    {
+      "path": "external-statuses-final.json",
+      "bytes": 4965,
+      "sha256": "c6a901e2cb1d81990aaf7a26a672538686e8fbf450a799ee13e452a87deeede1"
+    },
+    {
+      "path": "final/artifacts.json",
+      "bytes": 738,
+      "sha256": "2009e7286c3e957e06697e2ef00a965f62d2eb9f73ecbb686b13fe5dd6bfe7fb"
+    },
+    {
+      "path": "final/checks.json",
+      "bytes": 35303,
+      "sha256": "23d18991d78bc3b8b04d42526cd6c68f0ca8db45289a94d0394b6afbd466c723"
+    },
+    {
+      "path": "final/head.json",
+      "bytes": 1142,
+      "sha256": "dbc662249c2787e0c2a6da1134ab64594d1397dcf229ae1dbd6b9873aea308c7"
+    },
+    {
+      "path": "final/jobs.json",
+      "bytes": 4407,
+      "sha256": "7859e8679e24dfa27cad0c4f01c1bc9b06a1e2a1f15c678f1a6d3d8d53d179d3"
+    },
+    {
+      "path": "final/merge.json",
+      "bytes": 2607,
+      "sha256": "7128bde1444c228216e8e60748d041a09c751c47b05a8569d99fda823a9d4deb"
+    },
+    {
+      "path": "final/pr.json",
+      "bytes": 18553,
+      "sha256": "988faaeb9b13ae59175e7c4f1c76d5a411782c8a9ff4527b5309a83fda4836ab"
+    },
+    {
+      "path": "final/run.json",
+      "bytes": 12694,
+      "sha256": "8f7f77fdf1753fa796cd752cce3509004af1d84acb2b773b682215983f96ed6e"
+    },
+    {
+      "path": "final/statuses.json",
+      "bytes": 4965,
+      "sha256": "c6a901e2cb1d81990aaf7a26a672538686e8fbf450a799ee13e452a87deeede1"
+    },
+    {
+      "path": "initial/artifacts.json",
+      "bytes": 32,
+      "sha256": "244563f989470892c537c9a4622920af0d228ee4528f7d00c64a06d6cd95856c"
+    },
+    {
+      "path": "initial/checks.json",
+      "bytes": 35282,
+      "sha256": "fe46ec6d2f910b8a73d086a9f002035b2b6507877454cecdd604e3db7e631c02"
+    },
+    {
+      "path": "initial/head.json",
+      "bytes": 1142,
+      "sha256": "dbc662249c2787e0c2a6da1134ab64594d1397dcf229ae1dbd6b9873aea308c7"
+    },
+    {
+      "path": "initial/jobs.json",
+      "bytes": 3824,
+      "sha256": "fcec1d12611e830e23e0f402bedf1bf995ef030d62ea769b3df15a3fd287334e"
+    },
+    {
+      "path": "initial/merge.json",
+      "bytes": 2607,
+      "sha256": "7128bde1444c228216e8e60748d041a09c751c47b05a8569d99fda823a9d4deb"
+    },
+    {
+      "path": "initial/pr.json",
+      "bytes": 18556,
+      "sha256": "285490dfc14b073e1d9b27627fe975f228a837bbee59b8c57370ae79e3c9350c"
+    },
+    {
+      "path": "initial/run.json",
+      "bytes": 12691,
+      "sha256": "aade2663d2b1715ac9ce436d7134b367e1cf58e8d667c40e1f02b7eb3b46511d"
+    },
+    {
+      "path": "initial/statuses.json",
+      "bytes": 4965,
+      "sha256": "c6a901e2cb1d81990aaf7a26a672538686e8fbf450a799ee13e452a87deeede1"
+    },
+    {
+      "path": "job.log",
+      "bytes": 267935,
+      "sha256": "23a2600d0478847291edb3806eaf0de2aa2d5a9ed46f8538f1cd2e733e16adfb"
+    },
+    {
+      "path": "playwright-report.zip",
+      "bytes": 275757,
+      "sha256": "a975bbc4385d4ee3a8052ba647790fc73355af6c9964b80b2379f903b0db7b71"
+    },
+    {
+      "path": "pr-created.json",
+      "bytes": 3294,
+      "sha256": "720f8b1a00e1f9e7fa54213c8dcc148ebc1c958ed4ae0d2ef5a867d4f4b63362"
+    },
+    {
+      "path": "zip-members.json",
+      "bytes": 2639,
+      "sha256": "559011068ac655e2bd784f8b9c0f76525cd0d8f83d66096272de14f9366585a8"
+    }
+  ]
+}

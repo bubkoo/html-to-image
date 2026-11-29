@@ -1763,5 +1763,81 @@
     "rootMarginWorkBranch": "codex/root-layout-origin-650",
     "keepsAll141RegressionCases": true,
     "rootMarginBehavioralCompletion": false
+  },
+  "rootMarginUserDecision20261129": {
+    "date": "2026-11-29",
+    "unchangedSourceMargin": "Remove the original24px even if a callback only switches a color class without changing that margin rule.",
+    "explicitCloneMargin": "Preserve explicitly set16px, as previously confirmed.",
+    "prohibitedShortcut": "Do not restore all old source margins merely because class changed.",
+    "newRuleActivation": "Existing working callback activation of a new16px margin rule must not regress.",
+    "winningDeclarationOriginStillRequired": true
+  },
+  "latestFragmentedBlockSizeRepair": {
+    "date": "2026-11-29",
+    "pr": 658,
+    "draft": true,
+    "head": "dce76354d64fb2ed31dc5cab5a08f705fffb558c",
+    "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+    "tree": "ea2fba809f340cc7f1c18ba87ee4b886cb6b04e8",
+    "changedFiles": 5,
+    "scope": "Only measured zero-edge, horizontal, untransformed light-DOM descendant multicolumn blocks; no root-margin or auto-visibility fix.",
+    "localEvidence": "docs/evidence/fragmented-block-size-dce7635/assessment.json",
+    "rawPayloadCount": 248,
+    "inputCount": 292,
+    "inputManifestSHA256": "2c6f882b306cb824de0a5785ddfc5b58d136ee7a542b4d8ac3b78e1a39f91012",
+    "targeted": {
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0
+    },
+    "coverage": {
+      "passed": 1345,
+      "failed": 0,
+      "skipped": 4
+    },
+    "source": {
+      "passed": 1225,
+      "failed": 1,
+      "skipped": 4
+    },
+    "packages": {
+      "passed": 192,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sourceFailure": "Firefox nested-external SVG authored-reference/native mismatch after capture; 800 different native/capture channels. Causality not established or excluded. Original retained, no rerun.",
+    "localFullGatePassed": false,
+    "remoteRun": 46238928961,
+    "remoteStatus": "completed",
+    "testedMerge": "fc23f10dc70d4270b08da009419eef1842e85f1a",
+    "originalRoot141Retained": true,
+    "originalRoot141Completion": false,
+    "phoneUsed": false,
+    "computerNetworkChanged": false,
+    "published": false,
+    "merged": false,
+    "remoteConclusion": "success",
+    "remoteEvidence": "docs/evidence/fragmented-block-size-dce7635-remote/summary.json",
+    "remoteCoverage": {
+      "passed": 1345,
+      "failed": 0,
+      "skipped": 4
+    },
+    "remoteSource": {
+      "passed": 1226,
+      "failed": 0,
+      "skipped": 4
+    },
+    "remotePackages": {
+      "passed": 192,
+      "failed": 0,
+      "skipped": 0
+    },
+    "remotePayloadFiles": 23,
+    "artifactMembers": 14,
+    "CodeQL": "not scheduled: base branch filter",
+    "Codecov": "upload queued successfully; patch/project verdict absent in saved readback",
+    "pausedAfterMilestone": true,
+    "pauseReason": "User requested pause after completing the small milestone. Full long-term objective remains incomplete."
   }
 }

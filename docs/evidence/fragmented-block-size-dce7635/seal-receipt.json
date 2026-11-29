@@ -1,0 +1,13 @@
+{
+  "sealedUTC": "2026-11-29T07:38:23.702966+00:00",
+  "files": 248,
+  "payloadBytes": 3338406,
+  "originalsRechecked": true,
+  "secretScan": "No GitHub token or signed/token URL pattern matched selected text members.",
+  "sha256": {
+    "assessment.json": "a5241ecb26a14e6754d3f6f5cba8c649945602ff91209f07671bb35adc61a269",
+    "sha256-index.json": "bf66c51f80ca4a5085c87ec8122dd9e1443d829532ced270d5998c1a069191ed",
+    "raw.tar.gz": "05f96df739485f6660578215cca129ba81430a6802ed829ed18d9dc7b81ea7ee",
+    "verify.py": "3f5247e3b5ebc640f28955f5501a4744fd6866440ed8ac8ae59ac1a59792ca77"
+  }
+}
