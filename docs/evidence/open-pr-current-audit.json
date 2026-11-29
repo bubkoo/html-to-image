@@ -926,17 +926,24 @@
     {
       "kind": "newly-discovered-root-capture-origin",
       "discoveredDuring": "offline Blob preview preparation",
-      "condition": "Real root margin and first-child collapse shift capture origin;39native controls valid/33exports differ; safe XML coordinate measurement not integrated. Existing same-frame Blob navigation leaks real HTTP in2engines; retainedHTMLDocument changes type-selector semantics.",
-      "evidence": "docs/evidence/root-capture-origin-boundaries.json"
+      "condition": "User rules are confirmed: normalize unchanged source24px even after a color-only class switch; preserve explicit callback16px. Draft #659 (3753568) has 140 pass / 1 WebKit content-visibility:auto failure in the same 141 inputs, and 209 pass / 1 failure in the final 210. Exact CI coverage: 1554 pass / 1 fail / 4 skips; source/package phases skipped remotely. Unrecognized cascade domains preserve legacy output and are not fixed. Other original Blob/XML/CSP risks remain separate.",
+      "evidence": [
+        "docs/evidence/root-capture-origin-boundaries.json",
+        "docs/evidence/root-margin-cascade-3753568/summary.json",
+        "docs/evidence/root-margin-cascade-3753568-remote/summary.json"
+      ]
     },
     {
       "kind": "newly-discovered-css-animation-snapshot",
-      "condition": "Source CSSAnimation paused via WA API at500ms restarts in serialized SVG. URI rewriting changes selector identity; active XML introduces caller CSP requirements; simple negative-delay freezing changes callbacks and imperative animation timing/keyframes. No production repair or before-after acceptance yet.",
+      "condition": "Draft #661 (bef750d) implements a bounded single explicit linear translateX CSSAnimation snapshot while preserving callback timing and literal STYLE/LINK identity. The same 48 formal tests improve from 27 fail / 19 pass / 2 skips to 46 pass / 2 skips. Exact CI passes 1358/1239/168, but external Codecov patch/project fail, local full package166/2 remains unexplained, two new WebKit lifetime controls are skipped, and physical iPhone acceptance is absent. Arbitrary animation/cascade remains outside the proven domain.",
       "evidence": [
         "docs/evidence/animation-root-before-20261125.json",
         "docs/evidence/data-css-uri-identity-20261125.json",
         "docs/evidence/xml-inherited-csp-20261125.json",
-        "docs/evidence/animation-css-phase-20261125/summary.json"
+        "docs/evidence/animation-css-phase-20261125/summary.json",
+        "docs/evidence/css-animation-snapshot-bef750d/summary.json",
+        "docs/evidence/css-animation-snapshot-bef750d-remote/summary.json",
+        "docs/evidence/animation-smoke-paired-20261129/summary.json"
       ]
     }
   ],
