@@ -2,6 +2,98 @@ import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;[
+    'single-scrolled',
+    'both-zero',
+    'both-scrolled',
+    'both-style-identity',
+    'both-sibling-font',
+  ].forEach((kind) => {
+    test(`built ${format} existing scroll target: ${kind}`, async ({
+      page,
+    }, testInfo) => {
+      const requests: string[] = []
+      page.on('request', (request) => requests.push(request.url()))
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction(
+        'readExistingTargetNative',
+        async (id: string) => {
+          const png = await page.locator('#' + id).screenshot({ scale: 'css' })
+          await testInfo.attach('native-existing-target.png', {
+            body: png,
+            contentType: 'image/png',
+          })
+          return png.toString('base64')
+        },
+      )
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const endpoint = '/es/index.js'
+          const fixtureURL =
+            '/test/browser/fixtures/native-scroll-existing-target.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readExistingTargetNative: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          if (!api) throw new Error('Built existing-target API missing')
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkExistingScrollTarget(
+            api,
+            kind,
+            async (id: string) => {
+              const image = new Image()
+              image.src =
+                'data:image/png;base64,' +
+                (await browser.readExistingTargetNative(id))
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              const context = canvas.getContext('2d')!
+              context.drawImage(image, 0, 0)
+              return context.getImageData(0, 0, canvas.width, canvas.height)
+            },
+          )
+        },
+        { format, kind },
+      )
+      if (kind === 'both-style-identity') {
+        expect(result.competitorClassCount).toBe(2)
+        expect(result.competitorInlineSnap).toBe('start')
+      }
+      if (kind === 'both-sibling-font')
+        expect(result.fontStylePrepended).toBe(true)
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.nativeColors.orange).toBe(25)
+      expect(result.nativeColors.purple).toBe(
+        kind === 'single-scrolled' ? 0 : 25,
+      )
+      expect(result.differentChannels).toBe(0)
+      expect(result.barStripDifferentChannels).toBe(0)
+      expect(result.captureColors).toEqual(result.nativeColors)
+      const endpoint =
+        format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+      expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+        true,
+      )
+      expect(
+        requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+      ).toBe(false)
+      await testInfo.attach('existing-target-result.json', {
+        body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
+        contentType: 'application/json',
+      })
+    })
+  })
+})
+
 const cases = [
   'ESM import and basic PNG',
   'UMD global and pixels',
