@@ -2,6 +2,78 @@ import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;[
+    'stylesheet-height',
+    'auto-content',
+    'shadowed-client-rects',
+    'ancestor-parentElement',
+    'ancestor-getRootNode',
+  ].forEach((kind) => {
+    test(`built ${format} fragmented block: ${kind}`, async ({
+      page,
+    }, testInfo) => {
+      const requests: string[] = []
+      page.on('request', (request) => requests.push(request.url()))
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readFragmentNative', async (id: string) => {
+        const png = await page.locator('#' + id).screenshot({ scale: 'css' })
+        await testInfo.attach('native-fragment.png', {
+          body: png,
+          contentType: 'image/png',
+        })
+        return png.toString('base64')
+      })
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const esmURL = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/fragmented-layout.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readFragmentNative: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ esmURL)
+              : browser.htmlToImage
+          if (!api) throw new Error('Built fragment API missing')
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          const readNative = async (id: string) => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' + (await browser.readFragmentNative(id))
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.naturalWidth
+            canvas.height = image.naturalHeight
+            const context = canvas.getContext('2d')!
+            context.drawImage(image, 0, 0)
+            return context.getImageData(0, 0, canvas.width, canvas.height)
+          }
+          return fixture.checkFragmentedLayout(api, kind, readNative)
+        },
+        { format, kind },
+      )
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.differentChannels).toBe(0)
+      const endpoint =
+        format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+      expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+        true,
+      )
+      expect(
+        requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+      ).toBe(false)
+      await testInfo.attach('fragment-result.json', {
+        body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
+        contentType: 'application/json',
+      })
+    })
+  })
+})
+
 const cases = [
   'ESM import and basic PNG',
   'UMD global and pixels',

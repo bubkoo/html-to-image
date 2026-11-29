@@ -22,6 +22,7 @@ import { resourceToDataURL } from './dataurl.js'
 import { getTask } from './task.js'
 import { embedSVGReferences, getSVGReference } from './svg-references.js'
 import { cloneScrollState } from './clone-scroll.js'
+import { cloneFragmentedBlockSize } from './clone-fragments.js'
 
 function createCloneDocument(source: Document) {
   // A detached element in a browsing document can still load resources in
@@ -300,6 +301,13 @@ function cloneCSSStyle<T extends HTMLElement>(
       )
     })
   }
+  cloneFragmentedBlockSize(
+    nativeNode,
+    clonedNode,
+    sourceStyle,
+    selected,
+    isRoot,
+  )
   return sourceStyle
 }
 
