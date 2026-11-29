@@ -1749,5 +1749,19 @@
     "evidence": "docs/evidence/root-layout-candidate-b39036e/summary.json",
     "receiptCheckout449InputsUnchanged": true,
     "experimentalCandidateRuntimeChanged": true
+  },
+  "latestResumeReadback": {
+    "checkedAtUTC": "2026-11-29 06:10:25 UTC",
+    "evidence": "docs/evidence/goal-resume-20261129.json",
+    "originalPRs": 28,
+    "headsAndStatesUnchanged": true,
+    "open": 27,
+    "closedUnmerged": [398],
+    "metadataOnly": true,
+    "doesNotRefreshCIOrBehavioralAcceptance": true,
+    "goalStatus": "active",
+    "rootMarginWorkBranch": "codex/root-layout-origin-650",
+    "keepsAll141RegressionCases": true,
+    "rootMarginBehavioralCompletion": false
   }
 }
