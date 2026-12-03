@@ -14,7 +14,11 @@ Firefox revision alone is insufficient. The workflow uses its own engine cache,
 the original `ubuntu-latest` runner label, and Node 24.22.3; actual runner image,
 OS, merge parents, source-tree identity, and source bytes are recorded.
 
-`pnpm test` runs exactly once. Existing expectations, three primary GC calls,
+`pnpm test` runs exactly once per fixed case. The single job uses one runner
+image for unpatched/hook0, patched/hook0, unpatched/hook1, patched/hook1,
+in that order. All earlier results remain historical observations; runner
+image differences and the remaining time/order effects preclude a unique
+causal conclusion from this sequence. Existing expectations, three primary GC calls,
 skips and test deadlines are unchanged. With the workflow flag enabled, both
 Firefox test cases record their cached primary verdict. Only a false verdict
 registers existing WeakRef wrappers and requests heap inspection. No source
