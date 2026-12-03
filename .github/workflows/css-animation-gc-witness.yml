@@ -11,13 +11,25 @@ permissions:
 jobs:
   linux-firefox-witness:
     if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'codex/css-animation-gc-reference-witness' && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - factor: observer-only
+            observer-installed: '1'
+            hook-enabled: '0'
+          - factor: hook-only
+            observer-installed: '0'
+            hook-enabled: '1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      CSS_ANIMATION_GC_WITNESS: '1'
+      CSS_ANIMATION_GC_WITNESS: ${{ matrix.hook-enabled }}
+      CSS_ANIMATION_GC_OBSERVER_INSTALLED: ${{ matrix.observer-installed }}
+      CSS_ANIMATION_GC_WITNESS_FACTOR: ${{ matrix.factor }}
       WITNESS_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       WITNESS_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.witness-browsers
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.witness-browsers-${{ matrix.factor }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +59,10 @@ jobs:
         run: |
           mkdir -p .vitest/attachments/css-animation-gc-witness
           node scripts/record-css-animation-gc-witness-inputs.mjs
+          cp .vitest/attachments/css-animation-gc-witness/input-identity.json .vitest/attachments/css-animation-gc-witness/input-identity-before.json
+          node -e "require('fs').writeFileSync('.vitest/attachments/css-animation-gc-witness/factor.json', JSON.stringify({factor:process.env.CSS_ANIMATION_GC_WITNESS_FACTOR,observerInstalledRequested:process.env.CSS_ANIMATION_GC_OBSERVER_INSTALLED,hookEnabled:process.env.CSS_ANIMATION_GC_WITNESS,priorBothEnabledHead:'2be5cdeca4c1187fc91bd6c85ebf545636d18348',priorBothEnabledRun:'47207559433',priorStandardRun:'47207558997'},null,2)+'\n')"
+          git rev-parse HEAD:test > .vitest/attachments/css-animation-gc-witness/test-tree.txt
+          sha256sum test/browser-unit/css-animation-lifetime.test.ts test/browser-unit/css-animation-gc-witness.ts test/browser/firefox-gc-witness.mjs test/browser/firefox-gc-witness.d.mts test/browser/gc-witness-budget.mjs test/browser/gc-witness-budget.d.mts test/browser/gc-frame.mjs test/browser/gc-frame.d.mts vitest.browser.config.mts scripts/record-css-animation-gc-witness-inputs.mjs scripts/css-animation-gc-witness/firefox-gc-reference-probe.py scripts/css-animation-gc-witness/firefox-gc-reference-method.txt scripts/css-animation-gc-witness/firefox-gc-reference-parent.txt > .vitest/attachments/css-animation-gc-witness/test-helper-tool-sha256.txt
           git rev-parse HEAD > .vitest/attachments/css-animation-gc-witness/tested-head.txt
           git ls-files -s src > .vitest/attachments/css-animation-gc-witness/production-before.txt
           uname -a > .vitest/attachments/css-animation-gc-witness/uname.txt
@@ -54,8 +70,25 @@ jobs:
           printf 'ImageOS=%s\nImageVersion=%s\n' "$ImageOS" "$ImageVersion" > .vitest/attachments/css-animation-gc-witness/runner-image.txt
           node --version > .vitest/attachments/css-animation-gc-witness/node-version.txt
           pnpm --version > .vitest/attachments/css-animation-gc-witness/pnpm-version.txt
+          python3 - <<'PY'
+          import ast, hashlib, json, subprocess
+          from pathlib import Path
+          from zipfile import ZipFile
+          tool = Path('scripts/css-animation-gc-witness/firefox-gc-reference-probe.py')
+          constants = {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(tool.read_text()).body if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ('expected_omni', 'expected')}
+          executable = Path(subprocess.check_output(['node', '-e', "process.stdout.write(require('playwright').firefox.executablePath())"], text=True))
+          omni = executable.parent / 'omni.ja'
+          sha = lambda value: hashlib.sha256(value).hexdigest()
+          with ZipFile(omni) as archive:
+              sources = {name: sha(archive.read(name)) for name in constants['expected']}
+          receipt = {'observerInstalledRequested': __import__('os').environ['CSS_ANIMATION_GC_OBSERVER_INSTALLED'], 'omniPath': str(omni), 'originalSHA256': sha(omni.read_bytes()), 'sourceSHA256': sources, 'guard': 'read-only original-byte preflight; no observer installed by this step'}
+          Path('.vitest/attachments/css-animation-gc-witness/original-observer-bytes.json').write_text(json.dumps(receipt, indent=2) + '\n')
+          assert receipt['originalSHA256'] == constants['expected_omni'], 'Unexpected original Firefox archive'
+          assert sources == constants['expected'], 'Unexpected original Juggler source'
+          PY
       - name: Install strictly byte-locked Linux observer
         id: observer
+        if: matrix.observer-installed == '1'
         run: |
           set -o pipefail
           python3 scripts/css-animation-gc-witness/firefox-gc-reference-probe.py install --output .vitest/attachments/css-animation-gc-witness/installation 2>&1 | tee .vitest/attachments/css-animation-gc-witness/install.log
@@ -66,11 +99,17 @@ jobs:
           test_status=${PIPESTATUS[0]}
           printf '%s\n' "$test_status" > .vitest/attachments/css-animation-gc-witness/test-exit-code.txt
           exit "$test_status"
-      - name: Always restore exact Firefox bytes and verify production unchanged
-        if: always() && steps.observer.outcome != 'skipped'
+      - name: Always restore exact Firefox bytes when observer was installed
+        if: always() && matrix.observer-installed == '1' && steps.observer.outcome != 'skipped'
         run: |
           set -o pipefail
           python3 scripts/css-animation-gc-witness/firefox-gc-reference-probe.py restore --output .vitest/attachments/css-animation-gc-witness/installation 2>&1 | tee .vitest/attachments/css-animation-gc-witness/restore.log
+      - name: Always verify production after either factor
+        if: always()
+        run: |
+          node scripts/record-css-animation-gc-witness-inputs.mjs
+          cp .vitest/attachments/css-animation-gc-witness/input-identity.json .vitest/attachments/css-animation-gc-witness/input-identity-after.json
+          cmp .vitest/attachments/css-animation-gc-witness/input-identity-before.json .vitest/attachments/css-animation-gc-witness/input-identity-after.json
           git ls-files -s src > .vitest/attachments/css-animation-gc-witness/production-after.txt
           cmp .vitest/attachments/css-animation-gc-witness/production-before.txt .vitest/attachments/css-animation-gc-witness/production-after.txt
           git diff HEAD --exit-code -- src
@@ -78,6 +117,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: css-animation-gc-reference-witness
+          name: css-animation-gc-reference-witness-${{ matrix.factor }}
           path: .vitest/attachments/
           if-no-files-found: warn

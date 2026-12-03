@@ -19,28 +19,38 @@ export async function recordFirefoxGCWitness(page, request) {
     process.env.CSS_ANIMATION_GC_WITNESS !== '1'
   )
     return
+  const observerInstalled =
+    process.env.CSS_ANIMATION_GC_OBSERVER_INSTALLED === '1'
   const deadline = Math.min(request.deadline, Date.now() + 1750)
   const startedUTC = new Date().toISOString()
   const id = `${Date.now()}-${serial++}-${request.label.replace(/[^a-z0-9-]/gi, '_')}`
   const folder = resolve('.vitest/attachments/css-animation-gc-witness', id)
   const report = {
     label: request.label,
+    factor: process.env.CSS_ANIMATION_GC_WITNESS_FACTOR || 'unspecified',
+    hookEnabled: process.env.CSS_ANIMATION_GC_WITNESS,
+    observerInstalled: process.env.CSS_ANIMATION_GC_OBSERVER_INSTALLED,
+    heapRequested: false,
     primary: { ...request.primary },
     startedUTC,
     registryKey: request.registryKey,
     observation: 'after-cached-primary-only',
     observerLimits: {
-      patchedBrowser: true,
-      introducedWeakRefWrapperHold: true,
+      patchedBrowser: observerInstalled,
+      introducedWeakRefWrapperHold: !!request.registryKey,
       introducedTargetHold: false,
-      snapshotMayGC: true,
+      snapshotMayGC: observerInstalled,
       laterGCAndCCAreDiagnosticOnly: true,
       rootPathsMayIncludeInspectorReferences: true,
       absentTargetIsNoWitness: true,
       nativeOperationCancelled: false,
-      nativeOperationMayOutliveBudget: true,
-      devToolsPriorStateWithoutReceipt: 'unknown',
-      lateHandleDisposal: 'requested-on-settlement',
+      nativeOperationMayOutliveBudget: observerInstalled,
+      devToolsPriorStateWithoutReceipt: observerInstalled
+        ? 'unknown'
+        : 'not-requested',
+      lateHandleDisposal: observerInstalled
+        ? 'requested-on-settlement'
+        : 'not-requested',
       browserProcessExit: 'not-observed-by-this-command',
     },
     status: 'diagnostic-await-pending',
@@ -76,6 +86,10 @@ export async function recordFirefoxGCWitness(page, request) {
         ),
       deadline,
     )
+    if (!observerInstalled) {
+      report.status = 'observer-disabled'
+      return
+    }
     if (request.primary.nativeCollected && request.primary.capturedCollected) {
       report.status = 'primary-passed-no-heap-requested'
       return
@@ -120,6 +134,7 @@ export async function recordFirefoxGCWitness(page, request) {
           () => pendingHandle,
           operationDeadline,
         )
+        report.heapRequested = true
         const pendingProperties = handle.getProperties()
         consume(
           pendingProperties.then((late) => {
