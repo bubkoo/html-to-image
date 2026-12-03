@@ -77,6 +77,46 @@ def stage_receipt(log):
     return stages
 
 
+def observer_constants(source):
+    """Read the copied installer's declared data; never execute its code."""
+    entries = {"runtime_entry", "parent_entry", "handler_entry"}
+    allowed = entries | {"expected_omni", "expected"}
+    strings, expected = {}, None
+    for node in ast.parse(source).body:
+        if isinstance(node, (ast.AnnAssign, ast.AugAssign)) and isinstance(node.target, ast.Name) and node.target.id in allowed:
+            raise RuntimeError("Unsupported observer constant assignment")
+        if not isinstance(node, ast.Assign):
+            continue
+        names = [target.id for target in node.targets if isinstance(target, ast.Name)]
+        if not allowed.intersection(names):
+            continue
+        if len(node.targets) != 1 or len(names) != 1:
+            raise RuntimeError("Unsupported observer constant assignment")
+        name = names[0]
+        if name == "expected":
+            if expected is not None or set(strings) != entries | {"expected_omni"}:
+                raise RuntimeError("Missing, duplicate or late observer bindings")
+            if not isinstance(node.value, ast.Dict) or len(node.value.keys) != 3:
+                raise RuntimeError("Expected exactly three observer source entries")
+            expected = {}
+            for key, value in zip(node.value.keys, node.value.values):
+                if not isinstance(key, ast.Name) or key.id not in entries:
+                    raise RuntimeError("Unknown observer source entry name")
+                if not isinstance(value, ast.Constant) or not isinstance(value.value, str) or not re.fullmatch(r"[0-9a-f]{64}", value.value):
+                    raise RuntimeError("Observer source SHA must be a literal SHA256")
+                entry = strings[key.id]
+                if entry in expected:
+                    raise RuntimeError("Duplicate observer source entry")
+                expected[entry] = value.value
+        else:
+            if name in strings or expected is not None or not isinstance(node.value, ast.Constant) or not isinstance(node.value.value, str):
+                raise RuntimeError("Observer bindings must be unique literal strings")
+            strings[name] = node.value.value
+    if expected is None or len(expected) != 3 or not re.fullmatch(r"[0-9a-f]{64}", strings.get("expected_omni", "")):
+        raise RuntimeError("Incomplete observer constants")
+    return {"expected_omni": strings["expected_omni"], "expected": expected}
+
+
 class Executor:
     def __init__(self, root):
         self.root = root
@@ -109,11 +149,7 @@ class Executor:
         return {p: sha((self.root / p).read_bytes()) for p in paths if p}
 
     def browser_bytes(self, env, folder, patched=False):
-        code = ast.parse((self.root / TOOL).read_text())
-        constants = {node.targets[0].id: ast.literal_eval(node.value)
-                     for node in code.body if isinstance(node, ast.Assign)
-                     and isinstance(node.targets[0], ast.Name)
-                     and node.targets[0].id in ("expected_omni", "expected")}
+        constants = observer_constants((self.root / TOOL).read_text())
         executable = Path(subprocess.check_output([
             "node", "-e", "process.stdout.write(require('playwright').firefox.executablePath())"
         ], cwd=self.root, env=env, text=True))
