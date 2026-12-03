@@ -1,0 +1,83 @@
+name: CSS animation GC reference witness (diagnostic)
+
+on:
+  pull_request:
+    branches: [codex/snapshot-source-css-animations]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-firefox-witness:
+    if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'codex/css-animation-gc-reference-witness' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CSS_ANIMATION_GC_WITNESS: '1'
+      WITNESS_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      WITNESS_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.witness-browsers
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          node -e "if (require('playwright/package.json').version !== '1.64.1') process.exit(1)"
+      - name: Check source and test lint
+        run: pnpm run lint:check
+      - name: Build
+        run: pnpm run build
+      - name: Check published entries
+        run: pnpm run test:package
+      - name: Check browser test types
+        run: pnpm run test:browser:types
+      - name: Install locked browser engines
+        run: pnpm exec playwright install --with-deps
+      - name: Record exact input identity
+        run: |
+          mkdir -p .vitest/attachments/css-animation-gc-witness
+          node scripts/record-css-animation-gc-witness-inputs.mjs
+          git rev-parse HEAD > .vitest/attachments/css-animation-gc-witness/tested-head.txt
+          git ls-files -s src > .vitest/attachments/css-animation-gc-witness/production-before.txt
+          uname -a > .vitest/attachments/css-animation-gc-witness/uname.txt
+          cat /etc/os-release > .vitest/attachments/css-animation-gc-witness/os-release.txt
+          printf 'ImageOS=%s\nImageVersion=%s\n' "$ImageOS" "$ImageVersion" > .vitest/attachments/css-animation-gc-witness/runner-image.txt
+          node --version > .vitest/attachments/css-animation-gc-witness/node-version.txt
+          pnpm --version > .vitest/attachments/css-animation-gc-witness/pnpm-version.txt
+      - name: Install strictly byte-locked Linux observer
+        id: observer
+        run: |
+          set -o pipefail
+          python3 scripts/css-animation-gc-witness/firefox-gc-reference-probe.py install --output .vitest/attachments/css-animation-gc-witness/installation 2>&1 | tee .vitest/attachments/css-animation-gc-witness/install.log
+      - name: Run original pnpm test once; preserve its actual verdict
+        run: |
+          set +e
+          pnpm test 2>&1 | tee .vitest/attachments/css-animation-gc-witness/test.log
+          test_status=${PIPESTATUS[0]}
+          printf '%s\n' "$test_status" > .vitest/attachments/css-animation-gc-witness/test-exit-code.txt
+          exit "$test_status"
+      - name: Always restore exact Firefox bytes and verify production unchanged
+        if: always() && steps.observer.outcome != 'skipped'
+        run: |
+          set -o pipefail
+          python3 scripts/css-animation-gc-witness/firefox-gc-reference-probe.py restore --output .vitest/attachments/css-animation-gc-witness/installation 2>&1 | tee .vitest/attachments/css-animation-gc-witness/restore.log
+          git ls-files -s src > .vitest/attachments/css-animation-gc-witness/production-after.txt
+          cmp .vitest/attachments/css-animation-gc-witness/production-before.txt .vitest/attachments/css-animation-gc-witness/production-after.txt
+          git diff HEAD --exit-code -- src
+      - name: Upload primary verdict, original log and postfailure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-animation-gc-reference-witness
+          path: .vitest/attachments/
+          if-no-files-found: warn
