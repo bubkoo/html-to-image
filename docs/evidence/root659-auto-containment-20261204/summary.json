@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "scope": "Two distinct new-date WebKit diagnostic runs, not a product fix or one six-route run. No archived code is executed by verify.py.",
+  "sourceCommit": "3753568ad2a7b8fba9e90f00bf13c1f2ba30962b",
+  "outerCheckoutHead": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "sourceReconstruction": "38 exact files from scoped git archive375, verified to raw Git commit/tree/blob identities; Node24.11.0 build once exit0 using existing frozen dependencies. Rebuilt99755B UMD SHA0e467be8…e415 equals old final-package manifest; it is a rebuilt artifact, not a preserved old binary.",
+  "sourceUMDSHA256": "0e467be8c2a91089c5e1c02e963152c77e1d92f4243fb1fad6cb418f0d26e415",
+  "mainRun": {
+    "startedAt": "2026-12-03T22:02:18.466Z",
+    "endedAt": "2026-12-03T22:02:21.387Z",
+    "driverSHA256": "8c7a973da8526ee0caa8dcaa599b65b1194f952c330560b8b6108d9a378713f6",
+    "native": "real DOM screenshot160x80, exact blue6400/red6400, blue rows24–63, source HTML unchanged",
+    "publicAPI": "one capture.toImageData on one snapshot, then same snapshot.toSvg; public output12800 differing channels/6400 pixels, bounds x0/y24/w160/h40. Default stabilization1 is a source fact; internal draw count was not instrumented.",
+    "routesDifferentChannels": {
+      "raw": 12800,
+      "roundtrip": 12800,
+      "visible": 7680,
+      "visible-containment": 0
+    },
+    "visibleOnly": "top24 rows transparent3840 pixels; blue6400/red2560; not correct output",
+    "rawAndNoChange": "SVG and URL are byte-identical",
+    "contextsClosed": 5
+  },
+  "supplementRun": {
+    "startedAt": "2026-12-03T22:10:48.562Z",
+    "endedAt": "2026-12-03T22:10:49.566Z",
+    "driverSHA256": "c589a31aada1cb3d0604e956a420db1552031cd23856ce53d1ea027a66115003",
+    "input": "same frozen SVG0d1ff79c…21594B and native RGBA bba11636…51200B; no new capture, screenshot, or native PNG decode",
+    "routesDifferentChannels": {
+      "raw-control": 12800,
+      "auto-explicit-containment": 12800
+    },
+    "contextsClosed": 2
+  },
+  "interpretation": "For this single active-auto fixture, explicit layout/style/paint containment while keeping auto does not restore blue. Visible alone changes layout/alpha; visible plus containment is exact. This bounded contrast supports investigating frozen active paint state while retaining implicit containment. It does not establish a general WebKit cause or a safe production policy for skipped sources, callbacks, important rules, descendants, or existing containment.",
+  "old22Boundary": "Missing old22 files remain missing. Old990 index contains neither the target SVG hash nor size. This newly generated SVG independently equals the historical reported hash/size; that does not recover the old files or their provenance.",
+  "loader": "Both drivers use the byte-identical callback SHAe2e07493…: one detached Image and one5-argument draw per fresh route, crossOriginanonymous/decodingsync/onload→Promise decode→naturalWidth fallback/default30000ms/default-alpha canvas160x80+CSS dimensions; no rAF, retries, opaque flags, attached-image screenshot, or repeated draw.",
+  "cleanup": "Original records report HTTP0, all7 owned contexts closed and both browser connections false. Packaging launched no browser or service and modified no production code.",
+  "originalRunFileCounts": {
+    "main": 24,
+    "supplement": 9
+  },
+  "archiveMembers": 108,
+  "archiveBytes": 365361,
+  "rawBytes": 2243213,
+  "archiveSHA256": "c5199e26f6cb69c3250d47e2a853333e690c2a686615976414c4f7438938d57c",
+  "indexSHA256": "acbcb557e855cd159b4e9b6b6e62309b1c834959c0a7616aee42b661a684d2d0",
+  "verifierSHA256": "67e2676f575d24f83bc1acd67ad1685f559e50fa664a7f152cb2299c8298b029",
+  "privacy": {
+    "matches": {
+      "githubPAT": 0,
+      "AWSAccessKey": 0,
+      "signedDownloadURL": 0,
+      "authorizationValue": 0
+    },
+    "redactionCount": 0,
+    "reason": "no credential values or signed download URLs matched selected raw allowlist; only owned fixture/code/output and public existing evidence metadata included"
+  },
+  "verificationCorrection": "First new standalone verifier incorrectly required contextAttributes.alpha; original browser records contain empty attributes. Original records unchanged; verifier now treats missing alpha readback as unknown and checks the default getContext(2d) call with no opaque options. First failure log retained.",
+  "specSources": [
+    "https://drafts.csswg.org/css-contain-2/#content-visibility",
+    "https://drafts.csswg.org/css-contain-2/#layout-containment",
+    "https://drafts.csswg.org/css-contain-2/#paint-containment"
+  ]
+}

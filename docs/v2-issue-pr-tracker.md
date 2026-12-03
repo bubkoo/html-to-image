@@ -1,5 +1,17 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-04 本轮诊断收尾；交付后暂停
+
+本轮小目标仅为纠正诊断 harness、执行已批准对照及封存证据，**产品 GC 失败和 WebKit 生产修复仍未关闭**；完成此批交付后按用户要求暂停，不开新修复。[新独立证据](evidence/css-animation-gc-onehost-20261204/summary.json)保留旧红及单独通过结果，不改原三次 GC、断言、期限或浏览器参数。
+
+`be9e2fc` 的 one-host 诊断在 AST 解析既有 `runtime_entry` 常量时失败：**0 次测试调用、未安装观察器**，不是生产回归。其单独标准 CI 仍为 coverage **1394/6 跳过**、source **1273 通过/2 Firefox 失败/6 跳过**。旧 `2be` 两 job 的不同镜像版本仍单列，不能据旧绿红差异归因观察器。
+
+纠正后的准确 `9eb1784` / 合并 `a8d51a4`，单独[标准 CI 47216428511](https://github.com/bubkoo/html-to-image/actions/runs/47216428511/job/144647037072)完整通过：**1394 coverage / 1275 source / 168 构建包**，前两阶段各 6 跳过。Codecov 上传成功，后续独立 patch/project 均 success；实际说明分别为 `Coverage not affected` / `No report found to compare against`，不是覆盖率提高或完整 base 比较。虽然生产 `src` 树与 b4 相同，PR663 的 test/config/模块图已加入诊断设施；**不能替代 PR661 exact b4 的红色目标闸门**。
+
+同 head [one-host 47216428371](https://github.com/bubkoo/html-to-image/actions/runs/47216428371/job/144647036552)完成四组合，每组原 `pnpm test` 一次，均 exit1，无 harness error。coverage 均 **1394/6 跳过**；source 按未 patch/hook0、patch/hook0、未 patch/hook1、patch/hook1 顺序为 **1273/2、1272/3、1273/2、1273/2**（通过/失败，均 6 跳过）。原两项动画 GC 每组均 `nativeCollected:true/capturedCollected:false`；第二组另有 Firefox SVG fragment WeakRef 失败。8 条分阶段 primary 为 coverage 4 次 true/true、source 4 次 true/false；两次 source heap 请求均预算耗尽/no-witness、0 fxsnapshot，未取得引用根链。308 输入及 jar/三份源码逐组核对不变，三条原字节恢复 ACK 和八条 registryRemoved JSON ACK 实际存在；DevTools 与迟到句柄释放 ACK 仍 unknown。单 host 固定顺序仍有时间/顺序影响，不宣称已找到生产保留链。另存本地 hot-probe 两项通过，只是不同拓扑的独立诊断。
+
+[#659 新日期 WebKit 108 原件](evidence/root659-auto-containment-20261204/summary.json)来自准确 375 重建，两次运行分别保留：原输出仍差 **12800 通道 /6400 像素**，仅 visible 差 **7680 通道 /3840 像素**，visible 加 containment 为 **0 通道 /0 像素**；后续单独保留 auto、只显式 containment 仍差 **12800 通道 /6400 像素**。这支持继续研究活动 paint 与隐含 containment 的关系，尚不是回调/重要规则/被跳过源的安全生产方案。旧 22 补证仍缺，未把新生成同 hash 文件当作恢复旧原件。既定边距语义不变：仅换颜色类仍去掉原 24px，显式 callback 16px 留白保留；本轮没有重做实现或新测试。
+
 ## 2026-12-04 GC 引用观察诊断草稿 #663
 
 [独立草稿 #663](https://github.com/bubkoo/html-to-image/pull/663) 的 `2be5cde` 基于失败原 head `b4d8e74`，只增加或修改 13 份诊断文件，生产 `src` 与标准 `ci.yml` 字节不变。[静态证据与校验器](evidence/css-animation-gc-witness-2be5cde/summary.json)保留 26 项离线模拟控制、4 项 Git 身份模拟、初次 `GIT_TRACE` 扰动提交失败及后续正常 hook 成功；没有把模拟当作真实浏览器或 Linux 原生引用见证。原三份工具 SHA 保持，2 秒预算只限制等待，不能取消已启动的原生工作；这是诊断草稿，**不是生产 GC 修复**，本静态包仅含本地检查，远端结果另见下节。

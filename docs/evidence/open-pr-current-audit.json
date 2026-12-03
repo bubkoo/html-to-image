@@ -2365,5 +2365,230 @@
     "retainedRootChainObserved": false,
     "productionRepair": false,
     "scope": "Does not replace current production gate, old standard red, static synthetic controls or later PR heads."
+  },
+  "latestDiagnosticMilestone20261204": {
+    "date": "2026-12-04",
+    "scope": "Diagnostic harness correction, controlled observations and evidence sealing only; pause after milestone, no production repair.",
+    "head": "9eb1784a5ef2672271b6a6275a2c84a43f807818",
+    "base": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+    "merge": "a8d51a42c7b5b385881b679b4ca1e8bb61b384d0",
+    "evidence": "docs/evidence/css-animation-gc-onehost-20261204/summary.json",
+    "payloads": 60,
+    "be9": {
+      "head": "be9e2fc42d03680718a64c7cc9afcc6b08efba38",
+      "base": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+      "merge": "812598740e06308a3ca4db2f68f0f532f5185c06",
+      "tree": "b369707b6b01f2b196dc8ae34627b9a7132cf837",
+      "standard": {
+        "run": 47214315005,
+        "job": 144639648791,
+        "conclusion": "failure",
+        "coverage": {
+          "passed": 1394,
+          "failed": 0,
+          "skipped": 6
+        },
+        "source": {
+          "passed": 1273,
+          "failed": 2,
+          "skipped": 6
+        },
+        "twoNamedPrimaryDiagnoses": {
+          "nativeCollected": true,
+          "capturedCollected": false
+        },
+        "builtBrowserPackage": "skipped",
+        "coverageUploads": "skipped",
+        "artifact": "Metadata captured only; standard artifact ZIP bytes not in this package."
+      },
+      "diagnostic": {
+        "run": 47214315157,
+        "job": 144639650617,
+        "conclusion": "failure",
+        "reason": "Harness ast.literal_eval could not resolve the existing runtime_entry Name binding (line62), before invoking pnpm test. This is a harness parser failure, not a product GC assertion.",
+        "testInvocations": 0,
+        "observerInstallStarted": false,
+        "harnessComplete": false,
+        "productionRegression": false,
+        "artifact": {
+          "file": "be9/onehost.zip",
+          "bytes": 35819,
+          "sha256": "3549d90db1095cd292f5e868c0312ce300179d66ee16c34d9259b2e733d6a000",
+          "members": 9,
+          "allCRCPassed": true
+        }
+      },
+      "environments": {
+        "nodeBoth": "v24.22.3",
+        "imageBoth": "20261129.15.1",
+        "scope": "Separate standard and diagnostic jobs; aborted diagnostic ran no test, therefore no observer factor conclusion."
+      }
+    },
+    "standard9eb": {
+      "conclusion": "success",
+      "coverage": {
+        "passed": 1394,
+        "failed": 0,
+        "skipped": 6
+      },
+      "source": {
+        "passed": 1275,
+        "failed": 0,
+        "skipped": 6
+      },
+      "builtBrowserPackage": {
+        "passed": 168,
+        "failed": 0,
+        "skipped": 0
+      },
+      "jobStartedUTC": "2026-12-03T22:21:12Z",
+      "jobCompletedUTC": "2026-12-03T22:30:14Z",
+      "node": "v24.22.3",
+      "imageVersion": "20261129.15.1",
+      "codecovUpload": "success",
+      "coverallsUpload": "skipped",
+      "independentCodecovVerdict": {
+        "patch": "success: Coverage not affected",
+        "project": "success: No report found to compare against",
+        "scope": "Separate exact-head check verdicts; not evidence of coverage improvement or a full comparison with base.",
+        "evidence": "9eb/check-runs-terminal-api.json"
+      },
+      "scope": "This successful PR663 head includes diagnostic test/config/module-graph changes despite unchanged src; it cannot replace PR661 exact-b4 red or its GC conclusion.",
+      "originalB4GateCleared": false
+    },
+    "diagnostic9eb": {
+      "run": 47216428371,
+      "job": 144647036552,
+      "conclusion": "failure",
+      "harnessComplete": true,
+      "harnessErrors": 0,
+      "testInvocations": 4,
+      "caseResults": [
+        {
+          "case": "01-unpatched-hook0",
+          "observerInstalled": "0",
+          "hookEnabled": "0",
+          "exitCode": 1,
+          "coverage": {
+            "passed": 1394,
+            "failed": 0,
+            "skipped": 6
+          },
+          "source": {
+            "passed": 1273,
+            "failed": 2,
+            "skipped": 6
+          },
+          "twoOriginalAnimationGCFailures": "each nativeCollected:true/capturedCollected:false",
+          "additionalFailure": null
+        },
+        {
+          "case": "02-patched-hook0",
+          "observerInstalled": "1",
+          "hookEnabled": "0",
+          "exitCode": 1,
+          "coverage": {
+            "passed": 1394,
+            "failed": 0,
+            "skipped": 6
+          },
+          "source": {
+            "passed": 1272,
+            "failed": 3,
+            "skipped": 6
+          },
+          "twoOriginalAnimationGCFailures": "each nativeCollected:true/capturedCollected:false",
+          "additionalFailure": "Firefox svg-fragment-lifetime.test.ts WeakRef assertion"
+        },
+        {
+          "case": "03-unpatched-hook1",
+          "observerInstalled": "0",
+          "hookEnabled": "1",
+          "exitCode": 1,
+          "coverage": {
+            "passed": 1394,
+            "failed": 0,
+            "skipped": 6
+          },
+          "source": {
+            "passed": 1273,
+            "failed": 2,
+            "skipped": 6
+          },
+          "twoOriginalAnimationGCFailures": "each nativeCollected:true/capturedCollected:false",
+          "additionalFailure": null
+        },
+        {
+          "case": "04-patched-hook1",
+          "observerInstalled": "1",
+          "hookEnabled": "1",
+          "exitCode": 1,
+          "coverage": {
+            "passed": 1394,
+            "failed": 0,
+            "skipped": 6
+          },
+          "source": {
+            "passed": 1273,
+            "failed": 2,
+            "skipped": 6
+          },
+          "twoOriginalAnimationGCFailures": "each nativeCollected:true/capturedCollected:false",
+          "additionalFailure": null
+        }
+      ],
+      "inputCount": 308,
+      "inputsBeforeAfterAndBrowserByteGuards": "all matched per case",
+      "sharedImageVersion": "20261129.15.1",
+      "node": "v24.22.3",
+      "originalBrowserRestoreACK": "case2/case4/final each f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
+      "DevToolsRestoreACK": "unknown, not obtained",
+      "caseScopedPrimaryRecords": 8,
+      "coverageTrueTrue": 4,
+      "sourceTrueFalse": 4,
+      "heapRequests": 2,
+      "heapOutcome": "budget exhausted / no-witness for both",
+      "fxsnapshotMembers": 0,
+      "rootChainObserved": false,
+      "artifact": {
+        "file": "9eb/diagnostic/onehost.zip",
+        "bytes": 370938,
+        "sha256": "035324f54daad764e3b00c1673c82cd597991be337db6c498ea7272b29720bfc",
+        "members": 126,
+        "CRCAndOwnerSHAMatched": true
+      },
+      "registryRemovedActualJSONACKs": 8,
+      "registryRegisteredActualJSONACKs": {
+        "registeredFalse": 4,
+        "registeredTrue": 4
+      }
+    },
+    "independentLocalHotProbe": {
+      "scope": "Separate diagnostic, not the original full run or a production repair. Parameters/topology differ; no inference that remote failures are absent.",
+      "head": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+      "probeSHA256": "f2f6252809a2d74ff6cc117b516c0e495452239c6869677a45185340f7d60670",
+      "originalOwnerPayloads": 6,
+      "originalOwnerIndexPreserved": true,
+      "node": "v24.11.0",
+      "platform": "macOS local, distinct from remote Ubuntu/Node24.22.3",
+      "testsPassed": 2,
+      "workloads": ["native-only", "eligible-capture"],
+      "warmupCountEach": 64,
+      "primaryRecords": "both nativeCollected:true / capturedCollected:true; warmupAliveCount0",
+      "original295InputsUnchanged": true
+    },
+    "old2beImageMismatchPreserved": true,
+    "exactB4ProductionGCRedStillOpen": true,
+    "WebKitProductionRepairStillOpen": true,
+    "newWebKitDiagnostic": {
+      "evidence": "docs/evidence/root659-auto-containment-20261204/summary.json",
+      "members": 108,
+      "productionRepair": false,
+      "old22Recovered": false,
+      "scope": "Two bounded runs, not a general or production-safe policy."
+    },
+    "pauseAfterDeliveryRequested": true,
+    "productionChanged": false,
+    "newBrowserOrCITriggeredByPackaging": false
   }
 }
