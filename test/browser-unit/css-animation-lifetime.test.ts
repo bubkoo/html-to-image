@@ -3,6 +3,10 @@
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
+import {
+  cssAnimationGCWitnessEnabled,
+  recordCSSAnimationGCWitness,
+} from './css-animation-gc-witness'
 
 const html = `<style>
 html,body{margin:0;padding:0}
@@ -95,6 +99,11 @@ test.runIf(server.browser !== 'webkit')(
         nativeCollected: native.reference.deref() === undefined,
         capturedCollected: captured.reference.deref() === undefined,
       }
+      if (cssAnimationGCWitnessEnabled)
+        await recordCSSAnimationGCWitness('frozen-before-render', diagnosis, {
+          native: native.reference,
+          captured: captured.reference,
+        })
       expect(diagnosis, JSON.stringify(diagnosis)).toEqual({
         nativeCollected: true,
         capturedCollected: true,
@@ -122,6 +131,11 @@ test.runIf(server.browser !== 'webkit')(
         nativeCollected: native.reference.deref() === undefined,
         capturedCollected: captured.reference.deref() === undefined,
       }
+      if (cssAnimationGCWitnessEnabled)
+        await recordCSSAnimationGCWitness('disposed-capture', diagnosis, {
+          native: native.reference,
+          captured: captured.reference,
+        })
       expect(diagnosis, JSON.stringify(diagnosis)).toEqual({
         nativeCollected: true,
         capturedCollected: true,

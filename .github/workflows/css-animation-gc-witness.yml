@@ -1,0 +1,71 @@
+name: CSS animation GC reference witness (diagnostic)
+
+on:
+  pull_request:
+    branches: [codex/snapshot-source-css-animations]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-firefox-witness:
+    if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'codex/css-animation-gc-reference-witness' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WITNESS_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      WITNESS_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.witness-browsers-onehost
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          node -e "if (require('playwright/package.json').version !== '1.64.1') process.exit(1)"
+      - name: Check source and test lint
+        run: pnpm run lint:check
+      - name: Build
+        run: pnpm run build
+      - name: Check published entries
+        run: pnpm run test:package
+      - name: Check browser test types
+        run: pnpm run test:browser:types
+      - name: Install locked browser engines
+        run: pnpm exec playwright install --with-deps
+      - name: Record exact input identity
+        run: |
+          mkdir -p .vitest/css-animation-gc-onehost
+          node scripts/record-css-animation-gc-witness-inputs.mjs
+          cp .vitest/attachments/css-animation-gc-witness/input-identity.json .vitest/css-animation-gc-onehost/input-identity-before.json
+      - name: Run fixed four-case sequence on this runner image
+        id: sequence
+        run: python3 scripts/run-css-animation-gc-onehost.py
+      - name: Always restore original Firefox bytes after the sequence
+        if: always() && steps.sequence.outcome != 'skipped'
+        run: python3 scripts/css-animation-gc-witness/firefox-gc-reference-probe.py restore --output .vitest/css-animation-gc-onehost/final-restore
+      - name: Always verify production source after the sequence
+        if: always() && steps.sequence.outcome != 'skipped'
+        run: |
+          node scripts/record-css-animation-gc-witness-inputs.mjs
+          cp .vitest/attachments/css-animation-gc-witness/input-identity.json .vitest/css-animation-gc-onehost/input-identity-after.json
+          cmp .vitest/css-animation-gc-onehost/input-identity-before.json .vitest/css-animation-gc-onehost/input-identity-after.json
+          git diff HEAD --exit-code -- src
+      - name: Upload primary verdict, original log and postfailure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-animation-gc-reference-onehost
+          path: |
+            .vitest/css-animation-gc-onehost/
+            .vitest/attachments/
+          if-no-files-found: warn
