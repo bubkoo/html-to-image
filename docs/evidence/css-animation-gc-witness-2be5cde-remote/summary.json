@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-04",
+  "scope": "Historical exact-2be remote evidence; separate from static synthetic controls and any later PR head. No CI rerun, browser launch or PR write by this packaging task.",
+  "pr": {
+    "number": 663,
+    "url": "https://github.com/bubkoo/html-to-image/pull/663",
+    "capturedHead": "2be5cdeca4c1187fc91bd6c85ebf545636d18348",
+    "capturedBase": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+    "stateAtCapture": "open",
+    "draftAtCapture": true,
+    "changedFiles": 13,
+    "captureUTC": {
+      "capturedStartUTC": "2026-12-03T21:43:45.077Z",
+      "scope": "Connector JSON values serialized canonically, not verbatim HTTP; PR snapshot captured while head exactly2be. No later mutable PR read replaces it.",
+      "reads": [
+        {
+          "file": "pr-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/pulls/663",
+          "receivedUTC": "2026-12-03T21:43:46.056Z",
+          "isError": false
+        },
+        {
+          "file": "head-commit-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/commits/2be5cdeca4c1187fc91bd6c85ebf545636d18348",
+          "receivedUTC": "2026-12-03T21:43:46.258Z",
+          "isError": false
+        },
+        {
+          "file": "merge-commit-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/commits/cd85442c807a201525553509f93d3d78944de77a",
+          "receivedUTC": "2026-12-03T21:43:46.212Z",
+          "isError": false
+        },
+        {
+          "file": "standard-run-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/actions/runs/47207558997",
+          "receivedUTC": "2026-12-03T21:43:46.032Z",
+          "isError": false
+        },
+        {
+          "file": "diagnostic-run-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/actions/runs/47207559433",
+          "receivedUTC": "2026-12-03T21:43:46.415Z",
+          "isError": false
+        },
+        {
+          "file": "standard-jobs-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/actions/runs/47207558997/jobs?per_page=100",
+          "receivedUTC": "2026-12-03T21:43:46.124Z",
+          "isError": false
+        },
+        {
+          "file": "diagnostic-jobs-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/actions/runs/47207559433/jobs?per_page=100",
+          "receivedUTC": "2026-12-03T21:43:46.119Z",
+          "isError": false
+        },
+        {
+          "file": "check-runs-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/commits/2be5cdeca4c1187fc91bd6c85ebf545636d18348/check-runs?per_page=100",
+          "receivedUTC": "2026-12-03T21:43:46.541Z",
+          "isError": false
+        },
+        {
+          "file": "statuses-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/commits/2be5cdeca4c1187fc91bd6c85ebf545636d18348/status",
+          "receivedUTC": "2026-12-03T21:43:45.998Z",
+          "isError": false
+        },
+        {
+          "file": "standard-artifacts-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/actions/runs/47207558997/artifacts?per_page=100",
+          "receivedUTC": "2026-12-03T21:43:46.039Z",
+          "isError": false
+        },
+        {
+          "file": "diagnostic-artifacts-api.json",
+          "url": "https://api.github.com/repos/bubkoo/html-to-image/actions/runs/47207559433/artifacts?per_page=100",
+          "receivedUTC": "2026-12-03T21:43:45.951Z",
+          "isError": false
+        }
+      ]
+    }
+  },
+  "testedMerge": {
+    "sha": "cd85442c807a201525553509f93d3d78944de77a",
+    "parents": [
+      "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+      "2be5cdeca4c1187fc91bd6c85ebf545636d18348"
+    ],
+    "tree": "7a49a10b2bed23646d16a0999a3f162e2e05e6f8",
+    "equalsHeadTree": true,
+    "productionSourceTree": "230372ca3d1a1f330e1b5eb0010aad26f2fed06e",
+    "productionEqualsOriginalFailedB4": true
+  },
+  "standard": {
+    "run": 47207558997,
+    "job": 144615826199,
+    "conclusion": "failure",
+    "coverage": {
+      "passed": 1394,
+      "failed": 0,
+      "skipped": 6
+    },
+    "source": {
+      "passed": 1273,
+      "failed": 2,
+      "skipped": 6
+    },
+    "failures": [
+      {
+        "test": "a frozen CSS animation releases its source iframe before lazy rendering",
+        "line": 108,
+        "nativeCollected": true,
+        "capturedCollected": false
+      },
+      {
+        "test": "holding a disposed CSS animation capture releases its source iframe",
+        "line": 140,
+        "nativeCollected": true,
+        "capturedCollected": false
+      }
+    ],
+    "builtBrowserPackage": "skipped",
+    "coverallsUpload": "skipped",
+    "codecovUpload": "skipped",
+    "browserReportUpload": "success",
+    "artifact": {
+      "id": 15776682538,
+      "file": "standard-playwright-report.zip",
+      "bytes": 8441,
+      "sha256": "59275d4c4d47f30512c351fd74185dbf48740a7bf5f51cbd017a9859a492dc92",
+      "members": 8,
+      "bytesAndMembersVerified": true
+    }
+  },
+  "diagnostic": {
+    "run": 47207559433,
+    "job": 144615830440,
+    "conclusion": "success",
+    "coverage": {
+      "passed": 1394,
+      "failed": 0,
+      "skipped": 6
+    },
+    "source": {
+      "passed": 1275,
+      "failed": 0,
+      "skipped": 6
+    },
+    "builtBrowserPackage": "not a step in this diagnostic workflow",
+    "publishedEntryConsumerCheck": "success; distinct from built-browser-package suite",
+    "observerInstall": "success, strict original byte guard",
+    "originalBrowserRestore": "success; f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
+    "productionBeforeAfterEqual": true,
+    "primaryRecords": 4,
+    "primaryBooleans": "all nativeCollected:true / capturedCollected:true",
+    "statuses": "four primary-passed-no-heap-requested",
+    "heapRequests": 0,
+    "fxsnapshotMembers": 0,
+    "cleanupAcknowledgements": "four registered:false / registryRemoved:true",
+    "artifact": {
+      "id": 15776891813,
+      "file": "css-animation-gc-reference-witness.zip",
+      "bytes": 38812,
+      "sha256": "6bec79c0453d9623c7fb1851ca40363881f4dff8e48f5c685db594ba292ce254",
+      "members": 30,
+      "bytesAndMembersVerified": true
+    }
+  },
+  "environmentComparison": {
+    "sameOSLabel": "Ubuntu 26.04.1 LTS",
+    "sameNode": "v24.22.3",
+    "standardImageVersion": "20261122.9.1",
+    "diagnosticImageVersion": "20261129.15.1",
+    "sameImageVersion": false
+  },
+  "otherChecksAtSnapshot": {
+    "checkRuns": [
+      {
+        "name": "linux-firefox-witness",
+        "conclusion": "success"
+      },
+      {
+        "name": "ci",
+        "conclusion": "failure"
+      },
+      {
+        "name": "WIP",
+        "conclusion": "success"
+      }
+    ],
+    "statuses": [
+      {
+        "context": "AccessLint",
+        "state": "success"
+      }
+    ],
+    "codeQL": "not present in this captured exact-head check-runs response; no success borrowed from another head",
+    "codecovVerdict": "not obtained; standard upload skipped, diagnostic workflow contains no coverage upload stage"
+  },
+  "incidentalArtifact": "Both ZIPs retain Chromium gutter pixel diagnostics. Diagnostic nativeDifferentChannels=22; this is not an assertion that every artifact is pixel-exact.",
+  "limits": [
+    "Standard CI remains red. The diagnostic green run is not a production fix, a complete built-package gate, or a root-chain witness.",
+    "Distinct runner image versions and workflow paths preclude causal attribution to observer instrumentation.",
+    "No failing-case heap was requested; native-operation cancellation, failing-path cleanup and retained-root paths were not observed.",
+    "Both raw ZIPs and logs are preserved byte-for-byte. Connector API responses and owner/derived JSON copies are formatted JSON values, not verbatim HTTP wire bytes.",
+    "The original three GC calls, assertions and timeouts are not changed by this evidence task. No rerun or wait extension."
+  ],
+  "staticSyntheticPackage": "../css-animation-gc-witness-2be5cde/summary.json",
+  "productionRepair": false
+}

@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "title": "CSS animation GC reference witness: static source and synthetic-control evidence",
+  "createdUTC": "2026-12-03T21:39:30.250380+00:00",
+  "commit": "2be5cdeca4c1187fc91bd6c85ebf545636d18348",
+  "parent": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "tree": "7a49a10b2bed23646d16a0999a3f162e2e05e6f8",
+  "draftPR": {
+    "number": 663,
+    "url": "https://github.com/bubkoo/html-to-image/pull/663",
+    "scope": "Draft creation/head/base announced by root; this static publisher made no remote API calls or PR mutations. No live/terminal remote-run result is included."
+  },
+  "scope": {
+    "diagnosticOnly": true,
+    "productionRepair": false,
+    "realBrowserLaunched": false,
+    "realObserverInstalledLocally": false,
+    "LinuxWitnessObtainedLocally": false,
+    "remoteResultsIncluded": false,
+    "productionSourceUnchanged": true,
+    "standardCIUnchanged": true,
+    "diagnosticFilesChanged": 13,
+    "actualSource13Archived": false
+  },
+  "stages": {
+    "initialCandidate": {
+      "freezeUTC": "2026-12-03T21:26:26.709224+00:00",
+      "ownerAssessmentCommittedAndPushed": false,
+      "meaning": "assessment.json is preserved early-stage data, not overwritten to current committed/pushed state."
+    },
+    "finalPrecommit": {
+      "freezeUTC": "2026-12-03T21:29:31.393905+00:00",
+      "files": 13
+    },
+    "commit": {
+      "head": "2be5cdeca4c1187fc91bd6c85ebf545636d18348",
+      "completedUTC": "2026-12-03T21:30:11.426310+00:00",
+      "firstTraceCommitExit": 1,
+      "normalCommitExit": 0,
+      "all13MatchPreHook": true,
+      "source13ByteHashesVerifiedAgainstGitByPublisher": true,
+      "normalHooks": {
+        "path": ".husky/_",
+        "preCommitExists": true,
+        "commitMsgExists": true
+      }
+    },
+    "stageInputDifference": {
+      "candidateToFinalChanged": [
+        ".github/workflows/css-animation-gc-witness.yml",
+        "scripts/css-animation-gc-witness/README.md",
+        "scripts/record-css-animation-gc-witness-inputs.mjs"
+      ],
+      "tenOtherInputsSame": true,
+      "meaning": "Initial26mock controls use unchanged witness helper/budget/installer bytes; final precommit lint/types and4input-identity mocks are separately recorded. Do not collapse early and final13input sets."
+    }
+  },
+  "recordedChecks": {
+    "projectLint": "Owner postcommit receipt records final precommit-lint.log exit0",
+    "browserTypes": "Owner postcommit receipt records final precommit-types.log exit0",
+    "mockNodeProtocol": 11,
+    "mockBrowserRegistry": 6,
+    "mockZIPRestore": 9,
+    "mockTotal": 26,
+    "mockGitIdentity": 4,
+    "realLinuxBrowserRuns": 0,
+    "scope": "VM/stub Page/Frame/handle and TypeScript-transpiled registry controls; synthetic ZIP installer/restore with fixture-only SHA substitution; fakeGit input controls. Publication verifier checks stored records/invariants, never reruns these scripts or treats them as real browser tests."
+  },
+  "toolProvenance": {
+    "originalToolCount": 3,
+    "allCommittedToolBytesMatchPublishedOriginalMemberSHA": true,
+    "archiveSHA256": "910440168631f791fb5978e109af7dbe952dd4906b6d291423c023e9482252ae",
+    "originalIndexReadFromGitBase": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+    "old32MBArchiveDecompressedAgain": false,
+    "method": "Compare original published member index and exact2be Git blobs; no archive extraction or tool source duplication."
+  },
+  "productionIdentity": {
+    "sourceTree": "230372ca3d1a1f330e1b5eb0010aad26f2fed06e",
+    "standardCIWorkflowBlob": "31a83f6c59af5a720ebe0cf3fd06cefff9e11527",
+    "productionBeforeAfterTextEqual": true,
+    "originalLifetimeASTWithoutOptInObserverReportedEqual": true,
+    "boundary": "A separate diagnostic workflow/test observer is added. Preinstalled privileged instrumentation/startup logging and extra observer code can suppress reproduction; this is not an identical uninstrumented standardCI run."
+  },
+  "limits": {
+    "nativeCancellationProven": false,
+    "twoSecondBudgetIsNativeCancellation": false,
+    "details": [
+      "Two-second budget bounds asynchronous caller waiting/transport and receipt opportunity; it cannot preempt synchronous native snapshot/JSON work or cancel an already running privileged operation.",
+      "Late/missing raw files, missing unique target or unknown cleanup/restoration acknowledgement remain no witness. Offline cleanup assertions do not prove actual native DevTools registration, handle counts or state.",
+      "Cached primary verdict remains authoritative. A passing primary writes verdict only and requests no heap. Snapshot/Debugger/GC/CC diagnostics may change roots or release the target and cannot turn original false into a pass.",
+      "No actual Linux observer/restore/witness was executed locally. Observer installation before tests can prevent reproduction.",
+      "First GIT_TRACE=1 commit attempt failed because stderr contaminated lint-staged Git parsing per owner diagnosis; exact trace failure and later normal successful hooks both retained. The trace warning about no initial commit is not treated as actual missing Git ancestry.",
+      "No source/standardCI repair, CI rerun, PR mutation, browser, phone or computer network change was performed by this publication task."
+    ]
+  },
+  "archive": {
+    "originalFiles": 26,
+    "derivedBindingAndSerializationFiles": 4,
+    "members": 30,
+    "excluded": [
+      "node_modules",
+      "compiled es/lib/dist",
+      "candidate.patch",
+      "committed.patch",
+      "pr-body.md",
+      "duplicate committed13source files",
+      "all live remote-run logs/artifacts"
+    ],
+    "JSONBoundary": "Payload JSON is Prettier-canonicalized with parsed-value equality checked. Original logs/scripts/txt bytes remain exact; see json-canonicalization.json."
+  },
+  "portableVerification": "python3 verify.py checks gzip/tar/SHA,30members, recorded26+4synthetic controls,13pre/post binding receipts,3tool index matches and hook failure/success. No archived executable runs. Optional --repo rechecks13Git blobs; --source-root checks original26owner files."
+}

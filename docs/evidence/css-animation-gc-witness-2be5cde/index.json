@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "memberCount": 30,
+  "payloadBytes": 78998,
+  "archive": {
+    "file": "raw.tar.gz",
+    "bytes": 18851,
+    "sha256": "103e78293be33b1c3f4254a5b8522b24e0e26fbba70d339fd451e24481d52b80"
+  },
+  "verifierSHA256": "235d15344e7b366d7df25a417564b3b71b2a63b92338c2d41d2cfa9bee338cb1",
+  "credentialSignedURLScan": {
+    "hits": [],
+    "scope": "Exact4patterns in verifier; not a general secrecy attestation"
+  },
+  "files": [
+    {
+      "path": "assessment.json",
+      "bytes": 1271,
+      "sha256": "07aaba225cb37354185f57f2d4d1b43f3508f411fe55b99b4d58cf7e6c021076",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/assessment.json"
+    },
+    {
+      "path": "candidate-inputs.json",
+      "bytes": 2527,
+      "sha256": "209c1616f5d75643dc005eda69680e860127279fe30cb334e7de4b7eeb96b9b4",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/candidate-inputs.json"
+    },
+    {
+      "path": "commit-second.log",
+      "bytes": 1669,
+      "sha256": "8273aebacff77e3c0f31faf623dfeeb6e2e35c3f39644ab0e61bf7b0d3611cc6",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/commit-second.log"
+    },
+    {
+      "path": "commit.log",
+      "bytes": 2251,
+      "sha256": "6868d0b0aa3782a7616fa14e53388844a874bb10188fee3fe733caa18d73c0ea",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/commit.log"
+    },
+    {
+      "path": "final-lint.log",
+      "bytes": 371,
+      "sha256": "3549dbe63d985900b0d378225a556f670d9d079cf91f57c62c88b4347d1d17e3",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/final-lint.log"
+    },
+    {
+      "path": "final-types.log",
+      "bytes": 167,
+      "sha256": "a1f0d5e6fc55c29d347c82b69803da4d1c45acb1383e513921acbe56e5cb8dc4",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/final-types.log"
+    },
+    {
+      "path": "git-source-binding.json",
+      "bytes": 4900,
+      "sha256": "5a3d7090c588197515c49881ca3719199f9c72d708a2985f41313af7509ad2f3",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/git-source-binding.json"
+    },
+    {
+      "path": "hooks-prepare.log",
+      "bytes": 139,
+      "sha256": "07b2f593144483f172a0e7f7d5bc77ede6f47d0d71c7edc00ebc7b0d818651fd",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/hooks-prepare.log"
+    },
+    {
+      "path": "input-identity-controls.log",
+      "bytes": 199,
+      "sha256": "5ebad6b78cbf74d29fdc48533b05254d106337558d0c618006ecdf86854412c3",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/input-identity-controls.log"
+    },
+    {
+      "path": "input-identity-controls.mjs",
+      "bytes": 3213,
+      "sha256": "125629c13babf4ce93063e85dbce7523e9674bd43c8a43755027c07e5866677e",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/input-identity-controls.mjs"
+    },
+    {
+      "path": "input-identity-results.json",
+      "bytes": 1337,
+      "sha256": "8e227588cd34b59890b560de568217834dd4c440cab61192acf855035aed56ab",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/input-identity-results.json"
+    },
+    {
+      "path": "json-canonicalization.json",
+      "bytes": 16679,
+      "sha256": "6bf5666d5df0287435fd9fcb41742bfcea6f884ceaf199aa546c67724ea174f5",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/json-canonicalization.json"
+    },
+    {
+      "path": "lint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/lint.log"
+    },
+    {
+      "path": "offline-browser-controls.mjs",
+      "bytes": 4577,
+      "sha256": "a8badd7e187675e8e138132bbaf652be9086f3b80b9f76fd5777b99574742936",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/offline-browser-controls.mjs"
+    },
+    {
+      "path": "offline-browser-results.json",
+      "bytes": 1380,
+      "sha256": "1cf1b3fd8766bd9debb946045047f7271456da54887b294514ab595c06fd3bca",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/offline-browser-results.json"
+    },
+    {
+      "path": "offline-controls.mjs",
+      "bytes": 6853,
+      "sha256": "85ca542eac742dbb0c5fcaca8c15c45c5ddbfa3d576f69dda67b23cfd87e66b3",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/offline-controls.mjs"
+    },
+    {
+      "path": "offline-node-results.json",
+      "bytes": 9236,
+      "sha256": "7b49ca5d61dba441ab737d7e2ff29381b6132dd6db4636fd01ae1eeab5a5d946",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/offline-node-results.json"
+    },
+    {
+      "path": "offline-restore-controls.py",
+      "bytes": 4972,
+      "sha256": "65fffd6c60fdeded50f4160c6705a39529c26a4121bcbcf834913ce4d7365ece",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/offline-restore-controls.py"
+    },
+    {
+      "path": "offline-restore-results.json",
+      "bytes": 2558,
+      "sha256": "1b7f243a77c77c36a199490d4043758158169c2b8e160ccc051f89e7e80e1eeb",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/offline-restore-results.json"
+    },
+    {
+      "path": "original-tools-index-excerpt.json",
+      "bytes": 1913,
+      "sha256": "70d35713de037193c865b5d491d14c72f4bfcda6198b23d5903eae92384dd14c",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/original-tools-index-excerpt.json"
+    },
+    {
+      "path": "postcommit-receipt.json",
+      "bytes": 3930,
+      "sha256": "3b39b0499924028c964de160e3e09cd390f14182dd9d4de541f1b7f42444bc53",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/postcommit-receipt.json"
+    },
+    {
+      "path": "precommit-inputs.json",
+      "bytes": 2471,
+      "sha256": "7cd0b558a3d5a0c76c9d017f55b5704551b8aaff2a31f178a4493cd9b1c4e48f",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/precommit-inputs.json"
+    },
+    {
+      "path": "precommit-lint.log",
+      "bytes": 371,
+      "sha256": "3549dbe63d985900b0d378225a556f670d9d079cf91f57c62c88b4347d1d17e3",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/precommit-lint.log"
+    },
+    {
+      "path": "precommit-types.log",
+      "bytes": 167,
+      "sha256": "a1f0d5e6fc55c29d347c82b69803da4d1c45acb1383e513921acbe56e5cb8dc4",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/precommit-types.log"
+    },
+    {
+      "path": "production-after.txt",
+      "bytes": 1503,
+      "sha256": "9c2db9885cf1a8656913d86f0cea56f7e556d94f7aed8d8ea774af8d9685a7e1",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/production-after.txt"
+    },
+    {
+      "path": "production-before.txt",
+      "bytes": 1503,
+      "sha256": "9c2db9885cf1a8656913d86f0cea56f7e556d94f7aed8d8ea774af8d9685a7e1",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/production-before.txt"
+    },
+    {
+      "path": "production-sha256-after.json",
+      "bytes": 2012,
+      "sha256": "205477ab067cd0bfc50f7eb97e4139c1b2417bb84b5db45ccd4f5d4868a6f357",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/production-sha256-after.json"
+    },
+    {
+      "path": "source-commit.txt",
+      "bytes": 250,
+      "sha256": "f1317247e3e2422b75b1a65a9d6da8bef7b8e3cdc2e325db60923e73659895f6",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/source-commit.txt"
+    },
+    {
+      "path": "tools-origin.json",
+      "bytes": 579,
+      "sha256": "6d5e5dbb3eec197f1f28f4b052e18766d32e208d5111010afc28b2a3c2b62dd2",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/tools-origin.json"
+    },
+    {
+      "path": "types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "payloadOrigin": "output/playwright/css-animation-gc-witness-publication-20261204/payload/types.log"
+    }
+  ]
+}

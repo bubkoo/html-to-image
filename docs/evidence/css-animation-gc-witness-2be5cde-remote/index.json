@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "scope": "Exact historical 2be remote standard-red / diagnostic-green; no static synthetic results mixed in.",
+  "canonicalization": "Outer JSON values formatted with project Prettier and checked equal to precanonical values. Logs and ZIPs are byte-for-byte owner originals; embedded ZIP JSON is not rewritten.",
+  "summary": {
+    "path": "summary.json",
+    "bytes": 8153,
+    "sha256": "a0ab644548d3f48cdd5a89b35baa8b05bbfd8e9afa5e012ca17b5bcb9851834e"
+  },
+  "verifier": {
+    "path": "verify.py",
+    "bytes": 10708,
+    "sha256": "f602b858e71fa3fac07936be1cb3058bd6ad02d16e32e991989ca815b35791f7"
+  },
+  "archive": {
+    "path": "raw.tar.gz",
+    "bytes": 175011,
+    "sha256": "06b1e0587da4b5bd1b8d94f30acc65a9ec53aef803809b41bb3dd4ef355d2d37"
+  },
+  "members": [
+    {
+      "path": "api-capture.json",
+      "bytes": 2793,
+      "sha256": "b12b6ad2573344445dd0049ceecd1980cbafb8f69805da2b148868a77bc31ebc",
+      "origin": "derived metadata"
+    },
+    {
+      "path": "artifact-verification.json",
+      "bytes": 9312,
+      "sha256": "7bc1cfc42ab7b91f78b3577c7ec8516b8bad94005ef0de39493f237e5dd241c7",
+      "origin": "derived metadata"
+    },
+    {
+      "path": "check-runs-api.json",
+      "bytes": 15012,
+      "sha256": "b49720d83b54fb85c96d83ae252d8246bd8ff7b3c8a029bbffd964acde6c0990",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "css-animation-gc-reference-witness.zip",
+      "bytes": 38812,
+      "sha256": "6bec79c0453d9623c7fb1851ca40363881f4dff8e48f5c685db594ba292ce254",
+      "origin": "owner raw bytes"
+    },
+    {
+      "path": "css-animation-gc-reference-witness.zip.members.json",
+      "bytes": 5256,
+      "sha256": "3532374b87c6fd45e34a0ab9839ecedeac95c885bd37ab6793f0713d365c9f03",
+      "origin": "owner JSON values"
+    },
+    {
+      "path": "diagnostic-analysis.json",
+      "bytes": 15188,
+      "sha256": "b0c015442fc6713c3ccbcee59ebdf67081c73e2156cdfac523aa9f42704f599b",
+      "origin": "derived metadata"
+    },
+    {
+      "path": "diagnostic-artifacts-api.json",
+      "bytes": 943,
+      "sha256": "f3487ee6ff1e49795f7888c7467a64bd8b9612e99ed88f8e44d3f0c4869b724c",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "diagnostic-job-144615830440.log",
+      "bytes": 245604,
+      "sha256": "4b9a1575f5fa7bf0e1841e520bbe3c9a753b463379a1f394d17db1219b34a9e1",
+      "origin": "owner raw bytes"
+    },
+    {
+      "path": "diagnostic-jobs-api.json",
+      "bytes": 6182,
+      "sha256": "abd6466457dda185bb2bc281b32944340cd3887178328b8e94c91bad80363185",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "diagnostic-run-api.json",
+      "bytes": 14314,
+      "sha256": "fa595b1abc85d298a7595353ebe8b110f8376cd7b015570c0c48325e0edfc126",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "environment-comparison.json",
+      "bytes": 874,
+      "sha256": "475b195e02056edb893924e7fd1fd7bb555d4f2a0701a45ecffdcee03c284999",
+      "origin": "derived metadata"
+    },
+    {
+      "path": "head-commit-api.json",
+      "bytes": 53387,
+      "sha256": "34562edb2e625e3177779d02fa705df192cb7444795e6d3c4d3f93230587b9a3",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "log-evidence.json",
+      "bytes": 21945,
+      "sha256": "2574f059f0e23a5efee9b0ca33e1700be1cea5d15d16bedec661bb1b1921faed",
+      "origin": "derived metadata"
+    },
+    {
+      "path": "merge-commit-api.json",
+      "bytes": 54924,
+      "sha256": "5b1b8c9b0f35a5d8a9af645525a326a1eca17fcb638c44d7f95301fa3789c3f2",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "pr-api.json",
+      "bytes": 20911,
+      "sha256": "74565415346562f54fd714ac8b807e7153fc1ebe0e9d7003f4dc62d873eb326a",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "standard-artifacts-api.json",
+      "bytes": 925,
+      "sha256": "4479738e3885476a6586bfe7c7543da959fe0e5c6e0a19687a02d22a537c2ffc",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "standard-job-144615826199.log",
+      "bytes": 260905,
+      "sha256": "4f10d6b860283f7ab12791160d4e4705b67b68edaa9a1608f887dbe304755ad6",
+      "origin": "owner raw bytes"
+    },
+    {
+      "path": "standard-jobs-api.json",
+      "bytes": 6524,
+      "sha256": "8b4e2b8e593497b921821b2ec7d0b2fbb741f17d0f95bc6b81ee85b12abafcec",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "standard-playwright-report.zip",
+      "bytes": 8441,
+      "sha256": "59275d4c4d47f30512c351fd74185dbf48740a7bf5f51cbd017a9859a492dc92",
+      "origin": "owner raw bytes"
+    },
+    {
+      "path": "standard-playwright-report.zip.members.json",
+      "bytes": 1654,
+      "sha256": "46c0c9ed9500b8e11a0bdda7012f86d30a5a1d190332a214336d109b466ae0a4",
+      "origin": "owner JSON values"
+    },
+    {
+      "path": "standard-run-api.json",
+      "bytes": 14254,
+      "sha256": "6f53acdf2c8ebc68ac6dea484721e818c8af1e8cd09b854eab412972bbeb9425",
+      "origin": "connector JSON values"
+    },
+    {
+      "path": "statuses-api.json",
+      "bytes": 5524,
+      "sha256": "5f0e0581ebb9b2e9957dbb76a9212ee5260b3b2c849ff3001d990c66ce8e3622",
+      "origin": "connector JSON values"
+    }
+  ]
+}

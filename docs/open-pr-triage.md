@@ -1,5 +1,15 @@
 # 开放 PR 处理台账
 
+## 2026-12-04 GC 引用观察诊断草稿 #663
+
+[独立草稿 #663](https://github.com/bubkoo/html-to-image/pull/663) 的 `2be5cde` 基于失败原 head `b4d8e74`，只增加或修改 13 份诊断文件，生产 `src` 与标准 `ci.yml` 字节不变。[静态证据与校验器](evidence/css-animation-gc-witness-2be5cde/summary.json)保留 26 项离线模拟控制、4 项 Git 身份模拟、初次 `GIT_TRACE` 扰动提交失败及后续正常 hook 成功；没有把模拟当作真实浏览器或 Linux 原生引用见证。原三份工具 SHA 保持，2 秒预算只限制等待，不能取消已启动的原生工作；这是诊断草稿，**不是生产 GC 修复**，本静态包仅含本地检查，远端结果另见下节。
+
+## 2026-12-04 #663 固定 head 2be 的远端分列
+
+[独立远端原件与校验器](evidence/css-animation-gc-witness-2be5cde-remote/summary.json)固定历史 `2be5cde`，实际合并 `cd85442` 的父为 `[b4d8e74,2be5cde]`、树与 head 相同。标准 [CI 47207558997](https://github.com/bubkoo/html-to-image/actions/runs/47207558997/job/144615826199) **失败**：coverage **1394 通过 / 6 跳过**；source **1273 通过 / 2 Firefox 失败 / 6 跳过**，冻结与 disposed capture 两项分别仍为 `nativeCollected:true / capturedCollected:false`。构建浏览器包、Coveralls/Codecov 上传 skipped；标准报告 ZIP 的 8 个成员已按原摘要与 CRC/SHA 校验。
+
+独立 [diagnostic 47207559433](https://github.com/bubkoo/html-to-image/actions/runs/47207559433/job/144615830440) **通过**：coverage **1394 / 6 跳过**、source **1275 / 6 跳过**，不含完整构建浏览器包阶段。严格原字节 guard 安装及恢复 `f975f204…` 成功，30 成员 ZIP 已核；四次原 primary 均为 `true/true`，状态均 `primary-passed-no-heap-requested`，**0 heap 请求 / 0 fxsnapshot**，没有取得失败引用根链。两 job 同为 Node **24.22.3** / Ubuntu **26.04.1**，实际 image version 分别为 **20261122.9.1 / 20261129.15.1**；不同镜像与工作流不能证明观察器导致转绿。诊断绿色不清除标准红项、不等于生产修复，也不冒充后续 head 的结果。
+
 ## 2026-12-04 恢复：证据可用性与 #661 新 head
 
 本轮恢复长期目标，先恢复文档和核对准确提交，尚未改生产代码、合并 PR 或发布 npm。[恢复记录与原始读回](evidence/resume-20261204/summary.json)区分历史原件、当前 CI 和本地定向结果；另于 **2026-12-03 21:12:17 UTC** 对[原 28 个 PR 做 fresh 元数据读回](evidence/resume-20261204/original28-readback.json)：head/state 均未变，27 open、#398 closed/unmerged，0 errors；仅刷新身份元数据，不刷新行为或 CI 验收。
