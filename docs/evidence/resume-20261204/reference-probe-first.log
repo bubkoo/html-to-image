@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/html-v2-acceptance-resume/html-to-image
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  05:13:26
+   Duration  3.03s (worker 61%, tests 38%, import 2%)
+

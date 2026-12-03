@@ -1,0 +1,47 @@
+
+> html-to-image@1.11.13 test /Users/bytedance/.codex/worktrees/html-v2-acceptance-resume/html-to-image
+> pnpm run test:coverage && pnpm run test:browser:source
+
+
+> html-to-image@1.11.13 test:coverage /Users/bytedance/.codex/worktrees/html-v2-acceptance-resume/html-to-image
+> TEST_SUITE=coverage vitest run --config vitest.browser.config.mts --coverage
+
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/html-v2-acceptance-resume/html-to-image
+      Coverage enabled with istanbul
+
+ ❯ |webkit| test/browser-unit/svg-fragment-lifetime.test.ts (1 test | 1 failed) 356ms
+   × a frozen SVG host-tree capture releases its source document before rendering 356ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| test/browser-unit/svg-fragment-lifetime.test.ts > a frozen SVG host-tree capture releases its source document before rendering
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/svg-fragment-lifetime.test.ts/a-frozen-SVG-host-tree-capture-releases-its-source-document-before-rendering.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ test/browser-unit/svg-fragment-lifetime.test.ts:44:45
+     42|     await commands.collectGarbage()
+     43|     await commands.collectGarbage()
+     44|     expect(reference.deref() === undefined).toBe(true)
+       |                                             ^
+     45|     expect(Array.from(document.querySelectorAll('iframe'))).toEqual(fr…
+     46|     const image = await capture.toImageData(),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 146 passed | 1 skipped (148)
+      Tests  1 failed | 1393 passed | 6 skipped (1400)
+   Start at  05:06:36
+   Duration  21.90s (worker 83%, tests 16%, import 1%)
+
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Test failed. See above for more details.

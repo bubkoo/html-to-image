@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "checkedAtUTC": "2026-12-03T21:14:45.823262+00:00",
+  "boundary": "JSON is connector/owner values canonically serialized for normal Prettier commit hooks, not verbatim HTTP or owner whitespace. The derived summary is compared only to its immediately prior declared data. Logs remain exact original bytes. Index is regenerated after representation changes, not included in semantic comparison.",
+  "JSONFilesChecked": 17,
+  "allJSONValuesUnchanged": true,
+  "valueChecks": [
+    {
+      "file": "baseline-inputs.json",
+      "bytesBefore": 33069,
+      "SHA256Before": "e76ae6fe39e17c4f97ec44f9c6569624cfea96addd22fd4b49ca5c6426add6fc",
+      "JSONValueSHA256": "b6dcff5ad2c7e42ad48612c1fbe93ebd95815ec2bd51d9314731c60c21558ca4",
+      "bytesAfter": 33069,
+      "SHA256After": "e76ae6fe39e17c4f97ec44f9c6569624cfea96addd22fd4b49ca5c6426add6fc",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "check-runs-api.json",
+      "bytesBefore": 17575,
+      "SHA256Before": "9055ea580fbd8617f5735d70854850f6b0183a622c161d646203779109e72041",
+      "JSONValueSHA256": "1646958a5aa41a0ffe52b90f53627cd36152f4beb1f26122b321e1297fc476ea",
+      "bytesAfter": 25080,
+      "SHA256After": "1dc0ec360fe1ab7d0c78117b98a8efb280e080b5469cfcedb8d8f64e2ec5bcb9",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "default-baseline-first-receipt.json",
+      "bytesBefore": 352,
+      "SHA256Before": "fce6726b7ed111bebc6410fac68b26bd0d84642c861bd1dcd1170a7ebc4d3538",
+      "JSONValueSHA256": "fef3eaccb8098fb37c59c1fb365e41ccc6a6eaa116cef059507d307708a0c94d",
+      "bytesAfter": 340,
+      "SHA256After": "7de8ab49d6ead9e24d2640607412a16d15b1a2543505bbd6ee31265e8cc6d61e",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "default-baseline-first-start.json",
+      "bytesBefore": 265,
+      "SHA256Before": "cac0c8b4493b28d4fd08bf0d6eb2628e61d14fd773d78448cb24bd9508e1c48f",
+      "JSONValueSHA256": "315b1935475f0d98e1dcc764a2f872e4462e9bc614e4763bf3e67ca77ccd3777",
+      "bytesAfter": 253,
+      "SHA256After": "82ac2f843025d5423ebfe7b0a91270c1e53f3d68e84a3032e1dad6215ce52fa0",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "head-commit-api.json",
+      "bytesBefore": 16658,
+      "SHA256Before": "eb2e821a52af5f1dc4eaedfbb582a8d6ef4076e8e5356e79d9d63d21481d1b4c",
+      "JSONValueSHA256": "b298d0d46e2dd4a3a5824d4b5e850c9e41c63e4b65026a27d8b15b2ba3673632",
+      "bytesAfter": 17334,
+      "SHA256After": "ee9a7196c8eb77ac5a76cfe541d93d5800cee8c731648918c2927f19bd43020d",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "job-direct-rejected.plugin.json",
+      "bytesBefore": 166,
+      "SHA256Before": "87af17e69a22bbb00512bddcaa53aa02a3abb0c320c9feca494439ed28b70f94",
+      "JSONValueSHA256": "88192edc8ce3b84943535216f9687f6a11440ec491b0aa119a3ec0eed8a18ac7",
+      "bytesAfter": 166,
+      "SHA256After": "87af17e69a22bbb00512bddcaa53aa02a3abb0c320c9feca494439ed28b70f94",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "jobs-api.json",
+      "bytesBefore": 4416,
+      "SHA256Before": "4b13d3d559bf836ba02013de276b6b67aedc16489291609956f1d20cb443220b",
+      "JSONValueSHA256": "904cf79adbc0eac8fe647614d68af1f7ef31867286026be734d73957a63ca168",
+      "bytesAfter": 6520,
+      "SHA256After": "5a162a7cf073dbb10f7649ce7b9a96c0ba8e96dd042ae1a8d7e3adcd7603e645",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "merge-commit-api.json",
+      "bytesBefore": 87063,
+      "SHA256Before": "28f1457466d19647c6e3efa997375844f50c3649f468d3fa82e00de842f50eed",
+      "JSONValueSHA256": "afb44ee8b8a32666f8260a23377531b8614c5e36f1bb27ddf1d675cba46b6924",
+      "bytesAfter": 88763,
+      "SHA256After": "aafa2c22d520445c60c3b21b77ac0e42eb3fab5ffa800d5c4f771ddbb474bc83",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "original28-readback.json",
+      "bytesBefore": 11528,
+      "SHA256Before": "ee1ae78e7b78f0db1d38a4ed54b5ea5a9f046815371ece68ada8c128c957e523",
+      "JSONValueSHA256": "155af28b331063522f2346cbaeb3330ed57b3820a4855db230cd004e1ee3f11b",
+      "bytesAfter": 11528,
+      "SHA256After": "ee1ae78e7b78f0db1d38a4ed54b5ea5a9f046815371ece68ada8c128c957e523",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "pr-api.json",
+      "bytesBefore": 22439,
+      "SHA256Before": "31d139ea6fc6c1186c4e97a299330ec0f62df5f0f3596a68d0bf7428175e3c9c",
+      "JSONValueSHA256": "d49ebfdf46721443208e221c9b34a8eec39131e1f99faaf12a74bf9ca361d2dc",
+      "bytesAfter": 25414,
+      "SHA256After": "073fe8e74e1af5988c5b404d2cbd52a3afbe35bad5c35de198645d4e62cc64ee",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "pr-normalized.plugin.json",
+      "bytesBefore": 7157,
+      "SHA256Before": "a7d5d5fde8d5804b089bfe9c391fda75b82fe0d86de6e95dcff8f34bd404d9d0",
+      "JSONValueSHA256": "cbbcc074a678e05a356cee7c6dc72045510a74e6323301e24cd82ce8bb0e2a65",
+      "bytesAfter": 7157,
+      "SHA256After": "a7d5d5fde8d5804b089bfe9c391fda75b82fe0d86de6e95dcff8f34bd404d9d0",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "run-api.json",
+      "bytesBefore": 12697,
+      "SHA256Before": "694e7de7eb819aca17ffff8d11db27ccb42c6ebc80818bc88392f8b45c39692a",
+      "JSONValueSHA256": "3a0fc93eed816fe003aa2312aeb91c49c64bdb7829eb25949a345137cab94b61",
+      "bytesAfter": 14211,
+      "SHA256After": "5ed6f5cd108371561ed8ee49ccde87b7d07922629c9c7cd98d0dea9312aa16e0",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "source-baseline-first-receipt.json",
+      "bytesBefore": 377,
+      "SHA256Before": "8512de079ad71c45e5b504226ae7f850a56f186e4cf9bcecdea1e3f7324ca31c",
+      "JSONValueSHA256": "0ed293859dc526cd4a9506c66586840b08427f68944b5b5756a467a22fc125ec",
+      "bytesAfter": 361,
+      "SHA256After": "84158ea94c54eda4da3316e2780fced7733faefa9cac8e6d90a6b11699b36bcc",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "source-baseline-first-start.json",
+      "bytesBefore": 290,
+      "SHA256Before": "5f3cabfe33d942b3720719149fc2fc501545ba358c7a6237805d111f793292bc",
+      "JSONValueSHA256": "4367d16e08cb8b2c8dc904507f6377afdf3bde088acc5f2a1648afe04285a3f8",
+      "bytesAfter": 274,
+      "SHA256After": "504171a4d73c50ceb2a84cf2f782dfe23879569a6e709b6fea64628840e25de7",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "statuses-api.json",
+      "bytesBefore": 4965,
+      "SHA256Before": "50345ee1eac6e004724b8616a362fec7caeb0518dc5823fb1668994112915c67",
+      "JSONValueSHA256": "ec861c3d9f61192219ac2755fdecb72efc5211bc67118b711730a8df5eec9e9c",
+      "bytesAfter": 5524,
+      "SHA256After": "4041b8e2815a007dddb7739edd1e14e25a822e1a3ef568450afe1e533eacad62",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "summary.json",
+      "bytesBefore": 11029,
+      "SHA256Before": "eef4ae130637bf132292e2c1628f030cfdb8381a36f4f3a0248551f0a649a33e",
+      "JSONValueSHA256": "f40e71dc7daec437529c6b12b726bb2017f14c477a4807b6f03c556f7f15eb60",
+      "bytesAfter": 11017,
+      "SHA256After": "c8b2aa27a2d57a3e6a70b82c01636487f03a26810ae86879a53b6496254370ab",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "workflow-runs-api.json",
+      "bytesBefore": 50935,
+      "SHA256Before": "335bd1fa4e35d8f75c7cfcbe5c57d51b482e77c314445e6a4148e0d3c9234f92",
+      "JSONValueSHA256": "7fcfa7c781ca71778ab5280551a3a59037ace7dd1039ade51f90a046ffa2547a",
+      "bytesAfter": 60876,
+      "SHA256After": "24ff4deb922835aa192957af0713b13136da15d82bf3d1d0e3ff16887da64b87",
+      "JSONValuesEqual": true
+    }
+  ],
+  "ownerJSONComparedByValue": [
+    {
+      "file": "baseline-inputs.json",
+      "ownerOriginalSHA256": "e76ae6fe39e17c4f97ec44f9c6569624cfea96addd22fd4b49ca5c6426add6fc",
+      "canonicalSHA256": "e76ae6fe39e17c4f97ec44f9c6569624cfea96addd22fd4b49ca5c6426add6fc",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "default-baseline-first-start.json",
+      "ownerOriginalSHA256": "cac0c8b4493b28d4fd08bf0d6eb2628e61d14fd773d78448cb24bd9508e1c48f",
+      "canonicalSHA256": "82ac2f843025d5423ebfe7b0a91270c1e53f3d68e84a3032e1dad6215ce52fa0",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "default-baseline-first-receipt.json",
+      "ownerOriginalSHA256": "fce6726b7ed111bebc6410fac68b26bd0d84642c861bd1dcd1170a7ebc4d3538",
+      "canonicalSHA256": "7de8ab49d6ead9e24d2640607412a16d15b1a2543505bbd6ee31265e8cc6d61e",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "source-baseline-first-start.json",
+      "ownerOriginalSHA256": "5f3cabfe33d942b3720719149fc2fc501545ba358c7a6237805d111f793292bc",
+      "canonicalSHA256": "504171a4d73c50ceb2a84cf2f782dfe23879569a6e709b6fea64628840e25de7",
+      "JSONValuesEqual": true
+    },
+    {
+      "file": "source-baseline-first-receipt.json",
+      "ownerOriginalSHA256": "8512de079ad71c45e5b504226ae7f850a56f186e4cf9bcecdea1e3f7324ca31c",
+      "canonicalSHA256": "84158ea94c54eda4da3316e2780fced7733faefa9cac8e6d90a6b11699b36bcc",
+      "JSONValuesEqual": true
+    }
+  ],
+  "ownerLogByteChecks": [
+    {
+      "file": "ci-46725877838-job-142923581757.log",
+      "bytes": 269670,
+      "SHA256": "7a36d07dd257eab4ce56e99a25df77e99aecf29843de90c7786c12789a8d7053",
+      "byteIdenticalToOwner": true
+    },
+    {
+      "file": "default-baseline-first.log",
+      "bytes": 1967,
+      "SHA256": "aedd9d38b2bed5ced71a8a7ce0f5df1d304a55b64fbdbf51192c0169d588fecd",
+      "byteIdenticalToOwner": true
+    },
+    {
+      "file": "lifetime-baseline-first.log",
+      "bytes": 219,
+      "SHA256": "86d3657b3cd5bbba3d4c5334e81d5e6f774d286d93f26ecf8041c92c41085332",
+      "byteIdenticalToOwner": true
+    },
+    {
+      "file": "source-baseline-first.log",
+      "bytes": 5578,
+      "SHA256": "3f5c0dbdbd8e84fe3386349c4bd989dbf2f8aff8777e9309921bdd3c0f6357c0",
+      "byteIdenticalToOwner": true
+    }
+  ],
+  "referenceProbeFollowup": {
+    "checkedAtUTC": "2026-12-03T21:17:52.457091+00:00",
+    "previousStageBoundary": "Original17valueChecks above describe prior canonicalization snapshot; summary was then intentionally extended with referenceProbe data. Do not interpret the older summarySHAAfter as the current-file index. Current exact bytes are authoritative in index.json.",
+    "formatOnlyChecks": [
+      {
+        "file": "reference-probe-first-receipt.json",
+        "bytesBefore": 521,
+        "SHA256Before": "c7135c183e96cfda59c6c169ca1b9cca69c53583532201499725161cdd600352",
+        "JSONValueSHA256": "d86f478e3c6899bd63536f5036ffbca248ef6ce62073e3d65b036934086cd2cc",
+        "bytesAfter": 521,
+        "SHA256After": "c7135c183e96cfda59c6c169ca1b9cca69c53583532201499725161cdd600352",
+        "JSONValuesEqual": true
+      },
+      {
+        "file": "reference-probe-fixed-input.json",
+        "bytesBefore": 435,
+        "SHA256Before": "cc6bb91557704e2ca977a5c87560334b977df34fe0b0906792648a66981a48ed",
+        "JSONValueSHA256": "579f74fa03d3a7560e09b2c48ad0e9281999cf4d87aa9ae52bb2fe59a10ebccf",
+        "bytesAfter": 435,
+        "SHA256After": "cc6bb91557704e2ca977a5c87560334b977df34fe0b0906792648a66981a48ed",
+        "JSONValuesEqual": true
+      },
+      {
+        "file": "summary.json",
+        "bytesBefore": 13359,
+        "SHA256Before": "1c72e1a3cf8b8389ca1b796d238af1c6b3d1be76622eb6e72a2bf15111444ef4",
+        "JSONValueSHA256": "b0af73b04d23feb8583dc8be553082f4f9b592cba3375dac0cdf7181a2b59ebd",
+        "bytesAfter": 13347,
+        "SHA256After": "1a7f18ab4e6edbf54d3568c1970074471ae099a990398079a85344c252acc24f",
+        "JSONValuesEqual": true
+      }
+    ],
+    "ownerJSONComparedByValue": [
+      {
+        "file": "reference-probe-first-receipt.json",
+        "ownerSHA256": "c7135c183e96cfda59c6c169ca1b9cca69c53583532201499725161cdd600352",
+        "JSONValuesEqual": true
+      },
+      {
+        "file": "reference-probe-fixed-input.json",
+        "ownerSHA256": "cc6bb91557704e2ca977a5c87560334b977df34fe0b0906792648a66981a48ed",
+        "JSONValuesEqual": true
+      }
+    ],
+    "latestOwnerLogByteChecks": [
+      {
+        "file": "ci-46725877838-job-142923581757.log",
+        "bytes": 269670,
+        "SHA256": "7a36d07dd257eab4ce56e99a25df77e99aecf29843de90c7786c12789a8d7053",
+        "byteIdenticalToOwner": true
+      },
+      {
+        "file": "default-baseline-first.log",
+        "bytes": 1967,
+        "SHA256": "aedd9d38b2bed5ced71a8a7ce0f5df1d304a55b64fbdbf51192c0169d588fecd",
+        "byteIdenticalToOwner": true
+      },
+      {
+        "file": "lifetime-baseline-first.log",
+        "bytes": 219,
+        "SHA256": "86d3657b3cd5bbba3d4c5334e81d5e6f774d286d93f26ecf8041c92c41085332",
+        "byteIdenticalToOwner": true
+      },
+      {
+        "file": "reference-probe-first.log",
+        "bytes": 219,
+        "SHA256": "90166aa2e7e9e208fdeb00615721ae46d33151c3e16e22236b5e3f6d81d150d4",
+        "byteIdenticalToOwner": true
+      },
+      {
+        "file": "source-baseline-first.log",
+        "bytes": 5578,
+        "SHA256": "3f5c0dbdbd8e84fe3386349c4bd989dbf2f8aff8777e9309921bdd3c0f6357c0",
+        "byteIdenticalToOwner": true
+      }
+    ],
+    "probeTextSHA256": "c770d21a2db0f1c25541b62ca181aef2f4bd3026b88b30bca049bd6032fa83d3",
+    "probeTextBytePreserved": true,
+    "detailedConsoleJSONCaptured": false
+  },
+  "environmentBoundaryAppend": {
+    "checkedAtUTC": "2026-12-03T21:19:05.859385+00:00",
+    "intentionalSummaryDataUpdate": "Append exact remoteNode24.22.3/Linux vs localNode24.11.0/macOS; original outcomes unchanged. Earlier summaryformat fingerprints belong to those historical stages, current bytes are indexed below.",
+    "remoteNodeRawLogLine": 180,
+    "remoteNode": "v24.22.3",
+    "remoteOS": "Linux/Ubuntu26.04.1LTS",
+    "localNodeReceipts": "v24.11.0",
+    "localOS": "macOS",
+    "sameNodeMinorOrOS": false,
+    "currentSummaryJSONValueSHA256": "b06ba0f0eab7b6a3d6068f56fc5987d68c3cca5e60d657a08dbf777b1a9a6e6c",
+    "noRerunOrNodeUpgrade": true
+  }
+}

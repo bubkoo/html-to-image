@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "checkedAtUTC": "2026-12-03T21:10:36.090356+00:00",
+  "scope": "Docs-only recovery/readback; no PR writes, comments, rerun, browser, production changes or npm publication by this evidence task. Other28PR latest states are not revalidated here.",
+  "recovery": {
+    "checkedAtUTC": "2026-12-03T21:10:36.090356+00:00",
+    "observedOldWorktreeMissing": true,
+    "scope": "Bounded directory/manifest check only; no broad other-project content search, archive extraction, browser, regeneration or deletion. Removal cause/time is not established by this readback.",
+    "searched": [
+      {
+        "path": "/Users/bytedance/.codex/cleanup-backups/20261203",
+        "result": "Only sample-model-dec2-deploy and seed-audio-row3 directories; no html backup entry."
+      },
+      {
+        "path": "/Users/bytedance/.codex/worktree-backups",
+        "result": "Only20261124-002805; manifest entries concern other SS worktrees, no html entry."
+      },
+      {
+        "path": "/Users/bytedance/.codex/archived-worktrees",
+        "result": "Only review-1261-rebase-20261112-local-notes; no html entry."
+      },
+      {
+        "path": "/Users/bytedance/.codex/backups and workspace-cleanup",
+        "result": "Top-level directory inventory only; no html-named archive. Other-project content not opened."
+      }
+    ],
+    "missingDiagnostic": {
+      "name": "root659-auto-publication-20261129",
+      "state": "not_found_in_checked_locations; current original22-payload supplement unavailable",
+      "oldPath": "/Users/bytedance/.codex/worktrees/gc-runner-frame-controls/html-to-image/output/playwright/root659-auto-publication-20261129",
+      "historicallyReportedSHA256Only": {
+        "summary.json": "037bf81cbbc29085cf34448e37e96905116775acef2fad7ed72d37a0fb2a49da",
+        "index.json": "81f0514087fd58d64bd5ca339c657558f05735838de786d5a7a508c56a044924",
+        "raw.tar.gz": "df738b381eea62427027edc5ff5ad4f2286fe8c08f93c42d13a6439ca06484ad",
+        "verify.py": "45b69747b57cc1aa4b5223aaa8a3dd25947b7f362c22d24f5d2c364f36dbc2b4"
+      },
+      "boundary": "Historical reported hashes/outcomes retained as historical text; these missing bytes are not independently reverified now. Do not replace with old990 package or recreate matching-looking pictures."
+    },
+    "recoverableDocs": {
+      "commit": "19c4d00eda5dfd885d56b159a9d49ca14608a1ae",
+      "tree": "6465611dbc77f0ef49bc4532577c152c5acf6156",
+      "refs": [
+        "refs/heads/codex/native-scroll-a2-receipts 19c4d00eda5dfd885d56b159a9d49ca14608a1ae",
+        "refs/remotes/origin/codex/native-scroll-a2-receipts 19c4d00eda5dfd885d56b159a9d49ca14608a1ae"
+      ],
+      "docsBlobCount": 766,
+      "allDocBlobObjectsExist": true,
+      "old990Package": "docs/evidence/root-margin-cascade-3753568/",
+      "old990ArchiveSHA256": "f74ccdc59e954e763cbc10c13beb6aee192baddf441d8a04b44d145d128ed82a",
+      "old990IndexSHA256": "114944e8b5291c7b63263da92f3f6e60ef6238707277c7adb5ecd7669946f6ec",
+      "pairedSmoke": "docs/evidence/animation-smoke-paired-20261129/",
+      "new22SupplementIncluded": false
+    }
+  },
+  "currentPR": {
+    "number": 661,
+    "url": "https://github.com/bubkoo/html-to-image/pull/661",
+    "head": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+    "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+    "headRef": "codex/snapshot-source-css-animations",
+    "baseRef": "codex/document-property-lifetime",
+    "draft": true,
+    "state": "open",
+    "mergeable": true,
+    "changedFiles": 13,
+    "parent": "bef750d516b88e16859750cc00fa3389cc27c8eb",
+    "headTree": "37240c6100a8c936471e1584226f3a3eefd1f302",
+    "sourceTree": "230372ca3d1a1f330e1b5eb0010aad26f2fed06e",
+    "sourceUnchangedFromBef": true,
+    "changeFromBef": {
+      "files": [
+        "test/browser-unit/css-animation-contracts.test.ts",
+        "test/browser/fixtures/css-animation-contracts.mjs"
+      ],
+      "newContractScenarios": 12,
+      "engineInstances": 36,
+      "productionFilesChanged": 0
+    }
+  },
+  "remote": {
+    "run": 46725877838,
+    "job": 142923581757,
+    "event": "pull_request",
+    "attempt": 1,
+    "conclusion": "failure",
+    "startedAt": "2026-12-01T19:24:09Z",
+    "completedAt": "2026-12-01T19:34:11Z",
+    "testedMerge": "12c5ac7c03fb6ce2b5daa2ee7f584015153a4f5a",
+    "mergeParents": [
+      "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+      "b4d8e74568791e76045f9f0542d3abd0bd2444c9"
+    ],
+    "mergeTree": "37240c6100a8c936471e1584226f3a3eefd1f302",
+    "sameTreeAsHead": true,
+    "checkoutIdentityInRawLog": true,
+    "coverage": {
+      "passed": 1394,
+      "failed": 0,
+      "skipped": 6,
+      "total": 1400
+    },
+    "source": {
+      "passed": 1273,
+      "failed": 2,
+      "skipped": 6,
+      "total": 1281,
+      "failures": [
+        {
+          "engine": "firefox",
+          "file": "test/browser-unit/css-animation-lifetime.test.ts",
+          "title": "a frozen CSS animation releases its source iframe before lazy rendering",
+          "expectedLine": 100,
+          "nativeCollected": true,
+          "capturedCollected": false,
+          "kind": "original WeakRef assertion after original three GC calls; not driver/selector failure"
+        },
+        {
+          "engine": "firefox",
+          "file": "test/browser-unit/css-animation-lifetime.test.ts",
+          "title": "holding a disposed CSS animation capture releases its source iframe",
+          "expectedLine": 127,
+          "nativeCollected": true,
+          "capturedCollected": false,
+          "kind": "original WeakRef assertion after original three GC calls; not driver/selector failure"
+        }
+      ]
+    },
+    "steps": {
+      "regressions": {
+        "name": "🧪　Test migrated regressions and browser behavior",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 12,
+        "started_at": "2026-12-01T19:31:34Z",
+        "completed_at": "2026-12-01T19:34:07Z"
+      },
+      "builtBrowsers": {
+        "name": "📦　Test built package in browsers",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 13,
+        "started_at": "2026-12-01T19:34:07Z",
+        "completed_at": "2026-12-01T19:34:07Z"
+      },
+      "browserReportUpload": {
+        "name": "📋　Upload browser report",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-12-01T19:34:07Z",
+        "completed_at": "2026-12-01T19:34:09Z"
+      },
+      "token": {
+        "name": "🔑　Generate Token",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 15,
+        "started_at": "2026-12-01T19:34:09Z",
+        "completed_at": "2026-12-01T19:34:09Z"
+      },
+      "coveralls": {
+        "name": "💡　Coveralls",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 16,
+        "started_at": "2026-12-01T19:34:09Z",
+        "completed_at": "2026-12-01T19:34:09Z"
+      },
+      "codecov": {
+        "name": "💡　Codecov",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 17,
+        "started_at": "2026-12-01T19:34:09Z",
+        "completed_at": "2026-12-01T19:34:09Z"
+      }
+    },
+    "currentHeadCodeQLRunsObserved": [],
+    "currentHeadCodeQLBoundary": "Head-filtered workflow-runs API returned4runs and none is CodeQL; no result borrowed from olderbef.",
+    "currentHeadCodecovVerdictObserved": null,
+    "currentHeadCodecovBoundary": "CIupload step skipped; current check-runs/statuses expose no Codecov verdict. Oldbef patch/project failures remain historical.",
+    "artifactBoundary": "Existing owner rawjob log copied byte-for-byte; uploaded browser artifact was not downloaded or analyzed in this docs-only task.",
+    "node": "v24.22.3",
+    "operatingSystem": "Linux (Ubuntu GitHub Actions runner)"
+  },
+  "localCurrentB4d8": {
+    "firefoxTarget": {
+      "files": 2,
+      "passed": 6,
+      "failed": 0,
+      "durationSeconds": 4.95,
+      "commandReportedByRoot": "PATH=/Users/bytedance/.nvm/versions/node/v24.11.0/bin:$PATH TEST_BROWSER=firefox pnpm exec vitest run --config vitest.browser.config.mts test/browser-unit/css-animation-lifetime.test.ts test/browser-unit/capture-lifetime.test.ts",
+      "rawLog": "lifetime-baseline-first.log",
+      "standaloneReceipt": null,
+      "NodeVersionBoundary": "Node24 explicit command supplied by root; target raw log has no independent Node-version or input-manifest receipt.",
+      "notFullGate": true
+    },
+    "default": {
+      "receipt": "default-baseline-first-receipt.json",
+      "exit": 1,
+      "node": "v24.11.0",
+      "inputCount": 295,
+      "inputUnchanged": true,
+      "coverage": {
+        "passed": 1393,
+        "failed": 1,
+        "skipped": 6,
+        "failure": "WebKit svg-fragment-lifetime.test.ts:44 original WeakRef remains present"
+      },
+      "sourceExecutedByThisDefault": false,
+      "reason": "pnpm test uses coverage && source; first stage failed"
+    },
+    "explicitSource": {
+      "receipt": "source-baseline-first-receipt.json",
+      "exit": 1,
+      "node": "v24.11.0",
+      "inputCount": 295,
+      "inputUnchanged": true,
+      "passed": 1274,
+      "failed": 1,
+      "skipped": 6,
+      "failure": {
+        "engine": "firefox",
+        "file": "test/browser-unit/svg-style-source-lifetime.test.ts",
+        "case": "disposed SVG owner releases source with font=false and opened=true",
+        "line": 78,
+        "kind": "collectGarbage getGCRunnerFrame waitForSelector iframe[data-vitest=true]1000ms timeout before collection result/WeakRef assertion; no observed WeakReffalse diagnosis"
+      }
+    },
+    "builtBrowserPackage": "not_run_by_this_local_default_or_explicitSource",
+    "referenceProbe": {
+      "scope": "Separate diagnostic-only4cases, not an identical rerun of the original lifetime tests; no production/source-test fix or full acceptance.",
+      "head": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+      "node": "v24.11.0",
+      "engine": "firefox",
+      "passed": 4,
+      "failed": 0,
+      "testFilesPassed": 1,
+      "durationSeconds": 3.03,
+      "startUTC": "2026-12-03T21:13:25.342774+00:00",
+      "endUTC": "2026-12-03T21:13:30.056950+00:00",
+      "exit": 0,
+      "originalInputCount": 295,
+      "originalInputsUnchanged": true,
+      "rawLog": "reference-probe-first.log",
+      "receipt": "reference-probe-first-receipt.json",
+      "fixedInput": "reference-probe-fixed-input.json",
+      "probeCopy": "css-animation-reference-probe.test.ts.txt",
+      "probeBytes": 8565,
+      "probeSHA256": "c770d21a2db0f1c25541b62ca181aef2f4bd3026b88b30bca049bd6032fa83d3",
+      "cases": [
+        "native then eligible capture",
+        "eligible capture then native",
+        "native then native animation inspection returning primitives only",
+        "full-property collector-abstain capture then eligible capture"
+      ],
+      "GCProtocol": "Same three awaited collectGarbage commands per case, no additional collection or wait added. Invocation count was not separately instrumented.",
+      "assertionOrder": "Original boolean collection assertions run first; only after success do applicable controls assert private-path selection and exact40x20(800pixel) RGBA output. Inspection-only control additionally checks targetMatches.",
+      "consoleWarningJSONCaptured": false,
+      "nativeInspectionValuesRecorded": null,
+      "fieldValueBoundary": "Quiet raw log contains only4strict tests passed, not console.warn JSON details. Do not invent or publish per-case native inspection/timing/keyframe/collection field values. No PNG artifacts were captured by this probe.",
+      "comparisonBoundary": "Parameterized sourceFrame signature/flags, additional source locals, property-list generation and native-read topology differ from original tests. These4controls do not directly repeat the disposed-before-GC original control. They neither reproduce nor refute the two Linux remote assertions or identify a unique holding chain.",
+      "originalRemoteRedStillOpen": true
+    },
+    "node": "v24.11.0",
+    "operatingSystem": "macOS"
+  },
+  "historicalBoundaries": [
+    "bef750d CI46264098844 green1358/1239/168 is a different head; cannot clear b4d8 current remote source2FF failures.",
+    "Originalbef local166pass2smoke90s failures remain unresolved; later4green routed diagnostic does not replace them.",
+    "TargetFF6green and full localdefault/explicitSource failures are separate scopes and failure classes; no environment/flakiness or unique root cause inferred.",
+    "No GC count/deadline/assertion changes, no oldPR closure or comments, no phone or computer network settings changes."
+  ],
+  "original28MetadataRevalidation": {
+    "checkedAtUTC": "2026-12-03 21:12:17 UTC",
+    "record": "original28-readback.json",
+    "total": 28,
+    "open": 27,
+    "closedUnmerged": [398],
+    "errors": 0,
+    "headOrStateChanged": 0,
+    "scope": "Separate later root metadata-only snapshot; original docs-task scope above is retained. This does not refresh behavior, CI, device or issue-completion acceptance."
+  },
+  "serializationBoundary": "All published JSON in this directory is connector/owner data serialized canonically with Prettier, not verbatim HTTP response bytes or guaranteed owner-file whitespace. JSON values are checked unchanged across canonicalization; source-owner JSON receipts/manifests are additionally compared by parsed value. Every .log remains byte-for-byte copied and indexed.",
+  "runtimeEnvironmentBoundary": {
+    "remoteNode": "v24.22.3",
+    "remoteOS": "Linux/Ubuntu GitHub Actions runner",
+    "localNode": "v24.11.0",
+    "localOS": "macOS",
+    "sameExactNodeVersion": false,
+    "sameOS": false,
+    "interpretation": "Shared major24 only; minor versions and OS differ. Local passing targeted/probe results are not an identical remote-environment replay and neither refute Linux failures nor establish an environment cause. No new run, Node upgrade or browser action."
+  }
+}

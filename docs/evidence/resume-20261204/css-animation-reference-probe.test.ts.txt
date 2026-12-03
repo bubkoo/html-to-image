@@ -1,0 +1,254 @@
+/// <reference lib="es2021.weakref" />
+
+// Temporary diagnostic: run only with TEST_BROWSER=firefox. No engine skips.
+import { expect, test } from 'vitest'
+import { commands } from 'vitest/browser'
+import { createRenderer } from '../../src'
+import { readDOMMethod, readDOMProperty } from '../../src/dom'
+
+const html = `<style>
+html,body{margin:0;padding:0}
+@keyframes phase{from{transform:translateX(0px)}to{transform:translateX(20px)}}
+#capture{width:40px;height:20px;overflow:hidden;background:white}
+#box{width:20px;height:20px;background:red;animation:phase 1s linear}
+</style><div id="capture"><div id="box"></div></div>`
+
+function nativeGetter<T>(prototype: object, key: string, receiver: object): T {
+  return Reflect.apply(
+    Object.getOwnPropertyDescriptor(prototype, key)!.get!,
+    receiver,
+    [],
+  ) as T
+}
+
+// Same classes of native reads as observe/readSnapshot; return only a string.
+// This deliberately does not instantiate the production collector or clone DOM.
+function inspectAnimation(box: HTMLElement): string {
+  const animations = readDOMMethod(box, 'getAnimations')({ subtree: true })
+  const animation = readDOMProperty(animations, 0)
+  const effect = readDOMProperty(animation, 'effect') as KeyframeEffect
+  const timing = readDOMMethod(effect, 'getTiming')()
+  const computed = readDOMMethod(effect, 'getComputedTiming')()
+  const rawFrames = readDOMMethod(effect, 'getKeyframes')()
+  const frames: Array<Record<string, string | number | string[] | null>> = []
+  for (let i = 0; i < readDOMProperty(rawFrames, 'length'); i += 1) {
+    const frame = readDOMProperty(rawFrames, i)
+    frames.push({
+      keys: Object.keys(frame),
+      offset: Number(readDOMProperty(frame, 'computedOffset')),
+      transform: String(readDOMProperty(frame, 'transform')),
+      easing: String(readDOMProperty(frame, 'easing')),
+      composite: String(readDOMProperty(frame, 'composite')),
+    })
+  }
+  return JSON.stringify({
+    animationCount: readDOMProperty(animations, 'length'),
+    targetMatches:
+      nativeGetter<Element | null>(
+        KeyframeEffect.prototype,
+        'target',
+        effect,
+      ) === box,
+    pseudo: nativeGetter<string | null>(
+      KeyframeEffect.prototype,
+      'pseudoElement',
+      effect,
+    ),
+    name: nativeGetter<string>(
+      CSSAnimation.prototype,
+      'animationName',
+      animation,
+    ),
+    composite: nativeGetter<string>(
+      KeyframeEffect.prototype,
+      'composite',
+      effect,
+    ),
+    currentTime: readDOMProperty(animation, 'currentTime'),
+    duration: readDOMProperty(timing, 'duration'),
+    delay: readDOMProperty(timing, 'delay'),
+    direction: readDOMProperty(timing, 'direction'),
+    iterations: readDOMProperty(timing, 'iterations'),
+    iterationStart: readDOMProperty(timing, 'iterationStart'),
+    endDelay: readDOMProperty(timing, 'endDelay'),
+    easing: readDOMProperty(timing, 'easing'),
+    fill: readDOMProperty(timing, 'fill'),
+    progress: readDOMProperty(computed, 'progress'),
+    frames,
+  })
+}
+
+// Preserve original sourceFrame's creation/ready/WeakRef/remove topology.
+// Added flags only control synchronous inspection or the explicit style list.
+async function sourceFrame(
+  captureSource: boolean,
+  inspect = false,
+  explicitProperties = false,
+) {
+  const frame = document.createElement('iframe')
+  frame.srcdoc = html
+  const loaded = new Promise<void>((resolve) => {
+    frame.onload = () => resolve()
+  })
+  document.body.append(frame)
+  const renderer = createRenderer({
+    width: 40,
+    height: 20,
+    pixelRatio: 1,
+    skipFonts: true,
+  })
+  try {
+    await loaded
+    const source = Reflect.apply(
+      Object.getOwnPropertyDescriptor(
+        HTMLIFrameElement.prototype,
+        'contentDocument',
+      )!.get!,
+      frame,
+      [],
+    ) as Document
+    const root = Reflect.apply(Document.prototype.getElementById, source, [
+      'capture',
+    ]) as HTMLElement
+    const box = Reflect.apply(Document.prototype.getElementById, source, [
+      'box',
+    ]) as HTMLElement
+    const animation = Reflect.apply(Element.prototype.getAnimations, box, [
+      { subtree: true },
+    ])[0] as CSSAnimation
+    Reflect.apply(Animation.prototype.pause, animation, [])
+    Reflect.apply(
+      Object.getOwnPropertyDescriptor(Animation.prototype, 'currentTime')!.set!,
+      animation,
+      [500],
+    )
+    await Reflect.apply(
+      Object.getOwnPropertyDescriptor(Animation.prototype, 'ready')!.get!,
+      animation,
+      [],
+    )
+    const reference = new WeakRef(source)
+    const inspection = inspect ? inspectAnimation(box) : undefined
+    let properties: string[] | undefined
+    if (explicitProperties) {
+      const view = readDOMProperty(source, 'defaultView')!
+      const style = readDOMMethod(view, 'getComputedStyle')(root)
+      properties = Array.from(
+        { length: readDOMProperty(style, 'length') },
+        (_, index) => String(readDOMMethod(style, 'item')(index)),
+      )
+    }
+    // Keep the original no-options capture call for eligible controls.
+    const capture = captureSource
+      ? explicitProperties
+        ? await renderer.capture(root, { includeStyleProperties: properties })
+        : await renderer.capture(root)
+      : undefined
+    return {
+      reference,
+      capture,
+      renderer,
+      inspection,
+      propertyCount: properties?.length ?? 0,
+    }
+  } catch (error) {
+    renderer.dispose()
+    throw error
+  } finally {
+    frame.onload = null
+    frame.remove()
+  }
+}
+
+type Result = Awaited<ReturnType<typeof sourceFrame>>
+
+async function threeGCs() {
+  await commands.collectGarbage()
+  await commands.collectGarbage()
+  await commands.collectGarbage()
+}
+
+function diagnosis(label: string, first: Result, second: Result) {
+  const result = {
+    label,
+    firstCollected: first.reference.deref() === undefined,
+    secondCollected: second.reference.deref() === undefined,
+    firstInspection: first.inspection ?? null,
+    secondInspection: second.inspection ?? null,
+    firstPropertyCount: first.propertyCount,
+    secondPropertyCount: second.propertyCount,
+  }
+  // JSON only: never pass a DOM/native object to the test console.
+  console.warn('CSS_ANIMATION_REFERENCE_PROBE', JSON.stringify(result))
+  expect(
+    [result.firstCollected, result.secondCollected],
+    JSON.stringify(result),
+  ).toEqual([true, true])
+}
+
+async function verifyCapture(result: Result, privatePath: boolean) {
+  const svg = decodeURIComponent(await result.capture!.toSvg())
+  expect(svg.includes('hti_animation_')).toBe(privatePath)
+  const image = await result.capture!.toImageData()
+  expect([image.width, image.height]).toEqual([40, 20])
+  const expected = new Uint8ClampedArray(40 * 20 * 4)
+  for (let pixel = 0; pixel < 40 * 20; pixel += 1) {
+    const red = pixel % 40 >= 10 && pixel % 40 < 30
+    expected.set(red ? [255, 0, 0, 255] : [255, 255, 255, 255], pixel * 4)
+  }
+  expect(image.data).toEqual(expected)
+}
+
+test('reference probe 1: original native then eligible capture', async () => {
+  const native = await sourceFrame(false)
+  const captured = await sourceFrame(true)
+  try {
+    await threeGCs()
+    diagnosis('native-then-captured', native, captured)
+    await verifyCapture(captured, true)
+  } finally {
+    native.renderer.dispose()
+    captured.renderer.dispose()
+  }
+})
+
+test('reference probe 2: eligible capture then native', async () => {
+  const captured = await sourceFrame(true)
+  const native = await sourceFrame(false)
+  try {
+    await threeGCs()
+    diagnosis('captured-then-native', captured, native)
+    await verifyCapture(captured, true)
+  } finally {
+    native.renderer.dispose()
+    captured.renderer.dispose()
+  }
+})
+
+test('reference probe 3: native then native animation inspection', async () => {
+  const native = await sourceFrame(false)
+  const inspected = await sourceFrame(false, true)
+  try {
+    await threeGCs()
+    diagnosis('native-then-inspected', native, inspected)
+    expect(JSON.parse(inspected.inspection!).targetMatches).toBe(true)
+  } finally {
+    native.renderer.dispose()
+    inspected.renderer.dispose()
+  }
+})
+
+test('reference probe 4: full-property abstain then eligible capture', async () => {
+  const abstained = await sourceFrame(true, false, true)
+  const captured = await sourceFrame(true)
+  try {
+    await threeGCs()
+    diagnosis('abstained-then-eligible', abstained, captured)
+    expect(abstained.propertyCount).toBeGreaterThan(0)
+    await verifyCapture(abstained, false)
+    await verifyCapture(captured, true)
+  } finally {
+    abstained.renderer.dispose()
+    captured.renderer.dispose()
+  }
+})

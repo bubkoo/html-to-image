@@ -2083,6 +2083,172 @@
     ]
   },
   "latestCSSAnimationProduction": {
+    "checkedAtUTC": "2026-12-03T21:10:36.090356+00:00",
+    "head": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+    "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+    "pr": 661,
+    "draft": true,
+    "changedFiles": 13,
+    "productionSourceUnchangedFrom": "bef750d516b88e16859750cc00fa3389cc27c8eb",
+    "newContractScenarios": 12,
+    "newEngineInstances": 36,
+    "evidence": "docs/evidence/resume-20261204/summary.json",
+    "remote": {
+      "run": 46725877838,
+      "job": 142923581757,
+      "event": "pull_request",
+      "attempt": 1,
+      "conclusion": "failure",
+      "startedAt": "2026-12-01T19:24:09Z",
+      "completedAt": "2026-12-01T19:34:11Z",
+      "testedMerge": "12c5ac7c03fb6ce2b5daa2ee7f584015153a4f5a",
+      "mergeParents": [
+        "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
+        "b4d8e74568791e76045f9f0542d3abd0bd2444c9"
+      ],
+      "mergeTree": "37240c6100a8c936471e1584226f3a3eefd1f302",
+      "sameTreeAsHead": true,
+      "checkoutIdentityInRawLog": true,
+      "coverage": {
+        "passed": 1394,
+        "failed": 0,
+        "skipped": 6,
+        "total": 1400
+      },
+      "source": {
+        "passed": 1273,
+        "failed": 2,
+        "skipped": 6,
+        "total": 1281,
+        "failures": [
+          {
+            "engine": "firefox",
+            "file": "test/browser-unit/css-animation-lifetime.test.ts",
+            "title": "a frozen CSS animation releases its source iframe before lazy rendering",
+            "expectedLine": 100,
+            "nativeCollected": true,
+            "capturedCollected": false,
+            "kind": "original WeakRef assertion after original three GC calls; not driver/selector failure"
+          },
+          {
+            "engine": "firefox",
+            "file": "test/browser-unit/css-animation-lifetime.test.ts",
+            "title": "holding a disposed CSS animation capture releases its source iframe",
+            "expectedLine": 127,
+            "nativeCollected": true,
+            "capturedCollected": false,
+            "kind": "original WeakRef assertion after original three GC calls; not driver/selector failure"
+          }
+        ]
+      },
+      "steps": {
+        "regressions": {
+          "name": "🧪　Test migrated regressions and browser behavior",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 12,
+          "started_at": "2026-12-01T19:31:34Z",
+          "completed_at": "2026-12-01T19:34:07Z"
+        },
+        "builtBrowsers": {
+          "name": "📦　Test built package in browsers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-12-01T19:34:07Z",
+          "completed_at": "2026-12-01T19:34:07Z"
+        },
+        "browserReportUpload": {
+          "name": "📋　Upload browser report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-01T19:34:07Z",
+          "completed_at": "2026-12-01T19:34:09Z"
+        },
+        "token": {
+          "name": "🔑　Generate Token",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-12-01T19:34:09Z",
+          "completed_at": "2026-12-01T19:34:09Z"
+        },
+        "coveralls": {
+          "name": "💡　Coveralls",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-12-01T19:34:09Z",
+          "completed_at": "2026-12-01T19:34:09Z"
+        },
+        "codecov": {
+          "name": "💡　Codecov",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-12-01T19:34:09Z",
+          "completed_at": "2026-12-01T19:34:09Z"
+        }
+      },
+      "currentHeadCodeQLRunsObserved": [],
+      "currentHeadCodeQLBoundary": "Head-filtered workflow-runs API returned4runs and none is CodeQL; no result borrowed from olderbef.",
+      "currentHeadCodecovVerdictObserved": null,
+      "currentHeadCodecovBoundary": "CIupload step skipped; current check-runs/statuses expose no Codecov verdict. Oldbef patch/project failures remain historical.",
+      "artifactBoundary": "Existing owner rawjob log copied byte-for-byte; uploaded browser artifact was not downloaded or analyzed in this docs-only task."
+    },
+    "localCurrent": {
+      "firefoxTarget": {
+        "files": 2,
+        "passed": 6,
+        "failed": 0,
+        "durationSeconds": 4.95,
+        "commandReportedByRoot": "PATH=/Users/bytedance/.nvm/versions/node/v24.11.0/bin:$PATH TEST_BROWSER=firefox pnpm exec vitest run --config vitest.browser.config.mts test/browser-unit/css-animation-lifetime.test.ts test/browser-unit/capture-lifetime.test.ts",
+        "rawLog": "lifetime-baseline-first.log",
+        "standaloneReceipt": null,
+        "NodeVersionBoundary": "Node24 explicit command supplied by root; target raw log has no independent Node-version or input-manifest receipt.",
+        "notFullGate": true
+      },
+      "default": {
+        "receipt": "default-baseline-first-receipt.json",
+        "exit": 1,
+        "node": "v24.11.0",
+        "inputCount": 295,
+        "inputUnchanged": true,
+        "coverage": {
+          "passed": 1393,
+          "failed": 1,
+          "skipped": 6,
+          "failure": "WebKit svg-fragment-lifetime.test.ts:44 original WeakRef remains present"
+        },
+        "sourceExecutedByThisDefault": false,
+        "reason": "pnpm test uses coverage && source; first stage failed"
+      },
+      "explicitSource": {
+        "receipt": "source-baseline-first-receipt.json",
+        "exit": 1,
+        "node": "v24.11.0",
+        "inputCount": 295,
+        "inputUnchanged": true,
+        "passed": 1274,
+        "failed": 1,
+        "skipped": 6,
+        "failure": {
+          "engine": "firefox",
+          "file": "test/browser-unit/svg-style-source-lifetime.test.ts",
+          "case": "disposed SVG owner releases source with font=false and opened=true",
+          "line": 78,
+          "kind": "collectGarbage getGCRunnerFrame waitForSelector iframe[data-vitest=true]1000ms timeout before collection result/WeakRef assertion; no observed WeakReffalse diagnosis"
+        }
+      },
+      "builtBrowserPackage": "not_run_by_this_local_default_or_explicitSource"
+    },
+    "historicalBefEvidenceField": "previousCSSAnimationProductionBef750d",
+    "wholeIssueCompletion": false,
+    "physicalIPhone": "not_tested_for_this_head",
+    "npmPublication": false
+  },
+  "previousCSSAnimationProductionBef750d": {
     "head": "bef750d516b88e16859750cc00fa3389cc27c8eb",
     "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
     "pr": 661,
@@ -2125,5 +2291,15 @@
       "checks": [141352685008, 141352682856]
     },
     "offlineMaterial": "docs/evidence/css-animation-snapshot-offline-20261129.json"
+  },
+  "latestRecovery20261204": {
+    "evidence": "docs/evidence/resume-20261204/summary.json",
+    "checkedAtUTC": "2026-12-03T21:10:36.090356+00:00",
+    "goalResumed": true,
+    "missingOriginal22Supplement": "not_found_in_checked_backup_locations; not regenerated",
+    "old990AndPairedSmokeDocsRecoverable": true,
+    "recoverableDocsCommit": "19c4d00eda5dfd885d56b159a9d49ca14608a1ae",
+    "other28PRStatesRevalidatedToday": false,
+    "sourceOrRemoteWritesByDocsTask": false
   }
 }

@@ -1,0 +1,8 @@
+{
+  "sourceHead": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "probePath": "test/browser-unit/css-animation-reference-probe.test.ts",
+  "bytes": 8565,
+  "probeSHA256": "c770d21a2db0f1c25541b62ca181aef2f4bd3026b88b30bca049bd6032fa83d3",
+  "originalInputsUnchanged": 295,
+  "scope": "Diagnostic-only4cases; altered helper flags/source locals are not identical original test execution; no production change or fixed-leak acceptance."
+}

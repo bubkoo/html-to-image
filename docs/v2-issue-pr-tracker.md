@@ -1,5 +1,19 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-04 恢复：证据可用性与 #661 新 head
+
+本轮恢复长期目标，先恢复文档和核对准确提交，尚未改生产代码、合并 PR 或发布 npm。[恢复记录与原始读回](evidence/resume-20261204/summary.json)区分历史原件、当前 CI 和本地定向结果；另于 **2026-12-03 21:12:17 UTC** 对[原 28 个 PR 做 fresh 元数据读回](evidence/resume-20261204/original28-readback.json)：head/state 均未变，27 open、#398 closed/unmerged，0 errors；仅刷新身份元数据，不刷新行为或 CI 验收。
+
+旧 `gc-runner-frame-controls` 等工作树现已不存在。在指定 cleanup/worktree-backups/archived 目录及清单内未找到 `root659-auto-publication-20261129` **22 原件补证四件**，当前不能重新校验其 PNG/SVG；不据此否定当时记录，也不重造原件。`19c4d00` 的 766 个 docs blob 均仍存在，[#659 旧 990 包](evidence/root-margin-cascade-3753568/summary.json)与[动画 smoke 四件](evidence/animation-smoke-paired-20261129/summary.json)可恢复；旧 990 包不能替代缺失的 22 原件补证。
+
+[#661](https://github.com/bubkoo/html-to-image/pull/661) 当前准确 head 为 `b4d8e74568791e76045f9f0542d3abd0bd2444c9`，base `877c476`，共 13 文件，仍为 open/draft。它在 `bef750d` 上仅增加两份测试文件的 12 项合同场景（三引擎 36 实例），生产 `src` 树逐字节相同。实际测试合并 `12c5ac7c03fb6ce2b5daa2ee7f584015153a4f5a` 的父为 `[877c476,b4d8e74]`、树 `37240c61…` 与 head 相同，原 checkout 日志及 API 均已核对。
+
+[CI 46725877838 / job 142923581757](https://github.com/bubkoo/html-to-image/actions/runs/46725877838/job/142923581757) **失败**：coverage **1394 通过 / 6 跳过**；source **1273 通过 / 2 失败 / 6 跳过**。两项均为 Firefox `css-animation-lifetime.test.ts` 的原三次 GC 后断言：冻结 capture 与已 dispose 但仍持有 capture 的控制各自报告 `nativeCollected:true / capturedCollected:false`。后续构建浏览器包、Coveralls/Codecov 上传均 skipped，仅失败浏览器报告上传成功；本 head 未取得 Codecov verdict，head-filtered API 未见 CodeQL run。不能借旧 bef 的绿色 CI 或覆盖率结果清除此红项。
+
+本地 Node 24 定向原两文件 Firefox **6/6 通过，4.95s**，原 log 没有独立 receipt，只按明确命令和日志记录。随后完整 `pnpm test` 实际 **1393 通过 / 1 WebKit 失败 / 6 跳过**，`svg-fragment-lifetime.test.ts:44` 的原 WeakRef 仍存在；因 `&&`，source 未在该默认命令执行。另显式执行原 source 一次，终态 **1274 通过 / 1 Firefox 失败 / 6 跳过**：`svg-style-source-lifetime.test.ts:78` 的 `collectGarbage` 在选择真实 Vitest iframe 时 1000ms 超时，未到 WeakRef 判定。这些失败类别分开保留，两次全组均为准确 b4d8、295 输入不变；定向绿色不是全组验收，当前构建浏览器包尚未本地执行。
+
+另有一次独立 Node 24 Firefox reference probe **4/4 通过，3.03s**，原 295 输入不变；其参数化 helper/source locals、完整属性列表和原生读取拓扑不同于原测试，只证明这四项严格控制本次未复现，**不否定远端 Linux 两项红色断言**，也不据未捕获的 `console.warn` JSON 补造字段值。
+
 ## 2026-11-29 动画快照生产草稿 #661
 
 [草稿 #661](https://github.com/bubkoo/html-to-image/pull/661) 的 `bef750d` 基于 #650 的准确 `877c476`，修改六份生产文件和五份测试文件。修复源 CSSAnimation 被克隆后从头播放的有限情形：单实例、完整显式线性 replace translateX(px) 端点、一次 normal 迭代、活动区间数字时间及已确认的平坦样式。回调前只记录基本值，最终序列化时才检查并在未暴露的新文档副本安装私有规则；保留源 STYLE/LINK 的文字和 URI。未知 CSS、激活新动画、多动画及隐藏 customized-built-in 身份等沿用旧路径，不声称一般动画已完整支持。

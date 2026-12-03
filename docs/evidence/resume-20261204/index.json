@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "purpose": "Canonical connector/owner JSON values plus byte-identical owner logs; not verbatim HTTP JSON representation. See json-canonicalization.json. Summary is derived; no additional test run. OriginalCIbrowser artifacts were not downloaded.",
+  "files": [
+    {
+      "path": "baseline-inputs.json",
+      "bytes": 33069,
+      "sha256": "e76ae6fe39e17c4f97ec44f9c6569624cfea96addd22fd4b49ca5c6426add6fc"
+    },
+    {
+      "path": "check-runs-api.json",
+      "bytes": 25080,
+      "sha256": "1dc0ec360fe1ab7d0c78117b98a8efb280e080b5469cfcedb8d8f64e2ec5bcb9"
+    },
+    {
+      "path": "ci-46725877838-job-142923581757.log",
+      "bytes": 269670,
+      "sha256": "7a36d07dd257eab4ce56e99a25df77e99aecf29843de90c7786c12789a8d7053"
+    },
+    {
+      "path": "css-animation-reference-probe.test.ts.txt",
+      "bytes": 8565,
+      "sha256": "c770d21a2db0f1c25541b62ca181aef2f4bd3026b88b30bca049bd6032fa83d3"
+    },
+    {
+      "path": "default-baseline-first-receipt.json",
+      "bytes": 340,
+      "sha256": "7de8ab49d6ead9e24d2640607412a16d15b1a2543505bbd6ee31265e8cc6d61e"
+    },
+    {
+      "path": "default-baseline-first-start.json",
+      "bytes": 253,
+      "sha256": "82ac2f843025d5423ebfe7b0a91270c1e53f3d68e84a3032e1dad6215ce52fa0"
+    },
+    {
+      "path": "default-baseline-first.log",
+      "bytes": 1967,
+      "sha256": "aedd9d38b2bed5ced71a8a7ce0f5df1d304a55b64fbdbf51192c0169d588fecd"
+    },
+    {
+      "path": "head-commit-api.json",
+      "bytes": 17334,
+      "sha256": "ee9a7196c8eb77ac5a76cfe541d93d5800cee8c731648918c2927f19bd43020d"
+    },
+    {
+      "path": "job-direct-rejected.plugin.json",
+      "bytes": 166,
+      "sha256": "87af17e69a22bbb00512bddcaa53aa02a3abb0c320c9feca494439ed28b70f94"
+    },
+    {
+      "path": "jobs-api.json",
+      "bytes": 6520,
+      "sha256": "5a162a7cf073dbb10f7649ce7b9a96c0ba8e96dd042ae1a8d7e3adcd7603e645"
+    },
+    {
+      "path": "json-canonicalization.json",
+      "bytes": 13776,
+      "sha256": "653c476a1b6029142ea8761b36ac695e6f6c7ba04f8a3fade1b4425d1a2e37f6"
+    },
+    {
+      "path": "lifetime-baseline-first.log",
+      "bytes": 219,
+      "sha256": "86d3657b3cd5bbba3d4c5334e81d5e6f774d286d93f26ecf8041c92c41085332"
+    },
+    {
+      "path": "merge-commit-api.json",
+      "bytes": 88763,
+      "sha256": "aafa2c22d520445c60c3b21b77ac0e42eb3fab5ffa800d5c4f771ddbb474bc83"
+    },
+    {
+      "path": "original28-readback.json",
+      "bytes": 11528,
+      "sha256": "ee1ae78e7b78f0db1d38a4ed54b5ea5a9f046815371ece68ada8c128c957e523"
+    },
+    {
+      "path": "pr-api.json",
+      "bytes": 25414,
+      "sha256": "073fe8e74e1af5988c5b404d2cbd52a3afbe35bad5c35de198645d4e62cc64ee"
+    },
+    {
+      "path": "pr-normalized.plugin.json",
+      "bytes": 7157,
+      "sha256": "a7d5d5fde8d5804b089bfe9c391fda75b82fe0d86de6e95dcff8f34bd404d9d0"
+    },
+    {
+      "path": "reference-probe-first-receipt.json",
+      "bytes": 521,
+      "sha256": "c7135c183e96cfda59c6c169ca1b9cca69c53583532201499725161cdd600352"
+    },
+    {
+      "path": "reference-probe-first.log",
+      "bytes": 219,
+      "sha256": "90166aa2e7e9e208fdeb00615721ae46d33151c3e16e22236b5e3f6d81d150d4"
+    },
+    {
+      "path": "reference-probe-fixed-input.json",
+      "bytes": 435,
+      "sha256": "cc6bb91557704e2ca977a5c87560334b977df34fe0b0906792648a66981a48ed"
+    },
+    {
+      "path": "run-api.json",
+      "bytes": 14211,
+      "sha256": "5ed6f5cd108371561ed8ee49ccde87b7d07922629c9c7cd98d0dea9312aa16e0"
+    },
+    {
+      "path": "source-baseline-first-receipt.json",
+      "bytes": 361,
+      "sha256": "84158ea94c54eda4da3316e2780fced7733faefa9cac8e6d90a6b11699b36bcc"
+    },
+    {
+      "path": "source-baseline-first-start.json",
+      "bytes": 274,
+      "sha256": "504171a4d73c50ceb2a84cf2f782dfe23879569a6e709b6fea64628840e25de7"
+    },
+    {
+      "path": "source-baseline-first.log",
+      "bytes": 5578,
+      "sha256": "3f5c0dbdbd8e84fe3386349c4bd989dbf2f8aff8777e9309921bdd3c0f6357c0"
+    },
+    {
+      "path": "statuses-api.json",
+      "bytes": 5524,
+      "sha256": "4041b8e2815a007dddb7739edd1e14e25a822e1a3ef568450afe1e533eacad62"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 13995,
+      "sha256": "78ef55573c12de36287c40f12e4fa82d20ec7c59b55b6be502b94fb0739264f7"
+    },
+    {
+      "path": "workflow-runs-api.json",
+      "bytes": 60876,
+      "sha256": "24ff4deb922835aa192957af0713b13136da15d82bf3d1d0e3ff16887da64b87"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "label": "default-baseline-first",
+  "command": ["pnpm", "test"],
+  "startUTC": "2026-12-03T21:06:34.863743+00:00",
+  "runnerPID": 94212,
+  "head": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "node": "v24.11.0",
+  "env": {},
+  "inputCount": 295
+}

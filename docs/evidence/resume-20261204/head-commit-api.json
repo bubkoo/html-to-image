@@ -1,0 +1,109 @@
+{
+  "sha": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "node_id": "C_kwDOBryWVdoAKGI0ZDhlNzQ1Njg3OTFlNzYwNDVmOWYwNTQyZDNhYmQwYmQyNDQ0Yzk",
+  "commit": {
+    "author": {
+      "name": "bubkoo",
+      "email": "bubkoo.wy@gmail.com",
+      "date": "2026-12-01T19:23:53Z"
+    },
+    "committer": {
+      "name": "bubkoo",
+      "email": "bubkoo.wy@gmail.com",
+      "date": "2026-12-01T19:23:53Z"
+    },
+    "message": "test: cover CSS animation capture and source changes",
+    "tree": {
+      "sha": "37240c6100a8c936471e1584226f3a3eefd1f302",
+      "url": "https://api.github.com/repos/bubkoo/html-to-image/git/trees/37240c6100a8c936471e1584226f3a3eefd1f302"
+    },
+    "url": "https://api.github.com/repos/bubkoo/html-to-image/git/commits/b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/bubkoo/html-to-image/commits/b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "html_url": "https://github.com/bubkoo/html-to-image/commit/b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "comments_url": "https://api.github.com/repos/bubkoo/html-to-image/commits/b4d8e74568791e76045f9f0542d3abd0bd2444c9/comments",
+  "author": {
+    "login": "bubkoo",
+    "id": 6045824,
+    "node_id": "MDQ6VXNlcjYwNDU4MjQ=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/6045824?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/bubkoo",
+    "html_url": "https://github.com/bubkoo",
+    "followers_url": "https://api.github.com/users/bubkoo/followers",
+    "following_url": "https://api.github.com/users/bubkoo/following{/other_user}",
+    "gists_url": "https://api.github.com/users/bubkoo/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/bubkoo/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/bubkoo/subscriptions",
+    "organizations_url": "https://api.github.com/users/bubkoo/orgs",
+    "repos_url": "https://api.github.com/users/bubkoo/repos",
+    "events_url": "https://api.github.com/users/bubkoo/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/bubkoo/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "bubkoo",
+    "id": 6045824,
+    "node_id": "MDQ6VXNlcjYwNDU4MjQ=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/6045824?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/bubkoo",
+    "html_url": "https://github.com/bubkoo",
+    "followers_url": "https://api.github.com/users/bubkoo/followers",
+    "following_url": "https://api.github.com/users/bubkoo/following{/other_user}",
+    "gists_url": "https://api.github.com/users/bubkoo/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/bubkoo/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/bubkoo/subscriptions",
+    "organizations_url": "https://api.github.com/users/bubkoo/orgs",
+    "repos_url": "https://api.github.com/users/bubkoo/repos",
+    "events_url": "https://api.github.com/users/bubkoo/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/bubkoo/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "bef750d516b88e16859750cc00fa3389cc27c8eb",
+      "url": "https://api.github.com/repos/bubkoo/html-to-image/commits/bef750d516b88e16859750cc00fa3389cc27c8eb",
+      "html_url": "https://github.com/bubkoo/html-to-image/commit/bef750d516b88e16859750cc00fa3389cc27c8eb"
+    }
+  ],
+  "stats": { "total": 347, "additions": 347, "deletions": 0 },
+  "files": [
+    {
+      "sha": "e23b47cc7e72272972ed8fb4f3db4add21ebce20",
+      "filename": "test/browser-unit/css-animation-contracts.test.ts",
+      "status": "added",
+      "additions": 55,
+      "deletions": 0,
+      "changes": 55,
+      "blob_url": "https://github.com/bubkoo/html-to-image/blob/b4d8e74568791e76045f9f0542d3abd0bd2444c9/test%2Fbrowser-unit%2Fcss-animation-contracts.test.ts",
+      "raw_url": "https://github.com/bubkoo/html-to-image/raw/b4d8e74568791e76045f9f0542d3abd0bd2444c9/test%2Fbrowser-unit%2Fcss-animation-contracts.test.ts",
+      "contents_url": "https://api.github.com/repos/bubkoo/html-to-image/contents/test%2Fbrowser-unit%2Fcss-animation-contracts.test.ts?ref=b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+      "patch": "@@ -0,0 +1,55 @@\n+import { expect, test } from 'vitest'\n+import { commands, server } from 'vitest/browser'\n+import * as api from '../../src'\n+\n+const moduleURL = '/test/browser/fixtures/css-animation-contracts.mjs'\n+const cases = [\n+  'after',\n+  'same-name-filter',\n+  'inactive-rule',\n+  'losing-name',\n+  'losing-duration',\n+  'remove-style',\n+  'edit-keyframes',\n+  'remove-pseudo-helper',\n+  'remove-pseudo-class',\n+  'hidden-is',\n+  'attr-style',\n+  'unknown-namespace',\n+]\n+\n+test.each(cases)(\n+  'CSS animation contract %s preserves native pose and author changes',\n+  async (kind) => {\n+    const fixture = await import(/* @vite-ignore */ moduleURL)\n+    const result = await fixture.checkAnimationContract(\n+      api,\n+      kind,\n+      async (id: string) => {\n+        const data = await commands.screenshotScrollSource('#' + id)\n+        const image = new Image()\n+        image.src = 'data:image/png;base64,' + data\n+        await image.decode()\n+        const canvas = document.createElement('canvas')\n+        canvas.width = image.naturalWidth\n+        canvas.height = image.naturalHeight\n+        canvas.getContext('2d')!.drawImage(image, 0, 0)\n+        return canvas\n+          .getContext('2d')!\n+          .getImageData(0, 0, canvas.width, canvas.height)\n+      },\n+      async (record: Record<string, unknown>) =>\n+        commands.recordScrollbarBoxEvidence(\n+          JSON.stringify({\n+            ...record,\n+            engine: server.browser,\n+            kind: 'animation-contract-' + kind,\n+          }),\n+        ),\n+    )\n+    expect(result.differentChannels).toBe(0)\n+    expect(result.privateInstalled).toBe(result.privateExpected)\n+    expect(result.sourceUnchanged).toBe(true)\n+    expect(result.userChangeRetained).toBe(true)\n+  },\n+)"
+    },
+    {
+      "sha": "33b642bf9518031a665afa6d78a92ce36b526254",
+      "filename": "test/browser/fixtures/css-animation-contracts.mjs",
+      "status": "added",
+      "additions": 292,
+      "deletions": 0,
+      "changes": 292,
+      "blob_url": "https://github.com/bubkoo/html-to-image/blob/b4d8e74568791e76045f9f0542d3abd0bd2444c9/test%2Fbrowser%2Ffixtures%2Fcss-animation-contracts.mjs",
+      "raw_url": "https://github.com/bubkoo/html-to-image/raw/b4d8e74568791e76045f9f0542d3abd0bd2444c9/test%2Fbrowser%2Ffixtures%2Fcss-animation-contracts.mjs",
+      "contents_url": "https://api.github.com/repos/bubkoo/html-to-image/contents/test%2Fbrowser%2Ffixtures%2Fcss-animation-contracts.mjs?ref=b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+      "patch": "@@ -0,0 +1,292 @@\n+export const animationContractCases = [\n+  'after',\n+  'same-name-filter',\n+  'inactive-rule',\n+  'losing-name',\n+  'losing-duration',\n+  'remove-style',\n+  'edit-keyframes',\n+  'remove-pseudo-helper',\n+  'remove-pseudo-class',\n+  'hidden-is',\n+  'attr-style',\n+  'unknown-namespace',\n+]\n+let sequence = 0\n+const stop = (box) => {\n+  box.style.setProperty('animation-name', 'none', 'important')\n+  box.style.setProperty('transform', 'none', 'important')\n+}\n+async function scene(kind, oracle) {\n+  const id = 'animation-contract-' + sequence++,\n+    boxID = id + '-box',\n+    styleID = id + '-style',\n+    childID = id + '-child',\n+    name = 'contract_phase_' + sequence\n+  const root = document.createElement('div'),\n+    box = document.createElement('div'),\n+    sheet = document.createElement('style')\n+  root.id = id\n+  box.id = boxID\n+  sheet.id = styleID\n+  root.style.cssText =\n+    'position:relative;width:40px;height:20px;margin:0;padding:0;border:0;overflow:hidden;background:white'\n+  box.style.cssText =\n+    'position:relative;width:20px;height:20px;margin:0;padding:0;border:0;background:red'\n+  const sel = '#' + id + ' #' + boxID,\n+    pseudo = ['after', 'remove-pseudo-helper', 'remove-pseudo-class'].includes(\n+      kind,\n+    )\n+  let frames =\n+    '@keyframes ' +\n+    name +\n+    '{from{transform:translateX(0px)}to{transform:translateX(20px)}}'\n+  let css =\n+    sel +\n+    (pseudo ? (kind === 'after' ? '::after' : '::before') : '') +\n+    '{' +\n+    (pseudo\n+      ? 'content:\"\";display:block;width:20px;height:20px;background:red;'\n+      : '') +\n+    'animation:' +\n+    name +\n+    ' 1s linear' +\n+    (pseudo ? '!important' : '') +\n+    '}'\n+  box.className = 'a'\n+  if (kind === 'after')\n+    css +=\n+      sel +\n+      '::before{content:\"\";position:absolute;left:0;top:0;width:3px;height:3px;background:blue}'\n+  if (kind === 'inactive-rule')\n+    css =\n+      sel +\n+      '.a{animation:' +\n+      name +\n+      ' 1s linear!important}' +\n+      sel +\n+      '.b{animation:' +\n+      name +\n+      ' 2s linear -1.5s paused!important}'\n+  if (kind === 'losing-name')\n+    css =\n+      sel +\n+      '.a{animation:' +\n+      name +\n+      ' 1s linear!important}' +\n+      sel +\n+      '{animation-name:unused}'\n+  if (kind === 'losing-duration')\n+    css =\n+      sel +\n+      '.a{animation:' +\n+      name +\n+      ' 1s linear!important}' +\n+      sel +\n+      '{animation:' +\n+      name +\n+      ' 2s linear -1.5s paused!important}'\n+  if (kind === 'attr-style')\n+    css += sel + '::after{content:attr(style);display:none}'\n+  if (pseudo) box.style.background = 'transparent'\n+  if (kind === 'same-name-filter') {\n+    const child = document.createElement('div')\n+    child.id = childID\n+    child.style.cssText =\n+      'position:absolute;width:0;height:0;animation:' + name + ' 1s linear'\n+    box.append(child)\n+  }\n+  if (kind === 'unknown-namespace') {\n+    const node = document.createElementNS('urn:animation-contract', 'q:payload')\n+    node.setAttribute('id', id + '-unknown')\n+    css += '#' + id + '-unknown{display:none}'\n+    node.setAttributeNS('urn:animation-attribute', 'a:kept', 'yes')\n+    root.append(node)\n+  }\n+  const metadata = {}\n+  const change = (copy) => {\n+    const target = copy.querySelector('#' + boxID),\n+      style = copy.querySelector('#' + styleID)\n+    if (['inactive-rule', 'losing-duration'].includes(kind))\n+      target.className = 'b'\n+    if (kind === 'losing-name') {\n+      target.className = 'b'\n+      target.style.setProperty('animation-name', 'unused', 'important')\n+      target.style.setProperty('transform', 'none', 'important')\n+    }\n+    if (kind === 'remove-style') {\n+      style.remove()\n+      stop(target)\n+      target.style.setProperty('transform', 'translateX(10px)', 'important')\n+    }\n+    if (kind === 'edit-keyframes') {\n+      style.textContent = style.textContent.replace(\n+        'translateX(20px)',\n+        'translateX(40px)',\n+      )\n+      target.style.animationDelay = '-0.5s'\n+      target.style.animationPlayState = 'paused'\n+    }\n+    if (kind === 'remove-pseudo-helper')\n+      target.querySelectorAll('style').forEach((node) => node.remove())\n+    if (kind === 'remove-pseudo-class') target.className = ''\n+    if (['hidden-is', 'attr-style', 'unknown-namespace'].includes(kind))\n+      stop(target)\n+    if (kind === 'hidden-is') {\n+      const button = document.createElement('button', {\n+        is: 'x-animation-contract-hidden',\n+      })\n+      button.id = id + '-hidden'\n+      button.style.display = 'none'\n+      button.removeAttribute('is')\n+      const html = Reflect.apply(\n+        Object.getOwnPropertyDescriptor(Element.prototype, 'outerHTML').get,\n+        button,\n+        [],\n+      )\n+      const xml = new XMLSerializer().serializeToString(button)\n+      metadata.hiddenHTML = /\\sis\\s*=/i.test(html)\n+      metadata.nativeXMLIs = new DOMParser()\n+        .parseFromString(xml, 'image/svg+xml')\n+        .documentElement.getAttribute('is')\n+      copy.append(button)\n+    }\n+  }\n+  sheet.textContent = frames + css\n+  root.prepend(sheet)\n+  root.append(box)\n+  document.body.append(root)\n+  if (oracle) change(root)\n+  const animations = box.getAnimations({ subtree: true })\n+  const time = oracle && !['after', 'same-name-filter'].includes(kind) ? 0 : 500\n+  for (let index = 0; index < animations.length; index++) {\n+    animations[index].pause()\n+    animations[index].currentTime = time\n+    // eslint-disable-next-line no-await-in-loop\n+    await animations[index].ready\n+  }\n+  const state = () =>\n+    JSON.stringify({\n+      html: root.outerHTML,\n+      animations: animations.map((animation) => ({\n+        time: animation.currentTime,\n+        playState: animation.playState,\n+        pending: animation.pending,\n+        timing: animation.effect.getTiming(),\n+        frames: animation.effect.getKeyframes(),\n+      })),\n+    })\n+  return {\n+    id,\n+    boxID,\n+    styleID,\n+    childID,\n+    root,\n+    box,\n+    sheet,\n+    change,\n+    state,\n+    metadata,\n+    dispose() {\n+      animations.forEach((animation) => animation.cancel())\n+      root.remove()\n+    },\n+  }\n+}\n+export async function checkAnimationContract(api, kind, readNative, record) {\n+  if (!animationContractCases.includes(kind))\n+    throw Error('Unknown animation contract ' + kind)\n+  const source = await scene(kind, false),\n+    oracle = await scene(kind, true)\n+  const before = source.state()\n+  const renderer = api.createRenderer({\n+    width: 40,\n+    height: 20,\n+    pixelRatio: 1,\n+    skipFonts: true,\n+    exclude: kind === 'same-name-filter' ? ['#' + source.childID] : undefined,\n+    onClone: ({ root }) => source.change(root),\n+  })\n+  let capture\n+  try {\n+    const native = await readNative(oracle.id)\n+    capture = await renderer.capture(source.root)\n+    const url = await capture.toSvg(),\n+      svg = decodeURIComponent(url.slice(url.indexOf(',') + 1)),\n+      xml = new DOMParser().parseFromString(svg, 'image/svg+xml')\n+    const image = await capture.toImageData()\n+    let differentChannels = 0\n+    if (image.width !== native.width || image.height !== native.height)\n+      throw Error('Native/export dimensions differ')\n+    image.data.forEach((value, index) => {\n+      if (value !== native.data[index]) differentChannels++\n+    })\n+    const privateExpected =\n+      ['after', 'same-name-filter'].includes(kind) ||\n+      (kind === 'hidden-is' && !source.metadata.hiddenHTML)\n+    let userChangeRetained = true\n+    const target = xml.querySelector('#' + source.boxID),\n+      style = xml.querySelector('#' + source.styleID)\n+    if (['inactive-rule', 'losing-name', 'losing-duration'].includes(kind))\n+      userChangeRetained = target.getAttribute('class') === 'b'\n+    if (kind === 'same-name-filter')\n+      userChangeRetained =\n+        !xml.querySelector('#' + source.childID) &&\n+        !!source.root.querySelector('#' + source.childID)\n+    if (kind === 'remove-style')\n+      userChangeRetained = !style && target.style.animationName === 'none'\n+    if (kind === 'edit-keyframes')\n+      userChangeRetained =\n+        style.textContent.includes('translateX(40px)') &&\n+        target.style.animationDelay === '-0.5s'\n+    if (kind === 'remove-pseudo-helper')\n+      userChangeRetained = !target.querySelector('style') && !!style\n+    if (kind === 'remove-pseudo-class')\n+      userChangeRetained =\n+        target.getAttribute('class') === '' && !!target.querySelector('style')\n+    if (kind === 'hidden-is')\n+      userChangeRetained =\n+        xml.querySelector('#' + source.id + '-hidden').getAttribute('is') ===\n+        source.metadata.nativeXMLIs\n+    if (kind === 'attr-style')\n+      userChangeRetained =\n+        style.textContent.includes('attr(style)') &&\n+        target.style.animationName === 'none'\n+    if (kind === 'unknown-namespace')\n+      userChangeRetained =\n+        xml\n+          .getElementsByTagNameNS('urn:animation-contract', 'payload')[0]\n+          ?.getAttributeNS('urn:animation-attribute', 'kept') === 'yes'\n+    const result = {\n+      kind,\n+      differentChannels,\n+      privateExpected,\n+      privateInstalled: svg.includes('hti_animation_'),\n+      sourceUnchanged: before === source.state(),\n+      userChangeRetained,\n+      metadata: source.metadata,\n+    }\n+    if (record) {\n+      const png = (pixels) => {\n+        const canvas = document.createElement('canvas')\n+        canvas.width = pixels.width\n+        canvas.height = pixels.height\n+        canvas.getContext('2d').putImageData(pixels, 0, 0)\n+        return canvas.toDataURL().split(',')[1]\n+      }\n+      await record({\n+        ...result,\n+        nativeDifferentChannels: differentChannels,\n+        native: png(native),\n+        capture: png(image),\n+        svg,\n+      })\n+    }\n+    return result\n+  } finally {\n+    capture?.dispose()\n+    renderer.dispose()\n+    source.dispose()\n+    oracle.dispose()\n+  }\n+}"
+    }
+  ]
+}

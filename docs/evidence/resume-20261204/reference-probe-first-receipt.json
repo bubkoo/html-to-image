@@ -1,0 +1,23 @@
+{
+  "label": "reference-probe-first",
+  "command": [
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "--config",
+    "vitest.browser.config.mts",
+    "test/browser-unit/css-animation-reference-probe.test.ts"
+  ],
+  "startUTC": "2026-12-03T21:13:25.342774+00:00",
+  "runnerPID": 99482,
+  "head": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "node": "v24.11.0",
+  "env": {
+    "TEST_BROWSER": "firefox"
+  },
+  "inputCount": 295,
+  "endUTC": "2026-12-03T21:13:30.056950+00:00",
+  "exit": 0,
+  "inputUnchanged": true
+}

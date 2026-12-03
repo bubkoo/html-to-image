@@ -1,0 +1,13 @@
+{
+  "label": "source-baseline-first",
+  "command": ["pnpm", "run", "test:browser:source"],
+  "startUTC": "2026-12-03T21:07:51.129382+00:00",
+  "runnerPID": 95873,
+  "head": "b4d8e74568791e76045f9f0542d3abd0bd2444c9",
+  "node": "v24.11.0",
+  "env": {},
+  "inputCount": 295,
+  "endUTC": "2026-12-03T21:08:07.977158+00:00",
+  "exit": 1,
+  "inputUnchanged": true
+}
