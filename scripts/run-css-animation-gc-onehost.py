@@ -1,4 +1,4 @@
-"""One runner, four fixed cases, each original `pnpm test` exactly once.
+"""One runner, default four cases or one declared --case, each `pnpm test` once.
 
 No browser or production options change. Nonzero test exits are retained while
 later cases proceed; identity/restore/cleanup failures stop the experiment.
@@ -6,6 +6,7 @@ later cases proceed; identity/restore/cleanup failures stop the experiment.
 from pathlib import Path
 from zipfile import ZipFile
 import ast
+import argparse
 import hashlib
 import json
 import os
@@ -282,27 +283,31 @@ def one_case(executor, root, output, base_env, baseline, case):
     return result
 
 
-def experiment(executor, root, output, env):
+def experiment(executor, root, output, env, cases=CASES):
+    cases = tuple(cases)
+    if cases != CASES and cases not in [(case,) for case in CASES]:
+        raise RuntimeError("Select the fixed four-case sequence or exactly one declared condition")
     output.mkdir(parents=True, exist_ok=True)
     if (output / "summary.json").exists():
         raise RuntimeError("Refuse to overwrite an earlier one-host experiment")
     baseline = executor.inputs()
     save(output / "baseline-inputs.json", baseline)
-    summary = {"caseOrder": [list(case) for case in CASES], "cases": [],
+    summary = {"caseOrder": [list(case) for case in cases], "cases": [],
+               "topology": "fixed-four-case-sequence" if tuple(cases) == CASES else "single-selected-case",
                "limits": ["One ordered sequence on one runner image; time/order effects remain",
                           "Different historical runner images are not a matched observer comparison",
                           "The original three primary GC requests, assertions, skips, test timeouts and browser flags are unchanged",
                           "Postfailure snapshots/Debugger/GC-CC can perturb ownership; cached primary wins"],
                "startedUTC": utc()}
     save(output / "summary.json", summary)
-    for case in CASES:
+    for case in cases:
         result = one_case(executor, root, output, env, baseline, case)
         summary["cases"].append(result)
         save(output / "summary.json", summary)
         if result["harnessErrors"]:
             break  # Never advance from unconfirmed original bytes or cleanup.
     summary["finishedUTC"] = utc()
-    summary["harnessComplete"] = len(summary["cases"]) == 4 and not any(c["harnessErrors"] for c in summary["cases"])
+    summary["harnessComplete"] = len(summary["cases"]) == len(cases) and not any(c["harnessErrors"] for c in summary["cases"])
     summary["exitCode"] = (2 if not summary["harnessComplete"] else
                            1 if any(c["testExitCode"] != 0 for c in summary["cases"]) else 0)
     save(output / "summary.json", summary)
@@ -310,6 +315,10 @@ def experiment(executor, root, output, env):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case", choices=[case[0] for case in CASES],
+                        help="Run exactly one selected condition; omitted retains the original four-case sequence")
+    args = parser.parse_args()
     if platform.system() != "Linux" or os.environ.get("GITHUB_ACTIONS") != "true":
         raise RuntimeError("Only the owned GitHub Linux job may run this experiment")
     root = Path.cwd().resolve()
@@ -326,7 +335,8 @@ def main():
          "versions": {name: subprocess.check_output(args, cwd=root, env=env, text=True).strip()
                       for name, args in {"node": ["node", "--version"], "pnpm": ["pnpm", "--version"],
                                          "playwright": ["node", "-p", "require('playwright/package.json').version"]}.items()}})
-    return experiment(Executor(root), root, output, env)
+    cases = CASES if args.case is None else tuple(case for case in CASES if case[0] == args.case)
+    return experiment(Executor(root), root, output, env, cases)
 
 
 if __name__ == "__main__":

@@ -48,9 +48,9 @@ jobs:
           mkdir -p .vitest/css-animation-gc-onehost
           node scripts/record-css-animation-gc-witness-inputs.mjs
           cp .vitest/attachments/css-animation-gc-witness/input-identity.json .vitest/css-animation-gc-onehost/input-identity-before.json
-      - name: Run fixed four-case sequence on this runner image
+      - name: Run one selected patched hook1 condition (full pnpm test)
         id: sequence
-        run: python3 scripts/run-css-animation-gc-onehost.py
+        run: python3 scripts/run-css-animation-gc-onehost.py --case 04-patched-hook1
       - name: Always restore original Firefox bytes after the sequence
         if: always() && steps.sequence.outcome != 'skipped'
         run: python3 scripts/css-animation-gc-witness/firefox-gc-reference-probe.py restore --output .vitest/css-animation-gc-onehost/final-restore
