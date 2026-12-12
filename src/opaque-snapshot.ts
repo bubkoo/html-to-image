@@ -55,6 +55,17 @@ function coversViewport(root: HTMLElement, width: number, height: number) {
     return false
   const position = value('position')
   if (!['static', 'relative', 'absolute'].includes(position)) return false
+  // A child's start margin can collapse through a normal-flow root and move
+  // its opaque background below the viewport, despite zero root margins.
+  // Only independent formatting contexts prevent that descendant movement.
+  const isolated =
+    position === 'absolute' ||
+    value('display') === 'flow-root' ||
+    ['overflow-x', 'overflow-y'].every((name) =>
+      ['hidden', 'scroll', 'auto'].includes(value(name)),
+    ) ||
+    /(?:^|\s)(?:layout|paint|content|strict)(?:\s|$)/.test(value('contain'))
+  if (!isolated) return false
   if (position !== 'static' && (!zero(value('left')) || !zero(value('top'))))
     return false
   if (

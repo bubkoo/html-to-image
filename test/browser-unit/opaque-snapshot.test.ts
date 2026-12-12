@@ -181,6 +181,74 @@ test.each(modes)(
   },
 )
 
+test.each([
+  ['static', false],
+  ['relative', false],
+  ['overflow-clip', false],
+  ['contain-size', false],
+  ['absolute', true],
+  ['flow-root', true],
+  ['overflow-hidden', true],
+  ['contain-layout', true],
+  ['contain-paint', true],
+  ['contain-content', true],
+  ['contain-strict', true],
+] as const)(
+  'child margin collapse preserves %s coverage and exact RGBA',
+  async (mode, opaque) => {
+    const source = scene()
+    const renderer = createRenderer({
+      pixelRatio: 1,
+      skipFonts: true,
+      onClone: ({ root }) => {
+        const copy = root as HTMLElement
+        copy.style.position =
+          mode === 'absolute'
+            ? 'absolute'
+            : mode === 'relative'
+              ? 'relative'
+              : 'static'
+        copy.style.display = mode === 'flow-root' ? 'flow-root' : 'block'
+        copy.style.overflow =
+          mode === 'overflow-hidden'
+            ? 'hidden'
+            : mode === 'overflow-clip'
+              ? 'clip'
+              : 'visible'
+        copy.style.contain = mode.startsWith('contain-')
+          ? mode.slice(8)
+          : 'none'
+        ;(copy.firstElementChild as HTMLElement).style.cssText =
+          'width:16px;height:16px;margin:16px 0 0 8px;background:blue'
+      },
+    })
+    const capture = await renderer.capture(source.root)
+    try {
+      const actual = await capture.toImageData()
+      const expected = new Uint8ClampedArray(40 * 40 * 4)
+      for (let y = 0; y < 40; y += 1) {
+        for (let x = 0; x < 40; x += 1) {
+          const blue = x >= 8 && x < 24 && y >= 16 && y < 32
+          expected.set(
+            !opaque && y < 16
+              ? [0, 0, 0, 0]
+              : blue
+                ? [0, 0, 255, 255]
+                : [255, 255, 255, 255],
+            4 * (y * 40 + x),
+          )
+        }
+      }
+      expect(Array.from(actual.data)).toEqual(Array.from(expected))
+      expect(isOpaqueSnapshot(await capture.toSvg(), 40, 40)).toBe(opaque)
+    } finally {
+      capture.dispose()
+      renderer.dispose()
+      source.viewport.remove()
+    }
+  },
+)
+
 test('public canvases keep alpha and cannot mutate the shared opaque raster', async () => {
   const source = scene()
   const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
