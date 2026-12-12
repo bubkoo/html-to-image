@@ -1,8 +1,6 @@
 name: CSS animation GC reference witness (diagnostic)
 
 on:
-  pull_request:
-    branches: [codex/snapshot-source-css-animations]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +8,7 @@ permissions:
 
 jobs:
   linux-firefox-witness:
-    if: github.event_name == 'workflow_dispatch' || ((github.head_ref == 'codex/css-animation-gc-reference-witness' || github.head_ref == 'codex/gc-witness-phase-receipts') && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

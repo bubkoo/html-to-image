@@ -21,3 +21,5 @@ The 2s browser budget includes transport; the Node command uses its remaining de
 Snapshots and Debugger wrappers/DevTools registration can alter the graph. This version requests no additional diagnostic GC/CC. Paths may contain inspector roots. A later missing target or changed reachability cannot overturn the cached primary failure. Raw snapshots/logs are copied only when acknowledged within the budget.
 
 The workflow restores the exact original archive in an `always()` step and uploads the restoration receipt alongside the original test exit code/log. If a worker is forcibly lost, neither that step nor an in-process `finally` can promise completion; this is why the cache is job-owned. Standard `ci.yml` and all production sources are unchanged.
+
+The identity recorder accepts only the historical `b4d8e74568791e76045f9f0542d3abd0bd2444c9` production source. A dispatch against newer master source is rejected before the experiment. Updating this identity would be a new experiment; historical results do not validate the integrated master.
