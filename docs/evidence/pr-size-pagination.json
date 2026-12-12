@@ -136,5 +136,9 @@
     "fullThirdPartySourceOrReadmeIncluded": false,
     "phonePrivateFoldersTraversedOrIncluded": false,
     "scope": "Explicit file allowlist; secret/URL pattern scan, not a guarantee to detect arbitrary secrets."
+  },
+  "publishedVerifier": {
+    "sha256": "880e5497243638a997760c80f300e623f7b9a47b0bd1e04cbcbcca6f6e4dbf73",
+    "note": "Normal-hook formatted publication copy; original verify-archive.mjs remains byte-identical inside the indexed raw archive."
   }
 }
