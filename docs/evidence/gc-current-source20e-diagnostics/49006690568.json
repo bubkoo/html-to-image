@@ -1,0 +1,40 @@
+{
+  "runID": 49006690568,
+  "url": "https://github.com/bubkoo/html-to-image/actions/runs/49006690568",
+  "jobID": 150735850508,
+  "head": "be17db16b217cd9505feb0082ce7aaf429f90e9a",
+  "attempt": 1,
+  "workflowConclusion": "failure",
+  "failureStage": "Record exact input identity",
+  "failureCommand": "git rev-parse b68c4678250de57f49e2452da91b4ff4184d1d66:src",
+  "failureExitCode": 1,
+  "checkoutFetchDepth": 2,
+  "commitChain": [
+    "be17db16b217cd9505feb0082ce7aaf429f90e9a",
+    "5f374fe3bfd52e4df522297887a832273e907d6b",
+    "b68c4678250de57f49e2452da91b4ff4184d1d66"
+  ],
+  "primary": {
+    "pnpmTestInvocations": 0,
+    "pnpmTestExitCode": null,
+    "primaryVerdict": "not run"
+  },
+  "source": {
+    "configuredTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+    "runtimeBeforeAfterIdentity": "not produced; recorder failed before writing",
+    "sourceNotClaimedValidated": true
+  },
+  "firefox": {
+    "observerInstall": "not reached",
+    "originalRestoreStep": "skipped",
+    "exactOriginalSHAReceipt": "not produced"
+  },
+  "canonicalWitness": "not produced",
+  "lateEvidence": "not produced",
+  "artifacts": [],
+  "conclusion": "no witness: identity precondition failed before original primary or observer execution",
+  "cause": "depth2 contains be17 and parent5f; fixed b68 baseline is the third generation and missing from shallow checkout",
+  "noRerun": true,
+  "heapOrArchiveDownloaded": false,
+  "sourceOrWorkflowChanged": false
+}

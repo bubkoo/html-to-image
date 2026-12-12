@@ -1,0 +1,66 @@
+{
+  "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+  "standardFailureRun": 49004006223,
+  "conclusion": "No current retaining-path witness obtained. All original standard failures remain. Diagnostic passes do not establish a production repair.",
+  "runs": [
+    {
+      "run": 49004256535,
+      "primary": "CSS failures reproduced; native graph response arrived after client deadline",
+      "witness": false
+    },
+    {
+      "run": 49006690568,
+      "primary": "No tests started; shallow checkout missed pinned baseline",
+      "witness": false
+    },
+    {
+      "run": 49007725575,
+      "primary": "CSS passed, margin-cascade failed without observer hook",
+      "witness": false
+    },
+    {
+      "run": 49009864527,
+      "primary": "All original assertions passed; no heap requested",
+      "witness": false
+    },
+    {
+      "run": 49011033033,
+      "primary": "Same profile second and final sample passed; no heap requested",
+      "witness": false
+    }
+  ],
+  "sameProfileSamples": {
+    "head": "2a07d9c7100deb14c536d4c093cc2bb564f6dffe",
+    "planned": 2,
+    "completed": 2,
+    "stopped": true
+  },
+  "scope": "Small terminal receipts only; full artifacts/heap files not copied or claimed verified. Native phase logs alone are not inspectable retaining graphs.",
+  "files": {
+    "49004256535.json": {
+      "bytes": 8936,
+      "sha256": "6a72d49e8cfd0e06e7425a7f02a195b141f1d2f2fcf0e3c1a1d886ce7c3368c6"
+    },
+    "49006690568.json": {
+      "bytes": 1456,
+      "sha256": "2034bc6ab00366cc19dacbfb2155f02d250aae989203221f86f204d387b0f1ba"
+    },
+    "49007725575.json": {
+      "bytes": 4414,
+      "sha256": "08ad1d8377470fde481fab270df10aeaaa84e317d75675bd1e3baee716627cea"
+    },
+    "49009864527.json": {
+      "bytes": 5502,
+      "sha256": "b4047995f0b44c927ec64f2c64e0bc3d9ca79f0a90a53fcba443adbcb3bd9da6"
+    },
+    "49011033033.json": {
+      "bytes": 6258,
+      "sha256": "18eb62aa72f4c5f3c7f5a7e5fd62b492783e1da14aa8506d09c185d1acd354d3"
+    }
+  },
+  "commandBoundary": {
+    "file": "command-boundary.json",
+    "sha256": "296386b5eb62a7e8dda38b18da0423e8de38919c160aaca07d94cc4ade183cd6",
+    "decision": "Retain original GC command. A missing explicit child ACK alone is not evidence that its later same-channel evaluate lacks an ordering barrier; this source audit is not a runtime failure trace."
+  }
+}

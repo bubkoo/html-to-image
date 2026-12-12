@@ -1,0 +1,95 @@
+2026-12-12T17:29:11.0213554Z Tested checkout: 05ea7e6a14f76388c413f2e656daf196f812b9a7
+2026-12-12T17:29:11.0231378Z PR head in tested merge: 18161619f9fbd1ca4aeec3ab5380255a9dd87f63
+2026-12-12T17:29:34.5230056Z ##[group]Run pnpm run test:package
+2026-12-12T17:29:39.6929280Z ##[group]Run pnpm run test:browser:types
+2026-12-12T17:31:01.6573213Z ##[group]Run pnpm run test:coverage
+2026-12-12T17:31:47.2125791Z  ✓  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 1108ms
+2026-12-12T17:31:47.4420733Z  ↓  webkit  test/browser-unit/css-animation-lifetime.test.ts (2 tests | 2 skipped)
+2026-12-12T17:31:53.0049070Z  ✓  webkit  test/browser-unit/root-margin-lifetime.test.ts (1 test) 74ms
+2026-12-12T17:31:55.0187088Z  ✓  firefox  test/browser-unit/root-margin-lifetime.test.ts (1 test) 876ms
+2026-12-12T17:31:57.0611984Z  ✓  chromium  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 523ms
+2026-12-12T17:32:04.6073961Z  ✓  chromium  test/browser-unit/root-margin-lifetime.test.ts (1 test) 253ms
+2026-12-12T17:33:31.1473733Z  Test Files  215 passed | 2 skipped (217)
+2026-12-12T17:33:31.1483976Z       Tests  2465 passed | 60 skipped (2525)
+2026-12-12T17:33:31.6297902Z ##[group]Run pnpm run test:browser:source
+2026-12-12T17:34:36.3209938Z  ❯  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests | 2 failed) 609ms
+2026-12-12T17:34:41.1988014Z  ❯  firefox  test/browser-unit/root-margin-lifetime.test.ts (1 test | 1 failed) 378ms
+2026-12-12T17:35:11.1440004Z  ✓  webkit  test/browser-unit/root-margin-lifetime.test.ts (1 test) 35ms
+2026-12-12T17:35:13.0633139Z  ↓  webkit  test/browser-unit/css-animation-lifetime.test.ts (2 tests | 2 skipped)
+2026-12-12T17:35:14.4560137Z  ✓  chromium  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 348ms
+2026-12-12T17:35:16.3292049Z  ✓  chromium  test/browser-unit/root-margin-lifetime.test.ts (1 test) 237ms
+2026-12-12T17:35:17.3978848Z  FAIL   firefox  test/browser-unit/css-animation-lifetime.test.ts > a frozen CSS animation releases its source iframe before lazy rendering
+2026-12-12T17:35:17.3980811Z AssertionError: {"nativeCollected":true,"capturedCollected":false}: expected { nativeCollected: true, …(1) } to deeply equal { nativeCollected: true, …(1) }
+2026-12-12T17:35:17.3981370Z 
+2026-12-12T17:35:17.3981769Z Failure screenshot:
+2026-12-12T17:35:17.3982606Z   - .vitest/attachments/failure-screenshots/css-animation-lifetime.test.ts/a-frozen-CSS-animation-releases-its-source-iframe-before-lazy-rendering.png
+2026-12-12T17:35:17.3983199Z 
+2026-12-12T17:35:17.3983351Z - Expected
+2026-12-12T17:35:17.3983663Z + Received
+2026-12-12T17:35:17.3983828Z 
+2026-12-12T17:35:17.3983966Z   {
+2026-12-12T17:35:17.3984314Z -   "capturedCollected": true,
+2026-12-12T17:35:17.3984734Z +   "capturedCollected": false,
+2026-12-12T17:35:17.3985125Z     "nativeCollected": true,
+2026-12-12T17:35:17.3985455Z   }
+2026-12-12T17:35:17.3985594Z 
+2026-12-12T17:35:17.3985977Z  ❯ test/browser-unit/css-animation-lifetime.test.ts:107:52
+2026-12-12T17:35:17.4005141Z     105|           captured: captured.reference,
+2026-12-12T17:35:17.4005768Z     106|         })
+2026-12-12T17:35:17.4006459Z     107|       expect(diagnosis, JSON.stringify(diagnosis)).toEqual({
+2026-12-12T17:35:17.4007287Z        |                                                    ^
+2026-12-12T17:35:17.4008182Z     108|         nativeCollected: true,
+2026-12-12T17:35:17.4008817Z     109|         capturedCollected: true,
+2026-12-12T17:35:17.4010325Z  ❯ async*withFixtures/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=507531ab:4120:35
+2026-12-12T17:35:17.4064790Z  FAIL   firefox  test/browser-unit/css-animation-lifetime.test.ts > holding a disposed CSS animation capture releases its source iframe
+2026-12-12T17:35:17.4066872Z AssertionError: {"nativeCollected":true,"capturedCollected":false}: expected { nativeCollected: true, …(1) } to deeply equal { nativeCollected: true, …(1) }
+2026-12-12T17:35:17.4068189Z 
+2026-12-12T17:35:17.4068383Z Failure screenshot:
+2026-12-12T17:35:17.4069751Z   - .vitest/attachments/failure-screenshots/css-animation-lifetime.test.ts/holding-a-disposed-CSS-animation-capture-releases-its-source-iframe.png
+2026-12-12T17:35:17.4070600Z 
+2026-12-12T17:35:17.4070834Z - Expected
+2026-12-12T17:35:17.4071468Z + Received
+2026-12-12T17:35:17.4071694Z 
+2026-12-12T17:35:17.4071892Z   {
+2026-12-12T17:35:17.4072379Z -   "capturedCollected": true,
+2026-12-12T17:35:17.4072958Z +   "capturedCollected": false,
+2026-12-12T17:35:17.4073563Z     "nativeCollected": true,
+2026-12-12T17:35:17.4074055Z   }
+2026-12-12T17:35:17.4074267Z 
+2026-12-12T17:35:17.4074877Z  ❯ test/browser-unit/css-animation-lifetime.test.ts:139:52
+2026-12-12T17:35:17.4075705Z     137|           captured: captured.reference,
+2026-12-12T17:35:17.4076284Z     138|         })
+2026-12-12T17:35:17.4076988Z     139|       expect(diagnosis, JSON.stringify(diagnosis)).toEqual({
+2026-12-12T17:35:17.4077971Z        |                                                    ^
+2026-12-12T17:35:17.4078646Z     140|         nativeCollected: true,
+2026-12-12T17:35:17.4079275Z     141|         capturedCollected: true,
+2026-12-12T17:35:17.4080765Z  ❯ async*withFixtures/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=507531ab:4120:35
+2026-12-12T17:35:17.4132753Z  FAIL   firefox  test/browser-unit/root-margin-lifetime.test.ts > holding a margin-cascade snapshot releases its removed source iframe
+2026-12-12T17:35:17.4134046Z AssertionError: {"nativeCollected":true,"capturedCollected":false}: expected false to be true // Object.is equality
+2026-12-12T17:35:17.4134770Z 
+2026-12-12T17:35:17.4134941Z Failure screenshot:
+2026-12-12T17:35:17.4135754Z   - .vitest/attachments/failure-screenshots/root-margin-lifetime.test.ts/holding-a-margin-cascade-snapshot-releases-its-removed-source-iframe.png
+2026-12-12T17:35:17.4136317Z 
+2026-12-12T17:35:17.4136466Z - Expected
+2026-12-12T17:35:17.4136772Z + Received
+2026-12-12T17:35:17.4136919Z 
+2026-12-12T17:35:17.4137053Z - true
+2026-12-12T17:35:17.4137326Z + false
+2026-12-12T17:35:17.4137660Z 
+2026-12-12T17:35:17.4138029Z  ❯ test/browser-unit/root-margin-lifetime.test.ts:70:70
+2026-12-12T17:35:17.4138474Z      68|       }
+2026-12-12T17:35:17.4138969Z      69|       expect(diagnosis.nativeCollected, JSON.stringify(diagnosis)).toB…
+2026-12-12T17:35:17.4139588Z      70|       expect(diagnosis.capturedCollected, JSON.stringify(diagnosis)).t…
+2026-12-12T17:35:17.4140172Z        |                                                                      ^
+2026-12-12T17:35:17.4140780Z      71|     }
+2026-12-12T17:35:17.4141184Z      72|     const canvas = await held.capture!.toCanvas()
+2026-12-12T17:35:17.4142236Z  ❯ async*withFixtures/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=507531ab:4120:35
+2026-12-12T17:35:17.4143580Z  ❯ withAwaitAsyncAssertions/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=507531ab:5237:26
+2026-12-12T17:35:17.4144824Z  ❯ withCancel/runWithCancel/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=507531ab:5725:22
+2026-12-12T17:35:17.4146011Z  ❯ runWithCancel node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=507531ab:5720:10
+2026-12-12T17:35:17.4214023Z  Test Files  2 failed | 200 passed | 2 skipped (204)
+2026-12-12T17:35:17.4215300Z       Tests  3 failed | 2343 passed | 60 skipped (2406)
+2026-12-12T17:35:17.9405417Z ##[group]Run pnpm run test:browser:package
+2026-12-12T17:43:45.4364486Z   2 skipped
+2026-12-12T17:43:45.4364963Z   457 passed (8.4m)
+

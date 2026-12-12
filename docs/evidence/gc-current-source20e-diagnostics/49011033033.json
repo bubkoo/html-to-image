@@ -1,0 +1,176 @@
+{
+  "runID": 49011033033,
+  "url": "https://github.com/bubkoo/html-to-image/actions/runs/49011033033",
+  "jobID": 150750093996,
+  "attempt": 1,
+  "profileSamples": {
+    "scope": "same 2a head; bounded recapture",
+    "plannedTotal": 2,
+    "runIDs": [
+      49009864527,
+      49011033033
+    ],
+    "completedTotal": 2,
+    "furtherSampling": "stopped"
+  },
+  "workflowConclusion": "success",
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "testInvocations": 1,
+  "primaryTestExitCode": 0,
+  "harnessErrors": [],
+  "stages": {
+    "coverage": {
+      "started": true,
+      "terminalTestsLine": "2465 passed | 60 skipped (2525)"
+    },
+    "browser:source": {
+      "started": true,
+      "terminalTestsLine": "2346 passed | 60 skipped (2406)"
+    }
+  },
+  "primaryGroups": {
+    "marginCascade": "strict original test passed; failure-gated observer not called",
+    "cssAnimation": [
+      {
+        "requestID": "1797100784732-0-frozen-before-render",
+        "label": "frozen-before-render",
+        "primary": {
+          "nativeCollected": true,
+          "capturedCollected": true
+        },
+        "canonicalStatus": "primary-passed-no-heap-requested",
+        "heapRequested": false,
+        "attempts": [],
+        "phaseHashMatchesRunnerReceipt": true
+      },
+      {
+        "requestID": "1797100785081-1-disposed-capture",
+        "label": "disposed-capture",
+        "primary": {
+          "nativeCollected": true,
+          "capturedCollected": true
+        },
+        "canonicalStatus": "primary-passed-no-heap-requested",
+        "heapRequested": false,
+        "attempts": [],
+        "phaseHashMatchesRunnerReceipt": true
+      },
+      {
+        "requestID": "1797101008630-0-frozen-before-render",
+        "label": "frozen-before-render",
+        "primary": {
+          "nativeCollected": true,
+          "capturedCollected": true
+        },
+        "canonicalStatus": "primary-passed-no-heap-requested",
+        "heapRequested": false,
+        "attempts": [],
+        "phaseHashMatchesRunnerReceipt": true
+      },
+      {
+        "requestID": "1797101009076-1-disposed-capture",
+        "label": "disposed-capture",
+        "primary": {
+          "nativeCollected": true,
+          "capturedCollected": true
+        },
+        "canonicalStatus": "primary-passed-no-heap-requested",
+        "heapRequested": false,
+        "attempts": [],
+        "phaseHashMatchesRunnerReceipt": true
+      }
+    ],
+    "svgStyleOwner": "four variants passed all engines; paired GC domain remains Chromium/Firefox; no failure-gated call",
+    "svgFragmentHostTree": "single owner collection assertion passed all engines"
+  },
+  "identity": {
+    "head": "2a07d9c7100deb14c536d4c093cc2bb564f6dffe",
+    "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+    "sourceFiles": 40,
+    "allSourceHashesMatchCommit": true,
+    "productionEqualsPinnedBaseline": true,
+    "beforeAfterIdentityBytesEqual": true,
+    "identitySHA256": "e1cb1a4d283815bcf55b4e4c1dec27f2cce50b3a3fb8d7a984bdd0354da78ba8",
+    "fullInputCount": 407,
+    "inputsUnchanged": true
+  },
+  "firefox": {
+    "beforeMatches": true,
+    "patchedBeforeMatches": true,
+    "afterMatches": true,
+    "originalOmniSHA256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
+    "patchedOmniSHA256": "598a4348449c6ee7f614d0abd75b9e09b7f36563229e58bdf01a63635c6d697a",
+    "nativeSourcesBeforeAfterEqual": true,
+    "beforeAfterOmniEqual": true,
+    "runnerRestoreExitCode": 0,
+    "finalRestore": {
+      "status": "restored",
+      "restored": true,
+      "sha256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3"
+    },
+    "browserProcessesAfter": []
+  },
+  "previousRunComparison": {
+    "previousRunID": 49009864527,
+    "checks": {
+      "sourceFilesMatchPrevious": true,
+      "identityBytesEqualPrevious": true,
+      "full407InputsEqualPrevious": true,
+      "fullInputJSONBytesEqualPrevious": true,
+      "fullInputBeforeAfterBytesEqual": true,
+      "runnerAgentVersionEqual": true,
+      "runnerImageMetadataEqual": true,
+      "OSMetadataEqual": true,
+      "platformAndKernelEqual": true,
+      "nodePnpmPlaywrightVersionsEqual": true,
+      "imageOSVersionAndArchEqual": true,
+      "firefoxDownloadVersionBuildAndURLIdentical": true,
+      "originalOmniAndJugglerEqualPrevious": true,
+      "patchedOmniAndJugglerEqualPrevious": true
+    },
+    "actualVersions": {
+      "runnerAgent": "2.338.2",
+      "OS": [
+        "Ubuntu",
+        "26.04.1",
+        "LTS"
+      ],
+      "runnerImage": [
+        "Image: ubuntu-26.04",
+        "Version: 20261129.15.1",
+        "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15"
+      ],
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+      "runtime": {
+        "node": "v24.22.3",
+        "pnpm": "10.34.9",
+        "playwright": "1.64.1"
+      },
+      "firefoxDownload": "Downloading Firefox 157.0 (playwright firefox v1555) from https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1555/firefox-ubuntu-24.04.zip"
+    },
+    "machineIdentity": "different workers and regions: previous westus3, current eastus; matching recorded versions is not a same-machine/full-host-state proof",
+    "browserByteScope": "exact omni.ja and three Juggler sources; whole Firefox executable/shared libraries not independently hashed"
+  },
+  "lateEvidence": {
+    "status": "not requested; no target primary failure reproduced",
+    "nativeHeapPhases": 0,
+    "graphOrSnapshotObtained": false,
+    "lateCollectorValidatedByThisRun": false
+  },
+  "conclusion": "no witness after both planned same-profile captures. No production GC repair established; original standard CI 181 failures remain unchanged.",
+  "observerLimitation": "Observer is installed before testing and may prevent a failure from reproducing.",
+  "readback": {
+    "artifactID": 16633315157,
+    "rangeBytesFetched": 61869,
+    "smallMembersSaved": 26,
+    "archiveOrHeapSaved": false,
+    "previousComparisonSmallFiles": 2,
+    "previousComparisonRangeBytes": 8486
+  },
+  "noFurtherRun": true,
+  "productionOrToolChanged": false
+}

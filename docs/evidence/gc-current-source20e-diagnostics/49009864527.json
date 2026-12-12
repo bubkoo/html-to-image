@@ -1,0 +1,147 @@
+{
+  "runID": 49009864527,
+  "url": "https://github.com/bubkoo/html-to-image/actions/runs/49009864527",
+  "jobID": 150746136910,
+  "attempt": 1,
+  "workflowConclusion": "success",
+  "pinnedBaselineFetch": "success",
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "testInvocations": 1,
+  "primaryTestExitCode": 0,
+  "harnessErrors": [],
+  "stages": {
+    "coverage": {
+      "started": true,
+      "terminalTestsLine": "2465 passed | 60 skipped (2525)"
+    },
+    "browser:source": {
+      "started": true,
+      "terminalTestsLine": "2346 passed | 60 skipped (2406)"
+    }
+  },
+  "primaryGroups": {
+    "marginCascade": {
+      "result": "passed both coverage and source, all three engine test files",
+      "strictPairedGCDomain": "Chromium/Firefox; existing WebKit boundary retained",
+      "failureGatedHookInvoked": false,
+      "primaryArtifact": "not requested because cached paired failure did not occur"
+    },
+    "cssAnimation": {
+      "result": "all four Firefox primary records nativeCollected=true/capturedCollected=true",
+      "canonical": [
+        {
+          "requestID": "1797100104166-0-frozen-before-render",
+          "label": "frozen-before-render",
+          "primary": {
+            "nativeCollected": true,
+            "capturedCollected": true
+          },
+          "canonicalStatus": "primary-passed-no-heap-requested",
+          "heapRequested": false,
+          "attempts": [],
+          "phaseHashMatchesRunnerReceipt": true
+        },
+        {
+          "requestID": "1797100104488-1-disposed-capture",
+          "label": "disposed-capture",
+          "primary": {
+            "nativeCollected": true,
+            "capturedCollected": true
+          },
+          "canonicalStatus": "primary-passed-no-heap-requested",
+          "heapRequested": false,
+          "attempts": [],
+          "phaseHashMatchesRunnerReceipt": true
+        },
+        {
+          "requestID": "1797100325877-0-frozen-before-render",
+          "label": "frozen-before-render",
+          "primary": {
+            "nativeCollected": true,
+            "capturedCollected": true
+          },
+          "canonicalStatus": "primary-passed-no-heap-requested",
+          "heapRequested": false,
+          "attempts": [],
+          "phaseHashMatchesRunnerReceipt": true
+        },
+        {
+          "requestID": "1797100326204-1-disposed-capture",
+          "label": "disposed-capture",
+          "primary": {
+            "nativeCollected": true,
+            "capturedCollected": true
+          },
+          "canonicalStatus": "primary-passed-no-heap-requested",
+          "heapRequested": false,
+          "attempts": [],
+          "phaseHashMatchesRunnerReceipt": true
+        }
+      ]
+    },
+    "svgStyleOwner": {
+      "result": "four font/opened variants passed in coverage and source for each engine",
+      "strictPairedGCDomain": "Chromium/Firefox; existing WebKit boundary retained",
+      "failureGatedHookInvoked": false
+    },
+    "svgFragmentHostTree": {
+      "result": "single owner collection assertion passed in coverage and source, all engines",
+      "pairedNativeControl": false
+    }
+  },
+  "identity": {
+    "head": "2a07d9c7100deb14c536d4c093cc2bb564f6dffe",
+    "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+    "sourceFiles": 40,
+    "allSourceHashesMatchCommit": true,
+    "productionEqualsPinnedBaseline": true,
+    "beforeAfterIdentityBytesEqual": true,
+    "identitySHA256": "e1cb1a4d283815bcf55b4e4c1dec27f2cce50b3a3fb8d7a984bdd0354da78ba8",
+    "fullInputCount": 407,
+    "runnerInputsBeforeAfterBytesEqual": true,
+    "inputsUnchanged": true,
+    "marginHookTestSHA256": "d71615059655faac0fc2df83401402eaa4dc74c4bc166f5871a157361adc7ca6",
+    "hookHashMatchesFullInputsAndCommit": true
+  },
+  "firefox": {
+    "beforeMatches": true,
+    "afterMatches": true,
+    "originalOmniSHA256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
+    "beforeAfterOmniEqual": true,
+    "nativeSourcesBeforeAfterEqual": true,
+    "nativeSourcesSHA256": {
+      "chrome/juggler/content/content/Runtime.js": "1c937f34bddea816bc0c7877a89da456071f56232b45d92d1017f36649d9c401",
+      "chrome/juggler/content/components/Juggler.js": "787be0f948bb4c0338a88bd14e943d82d87c028534a60475b1f0ff7771d67a3d",
+      "chrome/juggler/content/protocol/BrowserHandler.js": "8963a31c877509cde244bfb978910775c0d8bef0cf7d0a510aca12727a2bcfa5"
+    },
+    "runnerRestoreExitCode": 0,
+    "finalRestore": {
+      "status": "restored",
+      "restored": true,
+      "sha256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3"
+    },
+    "browserProcessesAfter": []
+  },
+  "lateEvidence": {
+    "status": "not requested: no target primary failure reproduced",
+    "nativeHeapPhases": 0,
+    "graphOrSnapshotObtained": false,
+    "lateCollectorValidatedByThisRun": false
+  },
+  "conclusion": "no witness: no paired target failure reproduced. Passing this observer-installed diagnostic run neither establishes a production GC fix nor validates late-result collection.",
+  "observerLimitation": "Observer is installed before testing and may prevent a failure from reproducing. Original standard-CI failures are not reclassified.",
+  "readback": {
+    "artifactID": 16631384062,
+    "archiveBytes": 204279,
+    "rangeBytesFetched": 60617,
+    "rangeRequests": 27,
+    "smallMembersSaved": 24,
+    "archiveOrHeapSaved": false,
+    "artifactDigestVerification": "metadata only; complete archive not read"
+  },
+  "noRerun": true,
+  "productionOrToolChanged": false
+}

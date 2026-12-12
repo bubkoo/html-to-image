@@ -1,0 +1,109 @@
+{
+  "scope": "Original standard CI attempt only. Terminal connector logs, no rerun/dispatch/source mutation. Prior run receipts remain unchanged.",
+  "head": "18161619f9fbd1ca4aeec3ab5380255a9dd87f63",
+  "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+  "tested": {
+    "checkout": "05ea7e6a14f76388c413f2e656daf196f812b9a7",
+    "parents": [
+      "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+      "18161619f9fbd1ca4aeec3ab5380255a9dd87f63"
+    ],
+    "tree": "d71e5b042b1789126f68acc8c45e70f236e3b1f6",
+    "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+    "evidence": "Terminal tested revision lines and read-only fetched merge object."
+  },
+  "ci": {
+    "id": 49004006223,
+    "job": 150727167883,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/49004006223"
+  },
+  "codeql": {
+    "id": 49004006248,
+    "job": 150727167986,
+    "status": "completed",
+    "conclusion": "success",
+    "checkout": "05ea7e6a14f76388c413f2e656daf196f812b9a7",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/49004006248"
+  },
+  "coverage": {
+    "conclusion": "success",
+    "tests": {
+      "passed": 2465,
+      "failed": 0,
+      "skipped": 60,
+      "total": 2525
+    },
+    "files": {
+      "passed": 215,
+      "failed": 0,
+      "skipped": 2,
+      "total": 217
+    },
+    "note": "Coverage success does not erase this run's source failures or prior run failures."
+  },
+  "source": {
+    "conclusion": "failure",
+    "tests": {
+      "passed": 2343,
+      "failed": 3,
+      "skipped": 60,
+      "total": 2406
+    },
+    "files": {
+      "passed": 200,
+      "failed": 2,
+      "skipped": 2,
+      "total": 204
+    },
+    "failures": [
+      {
+        "engine": "firefox",
+        "file": "test/browser-unit/css-animation-lifetime.test.ts",
+        "line": 107,
+        "test": "a frozen CSS animation releases its source iframe before lazy rendering",
+        "nativeCollected": true,
+        "capturedCollected": false,
+        "expectedCapturedCollected": true
+      },
+      {
+        "engine": "firefox",
+        "file": "test/browser-unit/css-animation-lifetime.test.ts",
+        "line": 139,
+        "test": "holding a disposed CSS animation capture releases its source iframe",
+        "nativeCollected": true,
+        "capturedCollected": false,
+        "expectedCapturedCollected": true
+      },
+      {
+        "engine": "firefox",
+        "file": "test/browser-unit/root-margin-lifetime.test.ts",
+        "line": 70,
+        "test": "holding a margin-cascade snapshot releases its removed source iframe",
+        "nativeCollected": true,
+        "capturedCollected": false,
+        "expectedCapturedCollected": true,
+        "assertion": "expected false to be true"
+      }
+    ],
+    "note": "All three are existing testcases. Margin-cascade failure is additionally observed relative to prior fe539 run; no cause or source regression attribution is inferred."
+  },
+  "package": {
+    "conclusion": "success",
+    "tests": {
+      "passed": 457,
+      "failed": 0,
+      "skipped": 2,
+      "total": 459
+    },
+    "note": "Actual tested merge-run count, including base React Flow cases; no prior/local count substituted."
+  },
+  "logs": {
+    "ci": "ci-excerpt.log",
+    "codeql": "codeql-excerpt.log",
+    "source": "GitHub connector fetch_workflow_job_logs after terminal."
+  }
+}
+

@@ -1,0 +1,132 @@
+{
+  "runID": 49007725575,
+  "url": "https://github.com/bubkoo/html-to-image/actions/runs/49007725575",
+  "jobID": 150739172037,
+  "attempt": 1,
+  "workflowConclusion": "failure",
+  "pinnedBaselineFetch": "success",
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "testInvocations": 1,
+  "primaryTestExitCode": 1,
+  "harnessErrors": [],
+  "stages": {
+    "coverage": {
+      "started": true,
+      "terminalTestsLine": "2465 passed | 60 skipped (2525)"
+    },
+    "browser:source": {
+      "started": true,
+      "terminalTestsLine": "1 failed | 2345 passed | 60 skipped (2406)"
+    }
+  },
+  "onlySourceFailure": {
+    "test": "Firefox root-margin-lifetime: holding a margin-cascade snapshot releases its removed source iframe",
+    "nativeCollected": true,
+    "capturedCollected": false
+  },
+  "identity": {
+    "head": "2284ccc9cc063b5d3bbcd0961e4a4c324be28ff2",
+    "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+    "sourceFiles": 40,
+    "allSourceHashesMatchCommit": true,
+    "productionEqualsPinnedBaseline": true,
+    "beforeAfterIdentityBytesEqual": true,
+    "identitySHA256": "b38e29b21afe97564e51526ddac0638292f966d7948ae9bbf84d9e625bf7cddf",
+    "runnerInputsBeforeAfterBytesEqual": true,
+    "inputsUnchanged": true
+  },
+  "firefox": {
+    "beforeMatches": true,
+    "afterMatches": true,
+    "originalOmniSHA256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
+    "beforeAfterOmniEqual": true,
+    "nativeSourcesBeforeAfterEqual": true,
+    "nativeSourcesSHA256": {
+      "chrome/juggler/content/content/Runtime.js": "1c937f34bddea816bc0c7877a89da456071f56232b45d92d1017f36649d9c401",
+      "chrome/juggler/content/components/Juggler.js": "787be0f948bb4c0338a88bd14e943d82d87c028534a60475b1f0ff7771d67a3d",
+      "chrome/juggler/content/protocol/BrowserHandler.js": "8963a31c877509cde244bfb978910775c0d8bef0cf7d0a510aca12727a2bcfa5"
+    },
+    "runnerRestoreExitCode": 0,
+    "finalRestore": {
+      "status": "restored",
+      "restored": true,
+      "sha256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3"
+    },
+    "browserProcessesAfter": []
+  },
+  "canonical": [
+    {
+      "requestID": "1797098865757-0-frozen-before-render",
+      "label": "frozen-before-render",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": true
+      },
+      "canonicalStatus": "primary-passed-no-heap-requested",
+      "heapRequested": false,
+      "attempts": [],
+      "phaseRecords": 2,
+      "phaseHashMatchesRunnerReceipt": true
+    },
+    {
+      "requestID": "1797098866191-1-disposed-capture",
+      "label": "disposed-capture",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": true
+      },
+      "canonicalStatus": "primary-passed-no-heap-requested",
+      "heapRequested": false,
+      "attempts": [],
+      "phaseRecords": 2,
+      "phaseHashMatchesRunnerReceipt": true
+    },
+    {
+      "requestID": "1797099086007-0-frozen-before-render",
+      "label": "frozen-before-render",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": true
+      },
+      "canonicalStatus": "primary-passed-no-heap-requested",
+      "heapRequested": false,
+      "attempts": [],
+      "phaseRecords": 2,
+      "phaseHashMatchesRunnerReceipt": true
+    },
+    {
+      "requestID": "1797099086330-1-disposed-capture",
+      "label": "disposed-capture",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": true
+      },
+      "canonicalStatus": "primary-passed-no-heap-requested",
+      "heapRequested": false,
+      "attempts": [],
+      "phaseRecords": 2,
+      "phaseHashMatchesRunnerReceipt": true
+    }
+  ],
+  "lateEvidence": {
+    "status": "not requested: target primary failures did not reproduce",
+    "nativeHeapPhases": 0,
+    "graphOrSnapshotObtained": false,
+    "lateCollectorValidatedByThisRun": false
+  },
+  "conclusion": "no witness: all four CSS primaries passed and requested no heap; unrelated root-margin primary failed. This run does not establish a GC fix or successful late-result collection.",
+  "readback": {
+    "artifactID": 16631336580,
+    "archiveBytes": 206329,
+    "rangeBytesFetched": 61258,
+    "rangeRequests": 27,
+    "smallMembersSaved": 24,
+    "archiveOrHeapSaved": false,
+    "artifactDigestVerification": "metadata only; complete archive not read"
+  },
+  "noRerun": true,
+  "productionOrToolChanged": false
+}

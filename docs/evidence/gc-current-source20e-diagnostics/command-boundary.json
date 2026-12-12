@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "scope": "Read-only source boundary, not a fault-causality proof or a runtime completion trace.",
+  "productionSourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+  "versions": {
+    "playwright": "1.64.1",
+    "firefox": "157.0",
+    "playwrightFirefoxRevision": "1555"
+  },
+  "upstream": {
+    "repository": "mozilla-firefox/firefox",
+    "branch": "release",
+    "revision": "fdd757a2e09c9471cddf383e64e631e4ce178499",
+    "identity": "BASE_REVISION selected by Playwright v1.64.1; version.txt at this revision is 157.0. This is a fixed release-branch base, not current main.",
+    "configuration": "https://github.com/microsoft/playwright/blob/v1.64.1/browser_patches/firefox/UPSTREAM_CONFIG.sh#L3",
+    "version": "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/browser/config/version.txt#L1",
+    "browserRevision": "https://github.com/microsoft/playwright/blob/v1.64.1/packages/playwright-core/browsers.json",
+    "patchAudit": "The v1.64.1 bootstrap.diff does not modify the IPC/GC files cited below.",
+    "patchURL": "https://github.com/microsoft/playwright/blob/v1.64.1/browser_patches/firefox/patches/bootstrap.diff"
+  },
+  "confirmed": [
+    {
+      "fact": "ContentParent maps child-gc-request to SendGarbageCollect and child-cc-request to SendCycleCollect.",
+      "source": "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/ipc/ContentParent.cpp#L3918"
+    },
+    {
+      "fact": "PContent GarbageCollect and CycleCollect are one-way async messages without a completion return value; IPC_OK in the child is local handler success, not a dedicated wire completion ACK.",
+      "source": "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/ipc/PContent.ipdl#L811"
+    },
+    {
+      "fact": "ContentChild receives the requests, rebroadcasts them to workers, calls GarbageCollectNow(DOM_IPC) or CycleCollectNow(IPC_MESSAGE), then returns.",
+      "sources": [
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/ipc/ContentChild.cpp#L2653",
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/ipc/ContentChild.cpp#L2663"
+      ]
+    },
+    {
+      "fact": "GarbageCollectNow uses an unlimited slice budget and takes the JS::NonIncrementalGC branch. CycleCollectNow invokes the manual cycle collector with an unlimited budget synchronously.",
+      "sources": [
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/base/nsJSEnvironment.cpp#L929",
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/base/nsJSEnvironment.cpp#L924",
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/base/nsJSEnvironment.cpp#L1102",
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/xpcom/base/nsCycleCollector.cpp#L4286"
+      ]
+    },
+    {
+      "fact": "Juggler's later Runtime.callFunction is carried by JSWindowActor/PWindowGlobal, managed through PBrowser and PContent. Actors use the top-level channel's worker event target; incoming messages are appended and posted to that worker.",
+      "sources": [
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/ipc/PWindowGlobal.ipdl#L125",
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/ipc/PBrowser.ipdl",
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/ipc/glue/ProtocolUtils.cpp#L364",
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/ipc/glue/MessageChannel.cpp#L1112",
+        "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/ipc/glue/MessageChannel.cpp#L1653"
+      ]
+    },
+    {
+      "fact": "Under stable same-process/same-channel ordinary-message ordering, a later evaluate response can provide an ordering barrier for earlier main-thread GC/CC handlers returning. Absence of a dedicated ACK alone does not establish that evaluate lacks this barrier.",
+      "qualification": "Conditional source-level reasoning; these channel/process/nesting conditions were not measured per request in the failing run."
+    },
+    {
+      "fact": "The complete Vitest command response uses a browser WebSocket message event, rather than being only an Inspector evaluation. The no-op Inspector function itself adds no explicit ordinary page timer or microtask-drain barrier.",
+      "qualification": "Promise await continuation can execute during the response task's microtask checkpoint, before its final ClearKeptObjects step.",
+      "sources": [
+        "https://websockets.spec.whatwg.org/#feedback-from-the-protocol",
+        "https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint"
+      ]
+    }
+  ],
+  "notConfirmed": [
+    "An actual per-request GC/CC execution/completion trace or a dedicated completion ACK for the failing run.",
+    "That every collector invocation performed a full collection: CC can return early while actively collecting/freeing snow-white; GC can return early without XPConnect/context.",
+    "Completion of worker collection, later destruction/finalization, cross-process or replaced-channel work, or all nested/priority scheduling cases.",
+    "A cause of the observed retained iframe, or that adding waits/GC would be a valid fix."
+  ],
+  "earlyReturnSources": [
+    "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/xpcom/base/nsCycleCollector.cpp#L3695",
+    "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/base/nsJSEnvironment.cpp#L895"
+  ],
+  "nextDecision": "Use the actual failing reference graph. Do not add waits or GC merely because the observer messages have no explicit completion ACK.",
+  "actions": {
+    "newBrowserSessions": 0,
+    "newGCRequests": 0,
+    "newWaitsInTests": 0,
+    "testChanges": false,
+    "sourceChanges": false,
+    "committed": false
+  }
+}
+

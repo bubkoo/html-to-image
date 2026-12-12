@@ -1,0 +1,261 @@
+{
+  "runID": 49004256535,
+  "url": "https://github.com/bubkoo/html-to-image/actions/runs/49004256535",
+  "jobID": 150727970592,
+  "workflowConclusion": "failure",
+  "attempt": 1,
+  "case": "04-patched-hook1",
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "testInvocations": 1,
+  "primaryTestExitCode": 1,
+  "harnessErrors": [],
+  "stages": {
+    "coverage": {
+      "started": true,
+      "terminalTestsLine": "2465 passed | 60 skipped (2525)"
+    },
+    "browser:source": {
+      "started": true,
+      "terminalTestsLine": "3 failed | 2343 passed | 60 skipped (2406)"
+    }
+  },
+  "sourceFailures": [
+    "css-animation-lifetime: frozen before lazy rendering",
+    "css-animation-lifetime: holding disposed capture",
+    "svg-fragment-lifetime: frozen host-tree before rendering"
+  ],
+  "identity": {
+    "testedHead": "5f374fe3bfd52e4df522297887a832273e907d6b",
+    "productionSourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+    "sourceFiles": 40,
+    "sourceHashesMatchCommit": true,
+    "productionEqualsPinnedBaseline": true,
+    "beforeAfterIdentityBytesEqual": true,
+    "beforeAfterIdentitySHA256": "b5502a1709f3b9400353a29590ab7d6574cc30b312f09cbe1c35083054eaec1c",
+    "runnerInputsBeforeAfterBytesEqual": true,
+    "runnerInputsUnchanged": true
+  },
+  "firefox": {
+    "originalBeforeMatches": true,
+    "originalAfterMatches": true,
+    "beforeAfterOmniEqual": true,
+    "beforeAfterNativeSourcesEqual": true,
+    "originalOmniSHA256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
+    "nativeSourcesSHA256": {
+      "chrome/juggler/content/content/Runtime.js": "1c937f34bddea816bc0c7877a89da456071f56232b45d92d1017f36649d9c401",
+      "chrome/juggler/content/components/Juggler.js": "787be0f948bb4c0338a88bd14e943d82d87c028534a60475b1f0ff7771d67a3d",
+      "chrome/juggler/content/protocol/BrowserHandler.js": "8963a31c877509cde244bfb978910775c0d8bef0cf7d0a510aca12727a2bcfa5"
+    },
+    "runnerRestoreExitCode": 0,
+    "finalRestore": {
+      "status": "restored",
+      "restored": true,
+      "sha256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3"
+    },
+    "browserProcessesAfter": []
+  },
+  "requests": [
+    {
+      "requestID": "1797096952358-0-frozen-before-render",
+      "attemptAndNativeRequestID": "1797096952358-0-frozen-before-render-captured",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": false
+      },
+      "status": "no-witness",
+      "clientStage": "getProperties",
+      "clientPhases": [
+        {
+          "phase": "evaluateHandle-resolved",
+          "utc": "2026-12-12T17:35:52.373Z",
+          "afterFinalization": false
+        },
+        {
+          "phase": "getProperties-dispatch",
+          "utc": "2026-12-12T17:35:52.373Z",
+          "afterFinalization": false
+        },
+        {
+          "phase": "stage-error",
+          "utc": "2026-12-12T17:35:53.907Z",
+          "afterFinalization": false
+        },
+        {
+          "phase": "command-finalized",
+          "utc": "2026-12-12T17:35:53.909Z"
+        },
+        {
+          "phase": "getProperties-resolved",
+          "utc": "2026-12-12T17:35:57.835Z",
+          "afterFinalization": true,
+          "propertyCount": 1
+        },
+        {
+          "phase": "property-dispose-settled",
+          "utc": "2026-12-12T17:35:57.837Z",
+          "afterFinalization": true
+        }
+      ],
+      "nativePhases": [
+        {
+          "phase": "begin",
+          "requestID": "1797096952358-0-frozen-before-render-captured",
+          "utc": "2026-12-12T17:35:52.374Z"
+        },
+        {
+          "phase": "ids",
+          "requestID": "1797096952358-0-frozen-before-render-captured",
+          "utc": "2026-12-12T17:35:52.374Z",
+          "ids": {
+            "reference": 3488507072120
+          }
+        },
+        {
+          "phase": "snapshot-begin",
+          "requestID": "1797096952358-0-frozen-before-render-captured",
+          "utc": "2026-12-12T17:35:52.374Z"
+        },
+        {
+          "phase": "file",
+          "requestID": "1797096952358-0-frozen-before-render-captured",
+          "utc": "2026-12-12T17:35:53.863Z",
+          "file": "/tmp/63524.fxsnapshot"
+        },
+        {
+          "phase": "analysis-begin",
+          "requestID": "1797096952358-0-frozen-before-render-captured",
+          "utc": "2026-12-12T17:35:53.863Z"
+        },
+        {
+          "phase": "analysis-resolved",
+          "requestID": "1797096952358-0-frozen-before-render-captured",
+          "utc": "2026-12-12T17:35:57.830Z",
+          "targetPresent": true
+        },
+        {
+          "phase": "return",
+          "requestID": "1797096952358-0-frozen-before-render-captured",
+          "utc": "2026-12-12T17:35:57.830Z",
+          "ccRequested": false
+        }
+      ],
+      "nativeDurationMs": 5456,
+      "snapshotDurationMs": 1489,
+      "analysisDurationMs": 3967,
+      "phaseFileSHA256": "5a36100248a453393bb174947ef88f8a735ae4c41eaa56540663f9997a24e03e",
+      "phaseHashMatchesRunnerReceipt": true,
+      "jsonValueDispatched": false,
+      "copySnapshotDispatched": false,
+      "retainingPathAvailable": false
+    },
+    {
+      "requestID": "1797096958344-1-disposed-capture",
+      "attemptAndNativeRequestID": "1797096958344-1-disposed-capture-captured",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": false
+      },
+      "status": "no-witness",
+      "clientStage": "getProperties",
+      "clientPhases": [
+        {
+          "phase": "evaluateHandle-resolved",
+          "utc": "2026-12-12T17:35:58.357Z",
+          "afterFinalization": false
+        },
+        {
+          "phase": "getProperties-dispatch",
+          "utc": "2026-12-12T17:35:58.357Z",
+          "afterFinalization": false
+        },
+        {
+          "phase": "stage-error",
+          "utc": "2026-12-12T17:35:59.893Z",
+          "afterFinalization": false
+        },
+        {
+          "phase": "command-finalized",
+          "utc": "2026-12-12T17:35:59.896Z"
+        },
+        {
+          "phase": "getProperties-resolved",
+          "utc": "2026-12-12T17:36:04.245Z",
+          "afterFinalization": true,
+          "propertyCount": 1
+        },
+        {
+          "phase": "property-dispose-settled",
+          "utc": "2026-12-12T17:36:04.251Z",
+          "afterFinalization": true
+        }
+      ],
+      "nativePhases": [
+        {
+          "phase": "begin",
+          "requestID": "1797096958344-1-disposed-capture-captured",
+          "utc": "2026-12-12T17:35:58.358Z"
+        },
+        {
+          "phase": "ids",
+          "requestID": "1797096958344-1-disposed-capture-captured",
+          "utc": "2026-12-12T17:35:58.358Z",
+          "ids": {
+            "reference": 3488507070776
+          }
+        },
+        {
+          "phase": "snapshot-begin",
+          "requestID": "1797096958344-1-disposed-capture-captured",
+          "utc": "2026-12-12T17:35:58.358Z"
+        },
+        {
+          "phase": "file",
+          "requestID": "1797096958344-1-disposed-capture-captured",
+          "utc": "2026-12-12T17:35:59.978Z",
+          "file": "/tmp/69508.fxsnapshot"
+        },
+        {
+          "phase": "analysis-begin",
+          "requestID": "1797096958344-1-disposed-capture-captured",
+          "utc": "2026-12-12T17:35:59.978Z"
+        },
+        {
+          "phase": "analysis-resolved",
+          "requestID": "1797096958344-1-disposed-capture-captured",
+          "utc": "2026-12-12T17:36:04.235Z",
+          "targetPresent": true
+        },
+        {
+          "phase": "return",
+          "requestID": "1797096958344-1-disposed-capture-captured",
+          "utc": "2026-12-12T17:36:04.235Z",
+          "ccRequested": false
+        }
+      ],
+      "nativeDurationMs": 5877,
+      "snapshotDurationMs": 1620,
+      "analysisDurationMs": 4257,
+      "phaseFileSHA256": "fd3414ba23bee5ab7305c0026b7c2074d0b388525f730b3819dcb3105000c958",
+      "phaseHashMatchesRunnerReceipt": true,
+      "jsonValueDispatched": false,
+      "copySnapshotDispatched": false,
+      "retainingPathAvailable": false
+    }
+  ],
+  "conclusion": "no witness: both target primaries failed, but getProperties finalized before native snapshot/analysis response; late single-property handles were disposed without jsonValue or copied graph. Native targetPresent=true alone does not provide an inspectable retaining path or production cause.",
+  "toolStageEvidence": "Both native snapshot files were created, parent analysis resolved targetPresent=true, and native return completed; the timed client stage was getProperties. Source lifetime cause remains unlocated.",
+  "artifactReadback": {
+    "artifactID": 16630155314,
+    "archiveBytes": 214529,
+    "rangeBytesFetched": 65213,
+    "rangeRequests": 75,
+    "smallMembersSaved": 24,
+    "archiveOrHeapSaved": false,
+    "outerArtifactDigest": "metadata only, full archive not hashed locally"
+  },
+  "noRerun": true,
+  "productionModified": false
+}
