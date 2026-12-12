@@ -31,6 +31,8 @@ import {
   safeConstantFillDependency,
 } from './svg-smil-policy.js'
 
+import { supportedWebKitGrid as isMeasuredSafari } from './webkit-fractional-grid.js'
+
 export const svgNamespace = 'http://www.w3.org/2000/svg'
 const xlinkNamespace = 'http://www.w3.org/1999/xlink'
 const xmlNamespace = 'http://www.w3.org/XML/1998/namespace'
@@ -426,12 +428,19 @@ export async function embedSVGReferences(
           const dependency = url === scope.url ? scope : await loadScope(url)
           return Array.from(ids).every((id) => {
             // Same-file patterns are checked alone because this file contains the
-            // already-qualified sibling set; external files must be wholly static.
+            // already-qualified sibling set; external files remain self-contained.
+            // One implicit-parent constant set is kept verbatim inside its rect.
             const root =
               dependency === scope ? find(scope, id) : dependency.root
             return (
               !!root &&
-              safeConstantFillDependency(root as Document | Element, id)
+              safeConstantFillDependency(
+                root as Document | Element,
+                id,
+                // Explicit Safari 27.2 compatibility domain, not a B-pattern
+                // capability inferred from A's external-use animation probe.
+                isMeasuredSafari(),
+              )
             )
           })
         } catch (error) {

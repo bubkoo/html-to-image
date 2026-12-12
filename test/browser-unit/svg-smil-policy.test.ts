@@ -1,3 +1,4 @@
+import { supportedWebKitGrid as isMeasuredSafari } from '../../src/webkit-fractional-grid'
 import { expect, test, vi } from 'vitest'
 import {
   detectExternalConstantFillSet,
@@ -242,4 +243,47 @@ test('constant-set dependencies must be static self-contained rectangle patterns
     ),
   )
   expect(safeConstantFillDependency(parse(xml), 'missing')).toBe(false)
+})
+
+test('qualified implicit-parent constant pattern sets remain unchanged while unknown animation retains the guard', () => {
+  const xml =
+    '<svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paint" width="1" height="1" patternContentUnits="objectBoundingBox"><rect id="target" width="1" height="1" fill="green"><set attributeName="fill" to="blue" begin="0s"/></rect></pattern></defs></svg>'
+  const doc = parse(xml),
+    before = doc.documentElement.outerHTML
+  expect(safeConstantFillDependency(doc, 'paint')).toBe(false)
+  expect(
+    safeConstantFillDependency(
+      doc,
+      'paint',
+      isMeasuredSafari('Unknown', 'Unknown'),
+    ),
+  ).toBe(false)
+  expect(safeConstantFillDependency(doc, 'paint', true)).toBe(true)
+  expect(doc.documentElement.outerHTML).toBe(before)
+  const unknown = [
+    xml.replace('begin="0s"', 'begin="indefinite"'),
+    xml.replace('begin="0s"', 'begin="1s"'),
+    xml.replace('begin="0s"', 'begin="0s" dur="1s"'),
+    xml.replace('begin="0s"', 'begin="0s" onbegin="void 0"'),
+    xml.replace('attributeName="fill"', 'attributeName="stroke"'),
+    xml.replace('<set ', '<set href="#target" '),
+    xml.replace('to="blue"', 'to="url(other.svg#paint)"'),
+    xml.replace('to="blue"', 'to="rgba(0,0,255,.5)"'),
+    xml.replace(
+      '/></rect>',
+      '/><set attributeName="fill" to="red" begin="0s"/></rect>',
+    ),
+    xml.replace(
+      '</pattern>',
+      '<rect><animate attributeName="fill" to="red"/></rect></pattern>',
+    ),
+    xml.replace('</svg>', '<style>rect[fill="green"]{fill:red}</style></svg>'),
+    xml.replace('<pattern ', '<pattern href="other.svg#paint" '),
+  ]
+  unknown.forEach((value) => {
+    const input = parse(value),
+      literal = input.documentElement.outerHTML
+    expect(safeConstantFillDependency(input, 'paint', true), value).toBe(false)
+    expect(input.documentElement.outerHTML).toBe(literal)
+  })
 })

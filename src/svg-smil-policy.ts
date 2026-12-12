@@ -70,11 +70,13 @@ export function inactiveExternalFillSet(
   )
 }
 
-// The first dependency domain is a self-contained static rectangle pattern.
-// Reject extra resources, CSS and animation rather than following a new graph.
+// A dependency is a self-contained rectangle pattern. A separately qualified
+// caller may retain one implicit-parent constant fill set verbatim; no timing,
+// selector input or animation node is rewritten. Other animation stays unknown.
 export function safeConstantFillDependency(
   root: Document | Element,
   id: string,
+  allowImplicitConstantSet = false,
 ): boolean {
   if (
     readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE &&
@@ -108,6 +110,7 @@ export function safeConstantFillDependency(
       'patternContentUnits',
     ],
     rect: ['id', 'x', 'y', 'width', 'height', 'fill'],
+    set: ['attributeName', 'begin', 'to'],
   }
   if (
     elements.some((element) => {
@@ -123,7 +126,9 @@ export function safeConstantFillDependency(
           if (key === 'xmlns') return value !== namespace
           if (readDOMProperty(attribute, 'namespaceURI')) return true
           if (key === 'id') return !/^[A-Za-z_][\w.-]*$/.test(value)
-          if (key === 'fill')
+          if (key === 'attributeName') return value !== 'fill'
+          if (key === 'begin') return value !== '0s'
+          if (key === 'fill' || key === 'to')
             return !['red', 'green', 'blue', 'black', 'white'].includes(value)
           if (key === 'patternUnits' || key === 'patternContentUnits')
             return !['userSpaceOnUse', 'objectBoundingBox'].includes(value)
@@ -138,9 +143,27 @@ export function safeConstantFillDependency(
   const targets = elements.filter(
     (element) => readDOMMethod(element, 'getAttribute')('id') === id,
   )
+  if (
+    targets.length !== 1 ||
+    readDOMProperty(targets[0], 'localName') !== 'pattern'
+  )
+    return false
+  const sets = elements.filter(
+    (element) => readDOMProperty(element, 'localName') === 'set',
+  )
+  if (!sets.length) return true
+  if (!allowImplicitConstantSet || sets.length !== 1) return false
+  const set = sets[0],
+    parent = readDOMProperty(set, 'parentElement')
   return (
-    targets.length === 1 &&
-    readDOMProperty(targets[0], 'localName') === 'pattern'
+    !!parent &&
+    readDOMProperty(parent, 'localName') === 'rect' &&
+    readDOMProperty(parent, 'parentElement') === targets[0] &&
+    readDOMProperty(readDOMProperty(set, 'childNodes'), 'length') === 0 &&
+    Array.from(readDOMProperty(set, 'attributes'))
+      .map((attribute) => readDOMProperty(attribute, 'name'))
+      .sort()
+      .join(',') === 'attributeName,begin,to'
   )
 }
 
