@@ -6,6 +6,8 @@
 
 准确 head `649e252` 的[完整 CI 48989368180](https://github.com/bubkoo/html-to-image/actions/runs/48989368180)为 coverage **2419 通过／1 失败／60 跳过**、source **2301 通过／60 跳过**、构建包 **437 通过／2 失败／2 跳过**。coverage 的 Firefox 动画 iframe 在首次绘制前仍被持有（native 已回收、captured 未回收）；包仍仅余 WebKit 分数坐标 ESM、UMD，实际 128、原生 96。新增 SVG、阴影检查及 CodeQL 通过。测试合并 `bb447f5` 含 master `2ba8758` 的 React Flow 回归，生产源码树与 head 同为 `13b1983`；[小回执](evidence/remaining-integration-649-ci.json)记录身份和原日志摘要。旧 `42210e4` 的 coverage 曾全过，不能借此宣称回收稳定。首轮 `d4c2df6` 的[失败 CI](https://github.com/bubkoo/html-to-image/actions/runs/48967057263)保留，其中 14 项外边距折叠回退及 Linux 字体参考失败已清除。
 
+同源码的[单次手动观察 48991427902](https://github.com/bubkoo/html-to-image/actions/runs/48991427902)中，CSS 动画四个 coverage/source 主判定均通过，未请求堆快照，结论为 **no witness**。另一个 Firefox 留白快照的 source 回收断言失败；该观察不是修复或稳定性证明，原标准 CI 的 CSS 动画失败继续保留。源码身份前后相同，原 Firefox 字节已恢复。
+
 当前本地整合源码树 `13b1983` 修复 Chromium 的跨文档样式表 fill：只在真实文件身份、重要声明归属及原生能力均可证明时冻结不显示的 paint，保持原选择器输入，stroke 与未知上下文保留旧回退。原两项各 800 通道差异归零；WebKit 外部 SMIL 的已有回退不称原生保真。
 
 内阴影修复仅对已证明覆盖画布的、不透明且受限的定位矩形，把零模糊、零扩展的 inset 阴影表达为克隆内纯色色条；复用一次私有 SVG 解析，不改公开 SVG、源节点或每次单绘制。真实桌面 WebKit 用例 **234 通道差异→0**，API/DPR1、2、3 的分支检查通过；最终整合定向源码 **164 通过／1 平台跳过**、ESM/UMD 构建包 **30 通过**，lint、类型、构建和安装包消费者通过。最终远端结果以 [#669 checks](https://github.com/bubkoo/html-to-image/pull/669/checks) 的准确 head 为准，不借用旧绿色。

@@ -53,5 +53,29 @@
   },
   "physicalAcceptance": "new runtime pending device reconnection; prior 19/21 receipt binds older 232a826 runtime only",
   "retriesOrRelaxations": "none; original strict primary GC/pixel assertions retained",
-  "npmPublished": false
+  "npmPublished": false,
+  "singlePostfailureDiagnostic": {
+    "run": 48991427902,
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/48991427902",
+    "head": "69d46b0a376e72e49eaa975205aed06ca5a0b37a",
+    "runtimeTree": "13b1983d93ada724d46e6f917657f242d40c56df",
+    "observerInstalledBeforeTesting": true,
+    "primaryGCCountUnchanged": 3,
+    "coverage": {
+      "passed": 2420,
+      "failed": 0,
+      "skipped": 60
+    },
+    "source": {
+      "passed": 2300,
+      "failed": 1,
+      "skipped": 60,
+      "failure": "Firefox margin-cascade snapshot source iframe, native collected / captured retained"
+    },
+    "cssAnimationPrimary": "all four coverage/source verdicts passed; no heap requested",
+    "targetOrRootPath": "none; no witness for the original CSS-animation failure",
+    "sourceIdentityBeforeAfter": "byte-identical and all 37 source file hashes match",
+    "firefoxOriginalArchiveRestoredTwice": true,
+    "productionFixClaim": false
+  }
 }
