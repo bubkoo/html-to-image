@@ -1418,3 +1418,91 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     )
   })
 })
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;(['relativePaintCases', 'relativePaintGuardCases'] as const).forEach(
+    (group) => {
+      test(`built ${format} preserves HTTP SVG relative paint ${group === 'relativePaintCases' ? 'origins' : 'source guards'}`, async ({
+        page,
+      }, testInfo) => {
+        const requests: string[] = []
+        page.on('request', (request) => requests.push(request.url()))
+        await page.goto('/test/browser/fixtures/svg-relative-paint/page.html')
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction(
+          'readRelativePaintNative',
+          async (id: string) =>
+            (
+              await page.locator('#' + id).screenshot({ scale: 'css' })
+            ).toString('base64'),
+        )
+        const rows = await page.evaluate(
+          async ({ format, group }) => {
+            const fixtureURL = '/test/browser/fixtures/svg-relative-paint.mjs'
+            const esmURL = '/es/index.js'
+            const fixture = await import(/* @vite-ignore */ fixtureURL)
+            const browser = window as typeof window & {
+              htmlToImage: typeof import('../../src')
+              readRelativePaintNative: (id: string) => Promise<string>
+            }
+            const api =
+              format === 'ESM'
+                ? await import(/* @vite-ignore */ esmURL)
+                : browser.htmlToImage
+            const readNative = async (id: string) => {
+              const image = new Image()
+              image.src =
+                'data:image/png;base64,' +
+                (await browser.readRelativePaintNative(id))
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              const context = canvas.getContext('2d')!
+              context.drawImage(image, 0, 0)
+              return context.getImageData(0, 0, canvas.width, canvas.height)
+            }
+            const results = []
+            for (let index = 0; index < fixture[group].length; index += 1) {
+              results.push(
+                // A scene must finish native capture and cleanup before the next.
+                // eslint-disable-next-line no-await-in-loop
+                await fixture.checkRelativePaintBase(
+                  api,
+                  fixture[group][index],
+                  readNative,
+                ),
+              )
+            }
+            return results
+          },
+          { format, group },
+        )
+        await testInfo.attach('relative-paint-origins.json', {
+          body: Buffer.from(JSON.stringify({ format, group, rows, requests })),
+          contentType: 'application/json',
+        })
+        expect(rows).toHaveLength(group === 'relativePaintCases' ? 8 : 3)
+        rows.forEach((row) => {
+          expect(row.sourceUnchanged).toBe(true)
+          if (row.nativeSMILApplied === false) {
+            // Keep the pre-existing unsupported WebKit output; do not report
+            // this safety assertion as a native-pixel pass.
+            expect(row.legacyFallbackPreserved).toBe(true)
+            expect(row.differentChannels).toBe(800)
+          } else expect(row.differentChannels).toBe(0)
+          if (row.kind.startsWith('opaque-')) expect(row.opaqueCSS).toBe(true)
+        })
+        const endpoint =
+          format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+        expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+          true,
+        )
+        expect(
+          requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+        ).toBe(false)
+      })
+    },
+  )
+})

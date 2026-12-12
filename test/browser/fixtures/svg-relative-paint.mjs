@@ -3,6 +3,25 @@ const prefix = '/test/browser/fixtures/svg-relative-paint/'
 const red = [255, 0, 0, 255],
   green = [0, 128, 0, 255],
   white = [255, 255, 255, 255]
+export const relativePaintCases = [
+  'attribute-relative',
+  'inline-relative',
+  'absolute-self',
+  'selector-attribute',
+  'selector-inline',
+  'attribute-override',
+  'inline-override',
+  'inline-important',
+]
+export const relativePaintGuardCases = [
+  'opaque-attribute',
+  'opaque-inline',
+  'external-smil',
+]
+export const relativePaintBoundaryCases = [
+  'cross-document-attribute-override',
+  'cross-document-inline-override',
+]
 const equal = (a, b) => a.every((value, i) => value === b[i])
 const center = (image, tile) =>
   Array.from(
@@ -23,6 +42,17 @@ function scene(ids) {
   const root = document.createElement('div')
   root.id = 'relative-paint-' + crypto.randomUUID()
   root.style.cssText = `display:flex;width:${20 * ids.length}px;height:20px;margin:0;padding:0;background:white`
+  const selector = ids[0].startsWith('selector-')
+  const crossDocument = ids[0].startsWith('cross-document-')
+  const overridden =
+    ids[0].includes('override') || ids[0] === 'inline-important'
+  if (selector || overridden) {
+    const style = document.createElement('style')
+    style.textContent = selector
+      ? 'rect[fill*="sprite.svg"],rect[style*="sprite.svg"]{x:5px!important;width:10px!important}'
+      : `rect[id^="override-"]{fill:url(/test/browser/fixtures/svg-relative-paint/${crossDocument ? '' : 'assets/override-'}sprite.svg#paint)!important}`
+    root.append(style)
+  }
   const uses = ids.map((id, i) => {
     const svg = document.createElementNS(ns, 'svg'),
       use = document.createElementNS(ns, 'use')
@@ -35,7 +65,20 @@ function scene(ids) {
       prefix +
         (id === 'page-flat'
           ? 'sprite.svg#flat'
-          : 'assets/sprite.svg#' + (id === 'file-flat' ? 'flat' : id)),
+          : 'assets/' +
+            (id.startsWith('selector-')
+              ? 'selector-sprite.svg'
+              : id.includes('override') || id === 'inline-important'
+                ? id.startsWith('cross-document-')
+                  ? 'cross-document-override.svg'
+                  : 'override-sprite.svg'
+                : id.startsWith('opaque-')
+                  ? 'opaque-sprite.svg'
+                  : id === 'external-smil'
+                    ? 'animated-sprite.svg'
+                    : 'sprite.svg') +
+            '#' +
+            (id === 'file-flat' ? 'flat' : id)),
     )
     use.setAttribute('width', '20')
     use.setAttribute('height', '20')
@@ -65,13 +108,16 @@ async function ready(uses) {
   }
   throw new Error('Native HTTP SVG control geometry did not load within60RAF')
 }
-function palette(image, colors) {
+function palette(image, colors, inset = false) {
   if (image.width !== 20 * colors.length || image.height !== 20)
     throw new Error('Native palette dimensions invalid')
   for (let y = 0; y < 20; y += 1)
     for (let x = 0; x < image.width; x += 1) {
       const at = 4 * (y * image.width + x),
-        color = colors[Math.floor(x / 20)]
+        color =
+          inset && x < 20 && (x < 5 || x >= 15)
+            ? white
+            : colors[Math.floor(x / 20)]
       if (color.some((v, i) => image.data[at + i] !== v))
         throw new Error('Independent native palette control not ready')
     }
@@ -133,13 +179,19 @@ function measurementTrace() {
 }
 export async function checkRelativePaintBase(api, kind, readNative) {
   if (
-    !['attribute-relative', 'inline-relative', 'absolute-self'].includes(kind)
+    ![
+      ...relativePaintCases,
+      ...relativePaintGuardCases,
+      ...relativePaintBoundaryCases,
+    ].includes(kind)
   )
     throw new Error('Unknown relative paint control')
   const { root, uses } = scene([kind, 'page-flat', 'file-flat']),
     trace = measurementTrace(),
     requests = []
   const sourceBefore = root.outerHTML
+  let opaqueLink
+  let opaqueCSS = false
   const renderer = api.createRenderer({
     pixelRatio: 1,
     skipFonts: true,
@@ -151,21 +203,78 @@ export async function checkRelativePaintBase(api, kind, readNative) {
   })
   let capture
   try {
+    if (kind.startsWith('opaque-')) {
+      opaqueLink = document.createElement('link')
+      opaqueLink.rel = 'stylesheet'
+      const url = new URL(prefix + 'opaque-paint.css', location.href)
+      url.port = String(Number(location.port) + 1)
+      opaqueLink.href = url.href
+      const loaded = new Promise((resolve, reject) => {
+        opaqueLink.onload = resolve
+        opaqueLink.onerror = reject
+      })
+      document.head.append(opaqueLink)
+      await loaded
+      try {
+        void opaqueLink.sheet.cssRules
+      } catch {
+        opaqueCSS = true
+      }
+      if (!opaqueCSS)
+        throw new Error('Cross-origin CSS control must be unreadable')
+    }
     const bboxSamples = await ready(uses),
       native = await readNative(root.id),
       color = center(native, 0)
-    if (!equal(color, red) && !equal(color, green))
-      throw new Error('Native paint is neither page-red nor file-green')
+    const crossDocument = relativePaintBoundaryCases.includes(kind)
+    if (
+      !equal(color, red) &&
+      !equal(color, green) &&
+      !(crossDocument && equal(color, white))
+    )
+      throw new Error(
+        'Native paint is outside the controlled page/file palette',
+      )
     if (kind === 'absolute-self' && !equal(color, green))
       throw new Error('Absolute-self native control is not file-green')
-    palette(native, [color, red, green])
+    let nativeGeometry = 'full'
+    if (kind.startsWith('selector-')) {
+      try {
+        palette(native, [color, red, green], true)
+        nativeGeometry = 'inset'
+      } catch {
+        palette(native, [color, red, green])
+      }
+    } else palette(native, [color, red, green])
     capture = await renderer.capture(root)
     const actual = await capture.toImageData(),
       frozenSVG = await capture.toSvg(),
       after = await readNative(root.id)
+    const nativeSMILApplied =
+      kind === 'external-smil' ? equal(color, red) : undefined
+    let legacyFallbackPreserved
+    if (nativeSMILApplied === false) {
+      try {
+        // The unchanged master emits this exact red/red/green palette when
+        // external SMIL is outside the measured fragment. This is an explicit
+        // safety fallback, not native fidelity for the green WebKit source.
+        palette(actual, [red, red, green])
+        legacyFallbackPreserved = true
+      } catch {
+        legacyFallbackPreserved = false
+      }
+    }
     return {
       kind,
-      nativeMode: equal(color, red) ? 'page' : 'file',
+      nativeMode: equal(color, red)
+        ? 'page'
+        : equal(color, green)
+          ? 'file'
+          : 'unpainted',
+      nativeGeometry,
+      opaqueCSS,
+      nativeSMILApplied,
+      legacyFallbackPreserved,
       nativeColor: color,
       actualColor: center(actual, 0),
       differentChannels: differences(native, actual),
@@ -180,6 +289,7 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     capture?.dispose()
     renderer.dispose()
     trace.dispose()
+    opaqueLink?.remove()
     root.remove()
   }
 }

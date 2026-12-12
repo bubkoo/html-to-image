@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <style>rect[fill*="sprite.svg"],rect[style*="sprite.svg"]{x:5px!important;width:10px!important}</style>
+  <symbol id="selector-attribute" viewBox="0 0 20 20"><rect width="20" height="20" fill="white"/><rect width="20" height="20" fill="url(sprite.svg#paint) purple"/></symbol>
+  <symbol id="selector-inline" viewBox="0 0 20 20"><rect width="20" height="20" fill="white"/><rect width="20" height="20" style="fill:url(sprite.svg#paint) purple"/></symbol>
+</svg>

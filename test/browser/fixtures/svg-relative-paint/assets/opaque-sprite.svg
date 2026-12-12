@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="paint" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="red"/></pattern></defs>
+  <symbol id="opaque-attribute" viewBox="0 0 20 20"><rect id="opaque-attribute-target" width="20" height="20" fill="url(assets/opaque-sprite.svg#paint) purple"/></symbol>
+  <symbol id="opaque-inline" viewBox="0 0 20 20"><rect id="opaque-inline-target" width="20" height="20" style="fill:url(assets/opaque-sprite.svg#paint) purple"/></symbol>
+</svg>

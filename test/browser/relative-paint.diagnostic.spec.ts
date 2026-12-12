@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test'
 
-;['attribute-relative', 'inline-relative', 'absolute-self'].forEach((kind) => {
+;[
+  'attribute-relative',
+  'inline-relative',
+  'absolute-self',
+  'selector-attribute',
+  'selector-inline',
+  'attribute-override',
+  'inline-override',
+  'inline-important',
+  'opaque-attribute',
+  'opaque-inline',
+  'external-smil',
+  'cross-document-attribute-override',
+  'cross-document-inline-override',
+].forEach((kind) => {
   test(`built ESM relative paint base: ${kind}`, async ({ page }, testInfo) => {
     const requests: string[] = []
     page.on('request', (request) => requests.push(request.url()))

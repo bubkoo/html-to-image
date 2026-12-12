@@ -197,6 +197,18 @@ export async function embedSVGReferences(
             }),
           )
         },
+        (error) => {
+          loader.warn(
+            Object.freeze({
+              code: 'resource-error',
+              resource: 'external-svg-relative-paint-base-probe',
+              message:
+                'Native SVG relative paint base could not be measured; retaining existing URLs: ' +
+                (error instanceof Error ? error.message : String(error)),
+            }),
+          )
+        },
+        true,
       )
       .catch((error) => {
         task?.check()
@@ -423,8 +435,9 @@ export async function embedSVGReferences(
             }),
           )
         },
-        async (text) =>
-          prepareSVGFileStyle(
+        async (text) => {
+          let complete = true
+          const prepared = await prepareSVGFileStyle(
             text,
             await styleEnvironment.getDocument(),
             scope.stylePolicy!,
@@ -434,6 +447,7 @@ export async function embedSVGReferences(
               await task?.maybeYieldClone()
             },
             (url, error) => {
+              complete = false
               task?.check()
               if (error instanceof ResourceResolverError) throw error
               loader.warn(
@@ -445,7 +459,10 @@ export async function embedSVGReferences(
                 }),
               )
             },
-          ),
+          )
+          return { text: prepared, complete }
+        },
+        (node) => baseFor(node, scope),
       )
     }
     readDOMMethod(copy, 'setAttribute')('id', id)

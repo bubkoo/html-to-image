@@ -37,6 +37,23 @@ const serve = async (request, response) => {
   const pathname = decodeURIComponent(
     new URL(request.url || '/', 'http://127.0.0.1').pathname,
   )
+  if (
+    pathname === '/test/browser/fixtures/svg-relative-paint/opaque-paint.css'
+  ) {
+    const paint = new URL(`http://${request.headers.host}`)
+    paint.port = String(port)
+    paint.pathname =
+      '/test/browser/fixtures/svg-relative-paint/assets/opaque-sprite.svg'
+    paint.hash = 'paint'
+    response.writeHead(200, {
+      'Content-Type': 'text/css; charset=utf-8',
+      'Cache-Control': 'no-store',
+    })
+    response.end(
+      `rect[id^="opaque-"]{fill:url(${JSON.stringify(paint.href)})!important}`,
+    )
+    return
+  }
   if (pathname === '/test/browser/mobile-smoke-report') {
     if (
       request.method !== 'POST' ||
