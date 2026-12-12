@@ -1,0 +1,55 @@
+name: GC observer lifetime controls (diagnostic)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.gc-observer-browsers
+      DEBUG: pw:browser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install isolated browser engines
+        run: pnpm exec playwright install --with-deps
+      - name: Install and validate pinned reference-only probe
+        id: probe
+        run: |
+          python3 scripts/firefox-gc-reference-probe.py install
+          node scripts/firefox-gc-reference-controls.cjs
+      - name: Run original primary assertions with post-primary observers
+        env:
+          GC_OBSERVER_DIAGNOSTICS: '1'
+          GC_REFERENCE_PROBE: '1'
+        run: pnpm run test
+      - name: Restore original Firefox bytes
+        if: always() && steps.probe.outcome != 'skipped'
+        run: python3 scripts/firefox-gc-reference-probe.py restore
+      - name: Verify production source was not modified
+        if: always()
+        run: git diff HEAD --exit-code -- src
+      - name: Preserve primary verdict and diagnostic records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gc-observer-lifetime-diagnostic
+          include-hidden-files: true
+          path: |
+            .vitest/attachments/
+            playwright-report/
+            test-results/
+          if-no-files-found: warn

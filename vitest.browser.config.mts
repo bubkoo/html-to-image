@@ -7,6 +7,7 @@ import { cpus, freemem, totalmem } from 'node:os'
 import { defineConfig } from 'vitest/config'
 import { playwright } from '@vitest/browser-playwright'
 import { resourcePolicyServer } from './test/browser/fixtures/resource-policy-server.mjs'
+import { getGCRunnerFrame } from './test/browser/gc-frame.mjs'
 
 const names = ['chromium', 'firefox', 'webkit'] as const
 const selected = process.env.TEST_BROWSER
@@ -37,6 +38,11 @@ const svgStyleTraces = new Map<string, string[]>()
 const svgStyleBlobStops = new Map<string, () => void>()
 
 export default defineConfig({
+  define: {
+    __GC_OBSERVER_DIAGNOSTICS__: JSON.stringify(
+      process.env.GC_OBSERVER_DIAGNOSTICS === '1',
+    ),
+  },
   optimizeDeps: { include: ['pixelmatch'] },
   plugins: [
     {
@@ -118,7 +124,7 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       commands: {
-        async recordReferenceOnlyLifetime({ page, frame }, record: string) {
+        async recordReferenceOnlyLifetime({ page }, record: string) {
           if (process.env.GC_REFERENCE_PROBE !== '1') return
           const primary = JSON.parse(record)
           const phase = String(
@@ -140,7 +146,7 @@ export default defineConfig({
             JSON.stringify({ ...primary, phase: 'before-inspection' }, null, 2),
           )
           try {
-            const target = await frame()
+            const target = await getGCRunnerFrame(page)
             const handle = await target.evaluateHandle(() =>
               Reflect.get(globalThis, '__codex_ref_probe'),
             )
@@ -198,8 +204,8 @@ export default defineConfig({
           svgStyleBlobStops.delete(marker)
           return trace
         },
-        async collectGarbage({ page, frame }) {
-          const target = await frame()
+        async collectGarbage({ page }) {
+          const target = await getGCRunnerFrame(page)
           await page.requestGC()
           // Firefox's parent-process GC request can finish before child GC/CC.
           // Round-trip through the test frame before resuming its assertions.
