@@ -60,6 +60,7 @@ export default defineConfig({
         scrollbarStyleResources.attach(server)
         // A real second origin avoids relying on localhost/127 dual-stack aliases.
         const cssOrigin = createServer(async (request, response) => {
+          if (await resourcePolicy(request, response)) return
           const pathname = new URL(request.url || '/', 'http://localhost')
             .pathname
           if (pathname !== '/test/browser/fixtures/svg-styles/unrelated.css') {
