@@ -66,9 +66,10 @@ function coversViewport(root: HTMLElement, width: number, height: number) {
     return false
   if (
     position !== 'static' &&
-    ['right', 'bottom', 'inset-inline-end', 'inset-block-end'].some(
-      (name) => !initial(value(name), 'auto') && !zero(value(name)),
-    )
+    [
+      ['left', 'inset-inline-start'],
+      ['top', 'inset-block-start'],
+    ].some((names) => !names.some((name) => value(name) && zero(value(name))))
   )
     return false
   const absentOrNone = [

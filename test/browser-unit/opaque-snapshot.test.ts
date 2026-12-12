@@ -338,3 +338,71 @@ test('additional SVG presentation cannot turn a transparent snapshot opaque', as
     source.viewport.remove()
   }
 })
+
+test('opaque classification is lazy and runs once across retries and cached exports', async () => {
+  const source = scene()
+  const OriginalDOMParser = window.DOMParser
+  const drawImage = CanvasRenderingContext2D.prototype.drawImage
+  let constructors = 0
+  const parsed: { input: string; type: string }[] = []
+  let draws = 0
+  class CountedDOMParser extends OriginalDOMParser {
+    constructor() {
+      super()
+      constructors += 1
+    }
+    parseFromString(...args: Parameters<DOMParser['parseFromString']>) {
+      parsed.push({ input: String(args[0]), type: args[1] })
+      return super.parseFromString(...args)
+    }
+  }
+  window.DOMParser = CountedDOMParser
+  CanvasRenderingContext2D.prototype.drawImage = function (...args: unknown[]) {
+    if (
+      args[0] instanceof HTMLImageElement &&
+      args[0].src.startsWith('data:image/svg+xml')
+    )
+      draws += 1
+    return Reflect.apply(drawImage, this, args)
+  } as typeof drawImage
+  const renderer = createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    stabilizationAttempts: 2,
+  })
+  let capture
+  try {
+    capture = await renderer.capture(source.root)
+    const atCapture = constructors
+    const svg = await capture.toSvg()
+    expect(await capture.toSvg()).toBe(svg)
+    const xml = decodeURIComponent(svg.slice(svg.indexOf(',') + 1))
+    expect(constructors).toBe(atCapture)
+    expect(
+      parsed.filter(
+        (value) => value.input === xml && value.type === 'image/svg+xml',
+      ),
+    ).toHaveLength(0)
+    expect(draws).toBe(0)
+    const image = await capture.toImageData()
+    expect(image.data[3]).toBe(255)
+    expect(
+      parsed.filter(
+        (value) => value.input === xml && value.type === 'image/svg+xml',
+      ),
+    ).toHaveLength(1)
+    expect(draws).toBe(2)
+    const afterRaster = constructors
+    await capture.toPng()
+    await capture.toImageData()
+    expect(constructors).toBe(afterRaster)
+    expect(draws).toBe(2)
+    expect(await capture.toSvg()).toBe(svg)
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    window.DOMParser = OriginalDOMParser
+    CanvasRenderingContext2D.prototype.drawImage = drawImage
+    source.viewport.remove()
+  }
+})

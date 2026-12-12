@@ -153,7 +153,6 @@ function fromSnapshot(
   release: () => void,
 ): Capture {
   const { width, height, canvasWidth, canvasHeight, pixelRatio } = snapshot
-  const opaque = isOpaqueSnapshot(snapshot.svg, width, height)
   let svg: string | null = snapshot.svg
   // The snapshot retains serialized content, never the live source tree.
   let raster: Promise<HTMLCanvasElement> | undefined
@@ -168,6 +167,7 @@ function fromSnapshot(
         if (!width || !height || !canvasWidth || !canvasHeight) {
           throw new Error('Cannot rasterize a zero-sized capture')
         }
+        const opaque = isOpaqueSnapshot(source, width, height)
         let canvas: HTMLCanvasElement | undefined
         const attempts = options.stabilizationAttempts ?? 1
         for (let attempt = 0; attempt < attempts; attempt += 1) {
