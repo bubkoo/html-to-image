@@ -7,6 +7,7 @@ import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
 import { isOpaqueSnapshot } from './opaque-snapshot.js'
+import { prepareInsetShadowSnapshot } from './inset-shadow-snapshot.js'
 import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
 import {
   disposeMarginCascade,
@@ -163,7 +164,12 @@ function fromSnapshot(
   const render = () => {
     task.check()
     if (!raster) {
-      const source = svg!
+      const source =
+        [1, 2, 3].includes(pixelRatio) &&
+        canvasWidth === width &&
+        canvasHeight === height
+          ? prepareInsetShadowSnapshot(svg!, width, height)
+          : svg!
       raster = (async () => {
         task.stage('render')
         if (!width || !height || !canvasWidth || !canvasHeight) {
