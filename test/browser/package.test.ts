@@ -735,3 +735,85 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })),
   )
 })
+
+;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format}: SVG paint URL tokens preserve native pixels and query identities`, async ({
+    page,
+  }, testInfo) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('paintTokenNativePNG', async (id: string) =>
+      (
+        await page
+          .locator('#' + id)
+          .screenshot({ scale: 'css', animations: 'allow' })
+      ).toString('base64'),
+    )
+    await page.exposeFunction(
+      'paintTokenRecord',
+      async (record: { mode: string }) => {
+        await testInfo.attach('svg-paint-url-tokens-' + record.mode, {
+          body: Buffer.from(JSON.stringify(record)),
+          contentType: 'application/json',
+        })
+      },
+    )
+    const result = await page.evaluate(async (entry) => {
+      const fixtureURL = '/test/browser/fixtures/svg-paint-url-tokens.mjs'
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      const esmURL = '/es/index.js'
+      const api =
+        entry === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const bridge = window as typeof window & {
+        paintTokenNativePNG: (id: string) => Promise<string>
+        paintTokenRecord: (record: object) => Promise<void>
+      }
+      const results = []
+      for (
+        let index = 0;
+        index < fixture.svgPaintURLTokenCases.length;
+        index += 1
+      ) {
+        const mode = fixture.svgPaintURLTokenCases[index]
+        // Each fixture checks real screenshot RGBA and cleans its renderer/DOM.
+        // eslint-disable-next-line no-await-in-loop
+        const measured = await fixture.checkSVGPaintURLTokens(
+          api,
+          mode,
+          async (id: string) => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' + (await bridge.paintTokenNativePNG(id))
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.width
+            canvas.height = image.height
+            canvas.getContext('2d')!.drawImage(image, 0, 0)
+            return canvas
+              .getContext('2d')!
+              .getImageData(0, 0, canvas.width, canvas.height)
+          },
+          (record: object) => bridge.paintTokenRecord(record),
+        )
+        results.push(measured)
+      }
+      return results
+    }, format)
+    expect(result).toHaveLength(10)
+    expect(
+      result.every(
+        (item) =>
+          item.fullPixelMatch &&
+          item.sourceUnchanged &&
+          item.queryIdentitiesPreserved,
+      ),
+    ).toBe(true)
+  })
+})
