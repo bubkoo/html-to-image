@@ -264,11 +264,8 @@ function cloneCSSStyle<T extends HTMLElement>(
     readDOMProperty(clonedNode, 'ownerDocument'),
   )
   try {
-    if (
-      readDOMProperty(sourceStyle, 'cssText') &&
-      selected == null &&
-      !priority
-    ) {
+    // Keep native cssText declaration order, then restore only copied flags.
+    if (readDOMProperty(sourceStyle, 'cssText') && selected == null) {
       writeDOMProperty(
         targetStyle,
         'cssText',
@@ -279,6 +276,14 @@ function cloneCSSStyle<T extends HTMLElement>(
         'transformOrigin',
         readDOMProperty(sourceStyle, 'transformOrigin'),
       )
+      if (priority)
+        Array.from(targetStyle).forEach((name) =>
+          recordCopiedInlineStyle(
+            priority,
+            name,
+            readDOMMethod(targetStyle, 'getPropertyValue')(name),
+          ),
+        )
     } else {
       let inheritedStyle: CSSStyleDeclaration | undefined
       const task = getTask(options)
@@ -327,8 +332,8 @@ function cloneCSSStyle<T extends HTMLElement>(
         )
         if (priority) recordCopiedInlineStyle(priority, name, value)
       })
-      if (priority) restoreCopiedInlinePriority(priority, targetStyle)
     }
+    if (priority) restoreCopiedInlinePriority(priority, targetStyle)
   } finally {
     if (priority) clearInlineStylePriority(priority)
   }
