@@ -1,0 +1,115 @@
+{
+  "scope": "Original attempt only; terminal connector logs; no rerun, dispatch or source mutation. Earlier run receipts are preserved separately.",
+  "head": "fe53957b001191facffee2fe88dcb0563d76ad42",
+  "sourceTree": "7062e89e327fa0f421af23b4c8ae48bb03049e90",
+  "tested": {
+    "checkout": "6d6e51f88c903ecde9900d8d3031c21b2599c73a",
+    "parents": [
+      "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+      "fe53957b001191facffee2fe88dcb0563d76ad42"
+    ],
+    "tree": "932544de984bb3db95ea747fa4f2b2f1e436d64f",
+    "sourceTree": "7062e89e327fa0f421af23b4c8ae48bb03049e90",
+    "evidence": "Workflow tested revision step and read-only fetched merge object."
+  },
+  "ci": {
+    "id": 49001953731,
+    "job": 150720557785,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/49001953731"
+  },
+  "codeql": {
+    "id": 49001953802,
+    "job": 150720557979,
+    "status": "completed",
+    "conclusion": "success",
+    "checkout": "6d6e51f88c903ecde9900d8d3031c21b2599c73a",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/49001953802"
+  },
+  "coverage": {
+    "conclusion": "success",
+    "tests": {
+      "passed": 2465,
+      "failed": 0,
+      "skipped": 60,
+      "total": 2525
+    },
+    "files": {
+      "passed": 215,
+      "failed": 0,
+      "skipped": 2,
+      "total": 217
+    },
+    "firefoxLifetime": {
+      "passed": 2,
+      "failed": 0
+    },
+    "note": "Current coverage success does not erase earlier failures or establish a GC root-cause fix."
+  },
+  "source": {
+    "conclusion": "failure",
+    "tests": {
+      "passed": 2344,
+      "failed": 2,
+      "skipped": 60,
+      "total": 2406
+    },
+    "files": {
+      "passed": 201,
+      "failed": 1,
+      "skipped": 2,
+      "total": 204
+    },
+    "failures": [
+      {
+        "engine": "firefox",
+        "file": "test/browser-unit/css-animation-lifetime.test.ts",
+        "line": 107,
+        "test": "a frozen CSS animation releases its source iframe before lazy rendering",
+        "nativeCollected": true,
+        "capturedCollected": false,
+        "expectedCapturedCollected": true
+      },
+      {
+        "engine": "firefox",
+        "file": "test/browser-unit/css-animation-lifetime.test.ts",
+        "line": 139,
+        "test": "holding a disposed CSS animation capture releases its source iframe",
+        "nativeCollected": true,
+        "capturedCollected": false,
+        "expectedCapturedCollected": true
+      }
+    ],
+    "note": "Both are existing testcase names; this run is not evidence assigning regression cause."
+  },
+  "package": {
+    "conclusion": "success",
+    "tests": {
+      "passed": 457,
+      "failed": 0,
+      "skipped": 2,
+      "total": 459
+    },
+    "webkitNativeScroll": {
+      "ESM": "passed",
+      "UMD": "passed"
+    },
+    "fractionalGrid": {
+      "cases": 12,
+      "all": "passed"
+    },
+    "reactFlow": {
+      "cases": 3,
+      "all": "passed"
+    },
+    "note": "Actual merge-run count includes three React Flow tests inherited from base; no local count substituted."
+  },
+  "logs": {
+    "ci": "ci-excerpt.log",
+    "codeql": "codeql-excerpt.log",
+    "source": "GitHub connector fetch_workflow_job_logs after terminal."
+  }
+}
+

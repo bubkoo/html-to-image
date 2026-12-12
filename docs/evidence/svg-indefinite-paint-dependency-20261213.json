@@ -1,0 +1,671 @@
+{
+  "base": "fe53957b001191facffee2fe88dcb0563d76ad42",
+  "baseSourceTree": "7062e89e327fa0f421af23b4c8ae48bb03049e90",
+  "scope": "Existing measured Safari 27.2 identity domain, same complete self-contained B whitelist; one anonymous implicit-parent set may have exact begin=indefinite. No extension to event/offset timing.",
+  "proof": "Indefinite has no automatic begin. Only imperative beginElement/At or targeted hyperlink can start it; B has no script, href, event handlers, ID on set, other SMIL, CSS, resources, and the pipeline does not call start APIs. Original set and begin remain intact.",
+  "specification": "https://www.w3.org/TR/SVG11/animate.html#TimingAttributes",
+  "finalBuiltRows": [
+    {
+      "kind": "opaque-attribute",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": true,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "ESM",
+      "group": "relativePaintGuardCases",
+      "setAttributes": []
+    },
+    {
+      "kind": "opaque-inline",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": true,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "ESM",
+      "group": "relativePaintGuardCases",
+      "setAttributes": []
+    },
+    {
+      "kind": "external-smil",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeSMILApplied": false,
+      "legacyFallbackPreserved": false,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "ESM",
+      "group": "relativePaintGuardCases",
+      "setAttributes": []
+    },
+    {
+      "kind": "selector-external-smil",
+      "nativeMode": "page",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "ESM",
+      "group": "relativePaintGuardCases",
+      "setAttributes": []
+    },
+    {
+      "kind": "external-smil-dependency",
+      "nativeMode": "unpainted",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeSMILApplied": false,
+      "legacyFallbackPreserved": false,
+      "nativeColor": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "actualColor": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "ESM",
+      "group": "relativePaintGuardCases",
+      "setAttributes": [
+        {
+          "attributeName": "fill",
+          "to": "blue",
+          "begin": "0s"
+        }
+      ]
+    },
+    {
+      "kind": "external-smil-dependency-timed",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "ESM",
+      "group": "relativePaintGuardCases",
+      "setAttributes": [
+        {
+          "attributeName": "fill",
+          "to": "blue",
+          "begin": "indefinite"
+        }
+      ]
+    },
+    {
+      "kind": "external-smil-dependency-event",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "legacyFallbackPreserved": true,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 800,
+      "sourceUnchanged": true,
+      "format": "ESM",
+      "group": "relativePaintFallbackCases",
+      "setAttributes": [
+        {
+          "attributeName": "fill",
+          "to": "blue",
+          "begin": "dependency-paint.click"
+        }
+      ]
+    },
+    {
+      "kind": "opaque-attribute",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": true,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "UMD",
+      "group": "relativePaintGuardCases",
+      "setAttributes": []
+    },
+    {
+      "kind": "opaque-inline",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": true,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "UMD",
+      "group": "relativePaintGuardCases",
+      "setAttributes": []
+    },
+    {
+      "kind": "external-smil",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeSMILApplied": false,
+      "legacyFallbackPreserved": false,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "UMD",
+      "group": "relativePaintGuardCases",
+      "setAttributes": []
+    },
+    {
+      "kind": "selector-external-smil",
+      "nativeMode": "page",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "UMD",
+      "group": "relativePaintGuardCases",
+      "setAttributes": []
+    },
+    {
+      "kind": "external-smil-dependency",
+      "nativeMode": "unpainted",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeSMILApplied": false,
+      "legacyFallbackPreserved": false,
+      "nativeColor": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "actualColor": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "UMD",
+      "group": "relativePaintGuardCases",
+      "setAttributes": [
+        {
+          "attributeName": "fill",
+          "to": "blue",
+          "begin": "0s"
+        }
+      ]
+    },
+    {
+      "kind": "external-smil-dependency-timed",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "format": "UMD",
+      "group": "relativePaintGuardCases",
+      "setAttributes": [
+        {
+          "attributeName": "fill",
+          "to": "blue",
+          "begin": "indefinite"
+        }
+      ]
+    },
+    {
+      "kind": "external-smil-dependency-event",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "legacyFallbackPreserved": true,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 800,
+      "sourceUnchanged": true,
+      "format": "UMD",
+      "group": "relativePaintFallbackCases",
+      "setAttributes": [
+        {
+          "attributeName": "fill",
+          "to": "blue",
+          "begin": "dependency-paint.click"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "unit": {
+      "log": "unit.log",
+      "passed": 24
+    },
+    "builtSafari": {
+      "log": "package.log",
+      "tests": 4,
+      "strictNativeComparisons": 12,
+      "explicitEventLegacySafetyComparisonsNotNative": 2
+    },
+    "lint": "lint.log",
+    "types": "types.log",
+    "build": "build.log",
+    "tarball": "tarball.log"
+  },
+  "unchangedOriginalFixtures": {
+    "test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg": true,
+    "test/browser/fixtures/svg-relative-paint/assets/assets/timed-dependency-sprite.svg": true
+  },
+  "sha256": {
+    "src/svg-smil-policy.ts": "12cca59ea46a0622ed96dd7fd8fbb5db58e93bd3c7bdcf773d9aa0381c29f641",
+    "test/browser-unit/svg-smil-policy.test.ts": "581427df9c36d0d423f5273909ed2e2e1be2e484e5f06b535c80392d6173d9c4",
+    "test/browser/fixtures/svg-relative-paint.mjs": "be06c05561e31f7c50c6731a98873af952b92d060925d633079d911e96d56623",
+    "test/browser/package.test.ts": "ac7d4bd4352ee3924dd1fd7adfe47dab95abee0c6f9c5dc9917993ef38cf0269",
+    "test/browser/fixtures/svg-relative-paint/assets/event-dependency-sprite.svg": "d70e2a2785971b83a3c7668918a84dbd0cf7a6eecf1bcdc1a471f4e9933ffcee",
+    "test/browser/fixtures/svg-relative-paint/assets/assets/event-dependency-sprite.svg": "28845c0f7b622814b2ab1c4983f9d81b618df0c595a5a863d496319d54525d22"
+  },
+  "integration": "Integrated into the single existing PR #669; original private branch was not pushed.",
+  "physicalAcceptance": "Not performed in this subtask",
+  "commit": "f4ed9a89e0048043b284eafc36364a8ba8ea00b7",
+  "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+  "postHookChangedFiles": [],
+  "integrationCommit": "b68c4678250de57f49e2452da91b4ff4184d1d66",
+  "beforeRows": [
+    {
+      "engine": "webkit",
+      "phase": "baseline",
+      "capability": {},
+      "guardBypasses": 0,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 800,
+      "sourceUnchanged": true,
+      "legacyFallbackPreserved": true,
+      "animationNodeCount": 1,
+      "frozenSVG_SHA256": "4fdaf5ff3a3ad97ed066dc5e05e917376426cd7f88035623d7de023497e4c6c5",
+      "measurement": [
+        {
+          "declared": "url(assets/timed-dependency-sprite.svg#paint) purple",
+          "inline": null,
+          "measurementBase": "http://127.0.0.1:62563/test/browser/fixtures/svg-relative-paint/page.html",
+          "computedFill": "url(\"http://127.0.0.1:62563/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg#paint\") rgb(128, 0, 128)"
+        },
+        {
+          "declared": "url(assets/timed-dependency-sprite.svg#paint) purple",
+          "inline": null,
+          "measurementBase": "http://127.0.0.1:62563/test/browser/fixtures/svg-relative-paint/page.html",
+          "computedFill": "url(\"http://127.0.0.1:62563/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg#paint\") rgb(128, 0, 128)"
+        }
+      ],
+      "requests": [
+        {
+          "url": "http://127.0.0.1:62563/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62563/test/browser/fixtures/svg-relative-paint/assets/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62563/test/browser/fixtures/svg-relative-paint/sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62563/test/browser/fixtures/svg-relative-paint/assets/sprite.svg",
+          "kind": "image"
+        }
+      ],
+      "diagnosticOnly": true
+    }
+  ],
+  "threeEngineAfterRows": [
+    {
+      "engine": "chromium",
+      "phase": "candidate",
+      "capability": {},
+      "guardBypasses": 0,
+      "nativeColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "animationNodeCount": 1,
+      "frozenSVG_SHA256": "8bb21678853308bc7879a3d003bd3a746be4127158a94e404415726705f3667f",
+      "measurement": [
+        {
+          "declared": "url(assets/timed-dependency-sprite.svg#paint) purple",
+          "inline": null,
+          "measurementBase": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/page.html",
+          "computedFill": "url(\"http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg#paint\") rgb(128, 0, 128)"
+        },
+        {
+          "declared": "url(assets/timed-dependency-sprite.svg#paint) purple",
+          "inline": null,
+          "measurementBase": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/page.html",
+          "computedFill": "url(\"http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg#paint\") rgb(128, 0, 128)"
+        }
+      ],
+      "requests": [
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/sprite.svg",
+          "kind": "image"
+        }
+      ],
+      "diagnosticOnly": true
+    },
+    {
+      "engine": "firefox",
+      "phase": "candidate",
+      "capability": {},
+      "guardBypasses": 0,
+      "nativeColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "animationNodeCount": 1,
+      "frozenSVG_SHA256": "90a9bf94709dfb8d07b45b10e5c541039d9820330e5440b2da7edca9e6111239",
+      "measurement": [
+        {
+          "declared": "url(assets/timed-dependency-sprite.svg#paint) purple",
+          "inline": null,
+          "measurementBase": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/page.html",
+          "computedFill": "url(\"http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg#paint\") rgb(128, 0, 128)"
+        },
+        {
+          "declared": "url(assets/timed-dependency-sprite.svg#paint) purple",
+          "inline": null,
+          "measurementBase": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/page.html",
+          "computedFill": "url(\"http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg#paint\") rgb(128, 0, 128)"
+        }
+      ],
+      "requests": [
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/sprite.svg",
+          "kind": "image"
+        }
+      ],
+      "diagnosticOnly": true
+    },
+    {
+      "engine": "webkit",
+      "phase": "candidate",
+      "capability": {},
+      "guardBypasses": 0,
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "animationNodeCount": 1,
+      "frozenSVG_SHA256": "216b9ce2763ea97f1dad3b5979aa5ac59bccd6246381d0a67ffd80671090bd3c",
+      "measurement": [
+        {
+          "declared": "url(assets/timed-dependency-sprite.svg#paint) purple",
+          "inline": null,
+          "measurementBase": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/page.html",
+          "computedFill": "url(\"http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg#paint\") rgb(128, 0, 128)"
+        },
+        {
+          "declared": "url(assets/timed-dependency-sprite.svg#paint) purple",
+          "inline": null,
+          "measurementBase": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/page.html",
+          "computedFill": "url(\"http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg#paint\") rgb(128, 0, 128)"
+        }
+      ],
+      "requests": [
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:62743/test/browser/fixtures/svg-relative-paint/assets/sprite.svg",
+          "kind": "image"
+        }
+      ],
+      "diagnosticOnly": true
+    }
+  ],
+  "integratedChecks": {
+    "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+    "package": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "All HTTP SVG relative paint groups, three engines, ESM/UMD"
+    },
+    "logs": {
+      "lint": {
+        "conclusion": "success",
+        "logSHA256": "be9908605fcf41b4220f93a4cd813fb9260486dc560ae94ed88ff568640f131b"
+      },
+      "types": {
+        "conclusion": "success",
+        "logSHA256": "8ae639a07d13c06ab87ef8823b08735428ffd90eef133d798e14447c83570e86"
+      },
+      "build": {
+        "conclusion": "success",
+        "logSHA256": "3c7f276a281fada2a50e9dfb9f19eabb83d0766b909d66058c19366bf07c8599"
+      },
+      "consumers": {
+        "conclusion": "success",
+        "logSHA256": "bbc70e03feb5267d2973756743794253f85095d35585b2a1214e9510431edf70"
+      },
+      "package": {
+        "conclusion": "success",
+        "logSHA256": "946a6d79d911cc8a3fe84a35acbf90a106de4e217eebae6abd21609790d5a9ca"
+      }
+    },
+    "umdBytes": 195539,
+    "umdSHA256": "441c7ac4a93df16a88ba4bdd11e4ece4437ceac74b5228bb1784a25bc5741f37",
+    "fullRemoteCI": "pending",
+    "physicalAcceptance": "pending"
+  }
+}

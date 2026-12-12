@@ -1,0 +1,68 @@
+2026-12-12T17:09:39.0756923Z Tested checkout: 6d6e51f88c903ecde9900d8d3031c21b2599c73a
+2026-12-12T17:09:39.0773249Z PR head in tested merge: fe53957b001191facffee2fe88dcb0563d76ad42
+2026-12-12T17:09:59.1956161Z ##[group]Run pnpm run test:package
+2026-12-12T17:10:03.1473827Z ##[group]Run pnpm run test:browser:types
+2026-12-12T17:10:49.4813937Z ##[group]Run pnpm run test:coverage
+2026-12-12T17:11:34.2643123Z  ✓  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 804ms
+2026-12-12T17:11:34.2726008Z  ↓  webkit  test/browser-unit/css-animation-lifetime.test.ts (2 tests | 2 skipped)
+2026-12-12T17:11:42.4818033Z  ✓  chromium  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 428ms
+2026-12-12T17:13:16.8361944Z  Test Files  215 passed | 2 skipped (217)
+2026-12-12T17:13:16.8372365Z       Tests  2465 passed | 60 skipped (2525)
+2026-12-12T17:13:17.5270723Z ##[group]Run pnpm run test:browser:source
+2026-12-12T17:14:26.9395233Z  ❯  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests | 2 failed) 1055ms
+2026-12-12T17:14:55.8664837Z  ↓  webkit  test/browser-unit/css-animation-lifetime.test.ts (2 tests | 2 skipped)
+2026-12-12T17:14:56.2467429Z  ✓  chromium  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 415ms
+2026-12-12T17:14:58.1129380Z  FAIL   firefox  test/browser-unit/css-animation-lifetime.test.ts > a frozen CSS animation releases its source iframe before lazy rendering
+2026-12-12T17:14:58.1134220Z AssertionError: {"nativeCollected":true,"capturedCollected":false}: expected { nativeCollected: true, …(1) } to deeply equal { nativeCollected: true, …(1) }
+2026-12-12T17:14:58.1135369Z 
+2026-12-12T17:14:58.1135553Z Failure screenshot:
+2026-12-12T17:14:58.1137370Z   - .vitest/attachments/failure-screenshots/css-animation-lifetime.test.ts/a-frozen-CSS-animation-releases-its-source-iframe-before-lazy-rendering.png
+2026-12-12T17:14:58.1138476Z 
+2026-12-12T17:14:58.1138700Z - Expected
+2026-12-12T17:14:58.1139259Z + Received
+2026-12-12T17:14:58.1139467Z 
+2026-12-12T17:14:58.1139787Z   {
+2026-12-12T17:14:58.1140282Z -   "capturedCollected": true,
+2026-12-12T17:14:58.1140999Z +   "capturedCollected": false,
+2026-12-12T17:14:58.1141714Z     "nativeCollected": true,
+2026-12-12T17:14:58.1142328Z   }
+2026-12-12T17:14:58.1142520Z 
+2026-12-12T17:14:58.1143486Z  ❯ test/browser-unit/css-animation-lifetime.test.ts:107:52
+2026-12-12T17:14:58.1165365Z     105|           captured: captured.reference,
+2026-12-12T17:14:58.1172639Z     106|         })
+2026-12-12T17:14:58.1173497Z     107|       expect(diagnosis, JSON.stringify(diagnosis)).toEqual({
+2026-12-12T17:14:58.1174476Z        |                                                    ^
+2026-12-12T17:14:58.1175400Z     108|         nativeCollected: true,
+2026-12-12T17:14:58.1176272Z     109|         capturedCollected: true,
+2026-12-12T17:14:58.1178444Z  ❯ async*withFixtures/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=8ad4a524:4120:35
+2026-12-12T17:14:58.1180825Z  ❯ withAwaitAsyncAssertions/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=8ad4a524:5237:26
+2026-12-12T17:14:58.1210043Z  Test Files  1 failed | 201 passed | 2 skipped (204)
+2026-12-12T17:14:58.1239879Z       Tests  2 failed | 2344 passed | 60 skipped (2406)
+2026-12-12T17:14:58.1268291Z  FAIL   firefox  test/browser-unit/css-animation-lifetime.test.ts > holding a disposed CSS animation capture releases its source iframe
+2026-12-12T17:14:58.1270340Z AssertionError: {"nativeCollected":true,"capturedCollected":false}: expected { nativeCollected: true, …(1) } to deeply equal { nativeCollected: true, …(1) }
+2026-12-12T17:14:58.1271204Z 
+2026-12-12T17:14:58.1271388Z Failure screenshot:
+2026-12-12T17:14:58.1272644Z   - .vitest/attachments/failure-screenshots/css-animation-lifetime.test.ts/holding-a-disposed-CSS-animation-capture-releases-its-source-iframe.png
+2026-12-12T17:14:58.1273562Z 
+2026-12-12T17:14:58.1273775Z - Expected
+2026-12-12T17:14:58.1274198Z + Received
+2026-12-12T17:14:58.1274405Z 
+2026-12-12T17:14:58.1274594Z   {
+2026-12-12T17:14:58.1275081Z -   "capturedCollected": true,
+2026-12-12T17:14:58.1275667Z +   "capturedCollected": false,
+2026-12-12T17:14:58.1276244Z     "nativeCollected": true,
+2026-12-12T17:14:58.1276707Z   }
+2026-12-12T17:14:58.1276894Z 
+2026-12-12T17:14:58.1277568Z  ❯ test/browser-unit/css-animation-lifetime.test.ts:139:52
+2026-12-12T17:14:58.1278400Z     137|           captured: captured.reference,
+2026-12-12T17:14:58.1278955Z     138|         })
+2026-12-12T17:14:58.1279615Z     139|       expect(diagnosis, JSON.stringify(diagnosis)).toEqual({
+2026-12-12T17:14:58.1280411Z        |                                                    ^
+2026-12-12T17:14:58.1281048Z     140|         nativeCollected: true,
+2026-12-12T17:14:58.1281623Z     141|         capturedCollected: true,
+2026-12-12T17:14:58.1283031Z  ❯ async*withFixtures/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=8ad4a524:4120:35
+2026-12-12T17:14:58.1285011Z  ❯ withAwaitAsyncAssertions/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=8ad4a524:5237:26
+2026-12-12T17:14:58.6421970Z ##[group]Run pnpm run test:browser:package
+2026-12-12T17:23:23.6021716Z   2 skipped
+2026-12-12T17:23:23.6022327Z   457 passed (8.4m)
+
