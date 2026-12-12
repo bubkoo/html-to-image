@@ -817,3 +817,76 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     ).toBe(true)
   })
 })
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} keeps cssText border callback order`, async ({
+    page,
+  }, testInfo) => {
+    const requests: string[] = []
+    page.on('request', (request) => requests.push(request.url()))
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    let nativeIndex = 0
+    await page.exposeFunction('readCSSTextNative', async (id: string) => {
+      const png = await page.locator('#' + id).screenshot({ scale: 'css' })
+      await testInfo.attach(`cssText-native-${nativeIndex++}.png`, {
+        body: png,
+        contentType: 'image/png',
+      })
+      return png.toString('base64')
+    })
+    const result = await page.evaluate(async (format) => {
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/css-text-copy-order.mjs'
+      const browser = window as typeof window & {
+        htmlToImage?: unknown
+        readCSSTextNative: (id: string) => Promise<string>
+      }
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.checkCSSTextBorderOrder(api, async (id: string) => {
+        const image = new Image()
+        image.src =
+          'data:image/png;base64,' + (await browser.readCSSTextNative(id))
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+        const context = canvas.getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return context.getImageData(0, 0, canvas.width, canvas.height)
+      })
+    }, format)
+    await testInfo.attach('cssText-border-result.json', {
+      body: Buffer.from(JSON.stringify({ format, result, requests })),
+      contentType: 'application/json',
+    })
+    expect(result.observed).toEqual({
+      calls: 1,
+      borderPriority: 'important',
+      borderWidth: '4px',
+      backgroundPriority: 'important',
+      opacityPriority: 'important',
+      afterBorderWidth: '0px',
+      afterBorderPriority: '',
+      afterBackgroundPriority: '',
+    })
+    expect(result.cssTextReads).toBeGreaterThan(0)
+    expect(result.sourceUnchanged).toBe(true)
+    expect(result.differentChannels).toBe(0)
+    expect(result.cleaned).toBe(true)
+    expect(result.getComputedStyleRestored).toBe(true)
+    const endpoint =
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+    expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+      true,
+    )
+    expect(
+      requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+    ).toBe(false)
+  })
+})
