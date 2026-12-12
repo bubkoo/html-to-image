@@ -1,6 +1,10 @@
 import { readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import {
+  prepareContentVisibility,
+  type ContentVisibilityPlan,
+} from './content-visibility.js'
+import {
   bindMarginStyle,
   bindMarginTarget,
   prepareMarginCascade,
@@ -32,6 +36,7 @@ export interface RootLayoutPlan {
   readonly margins: WeakMap<Element, { top?: boolean; bottom?: boolean }>
   readonly independentRoot: boolean
   readonly cascade?: MarginCascadePlan
+  readonly visibility?: ContentVisibilityPlan
 }
 
 /**
@@ -210,7 +215,12 @@ export function prepareRootLayout(source: HTMLElement): RootLayoutPlan {
     })),
   )
   targets.clear()
-  return { margins, independentRoot: root.item && root.block, cascade }
+  return {
+    margins,
+    independentRoot: root.item && root.block,
+    cascade,
+    visibility: prepareContentVisibility(source),
+  }
 }
 
 export function normalizeRootLayout(

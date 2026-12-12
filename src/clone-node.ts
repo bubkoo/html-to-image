@@ -25,6 +25,14 @@ import { cloneScrollState } from './clone-scroll.js'
 import { cloneFragmentedBlockSize } from './clone-fragments.js'
 import { normalizeRootLayout, type RootLayoutPlan } from './root-layout.js'
 import { getStyleParent } from './style-parent.js'
+import { bindContentVisibility } from './content-visibility.js'
+import {
+  prepareInlineStylePriority,
+  hasInlinePriority,
+  recordCopiedInlineStyle,
+  restoreCopiedInlinePriority,
+  clearInlineStylePriority,
+} from './inline-style-priority.js'
 
 function createCloneDocument(source: Document) {
   // A detached element in a browsing document can still load resources in
@@ -251,57 +259,78 @@ function cloneCSSStyle<T extends HTMLElement>(
     ) || window,
     'getComputedStyle',
   )(nativeNode)
-  if (readDOMProperty(sourceStyle, 'cssText') && selected == null) {
-    writeDOMProperty(
-      targetStyle,
-      'cssText',
-      readDOMProperty(sourceStyle, 'cssText'),
-    )
-    writeDOMProperty(
-      targetStyle,
-      'transformOrigin',
-      readDOMProperty(sourceStyle, 'transformOrigin'),
-    )
-  } else {
-    let inheritedStyle: CSSStyleDeclaration | undefined
-    const task = getTask(options)
-    const parent = isRoot ? null : getStyleParent(nativeNode)
-    getStyleProperties(sourceStyle, selected).forEach((name) => {
-      let value = readDOMMethod(sourceStyle, 'getPropertyValue')(name)
-      if (selected == null && parent && name.startsWith('--')) {
-        // Equal inherited variables are already available from the copied ancestor.
-        if (task) {
-          if (value === task.getInheritedStyleValue(parent, name)) return
-        } else {
-          inheritedStyle ||= readDOMMethod(
-            readDocumentProperty(
-              readDOMProperty(nativeNode, 'ownerDocument'),
-              'defaultView',
-            ) || window,
-            'getComputedStyle',
-          )(parent)
-          if (value === readDOMMethod(inheritedStyle, 'getPropertyValue')(name))
-            return
-        }
-      }
-      if (
-        name === 'display' &&
-        value === 'inline' &&
-        isInstanceOfElement(nativeNode, HTMLIFrameElement)
-      ) {
-        value = 'block'
-      }
-
-      if (name === 'd' && readDOMMethod(clonedNode, 'getAttribute')('d')) {
-        value = `path(${readDOMMethod(clonedNode, 'getAttribute')('d')})`
-      }
-
-      readDOMMethod(targetStyle, 'setProperty')(
-        name,
-        value,
-        readDOMMethod(sourceStyle, 'getPropertyPriority')(name),
+  const priority = prepareInlineStylePriority(
+    Reflect.apply(Element.prototype.getAttribute, nativeNode, ['style']),
+    readDOMProperty(clonedNode, 'ownerDocument'),
+  )
+  try {
+    if (
+      readDOMProperty(sourceStyle, 'cssText') &&
+      selected == null &&
+      !priority
+    ) {
+      writeDOMProperty(
+        targetStyle,
+        'cssText',
+        readDOMProperty(sourceStyle, 'cssText'),
       )
-    })
+      writeDOMProperty(
+        targetStyle,
+        'transformOrigin',
+        readDOMProperty(sourceStyle, 'transformOrigin'),
+      )
+    } else {
+      let inheritedStyle: CSSStyleDeclaration | undefined
+      const task = getTask(options)
+      const parent = isRoot ? null : getStyleParent(nativeNode)
+      getStyleProperties(sourceStyle, selected).forEach((name) => {
+        let value = readDOMMethod(sourceStyle, 'getPropertyValue')(name)
+        if (
+          selected == null &&
+          parent &&
+          name.startsWith('--') &&
+          !(priority && hasInlinePriority(priority, name))
+        ) {
+          // Equal inherited variables are already available from the copied ancestor.
+          if (task) {
+            if (value === task.getInheritedStyleValue(parent, name)) return
+          } else {
+            inheritedStyle ||= readDOMMethod(
+              readDocumentProperty(
+                readDOMProperty(nativeNode, 'ownerDocument'),
+                'defaultView',
+              ) || window,
+              'getComputedStyle',
+            )(parent)
+            if (
+              value === readDOMMethod(inheritedStyle, 'getPropertyValue')(name)
+            )
+              return
+          }
+        }
+        if (
+          name === 'display' &&
+          value === 'inline' &&
+          isInstanceOfElement(nativeNode, HTMLIFrameElement)
+        ) {
+          value = 'block'
+        }
+
+        if (name === 'd' && readDOMMethod(clonedNode, 'getAttribute')('d')) {
+          value = `path(${readDOMMethod(clonedNode, 'getAttribute')('d')})`
+        }
+
+        readDOMMethod(targetStyle, 'setProperty')(
+          name,
+          value,
+          readDOMMethod(sourceStyle, 'getPropertyPriority')(name),
+        )
+        if (priority) recordCopiedInlineStyle(priority, name, value)
+      })
+      if (priority) restoreCopiedInlinePriority(priority, targetStyle)
+    }
+  } finally {
+    if (priority) clearInlineStylePriority(priority)
   }
   cloneFragmentedBlockSize(
     nativeNode,
@@ -565,8 +594,15 @@ function decorate<T extends HTMLElement>(
     }
     if (sourceStyle)
       restoreScrollbarBox(nativeNode, clonedNode, sourceStyle, selected)
-    if (rootLayout)
+    if (rootLayout) {
       normalizeRootLayout(rootLayout, nativeNode, clonedNode, isRoot)
+      bindContentVisibility(
+        rootLayout.visibility,
+        nativeNode,
+        clonedNode,
+        selected,
+      )
+    }
     options.onCloneNode?.(nativeNode, clonedNode)
   }
 

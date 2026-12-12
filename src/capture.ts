@@ -13,6 +13,10 @@ import {
 } from './root-margin-cascade.js'
 import { elementProperty } from './style-parent.js'
 import {
+  disposeContentVisibility,
+  finishContentVisibility,
+} from './content-visibility.js'
+import {
   canvasToBlob,
   checkCanvasDimensions,
   createImage,
@@ -89,6 +93,7 @@ export async function createCapture(
       await embedImages(root, options)
       task.stage('serialize')
       finishMarginCascade(rootLayout?.cascade, root)
+      finishContentVisibility(rootLayout?.visibility, root)
       return fromSnapshot(
         {
           svg: await nodeToDataURL(
@@ -115,6 +120,7 @@ export async function createCapture(
     throw error
   } finally {
     disposeMarginCascade(rootLayout?.cascade)
+    disposeContentVisibility(rootLayout?.visibility)
   }
 }
 
