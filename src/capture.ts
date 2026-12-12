@@ -29,8 +29,10 @@ import {
 
 function getContext(canvas: HTMLCanvasElement, opaque = false) {
   const getCanvasContext = readDOMMethod(canvas, 'getContext')
+  // Readback-oriented opaque surfaces preserve native glyph compositing.
+  // Public canvas copies keep their ordinary alpha-enabled context.
   const context = opaque
-    ? getCanvasContext('2d', { alpha: false })
+    ? getCanvasContext('2d', { alpha: false, willReadFrequently: true })
     : getCanvasContext('2d')
   if (!context) throw new Error('A 2D canvas context is not available')
   return context
