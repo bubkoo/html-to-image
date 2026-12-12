@@ -2,6 +2,7 @@ import {
   normalizeInsetShadows,
   safeInsetShadowRules,
 } from './inset-shadow-snapshot.js'
+import { canScaleSnapshot, safeDensityRules } from './snapshot-density.js'
 
 const htmlNS = 'http://www.w3.org/1999/xhtml'
 const svgNS = 'http://www.w3.org/2000/svg'
@@ -177,7 +178,13 @@ function inspectOpaqueSnapshot(
   svgURL: string,
   width: number,
   height: number,
-  visit?: (svg: SVGElement, root: HTMLElement, rulesSafe: boolean) => void,
+  visit?: (
+    svg: SVGElement,
+    root: HTMLElement,
+    rulesSafe: boolean,
+    densityRulesSafe: boolean,
+  ) => void,
+  checkDensity = false,
 ) {
   let parserStyle: HTMLStyleElement | undefined
   try {
@@ -243,6 +250,7 @@ function inspectOpaqueSnapshot(
     parserStyle = parserDocument.createElement('style')
     parserDocument.head.append(parserStyle)
     let rulesSafe = true
+    let densityRulesSafe = true
     const opaque = styles.every((style) => {
       const text = style.textContent || ''
       // Reject resource-bearing or escaped syntax before inert CSSOM parsing.
@@ -256,12 +264,19 @@ function inspectOpaqueSnapshot(
         } catch {
           rulesSafe = false
         }
+        if (checkDensity) {
+          try {
+            densityRulesSafe = densityRulesSafe && safeDensityRules(rules, root)
+          } catch {
+            densityRulesSafe = false
+          }
+        }
       }
       return !!rules && leavesCoverageUnchanged(rules, [svg, foreign, root])
     })
     if (opaque) {
       try {
-        visit?.(svg as unknown as SVGElement, root, rulesSafe)
+        visit?.(svg as unknown as SVGElement, root, rulesSafe, densityRulesSafe)
       } catch {
         // Optional private normalization cannot weaken the coverage proof.
       }
@@ -290,25 +305,56 @@ export function prepareRasterSnapshot(
   pixelRatio: number,
   canvasWidth: number,
   canvasHeight: number,
+  nativeRatio = 0,
 ) {
   let rasterSource = source
+  let denseSource: string | undefined
   const eligible =
     source.length <= 1_000_000 &&
     [1, 2, 3].includes(pixelRatio) &&
     canvasWidth === width &&
     canvasHeight === height
+  const densityEligible =
+    eligible &&
+    [2, 3].includes(nativeRatio) &&
+    (pixelRatio === 1 || pixelRatio === nativeRatio) &&
+    width * nativeRatio <= 2048 &&
+    height * nativeRatio <= 2048 &&
+    width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const opaque = inspectOpaqueSnapshot(
     source,
     width,
     height,
     eligible
-      ? (svg, root, rulesSafe) => {
-          if (!normalizeInsetShadows(svg, root, rulesSafe)) return
-          rasterSource =
+      ? (svg, root, rulesSafe, densityRulesSafe) => {
+          if (normalizeInsetShadows(svg, root, rulesSafe)) {
+            rasterSource =
+              source.slice(0, source.indexOf(',') + 1) +
+              encodeURIComponent(new XMLSerializer().serializeToString(svg))
+            return
+          }
+          if (!densityEligible || !canScaleSnapshot(root, densityRulesSafe))
+            return
+          const foreign = svg.querySelector('foreignObject')!
+          const rasterWidth = width * nativeRatio
+          const rasterHeight = height * nativeRatio
+          svg.setAttribute('width', String(rasterWidth))
+          svg.setAttribute('height', String(rasterHeight))
+          svg.setAttribute('viewBox', `0 0 ${rasterWidth} ${rasterHeight}`)
+          svg.setAttribute('preserveAspectRatio', 'none')
+          foreign.setAttribute('width', String(rasterWidth))
+          foreign.setAttribute('height', String(rasterHeight))
+          root.style.setProperty('zoom', String(nativeRatio))
+          denseSource =
             source.slice(0, source.indexOf(',') + 1) +
             encodeURIComponent(new XMLSerializer().serializeToString(svg))
         }
       : undefined,
+    densityEligible,
   )
-  return { source: rasterSource, opaque }
+  return {
+    source: rasterSource,
+    opaque,
+    ...(denseSource ? { denseSource } : {}),
+  }
 }

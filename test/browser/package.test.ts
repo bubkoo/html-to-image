@@ -2,6 +2,75 @@ import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
+;(
+  [
+    { dpr: 2, ratio: 1 },
+    { dpr: 3, ratio: 3 },
+  ] as const
+).forEach(({ dpr, ratio }) => {
+  test.describe(`Safari fractional grid DPR${dpr}`, () => {
+    test.use({ deviceScaleFactor: dpr })
+    ;(['ESM', 'UMD'] as const).forEach((format) => {
+      test(`built ${format} fractional grid preserves native pixels and source`, async ({
+        page,
+        browserName,
+      }) => {
+        await page.goto('/test/browser/umd.html')
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction('readGridNative', async (id: string) =>
+          (
+            await page
+              .locator('#' + id)
+              .screenshot({ scale: ratio === 1 ? 'css' : 'device' })
+          ).toString('base64'),
+        )
+        const result = await page.evaluate(
+          async ({ format, ratio }) => {
+            const browser = window as typeof window & {
+              htmlToImage: typeof import('../../src')
+              readGridNative: (id: string) => Promise<string>
+            }
+            const endpoint = '/es/index.js',
+              fixtureURL = '/test/browser/fixtures/webkit-fractional-grid.mjs'
+            const api =
+              format === 'ESM'
+                ? await import(/* @vite-ignore */ endpoint)
+                : browser.htmlToImage
+            const fixture = await import(/* @vite-ignore */ fixtureURL)
+            return fixture.checkFractionalGridNative(
+              api,
+              ratio,
+              async (id: string) => {
+                const image = new Image()
+                image.src =
+                  'data:image/png;base64,' + (await browser.readGridNative(id))
+                await image.decode()
+                const canvas = document.createElement('canvas')
+                canvas.width = image.naturalWidth
+                canvas.height = image.naturalHeight
+                const context = canvas.getContext('2d')!
+                context.drawImage(image, 0, 0)
+                return context.getImageData(0, 0, canvas.width, canvas.height)
+              },
+            )
+          },
+          { format, ratio },
+        )
+        expect(result.differentChannels).toBe(0)
+        expect(result.sourceDraws).toBe(1)
+        expect(result.sourceUnchanged).toBe(true)
+        expect(result.offsetsUnchanged).toBe(true)
+        expect(result.frozenUnchanged).toBe(true)
+        if (browserName !== 'webkit') {
+          expect(result.sourceIsPublic).toBe(true)
+          expect(result.probeDraws).toBe(0)
+        }
+      })
+    })
+  })
+})
+
 ;(['ESM', 'UMD'] as const).forEach((format) => {
   test(`built ${format} native font scroll freezes its first image offset`, async ({
     page,

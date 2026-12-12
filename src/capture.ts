@@ -7,6 +7,7 @@ import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
 import { prepareRasterSnapshot } from './opaque-snapshot.js'
+import { sourceWebKitRatio, useWebKitGrid } from './webkit-fractional-grid.js'
 import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
 import {
   disposeMarginCascade,
@@ -49,6 +50,7 @@ export async function createCapture(
     return await task.run(async () => {
       const { width, height } = getImageSize(node as HTMLElement, options)
       const pixelRatio = options.pixelRatio ?? getPixelRatio()
+      const nativeRatio = sourceWebKitRatio(node)
       const canvasWidth = options.canvasWidth ?? width
       const canvasHeight = options.canvasHeight ?? height
       if (
@@ -123,6 +125,7 @@ export async function createCapture(
           canvasWidth,
           canvasHeight,
           pixelRatio,
+          nativeRatio,
         },
         options,
         task,
@@ -146,6 +149,7 @@ interface Snapshot {
   readonly canvasWidth: number
   readonly canvasHeight: number
   readonly pixelRatio: number
+  readonly nativeRatio: number
 }
 
 function fromSnapshot(
@@ -169,14 +173,22 @@ function fromSnapshot(
         if (!width || !height || !canvasWidth || !canvasHeight) {
           throw new Error('Cannot rasterize a zero-sized capture')
         }
-        const { source: rasterSource, opaque } = prepareRasterSnapshot(
+        const prepared = prepareRasterSnapshot(
           source,
           width,
           height,
           pixelRatio,
           canvasWidth,
           canvasHeight,
+          snapshot.nativeRatio,
         )
+        const rasterSource =
+          prepared.denseSource &&
+          (await useWebKitGrid(snapshot.nativeRatio)) === true
+            ? prepared.denseSource
+            : prepared.source
+        const opaque = prepared.opaque
+        task.check()
         let canvas: HTMLCanvasElement | undefined
         const attempts = options.stabilizationAttempts ?? 1
         for (let attempt = 0; attempt < attempts; attempt += 1) {
