@@ -6,6 +6,16 @@ import { applyStyle } from './apply-style.js'
 import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages } from './embed-images.js'
 import { CaptureTask } from './task.js'
+import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
+import {
+  disposeMarginCascade,
+  finishMarginCascade,
+} from './root-margin-cascade.js'
+import { elementProperty } from './style-parent.js'
+import {
+  disposeContentVisibility,
+  finishContentVisibility,
+} from './content-visibility.js'
 import {
   canvasToBlob,
   checkCanvasDimensions,
@@ -28,6 +38,7 @@ export async function createCapture(
   task: CaptureTask,
   release: () => void = () => {},
 ): Promise<Capture> {
+  let rootLayout: RootLayoutPlan | undefined
   try {
     return await task.run(async () => {
       const { width, height } = getImageSize(node as HTMLElement, options)
@@ -47,7 +58,19 @@ export async function createCapture(
       }
 
       task.stage('clone')
-      const root = (await cloneNode(node as HTMLElement, options, true, false))!
+      rootLayout =
+        elementProperty(node as Element, 'namespaceURI') ===
+        'http://www.w3.org/1999/xhtml'
+          ? prepareRootLayout(node as HTMLElement)
+          : undefined
+      const root = (await cloneNode(
+        node as HTMLElement,
+        options,
+        true,
+        false,
+        undefined,
+        rootLayout,
+      ))!
       // Retain the inert document across async resource work. WebKit can lose
       // a detached copy's document/base URL when only its nodes remain alive.
       const cloneDocument = readDOMProperty(root, 'ownerDocument')
@@ -72,6 +95,8 @@ export async function createCapture(
       task.check()
       await embedImages(root, options)
       task.stage('serialize')
+      finishMarginCascade(rootLayout?.cascade, root)
+      finishContentVisibility(rootLayout?.visibility, root)
       return fromSnapshot(
         {
           svg: await nodeToDataURL(
@@ -97,6 +122,9 @@ export async function createCapture(
     task.dispose()
     release()
     throw error
+  } finally {
+    disposeMarginCascade(rootLayout?.cascade)
+    disposeContentVisibility(rootLayout?.visibility)
   }
 }
 
