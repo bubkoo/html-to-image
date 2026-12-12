@@ -3,6 +3,10 @@
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createSVGStyleEnvironment } from '../../src/svg-style-scope'
+import {
+  cssAnimationGCWitnessEnabled,
+  recordCSSAnimationGCWitness,
+} from './css-animation-gc-witness'
 
 function fontState(doc: Document) {
   const state: string[] = []
@@ -79,8 +83,18 @@ test.each([
       await commands.collectGarbage()
       // Keep failed assertions from storing the document itself in the test
       // report and retaining it through subsequent collection controls.
-      expect(native.reference.deref() === undefined).toBe(true)
-      expect(held.reference.deref() === undefined).toBe(true)
+      const nativeCollected = native.reference.deref() === undefined
+      expect(nativeCollected).toBe(true)
+      // Preserve native-first short-circuiting: if that control fails, do not
+      // read held or request a heap. Cache held once before any observation.
+      const heldCollected = held.reference.deref() === undefined
+      if (cssAnimationGCWitnessEnabled && !heldCollected)
+        await recordCSSAnimationGCWitness(
+          `svg-owner-font-${font}-opened-${opened}`,
+          { nativeCollected, capturedCollected: heldCollected },
+          { native: native.reference, captured: held.reference },
+        )
+      expect(heldCollected).toBe(true)
     }
     await expect(held.environment!.getDocument()).rejects.toThrow(/disposed/)
     expect(Array.from(document.querySelectorAll('iframe'))).toEqual(frames)

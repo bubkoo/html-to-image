@@ -7,6 +7,7 @@ import { defineConfig } from 'vitest/config'
 import { playwright } from '@vitest/browser-playwright'
 import { resourcePolicyServer } from './test/browser/fixtures/resource-policy-server.mjs'
 import { getGCRunnerFrame } from './test/browser/gc-frame.mjs'
+import { recordFirefoxGCWitness } from './test/browser/firefox-gc-witness.mjs'
 
 const names = ['chromium', 'firefox', 'webkit'] as const
 const selected = process.env.TEST_BROWSER
@@ -37,6 +38,12 @@ const svgStyleTraces = new Map<string, string[]>()
 const svgStyleBlobStops = new Map<string, () => void>()
 
 export default defineConfig({
+  define: {
+    __CSS_ANIMATION_GC_WITNESS__: JSON.stringify(
+      process.platform === 'linux' &&
+        process.env.CSS_ANIMATION_GC_WITNESS === '1',
+    ),
+  },
   optimizeDeps: { include: ['pixelmatch'] },
   plugins: [
     {
@@ -118,6 +125,9 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       commands: {
+        async recordCSSAnimationGCWitness({ page }, request) {
+          await recordFirefoxGCWitness(page, request)
+        },
         async startSVGStyleResourceTrace(
           { page },
           marker: string,
