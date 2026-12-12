@@ -181,6 +181,41 @@ test.each(modes)(
   },
 )
 
+test('public canvases keep alpha and cannot mutate the shared opaque raster', async () => {
+  const source = scene()
+  const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+  const capture = await renderer.capture(source.root)
+  try {
+    const first = await capture.toCanvas()
+    const firstContext = first.getContext('2d')!
+    const expected = firstContext.getImageData(0, 0, 40, 40)
+    expect(Array.from(expected.data.slice(0, 4))).toEqual([255, 255, 255, 255])
+    firstContext.clearRect(0, 0, 40, 40)
+    expect(firstContext.getImageData(0, 0, 1, 1).data[3]).toBe(0)
+    const encoded = new Image()
+    encoded.src = await capture.toPng()
+    await encoded.decode()
+    const decoded = document.createElement('canvas')
+    decoded.width = decoded.height = 40
+    const context = decoded.getContext('2d')!
+    context.drawImage(encoded, 0, 0)
+    expect(Array.from(context.getImageData(0, 0, 40, 40).data)).toEqual(
+      Array.from(expected.data),
+    )
+    expect(Array.from((await capture.toImageData()).data)).toEqual(
+      Array.from(expected.data),
+    )
+    const next = await capture.toCanvas()
+    expect(
+      Array.from(next.getContext('2d')!.getImageData(0, 0, 40, 40).data),
+    ).toEqual(Array.from(expected.data))
+  } finally {
+    capture.dispose()
+    renderer.dispose()
+    source.viewport.remove()
+  }
+})
+
 const maskValue =
   'linear-gradient(to right,black 50%,transparent 50%) 0 fill / 0 / 0 stretch'
 const maskProperty = ['-webkit-mask-box-image', 'mask-border'].find(
