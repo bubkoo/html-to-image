@@ -21,7 +21,6 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         launchOptions: {
           ignoreDefaultArgs: ['--hide-scrollbars'],
-          args: ['--disable-features=OverlayScrollbar,FluentOverlayScrollbar'],
         },
       },
     },

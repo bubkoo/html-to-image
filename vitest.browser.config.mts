@@ -333,9 +333,6 @@ export default defineConfig({
             browser === 'chromium'
               ? {
                   ignoreDefaultArgs: ['--hide-scrollbars'],
-                  args: [
-                    '--disable-features=OverlayScrollbar,FluentOverlayScrollbar',
-                  ],
                 }
               : undefined,
         }),
