@@ -26,7 +26,10 @@ export function inactiveExternalFillSet(
     readDOMProperty(svg, 'localName') !== 'svg' ||
     readDOMProperty(original, 'namespaceURI') !== namespace ||
     readDOMProperty(original, 'localName') !== 'symbol' ||
-    readDOMProperty(original, 'parentElement') !== svg
+    readDOMProperty(original, 'parentElement') !== svg ||
+    Array.from(readDOMMethod(original, 'querySelectorAll')('*')).some(
+      (element) => readDOMProperty(element, 'namespaceURI') !== namespace,
+    )
   )
     return false
   const nodes = Array.from(readDOMMethod(root, 'querySelectorAll')(animations))

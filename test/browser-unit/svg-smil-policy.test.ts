@@ -28,6 +28,15 @@ test('only a qualified inactive external sibling constant fill set can release t
 test('internal animation, dependencies, timing, events, namespaces and ambiguous targets retain the guard', () => {
   const cases = [
     source
+      .replace('<symbol', '<symbol xmlns="http://www.w3.org/1999/xhtml"')
+      .replace(
+        '<rect id="target"',
+        '<rect xmlns="http://www.w3.org/2000/svg" id="target"',
+      ),
+    source.replace('</svg>', '<discard/></svg>'),
+    source.replace('</svg>', '<mpath href="#target"/></svg>'),
+    source.replace('</symbol>', '<foreign xmlns="urn:foreign"/></symbol>'),
+    source
       .replace('</symbol><set', '<set')
       .replace('/></svg>', '/></symbol></svg>'),
     source.replace(
