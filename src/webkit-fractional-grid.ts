@@ -1,0 +1,187 @@
+import type { CaptureNode } from './types.js'
+import { nodeProperty } from './style-parent.js'
+
+// Capture the library realm's platform accessor, never a source Window's
+// potentially overridden property. Applying it to a same-origin source view
+// reads that view's underlying device scale without invoking its JS override.
+const nativeRatioGetter = (() => {
+  try {
+    if (typeof window === 'undefined' || typeof Window === 'undefined') return
+    const descriptor =
+      Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio') ||
+      Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')
+    const getter = descriptor?.get
+    return getter &&
+      /\{\s*\[native code\]\s*\}/.test(Function.prototype.toString.call(getter))
+      ? getter
+      : undefined
+  } catch {
+    return undefined
+  }
+})()
+
+/** An explicit Safari 27.2 workaround, not a generic rendering capability. */
+export function supportedWebKitGrid(userAgent?: string, vendor?: string) {
+  try {
+    const ua =
+      userAgent ?? (typeof navigator === 'undefined' ? '' : navigator.userAgent)
+    const supplier =
+      vendor ?? (typeof navigator === 'undefined' ? '' : navigator.vendor)
+    return (
+      supplier === 'Apple Computer, Inc.' &&
+      /AppleWebKit\/605\.1\.15(?:\s|$)/.test(ua) &&
+      /Version\/27\.2(?:\s|$)/.test(ua) &&
+      /Safari\/\d+(?:\.\d+)*(?:\s|$)/.test(ua) &&
+      !/Chrome|Chromium|CriOS|Firefox|FxiOS|Edg|OPR|Opera|Android|SamsungBrowser/i.test(
+        ua,
+      )
+    )
+  } catch {
+    return false
+  }
+}
+
+/** Read and release the source realm synchronously; retain only its number. */
+export function sourceWebKitRatio(node: CaptureNode) {
+  try {
+    if (!supportedWebKitGrid()) return 0
+    const owner = nodeProperty(node, 'ownerDocument')
+    const getter = Object.getOwnPropertyDescriptor(
+      Document.prototype,
+      'defaultView',
+    )?.get
+    const view =
+      owner && getter
+        ? (Reflect.apply(getter, owner, []) as Window | null)
+        : null
+    const value =
+      view && nativeRatioGetter ? Reflect.apply(nativeRatioGetter, view, []) : 0
+    return value === 2 || value === 3 ? value : 0
+  } catch {
+    // Optional compatibility must not reject an otherwise valid capture.
+    return 0
+  }
+}
+
+// Module state belongs to the library realm, never the captured source realm.
+// Only two primitive outcomes persist. In-flight promises coalesce concurrent
+// requests and are removed on settlement; failed observations are not cached.
+const outcomes = new Map<number, boolean>()
+const pending = new Map<number, Promise<boolean | undefined>>()
+
+function probeSource(ratio: number, dense: boolean) {
+  const edge = dense ? 4 * ratio : 4
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${edge}" height="${edge}" viewBox="0 0 ${edge} ${edge}" data-hti-grid-probe="${dense ? 'candidate' : 'baseline'}"><foreignObject width="${edge}" height="${edge}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:4px;height:4px;margin:0;padding:0;border:0;background:white;zoom:${dense ? ratio : 1}"><div style="position:absolute;left:.5px;top:.5px;width:1px;height:1px;background:blue"></div></div></foreignObject></svg>`
+}
+
+function probePixels(
+  ratio: number,
+  dense: boolean,
+): Promise<Uint8ClampedArray | undefined> {
+  return new Promise((resolve) => {
+    const image = new Image()
+    const canvas = document.createElement('canvas')
+    const edge = 4 * ratio
+    canvas.width = canvas.height = edge
+    let settled = false
+    const finish = (value?: Uint8ClampedArray) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      image.onload = image.onerror = null
+      try {
+        image.removeAttribute('src')
+        canvas.width = canvas.height = 0
+      } catch {
+        // Cleanup refusal cannot leave a settled observation pending forever.
+      }
+      resolve(value)
+    }
+    const timer = setTimeout(() => finish(), 1000)
+    image.crossOrigin = 'anonymous'
+    image.decoding = 'sync'
+    image.onerror = () => finish()
+    image.onload = () => {
+      Promise.resolve()
+        .then(() => image.decode())
+        .then(
+          () => {
+            if (settled) return
+            try {
+              const context = canvas.getContext('2d', {
+                alpha: false,
+                willReadFrequently: true,
+              })
+              if (
+                !context ||
+                image.naturalWidth !== (dense ? edge : 4) ||
+                image.naturalHeight !== (dense ? edge : 4)
+              )
+                return finish()
+              context.drawImage(image, 0, 0, edge, edge)
+              finish(context.getImageData(0, 0, edge, edge).data)
+            } catch {
+              finish()
+            }
+          },
+          () => finish(),
+        )
+    }
+    try {
+      image.src =
+        'data:image/svg+xml;charset=utf-8,' +
+        encodeURIComponent(probeSource(ratio, dense))
+    } catch {
+      finish()
+    }
+  })
+}
+
+function matchesNativeGrid(data: Uint8ClampedArray, ratio: number) {
+  // These integer bounds are fixed by independent Safari native screenshots:
+  // DPR2 [1,3)^2 and DPR3 [2,5)^2. They are an empirical compatibility oracle,
+  // not a claim that every engine must round half pixels the same way.
+  const start = ratio === 2 ? 1 : 2
+  const edge = 4 * ratio
+  if (data.length !== edge * edge * 4) return false
+  for (let y = 0; y < edge; y += 1) {
+    for (let x = 0; x < edge; x += 1) {
+      const blue =
+        x >= start && x < start + ratio && y >= start && y < start + ratio
+      const i = 4 * (y * edge + x)
+      if (
+        data[i] !== (blue ? 0 : 255) ||
+        data[i + 1] !== (blue ? 0 : 255) ||
+        data[i + 2] !== 255 ||
+        data[i + 3] !== 255
+      )
+        return false
+    }
+  }
+  return true
+}
+
+/** Probe only the already-routed Safari path, independent of source images. */
+export function useWebKitGrid(ratio: number): Promise<boolean | undefined> {
+  if (!supportedWebKitGrid() || (ratio !== 2 && ratio !== 3))
+    return Promise.resolve(false)
+  if (outcomes.has(ratio)) return Promise.resolve(outcomes.get(ratio))
+  const active = pending.get(ratio)
+  if (active) return active
+  const result = (async () => {
+    const baseline = await probePixels(ratio, false)
+    if (!baseline) return undefined
+    // Revoke the private transform if a future engine already paints exactly.
+    if (matchesNativeGrid(baseline, ratio)) return false
+    const candidate = await probePixels(ratio, true)
+    return candidate ? matchesNativeGrid(candidate, ratio) : undefined
+  })()
+    .catch(() => undefined)
+    .then((value) => {
+      if (value !== undefined) outcomes.set(ratio, value)
+      return value
+    })
+    .finally(() => pending.delete(ratio))
+  pending.set(ratio, result)
+  return result
+}
