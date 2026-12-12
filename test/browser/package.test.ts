@@ -1611,7 +1611,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         group === 'relativePaintCases'
           ? 12
           : group === 'relativePaintGuardCases'
-            ? 5
+            ? 6
             : 1,
       )
       rows.forEach((row) => {

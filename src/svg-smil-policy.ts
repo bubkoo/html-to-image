@@ -127,7 +127,9 @@ export function safeConstantFillDependency(
           if (readDOMProperty(attribute, 'namespaceURI')) return true
           if (key === 'id') return !/^[A-Za-z_][\w.-]*$/.test(value)
           if (key === 'attributeName') return value !== 'fill'
-          if (key === 'begin') return value !== '0s'
+          // No ID/href/script/event/sync target can start an indefinite set
+          // in this self-contained resource. Keep its declaration untouched.
+          if (key === 'begin') return value !== '0s' && value !== 'indefinite'
           if (key === 'fill' || key === 'to')
             return !['red', 'green', 'blue', 'black', 'white'].includes(value)
           if (key === 'patternUnits' || key === 'patternContentUnits')

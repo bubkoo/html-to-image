@@ -24,8 +24,9 @@ export const relativePaintGuardCases = [
   'external-smil',
   'selector-external-smil',
   'external-smil-dependency',
+  'external-smil-dependency-timed',
 ]
-export const relativePaintFallbackCases = ['external-smil-dependency-timed']
+export const relativePaintFallbackCases = ['external-smil-dependency-event']
 export const relativePaintBoundaryCases = [
   'cross-document-attribute-override',
   'cross-document-inline-override',
@@ -74,27 +75,29 @@ function scene(ids) {
         (id === 'page-flat'
           ? 'sprite.svg#flat'
           : 'assets/' +
-            (id === 'external-smil-dependency-timed'
-              ? 'timed-dependency-sprite.svg'
-              : id === 'external-smil-dependency'
-                ? 'animated-dependency-sprite.svg'
-                : id === 'selector-external-smil'
-                  ? 'animated-selector-sprite.svg'
-                  : id.startsWith('selector-')
-                    ? 'selector-sprite.svg'
-                    : id.includes('override') || id === 'inline-important'
-                      ? id.startsWith('cross-document-')
-                        ? 'cross-document-override.svg'
-                        : 'override-sprite.svg'
-                      : id.startsWith('opaque-')
-                        ? 'opaque-sprite.svg'
-                        : id === 'inactive-important'
-                          ? 'inactive-sprite.svg'
-                          : id === 'xml-base-same-file'
-                            ? 'xml-base-same-file.svg'
-                            : id === 'external-smil'
-                              ? 'animated-sprite.svg'
-                              : 'sprite.svg') +
+            (id === 'external-smil-dependency-event'
+              ? 'event-dependency-sprite.svg'
+              : id === 'external-smil-dependency-timed'
+                ? 'timed-dependency-sprite.svg'
+                : id === 'external-smil-dependency'
+                  ? 'animated-dependency-sprite.svg'
+                  : id === 'selector-external-smil'
+                    ? 'animated-selector-sprite.svg'
+                    : id.startsWith('selector-')
+                      ? 'selector-sprite.svg'
+                      : id.includes('override') || id === 'inline-important'
+                        ? id.startsWith('cross-document-')
+                          ? 'cross-document-override.svg'
+                          : 'override-sprite.svg'
+                        : id.startsWith('opaque-')
+                          ? 'opaque-sprite.svg'
+                          : id === 'inactive-important'
+                            ? 'inactive-sprite.svg'
+                            : id === 'xml-base-same-file'
+                              ? 'xml-base-same-file.svg'
+                              : id === 'external-smil'
+                                ? 'animated-sprite.svg'
+                                : 'sprite.svg') +
             '#' +
             (id === 'file-flat' ? 'flat' : id)),
     )

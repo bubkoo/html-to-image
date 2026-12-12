@@ -260,9 +260,25 @@ test('qualified implicit-parent constant pattern sets remain unchanged while unk
   ).toBe(false)
   expect(safeConstantFillDependency(doc, 'paint', true)).toBe(true)
   expect(doc.documentElement.outerHTML).toBe(before)
+  const dormant = parse(xml.replace('begin="0s"', 'begin="indefinite"'))
+  const dormantBefore = dormant.documentElement.outerHTML
+  expect(safeConstantFillDependency(dormant, 'paint')).toBe(false)
+  expect(safeConstantFillDependency(dormant, 'paint', true)).toBe(true)
+  expect(
+    safeConstantFillDependency(
+      dormant,
+      'paint',
+      isMeasuredSafari('Unknown', 'Unknown'),
+    ),
+  ).toBe(false)
+  expect(dormant.documentElement.outerHTML).toBe(dormantBefore)
   const unknown = [
-    xml.replace('begin="0s"', 'begin="indefinite"'),
     xml.replace('begin="0s"', 'begin="1s"'),
+    xml.replace('begin="0s"', 'begin="target.click"'),
+    xml.replace(
+      '</svg>',
+      '<script>document.querySelector("set").beginElement()</script></svg>',
+    ),
     xml.replace('begin="0s"', 'begin="0s" dur="1s"'),
     xml.replace('begin="0s"', 'begin="0s" onbegin="void 0"'),
     xml.replace('attributeName="fill"', 'attributeName="stroke"'),
