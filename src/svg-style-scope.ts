@@ -25,9 +25,16 @@ import {
   type SVGLayerPolicy,
 } from './svg-style-imports.js'
 
+import {
+  detectExternalConstantFillSet,
+  inactiveExternalFillSet,
+} from './svg-smil-policy.js'
+
 const installedFontCSS = new WeakMap<Document, Set<string>>()
 
 export interface SVGStylePolicy extends SVGImportPolicy {
+  /** Qualified only for external sibling constant fill set animations. */
+  externalConstantFillSet?: boolean
   file: boolean
   page: boolean
   whole: boolean
@@ -547,7 +554,7 @@ export function createSVGStyleEnvironment(
     ): Promise<SVGStylePolicy> {
       const document = await this.getDocument(true)
       try {
-        return await detectSVGStylePolicy(
+        const policy = await detectSVGStylePolicy(
           document,
           check,
           reportImportError,
@@ -556,6 +563,16 @@ export function createSVGStyleEnvironment(
           measureRelativePaint,
           reportStylesheetPaintError,
         )
+        if (measureRelativePaint && policy.relativePaint === 'file') {
+          try {
+            policy.externalConstantFillSet =
+              await detectExternalConstantFillSet(document, check)
+          } catch (error) {
+            check()
+            reportRelativePaintError?.(error)
+          }
+        }
+        return policy
       } finally {
         lockResources(document)
       }
@@ -693,6 +710,8 @@ export async function freezeSVGFragmentStyles(
   prepareFileStyle: (text: string) => Promise<string | SVGFileStyleSnapshot>,
   fileBase?: (node: Element) => string,
   fileURL?: string,
+  externalResource = false,
+  fillSetDependenciesSafe = false,
 ) {
   const view = (readDocumentProperty(document, 'defaultView') ||
     window) as Window & typeof globalThis
@@ -860,6 +879,15 @@ export async function freezeSVGFragmentStyles(
         ),
       ) ||
       !!readDOMMethod(styleRoot, 'querySelector')('animate,animateColor,set')
+    const inactiveSiblingFillSet =
+      fillSetDependenciesSafe &&
+      !!fileURL &&
+      inactiveExternalFillSet(
+        original,
+        styleRoot,
+        policy.externalConstantFillSet,
+        externalResource,
+      )
     let sources = [
       fragment,
       ...Array.from(readDOMMethod(fragment, 'querySelectorAll')('*')),
@@ -922,7 +950,7 @@ export async function freezeSVGFragmentStyles(
         let value = readDOMMethod(style, 'getPropertyValue')(name)
         const originalNode = originals[index]
         if (
-          !animated &&
+          (!animated || (name === 'fill' && inactiveSiblingFillSet)) &&
           originals.length === sources.length &&
           originalNode &&
           fileBase &&

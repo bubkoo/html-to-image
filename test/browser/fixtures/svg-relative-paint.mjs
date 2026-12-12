@@ -2,7 +2,8 @@ const ns = 'http://www.w3.org/2000/svg'
 const prefix = '/test/browser/fixtures/svg-relative-paint/'
 const red = [255, 0, 0, 255],
   green = [0, 128, 0, 255],
-  white = [255, 255, 255, 255]
+  white = [255, 255, 255, 255],
+  blue = [0, 0, 255, 255]
 export const relativePaintCases = [
   'attribute-relative',
   'inline-relative',
@@ -21,7 +22,9 @@ export const relativePaintGuardCases = [
   'opaque-attribute',
   'opaque-inline',
   'external-smil',
+  'selector-external-smil',
 ]
+export const relativePaintFallbackCases = ['external-smil-dependency']
 export const relativePaintBoundaryCases = [
   'cross-document-attribute-override',
   'cross-document-inline-override',
@@ -70,21 +73,25 @@ function scene(ids) {
         (id === 'page-flat'
           ? 'sprite.svg#flat'
           : 'assets/' +
-            (id.startsWith('selector-')
-              ? 'selector-sprite.svg'
-              : id.includes('override') || id === 'inline-important'
-                ? id.startsWith('cross-document-')
-                  ? 'cross-document-override.svg'
-                  : 'override-sprite.svg'
-                : id.startsWith('opaque-')
-                  ? 'opaque-sprite.svg'
-                  : id === 'inactive-important'
-                    ? 'inactive-sprite.svg'
-                    : id === 'xml-base-same-file'
-                      ? 'xml-base-same-file.svg'
-                      : id === 'external-smil'
-                        ? 'animated-sprite.svg'
-                        : 'sprite.svg') +
+            (id === 'external-smil-dependency'
+              ? 'animated-dependency-sprite.svg'
+              : id === 'selector-external-smil'
+                ? 'animated-selector-sprite.svg'
+                : id.startsWith('selector-')
+                  ? 'selector-sprite.svg'
+                  : id.includes('override') || id === 'inline-important'
+                    ? id.startsWith('cross-document-')
+                      ? 'cross-document-override.svg'
+                      : 'override-sprite.svg'
+                    : id.startsWith('opaque-')
+                      ? 'opaque-sprite.svg'
+                      : id === 'inactive-important'
+                        ? 'inactive-sprite.svg'
+                        : id === 'xml-base-same-file'
+                          ? 'xml-base-same-file.svg'
+                          : id === 'external-smil'
+                            ? 'animated-sprite.svg'
+                            : 'sprite.svg') +
             '#' +
             (id === 'file-flat' ? 'flat' : id)),
     )
@@ -190,6 +197,7 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     ![
       ...relativePaintCases,
       ...relativePaintGuardCases,
+      ...relativePaintFallbackCases,
       ...relativePaintBoundaryCases,
     ].includes(kind)
   )
@@ -238,7 +246,8 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     if (
       !equal(color, red) &&
       !equal(color, green) &&
-      !(crossDocument && equal(color, white))
+      !(crossDocument && equal(color, white)) &&
+      !(kind === 'external-smil-dependency' && equal(color, blue))
     )
       throw new Error(
         'Native paint is outside the controlled page/file palette',
@@ -259,9 +268,11 @@ export async function checkRelativePaintBase(api, kind, readNative) {
       frozenSVG = await capture.toSvg(),
       after = await readNative(root.id)
     const nativeSMILApplied =
-      kind === 'external-smil' ? equal(color, red) : undefined
+      kind === 'external-smil' || kind === 'external-smil-dependency'
+        ? equal(color, red)
+        : undefined
     let legacyFallbackPreserved
-    if (nativeSMILApplied === false) {
+    if (nativeSMILApplied === false || kind === 'external-smil-dependency') {
       try {
         // The unchanged master emits this exact red/red/green palette when
         // external SMIL is outside the measured fragment. This is an explicit

@@ -26,6 +26,11 @@ import {
   type SVGStylePolicy,
 } from './svg-style-scope.js'
 
+import {
+  inactiveExternalFillSet,
+  safeConstantFillDependency,
+} from './svg-smil-policy.js'
+
 export const svgNamespace = 'http://www.w3.org/2000/svg'
 const xlinkNamespace = 'http://www.w3.org/1999/xlink'
 const xmlNamespace = 'http://www.w3.org/XML/1998/namespace'
@@ -367,6 +372,78 @@ export async function embedSVGReferences(
     return pending
   }
 
+  const constantFillDependenciesSafe = async (
+    original: Element,
+    scope: Scope,
+  ) => {
+    if (
+      !inactiveExternalFillSet(
+        original,
+        scope.root,
+        scope.stylePolicy?.externalConstantFillSet,
+        scope.external,
+      )
+    )
+      return false
+    const dependencies = new Map<string, Set<string>>()
+    const nodes = [
+      original,
+      ...Array.from(readDOMMethod(original, 'querySelectorAll')('*')),
+    ]
+    let valid = true
+    nodes.forEach((node) => {
+      const inline = readDOMProperty(node as SVGElement, 'style')
+      const value =
+        readDOMMethod(inline, 'getPropertyValue')('fill') ||
+        readDOMMethod(node, 'getAttribute')('fill') ||
+        ''
+      rewriteSVGStyleURLs(value, (reference) => {
+        if (reference.startsWith('#')) return undefined
+        try {
+          const target = new URL(reference, baseFor(node, scope))
+          const id = decodeURIComponent(target.hash.slice(1))
+          if (!id) {
+            valid = false
+            return undefined
+          }
+          target.hash = ''
+          let ids = dependencies.get(target.href)
+          if (!ids) {
+            ids = new Set()
+            dependencies.set(target.href, ids)
+          }
+          ids.add(id)
+        } catch {
+          valid = false
+        }
+        return undefined
+      })
+    })
+    if (!valid || dependencies.size === 0) return false
+    const qualified = await Promise.all(
+      Array.from(dependencies, async ([url, ids]) => {
+        try {
+          const dependency = url === scope.url ? scope : await loadScope(url)
+          return Array.from(ids).every((id) => {
+            // Same-file patterns are checked alone because this file contains the
+            // already-qualified sibling set; external files must be wholly static.
+            const root =
+              dependency === scope ? find(scope, id) : dependency.root
+            return (
+              !!root &&
+              safeConstantFillDependency(root as Document | Element, id)
+            )
+          })
+        } catch (error) {
+          task?.check()
+          if (error instanceof ResourceResolverError) throw error
+          return false
+        }
+      }),
+    )
+    return qualified.every(Boolean)
+  }
+
   const copyDefinition = async (
     original: Element,
     scope: Scope,
@@ -475,6 +552,8 @@ export async function embedSVGReferences(
         },
         (node) => baseFor(node, scope),
         scope.url,
+        scope.external,
+        await constantFillDependenciesSafe(original, scope),
       )
     }
     readDOMMethod(copy, 'setAttribute')('id', id)

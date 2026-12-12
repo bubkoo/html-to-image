@@ -1,0 +1,267 @@
+import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import { readDocumentMethod, readDocumentProperty } from './document.js'
+import { uuid } from './util.js'
+
+const namespace = 'http://www.w3.org/2000/svg'
+const animations =
+  'animate,animateColor,animateTransform,animateMotion,set,discard,mpath'
+
+// This proof only excludes an external sibling constant fill set. It never
+// authorizes copying or modifying animation nodes, or freezing other SMIL.
+export function inactiveExternalFillSet(
+  original: Element,
+  root: Document | DocumentFragment | Element,
+  applied: boolean | undefined,
+  externalResource = false,
+): boolean {
+  if (
+    !externalResource ||
+    applied !== false ||
+    readDOMProperty(root, 'nodeType') !== Node.DOCUMENT_NODE
+  )
+    return false
+  const svg = readDocumentProperty(root as Document, 'documentElement')
+  if (
+    readDOMProperty(svg, 'namespaceURI') !== namespace ||
+    readDOMProperty(svg, 'localName') !== 'svg' ||
+    readDOMProperty(original, 'namespaceURI') !== namespace ||
+    readDOMProperty(original, 'localName') !== 'symbol' ||
+    readDOMProperty(original, 'parentElement') !== svg
+  )
+    return false
+  const nodes = Array.from(readDOMMethod(root, 'querySelectorAll')(animations))
+  if (nodes.length !== 1) return false
+  const set = nodes[0]
+  const attributes = Array.from(readDOMProperty(set, 'attributes'))
+  if (
+    readDOMProperty(set, 'localName') !== 'set' ||
+    readDOMProperty(set, 'namespaceURI') !== namespace ||
+    readDOMProperty(set, 'parentElement') !== svg ||
+    readDOMProperty(readDOMProperty(set, 'childNodes'), 'length') !== 0 ||
+    attributes.some((attribute) =>
+      readDOMProperty(attribute, 'namespaceURI'),
+    ) ||
+    attributes
+      .map((attribute) => readDOMProperty(attribute, 'name'))
+      .sort()
+      .join(',') !== 'attributeName,begin,href,to' ||
+    readDOMMethod(set, 'getAttribute')('attributeName') !== 'fill' ||
+    readDOMMethod(set, 'getAttribute')('begin') !== '0s' ||
+    !['red', 'green', 'blue', 'black', 'white'].includes(
+      readDOMMethod(set, 'getAttribute')('to') || '',
+    )
+  )
+    return false
+  const href = readDOMMethod(set, 'getAttribute')('href') || ''
+  if (!/^#[A-Za-z_][\w.-]*$/.test(href)) return false
+  const targets = Array.from(
+    readDOMMethod(root, 'querySelectorAll')('[id]'),
+  ).filter(
+    (element) => readDOMMethod(element, 'getAttribute')('id') === href.slice(1),
+  )
+  return (
+    targets.length === 1 &&
+    readDOMProperty(targets[0], 'namespaceURI') === namespace &&
+    readDOMProperty(targets[0], 'localName') === 'rect' &&
+    readDOMMethod(original, 'contains')(targets[0])
+  )
+}
+
+// The first dependency domain is a self-contained static rectangle pattern.
+// Reject extra resources, CSS and animation rather than following a new graph.
+export function safeConstantFillDependency(
+  root: Document | Element,
+  id: string,
+): boolean {
+  if (
+    readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE &&
+    Array.from(readDOMProperty(root, 'childNodes')).some((node) => {
+      const type = readDOMProperty(node, 'nodeType')
+      return (
+        type === Node.DOCUMENT_TYPE_NODE ||
+        type === Node.PROCESSING_INSTRUCTION_NODE
+      )
+    })
+  )
+    return false
+  const documentRoot =
+    readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE
+      ? readDocumentProperty(root as Document, 'documentElement')
+      : (root as Element)
+  const elements = [
+    documentRoot,
+    ...Array.from(readDOMMethod(documentRoot, 'querySelectorAll')('*')),
+  ]
+  const allowed: Record<string, readonly string[]> = {
+    svg: ['xmlns', 'width', 'height', 'viewBox'],
+    defs: [],
+    pattern: [
+      'id',
+      'x',
+      'y',
+      'width',
+      'height',
+      'patternUnits',
+      'patternContentUnits',
+    ],
+    rect: ['id', 'x', 'y', 'width', 'height', 'fill'],
+  }
+  if (
+    elements.some((element) => {
+      const name = readDOMProperty(element, 'localName'),
+        names = allowed[name]
+      if (readDOMProperty(element, 'namespaceURI') !== namespace || !names)
+        return true
+      return Array.from(readDOMProperty(element, 'attributes')).some(
+        (attribute) => {
+          const key = readDOMProperty(attribute, 'name'),
+            value = readDOMProperty(attribute, 'value')
+          if (!names.includes(key)) return true
+          if (key === 'xmlns') return value !== namespace
+          if (readDOMProperty(attribute, 'namespaceURI')) return true
+          if (key === 'id') return !/^[A-Za-z_][\w.-]*$/.test(value)
+          if (key === 'fill')
+            return !['red', 'green', 'blue', 'black', 'white'].includes(value)
+          if (key === 'patternUnits' || key === 'patternContentUnits')
+            return !['userSpaceOnUse', 'objectBoundingBox'].includes(value)
+          if (key === 'viewBox')
+            return !/^[-\d.]+(?:[ ,]+[-\d.]+){3}$/.test(value)
+          return !/^-?\d+(?:\.\d+)?$/.test(value)
+        },
+      )
+    })
+  )
+    return false
+  const targets = elements.filter(
+    (element) => readDOMMethod(element, 'getAttribute')('id') === id,
+  )
+  return (
+    targets.length === 1 &&
+    readDOMProperty(targets[0], 'localName') === 'pattern'
+  )
+}
+
+// Run only during the existing trusted constant-probe phase, before fetched
+// SVG is inserted and resources are locked. The sandbox stays script-disabled.
+export async function detectExternalConstantFillSet(
+  document: Document,
+  check: () => void,
+): Promise<boolean> {
+  const id = uuid()
+  const create = (name: string, attributes: Record<string, string> = {}) => {
+    const element = readDocumentMethod(document, 'createElementNS')(
+      namespace,
+      name,
+    )
+    Object.entries(attributes).forEach(([key, value]) =>
+      readDOMMethod(element, 'setAttribute')(key, value),
+    )
+    return element
+  }
+  const svg = create('svg', { width: '20', height: '40' })
+  const urls: string[] = []
+  try {
+    const symbol = (name: string, target: string, fill: string) =>
+      `<symbol id="${name}" viewBox="0 0 20 40"><rect id="${target}" width="20" height="20" fill="${fill}"/><rect x="0" y="30" width="2" height="2" fill="green"/></symbol>`
+    const blob = (xml: string) => {
+      const url = URL.createObjectURL(
+        new Blob([xml], { type: 'image/svg+xml' }),
+      )
+      urls.push(url)
+      return url
+    }
+    const plain = blob(
+      `<svg xmlns="${namespace}">${symbol('shape', id + 'p', 'none')}${symbol('green', id + 'g', 'green')}</svg>`,
+    )
+    const animated = blob(
+      `<svg xmlns="${namespace}">${symbol('shape', id + 'a', 'none')}<set href="#${id}a" attributeName="fill" to="green" begin="0s"/></svg>`,
+    )
+    writeDOMProperty(
+      readDOMProperty(svg, 'style'),
+      'cssText',
+      'position:absolute;left:0;top:0;width:20px;height:40px',
+    )
+    const local = create('g')
+    const rect = create('rect', {
+      id: id + 'i',
+      width: '20',
+      height: '20',
+      fill: 'none',
+    })
+    readDOMMethod(local, 'append')(
+      rect,
+      create('rect', {
+        x: '0',
+        y: '30',
+        width: '2',
+        height: '2',
+        fill: 'green',
+      }),
+    )
+    readDOMMethod(svg, 'append')(
+      local,
+      create('set', {
+        href: '#' + id + 'i',
+        attributeName: 'fill',
+        to: 'green',
+        begin: '0s',
+      }),
+    )
+    const uses = [plain + '#shape', plain + '#green', animated + '#shape'].map(
+      (href) => {
+        const use = create('use', { href, width: '20', height: '40' })
+        readDOMMethod(readDOMProperty(use, 'style'), 'setProperty')(
+          'pointer-events',
+          'visiblePainted',
+          'important',
+        )
+        readDOMMethod(svg, 'append')(use)
+        return use
+      },
+    )
+    uses.push(local)
+    readDOMMethod(
+      readDocumentProperty(document, 'documentElement'),
+      'append',
+    )(svg)
+    const deadline = Date.now() + 5000
+    let previous: boolean | undefined
+    while (Date.now() < deadline) {
+      check()
+      const hits = uses.map((use) => {
+        uses.forEach((other) =>
+          writeDOMProperty(
+            readDOMProperty(other, 'style'),
+            'display',
+            other === use ? 'inline' : 'none',
+          ),
+        )
+        return {
+          target: readDOMMethod(
+            use,
+            'contains',
+          )(readDocumentMethod(document, 'elementFromPoint')(10, 10)),
+          sentinel: readDOMMethod(
+            use,
+            'contains',
+          )(readDocumentMethod(document, 'elementFromPoint')(1, 31)),
+        }
+      })
+      const qualified =
+        hits.every((hit) => hit.sentinel) &&
+        !hits[0].target &&
+        hits[1].target &&
+        hits[3].target
+      if (qualified && previous === hits[2].target) return hits[2].target
+      previous = qualified ? hits[2].target : undefined
+      // The callback belongs to the library realm, not the sandbox document.
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise<void>((resolve) => setTimeout(resolve, 16))
+    }
+    check()
+    throw new Error('SVG constant-set paint controls did not become ready')
+  } finally {
+    readDOMMethod(svg, 'remove')()
+    urls.forEach((url) => URL.revokeObjectURL(url))
+  }
+}
