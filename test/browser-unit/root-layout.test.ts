@@ -167,3 +167,19 @@ cascadeCases.forEach((kind) => {
     }
   })
 })
+
+test('selected inline end priorities preserve the native source border-box snapshot', async () => {
+  const fixture = await import(/* @vite-ignore */ moduleURL)
+  const result = await fixture.checkAmbiguousMarginEnd(
+    api,
+    readNative,
+    async (record: unknown) => {
+      await commands.recordScrollbarBoxEvidence(JSON.stringify(record))
+    },
+  )
+  expect(result.sourceComputedEnd).toBe('12px')
+  expect(result.cloneEnd).toBe('12px')
+  expect(result.cloneEndPriority).toBe('important')
+  expect(result.sourceUnchanged).toBe(true)
+  expect(result.nativeDifferentChannels).toBe(0)
+})

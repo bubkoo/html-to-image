@@ -642,3 +642,68 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
     scene.remove()
   }
 }
+
+// Independent before control: the end is authored inline; selecting no
+// computed properties must not make that unrelated end block top normalization.
+export async function checkAmbiguousMarginEnd(api, readNative, record) {
+  const { stage, root } = createScene([
+    'ambiguous-selected-end',
+    'display:block',
+    '',
+    true,
+  ])
+  const child = root.firstElementChild
+  child.style.setProperty('margin-bottom', '12px', 'important')
+  child.style.setProperty('margin-block-end', '24px')
+  const before = stage.outerHTML
+  const sourceComputedEnd = getComputedStyle(child).marginBottom
+  let cloneEnd, cloneEndPriority, cloneTop
+  const renderer = api.createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    includeStyleProperties: [],
+    onCloneNode(source, copy) {
+      if (source !== child) return
+      cloneTop = copy.style.marginTop
+      cloneEnd = copy.style.marginBottom
+      cloneEndPriority = copy.style.getPropertyPriority('margin-bottom')
+    },
+  })
+  let capture
+  try {
+    const native = await readNative(root.id)
+    capture = await renderer.capture(root)
+    const actual = await capture.toImageData()
+    const frozenSVG = await capture.toSvg()
+    const result = {
+      sourceComputedEnd,
+      cloneTop,
+      cloneEnd,
+      cloneEndPriority,
+      sourceUnchanged: stage.outerHTML === before,
+      nativeDifferentChannels: differences(native, actual),
+    }
+    const png = (image) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      canvas.getContext('2d').putImageData(image, 0, 0)
+      return canvas.toDataURL().split(',')[1]
+    }
+    await record({
+      ...result,
+      engine: 'root-ambiguous-end',
+      kind: crypto.randomUUID(),
+      userAgent: navigator.userAgent,
+      sourceHTML: before,
+      frozenSVG,
+      native: png(native),
+      capture: png(actual),
+    })
+    return result
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    stage.remove()
+  }
+}
