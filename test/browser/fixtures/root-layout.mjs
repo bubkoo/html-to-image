@@ -1,4 +1,5 @@
 let sequence = 0
+const marginUnrelated = String.raw`--quoted-witness:"escaped \";{}";--uri-witness:url("data:image/svg+xml,%3Csvg/%3E");/* unrelated ;{} */`
 
 export const rootLayoutCases = [
   ['zero-margin', 'margin:0'],
@@ -376,6 +377,7 @@ export const rootMarginCascadeCases = [
   'removed-style-new16',
   'unknown-late-layer',
   'unknown-late-duplicate',
+  'comments-uri',
 ]
 
 export async function checkRootMarginCascade(api, kind, readNative, record) {
@@ -400,6 +402,8 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
   const a = `#${root.id}.a`,
     b = `#${root.id}.b`
   let css = `${b}{margin:24px!important}#${root.id}.red{color:red}`
+  if (kind === 'comments-uri')
+    css = `${b}{margin:24px!important;${marginUnrelated}}#${root.id}.red{color:red}`
   if (kind === 'loser-winner')
     css = `${a}{margin:16px!important}${b}{margin:24px!important}`
   if (kind === 'equal-loser-winner')
@@ -601,6 +605,16 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
             'image/svg+xml',
           )
           .querySelector('style')?.textContent === authorStyleText,
+      unrelatedBytesPreserved:
+        kind !== 'comments-uri' ||
+        Array.from(
+          new DOMParser()
+            .parseFromString(
+              decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+              'image/svg+xml',
+            )
+            .querySelectorAll('style'),
+        ).some((node) => node.textContent.includes(marginUnrelated)),
       userAgent: navigator.userAgent,
     }
     if (record) {

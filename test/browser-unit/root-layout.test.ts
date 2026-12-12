@@ -127,6 +127,7 @@ const cascadeCases = [
   'removed-style-new16',
   'unknown-late-layer',
   'unknown-late-duplicate',
+  'comments-uri',
 ]
 
 cascadeCases.forEach((kind) => {
@@ -142,6 +143,10 @@ cascadeCases.forEach((kind) => {
     )
     expect(result.sourceUnchanged).toBe(true)
     expect(result.rawStyleAtHook).toBe(true)
+    if (kind === 'comments-uri') {
+      expect(result.hasPrivateMath).toBe(true)
+      expect(result.unrelatedBytesPreserved).toBe(true)
+    }
     if (
       kind === 'removed-style-new16' ||
       kind === 'unknown-late-layer' ||

@@ -24,6 +24,10 @@ async function readNative(id: string) {
   'containment-variable-fallback',
   'style-observer-fallback',
   'pseudo-fallback',
+  'cascade-class-content',
+  'style-media-fallback',
+  'style-type-fallback',
+  'style-inherit-fallback',
 ].forEach((kind) => {
   test(`content visibility contract ${kind}`, async () => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
@@ -46,7 +50,9 @@ async function readNative(id: string) {
     expect(result.visibilityAtHook).toBe('auto')
     expect(result.unrelatedBytesPreserved).toBe(true)
     expect(result.linkPreserved).toBe(true)
-    if (kind === 'comments-strings-list') {
+    expect(result.sheetMetadataPreserved).toBe(true)
+    expect(result.nonTargetDeclarationsPreserved).toBe(true)
+    if (kind === 'comments-strings-list' || kind === 'cascade-class-content') {
       expect(result.privateCascade).toBe(true)
       expect(result.differentChannels).toBe(0)
       expect(result.alphaDifferentPixels).toBe(0)
@@ -55,6 +61,17 @@ async function readNative(id: string) {
       expect(result.privateCascade).toBe(false)
       expect(result.userSheetPreserved).toBe(true)
       expect(result.allTargetDeclarationsPreserved).toBe(true)
+    }
+    if (kind === 'cascade-class-content') {
+      expect(result.nativeFinalVisibility).toBe('auto')
+      expect(result.nativeFinalContainment).toBe('content')
+      expect(result.nativeWitnessContainment).toBe('content')
+    }
+    if (kind === 'style-inherit-fallback') {
+      expect(result.nativeFinalVisibility).toBe('visible')
+      expect(result.nativeTopInset).toBe(24)
+      expect(result.differentChannels).toBe(0)
+      expect(result.alphaDifferentPixels).toBe(0)
     }
   })
 })
