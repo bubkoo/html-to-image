@@ -246,6 +246,7 @@ import { readFile } from 'node:fs/promises'
 
 const cases = [
   'ESM import and basic PNG',
+  'React Flow export preserves CSS-styled SVG edges',
   'UMD global and pixels',
   'empty video preserves background and border',
   'canvas snapshot pixels',

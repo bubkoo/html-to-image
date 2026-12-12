@@ -24,6 +24,7 @@
     import { checkFontMetrics } from './fixtures/font-metrics.mjs'
     import { checkIframeFonts } from './fixtures/iframe-fonts.mjs'
     import { checkCaptureLifetime } from './fixtures/capture-lifetime.mjs'
+    import { checkReactFlowExport } from './fixtures/react-flow-export.mjs'
     import { createEmptyVideoFixture } from './fixtures/empty-video.mjs'
     import {
       checkRasterRetry,
@@ -140,6 +141,10 @@
       if (pixel(image, 16, 16).join(',') !== '255,0,0,255') {
         throw new Error(`center pixel ${pixel(image, 16, 16)}`)
       }
+    })
+
+    await test('React Flow export preserves CSS-styled SVG edges', async () => {
+      await checkReactFlowExport(toPng)
     })
 
     await test('UMD global and pixels', async () => {
