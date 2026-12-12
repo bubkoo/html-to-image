@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>button,a{min-height:44px;display:inline-block;padding:12px}</style><title>Blob preview check</title><link rel="icon" href="data:,">
+<div id="my-node" style="width:32px;height:20px;background:red"><div style="margin-left:16px;width:16px;height:20px;background:blue"></div></div>
+<button id="generate" disabled>Generate preview link</button><div id="preview-links"></div><button id="discard" disabled>Discard preview</button><pre id="status">Ready to generate</pre>
+<script type="module">
+import * as htmlToImage from '/es/index.js';
+async function createPreviewLink(node, container) {
+  const blob = await htmlToImage.toBlob(node);
+  if (!blob) throw new Error('PNG encoding returned no Blob');
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Open PNG preview';
+  container.appendChild(link);
+
+  return () => {
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+}
+let discardPreview;
+const generate = document.querySelector('#generate');
+const discard = document.querySelector('#discard');
+const status = document.querySelector('#status');
+generate.addEventListener('click', async () => {
+  generate.disabled = true;
+  try {
+    discardPreview = await createPreviewLink(document.querySelector('#my-node'), document.querySelector('#preview-links'));
+    discard.disabled = false;
+    status.textContent = 'Preview link ready';
+  } catch (error) { status.textContent = 'FAIL ' + error.message; }
+});
+discard.addEventListener('click', () => {
+  discardPreview();
+  discard.disabled = true;
+  generate.disabled = false;
+  status.textContent = 'Preview discarded';
+});
+generate.disabled = false;
+window.__previewReady = true;
+</script></html>
