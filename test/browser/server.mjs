@@ -1,3 +1,4 @@
+import { svgPaintURLTokenServer } from './fixtures/svg-paint-url-tokens-server.mjs'
 import { svgResponseURLServer } from './fixtures/svg-response-url-server.mjs'
 import { videoReadinessServer } from './fixtures/video-readiness-server.mjs'
 import { createServer } from 'node:http'
@@ -26,6 +27,7 @@ const types = {
 const resourcePolicy = resourcePolicyServer(root)
 
 const serve = async (request, response) => {
+  if (svgPaintURLTokenServer(request, response)) return
   if (svgResponseURLServer(request, response)) return
   if (videoReadinessServer(request, response)) return
   if (await resourcePolicy(request, response)) return
