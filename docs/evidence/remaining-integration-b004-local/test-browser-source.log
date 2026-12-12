@@ -1,0 +1,69 @@
+
+> html-to-image@1.11.13 test:browser:source /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+> vitest run --config vitest.browser.config.mts
+
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+
+ ❯ |firefox| test/browser-unit/svg-fragment-paint.test.ts (40 tests | 1 failed) 7059ms
+   × HTTP relative paint external-smil-dependency-timed keeps native output and source declarations 238ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |firefox| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency-timed keeps native output and source declarations
+AssertionError: expected 800 to be +0 // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/svg-fragment-paint.test.ts/HTTP-relative-paint-external-smil-dependency-timed-keeps-native-output-and-source-declarations.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 800[39m
+
+ ❯ test/browser-unit/svg-fragment-paint.test.ts:148:47
+    146|         // This assertion deliberately makes no native-fidelity claim.
+    147|         expect(result.legacyFallbackPreserved).toBe(true)
+    148|       } else expect(result.differentChannels).toBe(0)
+       |                                               ^
+    149|     } finally {
+    150|       frame.onload = null
+ ❯ async*createTaskCollector/taskFn.each/</</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:5319:71
+ ❯ withFixtures/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:4120:35
+ ❯ withAwaitAsyncAssertions/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:5237:26
+ ❯ withCancel/runWithCancel/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:5725:22
+ ❯ runWithCancel node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:5720:10
+ ❯ withTimeout/runWithTimeout/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:5709:22
+ ❯ runWithTimeout node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:5673:10
+ ❯ runTest/</</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6245:64
+ ❯ run node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:3857:24
+ ❯ limiterFn node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:3867:59
+ ❯ runTest/</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6245:57
+ ❯ runTest/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6245:13
+ ❯ async*callAroundEachHooks/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6122:37
+ ❯ callAroundHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6012:9
+ ❯ callAroundEachHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6122:8
+ ❯ runTest node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6233:10
+ ❯ async*runSuiteChild/</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6458:45
+ ❯ run node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:3857:24
+ ❯ limiterFn node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:3867:59
+ ❯ runSuiteChild/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6458:31
+ ❯ runSuiteChild node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6450:32
+ ❯ runSuite/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6414:41
+ ❯ async*callAroundHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6012:9
+ ❯ callAroundAllHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6114:8
+ ❯ runSuite node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6397:10
+ ❯ async*runFiles/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6481:20
+ ❯ runFiles node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6478:16
+ ❯ startTests node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=d3417dd1:6514:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 222 passed | 2 skipped (225)
+      Tests  1 failed | 2558 passed | 60 skipped (2619)
+   Start at  06:44:48
+   Duration  20.81s (worker 91%, tests 8%, import 1%)
+
+ ELIFECYCLE  Command failed with exit code 1.

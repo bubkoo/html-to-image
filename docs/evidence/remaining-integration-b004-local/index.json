@@ -1,0 +1,81 @@
+{
+  "head": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+  "sourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "UMD": {
+    "bytes": 201576,
+    "sha256": "25ba80a14324dc72d5c011c26a0ee20e35940886796f04f7eecb89bb473017d2"
+  },
+  "sourceCount": 40,
+  "inputCount": 414,
+  "inputBytesUnchanged": true,
+  "beforeAndAfterManifestSHA256": {
+    "inputs-before.json": "0f186977bd07d17484d7fa6ab91147ad222b9cadb9e422ae596c4a28fe3397a2",
+    "inputs-after.json": "0f186977bd07d17484d7fa6ab91147ad222b9cadb9e422ae596c4a28fe3397a2"
+  },
+  "results": {
+    "coverage": {
+      "passed": 2678,
+      "failed": 0,
+      "skipped": 60
+    },
+    "source": {
+      "passed": 2558,
+      "failed": 1,
+      "skipped": 60,
+      "onlyFailure": "firefox external-smil-dependency-timed: 800 native different channels; original zero assertion retained"
+    },
+    "packages": {
+      "passed": 478,
+      "failed": 0,
+      "skipped": 2
+    }
+  },
+  "allStagesPassed": false,
+  "newNestedMarginContracts": {
+    "source": 45,
+    "packages": 12,
+    "allPassed": true,
+    "packageSceneCount": 90
+  },
+  "gcFailure": false,
+  "files": {
+    "package-excerpt.log": {
+      "bytes": 1880,
+      "sha256": "55166927579dcbd890ff7fef21df2e24e901847294549abf202706b7804cfa88"
+    },
+    "test-package.log": {
+      "bytes": 230,
+      "sha256": "bbc70e03feb5267d2973756743794253f85095d35585b2a1214e9510431edf70"
+    },
+    "test-browser-types.log": {
+      "bytes": 165,
+      "sha256": "8ae639a07d13c06ab87ef8823b08735428ffd90eef133d798e14447c83570e86"
+    },
+    "test-coverage.log": {
+      "bytes": 826,
+      "sha256": "ee80c44f45a3686dee99638bc302b9f6a5f99ec8be4cbd7901a92f16b9da5771"
+    },
+    "lint-check.log": {
+      "bytes": 369,
+      "sha256": "be9908605fcf41b4220f93a4cd813fb9260486dc560ae94ed88ff568640f131b"
+    },
+    "test-browser-source.log": {
+      "bytes": 5661,
+      "sha256": "15e5ce152519634a33e2687ae22c49137ef5e38752b0195f41ec7757435838a2"
+    },
+    "receipt.json": {
+      "bytes": 3226,
+      "sha256": "34abff66261a4c59bc40384f9b119ad27f0f9f92f159be270d39d3b0a4570262"
+    },
+    "build.log": {
+      "bytes": 1198,
+      "sha256": "3c7f276a281fada2a50e9dfb9f19eabb83d0766b909d66058c19366bf07c8599"
+    }
+  },
+  "limits": [
+    "Package log is a public excerpt; original full log SHA is in receipt.json.",
+    "Full before/after input and generated artifact manifests remain in the private original run directory.",
+    "The source failure is timed; prior CI ad502 had a different ordinary external-smil-dependency failure. Do not combine their case labels.",
+    "No physical phone or new remote CI is represented by this local result."
+  ]
+}

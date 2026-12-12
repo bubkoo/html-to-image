@@ -1,0 +1,159 @@
+{
+  "tracePath": "/Users/bytedance/.codex/worktrees/root-margin-end-ambiguity/html-to-image/output/playwright/ci-49031737205/test-results/package-built-UMD-parent-H-86562--different-base-HTTP-source-firefox/trace.zip",
+  "traceSHA256": "2c36ddff4eb683bb848b17968c13d7b504b6ad9853a1f3a749390fa41b85bc32",
+  "context": {
+    "version": 10,
+    "type": "context-options",
+    "origin": "library",
+    "browserName": "firefox",
+    "playwrightVersion": "1.64.1",
+    "options": {
+      "noDefaultViewport": false,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "screen": {
+        "width": 1920,
+        "height": 1080
+      },
+      "ignoreHTTPSErrors": false,
+      "javaScriptEnabled": true,
+      "bypassCSP": false,
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:157.0) Gecko/20100101 Firefox/157.0",
+      "locale": "en-US",
+      "offline": false,
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "forcedColors": "none",
+      "acceptDownloads": "accept",
+      "contrast": "no-preference",
+      "baseURL": "http://127.0.0.1:4173",
+      "serviceWorkers": "allow",
+      "selectorEngines": [],
+      "testIdAttributeName": "data-testid"
+    },
+    "platform": "linux",
+    "wallTime": 1797113657299,
+    "monotonicTime": 401638.287,
+    "sdkLanguage": "javascript",
+    "testIdAttributeName": "data-testid",
+    "title": "package.test.ts:1889 \u203a built UMD parent HTML API preserves a different-base HTTP source"
+  },
+  "constantNativeScreenshotIntervals": [
+    {
+      "callId": "jqyy@16332",
+      "startedUTC": "2026-12-12T22:14:17.942662+00:00",
+      "endedUTC": "2026-12-12T22:14:17.951652+00:00"
+    },
+    {
+      "callId": "jqyy@16337",
+      "startedUTC": "2026-12-12T22:14:18.142193+00:00",
+      "endedUTC": "2026-12-12T22:14:18.150925+00:00"
+    }
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4173/dist/html-to-image.js",
+      "frameId": "frame@29f122e838cc1f80feba2ea0178fe0a2",
+      "resourceType": "script",
+      "referer": "http://127.0.0.1:4173/test/browser/umd.html",
+      "secFetchDest": "script",
+      "status": 200,
+      "bytes": null,
+      "sha256": null,
+      "matchesCurrentFixtureBytes": null,
+      "startedUTC": "2026-12-12T22:14:17.552Z",
+      "HTTPdurationMs": 0.902,
+      "redirect": ""
+    },
+    {
+      "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/page.html",
+      "frameId": "frame@34a4d99312d9349e6031f520f364ba99",
+      "resourceType": "document",
+      "referer": "http://127.0.0.1:4173/test/browser/umd.html",
+      "secFetchDest": "iframe",
+      "status": 200,
+      "bytes": 147,
+      "sha256": "289347cfce50a2625d754c1cb3223049319fc33c78ae2def611c012f00095975",
+      "matchesCurrentFixtureBytes": true,
+      "startedUTC": "2026-12-12T22:14:17.637Z",
+      "HTTPdurationMs": 1.2229999999999999,
+      "redirect": ""
+    },
+    {
+      "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint.mjs",
+      "frameId": "frame@34a4d99312d9349e6031f520f364ba99",
+      "resourceType": "script",
+      "referer": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/page.html",
+      "secFetchDest": "script",
+      "status": 200,
+      "bytes": null,
+      "sha256": null,
+      "matchesCurrentFixtureBytes": null,
+      "startedUTC": "2026-12-12T22:14:17.653Z",
+      "HTTPdurationMs": 1.8010000000000002,
+      "redirect": ""
+    },
+    {
+      "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+      "frameId": "frame@34a4d99312d9349e6031f520f364ba99",
+      "resourceType": "other",
+      "referer": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/page.html",
+      "secFetchDest": "image",
+      "status": 200,
+      "bytes": 474,
+      "sha256": "062ec58d09a060605be4c38dba20bf5f8bdfc33a931f3581805f9ce055f65722",
+      "matchesCurrentFixtureBytes": true,
+      "startedUTC": "2026-12-12T22:14:17.937Z",
+      "HTTPdurationMs": 0.651,
+      "redirect": ""
+    },
+    {
+      "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/assets/animated-dependency-sprite.svg",
+      "frameId": "frame@34a4d99312d9349e6031f520f364ba99",
+      "resourceType": "other",
+      "referer": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/page.html",
+      "secFetchDest": "image",
+      "status": 200,
+      "bytes": 268,
+      "sha256": "1d59522f9478f05a32a8b22e6e04f8106f1e14cd19909b0995f6d9b5806b680b",
+      "matchesCurrentFixtureBytes": true,
+      "startedUTC": "2026-12-12T22:14:17.942Z",
+      "HTTPdurationMs": 0.864,
+      "redirect": ""
+    },
+    {
+      "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+      "frameId": "frame@29f122e838cc1f80feba2ea0178fe0a2",
+      "resourceType": "fetch",
+      "referer": "http://127.0.0.1:4173/test/browser/umd.html",
+      "secFetchDest": "empty",
+      "status": 200,
+      "bytes": 474,
+      "sha256": "062ec58d09a060605be4c38dba20bf5f8bdfc33a931f3581805f9ce055f65722",
+      "matchesCurrentFixtureBytes": true,
+      "startedUTC": "2026-12-12T22:14:18.014Z",
+      "HTTPdurationMs": 1.004,
+      "redirect": ""
+    },
+    {
+      "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/assets/animated-dependency-sprite.svg",
+      "frameId": "frame@29f122e838cc1f80feba2ea0178fe0a2",
+      "resourceType": "fetch",
+      "referer": "http://127.0.0.1:4173/test/browser/umd.html",
+      "secFetchDest": "empty",
+      "status": 200,
+      "bytes": 268,
+      "sha256": "1d59522f9478f05a32a8b22e6e04f8106f1e14cd19909b0995f6d9b5806b680b",
+      "matchesCurrentFixtureBytes": true,
+      "startedUTC": "2026-12-12T22:14:18.095Z",
+      "HTTPdurationMs": 0.8520000000000001,
+      "redirect": ""
+    }
+  ],
+  "interpretation": "Native A/B image responses belong to source iframe, distinct from later parent API fetches;200/no redirect and bodies equal current fixtures. B transfer completed during first screenshot call and about208ms before second screenshot returned; source remained blue. HTTP completion does not expose internal SMIL instance state. Selected trace does not retain UMD body bytes."
+}

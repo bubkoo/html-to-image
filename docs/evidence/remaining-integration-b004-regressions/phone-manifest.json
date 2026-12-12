@@ -1,0 +1,126 @@
+{
+  "schema": "phone-cdn-svg-four-case-v1",
+  "status": "prepared-only; no browser/device acceptance yet",
+  "runtimeCommit": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+  "runtimeSourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "runtimeSHA256": "25ba80a14324dc72d5c011c26a0ee20e35940886796f04f7eecb89bb473017d2",
+  "runtimeBytes": 201576,
+  "runtimeBuildPath": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/dist/html-to-image.js",
+  "fixtureCommit": "b68c4678250de57f49e2452da91b4ff4184d1d66",
+  "fixtureOriginalSHA256": "be06c05561e31f7c50c6731a98873af952b92d060925d633079d911e96d56623",
+  "fixtureAdapterSHA256": "a2cdb11531d86df51ce5e9063272ca2faab371f5c7fe1bfb61e1aa8b9abb4795",
+  "identityBoundary": "Injected final UMD and pinned fixture resources have separate recorded identities. No historical 441c/0346 desktop or phone result validates this payload.",
+  "shell": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-fragment-paint.svg",
+  "libraryBase": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-fragment-paint.svg",
+  "sourceBase": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-relative-paint/page.html",
+  "cases": [
+    {
+      "id": "source-local--external-smil-dependency",
+      "topology": "source-local",
+      "kind": "external-smil-dependency"
+    },
+    {
+      "id": "source-local--external-smil-dependency-timed",
+      "topology": "source-local",
+      "kind": "external-smil-dependency-timed"
+    },
+    {
+      "id": "parent-html--external-smil-dependency",
+      "topology": "parent-html",
+      "kind": "external-smil-dependency"
+    },
+    {
+      "id": "parent-html--external-smil-dependency-timed",
+      "topology": "parent-html",
+      "kind": "external-smil-dependency-timed"
+    }
+  ],
+  "bootstrapSHA256": "42a03f2a06fa2d40b7020d18b790fa7b19ee3f76df17e06bb507ceea2495f505",
+  "resources": [
+    {
+      "url": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-relative-paint/sprite.svg",
+      "bytes": 279,
+      "sha256": "f4609af935f95c2a239ab7c50c6561e33b7cb62028fa567e7b24ad9ab63eb9d4"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-relative-paint/assets/sprite.svg",
+      "bytes": 1286,
+      "sha256": "23954bb59dc70a19b2d5f9f98882854d71a7ff55098d517d6c79fdb79708e70e"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+      "bytes": 474,
+      "sha256": "062ec58d09a060605be4c38dba20bf5f8bdfc33a931f3581805f9ce055f65722"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-relative-paint/assets/assets/animated-dependency-sprite.svg",
+      "bytes": 268,
+      "sha256": "1d59522f9478f05a32a8b22e6e04f8106f1e14cd19909b0995f6d9b5806b680b"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg",
+      "bytes": 471,
+      "sha256": "f7c3b96bd98601c28f8a112054fbbe8f47831dd76fdedd982f4dab012e67cb32"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/bubkoo/html-to-image@b68c4678250de57f49e2452da91b4ff4184d1d66/test/browser/fixtures/svg-relative-paint/assets/assets/timed-dependency-sprite.svg",
+      "bytes": 276,
+      "sha256": "c26b685be08eacf46594cc1774b12b273dd69af854712b41394f5ba404c039cb"
+    }
+  ],
+  "resourceMode": "preloaded-resource-subset; not cold fixture HTTP input",
+  "topology": "Neutral SVG shell contains HTML library iframe; that HTML contains a different-base source HTML iframe. Exact UMD is separately evaluated in both HTML documents, never the XML shell. All four fixtures execute in the same source document; only the selected API realm differs.",
+  "adaptations": [
+    "Reuse original integrated adapt(relative) by AST: deterministic UUID, pixelRatio3, raw actual image recording, full palette/center/dimension checks in DPR3 physical units.",
+    "Exactly two root-relative fixture URL prefixes replaced with pinned CDN directory prefix; source SVG bytes unchanged.",
+    "Source-local cases now share the nested HTML source geometry with parent-html cases for a matched API-realm differential; historical two-case topology remains unchanged in its original directory.",
+    "Six listed same-origin resources fetch-preloaded once to terminal200/full body/length/SHA256. This is an explicitly preloaded subset, not the original cold input.",
+    "Original independent native palettes and full RGBA comparison retained; only bridge state is polled. One RAF before each native read; no expected-pixel readiness polling."
+  ],
+  "rawContract": {
+    "cssScene": [
+      60,
+      20
+    ],
+    "pixelRatio": 3,
+    "nativeAndExport": [
+      180,
+      60
+    ],
+    "RGBABytes": 43200,
+    "nativeReadsPerCase": 2,
+    "nativeReadsTotal": 8,
+    "resizing": false,
+    "fullRGBAEqualityRequired": true,
+    "sourceUnchangedRequired": true
+  },
+  "securityBoundary": "No provider/CSP/sandbox override, no network setting changes, no published page, no device/session creation; source/library base and standard HTML documents are read back before scenes and each screenshot.",
+  "unverifiedPhonePreconditions": [
+    "Fresh owned real-iOS session supplied explicitly; no previous SID read.",
+    "Top-level DPR3/scale1/width<500 and two HTML viewport/frame rectangles exact; fail closed without resizing if unavailable."
+  ],
+  "sourceReuse": {
+    "integratedPath": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/device-current-private/integrated-phone.py",
+    "integratedSHA256": "d393cd49f0c3e89c10f953933ecdd7a96945690cf9333358525a8e69f0e7e1ae",
+    "originalBridgePath": "/Users/bytedance/.codex/worktrees/html-v2-acceptance-resume/html-to-image/output/playwright/ios-final-acceptance-20261212/phone-native-runner.py",
+    "originalBridgeSHA256": "f5a88c043538c8eab0458b4949503bb7f2de9d4771f5f65a20c2372f6be2b13d",
+    "selectedPureAdaptFunctionSHA256": "1d69fea2d156c30adcfd56a1a2ab414fefd29488e9d38fc5471c8f204e496e37"
+  },
+  "generatorSHA256": "da5bc8d03eccfcdef519b2d91075fb2ad270c0712354152358ee4f5d16aedb74",
+  "runnerSHA256": "ab6f99f27d9a7ba02b9082a3770fdcb8a66a766b7a317f99ee045c3028c641d1",
+  "bridgeLoaderSHA256": "6850bb317a00c7174d54f82c94d7009e8ffe4ea946965e2ddeb0b3ecd0a827fe",
+  "deviceOrBrowserLaunched": false,
+  "sessionFileRead": false,
+  "networkSettingsChanged": false,
+  "rootHead": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+  "combinedSourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "buildVerification": {
+    "receiptPath": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/final-integration-b004-full/receipt.json",
+    "snapshot": "build-receipt-at-preparation.json",
+    "snapshotSHA256": "59ba054086614edae0743f561545e78e28c614e7991e62fae54022281d44bc66",
+    "buildExitCode": 0,
+    "buildLogSHA256": "3c7f276a281fada2a50e9dfb9f19eabb83d0766b909d66058c19366bf07c8599"
+  },
+  "SMILBoundary": "External constant dependency Firefox mismatch remains unresolved outside qualified domain; original strict4case/8PNG/rawRGBA expectations unchanged. No desktop or phone acceptance has run for this payload.",
+  "phoneStatus": "Prepared only; USB unavailable and no fresh session supplied. No old SID read, no driver/session/browser started."
+}

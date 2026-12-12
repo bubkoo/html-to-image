@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "commit": "a5af6e48873ac9bcfb8d2f82adf68fecd5c8d601",
+  "base": "ad502b847b6a48590f2588d0d6528045042b7874",
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "change": "Remove only project --disable-features args from Vitest and Playwright launch options; retain ignoreDefaultArgs hide-scrollbars. Preserve upstream Chromium feature defaults instead of copying a private upstream flag list.",
+  "diff": {
+    "files": [
+      "vitest.browser.config.mts",
+      "playwright.config.ts"
+    ],
+    "insertions": 0,
+    "deletions": 4,
+    "noProductionOrOracleChanges": true
+  },
+  "originalLinuxFailure": {
+    "run": 49031737205,
+    "testedMerge": "73e5db75f9ab1c41b86d8c310536571c80cd2fab",
+    "coverage": {
+      "pass": 2564,
+      "fail": 12,
+      "skip": 60
+    },
+    "evidence": "opaque OWN output/playwright/ci-49031737205/scrollbar-resource-summary.json",
+    "meaning": "Native linked styles loaded; capture marked entry.css GET then generic Failed to fetch with no capture theme/child request. Native pixel and warning assertions preserved."
+  },
+  "configurationProof": {
+    "installedPlaywright": "1.64.1",
+    "chromium": "156.0.8078.4 revision1248",
+    "installedBundleSHA256": "829521b67ed7be90c7d6d6098ff39f2241562d47e4ad7ccab13710924a56001d",
+    "installedSourceLocations": {
+      "defaultMitigations": "coreBundle.js36189-36193",
+      "defaultDisableArgument": "coreBundle.js36228",
+      "appendUserArguments": "coreBundle.js44757-44787",
+      "interceptedPreflightHandling": "coreBundle.js37577-37595"
+    },
+    "actualArgv": "argv-excerpts.json",
+    "before": "Default long disable-features argument plus later project short argument",
+    "after": "Exactly one upstream default disable-features argument including AvoidCorsURLLoaderRestartOnRedirect and BlockOriginHeaderModificationOnRedirect",
+    "chromiumParsingReference": "https://raw.githubusercontent.com/chromium/chromium/156.0.8078.4/base/command_line.h lines3-8 (duplicate switch uses last value)",
+    "upstreamIssueReference": "https://github.com/microsoft/playwright/issues/43242 (installed bundle references this interception/preflight/redirect regression)",
+    "argvExcerptsSHA256": "2a6c498c9ba3ae48ac691f391435d2c3facfec0c83c1e8c73d5077b524ee55d0"
+  },
+  "localChecks": {
+    "baselineC2Coverage": {
+      "passed": 2,
+      "failed": 0
+    },
+    "forcedFeatureC2": {
+      "passed": 2,
+      "failed": 0,
+      "meaning": "Mac did NOT reproduce the Linux abort; no causal red-to-green claim"
+    },
+    "cdpObservationAttempt": {
+      "failed": 2,
+      "meaning": "Pre-test Browser.getBrowserCommandLine unsupported because enable-automation is absent; retained separately as harness-only, excluded from product counts"
+    },
+    "restoredSourceCoverage": {
+      "passed": 32,
+      "failed": 0,
+      "meaning": "Original full scrollbar stylesheet test, same strict nativeRGBA, warning assertions and Chromium stable-gutter reserve=true"
+    },
+    "builtPackage": {
+      "passed": 6,
+      "failed": 0,
+      "entries": [
+        "ESM",
+        "UMD"
+      ],
+      "groups": [
+        "native-scroll",
+        "native-scrollbars",
+        "style-resources"
+      ],
+      "engine": "chromium",
+      "note": "Original denial/resource-warning negative controls remain in these groups; raw stderr retained."
+    },
+    "build": "passed once, actual current source rebuilt",
+    "browserTypes": "passed",
+    "lintFormat": "passed",
+    "normalHooks": "passed",
+    "testedConfigBytesUnchangedByHooks": true
+  },
+  "UMD": {
+    "bytes": 200937,
+    "sha256": "143e76a6115659c71acfe02cccd1824d14ba3272d4ce2484ec9c1c6e8d094206"
+  },
+  "logs": {
+    "types.log": {
+      "bytes": 161,
+      "sha256": "db6ee44a93dfde6063cd0a5a2aa12c249f49333e882a3cc70db857c1b80f0385"
+    },
+    "local-coverage.log": {
+      "bytes": 592,
+      "sha256": "be0fdab162bbee295ff697f9fa59a2f6e38a434082bdbc8ff47f78a0aa00513f"
+    },
+    "candidate-package.log": {
+      "bytes": 6333,
+      "sha256": "e62ad9a231b4d338a4f9528c0bec7dc18bfc8fdf584e21dd8bbf98967a4bf020"
+    },
+    "candidate-build.log": {
+      "bytes": 1170,
+      "sha256": "87a96e3ac74873a041fd5cc4b3ca100fcbda3fcd411e67197464324a26a154ce"
+    },
+    "defaults-restored-coverage.log": {
+      "bytes": 4670,
+      "sha256": "0f05c29741c11a2305ffe67d8955b66581f02839fc2b560faad35fd9c392438f"
+    },
+    "commit.log": {
+      "bytes": 862,
+      "sha256": "b0cc162fbffdc111792e6524ea2ba38b8cdf378cfe70fcca3d914b8e0b78754a"
+    },
+    "candidate-types.log": {
+      "bytes": 161,
+      "sha256": "db6ee44a93dfde6063cd0a5a2aa12c249f49333e882a3cc70db857c1b80f0385"
+    },
+    "force-coverage.log": {
+      "bytes": 4138,
+      "sha256": "3ab594394c0f57320451de5f2160689f5ca25740f491c6cc722435d597d2bdf1"
+    },
+    "package-selected-list.log": {
+      "bytes": 648,
+      "sha256": "8c71304a2d4c43532fe06b082764e1e91122c76f0c61659115f05aa3524ea27b"
+    },
+    "force-cdp-harness-error.log": {
+      "bytes": 2194,
+      "sha256": "9412af703e185d3d957e63c2f0f41101fb93a655bccb3ec7c722dc8dc827e91d"
+    }
+  },
+  "limits": [
+    "No Linux replay, CI rerun/dispatch, push, phone or network-setting change.",
+    "Restoring verified upstream defaults fixes a launch-configuration defect; actual Linux12 resolution still needs the next exact CI.",
+    "No source/user-agent condition, retry, new wait, relaxed threshold, changed native oracle or copied upstream feature list.",
+    "Mac force-feature pass and pre-test CDP harness error are not product failure-to-pass evidence.",
+    "Temporary diagnostic test moved into private output, not committed."
+  ],
+  "browsers": "All terminal; source32 and package6 closed cleanly; window explicitly handed to opaque margin39+6.",
+  "testedConfigHashes": {
+    "vitest.browser.config.mts": "55e033e4508d9a7c555f873cb86b6b20a4e87891fcba09c5dc4df53b0e5eb47f",
+    "playwright.config.ts": "d7d1bd5c5c3618897893ff901c71f64a01b6f0117bbeb864445c672375a339de"
+  },
+  "masterBaselineEvidenceUnchanged": {
+    "receiptSHA256": "f5a947c844cfe45379b5762a387c94c0109493f9ec05c4a52f3ebf714cab3e3a",
+    "expected": "f5a947c844cfe45379b5762a387c94c0109493f9ec05c4a52f3ebf714cab3e3a"
+  }
+}

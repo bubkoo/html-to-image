@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "task": "Independent read-only review of Firefox external sibling-SMIL A plus animated paint dependencyB fidelity boundary",
+  "evidenceHead": "ad502b847b6a48590f2588d0d6528045042b7874",
+  "evidenceSourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "currentRootHeadAtReview": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+  "sourceModulesEqualEvidenceAndCurrentRoot": {
+    "src/svg-references.ts": "7f6b4dc3c6e4e62d20732b4031a8ab396201ac2c2e40870bb0a532bcca615f3a",
+    "src/svg-smil-policy.ts": "33dd5232f87fb3412e51daeb1adf15a0fedfdab658e8e8321e2fa5521138eb09",
+    "src/svg-style-scope.ts": "c3de8f358740064006a718ab537156721e129f10747a0ebe1be24bf175bf2bd1",
+    "src/svg-relative-paint.ts": "7403072bad27e23e9fa42b26a621ba27c405a27af7d9f8551f909c89f162ede1",
+    "src/webkit-fractional-grid.ts": "faa1faba29fec59ef79e2ee846dda2901f05469647394a36c1ad83467a05e810"
+  },
+  "rawEvidence": {
+    "mac-baseline.json": {
+      "path": "/Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image/output/playwright/ff-svg-constant-dependency-ca9-20261213/mac-baseline.json",
+      "bytes": 155489,
+      "sha256": "2dc457f80c9cf5afdf0b275ec5d1ac00b255d42fb57f17efc3aae94bf6b379d0"
+    },
+    "native-before-after-receipt.json": {
+      "path": "/Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image/output/playwright/ff-svg-constant-dependency-ca9-20261213/native-before-after-receipt.json",
+      "bytes": 1028,
+      "sha256": "300c77e7ded2440ebab71efd08b5a1a731d22ac5b1885c719f8c76c81ede3720"
+    },
+    "mac-event-timeline.json": {
+      "path": "/Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image/output/playwright/ff-svg-constant-dependency-ca9-20261213/mac-event-timeline.json",
+      "bytes": 156901,
+      "sha256": "e88e740f10c65b36f7e2a4c581d80eb5cae6791baf9b8bd149a4641047e22359"
+    },
+    "mac-original-uri.json": {
+      "path": "/Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image/output/playwright/ff-svg-constant-dependency-ca9-20261213/mac-original-uri.json",
+      "bytes": 644666,
+      "sha256": "4ca3dbaa46c49acb34cc9c4e1311163b725b4053bdb57ba47dbd94d977572daf"
+    },
+    "ci-blue-network-receipt.json": {
+      "path": "/Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image/output/playwright/ff-svg-constant-dependency-ca9-20261213/ci-blue-network-receipt.json",
+      "bytes": 6331,
+      "sha256": "a8a40f8c7d018738853b9d6390780f6b04907f5762f1015788b2539757b3cb1c"
+    },
+    "conclusion.md": {
+      "path": "/Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image/output/playwright/ff-svg-constant-dependency-ca9-20261213/conclusion.md",
+      "bytes": 4902,
+      "sha256": "faf7fb584325508fc568c4e62af69220d25330f801e87084be8b4882cc3c26e3"
+    }
+  },
+  "confirmed": {
+    "blueFailure": "Mac native before/after blue-red-green,1200pixelRGBA delta0; export firsttile red,800channels different. CI original source iframe A474/B268 image HTTP200/no redirect, body hashes match later parent fetch/current files; B completed during first screenshot and208ms before second screenshot ended.",
+    "redControls": "Later originalURI controls native red/exportred0 with same globalpolicy. Different privateconfig, IDs, observers, sessions and timing prevent calling these byte-identical full inputs.",
+    "policy": "Both nativecolor states record externalConstantFillSet=true; relativePaint=file/file=false/page=true. Pixel-derived nativeSMILApplied is not direct per-instance animation status.",
+    "existingDomain": "inactiveExternalFillSet requires applied=false; Firefox true stops eligibility. B constant/indefinite set also requires measuredSafari. No proposed override of this gate was implemented."
+  },
+  "implementationBoundary": {
+    "revision": "fdd757a2e09c9471cddf383e64e631e4ce178499 Firefox157 locked release",
+    "closedShadow": {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/svg/SVGUseElement.cpp",
+      "lines": [
+        375,
+        387
+      ],
+      "meaning": "The implementation creates use shadow tree in Closed mode."
+    },
+    "publicIDL": {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/fdd757a2e09c9471cddf383e64e631e4ce178499/dom/webidl/SVGUseElement.webidl",
+      "lines": [
+        10,
+        24
+      ],
+      "meaning": "No exposed instanceRoot or animatedInstanceRoot member; only geometry and URI reference."
+    },
+    "draftCaution": "SVG2 draft says inspectable read-only use shadow; do not infer Firefox157 implements that access.",
+    "notAnImpossibilityProof": "Audited current DOM/URL/policy/resource/geometry signals provide no proved discriminator for the existing instance animated fill. No claim every possible public API is formally impossible."
+  },
+  "decisionBoundary": {
+    "unresolvedSignal": "Actual animated fill of the target rect inside this existing source use instance, or an equivalent observable proved across blue and red states.",
+    "unsafeNarrowFix": "Blindly preserve Bblue or remove frozenred can reverse an already-correct nativeRed/exportRed case. Global A probe or B transfer completion does not prove current winner.",
+    "minimumSafeHandling": "Retain unknown legacy behavior and exact native0 failure evidence; explicitly record this Firefox combination as unresolved for585. Caller-owned static input through existing resources.resolve/onClone is an explicit input choice, not automatic native capture.",
+    "productConflict": "User chose current browser appearance. Replacing that with author animation semantics or a global per-browser guess would change the requirement; delivery scope needs explicit decision if this boundary remains. Root already asked scope choice.",
+    "noFalseCompletion": "Unknown-animation fallback may be a deliberate design disposition but is not full585 fidelity or repair of800."
+  },
+  "noNewSampling": true,
+  "noProductionTestOracleEdits": true,
+  "noBrowserOrGC": true,
+  "noRootTrackedDocsEdits": true
+}

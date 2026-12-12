@@ -1,0 +1,66 @@
+{
+  "diagnostic": "existing original baseline, no new browser run",
+  "nativeBefore": [
+    [
+      0,
+      0,
+      255,
+      255
+    ],
+    [
+      255,
+      0,
+      0,
+      255
+    ],
+    [
+      0,
+      128,
+      0,
+      255
+    ]
+  ],
+  "nativeAfter": [
+    [
+      0,
+      0,
+      255,
+      255
+    ],
+    [
+      255,
+      0,
+      0,
+      255
+    ],
+    [
+      0,
+      128,
+      0,
+      255
+    ]
+  ],
+  "nativeChangedChannels": 0,
+  "actualFirstTile": [
+    255,
+    0,
+    0,
+    255
+  ],
+  "differentChannels": 800,
+  "sourceUnchanged": true,
+  "policy": [
+    {
+      "file": false,
+      "page": true,
+      "whole": false,
+      "fragment": "file",
+      "relativePaint": "file",
+      "dataImports": false,
+      "fileLayers": "ordered",
+      "importLayers": "ordered",
+      "externalConstantFillSet": true
+    }
+  ],
+  "timingLimit": "Original baseline did not install resource/load event observers. Existing before/after proves blue persisted throughout this capture, not final readiness."
+}

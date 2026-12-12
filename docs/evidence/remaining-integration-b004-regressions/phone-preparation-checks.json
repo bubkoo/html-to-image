@@ -1,0 +1,26 @@
+{
+  "status": "prepared-static-only",
+  "rootHead": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+  "sourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "runtimeBytes": 201576,
+  "runtimeSHA256": "25ba80a14324dc72d5c011c26a0ee20e35940886796f04f7eecb89bb473017d2",
+  "buildExitCode": 0,
+  "payloadHashes": {
+    "runtime.js": "25ba80a14324dc72d5c011c26a0ee20e35940886796f04f7eecb89bb473017d2",
+    "fixture-original.mjs": "be06c05561e31f7c50c6731a98873af952b92d060925d633079d911e96d56623",
+    "fixture-adapter.js": "a2cdb11531d86df51ce5e9063272ca2faab371f5c7fe1bfb61e1aa8b9abb4795",
+    "bootstrap.js": "42a03f2a06fa2d40b7020d18b790fa7b19ee3f76df17e06bb507ceea2495f505",
+    "prepare.py": "da5bc8d03eccfcdef519b2d91075fb2ad270c0712354152358ee4f5d16aedb74",
+    "phone-runner.py": "ab6f99f27d9a7ba02b9082a3770fdcb8a66a766b7a317f99ee045c3028c641d1",
+    "bridge-loader.py": "6850bb317a00c7174d54f82c94d7009e8ffe4ea946965e2ddeb0b3ecd0a827fe"
+  },
+  "historicalA0And034AllFilesUnchanged": true,
+  "original4case8PNGRawBridgeAndTopologyUnchanged": true,
+  "pythonASTCompile": true,
+  "ASTBridgeLoadNetworkCalls": 0,
+  "SMILUnresolvedAndOriginalExpectationsRetained": true,
+  "desktopOrDeviceBrowserLaunched": false,
+  "sessionOrDriverStarted": false,
+  "oldSessionFileRead": false,
+  "priorAcceptanceResultsBorrowed": false
+}

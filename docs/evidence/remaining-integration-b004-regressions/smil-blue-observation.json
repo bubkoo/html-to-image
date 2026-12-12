@@ -1,0 +1,50 @@
+{
+  "kind": "ff-constant-b-policy",
+  "nativeMode": "unpainted",
+  "nativeGeometry": "full",
+  "nativeSMILApplied": false,
+  "legacyFallbackPreserved": true,
+  "nativeColor": [
+    0,
+    0,
+    255,
+    255
+  ],
+  "actualColor": [
+    255,
+    0,
+    0,
+    255
+  ],
+  "differentChannels": 800,
+  "sourceUnchanged": true,
+  "engine": "firefox",
+  "policies": [
+    {
+      "file": false,
+      "page": true,
+      "whole": false,
+      "fragment": "file",
+      "relativePaint": "file",
+      "dataImports": false,
+      "fileLayers": "ordered",
+      "importLayers": "ordered",
+      "externalConstantFillSet": true
+    }
+  ],
+  "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+  "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+  "libraryBase": "http://localhost:63315/?sessionId=a83b2bfd-2faf-4720-80ba-2ceb3c6d160d&iframeId=%2FUsers%2Fbytedance%2F.codex%2Fworktrees%2Fsvg-relative-paint-origin%2Fhtml-to-image%2Foutput%2Fplaywright%2Fff-svg-constant-dependency-ca9-20261213%2Fbaseline.test.ts",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+  "platform": "MacIntel",
+  "diagnosticChange": "Transparent measurePolicy return observer only; original scene URLs/DOM/native oracle unchanged",
+  "rawRecord": {
+    "bytes": 155489,
+    "sha256": "2dc457f80c9cf5afdf0b275ec5d1ac00b255d42fb57f17efc3aae94bf6b379d0",
+    "privateOnly": true
+  },
+  "nativePNGs": [
+    "smil-native-0.png",
+    "smil-native-1.png"
+  ]
+}

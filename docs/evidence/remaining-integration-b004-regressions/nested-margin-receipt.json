@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "commit": "dfd4b09afba4006f970e76b5a8420257273dec1b",
+  "base": "c0cfdea76ef75fa8c013483aa146d1a4b05152e6",
+  "baseSourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "sourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "reason": "User confirmed that a color-only callback removes unchanged original24, while explicit16 remains. Static CSS nesting previously fell outside normalization, despite genuine native important24.",
+  "qualifiedDomain": [
+    "Declaration-free static single-compound style containers; native CSSOM structure agrees with tokenized raw spans.",
+    "Existing scalar physical px margin leaf domain. Effective selectors use the existing resolveNestedSelector; raw nested selectors restore margins for non-target elements at their original cascade position.",
+    "No mixed declarations/CSSNestedDeclarations, unknown groups, nesting-layer combination or unknown/external layer context. External parent relations and parent selector lists remain on the original path."
+  ],
+  "original12": {
+    "base": "c0cfdea76ef75fa8c013483aa146d1a4b05152e6",
+    "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+    "beforeArtifacts": [
+      {
+        "path": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/root-margin-nesting-ca9/original.test.ts.txt",
+        "bytes": 2488,
+        "sha256": "63d1ed64328c9c2379c3fd2ab649cb93b8bf6bbc4a0afff0be024e35f1d3b0c9"
+      },
+      {
+        "path": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/root-margin-nesting-ca9/test.log",
+        "bytes": 137004,
+        "sha256": "cc0dedefa0ecb4116827c307ecae4f9e490ee96dec0778ec525d8d632e241634"
+      },
+      {
+        "path": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/root-margin-nesting-ca9/coverage/lcov.info",
+        "bytes": 162989,
+        "sha256": "4d872a2d3dcdd14c5701d00727b644da547c6977584907c1e8ced54e096ae850"
+      }
+    ],
+    "sourceChanges": false,
+    "originalTestCopiedByteIdentically": true,
+    "rootReportedResult": "4 actual CSS-nesting inputs x3 engines=12 failed; original margin24/native green validated; color-only clone expected20x20blue, observed transparent. No rerun performed by this agent.",
+    "staticFinding": "Nested-only important margins are not visited by source CSSOM preflight. Raw nested style blocks are explicitly rejected by the bounded margin parser; this is an existing unsupported normalization domain, not a punctuation-only parser regression."
+  },
+  "sameFixtureCorePair": {
+    "sourceBefore": {
+      "name": "before-shared",
+      "exitCode": 1,
+      "rootMarginSourceSHA256": "6ba7e76c26dadea6daf80c44ede896e14908c463516d54aad1919725aa021131"
+    },
+    "sourceCandidate": {
+      "name": "candidate-shared",
+      "exitCode": 0,
+      "rootMarginSourceSHA256": "1e424b52f43cd4c1a9841a8b421d4a7197272c314ad58deca68aa3f22ebe2e4b"
+    },
+    "candidateSourceTree": "10688e1b65f16be2526558b6c221621766f5a8f3",
+    "testInputs": {
+      "test/browser-unit/root-margin-nesting-contracts.test.ts": "350b8ceff4c775aedfd779fa6f64c881dc48e72c4469faeee796798b1e2151de",
+      "test/browser/fixtures/root-margin-nesting-contracts.mjs": "1d084dcd0c89691fc3619e3ffec8ba7ddf2d81c960f094ab75d0d1a96ddee524"
+    },
+    "before": {
+      "passed": 12,
+      "failed": 27,
+      "filteredOrSkipped": 0,
+      "log": "before-shared.log"
+    },
+    "candidate": {
+      "passed": 39,
+      "failed": 0,
+      "filteredOrSkipped": 0,
+      "log": "candidate-shared.log"
+    },
+    "meaning": "27 genuine color/explicit16/untouched-child failures become green; 12 unknown legacy fallback controls remain green."
+  },
+  "preReviewChecks": {
+    "sourceTree": "10688e1b65f16be2526558b6c221621766f5a8f3",
+    "rootMarginSHA256": "1e424b52f43cd4c1a9841a8b421d4a7197272c314ad58deca68aa3f22ebe2e4b",
+    "relatedSource": {
+      "passed": 288,
+      "failed": 0,
+      "filteredOrSkipped": 0,
+      "log": "related-source.log"
+    },
+    "builtPackage": {
+      "passed": 6,
+      "failed": 0,
+      "scenesPerTest": 13,
+      "entrypoints": [
+        "ESM",
+        "UMD"
+      ],
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "log": "package.log",
+      "UMDSHA256": null,
+      "runtimeHashLimit": "Pre-review built hash was not captured before the later final build; do not assign the final UMD hash to this result."
+    }
+  },
+  "finalReviewChecks": {
+    "sourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+    "source": {
+      "passed": 6,
+      "failed": 0,
+      "filteredOrSkipped": 39,
+      "log": "review-source.log"
+    },
+    "builtPackage": {
+      "passed": 6,
+      "failed": 0,
+      "scenesPerTest": 2,
+      "entrypoints": [
+        "ESM",
+        "UMD"
+      ],
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "log": "package-review.log"
+    },
+    "contracts": [
+      "Ancestor body #root is excluded from the private domain, preserves raw CSS and explicit legacy blue output. This is not an original product red-to-green claim.",
+      "A previously qualified source scene becomes mixed through onClone. finish restores the full original path without partial stylesheet mutation."
+    ],
+    "checks": {
+      "lint": "passed",
+      "browserTypes": "passed",
+      "build": "passed",
+      "consumers": "passed",
+      "normalHooks": "passed; hashed files unchanged"
+    }
+  },
+  "finalHashes": {
+    "src/root-margin-cascade.ts": "1d9152d7ab60000c97b536c93e7a5ce3db54d9aad308ede0961fb9916498d469",
+    "test/browser/fixtures/root-margin-nesting-contracts.mjs": "2dd1329eb701c4630e56449af1e1dc90f51e5239182f00f6fbb17655151e7415",
+    "test/browser-unit/root-margin-nesting-contracts.test.ts": "062b178708a6a75919f78f06a8391b120fc9bd0a62b5f6b5902c62aa639cdb40",
+    "test/browser/package.test.ts": "539a0fae60f7816fd77f62b09343b110cd5de59bc1b4d8dce5e59bc072925fc4",
+    "es/root-margin-cascade.js": "a56d14d3f6e83c7e14ce8ab567aa246467f318b054b5d4b80c4bca93b372e734",
+    "lib/root-margin-cascade.js": "8a5ee2cb815591696d605bebf74bbc86814529e63912553eb084be03e38dd758",
+    "dist/html-to-image.js": "25ba80a14324dc72d5c011c26a0ee20e35940886796f04f7eecb89bb473017d2"
+  },
+  "testFilesOriginalGCUnchanged": true,
+  "sourceAndPackageFixtureShared": true,
+  "wholeFinalAcceptance": "Not run here. Root is performing the integrated full suite once. No new browser/CI/GC/phone run follows this receipt.",
+  "finalLogs": {
+    "lint-final.log": {
+      "bytes": 367,
+      "sha256": "2e3bad561b89f90d6fd8c2567a65a72103c88b35229b9cb851b7a8e302450349"
+    },
+    "types-review.log": {
+      "bytes": 163,
+      "sha256": "e30b24dabde34541fb878ee578430230bafc6931ca5ff22b8d20513ab6c36d47"
+    },
+    "build-review.log": {
+      "bytes": 1184,
+      "sha256": "8f400a4292c3c275890e1a711537a6a0971a44937058f6381cc3259127148654"
+    },
+    "consumers-review.log": {
+      "bytes": 228,
+      "sha256": "56e832d47a1f8bd54a8b02cf4bf93a6c3591179b0f05e93ee9e39a85ffa3ac08"
+    },
+    "review-source.log": {
+      "bytes": 696,
+      "sha256": "9176d56b0630e0a1753b4b3015b6a0c339073588ce2108d3dfd0a62744a6c615"
+    },
+    "package-review.log": {
+      "bytes": 1578,
+      "sha256": "2ecc0854ee00e830d54a49a9aea5b1f336ac33e47698355e2156646e5ec885bc"
+    }
+  }
+}

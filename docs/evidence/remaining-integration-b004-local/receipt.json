@@ -1,0 +1,112 @@
+{
+  "head": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+  "sourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "startedUTC": "2026-12-12T22:43:54.128271+00:00",
+  "inputCount": 414,
+  "node": "v24.11.0",
+  "pnpm": "10.34.9",
+  "stages": [
+    {
+      "name": "lint-check",
+      "command": [
+        "pnpm",
+        "run",
+        "lint:check"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 1.602,
+      "log": "lint-check.log",
+      "logSHA256": "be9908605fcf41b4220f93a4cd813fb9260486dc560ae94ed88ff568640f131b",
+      "invocations": 1
+    },
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 4.944,
+      "log": "build.log",
+      "logSHA256": "3c7f276a281fada2a50e9dfb9f19eabb83d0766b909d66058c19366bf07c8599",
+      "invocations": 1
+    },
+    {
+      "name": "test-browser-types",
+      "command": [
+        "pnpm",
+        "run",
+        "test:browser:types"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 1.476,
+      "log": "test-browser-types.log",
+      "logSHA256": "8ae639a07d13c06ab87ef8823b08735428ffd90eef133d798e14447c83570e86",
+      "invocations": 1
+    },
+    {
+      "name": "test-package",
+      "command": [
+        "pnpm",
+        "run",
+        "test:package"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 2.157,
+      "log": "test-package.log",
+      "logSHA256": "bbc70e03feb5267d2973756743794253f85095d35585b2a1214e9510431edf70",
+      "invocations": 1
+    },
+    {
+      "name": "test-coverage",
+      "command": [
+        "pnpm",
+        "run",
+        "test:coverage"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 42.73,
+      "log": "test-coverage.log",
+      "logSHA256": "ee80c44f45a3686dee99638bc302b9f6a5f99ec8be4cbd7901a92f16b9da5771",
+      "invocations": 1
+    },
+    {
+      "name": "test-browser-source",
+      "command": [
+        "pnpm",
+        "run",
+        "test:browser:source"
+      ],
+      "exitCode": 1,
+      "durationSeconds": 21.832,
+      "log": "test-browser-source.log",
+      "logSHA256": "15e5ce152519634a33e2687ae22c49137ef5e38752b0195f41ec7757435838a2",
+      "invocations": 1
+    },
+    {
+      "name": "test-browser-package",
+      "command": [
+        "pnpm",
+        "run",
+        "test:browser:package"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 308.397,
+      "log": "test-browser-package.log",
+      "logSHA256": "84c1167567d28a3c9b029d617f1bb097184c9d4527825c021e81dd681b178464",
+      "invocations": 1
+    }
+  ],
+  "scope": "One invocation per original stage, sequential. Source and package are run independently after a test failure, matching the diagnostic coverage of current CI. No original assertions, GC budget/count, timeout, retry or skip is changed.",
+  "UMD": {
+    "bytes": 201576,
+    "sha256": "25ba80a14324dc72d5c011c26a0ee20e35940886796f04f7eecb89bb473017d2"
+  },
+  "lcovSHA256": "86e2106303f5bdbd63b8546878797429cd51a6601c931f96e52f702860cdd8fb",
+  "finishedUTC": "2026-12-12T22:50:17.751676+00:00",
+  "headAfter": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+  "sourceTreeAfter": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "inputBytesUnchanged": true,
+  "allStagesPassed": false
+}

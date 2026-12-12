@@ -1,0 +1,56 @@
+{
+  "productionCommit": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+  "sourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "files": {
+    "chromium-defaults-receipt.json": {
+      "bytes": 6194,
+      "sha256": "e6e73d7c20d509369cb6eafe21e30547bde6f3181dd1df08214d86b754bf1363"
+    },
+    "smil-native-0.png": {
+      "bytes": 130,
+      "sha256": "bc46518eb2f67776ab0646dba4d216143ff80fd40417456a39185334f031d242"
+    },
+    "smil-native-1.png": {
+      "bytes": 130,
+      "sha256": "bc46518eb2f67776ab0646dba4d216143ff80fd40417456a39185334f031d242"
+    },
+    "nested-margin-receipt.json": {
+      "bytes": 7394,
+      "sha256": "5a6a280940d94e80a008731b31e976cb5b9ae24b1fa52e3fb6fbefcfac7339f3"
+    },
+    "smil-independent-review.json": {
+      "bytes": 6088,
+      "sha256": "6d5429c39da45756aa6b2aee32398991c4f3a1843dcad74e303f9b4cf55319d9"
+    },
+    "smil-conclusion.md": {
+      "bytes": 4902,
+      "sha256": "faf7fb584325508fc568c4e62af69220d25330f801e87084be8b4882cc3c26e3"
+    },
+    "smil-blue-observation.json": {
+      "bytes": 1555,
+      "sha256": "886922093dc3e0d0789a4bdac7f84942bc92129325ae8f922c5b8f9980cb6e22"
+    },
+    "phone-preparation-checks.json": {
+      "bytes": 1326,
+      "sha256": "ec32e3e350af5bc7025dd0a2ac33d38e8b905f1caac427cafd3e4b035160ac04"
+    },
+    "phone-manifest.json": {
+      "bytes": 7847,
+      "sha256": "dbd12926fbe55134e23f5dc19b92cbe140b58e04d4e3b42f87a254c3df796582"
+    },
+    "smil-native-before-after.json": {
+      "bytes": 1028,
+      "sha256": "300c77e7ded2440ebab71efd08b5a1a731d22ac5b1885c719f8c76c81ede3720"
+    },
+    "smil-ci-blue-network.json": {
+      "bytes": 6331,
+      "sha256": "a8a40f8c7d018738853b9d6390780f6b04907f5762f1015788b2539757b3cb1c"
+    }
+  },
+  "limits": [
+    "Full raw diagnostic logs and traces remain private as identified by the unmodified receipts.",
+    "SMIL is unresolved. Mac blue/red observations are not fully identical-input controls.",
+    "Chromium32 and6 package passes are local. The prior Linux12 have not been retested remotely.",
+    "Nested-margin pre-review and final results are separated; the root complete run is the final combined validation."
+  ]
+}

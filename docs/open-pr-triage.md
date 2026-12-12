@@ -4,7 +4,19 @@
 
 本轮 19 个 bubkoo 自有 PR 已合并，学习笔记清理提交为 `de79057`；`.learnings` 已清除且不再跟踪，开发依赖沿用 #668，未发布 npm。后续修复只保留一个整合草稿 [#669](https://github.com/bubkoo/html-to-image/pull/669)，未批量处理其他贡献者的 PR。
 
-最新远端 head `ad502b8` 的[标准 CI 49031737205](https://github.com/bubkoo/html-to-image/actions/runs/49031737205)已失败，不能沿用本地绿色：[原终态与失败摘录](evidence/remaining-integration-ad502-ci/receipt.json)为 coverage **2564 通过／12 Chromium 滚动条资源失败／60 跳过**，source **2456 通过／1 Firefox SVG 像素失败／60 跳过**，构建包 **468 通过／1 Firefox UMD SVG 像素失败／2 跳过**。本轮没有 WeakRef／GC 断言失败；原生命周期检查通过仅是本轮观察。实际测试 merge `73e5db75` 的父提交为 master `2ba87584` 与 head `ad502b8`，源码树仍为 `ca9a1b7`。Lint、build、包消费者及类型通过，CodeQL 通过，Codecov 因前置失败未上传；滚动条 CSS 读取与外部 SMIL 画面分开排查。
+当前本地生产提交为 `b004e9c`，源码树 `8e01be50de4f9ecf4750e01f198aaf0f9b4c5774`，UMD **201576 字节／SHA256 `25ba80a14324dc72d5c011c26a0ee20e35940886796f04f7eecb89bb473017d2`**。[本次完整检查](evidence/remaining-integration-b004-local/index.json)：lint、build、浏览器类型、安装包消费者通过；coverage **2678 通过／0 失败／60 既有跳过**，source **2558 通过／1 Firefox 外部 SMIL 像素失败／60 既有跳过**，构建包 **478 通过／0 失败／2 既有跳过**。414 项输入在整套运行前后与提交字节相同，未发生 GC 断言失败；整套结果仍为失败，不能称全部验收通过。
+
+本轮[受限嵌套留白修复和小证据](evidence/remaining-integration-b004-regressions/index.json)保留未变化原 24px 应归零、显式回调 16px 应保留的既定规则，并保留同条规则命中的非目标后代外边距。只支持无自身声明、单一静态复合父选择器及既有 px 叶规则；混合声明、外部父关系、未知分组／layer 保持原路径，回调引入未知样式时整批回退。最终整合的 **45 项新源码检查与 12 组 ESM／UMD 检查（90 场景）全过**；原同场景 **27 失败／12 通过→39 通过**及审查前后版本范围单列。两份浏览器配置另外仅删去覆盖上游 `--disable-features` 的 4 行，保留原生滚动条显示；原 Chromium 32 项资源检查及 6 组相关包检查本地通过，尚不能据此断言原 Linux 12 红已解决。
+
+[真实完整 LCOV](evidence/remaining-integration-b004-codecov.json)为 project **4826 full／274 miss／490 partial／5590＝86.33274%**；实际 master `2ba87584` 的 patch 为 **1437／1658＝86.67069%**。未拼定向报告、未上传或调整 88.14% 的显示门槛。实际 master 的单次本地报告仍为下方 84.84776%，自身像素失败，不当作合格 CI 或改门槛依据。本批远端状态以 [#669 当前 head 的检查及正文](https://github.com/bubkoo/html-to-image/pull/669/checks)为准，本地记录不借上一 head 的绿色。
+
+剩余真实保真缺口为 [#585 的未资格外部 SMIL 组合](evidence/remaining-integration-b004-regressions/smil-conclusion.md)：原生前后稳定蓝、导出红的 800 通道反例，以及其他红→红零差均保留；静态资源、全局探针和几何不能证明当前实例的动画填充。原零差断言未改。本次 source 失败为 `external-smil-dependency-timed`，与上一 CI 普通 `external-smil-dependency` 标签分开，不称同一输入。已询问是否先交付其他修复并单列此边界，尚未据此调整范围、断言或合并草稿。
+
+本批手机仍待验：最新只读 USB 硬件与 usbmux 均为 **0**，尚无有效真机会话；[新 payload 仅静态准备](evidence/remaining-integration-b004-regressions/phone-preparation-checks.json)，绑定上述 UMD／源码，不借旧 20／21 或旧 HTTP 验收。电脑网络设置未改，未发布 npm。
+
+### 上一轮 ca9 完整检查与原始取证
+
+上一轮远端 head `ad502b8` 的[标准 CI 49031737205](https://github.com/bubkoo/html-to-image/actions/runs/49031737205)已失败，不能沿用本地绿色：[原终态与失败摘录](evidence/remaining-integration-ad502-ci/receipt.json)为 coverage **2564 通过／12 Chromium 滚动条资源失败／60 跳过**，source **2456 通过／1 Firefox SVG 像素失败／60 跳过**，构建包 **468 通过／1 Firefox UMD SVG 像素失败／2 跳过**。本轮没有 WeakRef／GC 断言失败；原生命周期检查通过仅是本轮观察。实际测试 merge `73e5db75` 的父提交为 master `2ba87584` 与 head `ad502b8`，源码树仍为 `ca9a1b7`。Lint、build、包消费者及类型通过，CodeQL 通过，Codecov 因前置失败未上传；滚动条 CSS 读取与外部 SMIL 画面分开排查。
 
 补充[同平台实际 master 对照](evidence/remaining-integration-ca9-followup/actual-master-receipt.json)：`2ba87584` 的原源码／配置未改，单次完整 coverage 为 **2182 通过／2 WebKit 原生像素失败／47 跳过**，实算 **3567／4204＝84.84776%**；同平台整合版完整报告为 **85.64748%**，高 **0.79972 个百分点**。失败的 master 不是合格 CI 或改门槛的依据。新增[57 项三引擎行为测试](evidence/remaining-integration-ca9-followup/new-behavior-tests.json)仅测试改动；四份相同 `ca9a1b7` DA／BRDA 图一致后做的[离线并集](evidence/remaining-integration-ca9-followup/offline-union-receipt.json)为 project **4780／5560＝85.97122%**、actual-master patch **1409／1627＝86.60111%**，不冒充新完整或远端验收，未上传、未改阈值。
 
