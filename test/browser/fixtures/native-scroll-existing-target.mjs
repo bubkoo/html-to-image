@@ -4,6 +4,7 @@ export const existingTargetCases = [
   'single-scrolled',
   'both-zero',
   'both-scrolled',
+  'both-inline',
   'both-style-identity',
   'both-sibling-font',
 ]
@@ -31,6 +32,12 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
   sheet.textContent += `#${panel.id}>div[class]{background:cyan!important}`
   panel.innerHTML =
     '<div style="position:relative;width:200px;height:300px;background:green"><div style="position:absolute;left:44px;top:54px;width:4px;height:4px;background:blue"></div></div>'
+  if (kind === 'both-inline') {
+    const child = panel.firstElementChild
+    child.style.display = 'inline-block'
+    child.style.verticalAlign = 'top'
+    panel.style.fontSize = '0px'
+  }
   if (kind === 'both-style-identity') {
     sheet.textContent += `#${panel.id}>div[style*="scroll-snap-align: start"],#${panel.id}:has(#${panel.id}-competitor[style*="scroll-snap-align: none"])>div,#${panel.id}[style*="scroll-snap-type: both"]>div{background:cyan!important}`
     const competitor = document.createElement('div')

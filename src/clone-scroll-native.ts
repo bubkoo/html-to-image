@@ -247,7 +247,7 @@ function existingSnapTarget(
     if (!source || Reflect.apply(parent, source, []) !== original) continue
     const name = elementValue(source, 'localName') as string
     // These replaced/internal-content boxes do not establish the ordinary
-    // block geometry measured here. Equivalent section/p/div boxes do.
+    // geometry measured here. Ordinary block and inline-block boxes do.
     if (
       elementValue(source, 'namespaceURI') !== 'http://www.w3.org/1999/xhtml' ||
       elementValue(source, 'assignedSlot') !== null ||
@@ -259,7 +259,7 @@ function existingSnapTarget(
     const style = computed(source)
     const copyStyle = readDOMProperty(target, 'style')
     if (
-      value(style, 'display') !== 'block' ||
+      !['block', 'inline-block'].includes(value(style, 'display')) ||
       !['static', 'relative'].includes(value(style, 'position')) ||
       value(style, 'float') !== 'none' ||
       value(style, 'content-visibility') !== 'visible' ||

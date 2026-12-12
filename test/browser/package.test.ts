@@ -128,6 +128,7 @@ import { readFile } from 'node:fs/promises'
     'single-scrolled',
     'both-zero',
     'both-scrolled',
+    'both-inline',
     'both-style-identity',
     'both-sibling-font',
   ].forEach((kind) => {

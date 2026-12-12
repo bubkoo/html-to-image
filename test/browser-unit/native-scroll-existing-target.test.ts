@@ -8,6 +8,7 @@ const moduleURL = '/test/browser/fixtures/native-scroll-existing-target.mjs'
   'single-scrolled',
   'both-zero',
   'both-scrolled',
+  'both-inline',
   'both-style-identity',
   'both-sibling-font',
 ].forEach((kind) => {
