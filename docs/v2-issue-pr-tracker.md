@@ -8,13 +8,15 @@
 
 同源码的[单次手动观察 48991427902](https://github.com/bubkoo/html-to-image/actions/runs/48991427902)中，CSS 动画四个 coverage/source 主判定均通过，未请求堆快照，结论为 **no witness**。另一个 Firefox 留白快照的 source 回收断言失败；该观察不是修复或稳定性证明，原标准 CI 的 CSS 动画失败继续保留。源码身份前后相同，原 Firefox 字节已恢复。
 
-当前本地整合源码树 `13b1983` 修复 Chromium 的跨文档样式表 fill：只在真实文件身份、重要声明归属及原生能力均可证明时冻结不显示的 paint，保持原选择器输入，stroke 与未知上下文保留旧回退。原两项各 800 通道差异归零；WebKit 外部 SMIL 的已有回退不称原生保真。
+当前候选源码树 `018756c` 再修正外部常量 `<set>` 的过宽动画保护：仅实际原生能力证明不活动、目标属于外部 symbol、直接 paint 依赖为已验证静态矩形 pattern 时，放行 direct relative fill 的文件基准校正；不删除或修改动画、原属性或选择器输入。WebKit 原 **800 通道差异→0**，Chromium、Firefox 保持零差；内部动画或未知依赖仍严格保留旧回退，不称完整 SMIL 支持。最终本地 lint、类型、构建、安装包消费者通过，整合定向源码 **116 通过／1 平台跳过**、构建包 **30 通过**。
 
-内阴影修复仅对已证明覆盖画布的、不透明且受限的定位矩形，把零模糊、零扩展的 inset 阴影表达为克隆内纯色色条；复用一次私有 SVG 解析，不改公开 SVG、源节点或每次单绘制。真实桌面 WebKit 用例 **234 通道差异→0**，API/DPR1、2、3 的分支检查通过；最终整合定向源码 **164 通过／1 平台跳过**、ESM/UMD 构建包 **30 通过**，lint、类型、构建和安装包消费者通过。最终远端结果以 [#669 checks](https://github.com/bubkoo/html-to-image/pull/669/checks) 的准确 head 为准，不借用旧绿色。
+此前整合源码树 `13b1983` 修复 Chromium 的跨文档样式表 fill：只在真实文件身份、重要声明归属及原生能力均可证明时冻结不显示的 paint，保持原选择器输入，stroke 与未知上下文保留旧回退。原两项各 800 通道差异归零；WebKit 外部 SMIL 的已有回退不称原生保真。
+
+内阴影修复仅对已证明覆盖画布的、不透明且受限的定位矩形，把零模糊、零扩展的 inset 阴影表达为克隆内纯色色条；复用一次私有 SVG 解析，不改公开 SVG、源节点或每次单绘制。真实桌面 WebKit 用例 **234 通道差异→0**，API/DPR1、2、3 的分支检查通过；该 `13b1983` 源码树的定向源码 **164 通过／1 平台跳过**、ESM/UMD 构建包 **30 通过**，lint、类型、构建和安装包消费者通过。最终远端结果以 [#669 checks](https://github.com/bubkoo/html-to-image/pull/669/checks) 的准确 head 为准，不借用旧绿色。
 
 分数坐标仍未解决：私有 CSS zoom 虽使 WebKit 零差，却让同输入 Chromium 从零差变为 DPR2 **32**、DPR3 **92** 通道差异；显式放大 px 也有同类回退，候选已撤出。没有用 UA、偶然的 CSS 字段、平台跳过或放宽像素容差掩盖回退。
 
-[真实 iPhone 记录](evidence/ios-remaining-integration-20261212.json)绑定旧源码树 `232a826` 及准确 UMD，标准模式离线入口、DPR3 原始裁剪无缩放：**19／21 通过**，含 11 项根留白、6 项 mask（含暂停动画）、字形和普通滚动；分数坐标与内阴影仍失败。字体为仓库同字节 data URL；真实 HTTP 外部 SVG 未加载，不称 HTTP 链路通过。后续源码须重新验收；自有页面、会话及服务已清理，电脑网络设置未改。
+[新真实 iPhone 验收](evidence/ios-remaining-integration-20261213.json)绑定当前 `018756c` 源码树及准确 UMD，标准模式、DPR3 原生裁剪无缩放：**20／21 通过**，11 项根留白、6 项 mask、文字两项与阴影均通过；分数坐标仍有 **92 通道差异**。与[旧 19／21 记录](evidence/ios-remaining-integration-20261212.json)使用完全相同的原生阴影参照，阴影 **2106→0**。留白/mask 比较按 fixture 底色合成并独立核验导出 alpha；原生滚动直接比较原始 RGBA。字体为同字节 data URL，真实 HTTP 外部 SVG 仍未验收。补充 ESM 原生策略探针在本离线文档返回 page，因此新 file-only 分支未启用；额外锁资源后的无效诊断已排除。仅关闭验证过归属的自有窗口，释放会话及驱动，电脑网络设置未改。
 
 [旧 28 项元数据回读](evidence/old-pr-current-readback-20261212.json)为 **27 open、#398 closed/unmerged、0 merged**；没有以状态比较代替代码与行为验收。#398 的可信点击、新标签和清理已有[旧准确 UMD 的有界真机验收](evidence/ios-integrated-acceptance.json)，不重复列为从未完成，也不借给新整树。[机器审计](evidence/open-pr-current-audit.json)的外部 SVG、原生滚动像素、根布局、源文档生命周期是四类验收工作，并非四个缺陷或四个旧 PR。下方较早的分支状态仅代表当时结果。
 

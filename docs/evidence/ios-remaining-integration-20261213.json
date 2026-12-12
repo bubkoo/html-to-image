@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 1,
+  "series": "018756c-offline-standards-20261213",
+  "repository": "bubkoo/html-to-image",
+  "testedCommit": "590081d84aea6fefec5b521a97d8b97b4f2769e5",
+  "sourceGitTree": "018756ca4aaaa13976071ff5aa6ae55b8f45040c",
+  "umdSHA256": "8ffda1a51b0bf9ee3bd1c6633a8fde0357a5f45bb3e8e90012a24fd4fd25d042",
+  "umdBytes": 185082,
+  "bootstrapSHA256": "7514e883b25b2117477033c864743a04b06db9f644ceae4311a1ec40d01bb662",
+  "hashVerification": "Exact UMD and original fixtures were read back on iPhone; local fixture/adapter, native/capture RGBA and crop hashes were independently verified. Working source matches the tested tree.",
+  "environment": {
+    "physicalIPhone": true,
+    "USBDeviceCount": 1,
+    "safariBrowserVersion": "27.2",
+    "safariUserAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+    "devicePixelRatio": 3,
+    "documentCompatMode": "CSS1Compat",
+    "visualViewportScale": 1
+  },
+  "summary": {
+    "total": 21,
+    "passed": 20,
+    "failed": 1,
+    "failedCases": [
+      "native-fractional"
+    ]
+  },
+  "measurement": {
+    "nativeCropsResized": false,
+    "iccConverted": false,
+    "nativePNGSourceBitDepth": 16,
+    "nativeRGBA8Projection": "High-byte samples from original 16-bit PNG, decoded without ICC conversion or resizing.",
+    "capturePNGResized": false,
+    "rootComparison": "RGBA8 after compositing export over white; export alpha is independently checked against the fixture margin invariant.",
+    "maskComparison": "RGBA8 after compositing export over lime; export alpha is independently checked against the fixture half-mask invariant.",
+    "nativeComparison": "Raw, unresized 120x120 native/capture RGBA8 channels.",
+    "maximumPixelDeltaAllowed": 0
+  },
+  "fixtures": {
+    "mask": {
+      "originalSHA256": "342241e01919c4f6ac937f2d6ac0eabdc9e68a8554f3b1d9d3837fc965b8c028",
+      "adapterSHA256": "861f189dfa6dee1fc7e5e7173e533ca9db0d050f1a5c03fdc88267184535ec0c",
+      "fontBytesSHA256": null,
+      "path": "test/browser/fixtures/mask-longhands.mjs"
+    },
+    "native": {
+      "originalSHA256": "059b1ca01efb4f04c56f079ee0c48de4a0ff3518c29072d797a58a71e4962c6b",
+      "adapterSHA256": "47ff2f7989ff5eda7f9eaaa4b9dcaae14c5521b669a4fcb17be956376b3d7d3b",
+      "fontBytesSHA256": "609ed7142290b5032cdd169a0f9f11c61eac8584215b381e4d21089196b7e7fe",
+      "path": "test/browser/fixtures/native-scroll.mjs"
+    },
+    "root": {
+      "originalSHA256": "3de1d643a3c3736920ef0567f2425b4611e88421287cbd1693aa094a78945745",
+      "adapterSHA256": "7830c63ba01e5694a80dfee837bbdea14d2a2d02035036da0e91ee295ee16f80",
+      "fontBytesSHA256": null,
+      "path": "test/browser/fixtures/root-layout.mjs"
+    }
+  },
+  "cases": [
+    {
+      "case": "mask-background-image-url-border",
+      "group": "mask",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:14.427873+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "f55afa1c4596f3a8b65d182d2edc64cf6ae828764d5741714d373a91e9be635e",
+      "captureRGBA8SHA256": "67fd14d5ec18b5489bc46ecca4fcbb5ff4616c55dd0c8374e2ce96d1655d210a",
+      "captureAlphaZeroPixels": 7200,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "mask-gradient-border",
+      "group": "mask",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:13.753297+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "f55afa1c4596f3a8b65d182d2edc64cf6ae828764d5741714d373a91e9be635e",
+      "captureRGBA8SHA256": "67fd14d5ec18b5489bc46ecca4fcbb5ff4616c55dd0c8374e2ce96d1655d210a",
+      "captureAlphaZeroPixels": 7200,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "mask-gradient-border-alias",
+      "group": "mask",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:15.956201+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "f55afa1c4596f3a8b65d182d2edc64cf6ae828764d5741714d373a91e9be635e",
+      "captureRGBA8SHA256": "67fd14d5ec18b5489bc46ecca4fcbb5ff4616c55dd0c8374e2ce96d1655d210a",
+      "captureAlphaZeroPixels": 7200,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "mask-gradient-border-child-animation",
+      "group": "mask",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:16.790013+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "27a25f8381d2b966bbd50e8db9d7f2737fc87cda76f4125bd1518a5a421c5fc0",
+      "captureRGBA8SHA256": "a1693a0f6c50f2dd7038b3fefe6a191c3162ad1e0be6fdb994857200c5b572ed",
+      "captureAlphaZeroPixels": 7200,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "mask-gradient-border-child-animation-mask",
+      "group": "mask",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:17.565256+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "8ae3273dafb8569e43eb82e29fcc037f39e7f4f6767dc744a06f24fd6381cd72",
+      "captureRGBA8SHA256": "882d8378b69397a12a65d82614025ad34f28fa9d7efe56fa04627b0d93ede134",
+      "captureAlphaZeroPixels": 7200,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "mask-mask-border-url",
+      "group": "mask",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:15.153779+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "f55afa1c4596f3a8b65d182d2edc64cf6ae828764d5741714d373a91e9be635e",
+      "captureRGBA8SHA256": "67fd14d5ec18b5489bc46ecca4fcbb5ff4616c55dd0c8374e2ce96d1655d210a",
+      "captureAlphaZeroPixels": 7200,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "native-direct-text",
+      "group": "native",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:19.895292+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": null,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "f0b9b57dcb081a59cee51b6d0e955c4e66773a2d1efbe060c902e5492cca54b1",
+      "captureRGBA8SHA256": "f0b9b57dcb081a59cee51b6d0e955c4e66773a2d1efbe060c902e5492cca54b1",
+      "captureAlphaZeroPixels": 0,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "native-fractional",
+      "group": "native",
+      "status": "fail",
+      "endedUTC": "2026-12-12T16:03:22.156251+00:00",
+      "sourceUnchanged": null,
+      "differentRGBA8Channels": 92,
+      "maxChannelDelta": 255,
+      "alphaDifferentPixels": null,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "9cc51011c80e03eaf3935b51c7fd303314f19bc9426c8715d75d2e2a9f2330da",
+      "captureRGBA8SHA256": "19bcb792b83dc896c5d316ede893684ae6174a8aef6b854ad2e80c696ec95f32",
+      "captureAlphaZeroPixels": 0,
+      "captureAlphaPartialPixels": 0,
+      "error": "Error: fractional: native/capture channel 6777: 128, expected 0"
+    },
+    {
+      "case": "native-padding-shadow",
+      "group": "native",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:02:07.270581+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": null,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "ebf54a8d71ed58a571602282f11e2ddd56d7c175ade1231760ca39ccc146b94d",
+      "captureRGBA8SHA256": "ebf54a8d71ed58a571602282f11e2ddd56d7c175ade1231760ca39ccc146b94d",
+      "captureAlphaZeroPixels": 0,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "native-visible-text",
+      "group": "native",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:18.721499+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": null,
+      "pixelDimensions": [
+        120,
+        120
+      ],
+      "nativeRGBA8SHA256": "6283aa18c61605b20ec00542c1da7784149aa6e951823c78179d936037b2bd07",
+      "captureRGBA8SHA256": "6283aa18c61605b20ec00542c1da7784149aa6e951823c78179d936037b2bd07",
+      "captureAlphaZeroPixels": 0,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-color-only",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:12.501817+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "1b11200da0c966ddc984df67b213bddf8fa55dba6ac07e9494b73e4356fefd00",
+      "captureRGBA8SHA256": "1b11200da0c966ddc984df67b213bddf8fa55dba6ac07e9494b73e4356fefd00",
+      "captureAlphaZeroPixels": 0,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-inline16",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:13.153211+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "cd2c35fab0731301483e35f4e02162df407de422dae131b9d6b1b5617694b5fe",
+      "captureRGBA8SHA256": "ddff24016024ad5c06e3abb8834ebb95447527878bc3700235781993fa9b7d3b",
+      "captureAlphaZeroPixels": 32256,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:06.455387+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "1b11200da0c966ddc984df67b213bddf8fa55dba6ac07e9494b73e4356fefd00",
+      "captureRGBA8SHA256": "1b11200da0c966ddc984df67b213bddf8fa55dba6ac07e9494b73e4356fefd00",
+      "captureAlphaZeroPixels": 0,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer-anonymous-important",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:08.900982+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "1468e36b8e7719f8019c0c341fd988fdd28a2971a2e0ba9333e7509b0b689a74",
+      "captureRGBA8SHA256": "ca5752dd77e8849b950a012aabfd284e006b0a0edf40f7ac2e3841b7802c17f3",
+      "captureAlphaZeroPixels": 46656,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer-document-order",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:11.760744+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "1468e36b8e7719f8019c0c341fd988fdd28a2971a2e0ba9333e7509b0b689a74",
+      "captureRGBA8SHA256": "ca5752dd77e8849b950a012aabfd284e006b0a0edf40f7ac2e3841b7802c17f3",
+      "captureAlphaZeroPixels": 46656,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer-nested-important",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:09.509710+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "cd2c35fab0731301483e35f4e02162df407de422dae131b9d6b1b5617694b5fe",
+      "captureRGBA8SHA256": "ddff24016024ad5c06e3abb8834ebb95447527878bc3700235781993fa9b7d3b",
+      "captureAlphaZeroPixels": 32256,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer-new-rule16",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:10.302205+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "cd2c35fab0731301483e35f4e02162df407de422dae131b9d6b1b5617694b5fe",
+      "captureRGBA8SHA256": "ddff24016024ad5c06e3abb8834ebb95447527878bc3700235781993fa9b7d3b",
+      "captureAlphaZeroPixels": 32256,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer-order-important",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:07.002883+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "cd2c35fab0731301483e35f4e02162df407de422dae131b9d6b1b5617694b5fe",
+      "captureRGBA8SHA256": "ddff24016024ad5c06e3abb8834ebb95447527878bc3700235781993fa9b7d3b",
+      "captureAlphaZeroPixels": 32256,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer-order-normal",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:07.783716+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "cd2c35fab0731301483e35f4e02162df407de422dae131b9d6b1b5617694b5fe",
+      "captureRGBA8SHA256": "ddff24016024ad5c06e3abb8834ebb95447527878bc3700235781993fa9b7d3b",
+      "captureAlphaZeroPixels": 32256,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer-unlayered-important",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:08.339748+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "1468e36b8e7719f8019c0c341fd988fdd28a2971a2e0ba9333e7509b0b689a74",
+      "captureRGBA8SHA256": "ca5752dd77e8849b950a012aabfd284e006b0a0edf40f7ac2e3841b7802c17f3",
+      "captureAlphaZeroPixels": 46656,
+      "captureAlphaPartialPixels": 0
+    },
+    {
+      "case": "root-layer-unwrap",
+      "group": "root",
+      "status": "pass",
+      "endedUTC": "2026-12-12T16:03:10.911418+00:00",
+      "sourceUnchanged": true,
+      "differentRGBA8Channels": 0,
+      "maxChannelDelta": 0,
+      "alphaDifferentPixels": 0,
+      "pixelDimensions": [
+        480,
+        240
+      ],
+      "nativeRGBA8SHA256": "cd2c35fab0731301483e35f4e02162df407de422dae131b9d6b1b5617694b5fe",
+      "captureRGBA8SHA256": "ddff24016024ad5c06e3abb8834ebb95447527878bc3700235781993fa9b7d3b",
+      "captureAlphaZeroPixels": 32256,
+      "captureAlphaPartialPixels": 0
+    }
+  ],
+  "shadowBeforeAfter": {
+    "previousReceipt": "evidence/ios-remaining-integration-20261212.json",
+    "sameNativeRGBA8SHA256": "ebf54a8d71ed58a571602282f11e2ddd56d7c175ade1231760ca39ccc146b94d",
+    "beforeDifferentRGBA8Channels": 2106,
+    "afterDifferentRGBA8Channels": 0
+  },
+  "nativeSVGPolicySupplement": {
+    "mode": "built-ESM-native-policy-only",
+    "bundleBuild": {
+      "sourceTree": "018756ca4aaaa13976071ff5aa6ae55b8f45040c",
+      "bundleSHA256": "314e94123fa02045d23ed913ff5aedb8ff7be58bc1b9f4f6da3de16bfaea225a",
+      "compiledInputSHA256": {
+        "es/svg-style-scope.js": "926421f45093bd2db485b4e9adbfaedc8efdc5da04e24856d31e8a7f8f781eb6",
+        "es/svg-smil-policy.js": "466cb272c2e43a11aab56365525db1b7dbb32399d49a3df0c74f6648123a0b69"
+      }
+    },
+    "policy": {
+      "fileLayers": "ordered",
+      "relativePaint": "page",
+      "importLayers": "ordered",
+      "file": false,
+      "dataImports": false,
+      "whole": true,
+      "stylesheetCrossDocumentPaint": null,
+      "page": false,
+      "fragment": "page"
+    },
+    "productionFileBranchEligible": false,
+    "cleanupPassed": true,
+    "createdBlobs": 6,
+    "revokedBlobs": 6,
+    "httpExternalSVGVerified": false,
+    "scope": "Compiled ESM policy primitives only, separate from exact-UMD rendering acceptance. On this offline document native relative paint is page-based, so the file-only constant-set branch is not applicable."
+  },
+  "representativeCrops": [
+    {
+      "case": "native-padding-shadow",
+      "kind": "native",
+      "path": "evidence/ios-remaining-integration-20261213/native-padding-shadow-native.png",
+      "sha256": "15ce7ae21ec14319bed7aabbae9d2f0aaabedfc3b0509ed37d658f7a0c1b144f",
+      "pixelDimensions": [
+        120,
+        120
+      ]
+    },
+    {
+      "case": "native-padding-shadow",
+      "kind": "capture",
+      "path": "evidence/ios-remaining-integration-20261213/native-padding-shadow-capture.png",
+      "sha256": "15ce7ae21ec14319bed7aabbae9d2f0aaabedfc3b0509ed37d658f7a0c1b144f",
+      "pixelDimensions": [
+        120,
+        120
+      ]
+    },
+    {
+      "case": "native-fractional",
+      "kind": "native",
+      "path": "evidence/ios-remaining-integration-20261213/native-fractional-native.png",
+      "sha256": "7d97aef86241aa77b5a6ffb57db0ce0fd1e594bfe8d83cc9eaaab3c9a331f648",
+      "pixelDimensions": [
+        120,
+        120
+      ]
+    },
+    {
+      "case": "native-fractional",
+      "kind": "capture",
+      "path": "evidence/ios-remaining-integration-20261213/native-fractional-capture.png",
+      "sha256": "7936f859b982507c32b8f4c1ecb03c14f2bab6376d9dacec7e2c022681d03f04",
+      "pixelDimensions": [
+        120,
+        120
+      ]
+    }
+  ],
+  "excludedClaims": [
+    "This is standards-mode offline rendering with exact repository font bytes; real HTTP external-SVG loading remains pending.",
+    "The failed fractional case has no successful sourceUnchanged assertion.",
+    "Postfailure authored/replay paths are excluded from the raw DPR3 comparison.",
+    "An extra direct SVG diagnostic after resource locking was invalid and is excluded; a fresh production-policy-only run completed and cleaned all owned resources."
+  ],
+  "privacy": "Only owned fixture crops are committed; no full UI screenshots, device identifiers, session tokens, fixed IPs or local absolute paths.",
+  "cleanup": {
+    "closedOnlyOwnedVerifiedWindow": true,
+    "sessionDeleted": true,
+    "ownedDriverStopped": true,
+    "noHTTPServerStarted": true,
+    "computerNetworkSettingsChanged": false
+  },
+  "fixtureAdapterScope": "Original scene geometry is unchanged. Capture and fixture reference indices/margin invariants use measured DPR3; native screenshots are never resized. Native font URLs contain the exact repository font bytes. UUID generation uses an owned local factory."
+}
