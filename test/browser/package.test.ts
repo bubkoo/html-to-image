@@ -1535,7 +1535,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           body: Buffer.from(JSON.stringify({ format, group, rows, requests })),
           contentType: 'application/json',
         })
-        expect(rows).toHaveLength(group === 'relativePaintCases' ? 8 : 3)
+        expect(rows).toHaveLength(group === 'relativePaintCases' ? 12 : 3)
         rows.forEach((row) => {
           expect(row.sourceUnchanged).toBe(true)
           if (row.nativeSMILApplied === false) {

@@ -14,6 +14,12 @@ import {
   relativePaintRules,
 } from './svg-relative-paint.js'
 import {
+  detectStylesheetPaint,
+  freezeStylesheetPaint,
+  stylesheetPaintRules,
+  type StylesheetPaintRules,
+} from './svg-stylesheet-paint.js'
+import {
   rewriteSVGStyleURLs,
   type SVGImportPolicy,
   type SVGLayerPolicy,
@@ -27,6 +33,8 @@ export interface SVGStylePolicy extends SVGImportPolicy {
   whole: boolean
   fragment?: 'file' | 'page'
   relativePaint?: 'file' | 'page'
+  /** Qualified for fill only; never used to infer stroke support. */
+  stylesheetCrossDocumentPaint?: boolean
 }
 
 export type SVGPageStyleSnapshot = (() => string) & {
@@ -250,6 +258,7 @@ export async function detectSVGStylePolicy(
   reportFragmentError?: (error: unknown) => void,
   reportRelativePaintError?: (error: unknown) => void,
   measureRelativePaint = false,
+  reportStylesheetPaintError?: (error: unknown) => void,
 ): Promise<SVGStylePolicy> {
   const widths: number[] = []
   for (let index = 0; index < 4; index++) {
@@ -349,12 +358,25 @@ export async function detectSVGStylePolicy(
       reportRelativePaintError?.(error)
     }
   }
+  let stylesheetCrossDocumentPaint: boolean | undefined
+  if (measureRelativePaint && widths[0] === 1 && widths[1] !== 1) {
+    try {
+      stylesheetCrossDocumentPaint = await detectStylesheetPaint(
+        document,
+        check,
+      )
+    } catch (error) {
+      check()
+      reportStylesheetPaintError?.(error)
+    }
+  }
   return {
     file: widths[0] === 1,
     page: widths[1] === 1,
     whole: widths[3] === 21,
     fragment,
     relativePaint,
+    stylesheetCrossDocumentPaint,
     ...imports,
   }
 }
@@ -521,6 +543,7 @@ export function createSVGStyleEnvironment(
       reportFragmentError?: (error: unknown) => void,
       reportRelativePaintError?: (error: unknown) => void,
       measureRelativePaint = false,
+      reportStylesheetPaintError?: (error: unknown) => void,
     ): Promise<SVGStylePolicy> {
       const document = await this.getDocument(true)
       try {
@@ -531,6 +554,7 @@ export function createSVGStyleEnvironment(
           reportFragmentError,
           reportRelativePaintError,
           measureRelativePaint,
+          reportStylesheetPaintError,
         )
       } finally {
         lockResources(document)
@@ -668,6 +692,7 @@ export async function freezeSVGFragmentStyles(
   reportFontError: (error: unknown) => void,
   prepareFileStyle: (text: string) => Promise<string | SVGFileStyleSnapshot>,
   fileBase?: (node: Element) => string,
+  fileURL?: string,
 ) {
   const view = (readDocumentProperty(document, 'defaultView') ||
     window) as Window & typeof globalThis
@@ -726,6 +751,7 @@ export async function freezeSVGFragmentStyles(
   )
   const shadow = readDOMMethod(container, 'attachShadow')({ mode: 'open' })
   let paintRules = relativePaintRules()
+  let stylesheetRules: StylesheetPaintRules = { unknown: true, rules: [] }
   if (policy.file || policy.page) {
     const sheet = new (readDOMProperty(view, 'CSSStyleSheet'))()
     let css = policy.page
@@ -751,7 +777,21 @@ export async function freezeSVGFragmentStyles(
           })
           .join('\n')
     let fileStyleComplete = false
+    let plainFileStyle = false
     if (!policy.page) {
+      // Prepared CSS can flatten imports/layers. Keep the first proof domain
+      // flat before that transformation, and exclude unobserved linked CSS.
+      plainFileStyle =
+        !css.includes('@') &&
+        !readDOMMethod(
+          styleRoot,
+          'querySelector',
+        )('link,style[disabled],style[title],style[scoped]') &&
+        !Array.from(readDOMProperty(styleRoot, 'childNodes')).some(
+          (node) =>
+            readDOMProperty(node, 'nodeType') ===
+            Node.PROCESSING_INSTRUCTION_NODE,
+        )
       const prepared = await prepareFileStyle(css)
       css = typeof prepared === 'string' ? prepared : prepared.text
       fileStyleComplete = typeof prepared !== 'string' && prepared.complete
@@ -761,6 +801,14 @@ export async function freezeSVGFragmentStyles(
     // Incomplete native CSS must not be mistaken for absence of a winning rule.
     if (policy.page ? pageStyles.complete !== true : !fileStyleComplete)
       paintRules.unknown = true
+    if (
+      policy.file &&
+      !policy.page &&
+      fileStyleComplete &&
+      plainFileStyle &&
+      policy.stylesheetCrossDocumentPaint === false
+    )
+      stylesheetRules = stylesheetPaintRules(sheet)
     const removeFontFaces = (parent: CSSStyleSheet | CSSGroupingRule) => {
       for (
         let index =
@@ -888,6 +936,24 @@ export async function freezeSVGFragmentStyles(
             name,
             fileBase(originalNode),
             paintRules,
+          )
+        if (
+          !animated &&
+          originals.length === sources.length &&
+          originalNode &&
+          fileURL &&
+          policy.file &&
+          !policy.page &&
+          name === 'fill' &&
+          policy.stylesheetCrossDocumentPaint === false
+        )
+          value = freezeStylesheetPaint(
+            value,
+            source,
+            originalNode,
+            name,
+            fileURL,
+            stylesheetRules,
           )
         readDOMMethod(readDOMProperty(target, 'style'), 'setProperty')(
           name,

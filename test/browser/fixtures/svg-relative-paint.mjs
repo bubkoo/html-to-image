@@ -12,6 +12,10 @@ export const relativePaintCases = [
   'attribute-override',
   'inline-override',
   'inline-important',
+  'cross-document-attribute-override',
+  'cross-document-inline-override',
+  'inactive-important',
+  'xml-base-same-file',
 ]
 export const relativePaintGuardCases = [
   'opaque-attribute',
@@ -74,9 +78,13 @@ function scene(ids) {
                   : 'override-sprite.svg'
                 : id.startsWith('opaque-')
                   ? 'opaque-sprite.svg'
-                  : id === 'external-smil'
-                    ? 'animated-sprite.svg'
-                    : 'sprite.svg') +
+                  : id === 'inactive-important'
+                    ? 'inactive-sprite.svg'
+                    : id === 'xml-base-same-file'
+                      ? 'xml-base-same-file.svg'
+                      : id === 'external-smil'
+                        ? 'animated-sprite.svg'
+                        : 'sprite.svg') +
             '#' +
             (id === 'file-flat' ? 'flat' : id)),
     )

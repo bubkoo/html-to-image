@@ -209,6 +209,17 @@ export async function embedSVGReferences(
           )
         },
         true,
+        (error) => {
+          loader.warn(
+            Object.freeze({
+              code: 'resource-error',
+              resource: 'external-svg-stylesheet-paint-probe',
+              message:
+                'Native SVG stylesheet paint could not be measured; retaining existing URLs: ' +
+                (error instanceof Error ? error.message : String(error)),
+            }),
+          )
+        },
       )
       .catch((error) => {
         task?.check()
@@ -463,6 +474,7 @@ export async function embedSVGReferences(
           return { text: prepared, complete }
         },
         (node) => baseFor(node, scope),
+        scope.url,
       )
     }
     readDOMMethod(copy, 'setAttribute')('id', id)
