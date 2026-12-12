@@ -1883,3 +1883,143 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 })
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} parent HTML API preserves a different-base HTTP source`, async ({
+    page,
+  }, testInfo) => {
+    const requests: string[] = []
+    page.on('request', (request) => requests.push(request.url()))
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('readParentPaintNative', async (id: string) =>
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    const result = await page.evaluate(async (format) => {
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        readParentPaintNative: (id: string) => Promise<string>
+      }
+      const endpoint = '/es/index.js'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      const wrapper = document.createElement('div')
+      wrapper.id = 'parent-paint-source-' + crypto.randomUUID()
+      wrapper.style.cssText =
+        'width:60px;height:20px;overflow:hidden;border:0;margin:0;padding:0'
+      const frame = document.createElement('iframe')
+      frame.style.cssText =
+        'display:block;width:60px;height:80px;border:0;margin:0;padding:0'
+      const loaded = new Promise<void>((resolve) => {
+        frame.onload = () => resolve()
+      })
+      frame.src = '/test/browser/fixtures/svg-relative-paint/page.html'
+      wrapper.append(frame)
+      document.body.style.cssText = 'margin:0;padding:0'
+      document.body.replaceChildren(wrapper)
+      try {
+        await loaded
+        frame.onload = null
+        const view = frame.contentWindow as Window & typeof globalThis
+        const source = view.document
+        const fixture = await view.Function(
+          'return import("/test/browser/fixtures/svg-relative-paint.mjs")',
+        )()
+        const box = (rect: DOMRect) => [rect.x, rect.y, rect.width, rect.height]
+        const environment = {
+          parentDocument: document.constructor.name,
+          sourceDocument: source.constructor.name,
+          parentBaseURI: document.baseURI,
+          sourceBaseURI: source.baseURI,
+          sourceURL: source.URL,
+          expectedSourceURL: frame.src,
+          sameOrigin: view.location.origin === location.origin,
+          apiInParentRealm: api.createRenderer instanceof Function,
+          apiInSourceRealm: api.createRenderer instanceof view.Function,
+          childAPIInjected: Reflect.get(view, 'htmlToImage') !== undefined,
+          viewport: [view.innerWidth, view.innerHeight],
+          frameBox: box(frame.getBoundingClientRect()),
+          wrapperBox: box(wrapper.getBoundingClientRect()),
+        }
+        const rows = []
+        const cases = [
+          'attribute-relative',
+          'external-smil-dependency',
+          'external-smil-dependency-timed',
+        ]
+        for (let index = 0; index < cases.length; index += 1) {
+          const kind = cases[index]
+          let nativeReads = 0
+          const sourceBoxes: number[][] = []
+          // eslint-disable-next-line no-await-in-loop
+          const row = await fixture.checkRelativePaintBase(
+            api,
+            kind,
+            async (id: string) => {
+              sourceBoxes.push(
+                box(source.getElementById(id)!.getBoundingClientRect()),
+              )
+              nativeReads += 1
+              const image = new Image()
+              image.src =
+                'data:image/png;base64,' +
+                (await browser.readParentPaintNative(wrapper.id))
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              const context = canvas.getContext('2d')!
+              context.drawImage(image, 0, 0)
+              return context.getImageData(0, 0, canvas.width, canvas.height)
+            },
+          )
+          rows.push({ ...row, nativeReads, sourceBoxes })
+        }
+        return { environment, rows }
+      } finally {
+        frame.onload = null
+        wrapper.remove()
+      }
+    }, format)
+    await testInfo.attach('parent-html-relative-paint.json', {
+      body: Buffer.from(JSON.stringify({ format, ...result, requests })),
+      contentType: 'application/json',
+    })
+    const environment = result.environment
+    expect(environment.parentDocument).toBe('HTMLDocument')
+    expect(environment.sourceDocument).toBe('HTMLDocument')
+    expect(environment.sameOrigin && environment.apiInParentRealm).toBe(true)
+    expect(environment.apiInSourceRealm || environment.childAPIInjected).toBe(
+      false,
+    )
+    expect(environment.sourceBaseURI).not.toBe(environment.parentBaseURI)
+    expect(environment.sourceURL).toBe(environment.expectedSourceURL)
+    expect(environment.sourceBaseURI).toBe(environment.sourceURL)
+    expect(environment.viewport).toEqual([60, 80])
+    expect(environment.frameBox).toEqual([0, 0, 60, 80])
+    expect(environment.wrapperBox).toEqual([0, 0, 60, 20])
+    expect(result.rows).toHaveLength(3)
+    result.rows.forEach((row) => {
+      expect(row.nativeReads).toBe(2)
+      expect(row.sourceBoxes).toEqual([
+        [0, 0, 60, 20],
+        [0, 0, 60, 20],
+      ])
+      expect(row.sourceUnchanged).toBe(true)
+      expect(row.differentChannels).toBe(0)
+    })
+    const endpoint =
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+    expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+      true,
+    )
+    expect(
+      requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+    ).toBe(false)
+  })
+})
