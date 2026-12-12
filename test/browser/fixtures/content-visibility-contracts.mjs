@@ -94,7 +94,9 @@ function literalCSS(root, kind) {
     kind === 'style-inherit-fallback' || kind === 'callback-all-reset'
       ? `#${root.id}`
       : `#${root.id},[data-cv-contract="a,b"]`
-  return `${selector}{content-visibility:auto!important;contain:none!important;${untouched}}`
+  const competingReset =
+    kind === 'callback-all-reset' ? 'opacity:.25!important;' : ''
+  return `${selector}{content-visibility:auto!important;contain:none!important;${competingReset}${untouched}}`
 }
 
 const properties = (node) =>
@@ -103,6 +105,30 @@ const properties = (node) =>
     node.style.getPropertyValue(name),
     node.style.getPropertyPriority(name),
   ])
+
+function authorResetXML() {
+  // Native CSSOM may expand `all` when later longhands override it. Compare
+  // with an independent author-to-XML roundtrip, rather than its HTML getters.
+  const author = document.createElement('div')
+  author.style.cssText = resetStyle
+  return new DOMParser()
+    .parseFromString(
+      '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject>' +
+        new XMLSerializer().serializeToString(author) +
+        '</foreignObject></svg>',
+      'image/svg+xml',
+    )
+    .querySelector('div')
+}
+
+const resetDeclarations = (node) =>
+  ['content-visibility', 'contain', 'opacity', 'background-color'].map(
+    (name) => [
+      name,
+      node.style.getPropertyValue(name),
+      node.style.getPropertyPriority(name),
+    ],
+  )
 
 function png(image) {
   const canvas = document.createElement('canvas')
@@ -187,7 +213,10 @@ export async function checkContentVisibilityContract(
         ]
       atHook = [copy, copy.querySelector('section')].map((node) => ({
         id: node.id,
-        properties: properties(node),
+        properties:
+          kind === 'callback-all-reset' && node === copy
+            ? properties(authorResetXML())
+            : properties(node),
       }))
     },
   })
@@ -203,7 +232,7 @@ export async function checkContentVisibilityContract(
     const actual = await capture.toImageData()
     let nativeTopInset = 0
     let nativeFinalVisibility, nativeFinalContainment, nativeWitnessContainment
-    let nativeFinalBackground
+    let nativeFinalBackground, nativeFinalOpacity
     if (
       isCascade(kind) ||
       kind === 'style-inherit-fallback' ||
@@ -240,6 +269,7 @@ export async function checkContentVisibilityContract(
       nativeFinalVisibility = nativeStyle.contentVisibility
       nativeFinalContainment = nativeStyle.contain
       nativeFinalBackground = nativeStyle.backgroundColor
+      nativeFinalOpacity = nativeStyle.opacity
       const witness = expected.root.querySelector('[data-cv-witness]')
       if (witness) nativeWitnessContainment = getComputedStyle(witness).contain
     }
@@ -273,6 +303,7 @@ export async function checkContentVisibilityContract(
       nativeFinalContainment,
       nativeWitnessContainment,
       nativeFinalBackground,
+      nativeFinalOpacity,
       privateCascade: svg.includes('--hti-cv-'),
       unrelatedBytesPreserved:
         kind === 'callback-replace-subtree' ||
@@ -286,10 +317,8 @@ export async function checkContentVisibilityContract(
         styles.some((text) => text.includes(colorRule(root))),
       resetPriorityPreserved:
         kind !== 'callback-all-reset' ||
-        (xml.querySelector('#' + root.id).style.getPropertyValue('all') ===
-          'initial' &&
-          xml.querySelector('#' + root.id).style.getPropertyPriority('all') ===
-            'important'),
+        JSON.stringify(resetDeclarations(xml.querySelector('#' + root.id))) ===
+          JSON.stringify(resetDeclarations(authorResetXML())),
       replacedSubtreePreserved:
         kind !== 'callback-replace-subtree' ||
         (!xml.querySelector('#' + child.id) &&

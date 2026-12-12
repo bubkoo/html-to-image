@@ -90,6 +90,9 @@ async function readNative(id: string) {
       expect(result.resetPriorityPreserved).toBe(true)
       expect(result.replacedSubtreePreserved).toBe(true)
     }
+    if (kind === 'callback-all-reset') {
+      expect(result.nativeFinalOpacity).toBe('1')
+    }
     if (kind === 'style-inherit-fallback') {
       expect(result.nativeFinalVisibility).toBe('visible')
       expect(result.nativeTopInset).toBe(24)
