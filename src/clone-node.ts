@@ -6,6 +6,13 @@ import {
   isInstanceOfElement,
   getStyleProperties,
 } from './util.js'
+import {
+  prepareInlineStylePriority,
+  hasInlinePriority,
+  recordCopiedInlineStyle,
+  restoreCopiedInlinePriority,
+  clearInlineStylePriority,
+} from './inline-style-priority.js'
 import { getMimeType } from './mimes.js'
 import { resourceToDataURL } from './dataurl.js'
 import { getTask } from './task.js'
@@ -177,47 +184,71 @@ function cloneCSSStyle<T extends HTMLElement>(
   const sourceStyle = (
     nativeNode.ownerDocument.defaultView || window
   ).getComputedStyle(nativeNode)
-  if (sourceStyle.cssText && selected == null) {
-    targetStyle.cssText = sourceStyle.cssText
-    targetStyle.transformOrigin = sourceStyle.transformOrigin
-  } else {
-    let inheritedStyle: CSSStyleDeclaration | undefined
-    const task = getTask(options)
-    const shadowHost = (nativeNode.getRootNode() as ShadowRoot).host
-    const parent = isRoot
-      ? null
-      : nativeNode.assignedSlot || nativeNode.parentElement || shadowHost
-    getStyleProperties(sourceStyle, selected).forEach((name) => {
-      let value = sourceStyle.getPropertyValue(name)
-      if (selected == null && parent && name.startsWith('--')) {
-        // Equal inherited variables are already available from the copied ancestor.
-        if (task) {
-          if (value === task.getInheritedStyleValue(parent, name)) return
-        } else {
-          inheritedStyle ||= (
-            nativeNode.ownerDocument.defaultView || window
-          ).getComputedStyle(parent)
-          if (value === inheritedStyle.getPropertyValue(name)) return
+  const priority = prepareInlineStylePriority(
+    Reflect.apply(Element.prototype.getAttribute, nativeNode, ['style']),
+    clonedNode.ownerDocument,
+  )
+  try {
+    // Keep native cssText declaration order, then restore only copied flags.
+    if (sourceStyle.cssText && selected == null) {
+      targetStyle.cssText = sourceStyle.cssText
+      targetStyle.transformOrigin = sourceStyle.transformOrigin
+      if (priority)
+        Array.from(targetStyle).forEach((name) =>
+          recordCopiedInlineStyle(
+            priority,
+            name,
+            targetStyle.getPropertyValue(name),
+          ),
+        )
+    } else {
+      let inheritedStyle: CSSStyleDeclaration | undefined
+      const task = getTask(options)
+      const shadowHost = (nativeNode.getRootNode() as ShadowRoot).host
+      const parent = isRoot
+        ? null
+        : nativeNode.assignedSlot || nativeNode.parentElement || shadowHost
+      getStyleProperties(sourceStyle, selected).forEach((name) => {
+        let value = sourceStyle.getPropertyValue(name)
+        if (
+          selected == null &&
+          parent &&
+          name.startsWith('--') &&
+          !(priority && hasInlinePriority(priority, name))
+        ) {
+          // Equal inherited variables are already available from the copied ancestor.
+          if (task) {
+            if (value === task.getInheritedStyleValue(parent, name)) return
+          } else {
+            inheritedStyle ||= (
+              nativeNode.ownerDocument.defaultView || window
+            ).getComputedStyle(parent)
+            if (value === inheritedStyle.getPropertyValue(name)) return
+          }
         }
-      }
-      if (
-        name === 'display' &&
-        value === 'inline' &&
-        isInstanceOfElement(nativeNode, HTMLIFrameElement)
-      ) {
-        value = 'block'
-      }
+        if (
+          name === 'display' &&
+          value === 'inline' &&
+          isInstanceOfElement(nativeNode, HTMLIFrameElement)
+        ) {
+          value = 'block'
+        }
 
-      if (name === 'd' && clonedNode.getAttribute('d')) {
-        value = `path(${clonedNode.getAttribute('d')})`
-      }
+        if (name === 'd' && clonedNode.getAttribute('d')) {
+          value = `path(${clonedNode.getAttribute('d')})`
+        }
 
-      targetStyle.setProperty(
-        name,
-        value,
-        sourceStyle.getPropertyPriority(name),
-      )
-    })
+        targetStyle.setProperty(
+          name,
+          value,
+          sourceStyle.getPropertyPriority(name),
+        )
+        if (priority) recordCopiedInlineStyle(priority, name, value)
+      })
+    }
+    if (priority) restoreCopiedInlinePriority(priority, targetStyle)
+  } finally {
+    if (priority) clearInlineStylePriority(priority)
   }
   return sourceStyle
 }
