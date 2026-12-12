@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
@@ -156,10 +157,12 @@ export function relativePaintRules(sheet?: CSSStyleSheet): RelativePaintRules {
   }
   if (!sheet) return result
   try {
-    const pending = Array.from(readDOMProperty(sheet, 'cssRules'), (rule) => ({
-      rule,
-      animated: false,
-    }))
+    const pending = copyDOMCollection(readDOMProperty(sheet, 'cssRules')).map(
+      (rule) => ({
+        rule,
+        animated: false,
+      }),
+    )
     const seen = new WeakSet<CSSRule>()
     while (pending.length) {
       const { rule, animated } = pending.pop()!
@@ -167,7 +170,7 @@ export function relativePaintRules(sheet?: CSSStyleSheet): RelativePaintRules {
       seen.add(rule)
       if (hasDOMProperty('style', rule)) {
         const style = readDOMProperty(rule as CSSStyleRule, 'style')
-        Array.from(style).forEach((name) => {
+        copyDOMCollection(style).forEach((name) => {
           if (/^(?:-webkit-)?transition(?:-|$)/.test(name))
             result.transitions = true
           const properties =
@@ -192,7 +195,7 @@ export function relativePaintRules(sheet?: CSSStyleSheet): RelativePaintRules {
       if (hasDOMProperty('cssRules', rule)) {
         const nextAnimated =
           animated || readDOMProperty(rule, 'type') === CSSRule.KEYFRAMES_RULE
-        Array.from(
+        copyDOMCollection(
           readDOMProperty(rule as CSSGroupingRule, 'cssRules'),
         ).forEach((child) =>
           pending.push({ rule: child, animated: nextAnimated }),
@@ -226,7 +229,7 @@ export function rebaseSVGRelativePaint(
   const style = readDOMProperty(original as SVGElement, 'style')
   if (
     readDOMMethod(style, 'getPropertyValue')('all') ||
-    Array.from(style).some((name) =>
+    copyDOMCollection(style).some((name) =>
       /^(?:-webkit-)?transition(?:-|$)/.test(name),
     )
   )

@@ -1,4 +1,9 @@
-import { hasDOMProperty, readDOMMethod, readDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  hasDOMProperty,
+  readDOMMethod,
+  readDOMProperty,
+} from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { rewriteSVGStyleURLs } from './svg-style-imports.js'
 import { uuid } from './util.js'
@@ -58,7 +63,7 @@ export function stylesheetPaintRules(
         return { unknown: true, rules: [] }
       const style = readDOMProperty(rule, 'style')
       const item: PaintRule = { selector: name }
-      const names = Array.from(style)
+      const names = copyDOMCollection(style)
       if (
         names.some((property) => property === 'all' || motion.test(property)) ||
         indirect.test(readDOMProperty(style, 'cssText'))
@@ -107,7 +112,7 @@ export function freezeStylesheetPaint(
   if (
     readDOMMethod(style, 'getPropertyPriority')(property) === 'important' ||
     readDOMMethod(style, 'getPropertyValue')('all') ||
-    Array.from(style).some((name) => motion.test(name)) ||
+    copyDOMCollection(style).some((name) => motion.test(name)) ||
     indirect.test(readDOMProperty(style, 'cssText'))
   )
     return computed

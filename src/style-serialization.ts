@@ -1,4 +1,9 @@
-import { hasDOMProperty, readDOMMethod, readDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  hasDOMProperty,
+  readDOMMethod,
+  readDOMProperty,
+} from './dom.js'
 
 const family = (name: string) =>
   /^(?:mask(?:-|$)|-webkit-mask(?:-|$))/.test(name)
@@ -73,7 +78,7 @@ export function serializeMaskStyle(style: CSSStyleDeclaration): string {
     })
   )
     return native
-  const declared = Array.from(style)
+  const declared = copyDOMCollection(style)
   if (declared.includes('all')) return native
   const marks = boundaries(native, ';')
   if (!marks) return native
@@ -141,7 +146,7 @@ function serializeMaskRule(rule: CSSRule): string {
     }
   }
   if (hasDOMProperty('cssRules', rule)) {
-    const children = Array.from(
+    const children = copyDOMCollection(
       readDOMProperty(rule as CSSGroupingRule, 'cssRules'),
     )
     for (let i = 0; i < children.length; i += 1) {
@@ -156,13 +161,13 @@ function serializeMaskRule(rule: CSSRule): string {
   return text
 }
 export function serializeMaskRules(rules: CSSRuleList): string {
-  return Array.from(rules, serializeMaskRule).join('\n')
+  return copyDOMCollection(rules).map(serializeMaskRule).join('\n')
 }
 
 export function preserveMaskAttributes(root: Element) {
   const elements = [
     root,
-    ...Array.from(readDOMMethod(root, 'querySelectorAll')('[style]')),
+    ...copyDOMCollection(readDOMMethod(root, 'querySelectorAll')('[style]')),
   ]
   for (let i = 0; i < elements.length; i += 1) {
     const node = elements[i]

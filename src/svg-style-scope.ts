@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
@@ -156,32 +157,36 @@ function pageStyleText(
     active.add(sheet)
     let text: string
     try {
-      text = Array.from(rules, (rule) => {
-        if (readDOMProperty(rule, 'type') === CSSRule.IMPORT_RULE) {
-          const imported = rule as CSSImportRule & {
-            layerName?: string | null
-            supportsText?: string | null
-          }
-          if (!readDOMProperty(imported, 'styleSheet')) {
-            unavailable(
-              readDOMProperty(imported, 'href'),
-              new Error('Native page stylesheet import is not readable'),
+      text = copyDOMCollection(rules)
+        .map((rule) => {
+          if (readDOMProperty(rule, 'type') === CSSRule.IMPORT_RULE) {
+            const imported = rule as CSSImportRule & {
+              layerName?: string | null
+              supportsText?: string | null
+            }
+            if (!readDOMProperty(imported, 'styleSheet')) {
+              unavailable(
+                readDOMProperty(imported, 'href'),
+                new Error('Native page stylesheet import is not readable'),
+              )
+              return ''
+            }
+            let value = read(readDOMProperty(imported, 'styleSheet')!)
+            if (readDOMProperty(imported, 'layerName') != null)
+              value = `@layer ${readDOMProperty(imported, 'layerName')}{${value}}`
+            if (readDOMProperty(imported, 'supportsText'))
+              value = `@supports (${readDOMProperty(imported, 'supportsText')}){${value}}`
+            const media = readDOMProperty(
+              readDOMProperty(imported, 'media'),
+              'mediaText',
             )
-            return ''
+            return media && media !== 'all'
+              ? `@media ${media}{${value}}`
+              : value
           }
-          let value = read(readDOMProperty(imported, 'styleSheet')!)
-          if (readDOMProperty(imported, 'layerName') != null)
-            value = `@layer ${readDOMProperty(imported, 'layerName')}{${value}}`
-          if (readDOMProperty(imported, 'supportsText'))
-            value = `@supports (${readDOMProperty(imported, 'supportsText')}){${value}}`
-          const media = readDOMProperty(
-            readDOMProperty(imported, 'media'),
-            'mediaText',
-          )
-          return media && media !== 'all' ? `@media ${media}{${value}}` : value
-        }
-        return resolve(readDOMProperty(rule, 'cssText'), base)
-      }).join('\n')
+          return resolve(readDOMProperty(rule, 'cssText'), base)
+        })
+        .join('\n')
     } finally {
       active.delete(sheet)
     }
@@ -189,8 +194,10 @@ function pageStyleText(
     return media && media !== 'all' ? `@media ${media}{${text}}` : text
   }
   return [
-    ...Array.from(readDocumentProperty(document, 'styleSheets')),
-    ...Array.from(readDocumentProperty(document, 'adoptedStyleSheets') || []),
+    ...copyDOMCollection(readDocumentProperty(document, 'styleSheets')),
+    ...copyDOMCollection(
+      readDocumentProperty(document, 'adoptedStyleSheets') || [],
+    ),
   ]
     .map(read)
     .join('\n')
@@ -235,14 +242,14 @@ export function svgStyleContextKey(host: Element) {
   ) {
     const style = readDOMProperty(parent as HTMLElement, 'style')
     if (!style) continue
-    Array.from(style).forEach((name) => {
+    copyDOMCollection(style).forEach((name) => {
       if (name.startsWith('--') && !properties.has(name))
         properties.set(name, readDOMMethod(style, 'getPropertyValue')(name))
     })
   }
   return JSON.stringify([
     readDOMProperty(readDOMProperty(host as HTMLElement, 'style'), 'cssText'),
-    Array.from(readDOMProperty(host, 'attributes'))
+    copyDOMCollection(readDOMProperty(host, 'attributes'))
       .filter(
         (attribute) =>
           !['id', 'class', 'href', 'style'].includes(
@@ -717,14 +724,14 @@ export async function freezeSVGFragmentStyles(
     window) as Window & typeof globalThis
   const container = readDocumentMethod(document, 'createElement')('div')
   const ownStyle = readDOMProperty(host as HTMLElement, 'style')
-  Array.from(readDOMProperty(host, 'attributes')).forEach((attribute) =>
+  copyDOMCollection(readDOMProperty(host, 'attributes')).forEach((attribute) =>
     readDOMMethod(readDOMProperty(container, 'style'), 'setProperty')(
       readDOMProperty(attribute, 'localName'),
       readDOMProperty(attribute, 'value'),
       'important',
     ),
   )
-  Array.from(ownStyle).forEach((name) =>
+  copyDOMCollection(ownStyle).forEach((name) =>
     readDOMMethod(readDOMProperty(container, 'style'), 'setProperty')(
       name,
       readDOMMethod(ownStyle, 'getPropertyValue')(name),
@@ -738,7 +745,7 @@ export async function freezeSVGFragmentStyles(
   ) {
     const style = readDOMProperty(parent as HTMLElement, 'style')
     if (!style) continue
-    Array.from(style).forEach((name) => {
+    copyDOMCollection(style).forEach((name) => {
       if (
         name.startsWith('--') &&
         !readDOMMethod(
@@ -775,7 +782,9 @@ export async function freezeSVGFragmentStyles(
     const sheet = new (readDOMProperty(view, 'CSSStyleSheet'))()
     let css = policy.page
       ? pageStyles()
-      : Array.from(readDocumentMethod(styleRoot, 'querySelectorAll')('style'))
+      : copyDOMCollection(
+          readDocumentMethod(styleRoot, 'querySelectorAll')('style'),
+        )
           .filter(
             (style) =>
               !readDOMMethod(style, 'getAttribute')('type') ||
@@ -806,7 +815,7 @@ export async function freezeSVGFragmentStyles(
           styleRoot,
           'querySelector',
         )('link,style[disabled],style[title],style[scoped]') &&
-        !Array.from(readDOMProperty(styleRoot, 'childNodes')).some(
+        !copyDOMCollection(readDOMProperty(styleRoot, 'childNodes')).some(
           (node) =>
             readDOMProperty(node, 'nodeType') ===
             Node.PROCESSING_INSTRUCTION_NODE,
@@ -870,7 +879,7 @@ export async function freezeSVGFragmentStyles(
   try {
     const originals = [
       original,
-      ...Array.from(readDOMMethod(original, 'querySelectorAll')('*')),
+      ...copyDOMCollection(readDOMMethod(original, 'querySelectorAll')('*')),
     ].filter((node) => readDOMProperty(node, 'localName') !== 'style')
     const animated =
       originals.some((node) =>
@@ -890,11 +899,11 @@ export async function freezeSVGFragmentStyles(
       )
     let sources = [
       fragment,
-      ...Array.from(readDOMMethod(fragment, 'querySelectorAll')('*')),
+      ...copyDOMCollection(readDOMMethod(fragment, 'querySelectorAll')('*')),
     ]
     const targets = [
       copy,
-      ...Array.from(readDOMMethod(copy, 'querySelectorAll')('*')),
+      ...copyDOMCollection(readDOMMethod(copy, 'querySelectorAll')('*')),
     ].filter((node) => readDOMProperty(node, 'localName') !== 'style')
     const fontCSS = await prepareFonts(
       sources.map((source) =>
@@ -940,13 +949,13 @@ export async function freezeSVGFragmentStyles(
       fragment = ready
       sources = [
         fragment,
-        ...Array.from(readDOMMethod(fragment, 'querySelectorAll')('*')),
+        ...copyDOMCollection(readDOMMethod(fragment, 'querySelectorAll')('*')),
       ]
     }
     sources.forEach((source, index) => {
       const style = readDOMMethod(view, 'getComputedStyle')(source)
       const target = targets[index] as HTMLElement
-      Array.from(style).forEach((name) => {
+      copyDOMCollection(style).forEach((name) => {
         let value = readDOMMethod(style, 'getPropertyValue')(name)
         const originalNode = originals[index]
         if (

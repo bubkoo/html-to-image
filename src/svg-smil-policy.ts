@@ -1,4 +1,9 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { uuid } from './util.js'
 
@@ -27,15 +32,17 @@ export function inactiveExternalFillSet(
     readDOMProperty(original, 'namespaceURI') !== namespace ||
     readDOMProperty(original, 'localName') !== 'symbol' ||
     readDOMProperty(original, 'parentElement') !== svg ||
-    Array.from(readDOMMethod(original, 'querySelectorAll')('*')).some(
+    copyDOMCollection(readDOMMethod(original, 'querySelectorAll')('*')).some(
       (element) => readDOMProperty(element, 'namespaceURI') !== namespace,
     )
   )
     return false
-  const nodes = Array.from(readDOMMethod(root, 'querySelectorAll')(animations))
+  const nodes = copyDOMCollection(
+    readDOMMethod(root, 'querySelectorAll')(animations),
+  )
   if (nodes.length !== 1) return false
   const set = nodes[0]
-  const attributes = Array.from(readDOMProperty(set, 'attributes'))
+  const attributes = copyDOMCollection(readDOMProperty(set, 'attributes'))
   if (
     readDOMProperty(set, 'localName') !== 'set' ||
     readDOMProperty(set, 'namespaceURI') !== namespace ||
@@ -57,7 +64,7 @@ export function inactiveExternalFillSet(
     return false
   const href = readDOMMethod(set, 'getAttribute')('href') || ''
   if (!/^#[A-Za-z_][\w.-]*$/.test(href)) return false
-  const targets = Array.from(
+  const targets = copyDOMCollection(
     readDOMMethod(root, 'querySelectorAll')('[id]'),
   ).filter(
     (element) => readDOMMethod(element, 'getAttribute')('id') === href.slice(1),
@@ -80,7 +87,7 @@ export function safeConstantFillDependency(
 ): boolean {
   if (
     readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE &&
-    Array.from(readDOMProperty(root, 'childNodes')).some((node) => {
+    copyDOMCollection(readDOMProperty(root, 'childNodes')).some((node) => {
       const type = readDOMProperty(node, 'nodeType')
       return (
         type === Node.DOCUMENT_TYPE_NODE ||
@@ -95,7 +102,7 @@ export function safeConstantFillDependency(
       : (root as Element)
   const elements = [
     documentRoot,
-    ...Array.from(readDOMMethod(documentRoot, 'querySelectorAll')('*')),
+    ...copyDOMCollection(readDOMMethod(documentRoot, 'querySelectorAll')('*')),
   ]
   const allowed: Record<string, readonly string[]> = {
     svg: ['xmlns', 'width', 'height', 'viewBox'],
@@ -118,7 +125,7 @@ export function safeConstantFillDependency(
         names = allowed[name]
       if (readDOMProperty(element, 'namespaceURI') !== namespace || !names)
         return true
-      return Array.from(readDOMProperty(element, 'attributes')).some(
+      return copyDOMCollection(readDOMProperty(element, 'attributes')).some(
         (attribute) => {
           const key = readDOMProperty(attribute, 'name'),
             value = readDOMProperty(attribute, 'value')
@@ -162,7 +169,7 @@ export function safeConstantFillDependency(
     readDOMProperty(parent, 'localName') === 'rect' &&
     readDOMProperty(parent, 'parentElement') === targets[0] &&
     readDOMProperty(readDOMProperty(set, 'childNodes'), 'length') === 0 &&
-    Array.from(readDOMProperty(set, 'attributes'))
+    copyDOMCollection(readDOMProperty(set, 'attributes'))
       .map((attribute) => readDOMProperty(attribute, 'name'))
       .sort()
       .join(',') === 'attributeName,begin,to'

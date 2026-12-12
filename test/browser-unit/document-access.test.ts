@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { toImageData } from '../../src'
 import {
   hasDOMProperty,
   readDOMProperty,
@@ -332,4 +333,72 @@ test('reflective presence checks preserve key evaluation order without invoking 
     result: true,
     events: ['key', 'target', 'coerce'],
   })
+})
+
+test('capturing iframe DOM collections ignores their overridden iterators', async () => {
+  const frame = document.createElement('iframe')
+  frame.srcdoc =
+    '<!doctype html><div id="source" style="width:20px;height:20px;background:red">' +
+    '<style>#source{margin:24px!important}.left,.right{width:10px;height:20px;float:left}.left{background:green}.right{background:blue}</style>' +
+    '<div class="left"></div><div class="right"></div></div>'
+  const loaded = new Promise<void>((resolve) => {
+    frame.onload = () => resolve()
+  })
+  document.body.append(frame)
+  const restore: (() => void)[] = []
+  let iteratorCalls = 0
+  try {
+    await loaded
+    const source = frame.contentDocument!,
+      view = frame.contentWindow!,
+      root = source.getElementById('source')!
+    const before = source.documentElement.outerHTML
+    const expected = await toImageData(root, { pixelRatio: 1, skipFonts: true })
+    const poison = (target: object) => {
+      const descriptor = Object.getOwnPropertyDescriptor(
+        target,
+        Symbol.iterator,
+      )
+      Object.defineProperty(target, Symbol.iterator, {
+        configurable: true,
+        value() {
+          iteratorCalls += 1
+          throw new Error('DOM collection iterator must not run')
+        },
+      })
+      restore.push(() => {
+        if (descriptor)
+          Object.defineProperty(target, Symbol.iterator, descriptor)
+        else Reflect.deleteProperty(target, Symbol.iterator)
+      })
+    }
+    ;[
+      'NodeList',
+      'HTMLCollection',
+      'CSSStyleDeclaration',
+      'StyleSheetList',
+      'CSSRuleList',
+      'NamedNodeMap',
+      'DOMTokenList',
+    ].forEach((name) => poison(Reflect.get(view, name).prototype))
+    if (source.adoptedStyleSheets) poison(source.adoptedStyleSheets)
+    const actual = await toImageData(root, { pixelRatio: 1, skipFonts: true })
+    expect(iteratorCalls).toBe(0)
+    expect(source.documentElement.outerHTML).toBe(before)
+    expect([actual.width, actual.height]).toEqual([20, 20])
+    expect(actual.data).toEqual(expected.data)
+    expect(
+      Array.from(actual.data).every((value, index) => {
+        const pixel = Math.floor(index / 4)
+        return (
+          value ===
+          (pixel % 20 < 10 ? [0, 128, 0, 255] : [0, 0, 255, 255])[index % 4]
+        )
+      }),
+    ).toBe(true)
+  } finally {
+    restore.reverse().forEach((undo) => undo())
+    frame.onload = null
+    frame.remove()
+  }
 })

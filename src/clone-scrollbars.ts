@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
@@ -337,7 +338,7 @@ function takeRulesSnapshot(
   active: Set<CSSStyleSheet>,
   live: boolean,
 ): RuleSnapshot[] {
-  return Array.from(rules).map((rule): RuleSnapshot => {
+  return copyDOMCollection(rules).map((rule): RuleSnapshot => {
     const type = readDOMProperty(rule, 'type')
     // CSSStyleRule also exposes cssRules for nesting. Its declarations must
     // not be mistaken for an empty grouping rule.
@@ -417,7 +418,7 @@ function takeRulesSnapshot(
 }
 
 function takeDeclarations(style: CSSStyleDeclaration) {
-  return Array.from(style, (name) => ({
+  return copyDOMCollection(style).map((name) => ({
     name,
     value: readDOMMethod(style, 'getPropertyValue')(name),
     priority: readDOMMethod(style, 'getPropertyPriority')(name),
@@ -550,11 +551,13 @@ async function scrollbarRules(
   const document = readDOMProperty(source, 'ownerDocument')
   const sheets =
     root === document
-      ? Array.from(readDOMProperty(document, 'styleSheets'))
-      : Array.from(readDOMMethod(root, 'querySelectorAll')('style,link'))
+      ? copyDOMCollection(readDOMProperty(document, 'styleSheets'))
+      : copyDOMCollection(readDOMMethod(root, 'querySelectorAll')('style,link'))
           .map((node) => readDOMProperty(node as HTMLStyleElement, 'sheet'))
           .filter((sheet): sheet is CSSStyleSheet => !!sheet)
-  sheets.push(...Array.from(readDOMProperty(root, 'adoptedStyleSheets') || []))
+  sheets.push(
+    ...copyDOMCollection(readDOMProperty(root, 'adoptedStyleSheets') || []),
+  )
   const base = readDOMProperty(source, 'baseURI')
   const encoding = readDOMProperty(document, 'characterSet')
   // Snapshot native CSSOM before awaiting a foreign resolver. The cached
