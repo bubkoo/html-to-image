@@ -1462,3 +1462,129 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     )
   })
 })
+
+;[1, 3].forEach((pixelRatio) => {
+  test.describe(`private inset bands DPR${pixelRatio}`, () => {
+    test.use({ deviceScaleFactor: pixelRatio })
+    ;(['ESM', 'UMD'] as const).forEach((format) => {
+      test(`built ${format} inset-shadow solid bands at DPR${pixelRatio}`, async ({
+        page,
+      }, testInfo) => {
+        const requests: string[] = []
+        page.on('request', (request) => requests.push(request.url()))
+        await page.goto('/test/browser/umd.html')
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction('readInsetNative', async (id: string) =>
+          (
+            await page.locator('#' + id).screenshot({ scale: 'device' })
+          ).toString('base64'),
+        )
+        const result = await page.evaluate(
+          async ({ format, pixelRatio }) => {
+            const endpoint = '/es/index.js'
+            const fixtureURL =
+              '/test/browser/fixtures/inset-shadow-snapshot.mjs'
+            const bridge = window as typeof window & {
+              htmlToImage: typeof import('../../src')
+              readInsetNative: (id: string) => Promise<string>
+            }
+            const api =
+              format === 'ESM'
+                ? await import(/* @vite-ignore */ endpoint)
+                : bridge.htmlToImage
+            const fixture = await import(/* @vite-ignore */ fixtureURL)
+            const readNative = async (id: string) => {
+              const image = new Image()
+              image.src =
+                'data:image/png;base64,' + (await bridge.readInsetNative(id))
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              const context = canvas.getContext('2d')!
+              context.drawImage(image, 0, 0)
+              return context.getImageData(0, 0, canvas.width, canvas.height)
+            }
+            const rows = [],
+              fallbacks = []
+            const cases = [
+              'native-padding-shadow',
+              'overlap-auto',
+              'overlap-positive',
+              'signed-order',
+              'retry',
+            ]
+            for (let index = 0; index < cases.length; index += 1) {
+              // eslint-disable-next-line no-await-in-loop
+              const row = await fixture.checkInsetShadowSnapshot(
+                api,
+                cases[index],
+                readNative,
+                pixelRatio,
+              )
+              rows.push(row)
+            }
+            const unsupported = [
+              'fractional-ratio',
+              'larger-integer-ratio',
+              'nonuniform',
+            ]
+            for (let index = 0; index < unsupported.length; index += 1) {
+              // eslint-disable-next-line no-await-in-loop
+              const fallback = await fixture.checkUnsupportedInsetRasterSource(
+                api,
+                unsupported[index],
+              )
+              fallbacks.push(fallback)
+            }
+            return { rows, fallbacks }
+          },
+          { format, pixelRatio },
+        )
+        expect(result.rows).toHaveLength(5)
+        result.rows.forEach((row) => {
+          expect(row.differentChannels).toBe(0)
+          expect(row.dimensions).toEqual(row.nativeDimensions)
+          expect(row.dimensions).toEqual([40 * pixelRatio, 40 * pixelRatio])
+          expect(row.pixelRatio).toBe(pixelRatio)
+          expect(row.devicePixelRatio).toBe(pixelRatio)
+          expect(
+            row.sourceUnchanged &&
+              row.publicSVGUnchanged &&
+              row.publicRetainsShadow,
+          ).toBe(true)
+          expect(row.privateRemovesShadow || row.privateSourceUnchanged).toBe(
+            true,
+          )
+          expect(row.originalChildrenUnchanged && row.secondReadUsesCache).toBe(
+            true,
+          )
+          expect(row.imageDraws).toBe(row.attempts)
+          expect(row.imageLoads).toBe(row.attempts)
+        })
+        result.fallbacks.forEach((row) =>
+          expect(
+            row.sourceUnchanged &&
+              row.publicSVGUnchanged &&
+              row.privateSourceUnchanged,
+          ).toBe(true),
+        )
+        expect(
+          requests.some(
+            (url) =>
+              new URL(url).pathname ===
+              (format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'),
+          ),
+        ).toBe(true)
+        expect(
+          requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+        ).toBe(false)
+        await testInfo.attach('inset-shadow-native-results.json', {
+          body: Buffer.from(JSON.stringify({ format, pixelRatio, ...result })),
+          contentType: 'application/json',
+        })
+      })
+    })
+  })
+})
