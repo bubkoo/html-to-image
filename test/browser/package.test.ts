@@ -964,6 +964,88 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
   })
 })
 
+;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format}: SVG paint URL tokens preserve native pixels and query identities`, async ({
+    page,
+  }, testInfo) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('paintTokenNativePNG', async (id: string) =>
+      (
+        await page
+          .locator('#' + id)
+          .screenshot({ scale: 'css', animations: 'allow' })
+      ).toString('base64'),
+    )
+    await page.exposeFunction(
+      'paintTokenRecord',
+      async (record: { mode: string }) => {
+        await testInfo.attach('svg-paint-url-tokens-' + record.mode, {
+          body: Buffer.from(JSON.stringify(record)),
+          contentType: 'application/json',
+        })
+      },
+    )
+    const result = await page.evaluate(async (entry) => {
+      const fixtureURL = '/test/browser/fixtures/svg-paint-url-tokens.mjs'
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      const esmURL = '/es/index.js'
+      const api =
+        entry === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const bridge = window as typeof window & {
+        paintTokenNativePNG: (id: string) => Promise<string>
+        paintTokenRecord: (record: object) => Promise<void>
+      }
+      const results = []
+      for (
+        let index = 0;
+        index < fixture.svgPaintURLTokenCases.length;
+        index += 1
+      ) {
+        const mode = fixture.svgPaintURLTokenCases[index]
+        // Each fixture checks real screenshot RGBA and cleans its renderer/DOM.
+        // eslint-disable-next-line no-await-in-loop
+        const measured = await fixture.checkSVGPaintURLTokens(
+          api,
+          mode,
+          async (id: string) => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' + (await bridge.paintTokenNativePNG(id))
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.width
+            canvas.height = image.height
+            canvas.getContext('2d')!.drawImage(image, 0, 0)
+            return canvas
+              .getContext('2d')!
+              .getImageData(0, 0, canvas.width, canvas.height)
+          },
+          (record: object) => bridge.paintTokenRecord(record),
+        )
+        results.push(measured)
+      }
+      return results
+    }, format)
+    expect(result).toHaveLength(10)
+    expect(
+      result.every(
+        (item) =>
+          item.fullPixelMatch &&
+          item.sourceUnchanged &&
+          item.queryIdentitiesPreserved,
+      ),
+    ).toBe(true)
+  })
+})
+
 ;(['ESM', 'UMD'] as const).forEach((format) => {
   test(`built ${format} keeps cssText border callback order`, async ({
     page,
@@ -1034,5 +1116,73 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     expect(
       requests.some((url) => new URL(url).pathname.startsWith('/src/')),
     ).toBe(false)
+  })
+})
+
+;(['esm', 'umd'] as const).forEach((format) => {
+  test(`built ${format.toUpperCase()} freezes CSS animation poses and preserves callback timing`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'umd')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('animationNativePNG', async (id: string) =>
+      (
+        await page
+          .locator('#' + id)
+          .screenshot({ scale: 'css', animations: 'allow' })
+      ).toString('base64'),
+    )
+    const results = await page.evaluate(async (bundleFormat) => {
+      const fixtureURL = '/test/browser/fixtures/css-animation-snapshots.mjs'
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      const esmURL = '/es/index.js'
+      const api =
+        bundleFormat === 'esm'
+          ? await import(/* @vite-ignore */ esmURL)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const rows = []
+      for (let index = 0; index < fixture.animationCases.length; index += 1) {
+        rows.push(
+          // eslint-disable-next-line no-await-in-loop
+          await fixture.checkCSSAnimationSnapshot(
+            api,
+            fixture.animationCases[index],
+            async (id: string) => {
+              const data = await (
+                window as typeof window & {
+                  animationNativePNG: (id: string) => Promise<string>
+                }
+              ).animationNativePNG(id)
+              const image = new Image()
+              image.src = 'data:image/png;base64,' + data
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              canvas.getContext('2d')!.drawImage(image, 0, 0)
+              return canvas
+                .getContext('2d')!
+                .getImageData(0, 0, canvas.width, canvas.height)
+            },
+          ),
+        )
+      }
+      return rows
+    }, format)
+    expect(results).toHaveLength(14)
+    results.forEach((row) =>
+      expect(row).toEqual({
+        mode: row.mode,
+        differentChannels: 0,
+        sourceUnchanged: true,
+        hrefsUnchanged: true,
+        sourceStylesRetained: true,
+      }),
+    )
   })
 })
