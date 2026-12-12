@@ -4,7 +4,8 @@ permissions:
   contents: read
 jobs:
   relative-paint-before:
-    if: github.ref == 'refs/heads/codex/svg-relative-paint-origin'
+    if: >-
+      github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/codex/svg-relative-paint-origin')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
