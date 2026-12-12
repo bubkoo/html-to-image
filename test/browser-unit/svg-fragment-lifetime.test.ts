@@ -1,8 +1,10 @@
 /// <reference lib="es2021.weakref" />
 import { expect, test } from 'vitest'
-import { commands } from 'vitest/browser'
+import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
 import { recordGCFailure } from './gc-failure'
+declare const __GC_OBSERVER_DIAGNOSTICS__: boolean
+
 const fixtureURL = '/test/browser/fixtures/svg-fragment-paint.mjs'
 async function captureDocument() {
   const source = document.implementation.createHTMLDocument()
@@ -49,6 +51,23 @@ test('a frozen SVG host-tree capture releases its source document before renderi
         collected,
         'svg-fragment/frozen-host-tree',
       )
+    if (__GC_OBSERVER_DIAGNOSTICS__) {
+      const url = '/test/browser/fixtures/gc-observer-controls.mjs'
+      const controls = await import(/* @vite-ignore */ url)
+      const observers = await controls.sampleCaptureObservers(
+        createRenderer,
+        () => commands.collectGarbage(),
+        reference,
+      )
+      await commands.recordGCObserverEvidence(
+        JSON.stringify({
+          engine: server.browser,
+          kind: 'frozen-svg-source',
+          primary: { ownerCollected: collected },
+          observers,
+        }),
+      )
+    }
     expect(collected).toBe(true)
     expect(Array.from(document.querySelectorAll('iframe'))).toEqual(frames)
     const image = await capture.toImageData(),

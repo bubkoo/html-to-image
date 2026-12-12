@@ -4,6 +4,9 @@ import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
 import { recordGCFailure } from './gc-failure'
+import { recordReferenceFailure } from '../browser/fixtures/reference-lifetime-probe'
+
+declare const __GC_OBSERVER_DIAGNOSTICS__: boolean
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -152,6 +155,8 @@ test.runIf(server.browser !== 'webkit')(
           'capture/native-frame',
           diagnosis,
         )
+      if (__GC_OBSERVER_DIAGNOSTICS__ && !diagnosis.capturedCollected)
+        await recordReferenceFailure('removed-iframe', reference, diagnosis)
       expect(diagnosis.capturedCollected, JSON.stringify(diagnosis)).toBe(true)
       expect(diagnosis.nativeCollected).toBe(true)
       const image = await capture.toImageData()

@@ -16,6 +16,7 @@ import { getSVGStyleFontCSS } from './embed-webfonts.js'
 import {
   prepareSVGFileStyle,
   rewriteSVGStyleURLs,
+  rewriteSVGStyleURLsAsync,
 } from './svg-style-imports.js'
 import {
   createSVGStyleEnvironment,
@@ -607,17 +608,12 @@ export async function embedSVGReferences(
     scope: Scope,
     property: string,
   ) => {
-    const pattern = /url\(\s*(['"]?)([^'"()]+?)\1\s*\)/g
-    let match: RegExpExecArray | null
-    let result = ''
-    let offset = 0
-    while ((match = pattern.exec(value))) {
-      let resolved = match[2]
+    return rewriteSVGStyleURLsAsync(value, async (url) => {
+      let resolved = url
       if (property.startsWith('background') || property === 'cursor') {
         if (scope.external)
           resolved = new URL(resolved, baseFor(original, scope)).href
       } else {
-        // eslint-disable-next-line no-await-in-loop
         resolved = await reference(
           resolved,
           original,
@@ -628,12 +624,8 @@ export async function embedSVGReferences(
             : scope,
         )
       }
-      result +=
-        value.slice(offset, match.index) +
-        (resolved === match[2] ? match[0] : `url("${resolved}")`)
-      offset = match.index + match[0].length
-    }
-    return result + value.slice(offset)
+      return resolved === url ? undefined : resolved
+    })
   }
   async function visit(node: Element, fallback: Scope): Promise<void> {
     if (visited.has(node)) return
