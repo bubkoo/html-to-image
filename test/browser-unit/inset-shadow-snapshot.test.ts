@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import * as api from '../../src'
-import { prepareInsetShadowSnapshot } from '../../src/inset-shadow-snapshot'
+import {
+  normalizeInsetShadows,
+  prepareInsetShadowSnapshot,
+} from '../../src/inset-shadow-snapshot'
 
 const moduleURL = '/test/browser/fixtures/inset-shadow-snapshot.mjs'
 declare const __INSET_SHADOW_TEST_DPR__: number
@@ -84,16 +87,87 @@ test.each([
 
 function snapshot(
   owner = '',
-  content = '<div style="display:block;position:absolute;left:2px;top:2px;width:4px;height:4px;background:blue"></div>',
+  content = '<div style="display:block;position:absolute;left:2px;top:2px;width:4px;height:4px;background-color:blue"></div>',
   extra = '',
 ) {
   return (
     'data:image/svg+xml;charset=utf-8,' +
     encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">${extra}<foreignObject width="100%" height="100%" x="0" y="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display:block;position:absolute;left:0;top:0;width:40px;height:40px;background:white"><div id="owner" style="display:block;position:relative;width:40px;height:40px;background:green;box-shadow:inset 10px 0 red;${owner}">${content}</div></div></foreignObject></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">${extra}<foreignObject width="100%" height="100%" x="0" y="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display:block;position:absolute;left:0;top:0;width:40px;height:40px;background-color:white"><div id="owner" style="display:block;position:relative;width:40px;height:40px;background-color:green;box-shadow:inset 10px 0 red;${owner}">${content}</div></div></foreignObject></svg>`,
     )
   )
 }
+
+test('the isolated inset adapter preserves every pixel of a positioned child above its shadow', async () => {
+  const source = snapshot()
+  const prepared = prepareInsetShadowSnapshot(source, 40, 40)
+  expect(prepared).not.toBe(source)
+  const image = new Image()
+  image.src = prepared
+  await image.decode()
+  expect([image.naturalWidth, image.naturalHeight]).toEqual([40, 40])
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 40
+  const context = canvas.getContext('2d')!
+  context.drawImage(image, 0, 0)
+  const expected = new Uint8ClampedArray(40 * 40 * 4)
+  for (let y = 0; y < 40; y++) {
+    for (let x = 0; x < 40; x++) {
+      expected.set(
+        x >= 2 && x < 6 && y >= 2 && y < 6
+          ? [0, 0, 255, 255]
+          : x < 10
+            ? [255, 0, 0, 255]
+            : [0, 128, 0, 255],
+        4 * (y * 40 + x),
+      )
+    }
+  }
+  expect(Array.from(context.getImageData(0, 0, 40, 40).data)).toEqual(
+    Array.from(expected),
+  )
+})
+
+test('a refused second shadow insertion restores every owner and original child', () => {
+  const source = snapshot(
+    '',
+    '<div id="inner" style="display:block;position:absolute;left:2px;top:2px;width:4px;height:4px;background-color:blue;box-shadow:inset 1px 0 yellow"></div>',
+  )
+  const parsed = new DOMParser().parseFromString(
+    decodeURIComponent(source.slice(source.indexOf(',') + 1)),
+    'image/svg+xml',
+  )
+  const svg = parsed.documentElement as unknown as SVGElement
+  const root = svg.querySelector('foreignObject')!
+    .firstElementChild as HTMLElement
+  const owner = parsed.getElementById('owner')!
+  const inner = parsed.getElementById('inner')!
+  const before = new XMLSerializer().serializeToString(parsed)
+  const insertBefore = inner.insertBefore
+  let refusals = 0
+  Object.defineProperty(inner, 'insertBefore', {
+    configurable: true,
+    value: () => {
+      refusals++
+      throw new DOMException(
+        'Deliberate insertion refusal',
+        'HierarchyRequestError',
+      )
+    },
+  })
+  try {
+    expect(normalizeInsetShadows(svg, root, true)).toBe(false)
+    expect(refusals).toBe(1)
+    expect(new XMLSerializer().serializeToString(parsed)).toBe(before)
+    expect(owner.firstElementChild).toBe(inner)
+    expect(inner.parentNode).toBe(owner)
+  } finally {
+    Object.defineProperty(inner, 'insertBefore', {
+      configurable: true,
+      value: insertBefore,
+    })
+  }
+})
 
 const unsupported = [
   ['blur', 'box-shadow:inset 10px 0 1px red'],

@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
-import { isOpaqueSnapshot } from '../../src/opaque-snapshot'
+import {
+  isOpaqueSnapshot,
+  prepareRasterSnapshot,
+} from '../../src/opaque-snapshot'
 
 const modes = [
   'source-white',
@@ -15,6 +18,82 @@ const modes = [
   'callback-image',
 ] as const
 let sequence = 0
+
+function serializedBox(declarations = '') {
+  // Captures serialize resolved longhands. A background shorthand leaves
+  // reset fields as "initial" in Chromium's inert XML CSSOM.
+  return (
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><foreignObject width="100%" height="100%" x="0" y="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display:block;position:absolute;left:0;top:0;width:40px;height:40px;background-color:white;${declarations}"><div style="display:block;position:absolute;left:.5px;top:.5px;width:1px;height:1px;background-color:blue"></div></div></foreignObject></svg>`,
+    )
+  )
+}
+
+async function raster(source: string, size: number) {
+  const image = new Image()
+  image.src = source
+  await image.decode()
+  expect([image.naturalWidth, image.naturalHeight]).toEqual([size, size])
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const context = canvas.getContext('2d')!
+  context.drawImage(image, 0, 0)
+  return context.getImageData(0, 0, size, size)
+}
+
+test('a qualified dense snapshot preserves physical geometry and the original serialization', async () => {
+  const source = serializedBox()
+  const prepared = prepareRasterSnapshot(source, 40, 40, 1, 40, 40, 2)
+  expect(prepared.source).toBe(source)
+  expect(prepared.opaque).toBe(true)
+  expect(prepared.denseSource).toBeTypeOf('string')
+  const parsed = new DOMParser().parseFromString(
+    decodeURIComponent(prepared.denseSource!.split(',')[1]),
+    'image/svg+xml',
+  )
+  const svg = parsed.documentElement
+  expect(svg.getAttribute('width')).toBe('80')
+  expect(svg.getAttribute('height')).toBe('80')
+  expect(svg.getAttribute('viewBox')).toBe('0 0 80 80')
+  const foreign = svg.querySelector('foreignObject')!
+  expect(foreign.getAttribute('width')).toBe('80')
+  expect(foreign.getAttribute('height')).toBe('80')
+  expect((foreign.firstElementChild as HTMLElement).style.zoom).toBe('2')
+  const actual = await raster(prepared.denseSource!, 80)
+  const expected = new Uint8ClampedArray(80 * 80 * 4)
+  for (let y = 0; y < 80; y++) {
+    for (let x = 0; x < 80; x++) {
+      expected.set(
+        x >= 1 && x < 3 && y >= 1 && y < 3
+          ? [0, 0, 255, 255]
+          : [255, 255, 255, 255],
+        4 * (y * 80 + x),
+      )
+    }
+  }
+  expect(Array.from(actual.data)).toEqual(Array.from(expected))
+  expect(prepareRasterSnapshot(source, 40, 40, 1, 40, 40, 2)).toEqual(prepared)
+})
+
+test.each([
+  ['logical start', 'inset-inline-start:4px', 0, 20],
+  ['logical margin', 'margin-inline-start:4px', 0, 20],
+  ['rounded corner', 'border-radius:12px', 0, 0],
+  ['constrained width', 'max-width:20px', 39, 20],
+] as const)(
+  '%s keeps its transparent edge on the original raster path',
+  async (_, declarations, x, y) => {
+    const source = serializedBox(declarations)
+    expect(isOpaqueSnapshot(source, 40, 40)).toBe(false)
+    expect(prepareRasterSnapshot(source, 40, 40, 1, 40, 40, 2)).toEqual({
+      source,
+      opaque: false,
+    })
+    const actual = await raster(source, 40)
+    expect(actual.data[4 * (y * 40 + x) + 3]).toBe(0)
+  },
+)
 
 function scene() {
   const viewport = document.createElement('div')
