@@ -1,4 +1,4 @@
-import { readDOMMethod, readDOMProperty } from './dom.js'
+import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import {
   prepareContentVisibility,
@@ -245,6 +245,7 @@ export function normalizeRootLayout(
     const preserved: { property: string; value: string; priority: string }[] =
       []
     let ambiguous = false
+    let retainEndAliases = false
     ;(['top', 'bottom'] as const).forEach((edge) => {
       if (edges[edge]) return
       const physical = `margin-${edge}`
@@ -257,9 +258,16 @@ export function normalizeRootLayout(
         (physicalValue !== logicalValue ||
           priority(physical) !== priority(logical))
       ) {
-        // A selected-style clone can retain conflicting authored aliases.
-        // Leave that child alone instead of guessing its inline cascade.
-        ambiguous = true
+        const physicalPriority = priority(physical)
+        const logicalPriority = priority(logical)
+        if (physicalPriority === logicalPriority) {
+          // Equal-priority aliases still require declaration-order knowledge.
+          ambiguous = true
+          return
+        }
+        // Keep the original owner of !important. Moving a logical priority to
+        // a physical alias would prevent a later logical setter clearing it.
+        retainEndAliases = true
         return
       }
       const property = physicalValue ? physical : logical
@@ -271,11 +279,13 @@ export function normalizeRootLayout(
         })
     })
     if (!ambiguous) {
-      // Remove both ends of this axis. A surviving end can make CSSOM
-      // serialize a later hook's new start into an earlier logical shorthand,
-      // before the physical margin zero, changing that hook's visible result.
-      readDOMMethod(style, 'removeProperty')('margin-block-start')
-      readDOMMethod(style, 'removeProperty')('margin-block-end')
+      // The ordinary path canonicalizes both ends to avoid an earlier logical
+      // shorthand slot overriding the zero. Mixed authored priorities retain
+      // their owners instead; their baseline zeros are ordered first below.
+      if (!retainEndAliases || edges.top)
+        readDOMMethod(style, 'removeProperty')('margin-block-start')
+      if (!retainEndAliases || edges.bottom)
+        readDOMMethod(style, 'removeProperty')('margin-block-end')
       preserved.forEach((item) =>
         readDOMMethod(style, 'setProperty')(
           item.property,
@@ -287,10 +297,23 @@ export function normalizeRootLayout(
       if (edges.top) properties.push('margin-top')
       if (edges.bottom) properties.push('margin-bottom')
       const deferred = bindMarginTarget(plan.cascade, source, clone, properties)
-      properties.forEach((property) => {
-        if (deferred) readDOMMethod(style, 'removeProperty')(property)
-        else set(property, '0px')
-      })
+      if (retainEndAliases && !deferred) {
+        properties.forEach((property) =>
+          readDOMMethod(style, 'removeProperty')(property),
+        )
+        // A later logical setter can coalesce with the retained end's slot.
+        // Put baseline zeros first so that authored shorthand still wins.
+        writeDOMProperty(
+          style,
+          'cssText',
+          properties.map((property) => `${property}:0px;`).join('') +
+            readDOMProperty(style, 'cssText'),
+        )
+      } else
+        properties.forEach((property) => {
+          if (deferred) readDOMMethod(style, 'removeProperty')(property)
+          else set(property, '0px')
+        })
     }
   }
   if (isRoot) {

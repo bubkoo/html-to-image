@@ -167,3 +167,29 @@ cascadeCases.forEach((kind) => {
     }
   })
 })
+
+;['baseline', 'physical-clear', 'logical-clear'].forEach((mode) => {
+  test(`selected inline end priorities preserve the native source border-box snapshot: ${mode}`, async () => {
+    const fixture = await import(/* @vite-ignore */ moduleURL)
+    const result = await fixture.checkAmbiguousMarginEnd(
+      api,
+      readNative,
+      async (record: unknown) => {
+        await commands.recordScrollbarBoxEvidence(JSON.stringify(record))
+      },
+      mode,
+    )
+    expect(result.sourceComputedEnd).toBe(
+      mode === 'logical-clear' ? '24px' : '12px',
+    )
+    if (mode === 'baseline') {
+      expect(result.cloneEnd).toBe('12px')
+      expect(result.cloneEndPriority).toBe('important')
+    } else {
+      expect(result.callbackValue).toBe('16px')
+      expect(result.callbackPriority).toBe('')
+    }
+    expect(result.sourceUnchanged).toBe(true)
+    expect(result.nativeDifferentChannels).toBe(0)
+  })
+})
