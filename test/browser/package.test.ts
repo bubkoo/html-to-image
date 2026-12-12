@@ -1551,6 +1551,8 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
                 'gradient-border-alias',
                 'background-image-url-border',
                 'mask-border-url',
+                'gradient-border-child-animation',
+                'gradient-border-child-animation-mask',
               ]
             : []),
         ]
@@ -1568,7 +1570,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       },
       { format, browserName },
     )
-    expect(results.length).toBe(browserName === 'webkit' ? 5 : 1)
+    expect(results.length).toBe(browserName === 'webkit' ? 7 : 1)
     results.forEach((result) => {
       expect(result.nativeLeft).toEqual([255, 0, 0, 255])
       expect(result.nativeRight).toEqual([0, 255, 0, 255])
@@ -1582,6 +1584,15 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       )
       if (result.mode === 'gradient-border-alias')
         expect(result.cssTextReads).toBeGreaterThan(0)
+      if (result.mode.startsWith('gradient-border-child-animation')) {
+        expect(result.animationTime).toBe(500)
+        expect(result.animationPlayState).toBe('paused')
+        expect(result.frozenAnimation).toBe(true)
+        expect(result.nativePoseInside).toEqual([0, 0, 255, 255])
+        expect(result.nativePoseRight).toEqual(
+          result.mode.endsWith('-mask') ? [255, 0, 0, 255] : [0, 0, 255, 255],
+        )
+      }
     })
     await testInfo.attach('mask-longhand-results.json', {
       body: Buffer.from(JSON.stringify(results)),

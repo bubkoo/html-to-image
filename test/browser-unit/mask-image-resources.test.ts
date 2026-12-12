@@ -34,6 +34,15 @@ async function check(mode: string) {
   expect(result.resourceCalls).toBe(mode.startsWith('gradient-border') ? 0 : 1)
   if (mode === 'gradient-border-alias')
     expect(result.cssTextReads).toBeGreaterThan(0)
+  if (mode.startsWith('gradient-border-child-animation')) {
+    expect(result.animationTime).toBe(500)
+    expect(result.animationPlayState).toBe('paused')
+    expect(result.frozenAnimation).toBe(true)
+    expect(result.nativePoseInside).toEqual([0, 0, 255, 255])
+    expect(result.nativePoseRight).toEqual(
+      mode.endsWith('-mask') ? [255, 0, 0, 255] : [0, 0, 255, 255],
+    )
+  }
 }
 test('mask-image URL embedding preserves native paint and binary alpha', () =>
   check('mask-image-url'))
@@ -42,6 +51,8 @@ test('mask-image URL embedding preserves native paint and binary alpha', () =>
   'gradient-border-alias',
   'background-image-url-border',
   'mask-border-url',
+  'gradient-border-child-animation',
+  'gradient-border-child-animation-mask',
 ].forEach((mode) => {
   test.runIf(server.browser === 'webkit')(
     `mask resources preserve native mask-border: ${mode}`,

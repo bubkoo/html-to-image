@@ -1,5 +1,11 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  hasDOMProperty,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
+import { serializeMaskStyle } from './style-serialization.js'
 
 type Pseudo = '::before' | '::after' | null
 const fields = [
@@ -418,11 +424,24 @@ function literalCopy(svg: SVGElement, privateNonce: string): SVGElement {
       const localName = get<string>(Attr.prototype, 'localName', attr)!
       const attrPrefix = get<string | null>(Attr.prototype, 'prefix', attr)
       if (localName === 'is' && !attrPrefix) return reject()
-      const value = get<string>(Attr.prototype, 'value', attr)!
+      const attrNamespace = get<string | null>(
+        Attr.prototype,
+        'namespaceURI',
+        attr,
+      )!
+      // Keep the original clone untouched. WebKit can serialize mask-border as
+      // an invalid mask shorthand, so repair the literal before reparsing it.
+      const value =
+        localName === 'style' &&
+        !attrPrefix &&
+        !attrNamespace &&
+        hasDOMProperty('style', element)
+          ? serializeMaskStyle(inline(element as HTMLElement))
+          : get<string>(Attr.prototype, 'value', attr)!
       if (value.includes(privateNonce) || /\battr\(\s*style\b/i.test(value))
         return reject()
       attributes.push({
-        namespace: get<string | null>(Attr.prototype, 'namespaceURI', attr)!,
+        namespace: attrNamespace,
         name: attrPrefix ? `${attrPrefix}:${localName}` : localName,
         value,
       })

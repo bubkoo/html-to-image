@@ -42,6 +42,7 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
   const border = mode !== 'mask-image-url'
   const hasURL = !mode.startsWith('gradient-border')
   const alias = mode === 'gradient-border-alias'
+  const animated = mode.startsWith('gradient-border-child-animation')
   const text = svg(
     mode === 'mask-image-url' || mode === 'mask-border-url',
   ).replace(
@@ -95,9 +96,44 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
       )
   }
   apply(oracle.style)
+  if (animated) apply(source.style)
   scene.append(source, oracle)
   document.body.append(scene)
-  const before = source.outerHTML
+  const animations = []
+  if (animated) {
+    const roots = [source, oracle]
+    for (let i = 0; i < roots.length; i += 1) {
+      const root = roots[i]
+      const child = document.createElement('div')
+      child.id = 'mask-animation-' + crypto.randomUUID()
+      child.style.cssText = 'width:8px;height:40px;background:blue'
+      if (mode.endsWith('-mask')) setMaskBorder(child.style)
+      const name = 'shift-' + crypto.randomUUID()
+      const style = document.createElement('style')
+      style.textContent =
+        `@keyframes ${name}{from{transform:translateX(0px)}to{transform:translateX(20px)}}` +
+        `#${child.id}{animation:${name} 1s linear both}`
+      root.append(style, child)
+      const animation = child.getAnimations()[0]
+      animation.pause()
+      animation.currentTime = 500
+      // eslint-disable-next-line no-await-in-loop
+      await animation.ready
+      animations.push(animation)
+    }
+  }
+  const sourceState = () =>
+    JSON.stringify({
+      markup: source.outerHTML,
+      animations: animations.slice(0, 1).map((animation) => ({
+        currentTime: animation.currentTime,
+        playState: animation.playState,
+        pending: animation.pending,
+        timing: animation.effect.getTiming(),
+        frames: animation.effect.getKeyframes(),
+      })),
+    })
+  const before = sourceState()
   const calls = []
   const computedDescriptor = Object.getOwnPropertyDescriptor(
     window,
@@ -146,7 +182,7 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
     }
     capture = await renderer.capture(source, {
       onClone: ({ root }) => {
-        apply(root.style)
+        if (!animated) apply(root.style)
         if (alias) {
           root.style.setProperty('background-color', 'lime')
           root.style.setProperty('border-top-width', '0px')
@@ -192,13 +228,26 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
       nativeRight,
       differentChannels,
       alphaDifferentPixels,
-      sourceUnchanged: source.outerHTML === before,
+      sourceUnchanged: sourceState() === before,
       resourceCalls: calls.length,
       embeddedURL: hasURL ? decoded.includes('data:image/svg+xml') : true,
       originalURLRetained: decoded.includes(url),
       maskBorderBefore: borderState(oracle.style),
       hookState,
       cssTextReads,
+      ...(animated
+        ? {
+            animationTime: animations[0].currentTime,
+            animationPlayState: animations[0].playState,
+            frozenAnimation: decoded.includes('--hti_animation_'),
+            nativePoseInside: Array.from(
+              native.data.slice(4 * (20 * 40 + 12), 4 * (20 * 40 + 12) + 4),
+            ),
+            nativePoseRight: Array.from(
+              native.data.slice(4 * (20 * 40 + 16), 4 * (20 * 40 + 16) + 4),
+            ),
+          }
+        : {}),
       userAgent: navigator.userAgent,
     }
     if (record)
@@ -209,7 +258,7 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
         native: png(native),
         capture: png(actual),
         frozenSVG: frozen,
-        sourceHTML: before,
+        sourceHTML: source.outerHTML,
       })
     return result
   } finally {
@@ -220,6 +269,7 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
     }
     capture?.dispose()
     renderer.dispose()
+    animations.forEach((animation) => animation.cancel())
     scene.remove()
     URL.revokeObjectURL(url)
   }
