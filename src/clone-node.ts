@@ -189,11 +189,18 @@ function cloneCSSStyle<T extends HTMLElement>(
     clonedNode.ownerDocument,
   )
   try {
-    // Computed cssText omits source priority. Important sources use the same
-    // per-property path so both native serialization shapes retain flags.
-    if (sourceStyle.cssText && selected == null && !priority) {
+    // Keep native cssText declaration order, then restore only copied flags.
+    if (sourceStyle.cssText && selected == null) {
       targetStyle.cssText = sourceStyle.cssText
       targetStyle.transformOrigin = sourceStyle.transformOrigin
+      if (priority)
+        Array.from(targetStyle).forEach((name) =>
+          recordCopiedInlineStyle(
+            priority,
+            name,
+            targetStyle.getPropertyValue(name),
+          ),
+        )
     } else {
       let inheritedStyle: CSSStyleDeclaration | undefined
       const task = getTask(options)
@@ -238,8 +245,8 @@ function cloneCSSStyle<T extends HTMLElement>(
         )
         if (priority) recordCopiedInlineStyle(priority, name, value)
       })
-      if (priority) restoreCopiedInlinePriority(priority, targetStyle)
     }
+    if (priority) restoreCopiedInlinePriority(priority, targetStyle)
   } finally {
     if (priority) clearInlineStylePriority(priority)
   }

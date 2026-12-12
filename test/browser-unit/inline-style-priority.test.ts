@@ -30,9 +30,16 @@ function png(image: ImageData) {
   return canvas.toDataURL().split(',')[1]
 }
 
-test.each(['selected-shorthand', 'all-exclusions', 'cssText-hook'])(
+test.each([
+  'selected-shorthand',
+  'all-exclusions',
+  'cssText-hook',
+  'cssText-border-hook',
+])(
   'inline source priority %s keeps computed values and author writes',
   async (mode) => {
+    const cssTextHook =
+      mode === 'cssText-hook' || mode === 'cssText-border-hook'
     const nonce = crypto.randomUUID()
     const root = document.createElement('div')
     root.id = 'priority-' + nonce
@@ -43,7 +50,7 @@ test.each(['selected-shorthand', 'all-exclusions', 'cssText-hook'])(
     box.style.cssText =
       mode === 'all-exclusions'
         ? 'all:initial!important;display:block!important;width:20px!important;height:20px!important;background-color:blue!important;--paint:blue;direction:rtl;unicode-bidi:embed'
-        : mode === 'selected-shorthand'
+        : mode === 'selected-shorthand' || mode === 'cssText-border-hook'
           ? 'display:block;width:20px;height:20px;box-sizing:border-box;border:0 solid lime;border-top-width:4px!important;background-color:blue!important'
           : 'display:block;width:20px;height:20px;background-color:blue!important'
     const style = document.createElement('style')
@@ -57,40 +64,33 @@ test.each(['selected-shorthand', 'all-exclusions', 'cssText-hook'])(
     document.body.append(root, oracle)
     const sourceBefore = root.outerHTML
     const native = await readNative(root.id)
-    const expected =
-      mode === 'cssText-hook' ? await readNative(oracle.id) : native
+    const expected = cssTextHook ? await readNative(oracle.id) : native
     const observed: Record<string, string> = {}
     let cssTextReads = 0
     const original = window.getComputedStyle.bind(window)
-    const spy =
-      mode === 'cssText-hook'
-        ? vi
-            .spyOn(window, 'getComputedStyle')
-            .mockImplementation((element, pseudo) => {
-              const computed = original(element, pseudo)
-              if (element !== box) return computed
-              // Exercise the native cssText fast-path shape with real computed values.
-              const serialization = document.createElement('div').style
-              Array.from(computed as CSSStyleDeclaration).forEach((name) =>
-                serialization.setProperty(
-                  name,
-                  computed.getPropertyValue(name),
-                ),
-              )
-              return new Proxy(computed, {
-                get(target, key) {
-                  if (key === 'cssText') {
-                    cssTextReads += 1
-                    return serialization.cssText
-                  }
-                  const value = Reflect.get(target, key, target)
-                  return typeof value === 'function'
-                    ? value.bind(target)
-                    : value
-                },
-              })
+    const spy = cssTextHook
+      ? vi
+          .spyOn(window, 'getComputedStyle')
+          .mockImplementation((element, pseudo) => {
+            const computed = original(element, pseudo)
+            if (element !== box) return computed
+            // Exercise the native cssText fast-path shape with real computed values.
+            const serialization = document.createElement('div').style
+            Array.from(computed as CSSStyleDeclaration).forEach((name) =>
+              serialization.setProperty(name, computed.getPropertyValue(name)),
+            )
+            return new Proxy(computed, {
+              get(target, key) {
+                if (key === 'cssText') {
+                  cssTextReads += 1
+                  return serialization.cssText
+                }
+                const value = Reflect.get(target, key, target)
+                return typeof value === 'function' ? value.bind(target) : value
+              },
             })
-        : undefined
+          })
+      : undefined
     const renderer = createRenderer({
       pixelRatio: 1,
       skipFonts: true,
@@ -121,12 +121,24 @@ test.each(['selected-shorthand', 'all-exclusions', 'cssText-hook'])(
         ].forEach((name) => {
           observed[name] = copy.style.getPropertyPriority(name)
         })
-        if (mode === 'cssText-hook') {
+        if (cssTextHook) {
           // This ordinary author write must clear the copied priority. The new
           // normal lime then loses to the retained source STYLE red!important.
           copy.style.setProperty('background-color', 'lime')
           observed.afterHook =
             copy.style.getPropertyPriority('background-color')
+          if (mode === 'cssText-border-hook') {
+            observed.borderTopBefore =
+              copy.style.getPropertyValue('border-top-width')
+            observed.borderBlockStartBefore = copy.style.getPropertyValue(
+              'border-block-start-width',
+            )
+            copy.style.setProperty('border-top-width', '0px')
+            observed.borderTopAfter =
+              copy.style.getPropertyValue('border-top-width')
+            observed.borderTopPriorityAfter =
+              copy.style.getPropertyPriority('border-top-width')
+          }
         }
       },
     })
@@ -155,6 +167,12 @@ test.each(['selected-shorthand', 'all-exclusions', 'cssText-hook'])(
         }),
       )
       expect(sourceUnchanged).toBe(true)
+      if (mode === 'cssText-border-hook') {
+        expect(observed['border-top-width']).toBe('important')
+        expect(observed.borderTopBefore).toBe('4px')
+        expect(observed.borderTopAfter).toBe('0px')
+        expect(observed.borderTopPriorityAfter).toBe('')
+      }
       expect(channels).toBe(0)
       expect(observed['background-color']).toBe('important')
       expect(observed.opacity).toBe('important')
@@ -167,7 +185,7 @@ test.each(['selected-shorthand', 'all-exclusions', 'cssText-hook'])(
         expect(observed['unicode-bidi']).toBe('')
         expect(observed['--paint']).toBe('')
       }
-      if (mode === 'cssText-hook') {
+      if (cssTextHook) {
         expect(cssTextReads).toBeGreaterThan(0)
         expect(observed.afterHook).toBe('')
       }
