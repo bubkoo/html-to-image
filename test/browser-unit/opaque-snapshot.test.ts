@@ -1,0 +1,340 @@
+import { expect, test } from 'vitest'
+import { commands, server } from 'vitest/browser'
+import { createRenderer } from '../../src'
+import { isOpaqueSnapshot } from '../../src/opaque-snapshot'
+
+const modes = [
+  'source-white',
+  'option-white',
+  'callback-transparent',
+  'callback-opacity',
+  'callback-important-rule',
+  'callback-variable',
+  'callback-clip',
+  'callback-zoom',
+  'callback-image',
+] as const
+let sequence = 0
+
+function scene() {
+  const viewport = document.createElement('div')
+  viewport.id = 'opaque-snapshot-' + ++sequence
+  viewport.style.cssText =
+    'position:fixed;left:32px;top:32px;width:40px;height:40px;overflow:hidden;background:white'
+  const root = document.createElement('div')
+  root.id = viewport.id + '-root'
+  root.style.cssText =
+    'position:absolute;left:0;top:0;width:40px;height:40px;margin:0;padding:0;border:0;background:white'
+  root.innerHTML =
+    '<div style="position:absolute;left:8px;top:8px;width:16px;height:16px;background:blue"></div>'
+  viewport.append(root)
+  document.body.append(viewport)
+  return { root, viewport }
+}
+
+test.each(modes)(
+  'final opaque coverage preserves %s output and transparency',
+  async (mode) => {
+    const source = scene()
+    const sourceBefore = source.viewport.outerHTML
+    const expected = scene()
+    const customize = async (root: HTMLElement) => {
+      if (mode === 'callback-transparent')
+        root.style.backgroundColor = 'transparent'
+      if (mode === 'callback-opacity') root.style.opacity = '.5'
+      if (mode === 'callback-important-rule') {
+        const style = root.ownerDocument.createElement('style')
+        style.textContent = `#${root.id}{background:transparent!important}`
+        root.append(style)
+      }
+      if (mode === 'callback-variable') {
+        root.style.setProperty('--author-background', 'transparent')
+        root.style.backgroundColor = 'var(--author-background)'
+      }
+      if (mode === 'callback-clip') root.style.clipPath = 'inset(8px)'
+      if (mode === 'callback-zoom') root.style.zoom = '2'
+      if (mode === 'callback-image') {
+        const image = root.ownerDocument.createElement('img')
+        image.style.cssText =
+          'position:absolute;left:0;top:0;width:4px;height:4px'
+        image.src =
+          'data:image/svg+xml,' +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="2" height="4" fill="red"/></svg>',
+          )
+        root.append(image)
+        // The native oracle is active. The clone document is deliberately
+        // inert; the library's resource phase owns its image decoding.
+        if (root.ownerDocument.defaultView) await image.decode()
+      }
+    }
+    await customize(expected.root)
+    const png = await commands.screenshotScrollSource(
+      '#' + expected.viewport.id,
+    )
+    const reference = new Image()
+    reference.src = 'data:image/png;base64,' + png
+    await reference.decode()
+    const nativeCanvas = document.createElement('canvas')
+    nativeCanvas.width = nativeCanvas.height = 40
+    const nativeContext = nativeCanvas.getContext('2d')!
+    nativeContext.drawImage(reference, 0, 0)
+    const native = nativeContext.getImageData(0, 0, 40, 40)
+    const getContext = HTMLCanvasElement.prototype.getContext
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage
+    const opaque = new WeakMap<HTMLCanvasElement, boolean>()
+    const imageDraws: boolean[] = []
+    HTMLCanvasElement.prototype.getContext = function (...args: unknown[]) {
+      if (args[0] === '2d')
+        opaque.set(
+          this,
+          (args[1] as CanvasRenderingContext2DSettings | undefined)?.alpha ===
+            false,
+        )
+      return Reflect.apply(getContext, this, args)
+    } as typeof getContext
+    CanvasRenderingContext2D.prototype.drawImage = function (
+      ...args: unknown[]
+    ) {
+      const image = args[0]
+      if (
+        image instanceof HTMLImageElement &&
+        image.src.startsWith('data:image/svg+xml')
+      )
+        imageDraws.push(opaque.get(this.canvas) === true)
+      return Reflect.apply(drawImage, this, args)
+    } as typeof drawImage
+    const renderer = createRenderer({
+      pixelRatio: 1,
+      skipFonts: true,
+      ...(mode === 'option-white' ? { backgroundColor: 'white' } : {}),
+      onClone: ({ root }) => customize(root as HTMLElement),
+    })
+    let capture
+    try {
+      capture = await renderer.capture(source.root)
+      // Pure serialization must not initialize any raster surface.
+      const svg = await capture.toSvg()
+      expect(imageDraws).toEqual([])
+      const actual = await capture.toImageData()
+      let differentChannels = 0
+      for (let i = 0; i < actual.data.length; i += 4) {
+        const alpha = actual.data[i + 3]
+        for (let channel = 0; channel < 3; channel += 1) {
+          const composite = Math.round(
+            (actual.data[i + channel] * alpha + 255 * (255 - alpha)) / 255,
+          )
+          differentChannels += Number(composite !== native.data[i + channel])
+        }
+      }
+      await commands.recordScrollbarBoxEvidence(
+        JSON.stringify({
+          engine: server.browser,
+          kind: 'opaque-' + mode,
+          imageDraws,
+          differentChannels,
+          corner: Array.from(actual.data.slice(0, 4)),
+          blue: Array.from(
+            actual.data.slice(4 * (12 * 40 + 12), 4 * (12 * 40 + 12) + 4),
+          ),
+          frozenSvg: decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+        }),
+      )
+      expect(imageDraws).toEqual([
+        mode === 'source-white' || mode === 'option-white',
+      ])
+      if (mode === 'callback-opacity') {
+        // Encoded RGBA cannot represent alpha .5 exactly. Native white-backed
+        // screenshots may round its composite differently by one channel.
+        // Assert the full, independent transparent RGBA result instead.
+        const expectedRGBA = new Uint8ClampedArray(40 * 40 * 4)
+        for (let y = 0; y < 40; y += 1) {
+          for (let x = 0; x < 40; x += 1) {
+            const i = 4 * (y * 40 + x)
+            const blue = x >= 8 && x < 24 && y >= 8 && y < 24
+            expectedRGBA.set(blue ? [0, 0, 255, 128] : [255, 255, 255, 128], i)
+          }
+        }
+        expect(Array.from(actual.data)).toEqual(Array.from(expectedRGBA))
+      } else expect(differentChannels).toBe(0)
+      const alpha = (x: number, y: number) => actual.data[4 * (y * 40 + x) + 3]
+      if (
+        [
+          'callback-transparent',
+          'callback-variable',
+          'callback-important-rule',
+          'callback-clip',
+        ].includes(mode)
+      )
+        expect(alpha(0, 0)).toBe(0)
+      if (mode === 'callback-opacity') expect(alpha(0, 0)).toBe(128)
+      else expect(alpha(12, 12)).toBe(255)
+      expect(source.viewport.outerHTML).toBe(sourceBefore)
+    } finally {
+      capture?.dispose()
+      renderer.dispose()
+      HTMLCanvasElement.prototype.getContext = getContext
+      CanvasRenderingContext2D.prototype.drawImage = drawImage
+      expected.viewport.remove()
+      source.viewport.remove()
+    }
+  },
+)
+
+const maskValue =
+  'linear-gradient(to right,black 50%,transparent 50%) 0 fill / 0 / 0 stretch'
+const maskProperty = ['-webkit-mask-box-image', 'mask-border'].find(
+  (property) => CSS.supports(property, maskValue),
+)
+
+test.skipIf(!maskProperty)(
+  'final mask-box coverage retains transparent pixels',
+  async () => {
+    const source = scene()
+    const expected = scene()
+    expected.root.style.setProperty(maskProperty!, maskValue)
+    const png = await commands.screenshotScrollSource(
+      '#' + expected.viewport.id,
+    )
+    const image = new Image()
+    image.src = 'data:image/png;base64,' + png
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 40
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const native = context.getImageData(0, 0, 40, 40)
+    const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+    let capture
+    try {
+      capture = await renderer.capture(source.root)
+      const original = await capture.toSvg()
+      const parsedSnapshot = new DOMParser().parseFromString(
+        decodeURIComponent(original.slice(original.indexOf(',') + 1)),
+        'image/svg+xml',
+      )
+      const svgRoot = parsedSnapshot.documentElement
+      const root = svgRoot.querySelector('foreignObject')!
+        .firstElementChild as HTMLElement
+      // Build a genuine final-SVG mask; legacy mask shorthand embedding can
+      // otherwise reset mask-border before serialization.
+      Array.from(root.style)
+        .filter((name) => name.includes('mask'))
+        .forEach((name) => root.style.removeProperty(name))
+      root.style.setProperty(maskProperty!, maskValue)
+      const svg =
+        'data:image/svg+xml;charset=utf-8,' +
+        encodeURIComponent(new XMLSerializer().serializeToString(svgRoot))
+      const replayImage = new Image()
+      replayImage.src = svg
+      await replayImage.decode()
+      const replayCanvas = window.document.createElement('canvas')
+      replayCanvas.width = replayCanvas.height = 40
+      const replayContext = replayCanvas.getContext('2d')!
+      replayContext.drawImage(replayImage, 0, 0)
+      const replay = replayContext.getImageData(0, 0, 40, 40)
+      await commands.recordScrollbarBoxEvidence(
+        JSON.stringify({
+          engine: server.browser,
+          kind: 'opaque-final-mask-box',
+          maskProperty,
+          originalNativeStyle: expected.root.getAttribute('style'),
+          frozenSvg: decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+          opaque: isOpaqueSnapshot(svg, 40, 40),
+          replayLeft: Array.from(
+            replay.data.slice(4 * (12 * 40 + 12), 4 * (12 * 40 + 12) + 4),
+          ),
+          replayRight: Array.from(
+            replay.data.slice(4 * (12 * 40 + 32), 4 * (12 * 40 + 32) + 4),
+          ),
+        }),
+      )
+      expect(isOpaqueSnapshot(svg, 40, 40)).toBe(false)
+      const actual = replay
+      expect(actual.data[4 * (12 * 40 + 12) + 3]).toBe(255)
+      expect(actual.data[4 * (12 * 40 + 32) + 3]).toBe(0)
+      const composite = new Uint8ClampedArray(actual.data.length)
+      for (let index = 0; index < actual.data.length; index += 4) {
+        const alpha = actual.data[index + 3]
+        for (let channel = 0; channel < 3; channel += 1)
+          composite[index + channel] = Math.round(
+            (actual.data[index + channel] * alpha + 255 * (255 - alpha)) / 255,
+          )
+        composite[index + 3] = 255
+      }
+      await commands.recordScrollbarBoxEvidence(
+        JSON.stringify({
+          engine: server.browser,
+          kind: 'opaque-mask-box',
+          maskProperty,
+          leftAlpha: actual.data[4 * (12 * 40 + 12) + 3],
+          rightAlpha: actual.data[4 * (12 * 40 + 32) + 3],
+          differentChannels: composite.reduce(
+            (count, value, index) =>
+              count + Number(value !== native.data[index]),
+            0,
+          ),
+          frozenSvg: decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+        }),
+      )
+      expect(Array.from(composite)).toEqual(Array.from(native.data))
+    } finally {
+      capture?.dispose()
+      renderer.dispose()
+      expected.viewport.remove()
+      source.viewport.remove()
+    }
+  },
+)
+
+test('additional SVG presentation cannot turn a transparent snapshot opaque', async () => {
+  const source = scene()
+  const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+  const capture = await renderer.capture(source.root)
+  try {
+    const original = await capture.toSvg()
+    expect(isOpaqueSnapshot(original, 40, 40)).toBe(true)
+    const variants = ['foreign-display', 'svg-opacity']
+    await Promise.all(
+      variants.map(async (variant) => {
+        const doc = new DOMParser().parseFromString(
+          decodeURIComponent(original.slice(original.indexOf(',') + 1)),
+          'image/svg+xml',
+        )
+        const svg = doc.documentElement
+        const foreign = svg.querySelector('foreignObject')!
+        if (variant === 'foreign-display')
+          foreign.setAttribute('display', 'none')
+        if (variant === 'foreign-transform')
+          foreign.setAttribute('transform', 'translate(8 0)')
+        if (variant === 'svg-opacity') svg.setAttribute('opacity', '.5')
+        const url =
+          'data:image/svg+xml;charset=utf-8,' +
+          encodeURIComponent(new XMLSerializer().serializeToString(svg))
+        expect(isOpaqueSnapshot(url, 40, 40)).toBe(false)
+        const image = new Image()
+        image.src = url
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 40
+        const context = canvas.getContext('2d')!
+        context.drawImage(image, 0, 0)
+        const actual = context.getImageData(0, 0, 40, 40)
+        await commands.recordScrollbarBoxEvidence(
+          JSON.stringify({
+            engine: server.browser,
+            kind: 'opaque-outer-' + variant,
+            opaque: isOpaqueSnapshot(url, 40, 40),
+            corner: Array.from(actual.data.slice(0, 4)),
+            frozenSvg: decodeURIComponent(url.slice(url.indexOf(',') + 1)),
+          }),
+        )
+        expect(actual.data[3]).toBe(variant === 'svg-opacity' ? 128 : 0)
+      }),
+    )
+  } finally {
+    capture.dispose()
+    renderer.dispose()
+    source.viewport.remove()
+  }
+})

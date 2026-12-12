@@ -6,6 +6,7 @@ import { applyStyle } from './apply-style.js'
 import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
+import { isOpaqueSnapshot } from './opaque-snapshot.js'
 import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
 import {
   disposeMarginCascade,
@@ -26,8 +27,11 @@ import {
   uuid,
 } from './util.js'
 
-function getContext(canvas: HTMLCanvasElement) {
-  const context = readDOMMethod(canvas, 'getContext')('2d')
+function getContext(canvas: HTMLCanvasElement, opaque = false) {
+  const getCanvasContext = readDOMMethod(canvas, 'getContext')
+  const context = opaque
+    ? getCanvasContext('2d', { alpha: false })
+    : getCanvasContext('2d')
   if (!context) throw new Error('A 2D canvas context is not available')
   return context
 }
@@ -149,6 +153,7 @@ function fromSnapshot(
   release: () => void,
 ): Capture {
   const { width, height, canvasWidth, canvasHeight, pixelRatio } = snapshot
+  const opaque = isOpaqueSnapshot(snapshot.svg, width, height)
   let svg: string | null = snapshot.svg
   // The snapshot retains serialized content, never the live source tree.
   let raster: Promise<HTMLCanvasElement> | undefined
@@ -196,7 +201,7 @@ function fromSnapshot(
             'height',
             `${canvasHeight}px`,
           )
-          const ctx = getContext(canvas)
+          const ctx = getContext(canvas, opaque)
           if (options.backgroundColor) {
             ctx.fillStyle = options.backgroundColor
             ctx.fillRect(

@@ -1,0 +1,240 @@
+const htmlNS = 'http://www.w3.org/1999/xhtml'
+const svgNS = 'http://www.w3.org/2000/svg'
+
+const zero = (value: string) => !value || /^(?:0(?:px|%)?\s*)+$/.test(value)
+const initial = (value: string, expected: string) =>
+  !value || value === expected
+const onlyAttributes = (element: Element, names: readonly string[]) =>
+  Array.from(element.attributes).every(
+    (attribute) =>
+      attribute.namespaceURI === 'http://www.w3.org/2000/xmlns/' ||
+      (!attribute.namespaceURI && names.includes(attribute.name)),
+  )
+
+function opaqueColor(value: string) {
+  // CSSOM normalizes the ordinary sRGB spellings used by copied styles.
+  // Other color syntaxes remain on the transparent surface.
+  return (
+    /^(?:black|silver|gray|white|maroon|red|purple|fuchsia|green|lime|olive|yellow|navy|blue|teal|aqua|orange)$/.test(
+      value,
+    ) ||
+    /^rgb\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\)$/.test(
+      value,
+    ) ||
+    /^rgba\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*1\s*\)$/.test(
+      value,
+    )
+  )
+}
+
+function coversViewport(root: HTMLElement, width: number, height: number) {
+  const style = root.style
+  const value = (name: string) => style.getPropertyValue(name)
+  if (
+    !opaqueColor(value('background-color')) ||
+    value('width') !== `${width}px` ||
+    value('height') !== `${height}px` ||
+    !['block', 'flow-root'].includes(value('display')) ||
+    !initial(value('visibility'), 'visible') ||
+    !initial(value('opacity'), '1') ||
+    !initial(value('direction'), 'ltr') ||
+    !['', 'auto', 'none'].includes(value('appearance')) ||
+    !initial(value('writing-mode'), 'horizontal-tb') ||
+    !initial(value('zoom'), '1') ||
+    !initial(value('float'), 'none') ||
+    !initial(value('content'), 'normal') ||
+    !['', 'auto', 'normal'].includes(value('position-anchor')) ||
+    !initial(value('position-area'), 'none') ||
+    !initial(value('position-try'), 'none') ||
+    !initial(value('position-visibility'), 'anchors-visible') ||
+    !initial(value('background-clip'), 'border-box') ||
+    !initial(value('-webkit-background-clip'), 'border-box') ||
+    !initial(value('background-image'), 'none') ||
+    !initial(value('animation-name'), 'none')
+  )
+    return false
+  const position = value('position')
+  if (!['static', 'relative', 'absolute'].includes(position)) return false
+  if (position !== 'static' && (!zero(value('left')) || !zero(value('top'))))
+    return false
+  if (
+    position !== 'static' &&
+    ['inset-inline-start', 'inset-block-start'].some(
+      (name) => !zero(value(name)),
+    )
+  )
+    return false
+  if (
+    position !== 'static' &&
+    ['right', 'bottom', 'inset-inline-end', 'inset-block-end'].some(
+      (name) => !initial(value(name), 'auto') && !zero(value(name)),
+    )
+  )
+    return false
+  const absentOrNone = [
+    'transform',
+    'translate',
+    'rotate',
+    'scale',
+    'filter',
+    'backdrop-filter',
+    'clip-path',
+    'mask-image',
+    'mask-border-source',
+    '-webkit-mask-box-image-source',
+    'offset-path',
+    '-webkit-box-reflect',
+  ]
+  if (absentOrNone.some((name) => !initial(value(name), 'none'))) return false
+  if (
+    ['mask-border', '-webkit-mask-box-image'].some((name) => {
+      const mask = value(name)
+      return mask && !/^none(?:\s|$)/.test(mask)
+    })
+  )
+    return false
+  if (!initial(value('clip'), 'auto')) return false
+  if (!initial(value('mix-blend-mode'), 'normal')) return false
+  const zeros = [
+    'margin-top',
+    'margin-right',
+    'margin-bottom',
+    'margin-left',
+    'margin-block-start',
+    'margin-block-end',
+    'margin-inline-start',
+    'margin-inline-end',
+    'border-top-width',
+    'border-right-width',
+    'border-bottom-width',
+    'border-left-width',
+  ]
+  if (zeros.some((name) => !zero(value(name)))) return false
+  if (
+    Array.from(style).some(
+      (name) => name.includes('radius') && !zero(value(name)),
+    )
+  )
+    return false
+  const dimensions = [
+    ['inline-size', `${width}px`],
+    ['block-size', `${height}px`],
+    ['max-width', 'none'],
+    ['max-height', 'none'],
+    ['max-inline-size', 'none'],
+    ['max-block-size', 'none'],
+  ]
+  if (dimensions.some(([name, expected]) => !initial(value(name), expected)))
+    return false
+  return ['min-width', 'min-height', 'min-inline-size', 'min-block-size'].every(
+    (name) => zero(value(name)),
+  )
+}
+
+function leavesCoverageUnchanged(
+  rules: CSSRuleList,
+  protectedElements: Element[],
+): boolean {
+  return Array.from(rules).every((rule) => {
+    if (rule.type === CSSRule.FONT_FACE_RULE) return true
+    if (rule.type === CSSRule.STYLE_RULE) {
+      const styleRule = rule as CSSStyleRule
+      if (styleRule.cssRules?.length) return false
+      // Nested selectors and stateful/relational selectors are outside this
+      // proof. Library pseudo rules still qualify by their ordinary origin.
+      const selector = styleRule.selectorText
+      if (/[&]|:(?!:?(?:before|after)\b)/.test(selector)) return false
+      const origin = selector.replace(/::(?:before|after)\b/g, '')
+      return protectedElements.every((element) => !element.matches(origin))
+    }
+    const group = rule as CSSGroupingRule
+    return (
+      !!group.cssRules &&
+      leavesCoverageUnchanged(group.cssRules, protectedElements)
+    )
+  })
+}
+
+/** Prove coverage from the final serialized snapshot; never from the source. */
+export function isOpaqueSnapshot(
+  svgURL: string,
+  width: number,
+  height: number,
+) {
+  let parserStyle: HTMLStyleElement | undefined
+  try {
+    if (
+      !width ||
+      !height ||
+      !Number.isInteger(width) ||
+      !Number.isInteger(height)
+    )
+      return false
+    const xml = decodeURIComponent(svgURL.slice(svgURL.indexOf(',') + 1))
+    const parsed = new DOMParser().parseFromString(xml, 'image/svg+xml')
+    const svg = parsed.documentElement
+    const children = Array.from(svg.children)
+    const foreign = children.find((node) => node.localName === 'foreignObject')
+    const root = foreign?.firstElementChild as HTMLElement | undefined
+    if (
+      svg.namespaceURI !== svgNS ||
+      svg.localName !== 'svg' ||
+      svg.getAttribute('width') !== `${width}` ||
+      svg.getAttribute('height') !== `${height}` ||
+      svg.getAttribute('viewBox') !== `0 0 ${width} ${height}` ||
+      !onlyAttributes(svg, ['width', 'height', 'viewBox']) ||
+      children.some(
+        (child) =>
+          child !== foreign &&
+          (child.namespaceURI !== svgNS || child.localName !== 'style'),
+      ) ||
+      !foreign ||
+      foreign.namespaceURI !== svgNS ||
+      foreign.getAttribute('width') !== '100%' ||
+      foreign.getAttribute('height') !== '100%' ||
+      foreign.getAttribute('x') !== '0' ||
+      foreign.getAttribute('y') !== '0' ||
+      !onlyAttributes(foreign, [
+        'width',
+        'height',
+        'x',
+        'y',
+        'externalResourcesRequired',
+      ]) ||
+      foreign.children.length !== 1 ||
+      !root ||
+      root.namespaceURI !== htmlNS ||
+      root.localName !== 'div' ||
+      root.hasAttribute('hidden') ||
+      root.hasAttribute('popover') ||
+      (root.hasAttribute('dir') && root.getAttribute('dir') !== 'ltr') ||
+      !coversViewport(root, width, height)
+    )
+      return false
+    if (
+      root.querySelector(
+        'img,canvas,video,audio,iframe,object,embed,link,script',
+      ) ||
+      Array.from(root.querySelectorAll('*')).some(
+        (node) => node.namespaceURI !== htmlNS,
+      )
+    )
+      return false
+    const styles = Array.from(svg.querySelectorAll('style'))
+    const parserDocument = document.implementation.createHTMLDocument()
+    parserStyle = parserDocument.createElement('style')
+    parserDocument.head.append(parserStyle)
+    return styles.every((style) => {
+      const text = style.textContent || ''
+      // Reject resource-bearing or escaped syntax before inert CSSOM parsing.
+      if (/@import\b|@namespace\b|\\/i.test(text)) return false
+      parserStyle!.textContent = text
+      const rules = parserStyle!.sheet?.cssRules
+      return !!rules && leavesCoverageUnchanged(rules, [svg, foreign, root])
+    })
+  } catch {
+    return false
+  } finally {
+    parserStyle?.remove()
+  }
+}
