@@ -1,0 +1,35 @@
+{
+  "runId": 49031737205,
+  "head": "ad502b847b6a48590f2588d0d6528045042b7874",
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "publicSubset": [
+    "receipt.json",
+    "job-failure-excerpt.log",
+    "lifetime-pass-excerpt.log",
+    "scrollbar-resource-summary.json",
+    "package-parent-source-summary.json"
+  ],
+  "privateArtifacts": "Original trace, selected source JSON/SVG and artifact directory remain in the private run folder. Their SHA/CRC identities are recorded in receipt.json; they are not included here.",
+  "files": {
+    "receipt.json": {
+      "bytes": 9295,
+      "sha256": "da11a1fcee88ae66af833f46a203da7e6dc3645d04ea103150b2b9928b0807af"
+    },
+    "job-failure-excerpt.log": {
+      "bytes": 37979,
+      "sha256": "b3f21e7ea6214afdc40c61d858037d87fa335565c6fa18d0b206abef1a33774d"
+    },
+    "lifetime-pass-excerpt.log": {
+      "bytes": 2584,
+      "sha256": "e425e55c07a950a445cca147f01d2ec421d76562059c1dd397421dca172d95af"
+    },
+    "scrollbar-resource-summary.json": {
+      "bytes": 3366,
+      "sha256": "ccd0f871afa27ca41ae6b26c03b4389f51dbdfe891f33af60fed8e8cf2ef1b24"
+    },
+    "package-parent-source-summary.json": {
+      "bytes": 4624,
+      "sha256": "d92444c12a405b9c9c9332891ccbc7177ab8a8e6c75e9f12a31749eba5130a4f"
+    }
+  }
+}

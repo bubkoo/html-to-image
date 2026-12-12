@@ -1,0 +1,459 @@
+2026-12-12T22:01:12.5959485Z Tested checkout: 73e5db75f9ab1c41b86d8c310536571c80cd2fab
+2026-12-12T22:01:12.5977038Z PR head in tested merge: ad502b847b6a48590f2588d0d6528045042b7874
+2026-12-12T22:01:12.6078495Z ##[group]Run pnpm/action-setup@v4
+2026-12-12T22:01:12.6079097Z with:
+2026-12-12T22:01:12.6079575Z   run_install: false
+
+2026-12-12T22:05:30.3050470Z ⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+2026-12-12T22:05:30.3051012Z 
+2026-12-12T22:05:30.3052251Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: cors-opaque
+2026-12-12T22:05:30.3061070Z Error: cors-opaque: native/export differ in 950 channels
+2026-12-12T22:05:30.3061665Z 
+2026-12-12T22:05:30.3061916Z Failure screenshot:
+2026-12-12T22:05:30.3063280Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--cors-opaque.png
+2026-12-12T22:05:30.3064256Z 
+2026-12-12T22:05:30.3065292Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3133322Z     540|         }
+2026-12-12T22:05:30.3135127Z     541|         if (differences)
+2026-12-12T22:05:30.3146655Z     542|           throw new Error(
+2026-12-12T22:05:30.3177195Z        |                 ^
+2026-12-12T22:05:30.3178348Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3179326Z     544|           )
+2026-12-12T22:05:30.3182341Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3184215Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3185250Z 
+2026-12-12T22:05:30.3185813Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+2026-12-12T22:05:30.3186258Z 
+2026-12-12T22:05:30.3186864Z 
+2026-12-12T22:05:30.3190526Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: cors-readable
+2026-12-12T22:05:30.3192327Z Error: cors-readable: native/export differ in 950 channels
+2026-12-12T22:05:30.3192990Z 
+2026-12-12T22:05:30.3193301Z Failure screenshot:
+2026-12-12T22:05:30.3196021Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--cors-readable.png
+2026-12-12T22:05:30.3198065Z  Test Files  1 failed | 223 passed | 2 skipped (226)
+2026-12-12T22:05:30.3199052Z 
+2026-12-12T22:05:30.3200186Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3201373Z     540|         }
+2026-12-12T22:05:30.3202101Z     541|         if (differences)
+2026-12-12T22:05:30.3203473Z     542|           throw new Error(
+2026-12-12T22:05:30.3204664Z        |                 ^
+2026-12-12T22:05:30.3206224Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3208259Z     544|           )
+2026-12-12T22:05:30.3209287Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3210995Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3211845Z 
+2026-12-12T22:05:30.3212253Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+2026-12-12T22:05:30.3212616Z 
+2026-12-12T22:05:30.3213872Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: readable-mutation
+2026-12-12T22:05:30.3215332Z Error: readable-mutation: native/export differ in 950 channels
+2026-12-12T22:05:30.3215824Z 
+2026-12-12T22:05:30.3216059Z Failure screenshot:
+2026-12-12T22:05:30.3217758Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--readable-mutation.png
+2026-12-12T22:05:30.3218665Z 
+2026-12-12T22:05:30.3219651Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3220719Z     540|         }
+2026-12-12T22:05:30.3221338Z     541|         if (differences)
+2026-12-12T22:05:30.3221957Z     542|           throw new Error(
+2026-12-12T22:05:30.3222545Z        |                 ^
+2026-12-12T22:05:30.3223329Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3224044Z     544|           )
+2026-12-12T22:05:30.3224983Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3226667Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3227764Z 
+2026-12-12T22:05:30.3228188Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+2026-12-12T22:05:30.3228572Z 
+2026-12-12T22:05:30.3229727Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: shared-url
+2026-12-12T22:05:30.3231303Z Error: shared-url: native/export differ in 1900 channels
+2026-12-12T22:05:30.3231796Z 
+2026-12-12T22:05:30.3232030Z Failure screenshot:
+2026-12-12T22:05:30.3233432Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--shared-url.png
+2026-12-12T22:05:30.3234367Z 
+2026-12-12T22:05:30.3235316Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3236342Z     540|         }
+2026-12-12T22:05:30.3237241Z     541|         if (differences)
+2026-12-12T22:05:30.3237912Z     542|           throw new Error(
+2026-12-12T22:05:30.3238543Z        |                 ^
+2026-12-12T22:05:30.3239523Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3240317Z     544|           )
+2026-12-12T22:05:30.3241295Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3243014Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3243928Z 
+2026-12-12T22:05:30.3244348Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+2026-12-12T22:05:30.3244756Z 
+2026-12-12T22:05:30.3246003Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: inactive-import
+2026-12-12T22:05:30.3248105Z Error: inactive-import: native/export differ in 950 channels
+2026-12-12T22:05:30.3248630Z 
+2026-12-12T22:05:30.3248851Z Failure screenshot:
+2026-12-12T22:05:30.3250198Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--inactive-import.png
+2026-12-12T22:05:30.3251183Z 
+2026-12-12T22:05:30.3252258Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3253318Z     540|         }
+2026-12-12T22:05:30.3253958Z     541|         if (differences)
+2026-12-12T22:05:30.3254608Z     542|           throw new Error(
+2026-12-12T22:05:30.3255257Z        |                 ^
+2026-12-12T22:05:30.3256119Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3257153Z     544|           )
+2026-12-12T22:05:30.3258428Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3260151Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3260987Z 
+2026-12-12T22:05:30.3261414Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+2026-12-12T22:05:30.3261806Z 
+2026-12-12T22:05:30.3263069Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: cyclic-import
+2026-12-12T22:05:30.3264591Z Error: cyclic-import: native/export differ in 950 channels
+2026-12-12T22:05:30.3265121Z 
+2026-12-12T22:05:30.3265351Z Failure screenshot:
+2026-12-12T22:05:30.3266666Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--cyclic-import.png
+2026-12-12T22:05:30.3267877Z 
+2026-12-12T22:05:30.3268861Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3269893Z     540|         }
+2026-12-12T22:05:30.3270474Z     541|         if (differences)
+2026-12-12T22:05:30.3271095Z     542|           throw new Error(
+2026-12-12T22:05:30.3271710Z        |                 ^
+2026-12-12T22:05:30.3272537Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3273290Z     544|           )
+2026-12-12T22:05:30.3274251Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3275881Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3277027Z 
+2026-12-12T22:05:30.3277524Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+2026-12-12T22:05:30.3277938Z 
+2026-12-12T22:05:30.3279135Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: media-page-viewport
+2026-12-12T22:05:30.3280666Z Error: media-page-viewport: native/export differ in 950 channels
+2026-12-12T22:05:30.3281219Z 
+2026-12-12T22:05:30.3281473Z Failure screenshot:
+2026-12-12T22:05:30.3282833Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--media-page-viewport.png
+2026-12-12T22:05:30.3283844Z 
+2026-12-12T22:05:30.3284848Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3285920Z     540|         }
+2026-12-12T22:05:30.3286550Z     541|         if (differences)
+2026-12-12T22:05:30.3287517Z     542|           throw new Error(
+2026-12-12T22:05:30.3288603Z        |                 ^
+2026-12-12T22:05:30.3289539Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3290310Z     544|           )
+2026-12-12T22:05:30.3291281Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3292893Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3293762Z 
+2026-12-12T22:05:30.3294204Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+2026-12-12T22:05:30.3294583Z 
+2026-12-12T22:05:30.3295826Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: nesting-relative
+2026-12-12T22:05:30.3297618Z Error: nesting-relative: native/export differ in 680 channels
+2026-12-12T22:05:30.3298183Z 
+2026-12-12T22:05:30.3298425Z Failure screenshot:
+2026-12-12T22:05:30.3300117Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--nesting-relative.png
+2026-12-12T22:05:30.3301097Z 
+2026-12-12T22:05:30.3302136Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3303235Z     540|         }
+2026-12-12T22:05:30.3303841Z     541|         if (differences)
+2026-12-12T22:05:30.3304549Z     542|           throw new Error(
+2026-12-12T22:05:30.3305236Z        |                 ^
+2026-12-12T22:05:30.3306164Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3307174Z     544|           )
+2026-12-12T22:05:30.3308179Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3309937Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3310837Z 
+2026-12-12T22:05:30.3311252Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+2026-12-12T22:05:30.3311650Z 
+2026-12-12T22:05:30.3312821Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: stable-no-overflow
+2026-12-12T22:05:30.3314334Z Error: Readable stylesheet produced an unexpected resource warning
+2026-12-12T22:05:30.3314858Z 
+2026-12-12T22:05:30.3315074Z Failure screenshot:
+2026-12-12T22:05:30.3316359Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--stable-no-overflow.png
+2026-12-12T22:05:30.3317585Z 
+2026-12-12T22:05:30.3318577Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:552:17
+2026-12-12T22:05:30.3319637Z     550|           )
+2026-12-12T22:05:30.3320168Z     551|         )
+2026-12-12T22:05:30.3320739Z     552|           throw new Error(
+2026-12-12T22:05:30.3321357Z        |                 ^
+2026-12-12T22:05:30.3322225Z     553|             'Readable stylesheet produced an unexpected resource warni…
+2026-12-12T22:05:30.3322957Z     554|           )
+2026-12-12T22:05:30.3323817Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3325385Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3326211Z 
+2026-12-12T22:05:30.3326574Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+2026-12-12T22:05:30.3327108Z 
+2026-12-12T22:05:30.3328216Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: x-overflow-only
+2026-12-12T22:05:30.3330194Z Error: x-overflow-only: native/export differ in 840 channels
+2026-12-12T22:05:30.3330737Z 
+2026-12-12T22:05:30.3330950Z Failure screenshot:
+2026-12-12T22:05:30.3332145Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--x-overflow-only.png
+2026-12-12T22:05:30.3333020Z 
+2026-12-12T22:05:30.3333899Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3334817Z     540|         }
+2026-12-12T22:05:30.3335358Z     541|         if (differences)
+2026-12-12T22:05:30.3335961Z     542|           throw new Error(
+2026-12-12T22:05:30.3336610Z        |                 ^
+2026-12-12T22:05:30.3337603Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3338356Z     544|           )
+2026-12-12T22:05:30.3339535Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3341091Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3341862Z 
+2026-12-12T22:05:30.3342282Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+2026-12-12T22:05:30.3342660Z 
+2026-12-12T22:05:30.3343790Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: y-overflow-only
+2026-12-12T22:05:30.3345190Z Error: y-overflow-only: native/export differ in 330 channels
+2026-12-12T22:05:30.3345664Z 
+2026-12-12T22:05:30.3345873Z Failure screenshot:
+2026-12-12T22:05:30.3347390Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--y-overflow-only.png
+2026-12-12T22:05:30.3348397Z 
+2026-12-12T22:05:30.3349441Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3350588Z     540|         }
+2026-12-12T22:05:30.3351271Z     541|         if (differences)
+2026-12-12T22:05:30.3352062Z     542|           throw new Error(
+2026-12-12T22:05:30.3352851Z        |                 ^
+2026-12-12T22:05:30.3353716Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3354495Z     544|           )
+2026-12-12T22:05:30.3355541Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3357425Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3358441Z 
+2026-12-12T22:05:30.3358953Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+2026-12-12T22:05:30.3359389Z 
+2026-12-12T22:05:30.3360671Z  FAIL   chromium  test/browser-unit/scrollbar-style-resources.test.ts > native scrollbar stylesheet resources: declarations-direct-tail
+2026-12-12T22:05:30.3362390Z Error: declarations-direct-tail: native/export differ in 1220 channels
+2026-12-12T22:05:30.3362990Z 
+2026-12-12T22:05:30.3363230Z Failure screenshot:
+2026-12-12T22:05:30.3364623Z   - .vitest/attachments/failure-screenshots/scrollbar-style-resources.test.ts/native-scrollbar-stylesheet-resources--declarations-direct-tail.png
+2026-12-12T22:05:30.3365727Z 
+2026-12-12T22:05:30.3366956Z  ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+2026-12-12T22:05:30.3368093Z     540|         }
+2026-12-12T22:05:30.3368761Z     541|         if (differences)
+2026-12-12T22:05:30.3369785Z     542|           throw new Error(
+2026-12-12T22:05:30.3370476Z        |                 ^
+2026-12-12T22:05:30.3371370Z     543|             `${kind}: native/export differ in ${differences} channels`,
+2026-12-12T22:05:30.3372196Z     544|           )
+2026-12-12T22:05:30.3373217Z  ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+2026-12-12T22:05:30.3374871Z  ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+2026-12-12T22:05:30.3375804Z 
+2026-12-12T22:05:30.3376240Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+2026-12-12T22:05:30.3376677Z 
+2026-12-12T22:05:30.3377841Z       Tests  12 failed | 2564 passed | 60 skipped (2636)
+2026-12-12T22:05:30.3378849Z    Start at  22:02:29
+2026-12-12T22:05:30.3379664Z    Duration  180.92s (worker 98%, tests 2%)
+2026-12-12T22:05:30.3380144Z 
+2026-12-12T22:05:30.3380386Z 
+2026-12-12T22:05:30.3391612Z ##[error]Error: cors-opaque: native/export differ in 950 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3393684Z 
+2026-12-12T22:05:30.3397315Z ##[error]Error: cors-readable: native/export differ in 950 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3399065Z 
+2026-12-12T22:05:30.3402056Z ##[error]Error: readable-mutation: native/export differ in 950 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3403742Z 
+2026-12-12T22:05:30.3407855Z ##[error]Error: shared-url: native/export differ in 1900 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3409812Z 
+2026-12-12T22:05:30.3412753Z ##[error]Error: inactive-import: native/export differ in 950 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3415198Z 
+2026-12-12T22:05:30.3418137Z ##[error]Error: cyclic-import: native/export differ in 950 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3419751Z 
+2026-12-12T22:05:30.3422901Z ##[error]Error: media-page-viewport: native/export differ in 950 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3424595Z 
+2026-12-12T22:05:30.3427516Z ##[error]Error: nesting-relative: native/export differ in 680 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3429269Z 
+2026-12-12T22:05:30.3432039Z ##[error]Error: Readable stylesheet produced an unexpected resource warning
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:552:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3433876Z 
+2026-12-12T22:05:30.3437196Z ##[error]Error: x-overflow-only: native/export differ in 840 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3438842Z 
+2026-12-12T22:05:30.3441510Z ##[error]Error: y-overflow-only: native/export differ in 330 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3443093Z 
+2026-12-12T22:05:30.3446018Z ##[error]Error: declarations-direct-tail: native/export differ in 1220 channels
+ ❯ Module.checkScrollbarStyleResources test/browser/fixtures/scrollbar-style-resources.mjs:542:17
+ ❯ test/browser-unit/scrollbar-style-resources.test.ts:58:22
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=4ab02bb2:5237:20
+
+
+2026-12-12T22:05:30.3448223Z  % Coverage report from istanbul
+2026-12-12T22:05:30.3448532Z 
+2026-12-12T22:05:30.3448821Z =============================== Coverage summary ===============================
+2026-12-12T22:05:30.3449329Z Statements   : 92.26% ( 5366/5816 )
+2026-12-12T22:05:30.3449733Z Branches     : 85.52% ( 3882/4539 )
+2026-12-12T22:05:30.3450120Z Functions    : 96.9% ( 908/937 )
+2026-12-12T22:05:30.3450508Z Lines        : 94.83% ( 4921/5189 )
+2026-12-12T22:05:30.3450958Z ================================================================================
+2026-12-12T22:05:30.7775260Z  ELIFECYCLE  Command failed with exit code 1.
+2026-12-12T22:05:30.7970006Z ##[error]Process completed with exit code 1.
+
+2026-12-12T22:07:34.6589663Z ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+2026-12-12T22:07:34.6590016Z 
+2026-12-12T22:07:34.6592576Z  FAIL   firefox  test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency keeps native output and source declarations
+2026-12-12T22:07:34.6601264Z AssertionError: expected 800 to be +0 // Object.is equality
+2026-12-12T22:07:34.6601833Z 
+2026-12-12T22:07:34.6602066Z Failure screenshot:
+2026-12-12T22:07:34.6603616Z   - .vitest/attachments/failure-screenshots/svg-fragment-paint.test.ts/HTTP-relative-paint-external-smil-dependency-keeps-native-output-and-source-declarations.png
+2026-12-12T22:07:34.6604785Z 
+2026-12-12T22:07:34.6605060Z - Expected
+2026-12-12T22:07:34.6605601Z + Received
+2026-12-12T22:07:34.6605882Z 
+2026-12-12T22:07:34.6606141Z - 0
+2026-12-12T22:07:34.6606629Z + 800
+2026-12-12T22:07:34.6607116Z 
+2026-12-12T22:07:34.6607823Z  ❯ test/browser-unit/svg-fragment-paint.test.ts:148:47
+2026-12-12T22:07:34.6643292Z     146|         // This assertion deliberately makes no native-fidelity claim.
+2026-12-12T22:07:34.6645249Z     147|         expect(result.legacyFallbackPreserved).toBe(true)
+2026-12-12T22:07:34.6646544Z     148|       } else expect(result.differentChannels).toBe(0)
+2026-12-12T22:07:34.6647599Z        |                                               ^
+2026-12-12T22:07:34.6648243Z     149|     } finally {
+2026-12-12T22:07:34.6648915Z     150|       frame.onload = null
+2026-12-12T22:07:34.6650939Z  ❯ async*createTaskCollector/taskFn.each/</</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5319:71
+2026-12-12T22:07:34.6653748Z  ❯ withFixtures/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:4120:35
+2026-12-12T22:07:34.6655945Z  ❯ withAwaitAsyncAssertions/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5237:26
+2026-12-12T22:07:34.6658490Z  ❯ withCancel/runWithCancel/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5725:22
+2026-12-12T22:07:34.6660743Z  ❯ runWithCancel node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5720:10
+2026-12-12T22:07:34.6662983Z  ❯ withTimeout/runWithTimeout/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5709:22
+2026-12-12T22:07:34.6665177Z  ❯ runWithTimeout node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5673:10
+2026-12-12T22:07:34.6667431Z  ❯ runTest/</</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6245:64
+2026-12-12T22:07:34.6669417Z  ❯ run node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:3857:24
+2026-12-12T22:07:34.6671514Z  ❯ limiterFn node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:3867:59
+2026-12-12T22:07:34.6673681Z  ❯ runTest/</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6245:57
+2026-12-12T22:07:34.6675862Z  ❯ runTest/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6245:13
+2026-12-12T22:07:34.6678176Z  ❯ async*callAroundEachHooks/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6122:37
+2026-12-12T22:07:34.6680307Z  ❯ callAroundHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6012:9
+2026-12-12T22:07:34.6682446Z  ❯ callAroundEachHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6122:8
+2026-12-12T22:07:34.6684529Z  ❯ runTest node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6233:10
+2026-12-12T22:07:34.6686894Z  ❯ async*runSuiteChild/</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6458:45
+2026-12-12T22:07:34.6689062Z  ❯ run node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:3857:24
+2026-12-12T22:07:34.6691231Z  ❯ limiterFn node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:3867:59
+2026-12-12T22:07:34.6693691Z  ❯ runSuiteChild/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6458:31
+2026-12-12T22:07:34.6695863Z  ❯ runSuiteChild node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6450:32
+2026-12-12T22:07:34.6698202Z  ❯ runSuite/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6414:41
+2026-12-12T22:07:34.6700634Z  ❯ async*callAroundHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6012:9
+2026-12-12T22:07:34.6702980Z  ❯ callAroundAllHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6114:8
+2026-12-12T22:07:34.6705153Z  ❯ runSuite node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6397:10
+2026-12-12T22:07:34.6707545Z  ❯ async*runFiles/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6481:20
+2026-12-12T22:07:34.6709698Z  ❯ runFiles node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6478:16
+2026-12-12T22:07:34.6711772Z  ❯ startTests node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6514:9
+2026-12-12T22:07:34.6712693Z 
+2026-12-12T22:07:34.6713119Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+2026-12-12T22:07:34.6713502Z 
+2026-12-12T22:07:34.6713557Z 
+2026-12-12T22:07:34.6714463Z  Test Files  1 failed | 210 passed | 2 skipped (213)
+2026-12-12T22:07:34.6716012Z       Tests  1 failed | 2456 passed | 60 skipped (2517)
+2026-12-12T22:07:34.6717198Z    Start at  22:05:31
+2026-12-12T22:07:34.6717918Z    Duration  122.74s (worker 98%, tests 2%)
+2026-12-12T22:07:34.6718343Z 
+2026-12-12T22:07:34.6736184Z 
+2026-12-12T22:07:34.6771375Z ##[error]AssertionError: expected 800 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 800
+
+ ❯ test/browser-unit/svg-fragment-paint.test.ts:148:47
+ ❯ async*createTaskCollector/taskFn.each/</</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5319:71
+ ❯ withFixtures/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:4120:35
+ ❯ withAwaitAsyncAssertions/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5237:26
+ ❯ withCancel/runWithCancel/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5725:22
+ ❯ runWithCancel node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5720:10
+ ❯ withTimeout/runWithTimeout/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5709:22
+ ❯ runWithTimeout node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:5673:10
+ ❯ runTest/</</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6245:64
+ ❯ run node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:3857:24
+ ❯ limiterFn node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:3867:59
+ ❯ runTest/</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6245:57
+ ❯ runTest/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6245:13
+ ❯ async*callAroundEachHooks/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6122:37
+ ❯ callAroundHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6012:9
+ ❯ callAroundEachHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6122:8
+ ❯ runTest node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6233:10
+ ❯ async*runSuiteChild/</< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6458:45
+ ❯ run node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:3857:24
+ ❯ limiterFn node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:3867:59
+ ❯ runSuiteChild/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6458:31
+ ❯ runSuiteChild node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6450:32
+ ❯ runSuite/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6414:41
+ ❯ async*callAroundHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6012:9
+ ❯ callAroundAllHooks node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6114:8
+ ❯ runSuite node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6397:10
+ ❯ async*runFiles/< node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6481:20
+ ❯ runFiles node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6478:16
+ ❯ startTests node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=3da5862f:6514:9
+
+
+2026-12-12T22:07:35.2826364Z  ELIFECYCLE  Command failed with exit code 1.
+2026-12-12T22:07:35.3040520Z ##[error]Process completed with exit code 1.
+
+2026-12-12T22:17:51.4375269Z   1) [firefox] › test/browser/package.test.ts:1889:7 › built UMD parent HTML API preserves a different-base HTTP source 
+2026-12-12T22:17:51.4376037Z 
+2026-12-12T22:17:51.4376418Z     Error: expect(received).toBe(expected) // Object.is equality
+2026-12-12T22:17:51.4377143Z 
+2026-12-12T22:17:51.4377368Z     Expected: 0
+2026-12-12T22:17:51.4377861Z     Received: 800
+2026-12-12T22:17:51.4378138Z 
+2026-12-12T22:17:51.4378358Z       2013 |       ])
+2026-12-12T22:17:51.4378967Z       2014 |       expect(row.sourceUnchanged).toBe(true)
+2026-12-12T22:17:51.4379728Z     > 2015 |       expect(row.differentChannels).toBe(0)
+2026-12-12T22:17:51.4380462Z            |                                     ^
+2026-12-12T22:17:51.4381034Z       2016 |     })
+2026-12-12T22:17:51.4381565Z       2017 |     const endpoint =
+2026-12-12T22:17:51.4382711Z       2018 |       format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+2026-12-12T22:17:51.4383820Z         at forEach (/home/runner/work/html-to-image/html-to-image/test/browser/package.test.ts:2015:37)
+2026-12-12T22:17:51.4384969Z         at /home/runner/work/html-to-image/html-to-image/test/browser/package.test.ts:2008:17
+2026-12-12T22:17:51.4385615Z 
+2026-12-12T22:17:51.4386566Z     Error Context: test-results/package-built-UMD-parent-H-86562--different-base-HTTP-source-firefox/error-context.md
+2026-12-12T22:17:51.4387543Z 
+2026-12-12T22:17:51.4388348Z     attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+2026-12-12T22:17:51.4389488Z     test-results/package-built-UMD-parent-H-86562--different-base-HTTP-source-firefox/trace.zip
+2026-12-12T22:17:51.4390341Z     Usage:
+2026-12-12T22:17:51.4390594Z 
+2026-12-12T22:17:51.4391390Z         pnpm exec playwright show-trace test-results/package-built-UMD-parent-H-86562--different-base-HTTP-source-firefox/trace.zip
+2026-12-12T22:17:51.4392264Z 
+2026-12-12T22:17:51.4392854Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-12T22:17:51.4393297Z 
+2026-12-12T22:17:51.4393474Z   1 failed
+2026-12-12T22:17:51.4394495Z     [firefox] › test/browser/package.test.ts:1889:7 › built UMD parent HTML API preserves a different-base HTTP source 
+2026-12-12T22:17:51.4395389Z   2 skipped
+2026-12-12T22:17:51.4395891Z   468 passed (10.3m)
+2026-12-12T22:17:52.0788906Z  ELIFECYCLE  Command failed with exit code 1.
+2026-12-12T22:17:52.0963191Z ##[error]Process completed with exit code 1.

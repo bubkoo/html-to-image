@@ -1,0 +1,21 @@
+{
+  "publicSubset": {
+    "new-behavior-tests.json": {
+      "bytes": 1097,
+      "sha256": "d09e5f32fca1fe476e0cc22e9fe0bd4498dd034daf3e35c85733ca44a6a083af"
+    },
+    "actual-master-receipt.json": {
+      "bytes": 4369,
+      "sha256": "f5a947c844cfe45379b5762a387c94c0109493f9ec05c4a52f3ebf714cab3e3a"
+    },
+    "actual-master-failure.log": {
+      "bytes": 1982,
+      "sha256": "2f0dc4657b832fa5d105e06baa63032199782de0117e10b2aff98c6f770b0805"
+    },
+    "offline-union-receipt.json": {
+      "bytes": 17434,
+      "sha256": "07b470962379bf96000919482da0421420738758d1d9d85530d07e83925b9df3"
+    }
+  },
+  "limits": "Complete raw LCOV, build logs and input manifests remain in the private original run folders identified by the unmodified receipts. No full or remote acceptance is inferred from the target union."
+}

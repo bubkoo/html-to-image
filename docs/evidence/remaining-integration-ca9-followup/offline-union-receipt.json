@@ -1,0 +1,664 @@
+{
+  "schemaVersion": 1,
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "head": "ad502b847b6a48590f2588d0d6528045042b7874",
+  "actualMaster": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+  "inputs": [
+    {
+      "name": "complete-ca9",
+      "path": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/final-integration-ca9-reporting/lcov.info",
+      "sha256": "f1be884c5fb7f6cc762f9bc4341c6644cd02c0cf12a85e6bce01dfb56f2dce6d",
+      "bytes": 179837,
+      "receipt": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/final-integration-ca9-reporting/receipt.json",
+      "receiptSHA256": "8a5aa487e95bb58bd418fe7bf7817c467f97ed1bd140b4dea6d6ba3e26ea4962",
+      "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+      "testCount": 2576,
+      "kind": "complete"
+    },
+    {
+      "name": "scroll12",
+      "path": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/scroll-end-insets-ca9/coverage/lcov.info",
+      "sha256": "8924fb5868a11dfb4db9c4b1931f234e974c4c70d31dd88e1382ba635fa4e926",
+      "bytes": 163310,
+      "receipt": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/scroll-end-insets-ca9/receipt.json",
+      "receiptSHA256": "12321874552a2344247c4a79a3c9c112a0ba8af3571d508b13aeedda7165ae91",
+      "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+      "testCount": 12,
+      "kind": "isolated-target"
+    },
+    {
+      "name": "svg18",
+      "path": "/Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image/output/playwright/svg-dependency-resource-contracts-ca9/coverage/lcov.info",
+      "sha256": "d413c235f453085e9a8009e08ccc9304da9f7f25a6f1669d904015a91f2dd2b6",
+      "bytes": 164211,
+      "receipt": "/Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image/output/playwright/svg-dependency-resource-contracts-ca9/receipt.json",
+      "receiptSHA256": "383daf5a92e42a5b21caa5fb4b14773771c139dc40f4b3a6c5d6b59d4e3fe076",
+      "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+      "testCount": 18,
+      "kind": "isolated-target"
+    },
+    {
+      "name": "animation27",
+      "path": "/Users/bytedance/.codex/worktrees/root-margin-end-ambiguity/html-to-image/output/playwright/css-animation-behavior-coverage/coverage-final/lcov.info",
+      "sha256": "30500789a850c2940a029faffe391cd88e0937357d67facec71e4146464aab60",
+      "bytes": 13539,
+      "receipt": "/Users/bytedance/.codex/worktrees/root-margin-end-ambiguity/html-to-image/output/playwright/css-animation-behavior-coverage/receipt.json",
+      "receiptSHA256": "528cec5188d683757d2d014e00e32395863b09ec2e07a6b41d65a82ac8aead69",
+      "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+      "testCount": 27,
+      "kind": "isolated-target"
+    }
+  ],
+  "algorithm": "Boolean OR (max hit count) of identical per-file DA and (line,block,branch) BRDA graphs. Codecov-compatible line accounting: union DA/BRDA line IDs, no hit=miss, any missed branch on executed line=partial, otherwise full. Git added executable lines intersect this map for patch.",
+  "baselineReproducedExistingAccounting": true,
+  "sequence": [
+    {
+      "after": "complete-ca9",
+      "project": {
+        "full": 4762,
+        "miss": 296,
+        "partial": 502,
+        "total": 5560,
+        "percent": 85.64748201438849,
+        "fullNeededForDisplayed88.14": 139
+      },
+      "actualMasterPatch": {
+        "full": 1404,
+        "miss": 83,
+        "partial": 140,
+        "total": 1627,
+        "percent": 86.2937922556853,
+        "fullNeededForDisplayed88.14": 31
+      }
+    },
+    {
+      "after": "scroll12",
+      "project": {
+        "full": 4763,
+        "miss": 296,
+        "partial": 501,
+        "total": 5560,
+        "percent": 85.66546762589928,
+        "fullNeededForDisplayed88.14": 138
+      },
+      "actualMasterPatch": {
+        "full": 1405,
+        "miss": 83,
+        "partial": 139,
+        "total": 1627,
+        "percent": 86.35525507068223,
+        "fullNeededForDisplayed88.14": 30
+      }
+    },
+    {
+      "after": "svg18",
+      "project": {
+        "full": 4767,
+        "miss": 292,
+        "partial": 501,
+        "total": 5560,
+        "percent": 85.73741007194245,
+        "fullNeededForDisplayed88.14": 134
+      },
+      "actualMasterPatch": {
+        "full": 1409,
+        "miss": 79,
+        "partial": 139,
+        "total": 1627,
+        "percent": 86.60110633066995,
+        "fullNeededForDisplayed88.14": 26
+      }
+    },
+    {
+      "after": "animation27",
+      "project": {
+        "full": 4780,
+        "miss": 285,
+        "partial": 495,
+        "total": 5560,
+        "percent": 85.97122302158273,
+        "fullNeededForDisplayed88.14": 121
+      },
+      "actualMasterPatch": {
+        "full": 1409,
+        "miss": 79,
+        "partial": 139,
+        "total": 1627,
+        "percent": 86.60110633066995,
+        "fullNeededForDisplayed88.14": 26
+      }
+    }
+  ],
+  "final": {
+    "after": "animation27",
+    "project": {
+      "full": 4780,
+      "miss": 285,
+      "partial": 495,
+      "total": 5560,
+      "percent": 85.97122302158273,
+      "fullNeededForDisplayed88.14": 121
+    },
+    "actualMasterPatch": {
+      "full": 1409,
+      "miss": 79,
+      "partial": 139,
+      "total": 1627,
+      "percent": 86.60110633066995,
+      "fullNeededForDisplayed88.14": 26
+    }
+  },
+  "transitions": {
+    "partial->full": 7,
+    "miss->full": 11
+  },
+  "perFileChanges": [
+    {
+      "file": "src/css-animation-snapshots.ts",
+      "before": {
+        "full": 344,
+        "miss": 22,
+        "partial": 66,
+        "total": 432,
+        "percent": 79.62962962962963,
+        "fullNeededForDisplayed88.14": 37
+      },
+      "after": {
+        "full": 357,
+        "miss": 15,
+        "partial": 60,
+        "total": 432,
+        "percent": 82.63888888888889,
+        "fullNeededForDisplayed88.14": 24
+      },
+      "changes": [
+        {
+          "line": 246,
+          "before": "partial",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 250,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 259,
+          "before": "partial",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 260,
+          "before": "partial",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 261,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 263,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 279,
+          "before": "partial",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 298,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 306,
+          "before": "partial",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 324,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 327,
+          "before": "partial",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 334,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": false
+        },
+        {
+          "line": 588,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": false
+        }
+      ]
+    },
+    {
+      "file": "src/inset-shadow-snapshot.ts",
+      "before": {
+        "full": 158,
+        "miss": 5,
+        "partial": 14,
+        "total": 177,
+        "percent": 89.26553672316385,
+        "fullNeededForDisplayed88.14": 0
+      },
+      "after": {
+        "full": 159,
+        "miss": 5,
+        "partial": 13,
+        "total": 177,
+        "percent": 89.83050847457628,
+        "fullNeededForDisplayed88.14": 0
+      },
+      "changes": [
+        {
+          "line": 156,
+          "before": "partial",
+          "after": "full",
+          "inMasterPatch": true
+        }
+      ]
+    },
+    {
+      "file": "src/svg-references.ts",
+      "before": {
+        "full": 424,
+        "miss": 20,
+        "partial": 34,
+        "total": 478,
+        "percent": 88.7029288702929,
+        "fullNeededForDisplayed88.14": 0
+      },
+      "after": {
+        "full": 428,
+        "miss": 16,
+        "partial": 34,
+        "total": 478,
+        "percent": 89.5397489539749,
+        "fullNeededForDisplayed88.14": 0
+      },
+      "changes": [
+        {
+          "line": 644,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": true
+        },
+        {
+          "line": 645,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": true
+        },
+        {
+          "line": 646,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": true
+        },
+        {
+          "line": 647,
+          "before": "miss",
+          "after": "full",
+          "inMasterPatch": true
+        }
+      ]
+    }
+  ],
+  "remainingMasterPatchNonFull": [
+    {
+      "file": "src/capture.ts",
+      "miss": 0,
+      "partial": 1,
+      "lines": {
+        "186": "partial"
+      }
+    },
+    {
+      "file": "src/clone-scrollbars.ts",
+      "miss": 0,
+      "partial": 1,
+      "lines": {
+        "559": "partial"
+      }
+    },
+    {
+      "file": "src/embed-webfonts.ts",
+      "miss": 4,
+      "partial": 1,
+      "lines": {
+        "174": "miss",
+        "274": "partial",
+        "321": "miss",
+        "322": "miss",
+        "331": "miss"
+      }
+    },
+    {
+      "file": "src/inset-shadow-snapshot.ts",
+      "miss": 5,
+      "partial": 13,
+      "lines": {
+        "93": "partial",
+        "96": "partial",
+        "204": "partial",
+        "330": "partial",
+        "331": "miss",
+        "332": "partial",
+        "336": "miss",
+        "359": "partial",
+        "404": "partial",
+        "427": "partial",
+        "442": "partial",
+        "450": "miss",
+        "452": "partial",
+        "460": "partial",
+        "491": "miss",
+        "497": "partial",
+        "498": "partial",
+        "510": "miss"
+      }
+    },
+    {
+      "file": "src/opaque-snapshot.ts",
+      "miss": 7,
+      "partial": 9,
+      "lines": {
+        "75": "partial",
+        "76": "miss",
+        "84": "partial",
+        "91": "miss",
+        "107": "partial",
+        "113": "miss",
+        "114": "partial",
+        "115": "partial",
+        "160": "partial",
+        "191": "partial",
+        "197": "miss",
+        "205": "partial",
+        "257": "partial",
+        "265": "miss",
+        "271": "miss",
+        "286": "miss"
+      }
+    },
+    {
+      "file": "src/root-layer-context.ts",
+      "miss": 0,
+      "partial": 11,
+      "lines": {
+        "32": "partial",
+        "50": "partial",
+        "59": "partial",
+        "75": "partial",
+        "77": "partial",
+        "86": "partial",
+        "96": "partial",
+        "97": "partial",
+        "108": "partial",
+        "115": "partial",
+        "132": "partial"
+      }
+    },
+    {
+      "file": "src/root-margin-cascade.ts",
+      "miss": 8,
+      "partial": 22,
+      "lines": {
+        "173": "partial",
+        "182": "partial",
+        "189": "partial",
+        "193": "partial",
+        "198": "miss",
+        "204": "partial",
+        "212": "partial",
+        "219": "partial",
+        "222": "partial",
+        "231": "miss",
+        "240": "partial",
+        "241": "partial",
+        "249": "miss",
+        "251": "partial",
+        "260": "partial",
+        "268": "partial",
+        "274": "partial",
+        "277": "partial",
+        "292": "partial",
+        "299": "miss",
+        "300": "partial",
+        "306": "miss",
+        "393": "partial",
+        "523": "partial",
+        "524": "miss",
+        "674": "partial",
+        "787": "partial",
+        "788": "miss",
+        "789": "miss",
+        "857": "partial"
+      }
+    },
+    {
+      "file": "src/snapshot-density.ts",
+      "miss": 2,
+      "partial": 8,
+      "lines": {
+        "266": "partial",
+        "273": "partial",
+        "64": "partial",
+        "99": "partial",
+        "114": "miss",
+        "142": "partial",
+        "143": "partial",
+        "151": "miss",
+        "158": "partial",
+        "244": "partial"
+      }
+    },
+    {
+      "file": "src/style-serialization.ts",
+      "miss": 9,
+      "partial": 14,
+      "lines": {
+        "36": "partial",
+        "37": "miss",
+        "38": "miss",
+        "39": "miss",
+        "41": "miss",
+        "51": "partial",
+        "52": "miss",
+        "53": "miss",
+        "54": "miss",
+        "68": "partial",
+        "84": "partial",
+        "93": "partial",
+        "97": "miss",
+        "99": "partial",
+        "106": "partial",
+        "114": "miss",
+        "116": "partial",
+        "120": "partial",
+        "129": "partial",
+        "141": "partial",
+        "143": "partial",
+        "156": "partial",
+        "174": "partial"
+      }
+    },
+    {
+      "file": "src/svg-references.ts",
+      "miss": 14,
+      "partial": 20,
+      "lines": {
+        "162": "partial",
+        "177": "partial",
+        "187": "partial",
+        "188": "miss",
+        "207": "miss",
+        "210": "partial",
+        "270": "partial",
+        "378": "miss",
+        "379": "miss",
+        "385": "miss",
+        "391": "miss",
+        "392": "miss",
+        "398": "miss",
+        "552": "partial",
+        "553": "miss",
+        "594": "partial",
+        "598": "partial",
+        "599": "miss",
+        "600": "miss",
+        "604": "partial",
+        "610": "miss",
+        "615": "partial",
+        "622": "partial",
+        "629": "partial",
+        "737": "partial",
+        "768": "partial",
+        "795": "partial",
+        "798": "partial",
+        "801": "partial",
+        "805": "partial",
+        "907": "partial",
+        "913": "miss",
+        "971": "partial",
+        "972": "miss"
+      }
+    },
+    {
+      "file": "src/svg-relative-paint.ts",
+      "miss": 7,
+      "partial": 9,
+      "lines": {
+        "125": "partial",
+        "126": "miss",
+        "169": "partial",
+        "174": "partial",
+        "175": "miss",
+        "177": "partial",
+        "190": "partial",
+        "191": "miss",
+        "204": "partial",
+        "207": "miss",
+        "230": "partial",
+        "236": "miss",
+        "263": "partial",
+        "271": "miss",
+        "278": "partial",
+        "281": "miss"
+      }
+    },
+    {
+      "file": "src/svg-smil-policy.ts",
+      "miss": 2,
+      "partial": 6,
+      "lines": {
+        "61": "partial",
+        "65": "partial",
+        "88": "partial",
+        "98": "miss",
+        "100": "partial",
+        "134": "partial",
+        "144": "partial",
+        "145": "miss"
+      }
+    },
+    {
+      "file": "src/svg-style-scope.ts",
+      "miss": 13,
+      "partial": 7,
+      "lines": {
+        "167": "partial",
+        "168": "miss",
+        "172": "miss",
+        "175": "partial",
+        "177": "partial",
+        "183": "partial",
+        "199": "partial",
+        "227": "miss",
+        "229": "miss",
+        "371": "miss",
+        "372": "miss",
+        "383": "miss",
+        "384": "miss",
+        "586": "miss",
+        "587": "miss",
+        "660": "partial",
+        "661": "miss",
+        "732": "miss",
+        "733": "miss",
+        "836": "partial"
+      }
+    },
+    {
+      "file": "src/svg-stylesheet-paint.ts",
+      "miss": 2,
+      "partial": 6,
+      "lines": {
+        "91": "miss",
+        "123": "partial",
+        "135": "partial",
+        "238": "partial",
+        "239": "partial",
+        "240": "miss",
+        "251": "partial",
+        "252": "partial"
+      }
+    },
+    {
+      "file": "src/webkit-fractional-grid.ts",
+      "miss": 6,
+      "partial": 11,
+      "lines": {
+        "9": "partial",
+        "14": "partial",
+        "19": "miss",
+        "27": "partial",
+        "29": "partial",
+        "40": "miss",
+        "54": "partial",
+        "59": "partial",
+        "62": "miss",
+        "88": "partial",
+        "109": "partial",
+        "115": "partial",
+        "120": "miss",
+        "124": "miss",
+        "135": "miss",
+        "146": "partial",
+        "177": "partial"
+      }
+    }
+  ],
+  "offlineLCOV": {
+    "path": "/Users/bytedance/.codex/worktrees/root-margin-end-ambiguity/html-to-image/output/playwright/ca9-offline-coverage-union/offline-union.lcov.info",
+    "sha256": "d67ee1d9113ab4cf9bbd419af1e5f36ac512e96a5722dc5f5cf4785da0d4d0a5"
+  },
+  "limits": [
+    "This is one complete local report plus three isolated same-source targets, not three complete or a new integrated run.",
+    "No original failed CI, full-test, or master baseline verdict is replaced. No upload or gate change was performed.",
+    "Displayed88.14 is held fixed for a gap calculation; it is not the actual current master native baseline.",
+    "The union only measures observed coverage; targeted pass counts must not be summed as a full-suite acceptance claim.",
+    "Source identities are verified by the immutable source tree and each existing receipt/hash; target graph equality is required before merge."
+  ]
+}

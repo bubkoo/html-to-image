@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "runID": 49031737205,
+  "jobID": 150817085245,
+  "event": "pull_request",
+  "attempt": 1,
+  "status": "completed",
+  "conclusion": "failure",
+  "head": "ad502b847b6a48590f2588d0d6528045042b7874",
+  "testedMerge": "73e5db75f9ab1c41b86d8c310536571c80cd2fab",
+  "testedMergeParents": [
+    "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+    "ad502b847b6a48590f2588d0d6528045042b7874"
+  ],
+  "testedRootTree": "93ecfdc8065ec504f6a08763ea1ee086ea2f93a8",
+  "testedSourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "checkoutHeadVerification": "success, actual GitHub job log plus Git commit/tree API",
+  "failures": [
+    {
+      "stage": "coverage",
+      "engine": "chromium",
+      "file": "test/browser-unit/scrollbar-style-resources.test.ts",
+      "passed": 2564,
+      "failed": 12,
+      "skipped": 60,
+      "cases": [
+        [
+          "cors-opaque",
+          950
+        ],
+        [
+          "cors-readable",
+          950
+        ],
+        [
+          "readable-mutation",
+          950
+        ],
+        [
+          "shared-url",
+          1900
+        ],
+        [
+          "inactive-import",
+          950
+        ],
+        [
+          "cyclic-import",
+          950
+        ],
+        [
+          "media-page-viewport",
+          950
+        ],
+        [
+          "nesting-relative",
+          680
+        ],
+        [
+          "stable-no-overflow",
+          "Readable stylesheet produced an unexpected resource warning"
+        ],
+        [
+          "x-overflow-only",
+          840
+        ],
+        [
+          "y-overflow-only",
+          330
+        ],
+        [
+          "declarations-direct-tail",
+          1220
+        ]
+      ]
+    },
+    {
+      "stage": "source",
+      "engine": "firefox",
+      "file": "test/browser-unit/svg-fragment-paint.test.ts:148",
+      "case": "HTTP relative paint external-smil-dependency keeps native output and source declarations",
+      "passed": 2456,
+      "failed": 1,
+      "skipped": 60,
+      "actualDifferentChannels": 800,
+      "expectedDifferentChannels": 0
+    },
+    {
+      "stage": "package",
+      "engine": "firefox",
+      "file": "test/browser/package.test.ts:2015",
+      "case": "built UMD parent HTML API preserves a different-base HTTP source",
+      "passed": 468,
+      "failed": 1,
+      "skipped": 2,
+      "actualDifferentChannels": 800,
+      "expectedDifferentChannels": 0,
+      "sourceUnchangedAssertionBeforeMismatchPassed": true,
+      "rowIdentity": "external-smil-dependency",
+      "rowObservation": {
+        "nativeMode": "unpainted",
+        "nativeGeometry": "full",
+        "nativeSMILApplied": false,
+        "legacyFallbackPreserved": true,
+        "nativeColor": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "actualColor": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "sourceUnchanged": true
+      }
+    }
+  ],
+  "weakRefGCFailure": false,
+  "classification": "All observed failures are native-pixel/resource-warning assertions. No heap/GC retake is warranted by this run.",
+  "toolFailuresObserved": false,
+  "priorStaticBuildChecksPassed": true,
+  "codecov": "skipped because previous steps failed",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "\u2935\ufe0f\u3000Checkout",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "\ud83e\uddfe\u3000Verify tested revision",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "\ud83c\udf89\u3000Setup pnpm",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "\ud83c\udf89\u3000Setup nodejs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "\ud83d\udea7\u3000Install dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "\ud83e\uddf9\u3000Check source and test lint",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "\ud83d\udd0e\u3000Check PR size labeling",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "\ud83d\udce6\u3000Build",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "\ud83d\udd0e\u3000Check published entries",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "\ud83d\udd0e\u3000Check browser test types",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "\ud83c\udf10\u3000Install browser engines",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12
+    },
+    {
+      "name": "\ud83e\uddea\u3000Test coverage",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 13
+    },
+    {
+      "name": "\ud83e\uddea\u3000Test browser source",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 14
+    },
+    {
+      "name": "\ud83d\udce6\u3000Test built package in browsers",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 15
+    },
+    {
+      "name": "\ud83d\udccb\u3000Upload browser report",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "\ud83d\udd11\u3000Generate Token",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 17
+    },
+    {
+      "name": "\ud83d\udca1\u3000Coveralls",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 18
+    },
+    {
+      "name": "\ud83d\udca1\u3000Codecov",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 19
+    },
+    {
+      "name": "Post \ud83c\udf89\u3000Setup nodejs",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 36
+    },
+    {
+      "name": "Post \ud83c\udf89\u3000Setup pnpm",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 37
+    },
+    {
+      "name": "Post \u2935\ufe0f\u3000Checkout",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 38
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 39
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16641817707,
+      "name": "playwright-report",
+      "bytes": 2079291,
+      "digest": "sha256:fdd530351d805148fc5d2d295498201b6174cadcc0024d2460a926e0304e82e7"
+    }
+  ],
+  "excerpt": "job-failure-excerpt.log",
+  "noChanges": "No production, test, docs, workflow, dispatch, retry or browser run was performed.",
+  "sourceStageAndPackageSameNamedCase": true,
+  "causalLimit": "Matching named case/color mismatch does not establish a shared root cause; SVG owner is investigating without a rerun.",
+  "artifactReadback": {
+    "metadataDirectoryBytes": 15815,
+    "selectedRangeBytes": 91137,
+    "selectedMembers": [
+      {
+        "path": "test-results/package-built-UMD-parent-H-86562--different-base-HTTP-source-firefox/error-context.md",
+        "bytes": 6220,
+        "sha256": "392189f6574c2bb89d0b02debb0633fc0067b192686869438621a25e51a13463"
+      },
+      {
+        "path": "test-results/package-built-UMD-parent-H-86562--different-base-HTTP-source-firefox/trace.zip",
+        "bytes": 87959,
+        "sha256": "2c36ddff4eb683bb848b17968c13d7b504b6ad9853a1f3a749390fa41b85bc32"
+      },
+      {
+        "path": ".vitest/attachments/scrollbar-box/chromium-style-resource-cors-opaque.json",
+        "bytes": 26052,
+        "sha256": "58a0b93832b65f31ac07dd9ebba90e131218fd5c3935ed2c5dfed6209d31d908"
+      },
+      {
+        "path": ".vitest/attachments/scrollbar-box/chromium-style-resource-cors-readable.json",
+        "bytes": 26680,
+        "sha256": "caf4eb28c2e6528ceb3fdd4e938a2393033bc31ef50a4f834555803538b09765"
+      }
+    ],
+    "wholeArtifactOrHeapSaved": false,
+    "CRCVerified": "zipfile.read for each selected member",
+    "originalArtifactDigestVerification": "Not attempted: whole artifact was not downloaded."
+  },
+  "evidenceFiles": {
+    "job-failure-excerpt.log": {
+      "bytes": 37979,
+      "sha256": "b3f21e7ea6214afdc40c61d858037d87fa335565c6fa18d0b206abef1a33774d"
+    },
+    "lifetime-pass-excerpt.log": {
+      "bytes": 2584,
+      "sha256": "e425e55c07a950a445cca147f01d2ec421d76562059c1dd397421dca172d95af"
+    },
+    "scrollbar-resource-summary.json": {
+      "bytes": 3366,
+      "sha256": "ccd0f871afa27ca41ae6b26c03b4389f51dbdfe891f33af60fed8e8cf2ef1b24"
+    },
+    "package-parent-source-summary.json": {
+      "bytes": 4624,
+      "sha256": "d92444c12a405b9c9c9332891ccbc7177ab8a8e6c75e9f12a31749eba5130a4f"
+    },
+    "package-failed-external-smil-dependency.svg": {
+      "bytes": 112641,
+      "sha256": "863688d9153d89d33b392d6d71665d0925ed387e8ec64f685ab29fd930f1c297"
+    }
+  },
+  "lifetimeScope": "Coverage and source logs contain the original CSS/RootMargin/SVG lifetime successes and SVG state15 successes; original WebKit CSS lifetime skips remain skips, and this is one run, not a stability claim."
+}

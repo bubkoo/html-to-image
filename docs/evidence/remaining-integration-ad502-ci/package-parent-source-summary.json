@@ -1,0 +1,201 @@
+{
+  "environment": {
+    "parentDocument": "HTMLDocument",
+    "sourceDocument": "HTMLDocument",
+    "parentBaseURI": "http://127.0.0.1:4173/test/browser/umd.html",
+    "sourceBaseURI": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/page.html",
+    "sourceURL": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/page.html",
+    "expectedSourceURL": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/page.html",
+    "sameOrigin": true,
+    "apiInParentRealm": true,
+    "apiInSourceRealm": false,
+    "childAPIInjected": false,
+    "viewport": [
+      60,
+      80
+    ],
+    "frameBox": [
+      0,
+      0,
+      60,
+      80
+    ],
+    "wrapperBox": [
+      0,
+      0,
+      60,
+      20
+    ]
+  },
+  "rows": [
+    {
+      "kind": "attribute-relative",
+      "nativeMode": "file",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeSMILApplied": {
+        "special": "undefined"
+      },
+      "legacyFallbackPreserved": {
+        "special": "undefined"
+      },
+      "nativeColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualColor": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "bboxSamples": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          20,
+          20,
+          20
+        ]
+      ],
+      "requests": [
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/sprite.svg",
+          "kind": "image"
+        }
+      ],
+      "measurement": []
+    },
+    {
+      "kind": "external-smil-dependency",
+      "nativeMode": "unpainted",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeSMILApplied": false,
+      "legacyFallbackPreserved": true,
+      "nativeColor": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 800,
+      "sourceUnchanged": true,
+      "bboxSamples": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          20,
+          20,
+          20
+        ]
+      ],
+      "requests": [
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/assets/animated-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/sprite.svg",
+          "kind": "image"
+        }
+      ],
+      "measurement": []
+    },
+    {
+      "kind": "external-smil-dependency-timed",
+      "nativeMode": "page",
+      "nativeGeometry": "full",
+      "opaqueCSS": false,
+      "nativeSMILApplied": {
+        "special": "undefined"
+      },
+      "legacyFallbackPreserved": {
+        "special": "undefined"
+      },
+      "nativeColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "actualColor": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "bboxSamples": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          20,
+          20,
+          20
+        ]
+      ],
+      "requests": [
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/assets/timed-dependency-sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/sprite.svg",
+          "kind": "image"
+        },
+        {
+          "url": "http://127.0.0.1:4173/test/browser/fixtures/svg-relative-paint/assets/sprite.svg",
+          "kind": "image"
+        }
+      ],
+      "measurement": []
+    }
+  ],
+  "failedFrozenSVG": {
+    "path": "package-failed-external-smil-dependency.svg",
+    "bytes": 112641,
+    "sha256": "863688d9153d89d33b392d6d71665d0925ed387e8ec64f685ab29fd930f1c297"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "observedUTC": "2026-12-12T22:07:16.329132+00:00",
+  "head": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+  "headAfter": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+  "sourceTree": "6ce7677a3a3baeb66b403dea8624826769bd5b9d",
+  "sourceCount": 31,
+  "inputCount": 366,
+  "inputBytesUnchanged": true,
+  "sourceBytesUnchanged": true,
+  "packageAndLockEqualC0": true,
+  "stages": {
+    "build": {
+      "invocations": 1,
+      "exitCode": 0,
+      "log": "build.log"
+    },
+    "coverage": {
+      "invocations": 1,
+      "exitCode": 1,
+      "passed": 2182,
+      "failed": 2,
+      "skipped": 47,
+      "total": 2231,
+      "log": "coverage.log",
+      "command": "TEST_SUITE=coverage pnpm exec vitest run --config vitest.browser.config.mts --coverage --coverage.reportOnFailure --coverage.reportsDirectory OWN/output/master-coverage-baseline-2ba/coverage",
+      "configurationMutation": false,
+      "onlyCLIChanges": "reportOnFailure and reportsDirectory; end reporting only",
+      "failures": [
+        {
+          "engine": "webkit",
+          "file": "test/browser-unit/native-scroll.test.ts",
+          "name": "native scroll visible-text preserves native glyph placement"
+        },
+        {
+          "engine": "webkit",
+          "file": "test/browser-unit/native-scroll.test.ts",
+          "name": "native scroll padding-shadow matches source pixels"
+        }
+      ],
+      "rawGroupedFailure": "Error: visible-text: native/capture channel836:255, expected241",
+      "failureType": "strict native RGBA mismatch; not source-lifetime verdict"
+    }
+  },
+  "algorithm": "Per SF union DA and BRDA line numbers; no positive DA/BR hit=miss; executed line with any unhit branch=partial; otherwise full. Functions alone add no coverage line. No target unions.",
+  "masterProject": {
+    "files": 29,
+    "full": 3567,
+    "miss": 247,
+    "partial": 390,
+    "total": 4204,
+    "percent": 84.84776403425309
+  },
+  "ca9Project": {
+    "files": 38,
+    "full": 4762,
+    "miss": 296,
+    "partial": 502,
+    "total": 5560,
+    "percent": 85.64748201438849
+  },
+  "ca9MinusMasterPercentagePoints": 0.799717980135398,
+  "comparisonBoundary": "Same local platform and frozen deps, complete separate reports. Master failed product pixels; baseline is not passing CI or an authorized Codecov target change. Remote comparison still requires actual CI/check-run.",
+  "UMD": {
+    "bytes": 147391,
+    "sha256": "0341120d0820eb3455a5dad00cd4a7c7f309d25320c0fa6f410666844bb69a8a"
+  },
+  "files": {
+    "build.log": {
+      "bytes": 1170,
+      "sha256": "caf8637126e4aeaf2a9f540034cecf3581b6d4079be93ad2b29e071d20749940"
+    },
+    "coverage.log": {
+      "bytes": 1982,
+      "sha256": "2f0dc4657b832fa5d105e06baa63032199782de0117e10b2aff98c6f770b0805"
+    },
+    "coverage/lcov.info": {
+      "bytes": 132167,
+      "sha256": "88635d383a60db1f1c623db93c013634e7299d119c8f7fff8f3730a6b4ffcb50"
+    },
+    "inputs-before.json": {
+      "bytes": 40607,
+      "sha256": "071cdc29f03ae1bf0282ca0a1b905ece16521ea03d483ba8f290adf1802078a8"
+    },
+    "inputs-after.json": {
+      "bytes": 40607,
+      "sha256": "071cdc29f03ae1bf0282ca0a1b905ece16521ea03d483ba8f290adf1802078a8"
+    },
+    "source-before.json": {
+      "bytes": 2883,
+      "sha256": "b02fe723f5c0c331cf86bfddb7d080086196c7e05262d033d2945f387df9a839"
+    },
+    "source-after.json": {
+      "bytes": 2883,
+      "sha256": "b02fe723f5c0c331cf86bfddb7d080086196c7e05262d033d2945f387df9a839"
+    },
+    "precondition.json": {
+      "bytes": 216,
+      "sha256": "bd2e1ef42949e9502e28f1d3a00388069195a08be0208155dced63197b11d04d"
+    }
+  },
+  "ca9Report": {
+    "path": "/Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image/output/playwright/final-integration-ca9-reporting/lcov.info",
+    "sha256": "f1be884c5fb7f6cc762f9bc4341c6644cd02c0cf12a85e6bce01dfb56f2dce6d"
+  },
+  "noUploadOrWorkflow": true,
+  "noNewGCWaitTimeoutOrRetry": true,
+  "noSourceTestConfigEdit": true,
+  "browsersTerminal": "Vitest process exited; no listener63315; window explicitly released",
+  "limits": [
+    "Actual master report is failed-run local coverage evidence, not green master CI.",
+    "Do not lower thresholds, substitute this for remote Codecov success, or discard original master failure.",
+    "One build/one test invocation only; no source/package/phone suite requested or run."
+  ]
+}

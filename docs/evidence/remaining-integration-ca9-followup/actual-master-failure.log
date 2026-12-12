@@ -1,0 +1,43 @@
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image
+      Coverage enabled with istanbul
+
+ ❯ |webkit| test/browser-unit/native-scroll.test.ts (18 tests | 2 failed) 3341ms
+   × native scroll visible-text preserves native glyph placement 569ms
+   × native scroll padding-shadow matches source pixels 462ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| test/browser-unit/native-scroll.test.ts > native scroll visible-text preserves native glyph placement
+ FAIL  |webkit| test/browser-unit/native-scroll.test.ts > native scroll padding-shadow matches source pixels
+Error: visible-text: native/capture channel 836: 255, expected 241
+
+Failure screenshots:
+  - .vitest/attachments/failure-screenshots/native-scroll.test.ts/native-scroll-visible-text-preserves-native-glyph-placement.png
+  - .vitest/attachments/failure-screenshots/native-scroll.test.ts/native-scroll-padding-shadow-matches-source-pixels.png
+
+ ❯ checkNativeScroll test/browser/fixtures/native-scroll.mjs:219:26
+    217|             )
+    218|           const different = image.data.findIndex((v, i) => v !== nativ…
+    219|           throw new Error(
+       |                          ^
+    220|             `${kind}: native/capture channel ${different}: ${image.dat…
+    221|           )
+ ❯ test/browser-unit/native-scroll.test.ts:42:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 190 passed | 2 skipped (193)
+      Tests  2 failed | 2182 passed | 47 skipped (2231)
+   Start at  06:05:49
+   Duration  29.62s (worker 87%, tests 12%, import 1%)
+
+ % Coverage report from istanbul
+
+=============================== Coverage summary ===============================
+Statements   : 91.89% ( 4035/4391 )
+Branches     : 83.72% ( 2762/3299 )
+Functions    : 96.4% ( 670/695 )
+Lines        : 94.29% ( 3701/3925 )
+================================================================================

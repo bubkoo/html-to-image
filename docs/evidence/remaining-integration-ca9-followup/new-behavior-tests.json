@@ -1,0 +1,28 @@
+{
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "onlyTestChanges": true,
+  "threeEnginePassed": 57,
+  "integratedLint": "passed",
+  "integratedBrowserTypes": "passed",
+  "tests": [
+    {
+      "commit": "68025493cadd00f80aec2ce2be7c958b43bb9fb6",
+      "path": "test/browser-unit/scroll-end-insets.test.ts",
+      "passed": 12,
+      "sha256": "45f4648c16fd045c21d29a9772fccf3ace2230ca033b74a5a93de2763a0f779e"
+    },
+    {
+      "commit": "d0a7a116bf2369077676372c3d41f89bcc28d3df",
+      "path": "test/browser-unit/svg-dependency-resources.test.ts",
+      "passed": 18,
+      "sha256": "52b4ae031708415b33c30e98ee8c035e5c48aac2a464d9e51241d008e0d7d833"
+    },
+    {
+      "commit": "aa7df313802df84dc98336cc0c2ff246bad090ee",
+      "path": "test/browser-unit/css-animation-boundaries.test.ts",
+      "passed": 27,
+      "sha256": "b944c048655a454f7589ad4c4baba0b0ab1b419d47c73941cd0ae606f91fe5d3"
+    }
+  ],
+  "boundary": "These targeted results and their same-source LCOV union are not a new complete or remote CI verdict. The uncommitted nesting reproducer is not included."
+}

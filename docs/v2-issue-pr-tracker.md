@@ -4,11 +4,15 @@
 
 本轮 19 个 bubkoo 自有 PR 已合并，学习笔记清理提交为 `de79057`；`.learnings` 已清除且不再跟踪，开发依赖沿用 #668，未发布 npm。后续修复只保留一个整合草稿 [#669](https://github.com/bubkoo/html-to-image/pull/669)，未批量处理其他贡献者的 PR。
 
+最新远端 head `ad502b8` 的[标准 CI 49031737205](https://github.com/bubkoo/html-to-image/actions/runs/49031737205)已失败，不能沿用本地绿色：[原终态与失败摘录](evidence/remaining-integration-ad502-ci/receipt.json)为 coverage **2564 通过／12 Chromium 滚动条资源失败／60 跳过**，source **2456 通过／1 Firefox SVG 像素失败／60 跳过**，构建包 **468 通过／1 Firefox UMD SVG 像素失败／2 跳过**。本轮没有 WeakRef／GC 断言失败；原生命周期检查通过仅是本轮观察。实际测试 merge `73e5db75` 的父提交为 master `2ba87584` 与 head `ad502b8`，源码树仍为 `ca9a1b7`。Lint、build、包消费者及类型通过，CodeQL 通过，Codecov 因前置失败未上传；滚动条 CSS 读取与外部 SMIL 画面分开排查。
+
+补充[同平台实际 master 对照](evidence/remaining-integration-ca9-followup/actual-master-receipt.json)：`2ba87584` 的原源码／配置未改，单次完整 coverage 为 **2182 通过／2 WebKit 原生像素失败／47 跳过**，实算 **3567／4204＝84.84776%**；同平台整合版完整报告为 **85.64748%**，高 **0.79972 个百分点**。失败的 master 不是合格 CI 或改门槛的依据。新增[57 项三引擎行为测试](evidence/remaining-integration-ca9-followup/new-behavior-tests.json)仅测试改动；四份相同 `ca9a1b7` DA／BRDA 图一致后做的[离线并集](evidence/remaining-integration-ca9-followup/offline-union-receipt.json)为 project **4780／5560＝85.97122%**、actual-master patch **1409／1627＝86.60111%**，不冒充新完整或远端验收，未上传、未改阈值。
+
 本地新整合生产代码提交为 `a0f0bde`、源码树为 `ca9a1b7`；UMD 为 **200937 字节**、SHA256 `143e76a6115659c71acfe02cccd1824d14ba3272d4ce2484ec9c1c6e8d094206`。[本轮本地完整记录](evidence/remaining-integration-ca9-local/receipt.json)中 lint、build、浏览器类型、包消费者通过，完整构建包 **466 通过／0 失败／2 既有跳过**，包含新增字体重定向与父 HTML API 异 base 各 6 项。原 `pnpm test` 的 coverage **2575 通过／1 失败／60 跳过**继续保留：Chromium `capture-lifetime` 的第三次 `collectGarbage` 获取 runner frame 超时 1000ms，尚未到 WeakRef 判定；原 `&&` 因此未启动 source。这是工具命令超时，不是源码持有判定，原 test 退出码仍为 1。
 
 随后报告配置提交 `c0cfdea` 仅增加 `coverage.reportOnFailure:true`。已核已安装 Vitest 5.0.5 的类型及实现：测试结束后保留数据并输出报告，增加报表 I/O／结束后回调，GC、断言、期限及失败退出码不变；不保证崩溃也有报告。原未开始的 source 首次执行为 **2457 通过／0 失败／60 跳过**；新增开关后仅执行一次 coverage，得到 **2576 通过／0 失败／60 跳过**及真实 LCOV。两次各 408 项输入前后字节相同，生产源码树与 UMD 不变；后一次绿色不抹去原超时或旧生命周期失败。#669 仍为草稿，手机与新远端门禁分开验收，未发布 npm。
 
-[本批真实 LCOV 复算](evidence/remaining-integration-ca9-codecov.json)为 **4762 full／296 miss／502 partial／5560 行＝85.64748%**；实际 master `2ba8758` 改动行的 patch 估计为 **1404／1627＝86.29379%**。旧 `89ba327` 按相同算法与实际 master diff 可精确重现远端 **80.71066%／266 行未完整覆盖**，说明 patch 使用实际 master，project 的旧比较基线才是 `befce38`。以显示目标 88.14% 和当前分母计算，project／patch 分别还需 139／31 行达到 full；这不是造测试的数量目标。未拼旧定向报告，未修改门槛或 ignore；以上是本地估计，新远端 Codecov 仍待实际检查。
+[本批真实 LCOV 复算](evidence/remaining-integration-ca9-codecov.json)为 **4762 full／296 miss／502 partial／5560 行＝85.64748%**；实际 master `2ba8758` 改动行的 patch 估计为 **1404／1627＝86.29379%**。旧 `89ba327` 按相同算法与实际 master diff 可精确重现远端 **80.71066%／266 行未完整覆盖**，说明 patch 使用实际 master，project 的旧比较基线才是 `befce38`。以显示目标 88.14% 和当前分母计算，project／patch 分别还需 139／31 行达到 full；这不是造测试的数量目标。未拼旧定向报告，未修改门槛或 ignore；以上是当时本地完整报告估计；最新远端因测试失败跳过 Codecov，见上方终态。
 
 本轮[修复前后小证据](evidence/remaining-integration-ca9-regressions/index.json)包含：SVG 隔离测量保留真实源 base 后，原 267 项中的 11 失败消除，加 6 项 base／CSP 控制共 **273 通过**；真实字体 CSS 302 后错目录请求修正，源码 **12 项新合同＋72 项相关检查通过**，ESM／UMD 三引擎 6 项同合同已在整合包通过；SVG 调用状态在成功、失败和取消后关闭，最终同字节对照为旧版 **0／15→15／15**、该修复分支最终相关包 **54 通过**。这 15 项覆盖成功／错误释放 6 项与取消关闭 9 项；旧版取消项先在退役回调行为处失败，不能将全部 15 红都称为已证回收失败，也不以定向合同替代整套验收；693 项相关源码结果早于最终 lint 清理／断言并行调整，不作为最终字节的完整验收。旧 Mac 单源失败图、原生命周期失败及 legacy fallback 与原生像素的区别继续保留。
 

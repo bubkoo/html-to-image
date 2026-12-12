@@ -1,0 +1,24 @@
+2026-12-12T22:03:12.1517530Z  ✓  firefox  test/browser-unit/svg-reference-state.test.ts (5 tests) 1347ms
+2026-12-12T22:03:15.5054413Z  ✓  webkit  test/browser-unit/svg-reference-state.test.ts (5 tests) 1600ms
+2026-12-12T22:03:22.2389292Z  ✓  chromium  test/browser-unit/svg-reference-state.test.ts (5 tests) 640ms
+2026-12-12T22:03:35.9794679Z  ✓  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 1078ms
+2026-12-12T22:03:40.0397349Z  ↓  webkit  test/browser-unit/css-animation-lifetime.test.ts (2 tests | 2 skipped)
+2026-12-12T22:03:47.0729313Z  ✓  firefox  test/browser-unit/root-margin-lifetime.test.ts (1 test) 860ms
+2026-12-12T22:03:49.2671083Z  ✓  webkit  test/browser-unit/root-margin-lifetime.test.ts (1 test) 54ms
+2026-12-12T22:03:53.4829451Z  ✓  firefox  test/browser-unit/svg-fragment-lifetime.test.ts (1 test) 945ms
+2026-12-12T22:03:55.3398503Z  ✓  webkit  test/browser-unit/svg-fragment-lifetime.test.ts (1 test) 1013ms
+2026-12-12T22:03:55.6708536Z  ✓  chromium  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 756ms
+2026-12-12T22:04:06.4152369Z  ✓  chromium  test/browser-unit/root-margin-lifetime.test.ts (1 test) 374ms
+2026-12-12T22:04:12.5858655Z  ✓  chromium  test/browser-unit/svg-fragment-lifetime.test.ts (1 test) 430ms
+2026-12-12T22:06:49.4992131Z  ✓  firefox  test/browser-unit/svg-reference-state.test.ts (5 tests) 1541ms
+2026-12-12T22:06:54.3991049Z  ✓  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 755ms
+2026-12-12T22:06:56.6009507Z  ✓  firefox  test/browser-unit/svg-fragment-lifetime.test.ts (1 test) 594ms
+2026-12-12T22:06:57.5272911Z  ✓  webkit  test/browser-unit/svg-reference-state.test.ts (5 tests) 2229ms
+2026-12-12T22:07:00.4975528Z  ✓  firefox  test/browser-unit/root-margin-lifetime.test.ts (1 test) 575ms
+2026-12-12T22:07:08.6071759Z  ✓  webkit  test/browser-unit/svg-fragment-lifetime.test.ts (1 test) 820ms
+2026-12-12T22:07:28.7171531Z  ✓  webkit  test/browser-unit/root-margin-lifetime.test.ts (1 test) 51ms
+2026-12-12T22:07:29.5384809Z  ✓  chromium  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 486ms
+2026-12-12T22:07:30.0082126Z  ↓  webkit  test/browser-unit/css-animation-lifetime.test.ts (2 tests | 2 skipped)
+2026-12-12T22:07:30.7566108Z  ✓  chromium  test/browser-unit/svg-reference-state.test.ts (5 tests) 879ms
+2026-12-12T22:07:32.0047982Z  ✓  chromium  test/browser-unit/svg-fragment-lifetime.test.ts (1 test) 484ms
+2026-12-12T22:07:32.3018905Z  ✓  chromium  test/browser-unit/root-margin-lifetime.test.ts (1 test) 257ms

@@ -1,0 +1,142 @@
+{
+  "cors-readable": {
+    "nativeDifferentChannels": 950,
+    "readable": true,
+    "nativeLinkStatus": "load",
+    "nativeColors": {
+      "black": 0,
+      "blue": 370,
+      "yellow": 340,
+      "lime": 0,
+      "cyan": 0,
+      "red": 1190
+    },
+    "metrics": [
+      {
+        "clientWidth": 90,
+        "clientHeight": 90,
+        "offsetWidth": 100,
+        "offsetHeight": 100,
+        "scrollWidth": 240,
+        "scrollHeight": 300,
+        "xOverflow": true,
+        "yOverflow": true
+      }
+    ],
+    "events": [
+      {
+        "url": "http://127.0.0.1:37667/test/browser/scrollbar-style-resources/48f1cd45-3dce-44f2-b495-22415e5be022/entry.css",
+        "kind": "stylesheet"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "resource-error",
+        "resource": "http://127.0.0.1:37667/test/browser/scrollbar-style-resources/48f1cd45-3dce-44f2-b495-22415e5be022/entry.css",
+        "message": "Native scrollbar stylesheet could not be fully read: Failed to fetch"
+      }
+    ],
+    "stats": [
+      {
+        "path": "entry.css",
+        "method": "GET",
+        "marker": "",
+        "origin": "http://localhost:63315"
+      },
+      {
+        "path": "assets/theme.css",
+        "method": "GET",
+        "marker": "",
+        "origin": "http://localhost:63315"
+      },
+      {
+        "path": "assets/child.css",
+        "method": "GET",
+        "marker": "",
+        "origin": ""
+      },
+      {
+        "path": "assets/stripe.svg",
+        "method": "GET",
+        "marker": "",
+        "origin": ""
+      },
+      {
+        "path": "entry.css",
+        "method": "GET",
+        "marker": "scrollbar-capture",
+        "origin": "http://localhost:63315"
+      }
+    ]
+  },
+  "cors-opaque": {
+    "nativeDifferentChannels": 950,
+    "readable": false,
+    "nativeLinkStatus": "load",
+    "nativeColors": {
+      "black": 0,
+      "blue": 370,
+      "yellow": 340,
+      "lime": 0,
+      "cyan": 0,
+      "red": 1190
+    },
+    "metrics": [
+      {
+        "clientWidth": 90,
+        "clientHeight": 90,
+        "offsetWidth": 100,
+        "offsetHeight": 100,
+        "scrollWidth": 240,
+        "scrollHeight": 300,
+        "xOverflow": true,
+        "yOverflow": true
+      }
+    ],
+    "events": [
+      {
+        "url": "http://127.0.0.1:37667/test/browser/scrollbar-style-resources/b838a889-dd54-42e4-ab77-15d9a4712d83/entry.css",
+        "kind": "stylesheet"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "resource-error",
+        "resource": "http://127.0.0.1:37667/test/browser/scrollbar-style-resources/b838a889-dd54-42e4-ab77-15d9a4712d83/entry.css",
+        "message": "Native scrollbar stylesheet could not be fully read: Failed to fetch"
+      }
+    ],
+    "stats": [
+      {
+        "path": "entry.css",
+        "method": "GET",
+        "marker": "",
+        "origin": ""
+      },
+      {
+        "path": "assets/theme.css",
+        "method": "GET",
+        "marker": "",
+        "origin": ""
+      },
+      {
+        "path": "assets/child.css",
+        "method": "GET",
+        "marker": "",
+        "origin": ""
+      },
+      {
+        "path": "assets/stripe.svg",
+        "method": "GET",
+        "marker": "",
+        "origin": ""
+      },
+      {
+        "path": "entry.css",
+        "method": "GET",
+        "marker": "scrollbar-capture",
+        "origin": "http://localhost:63315"
+      }
+    ]
+  }
+}
