@@ -1116,6 +1116,16 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'inline16',
     'style-text16',
     'non-target-insert',
+    'layer',
+    'late-layer',
+    'layer-order-important',
+    'layer-order-normal',
+    'layer-unlayered-important',
+    'layer-anonymous-important',
+    'layer-nested-important',
+    'layer-new-rule16',
+    'layer-unwrap',
+    'layer-document-order',
   ].forEach((kind) => {
     test(`built ${format} root margin cascade: ${kind}`, async ({
       page,

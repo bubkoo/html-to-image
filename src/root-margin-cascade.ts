@@ -1,3 +1,4 @@
+import { getRootLayerContext } from './root-layer-context.js'
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import {
   elementProperty,
@@ -49,6 +50,12 @@ interface MarginDTO {
 interface StyleDTO {
   text: string
   margins: readonly MarginDTO[]
+  rules: readonly Rule[]
+  layered: boolean
+}
+interface ParsedStyles {
+  rules: Rule[]
+  layered: boolean
 }
 interface BoundTarget {
   key: number
@@ -65,10 +72,12 @@ export interface MarginCascadePlan {
   readonly targets: BoundTarget[]
   readonly styles: BoundStyle[]
   readonly margins: readonly MarginDTO[]
+  readonly inputs: readonly StyleDTO[]
+  readonly layerContext: string | undefined
   readonly nonce: string
   disposed: boolean
 }
-/** Flat CSS only. Quotes/comments/functions are opaque, including every URL. */
+/** Quotes/comments/functions are opaque, including every URL. */
 function boundaries(text: string, from: number, to: number, wanted: string) {
   const found: number[] = []
   let quote = '',
@@ -140,7 +149,7 @@ const matches = (node: Element, selector: string) =>
   Boolean(method(Element.prototype, 'matches', node, [selector]))
 const contains = (root: Element, node: Element) =>
   Boolean(method(Node.prototype, 'contains', root, [node]))
-function parse(text: string): Rule[] | undefined {
+function parse(text: string): ParsedStyles | undefined {
   try {
     return parseRules(text)
   } catch {
@@ -148,9 +157,7 @@ function parse(text: string): Rule[] | undefined {
     return
   }
 }
-function parseRules(text: string): Rule[] | undefined {
-  const marks = boundaries(text, 0, text.length, '{}')
-  if (!marks || marks.length % 2) return
+function parseRules(text: string): ParsedStyles | undefined {
   const xml = new DOMParser().parseFromString(
     '<svg xmlns="http://www.w3.org/2000/svg"/>',
     'image/svg+xml',
@@ -163,110 +170,160 @@ function parseRules(text: string): Rule[] | undefined {
   readDOMMethod(readDOMProperty(xml, 'documentElement'), 'appendChild')(style)
   try {
     const sheet = readDOMProperty(style, 'sheet')
-    if (
-      !sheet ||
-      readDOMProperty(readDOMProperty(sheet, 'cssRules'), 'length') !==
-        marks.length / 2
-    )
-      return
+    if (!sheet) return
     const result: Rule[] = []
-    let previous = 0
-    for (let n = 0; n < marks.length; n += 2) {
-      const open = marks[n],
-        close = marks[n + 1]
-      if (text[open] !== '{' || text[close] !== '}') return
-      const selector = text.slice(previous, open).trim()
-      if (
-        !trivia(selector) ||
-        trivia(selector).startsWith('@') ||
-        selector.includes('/*')
-      )
-        return
-      const parsed = readDOMProperty(
-        readDOMProperty(sheet, 'cssRules'),
-        n / 2,
-      ) as CSSStyleRule
-      if (readDOMProperty(parsed, 'type') !== 1) return
-      const canonical = readDOMProperty(parsed, 'selectorText')
-      // Inline baseline removal is observable by literal style-attribute rules.
-      if (/\[\s*(?:[^\]"']*\|)?style(?:\s|[~|^$*]?=|\])/i.test(canonical))
-        return
-      const css = readDOMProperty(parsed, 'style')
-      if (readDOMMethod(css, 'getPropertyValue')('all')) return
-      if (
-        [
-          'margin-block-start',
-          'margin-block-end',
-          'margin-inline-start',
-          'margin-inline-end',
-        ].some((p) => readDOMMethod(css, 'getPropertyValue')(p))
-      )
-        return
-      const semis = boundaries(text, open + 1, close, ';')
-      if (!semis) return
-      const declarations: Declaration[] = [],
-        covered = new Set<string>()
-      let start = open + 1
-      {
-        const items0 = [...semis, close]
-        for (let index0 = 0; index0 < items0.length; index0++) {
-          const end = items0[index0]
-          const colons = boundaries(text, start, end, ':')
-          if (!colons) return
-          if (colons.length) {
-            const colon = colons[0],
-              property = trivia(text.slice(start, colon)).toLowerCase()
-            if (
-              property === 'margin' ||
-              physical.includes(property as Property)
-            ) {
-              if (text.slice(start, end).includes('/*')) return
-              const raw = trivia(text.slice(colon + 1, end))
-              const important = /!\s*important\s*$/i.test(raw)
-              const value = scalar(raw.replace(/!\s*important\s*$/i, '').trim())
-              if (!value) return
-              const properties =
-                property === 'margin' ? physical : [property as Property]
-              if (properties.some((p) => covered.has(p))) return
-              properties.forEach((p) => covered.add(p))
-              declarations.push({
-                start,
-                end: end < close ? end + 1 : end,
-                property,
-                value,
-                priority: important ? 'important' : '',
-                properties,
-              })
+    let layered = false
+    const visit = (
+      nativeRules: CSSRuleList,
+      from: number,
+      to: number,
+    ): boolean => {
+      const marks = boundaries(text, from, to, '{};')
+      if (!marks) return false
+      let previous = from,
+        index = 0,
+        n = 0
+      while (n < marks.length) {
+        const open = marks[n]
+        const parsed = readDOMProperty(nativeRules, index++)
+        if (!parsed) return false
+        const selector = text.slice(previous, open).trim()
+        const header = trivia(selector)
+        if (text[open] === ';') {
+          if (
+            !/^@layer\s/i.test(header) ||
+            !/^@layer\s/i.test(readDOMProperty(parsed, 'cssText')) ||
+            readDOMProperty(parsed as CSSGroupingRule, 'cssRules')
+          )
+            return false
+          layered = true
+          previous = open + 1
+          n += 1
+          continue
+        }
+        if (text[open] !== '{') return false
+        let depth = 1,
+          end = n + 1
+        while (end < marks.length && depth) {
+          if (text[marks[end]] === '{') depth += 1
+          if (text[marks[end]] === '}') depth -= 1
+          if (depth) end += 1
+        }
+        if (depth) return false
+        const close = marks[end]
+        if (/^@layer(?:\s|$)/i.test(header)) {
+          const children = readDOMProperty(
+            parsed as CSSGroupingRule,
+            'cssRules',
+          ) as CSSRuleList | undefined
+          if (!children || !visit(children, open + 1, close)) return false
+          layered = true
+        } else {
+          if (
+            !header ||
+            header.startsWith('@') ||
+            selector.includes('/*') ||
+            readDOMProperty(parsed, 'type') !== 1 ||
+            marks
+              .slice(n + 1, end)
+              .some((at) => text[at] === '{' || text[at] === '}')
+          )
+            return false
+          const canonical = readDOMProperty(
+            parsed as CSSStyleRule,
+            'selectorText',
+          )
+          // Inline baseline removal is observable by literal style-attribute rules.
+          if (/\[\s*(?:[^\]"']*\|)?style(?:\s|[~|^$*]?=|\])/i.test(canonical))
+            return false
+          const css = readDOMProperty(parsed as CSSStyleRule, 'style')
+          if (readDOMMethod(css, 'getPropertyValue')('all')) return false
+          if (
+            [
+              'margin-block-start',
+              'margin-block-end',
+              'margin-inline-start',
+              'margin-inline-end',
+            ].some((p) => readDOMMethod(css, 'getPropertyValue')(p))
+          )
+            return false
+          const semis = boundaries(text, open + 1, close, ';')
+          if (!semis) return false
+          const declarations: Declaration[] = [],
+            covered = new Set<string>()
+          let start = open + 1
+          {
+            const items0 = [...semis, close]
+            for (let index0 = 0; index0 < items0.length; index0++) {
+              const end = items0[index0]
+              const colons = boundaries(text, start, end, ':')
+              if (!colons) return false
+              if (colons.length) {
+                const colon = colons[0],
+                  property = trivia(text.slice(start, colon)).toLowerCase()
+                if (
+                  property === 'margin' ||
+                  physical.includes(property as Property)
+                ) {
+                  if (text.slice(start, end).includes('/*')) return false
+                  const raw = trivia(text.slice(colon + 1, end))
+                  const important = /!\s*important\s*$/i.test(raw)
+                  const value = scalar(
+                    raw.replace(/!\s*important\s*$/i, '').trim(),
+                  )
+                  if (!value) return false
+                  const properties =
+                    property === 'margin' ? physical : [property as Property]
+                  if (properties.some((p) => covered.has(p))) return false
+                  properties.forEach((p) => covered.add(p))
+                  declarations.push({
+                    start,
+                    end: end < close ? end + 1 : end,
+                    property,
+                    value,
+                    priority: important ? 'important' : '',
+                    properties,
+                  })
+                }
+              }
+              start = end + 1
             }
           }
-          start = end + 1
+          if (
+            physical.some(
+              (p) =>
+                Boolean(readDOMMethod(css, 'getPropertyValue')(p)) !==
+                covered.has(p),
+            )
+          )
+            return false
+          if (
+            declarations.length &&
+            (/:((?!first-of-type\b)[\w-])/.test(canonical) ||
+              /(^|[\s>+~])([A-Z][\w-]*)/.test(canonical) ||
+              /\[\s*[A-Z]/.test(canonical))
+          )
+            return false
+
+          result.push({
+            start: previous,
+            end: close + 1,
+            selector,
+            canonical,
+            declarations,
+          })
         }
+        previous = close + 1
+        n = end + 1
       }
-      if (
-        physical.some(
-          (p) =>
-            Boolean(readDOMMethod(css, 'getPropertyValue')(p)) !==
-            covered.has(p),
-        )
+      return (
+        index === readDOMProperty(nativeRules, 'length') &&
+        !trivia(text.slice(previous, to))
       )
-        return
-      if (
-        declarations.length &&
-        (/:((?!first-of-type\b)[\w-])/.test(canonical) ||
-          /(^|[\s>+~])([A-Z][\w-]*)/.test(canonical) ||
-          /\[\s*[A-Z]/.test(canonical))
-      )
-        return
-      result.push({
-        start: previous,
-        end: close + 1,
-        selector,
-        canonical,
-        declarations,
-      })
-      previous = close + 1
     }
-    return trivia(text.slice(previous)) ? undefined : result
+    return visit(readDOMProperty(sheet, 'cssRules'), 0, text.length)
+      ? { rules: result, layered }
+      : undefined
   } finally {
     readDOMMethod(style, 'remove')()
   }
@@ -307,24 +364,38 @@ export function prepareMarginCascade(
         return
       const sheet = readDOMProperty(sourceStyle as HTMLStyleElement, 'sheet')
       if (!sheet || readDOMProperty(sheet, 'disabled')) return
-      const rules = readDOMProperty(sheet, 'cssRules')
-      for (
-        let index = 0;
-        index < readDOMProperty(rules, 'length');
-        index += 1
-      ) {
-        const rule = readDOMProperty(rules, index)
-        if (readDOMProperty(rule, 'type') !== 1) return
-        const declaration = readDOMProperty(rule as CSSStyleRule, 'style')
-        if (
-          physical.some(
-            (property) =>
-              readDOMMethod(declaration, 'getPropertyPriority')(property) ===
-              'important',
-          )
-        )
-          hasImportant = true
+      const inspect = (rules: CSSRuleList): boolean => {
+        for (
+          let index = 0;
+          index < readDOMProperty(rules, 'length');
+          index += 1
+        ) {
+          const rule = readDOMProperty(rules, index)
+          if (readDOMProperty(rule, 'type') === 1) {
+            const declaration = readDOMProperty(rule as CSSStyleRule, 'style')
+            if (
+              physical.some(
+                (property) =>
+                  readDOMMethod(
+                    declaration,
+                    'getPropertyPriority',
+                  )(property) === 'important',
+              )
+            )
+              hasImportant = true
+          } else {
+            if (!/^@layer(?:\s|\{)/i.test(readDOMProperty(rule, 'cssText')))
+              return false
+            const children = readDOMProperty(
+              rule as CSSGroupingRule,
+              'cssRules',
+            ) as CSSRuleList | undefined
+            if (children && !inspect(children)) return false
+          }
+        }
+        return true
       }
+      if (!inspect(readDOMProperty(sheet, 'cssRules'))) return
     }
   } catch {
     return
@@ -347,6 +418,7 @@ export function prepareMarginCascade(
     if (readDOMProperty(identified, 'length') !== 1) anchor = undefined
   }
   let id = 0
+  const styleInputs: StyleDTO[] = []
   inputs.forEach((input, index) =>
     sourceTargets.set(input.source, {
       key: index,
@@ -364,8 +436,9 @@ export function prepareMarginCascade(
     )
       return
     const text = nodeProperty(style, 'textContent') || '',
-      rules = parse(text)
-    if (!rules) return
+      parsed = parse(text)
+    if (!parsed) return
+    const rules = parsed.rules
     const margins: MarginDTO[] = []
     {
       const items1 = rules
@@ -441,15 +514,22 @@ export function prepareMarginCascade(
         }
       }
     }
-    sourceStyles.set(style, { text, margins })
+    const dto = { text, margins, rules, layered: parsed.layered }
+    sourceStyles.set(style, dto)
+    styleInputs.push(dto)
   }
   if (!all.some((item) => item.priority === 'important')) return
+  const layerContext = getRootLayerContext(root)
+  if (layerContext === undefined && styleInputs.some((input) => input.layered))
+    return
   return {
     sourceTargets,
     sourceStyles,
     targets: [],
     styles: [],
     margins: all,
+    inputs: styleInputs,
+    layerContext,
     nonce: Math.random().toString(36).slice(2),
     disposed: false,
   }
@@ -580,6 +660,7 @@ export function finishMarginCascade(
         paths.set(target, value)
       }
     }
+    let layered = plan.inputs.some((input) => input.layered)
     const output: {
       style: Element
       text: string
@@ -589,11 +670,13 @@ export function finishMarginCascade(
       for (let index8 = 0; index8 < items8.length; index8++) {
         const bound = items8[index8]
         const text = nodeProperty(bound.clone, 'textContent') || '',
-          rules = parse(text)
-        if (!rules) {
+          parsed = parse(text)
+        if (!parsed) {
           restoreInline(plan)
           return
         }
+        const rules = parsed.rules
+        layered ||= parsed.layered
         const prior = new Map(bound.dto.margins.map((item) => [item.key, item]))
         const counts = new Map<string, number>()
         {
@@ -701,6 +784,10 @@ export function finishMarginCascade(
         output.push({ style: bound.clone, text: next })
       }
     }
+    if (layered && plan.layerContext === undefined) {
+      restoreInline(plan)
+      return
+    }
     const helpers: string[] = [],
       reset: string[] = []
     {
@@ -714,7 +801,9 @@ export function finishMarginCascade(
             active = channel(plan, target, property, 'active'),
             targetPath = paths.get(target)!
           reset.push(
-            `:where(${targetPath}){${initial}:0;${active}:0px;${property}:var(${active})}`,
+            layered
+              ? `:where(${targetPath}){${property}:var(${active},0px)}`
+              : `:where(${targetPath}){${initial}:0;${active}:0px;${property}:var(${active})}`,
           )
           {
             const items18 = plan.margins
@@ -734,7 +823,61 @@ export function finishMarginCascade(
       }
     }
     // No new DOM node/attribute; helper channels are private to these rules.
-    output[0].text = reset.join('') + output[0].text + helpers.join('')
+    if (layered) {
+      // Replay only source identity channels in a private layer tree. This lets
+      // the browser preserve named/anonymous layer order and !important reversal
+      // without adding or reordering any of the author's layers.
+      const baseline = plan.inputs
+        .map((input) => {
+          let text = input.text
+          for (let index = input.rules.length - 1; index >= 0; index -= 1) {
+            const rule = input.rules[index]
+            const replacement: string[] = []
+            for (
+              let declarationIndex = 0;
+              declarationIndex < rule.declarations.length;
+              declarationIndex += 1
+            ) {
+              const declaration = rule.declarations[declarationIndex]
+              const old = input.margins.find(
+                (item) => item.key === keyFor(rule.canonical, declaration),
+              )!
+              for (
+                let targetIndex = 0;
+                targetIndex < targets.length;
+                targetIndex += 1
+              ) {
+                const target = targets[targetIndex]
+                for (
+                  let propertyIndex = 0;
+                  propertyIndex < target.properties.length;
+                  propertyIndex += 1
+                ) {
+                  const property = target.properties[propertyIndex]
+                  if (!old.properties.includes(property)) continue
+                  old.branches.forEach((branch, branchIndex) => {
+                    if (old.matches[branchIndex].includes(target.key))
+                      replacement.push(
+                        `:is(${branch},:where(${paths.get(target)!})){${channel(plan, target, property, 'initial')}:${old.id}${old.priority ? '!important' : ''}}`,
+                      )
+                  })
+                }
+              }
+            }
+            text =
+              text.slice(0, rule.start) +
+              replacement.join('') +
+              text.slice(rule.end)
+          }
+          return text
+        })
+        .join('')
+      output[0].text =
+        `@layer hti-${plan.nonce}-reset{${reset.join('')}}` +
+        plan.layerContext +
+        output[0].text +
+        `@layer hti-${plan.nonce}-source{${plan.layerContext}${baseline}}`
+    } else output[0].text = reset.join('') + output[0].text + helpers.join('')
     {
       const items19 = output
       for (let index19 = 0; index19 < items19.length; index19++) {

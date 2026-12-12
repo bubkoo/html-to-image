@@ -372,10 +372,18 @@ export const rootMarginCascadeCases = [
   'named-form',
   'initially-unmatched',
   'child-shorthand',
-  'unknown-layer',
+  'layer',
+  'layer-order-important',
+  'layer-order-normal',
+  'layer-unlayered-important',
+  'layer-anonymous-important',
+  'layer-nested-important',
+  'layer-new-rule16',
+  'layer-unwrap',
+  'layer-document-order',
   'unknown-style-attribute',
   'removed-style-new16',
-  'unknown-late-layer',
+  'late-layer',
   'unknown-late-duplicate',
   'comments-uri',
 ]
@@ -398,6 +406,14 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       '<div style="width:160px;height:40px;background:blue"></div><div style="width:160px;height:40px;background:lime"></div>'
   }
   if (kind === 'initially-unmatched') root.className = 'old'
+  const externalLayerOrder =
+    kind === 'layer-document-order'
+      ? document.createElement('style')
+      : undefined
+  if (externalLayerOrder) {
+    externalLayerOrder.textContent = '@layer late,early;'
+    document.head.append(externalLayerOrder)
+  }
   const sourceStyle = document.createElement('style')
   const a = `#${root.id}.a`,
     b = `#${root.id}.b`
@@ -418,8 +434,25 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       'position:absolute;left:100px;top:45px;width:8px;height:8px;background:lime'
     root.append(other)
   }
-  if (kind === 'unknown-layer')
-    css = `@layer unknown{${b}{margin:24px!important}}`
+  if (kind === 'layer' || kind === 'layer-new-rule16')
+    css = `@layer source{${b}{margin:24px!important}}`
+  if (
+    kind === 'layer-order-important' ||
+    kind === 'layer-unwrap' ||
+    kind === 'layer-document-order'
+  )
+    css = `@layer early,late;@layer early{${a}{margin:24px!important}}@layer late{${b}{margin:16px!important}}`
+  if (kind === 'layer-order-normal') {
+    // Keep the established important-margin plan gate; the source winner is normal.
+    root.style.removeProperty('margin')
+    css = `@layer early,late;@layer early{${a}{margin:16px}}@layer late{${b}{margin:24px}}#${root.id}.inactive{margin:8px!important}`
+  }
+  if (kind === 'layer-unlayered-important')
+    css = `@layer first{${a}{margin:16px!important}}${b}{margin:24px!important}`
+  if (kind === 'layer-anonymous-important')
+    css = `@layer{${a}{margin:16px!important}}@layer later{${b}{margin:24px!important}}`
+  if (kind === 'layer-nested-important')
+    css = `@layer parent{@layer early,late;@layer early{${a}{margin:24px!important}}@layer late{${b}{margin:16px!important}}}`
   if (kind === 'unknown-style-attribute')
     css = `${b}{margin:24px!important}#${root.id}[style*="var("]>div{background:lime!important}`
   if (kind === 'initially-unmatched')
@@ -460,10 +493,23 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       'selected-no-margin',
       'initially-unmatched',
       'removed-style-new16',
+      'layer-order-important',
+      'layer-order-normal',
+      'layer-nested-important',
+      'layer-new-rule16',
+      'layer-unwrap',
     ].includes(kind)
   )
     margin = 16
-  if (kind === 'inline24') margin = 24
+  if (
+    [
+      'inline24',
+      'layer-unlayered-important',
+      'layer-anonymous-important',
+      'layer-document-order',
+    ].includes(kind)
+  )
+    margin = 24
   const createOracle = (name, expectedMargin) => {
     const shell = document.createElement('div')
     shell.id = root.id + name
@@ -521,10 +567,29 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       style.textContent = authorStyleText
       copy.append(style)
     }
-    if (kind === 'unknown-late-layer' || kind === 'unknown-late-duplicate') {
+    if (kind === 'late-layer' || kind === 'unknown-late-duplicate') {
       authorStyleText =
-        kind === 'unknown-late-layer' ? `@layer late{${css}}` : css + css
+        kind === 'late-layer' ? `@layer late{${css}}` : css + css
       copy.querySelector('style').textContent = authorStyleText
+    }
+    if (
+      [
+        'layer-order-important',
+        'layer-unlayered-important',
+        'layer-anonymous-important',
+        'layer-nested-important',
+      ].includes(kind)
+    )
+      copy.className = 'b'
+    if (kind === 'layer-order-normal') copy.className = 'a'
+    if (kind === 'layer-document-order') copy.className = 'a'
+    if (kind === 'layer-unwrap')
+      copy.querySelector('style').textContent =
+        `${a}{margin:24px!important}${b}{margin:16px!important}`
+    if (kind === 'layer-new-rule16') {
+      const style = copy.ownerDocument.createElement('style')
+      style.textContent = `@layer authored{#${copy.id}{margin:16px!important}}`
+      copy.append(style)
     }
     if (kind === 'new-rule16') {
       const style = copy.ownerDocument.createElement('style')
@@ -639,6 +704,7 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
   } finally {
     capture?.dispose()
     renderer.dispose()
+    externalLayerOrder?.remove()
     scene.remove()
   }
 }
