@@ -5,6 +5,7 @@ import {
   stylesheetPaintRules,
 } from '../../src/svg-stylesheet-paint'
 import { createSVGStyleEnvironment } from '../../src/svg-style-scope'
+import { detectSVGRelativePaintBase } from '../../src/svg-relative-paint'
 
 const ns = 'http://www.w3.org/2000/svg'
 const target = 'https://paint.example/target.svg#paint'
@@ -122,6 +123,47 @@ test('cancellation releases both probe Blob URLs and all attached nodes', async 
     ).rejects.toBe(reason)
     expect(created).toHaveLength(2)
     expect(revoked).toEqual(created.reverse())
+    expect(doc.documentElement.outerHTML).toBe(before)
+  } finally {
+    URL.createObjectURL = create
+    URL.revokeObjectURL = revoke
+    environment.dispose()
+  }
+})
+
+test('a non-rendering document cannot establish a relative SVG paint base', async () => {
+  const source = document.implementation.createHTMLDocument()
+  const before = source.documentElement.outerHTML
+  expect(await detectSVGRelativePaintBase(source, () => {})).toBeUndefined()
+  expect(source.documentElement.outerHTML).toBe(before)
+})
+
+test('cancelling a relative paint measurement keeps the original reason and releases its native controls', async () => {
+  const environment = createSVGStyleEnvironment(document)
+  const create = URL.createObjectURL,
+    revoke = URL.revokeObjectURL
+  const created: string[] = [],
+    revoked: string[] = []
+  try {
+    const doc = await environment.getDocument(true)
+    const before = doc.documentElement.outerHTML
+    URL.createObjectURL = (blob) => {
+      const url = create.call(URL, blob)
+      created.push(url)
+      return url
+    }
+    URL.revokeObjectURL = (url) => {
+      revoked.push(url)
+      revoke.call(URL, url)
+    }
+    const reason = Error('cancel relative native paint controls')
+    await expect(
+      detectSVGRelativePaintBase(doc, () => {
+        throw reason
+      }),
+    ).rejects.toBe(reason)
+    expect(created).toHaveLength(1)
+    expect(revoked).toEqual(created)
     expect(doc.documentElement.outerHTML).toBe(before)
   } finally {
     URL.createObjectURL = create

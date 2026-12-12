@@ -231,3 +231,62 @@ test('a removed SVG style frame rejects at the original readiness deadline and i
     expect(frameCount()).toBe(existingFrames.length)
   }
 })
+
+test.each(['InvalidModificationError', 'NotSupportedError'])(
+  'transferring a loaded source font handles %s without leaking its measurement frame',
+  async (name) => {
+    type MutableFontSet = FontFaceSet & {
+      add(font: FontFace): FontFaceSet
+      delete(font: FontFace): boolean
+    }
+    const face = await new FontFace(
+      'SVGTransfer-' + crypto.randomUUID(),
+      'url(/test/browser/fixtures/font-metrics.ttf)',
+    ).load()
+    const sourceFonts = document.fonts as MutableFontSet
+    sourceFonts.add(face)
+    const frames = frameCount()
+    const reason = new DOMException('source face cannot be transferred', name)
+    let transfers = 0
+    const interruptTransfer = (event: Event) => {
+      const frame = event.target
+      if (
+        !(frame instanceof HTMLIFrameElement) ||
+        !frame.contentDocument?.querySelector('meta[data-svg-style-policy]')
+      )
+        return
+      const fonts = frame.contentDocument.fonts as MutableFontSet
+      const add = fonts.add
+      Object.defineProperty(fonts, 'add', {
+        configurable: true,
+        value(font: FontFace) {
+          if (font === face) {
+            transfers += 1
+            throw reason
+          }
+          return Reflect.apply(add, fonts, [font])
+        },
+      })
+    }
+    document.addEventListener('load', interruptTransfer, true)
+    const environment = createSVGStyleEnvironment(document)
+    try {
+      const outcome = await observe(environment.getDocument())
+      expect(transfers).toBe(1)
+      if (name === 'InvalidModificationError') {
+        // A CSS-connected face rejected by another native FontFaceSet is an
+        // optional transfer; existing resource embedding remains available.
+        expect(outcome.status).toBe('fulfilled')
+      } else {
+        expect(outcome.status).toBe('rejected')
+        if (outcome.status === 'rejected') expect(outcome.reason).toBe(reason)
+        expect(frameCount()).toBe(frames)
+      }
+    } finally {
+      environment.dispose()
+      document.removeEventListener('load', interruptTransfer, true)
+      sourceFonts.delete(face)
+      expect(frameCount()).toBe(frames)
+    }
+  },
+)
