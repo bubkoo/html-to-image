@@ -2,6 +2,248 @@ import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;[
+    'single-scrolled',
+    'both-zero',
+    'both-scrolled',
+    'both-style-identity',
+    'both-sibling-font',
+  ].forEach((kind) => {
+    test(`built ${format} existing scroll target: ${kind}`, async ({
+      page,
+    }, testInfo) => {
+      const requests: string[] = []
+      page.on('request', (request) => requests.push(request.url()))
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction(
+        'readExistingTargetNative',
+        async (id: string) => {
+          const png = await page.locator('#' + id).screenshot({ scale: 'css' })
+          await testInfo.attach('native-existing-target.png', {
+            body: png,
+            contentType: 'image/png',
+          })
+          return png.toString('base64')
+        },
+      )
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const endpoint = '/es/index.js'
+          const fixtureURL =
+            '/test/browser/fixtures/native-scroll-existing-target.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readExistingTargetNative: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          if (!api) throw new Error('Built existing-target API missing')
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkExistingScrollTarget(
+            api,
+            kind,
+            async (id: string) => {
+              const image = new Image()
+              image.src =
+                'data:image/png;base64,' +
+                (await browser.readExistingTargetNative(id))
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              const context = canvas.getContext('2d')!
+              context.drawImage(image, 0, 0)
+              return context.getImageData(0, 0, canvas.width, canvas.height)
+            },
+          )
+        },
+        { format, kind },
+      )
+      if (kind === 'both-style-identity') {
+        expect(result.competitorClassCount).toBe(2)
+        expect(result.competitorInlineSnap).toBe('start')
+      }
+      if (kind === 'both-sibling-font')
+        expect(result.fontStylePrepended).toBe(true)
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.nativeColors.orange).toBe(25)
+      expect(result.nativeColors.purple).toBe(
+        kind === 'single-scrolled' ? 0 : 25,
+      )
+      expect(result.differentChannels).toBe(0)
+      expect(result.barStripDifferentChannels).toBe(0)
+      expect(result.captureColors).toEqual(result.nativeColors)
+      const endpoint =
+        format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+      expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+        true,
+      )
+      expect(
+        requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+      ).toBe(false)
+      await testInfo.attach('existing-target-result.json', {
+        body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
+        contentType: 'application/json',
+      })
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;[
+    'active-auto',
+    'callback-visible',
+    'callback-contain-size',
+    'retained-important-auto',
+    'callback-important-visible',
+    'callback-important-auto',
+    'inline-important-auto-new-visible',
+    'selected-empty',
+  ].forEach((kind) => {
+    test(`built ${format} content visibility: ${kind}`, async ({
+      page,
+    }, testInfo) => {
+      const requests: string[] = []
+      page.on('request', (request) => requests.push(request.url()))
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readVisibilityNative', async (id: string) => {
+        const png = await page.locator('#' + id).screenshot({ scale: 'css' })
+        await testInfo.attach('native-content-visibility.png', {
+          body: png,
+          contentType: 'image/png',
+        })
+        return png.toString('base64')
+      })
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const esmURL = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/content-visibility.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readVisibilityNative: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ esmURL)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          const readNative = async (id: string) => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' +
+              (await browser.readVisibilityNative(id))
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.naturalWidth
+            canvas.height = image.naturalHeight
+            const context = canvas.getContext('2d')!
+            context.drawImage(image, 0, 0)
+            return context.getImageData(0, 0, canvas.width, canvas.height)
+          }
+          return fixture.checkContentVisibility(api, kind, readNative)
+        },
+        { format, kind },
+      )
+      expect(result.sourceActive).toBe(true)
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.differentChannels).toBe(0)
+      expect(result.alphaDifferentPixels).toBe(0)
+      expect(result.transparentPixels).toBe(result.expectedTransparentPixels)
+      const endpoint =
+        format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+      expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+        true,
+      )
+      expect(
+        requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+      ).toBe(false)
+      await testInfo.attach('content-visibility-result.json', {
+        body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
+        contentType: 'application/json',
+      })
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;[
+    'stylesheet-height',
+    'auto-content',
+    'shadowed-client-rects',
+    'ancestor-parentElement',
+    'ancestor-getRootNode',
+  ].forEach((kind) => {
+    test(`built ${format} fragmented block: ${kind}`, async ({
+      page,
+    }, testInfo) => {
+      const requests: string[] = []
+      page.on('request', (request) => requests.push(request.url()))
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readFragmentNative', async (id: string) => {
+        const png = await page.locator('#' + id).screenshot({ scale: 'css' })
+        await testInfo.attach('native-fragment.png', {
+          body: png,
+          contentType: 'image/png',
+        })
+        return png.toString('base64')
+      })
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const esmURL = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/fragmented-layout.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readFragmentNative: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ esmURL)
+              : browser.htmlToImage
+          if (!api) throw new Error('Built fragment API missing')
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          const readNative = async (id: string) => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' + (await browser.readFragmentNative(id))
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.naturalWidth
+            canvas.height = image.naturalHeight
+            const context = canvas.getContext('2d')!
+            context.drawImage(image, 0, 0)
+            return context.getImageData(0, 0, canvas.width, canvas.height)
+          }
+          return fixture.checkFragmentedLayout(api, kind, readNative)
+        },
+        { format, kind },
+      )
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.differentChannels).toBe(0)
+      const endpoint =
+        format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+      expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+        true,
+      )
+      expect(
+        requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+      ).toBe(false)
+      await testInfo.attach('fragment-result.json', {
+        body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
+        contentType: 'application/json',
+      })
+    })
+  })
+})
+
 const cases = [
   'ESM import and basic PNG',
   'UMD global and pixels',
@@ -51,6 +293,136 @@ cases.forEach((name) => {
     const text = await results.textContent()
     expect(text).toContain(`PASS ${name}`)
     expect(text).not.toContain('FAIL')
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;(['scroll', 'scrollbars', 'style-resources'] as const).forEach((group) => {
+    test(`built ${format}: native ${group} matches actual source pixels`, async ({
+      page,
+    }, testInfo) => {
+      await page.exposeFunction('__nativeScrollSourcePNG', async (id: string) =>
+        (
+          await page.locator(`[id=${JSON.stringify(id)}]`).screenshot({
+            scale: 'css',
+            timeout: 5000,
+          })
+        ).toString('base64'),
+      )
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const report = await page.evaluate(
+        async ({ format, group }) => {
+          const scope = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            __nativeScrollSourcePNG(id: string): Promise<string>
+          }
+          const apiURL = '/es/index.js'
+          const api =
+            format === 'UMD' ? scope.htmlToImage : await import(apiURL)
+          if (!api?.createRenderer)
+            throw new Error(`${format} createRenderer export is missing`)
+          const fixtureURL =
+            group === 'style-resources'
+              ? '/test/browser/fixtures/scrollbar-style-resources.mjs'
+              : `/test/browser/fixtures/native-${group}.mjs`
+          const fixture = await import(fixtureURL)
+          const kinds: string[] =
+            group === 'scroll'
+              ? fixture.nativeScrollCases
+              : group === 'scrollbars'
+                ? fixture.nativeScrollbarCases
+                : fixture.scrollbarStyleResourceCases
+          const check =
+            group === 'scroll'
+              ? fixture.checkNativeScroll
+              : group === 'scrollbars'
+                ? fixture.checkNativeScrollbars
+                : fixture.checkScrollbarStyleResources
+          const readNative = async (id: string) => {
+            const png = await scope.__nativeScrollSourcePNG(id)
+            const image = new Image()
+            image.src = 'data:image/png;base64,' + png
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.naturalWidth
+            canvas.height = image.naturalHeight
+            const context = canvas.getContext('2d')!
+            context.drawImage(image, 0, 0)
+            return context.getImageData(0, 0, canvas.width, canvas.height)
+          }
+          const supportsLegacy = CSS.supports('selector(::-webkit-scrollbar)')
+          const report = {
+            format,
+            group,
+            userAgent: navigator.userAgent,
+            dpr: devicePixelRatio,
+            listed: kinds.length,
+            executed: [] as string[],
+            passed: [] as string[],
+            failed: [] as { kind: string; error: string }[],
+            unsupported: [] as { kind: string; reason: string }[],
+          }
+          for (let index = 0; index < kinds.length; index += 1) {
+            const kind = kinds[index]
+            if (
+              (group === 'style-resources' ||
+                (group === 'scrollbars' && kind.startsWith('legacy'))) &&
+              !supportsLegacy
+            ) {
+              report.unsupported.push({
+                kind,
+                reason: 'CSS.supports(selector(::-webkit-scrollbar)) is false',
+              })
+              continue
+            }
+            report.executed.push(kind)
+            try {
+              // Run every supported case even if another case fails. A warmed
+              // replay or a successful later case never replaces its verdict.
+              // eslint-disable-next-line no-await-in-loop
+              await check(api, kind, readNative)
+              report.passed.push(kind)
+            } catch (error) {
+              report.failed.push({
+                kind,
+                error:
+                  ((error as Error).message || String(error)) +
+                  '\n' +
+                  ((error as Error).stack || ''),
+              })
+            }
+          }
+          return report
+        },
+        { format, group },
+      )
+      await testInfo.attach('native-source-pixel-verdicts', {
+        body: JSON.stringify(report, null, 2),
+        contentType: 'application/json',
+      })
+      report.unsupported.forEach(({ kind, reason }) => {
+        testInfo.annotations.push({
+          type: 'unsupported fixture',
+          description: `${kind}: ${reason}`,
+        })
+      })
+      expect(report.listed).toBeGreaterThan(0)
+      if (
+        !report.executed.length &&
+        report.unsupported.length === report.listed
+      )
+        test.skip(true, 'Native scrollbar styling is not supported')
+      expect(report.executed.length).toBeGreaterThan(0)
+      expect(report.executed.length + report.unsupported.length).toBe(
+        report.listed,
+      )
+      expect(report.passed.length + report.failed.length).toBe(
+        report.executed.length,
+      )
+      expect(report.failed).toEqual([])
+    })
   })
 })
 
@@ -736,6 +1108,84 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
   )
 })
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;[
+    'important-root',
+    'important-child',
+    'loser-winner',
+    'inline16',
+    'style-text16',
+    'non-target-insert',
+  ].forEach((kind) => {
+    test(`built ${format} root margin cascade: ${kind}`, async ({
+      page,
+    }, testInfo) => {
+      const requests: string[] = []
+      page.on('request', (request) => requests.push(request.url()))
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readRootMarginNative', async (id: string) => {
+        const png = await page.locator('#' + id).screenshot({ scale: 'css' })
+        await testInfo.attach('native-root-margin.png', {
+          body: png,
+          contentType: 'image/png',
+        })
+        return png.toString('base64')
+      })
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const esmURL = '/es/index.js',
+            fixtureURL = '/test/browser/fixtures/root-layout.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readRootMarginNative: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ esmURL)
+              : browser.htmlToImage
+          if (!api) throw new Error('Built root-margin API missing')
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          const readNative = async (id: string) => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' +
+              (await browser.readRootMarginNative(id))
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.naturalWidth
+            canvas.height = image.naturalHeight
+            const context = canvas.getContext('2d')!
+            context.drawImage(image, 0, 0)
+            return context.getImageData(0, 0, canvas.width, canvas.height)
+          }
+          return kind.startsWith('important-')
+            ? fixture.checkRootLayout(api, kind, readNative)
+            : fixture.checkRootMarginCascade(api, kind, readNative)
+        },
+        { format, kind },
+      )
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.differentChannels).toBe(0)
+      if (!kind.startsWith('important-'))
+        expect(result.alphaDifferentPixels).toBe(0)
+      const endpoint =
+        format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+      expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+        true,
+      )
+      expect(
+        requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+      ).toBe(false)
+      await testInfo.attach('root-margin-result.json', {
+        body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
+        contentType: 'application/json',
+      })
+    })
+  })
+})
+
 ;['ESM', 'UMD'].forEach((format) => {
   test(`built ${format}: SVG paint URL tokens preserve native pixels and query identities`, async ({
     page,
@@ -888,5 +1338,73 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     expect(
       requests.some((url) => new URL(url).pathname.startsWith('/src/')),
     ).toBe(false)
+  })
+})
+
+;(['esm', 'umd'] as const).forEach((format) => {
+  test(`built ${format.toUpperCase()} freezes CSS animation poses and preserves callback timing`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'umd')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('animationNativePNG', async (id: string) =>
+      (
+        await page
+          .locator('#' + id)
+          .screenshot({ scale: 'css', animations: 'allow' })
+      ).toString('base64'),
+    )
+    const results = await page.evaluate(async (bundleFormat) => {
+      const fixtureURL = '/test/browser/fixtures/css-animation-snapshots.mjs'
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      const esmURL = '/es/index.js'
+      const api =
+        bundleFormat === 'esm'
+          ? await import(/* @vite-ignore */ esmURL)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const rows = []
+      for (let index = 0; index < fixture.animationCases.length; index += 1) {
+        rows.push(
+          // eslint-disable-next-line no-await-in-loop
+          await fixture.checkCSSAnimationSnapshot(
+            api,
+            fixture.animationCases[index],
+            async (id: string) => {
+              const data = await (
+                window as typeof window & {
+                  animationNativePNG: (id: string) => Promise<string>
+                }
+              ).animationNativePNG(id)
+              const image = new Image()
+              image.src = 'data:image/png;base64,' + data
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              canvas.getContext('2d')!.drawImage(image, 0, 0)
+              return canvas
+                .getContext('2d')!
+                .getImageData(0, 0, canvas.width, canvas.height)
+            },
+          ),
+        )
+      }
+      return rows
+    }, format)
+    expect(results).toHaveLength(14)
+    results.forEach((row) =>
+      expect(row).toEqual({
+        mode: row.mode,
+        differentChannels: 0,
+        sourceUnchanged: true,
+        hrefsUnchanged: true,
+        sourceStylesRetained: true,
+      }),
+    )
   })
 })

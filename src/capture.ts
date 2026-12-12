@@ -1,9 +1,21 @@
+import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import { readDocumentMethod } from './document.js'
 import type { Capture, CaptureNode, EncodingOptions, Options } from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
 import { applyStyle } from './apply-style.js'
 import { embedWebFonts } from './embed-webfonts.js'
-import { embedImages } from './embed-images.js'
+import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
+import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
+import {
+  disposeMarginCascade,
+  finishMarginCascade,
+} from './root-margin-cascade.js'
+import { elementProperty } from './style-parent.js'
+import {
+  disposeContentVisibility,
+  finishContentVisibility,
+} from './content-visibility.js'
 import {
   canvasToBlob,
   checkCanvasDimensions,
@@ -15,7 +27,7 @@ import {
 } from './util.js'
 
 function getContext(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext('2d')
+  const context = readDOMMethod(canvas, 'getContext')('2d')
   if (!context) throw new Error('A 2D canvas context is not available')
   return context
 }
@@ -26,6 +38,7 @@ export async function createCapture(
   task: CaptureTask,
   release: () => void = () => {},
 ): Promise<Capture> {
+  let rootLayout: RootLayoutPlan | undefined
   try {
     return await task.run(async () => {
       const { width, height } = getImageSize(node as HTMLElement, options)
@@ -45,10 +58,22 @@ export async function createCapture(
       }
 
       task.stage('clone')
-      const root = (await cloneNode(node as HTMLElement, options, true, false))!
+      rootLayout =
+        elementProperty(node as Element, 'namespaceURI') ===
+        'http://www.w3.org/1999/xhtml'
+          ? prepareRootLayout(node as HTMLElement)
+          : undefined
+      const root = (await cloneNode(
+        node as HTMLElement,
+        options,
+        true,
+        false,
+        undefined,
+        rootLayout,
+      ))!
       // Retain the inert document across async resource work. WebKit can lose
       // a detached copy's document/base URL when only its nodes remain alive.
-      const cloneDocument = root.ownerDocument
+      const cloneDocument = readDOMProperty(root, 'ownerDocument')
       applyStyle(root, options)
       task.stage('transform')
       const context = Object.freeze({ root, signal: task.context.signal })
@@ -63,10 +88,20 @@ export async function createCapture(
       await ensureSVGSymbols(node as HTMLElement, root, options)
       task.clearInheritedStyles()
       await embedWebFonts(root, options, node)
+      task.cssAnimations.prepareSources(root, (copy) =>
+        task.getCloneSource(copy),
+      )
       task.clearCloneSources()
       task.check()
       await embedImages(root, options)
+      const clonedStyles = await embedClonedStyles(
+        task.getClonedStyles(root),
+        cloneDocument,
+        options,
+      )
       task.stage('serialize')
+      finishMarginCascade(rootLayout?.cascade, root)
+      finishContentVisibility(rootLayout?.visibility, root)
       return fromSnapshot(
         {
           svg: await nodeToDataURL(
@@ -74,7 +109,8 @@ export async function createCapture(
             width,
             height,
             cloneDocument,
-            task.getClonedStyles(),
+            clonedStyles,
+            task.getSVGTransform(),
           ),
           width,
           height,
@@ -91,6 +127,9 @@ export async function createCapture(
     task.dispose()
     release()
     throw error
+  } finally {
+    disposeMarginCascade(rootLayout?.cascade)
+    disposeContentVisibility(rootLayout?.visibility)
   }
 }
 
@@ -143,18 +182,37 @@ function fromSnapshot(
           task.check()
           // Use the library's document so a snapshot cannot keep a captured
           // iframe and its live source tree alive through this render closure.
-          canvas = document.createElement('canvas')
-          canvas.width = canvasWidth * pixelRatio
-          canvas.height = canvasHeight * pixelRatio
+          canvas = readDocumentMethod(document, 'createElement')('canvas')
+          writeDOMProperty(canvas, 'width', canvasWidth * pixelRatio)
+          writeDOMProperty(canvas, 'height', canvasHeight * pixelRatio)
           if (!options.skipAutoScale) checkCanvasDimensions(canvas)
-          canvas.style.width = `${canvasWidth}px`
-          canvas.style.height = `${canvasHeight}px`
+          writeDOMProperty(
+            readDOMProperty(canvas, 'style'),
+            'width',
+            `${canvasWidth}px`,
+          )
+          writeDOMProperty(
+            readDOMProperty(canvas, 'style'),
+            'height',
+            `${canvasHeight}px`,
+          )
           const ctx = getContext(canvas)
           if (options.backgroundColor) {
             ctx.fillStyle = options.backgroundColor
-            ctx.fillRect(0, 0, canvas.width, canvas.height)
+            ctx.fillRect(
+              0,
+              0,
+              readDOMProperty(canvas, 'width'),
+              readDOMProperty(canvas, 'height'),
+            )
           }
-          ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+          ctx.drawImage(
+            image,
+            0,
+            0,
+            readDOMProperty(canvas, 'width'),
+            readDOMProperty(canvas, 'height'),
+          )
         }
         return canvas!
       })()
@@ -173,17 +231,27 @@ function fromSnapshot(
       task.run(async () => {
         const source = await render()
         task.check()
-        const canvas = source.ownerDocument.createElement('canvas')
-        canvas.width = source.width
-        canvas.height = source.height
-        canvas.style.cssText = source.style.cssText
+        const canvas = readDocumentMethod(
+          readDOMProperty(source, 'ownerDocument'),
+          'createElement',
+        )('canvas')
+        writeDOMProperty(canvas, 'width', readDOMProperty(source, 'width'))
+        writeDOMProperty(canvas, 'height', readDOMProperty(source, 'height'))
+        writeDOMProperty(
+          readDOMProperty(canvas, 'style'),
+          'cssText',
+          readDOMProperty(readDOMProperty(source, 'style'), 'cssText'),
+        )
         getContext(canvas).drawImage(source, 0, 0)
         return canvas
       }),
-    toPng: () => task.run(async () => (await render()).toDataURL('image/png')),
+    toPng: () =>
+      task.run(async () =>
+        readDOMMethod(await render(), 'toDataURL')('image/png'),
+      ),
     toJpeg: (encoding = {}) =>
       task.run(async () =>
-        (await render()).toDataURL(
+        readDOMMethod(await render(), 'toDataURL')(
           'image/jpeg',
           encoding.quality ?? options.quality ?? 1,
         ),
@@ -202,8 +270,8 @@ function fromSnapshot(
         return getContext(canvas).getImageData(
           0,
           0,
-          canvas.width,
-          canvas.height,
+          readDOMProperty(canvas, 'width'),
+          readDOMProperty(canvas, 'height'),
         )
       }),
     toPixelData: async () => (await capture.toImageData()).data,

@@ -1,3 +1,4 @@
+import { readDocumentProperty } from './document.js'
 import type {
   CaptureDiagnostic,
   ExtensionContext,
@@ -142,7 +143,7 @@ export class ResourceLoader {
         }
       }
     }
-    const requestURL = new URL(url, document.baseURI)
+    const requestURL = new URL(url, readDocumentProperty(document, 'baseURI'))
     requestURL.hash = ''
     const originalURL = requestURL.href
     const originalNonce = requestURL.searchParams.getAll('_htmlToImage')
@@ -165,8 +166,16 @@ export class ResourceLoader {
         finalURL.searchParams.append('_htmlToImage', value),
       )
     }
+    let blob = await response.blob()
+    // Some engines omit charset parameters from Response.blob().type. CSS
+    // decoding still needs the network response's declared encoding.
+    if (kind === 'stylesheet') {
+      const type = firstMediaType(response.headers.get('Content-Type') || '')
+      if (/;\s*charset\s*=/i.test(type) && type !== blob.type)
+        blob = blob.slice(0, blob.size, type)
+    }
     return {
-      blob: await response.blob(),
+      blob,
       // A transport cache-buster is not part of the SVG document identity.
       url: response.url === requestURL.href ? originalURL : finalURL.href,
       custom: false,

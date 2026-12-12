@@ -65,9 +65,11 @@ jobs:
         run: pnpm exec playwright install --with-deps
 
       - name: 🧪　Test migrated regressions and browser behavior
+        id: browser_source
         run: pnpm run test
 
       - name: 📦　Test built package in browsers
+        if: ${{ !cancelled() && (success() || steps.browser_source.outcome == 'failure') }}
         run: pnpm run test:browser:package
 
       - name: 📋　Upload browser report

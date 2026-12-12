@@ -1,3 +1,6 @@
+import { CSSAnimationSnapshots } from './css-animation-snapshots.js'
+import { readDOMMethod, readDOMProperty } from './dom.js'
+import { readDocumentProperty } from './document.js'
 import type {
   CaptureDiagnostic,
   CaptureStage,
@@ -37,6 +40,20 @@ export function copyOptions(
 }
 
 export class CaptureTask {
+  readonly cssAnimations = new CSSAnimationSnapshots()
+
+  getSVGTransform() {
+    if (!this.cssAnimations.eligible) {
+      this.cssAnimations.clear()
+      return undefined
+    }
+    return this.transformSVG.bind(this)
+  }
+
+  private transformSVG(svg: SVGElement) {
+    return this.cssAnimations.transform(svg, () => this.check())
+  }
+
   readonly controller = new AbortController()
 
   readonly context: ExtensionContext
@@ -49,14 +66,23 @@ export class CaptureTask {
 
   private clonedSources = new WeakSet<Element>()
 
-  private clonedStyles: string[] = []
+  private clonedStyles: { rule: string; owner?: string }[] = []
 
-  addClonedStyle(rule: string) {
-    this.clonedStyles.push(rule)
+  addClonedStyle(rule: string, owner?: string) {
+    this.clonedStyles.push({ rule, owner })
   }
 
-  getClonedStyles() {
-    return this.clonedStyles.join('\n')
+  getClonedStyles(root?: Element) {
+    return this.clonedStyles
+      .filter(
+        ({ owner }) =>
+          !owner ||
+          !root ||
+          readDOMMethod(root, 'matches')(owner) ||
+          readDOMMethod(root, 'querySelector')(owner),
+      )
+      .map(({ rule }) => rule)
+      .join('\n')
   }
 
   private excludedSources = new WeakSet<Node>()
@@ -69,7 +95,10 @@ export class CaptureTask {
     let current: Node | null = node
     while (current) {
       if (this.excludedSources.has(current)) return true
-      current = current.parentNode || (current as ShadowRoot).host || null
+      current =
+        readDOMProperty(current, 'parentNode') ||
+        readDOMProperty(current as ShadowRoot, 'host') ||
+        null
     }
     return false
   }
@@ -162,15 +191,22 @@ export class CaptureTask {
     let cached = this.inheritedStyles.get(node)
     if (!cached) {
       cached = {
-        style: (node.ownerDocument.defaultView || window).getComputedStyle(
-          node,
-        ),
+        style: readDOMMethod(
+          readDocumentProperty(
+            readDOMProperty(node, 'ownerDocument'),
+            'defaultView',
+          ) || window,
+          'getComputedStyle',
+        )(node),
         values: new Map(),
       }
       this.inheritedStyles.set(node, cached)
     }
     if (!cached.values.has(name)) {
-      cached.values.set(name, cached.style.getPropertyValue(name))
+      cached.values.set(
+        name,
+        readDOMMethod(cached.style, 'getPropertyValue')(name),
+      )
     }
     return cached.values.get(name)!
   }
@@ -257,6 +293,7 @@ export class CaptureTask {
   dispose() {
     if (this.disposed) return
     this.disposed = true
+    this.cssAnimations.clear()
     this.controller.abort(new DOMException('Capture disposed', 'AbortError'))
     this.cleanups.forEach((cleanup) => cleanup())
     this.cleanups = []

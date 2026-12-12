@@ -1,0 +1,101 @@
+  async _codexHeapPaths(root) {
+    const requestID = root.getOwnPropertyDescriptor("requestID")?.value;
+    const phase = (name, detail = {}) =>
+      dump(
+        "codex heap " +
+          name +
+          " " +
+          JSON.stringify({
+            requestID: typeof requestID === "string" ? requestID : "missing",
+            utc: new Date().toISOString(),
+            ...detail,
+          }) +
+          "\n",
+      );
+    phase("begin");
+    const ids = {},
+      rawHolds = {};
+    for (const key of ["reference"]) {
+      const object = root.getOwnPropertyDescriptor(key)?.value;
+      if (object instanceof Debugger.Object)
+        ids[key] = ChromeUtils.getObjectNodeId(
+          (rawHolds[key] = object.unsafeDereference()),
+        );
+    }
+    phase("ids", { ids });
+    const opened = Services.cpmm.sendSyncMessage("codex-heap-state", {
+      action: "open",
+    });
+    let file, closed;
+    try {
+      phase("snapshot-begin");
+      file = ChromeUtils.saveHeapSnapshot({ runtime: true });
+    } finally {
+      closed = Services.cpmm.sendSyncMessage("codex-heap-state", {
+        action: "close",
+      });
+    }
+    const beforeIDs = { ...ids };
+    for (const key of Object.keys(rawHolds))
+      ids[key] = ChromeUtils.getObjectNodeId(rawHolds[key]);
+    phase("file", { file });
+    let contentRead;
+    if (root.getOwnPropertyDescriptor("checkContentRead")?.value === true) {
+      try {
+        ChromeUtils.readHeapSnapshot(file);
+        contentRead = { succeeded: true };
+      } catch (error) {
+        contentRead = {
+          succeeded: false,
+          name: error.name,
+          message: error.message,
+          result: error.result,
+          stack: error.stack,
+        };
+      }
+    }
+    // The snapshot is a parent-created file. Analyze its saved bytes in the
+    // parent, without changing content sandbox policy or sending app objects.
+    phase("analysis-begin");
+    const results = Services.cpmm.sendSyncMessage("codex-heap-analyze", {
+      file,
+      ids,
+    });
+    const graph = results[0] || {
+      ids,
+      errors: [{ phase: "parent-analysis", message: "No parent response" }],
+    };
+    phase("analysis-resolved", { targetPresent: !!graph.ids?.target });
+    // Version10 returns the already calculated snapshot/graph immediately.
+    // No additional diagnostic GC/CC is requested or awaited in this method.
+    const cc = {
+      requested: false,
+      reason: "version10 snapshot-and-graph only",
+    };
+    phase("return", { ccRequested: false });
+    return {
+      ...graph,
+      version: 10,
+      requestID,
+      cc,
+      file,
+      ids: graph.ids,
+      beforeIDs,
+      opened,
+      closed,
+      contentRead,
+      limits: {
+        maxPathsPerStart: 20,
+        runtimeSnapshot: true,
+        introducedTargetHold: false,
+        introducedAllRootWrapperHolds: false,
+        introducedWeakRefWrapperHold: true,
+        introducedApplicationObjectHolds: false,
+        snapshotIsAfterPrimaryOnly: true,
+        rootPathsIncludeInspectorReferences: true,
+        analysisProcess: "parent",
+        weakTargetMayHaveCollectedAfterPrimary: true,
+        postSnapshotGCAndCCRequested: false,
+      },
+    };
+  }
