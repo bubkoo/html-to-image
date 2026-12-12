@@ -1,0 +1,172 @@
+{
+  "repository": "bubkoo/html-to-image",
+  "pullRequest": 669,
+  "scope": "Automatic pull_request workflows; original attempt 1 only. Terminal connector job logs; small selected excerpts, not a full log archive.",
+  "head": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+  "productionSourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+  "testedMerge": {
+    "commit": "808a2c7d03712a6975563655555bf014db30ef2f",
+    "parents": [
+      "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+      "89ba32767569e1d3433f5b19b33b7f8a1a4ec230"
+    ],
+    "tree": "dcf47462fd6c41753d925de380dfcbc5fdbd04af",
+    "productionSourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+    "proof": "CI and CodeQL checkout logs identify this merge. Read-only fetched commit object verifies both parents and src tree; no working HEAD change."
+  },
+  "ci": {
+    "runID": 49021176604,
+    "jobID": 150782912891,
+    "event": "pull_request",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/49021176604",
+    "stages": {
+      "coverage": {
+        "files": {
+          "passed": 215,
+          "failed": 0,
+          "skipped": 2,
+          "total": 217
+        },
+        "tests": {
+          "passed": 2468,
+          "failed": 0,
+          "skipped": 60,
+          "total": 2528
+        }
+      },
+      "source": {
+        "files": {
+          "passed": 202,
+          "failed": 0,
+          "skipped": 2,
+          "total": 204
+        },
+        "tests": {
+          "passed": 2349,
+          "failed": 0,
+          "skipped": 60,
+          "total": 2409
+        }
+      },
+      "package": {
+        "tests": {
+          "passed": 457,
+          "failed": 0,
+          "skipped": 2,
+          "total": 459
+        },
+        "workers": 1,
+        "duration": "7.9m",
+        "skips": [
+          "Firefox built ESM native style-resources matches actual source pixels",
+          "Firefox built UMD native style-resources matches actual source pixels"
+        ]
+      }
+    },
+    "failures": [],
+    "keyChecks": {
+      "firefoxOriginalLifetimeAssertions": {
+        "coverage": {
+          "cssAnimation": 2,
+          "rootMargin": 1,
+          "allPassed": true
+        },
+        "source": {
+          "cssAnimation": 2,
+          "rootMargin": 1,
+          "allPassed": true
+        },
+        "limitation": "One green standard CI execution on this exact head; does not establish universal GC stability or erase prior failures."
+      },
+      "iframeDOMIteratorRegression": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ],
+        "coverageFileTests": 14,
+        "sourceFileTests": 14,
+        "allFileTestsPassed": true,
+        "newCasesComparedWith181PerStage": 3,
+        "limitation": "Default reporter records file-level successes, not each individual assertion."
+      },
+      "fractionalGridPackage": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ],
+        "entryPoints": [
+          "ESM",
+          "UMD"
+        ],
+        "nativeRatios": [
+          2,
+          3
+        ],
+        "passed": 12
+      },
+      "httpSVGRelativePaintPackage": {
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ],
+        "entryPoints": [
+          "ESM",
+          "UMD"
+        ],
+        "groups": [
+          "origins",
+          "source guards",
+          "animation dependency fallbacks"
+        ],
+        "passed": 18,
+        "limitation": "Includes intentionally preserved fallback guards; group pass is not a claim of native equivalence for every legacy boundary."
+      }
+    }
+  },
+  "codeql": {
+    "runID": 49021176478,
+    "jobID": 150782912364,
+    "event": "pull_request",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/49021176478",
+    "testedMerge": "808a2c7d03712a6975563655555bf014db30ef2f"
+  },
+  "priorEvidence": {
+    "retainedStandardFailure": {
+      "head": "18161619f9fbd1ca4aeec3ab5380255a9dd87f63",
+      "source": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+      "runID": 49004006223,
+      "sourceFailures": 3,
+      "scope": "Two Firefox CSS-animation lifetime assertions and one Firefox root-margin lifetime assertion; retained as historical red evidence."
+    },
+    "localCoverageHarnessFailure": {
+      "errors": 651,
+      "scope": "Shared local node_modules/Vite provider dynamic-import harness failure reported by root; this remote isolated frozen run is separate and does not rewrite it."
+    }
+  },
+  "actions": {
+    "reruns": 0,
+    "dispatches": 0,
+    "localBrowserOrGC": 0,
+    "sourceEdits": false
+  },
+  "files": {
+    "ci-excerpt.log": {
+      "bytes": 7590,
+      "sha256": "668afd0aed3dd0ff0e50289592c76e4a9b3ca0bf9c07a563256779fb48bec957"
+    },
+    "codeql-excerpt.log": {
+      "bytes": 340,
+      "sha256": "9b0bba45da3391241881b29bb9f149d7ea313a11b992abcfa78c2cb102f0026a"
+    }
+  },
+  "recordedUTC": "2026-12-12T20:31:52.871987+00:00"
+}

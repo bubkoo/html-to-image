@@ -1,0 +1,82 @@
+{
+  "target": 70121194358536,
+  "reference": 11815864472848,
+  "root": 6164182840,
+  "paths": [
+    {
+      "predecessorIDs": [
+        6164182840
+      ],
+      "edges": [
+        "Preserved wrapper, holder 0x13c9c6100"
+      ]
+    },
+    {
+      "predecessorIDs": [
+        6164182840,
+        11815864058872,
+        11128451211384,
+        70121194358592
+      ],
+      "edges": [
+        "fp argv[0]",
+        "Debugger.Object referent",
+        "reference",
+        "WeakRefObject::target"
+      ]
+    },
+    {
+      "predecessorIDs": [
+        6164182840,
+        20146188067600,
+        20146188530112,
+        36729564925840,
+        20146188645168,
+        20146188706696,
+        20146188751184,
+        36729564884880,
+        39177457718912,
+        11294087390280
+      ],
+      "edges": [
+        "mModuleRecord, holder 0x14129ff00",
+        "module bindings environment",
+        "embedSVGReferences",
+        "JSFunction script",
+        "script-gcthing",
+        "JSFunction script",
+        "[weak] cacheir-weak-object",
+        "**UNKNOWN SLOT 1**",
+        "scopes",
+        "HashableValue"
+      ]
+    },
+    {
+      "predecessorIDs": [
+        6164182840,
+        20146188067600,
+        20146188530112,
+        36729564925840,
+        20146188645168,
+        20146188706696,
+        20146188751184,
+        36729564884880,
+        39177457718912,
+        36729564971632
+      ],
+      "edges": [
+        "mModuleRecord, holder 0x14129ff00",
+        "module bindings environment",
+        "embedSVGReferences",
+        "JSFunction script",
+        "script-gcthing",
+        "JSFunction script",
+        "[weak] cacheir-weak-object",
+        "**UNKNOWN SLOT 1**",
+        "sourceScope",
+        "root"
+      ]
+    }
+  ],
+  "interpretation": "Two module\u2192embedSVGReferences\u2192nested callback scope paths contain a native-labelled weak CacheIR field; not yet a proven complete production strong retaining chain."
+}

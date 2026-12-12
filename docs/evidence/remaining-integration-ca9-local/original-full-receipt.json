@@ -1,0 +1,69 @@
+{
+  "head": "a0f0bde5c69b955cca2cc240b35bf0c263aa6a3f",
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "startedUTC": "2026-12-12T21:34:43.573773+00:00",
+  "inputCount": 408,
+  "inputHashManifestSHA256": "609299aea853811ed1bd9fe997ac756e887f1b59195d170133e7e30ffe7c4e29",
+  "stages": [
+    {
+      "stage": "lint:check",
+      "exitCode": 0,
+      "log": "output/playwright/final-integration-ca9-full/lint-check.log",
+      "logSHA256": "be9908605fcf41b4220f93a4cd813fb9260486dc560ae94ed88ff568640f131b",
+      "terminal": []
+    },
+    {
+      "stage": "build",
+      "exitCode": 0,
+      "log": "output/playwright/final-integration-ca9-full/build.log",
+      "logSHA256": "3c7f276a281fada2a50e9dfb9f19eabb83d0766b909d66058c19366bf07c8599",
+      "terminal": []
+    },
+    {
+      "stage": "test:browser:types",
+      "exitCode": 0,
+      "log": "output/playwright/final-integration-ca9-full/test-browser-types.log",
+      "logSHA256": "8ae639a07d13c06ab87ef8823b08735428ffd90eef133d798e14447c83570e86",
+      "terminal": []
+    },
+    {
+      "stage": "test",
+      "exitCode": 1,
+      "log": "output/playwright/final-integration-ca9-full/test.log",
+      "logSHA256": "6274791e99b017fb7ad398e89341f1d3119b8b33eda553fc46f304195feb1be9",
+      "terminal": [
+        " Test Files  1 failed | 223 passed | 2 skipped (226)",
+        "      Tests  1 failed | 2575 passed | 60 skipped (2636)"
+      ],
+      "sourceStageStarted": false
+    },
+    {
+      "stage": "test:package",
+      "exitCode": 0,
+      "log": "output/playwright/final-integration-ca9-full/test-package.log",
+      "logSHA256": "bbc70e03feb5267d2973756743794253f85095d35585b2a1214e9510431edf70",
+      "terminal": []
+    },
+    {
+      "stage": "test:browser:package",
+      "exitCode": 0,
+      "log": "output/playwright/final-integration-ca9-full/test-browser-package.log",
+      "logSHA256": "0a6a68608561120d778ab1c8a16d65f1b118eb8e7cc10999a575d4ddbd89b77a",
+      "terminal": [
+        "  2 skipped",
+        "  466 passed (5.1m)"
+      ]
+    }
+  ],
+  "invocationsPerStage": 1,
+  "phone": "not run",
+  "inputBytesUnchanged": true,
+  "UMD": {
+    "bytes": 200937,
+    "sha256": "143e76a6115659c71acfe02cccd1824d14ba3272d4ce2484ec9c1c6e8d094206"
+  },
+  "headAfter": "a0f0bde5c69b955cca2cc240b35bf0c263aa6a3f",
+  "endedUTC": "2026-12-12T21:40:40.421231+00:00",
+  "allRequestedStagesRun": true,
+  "allStagesPassed": false
+}

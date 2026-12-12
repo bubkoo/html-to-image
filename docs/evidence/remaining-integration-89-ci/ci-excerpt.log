@@ -1,0 +1,55 @@
+2026-12-12T20:16:23.8376123Z HEAD is now at 808a2c7 Merge 89ba32767569e1d3433f5b19b33b7f8a1a4ec230 into 2ba87584f84f7291a4a2204140a42ec3cf089c91
+2026-12-12T20:16:23.8720608Z Tested checkout: 808a2c7d03712a6975563655555bf014db30ef2f
+2026-12-12T20:16:23.8733260Z PR head in tested merge: 89ba32767569e1d3433f5b19b33b7f8a1a4ec230
+2026-12-12T20:17:39.7520288Z ##[group]Run pnpm run test:coverage
+2026-12-12T20:17:50.4157351Z  ✓  firefox  test/browser-unit/document-access.test.ts (14 tests) 86ms
+2026-12-12T20:17:52.5885118Z  ✓  chromium  test/browser-unit/document-access.test.ts (14 tests) 115ms
+2026-12-12T20:17:54.5293224Z  ✓  webkit  test/browser-unit/document-access.test.ts (14 tests) 106ms
+2026-12-12T20:18:21.4820818Z  ✓  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 592ms
+2026-12-12T20:18:28.6190051Z  ✓  firefox  test/browser-unit/root-margin-lifetime.test.ts (1 test) 656ms
+2026-12-12T20:19:53.4680120Z  Test Files  215 passed | 2 skipped (217)
+2026-12-12T20:19:53.4693615Z       Tests  2468 passed | 60 skipped (2528)
+2026-12-12T20:19:53.9329323Z ##[group]Run pnpm run test:browser:source
+2026-12-12T20:21:00.9571360Z  ✓  firefox  test/browser-unit/root-margin-lifetime.test.ts (1 test) 493ms
+2026-12-12T20:21:04.4616288Z  ✓  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 436ms
+2026-12-12T20:21:15.1916225Z  ✓  firefox  test/browser-unit/document-access.test.ts (14 tests) 82ms
+2026-12-12T20:21:19.9487907Z  ✓  webkit  test/browser-unit/document-access.test.ts (14 tests) 64ms
+2026-12-12T20:21:27.3355018Z  ✓  chromium  test/browser-unit/document-access.test.ts (14 tests) 77ms
+2026-12-12T20:21:27.9314741Z  Test Files  202 passed | 2 skipped (204)
+2026-12-12T20:21:27.9320308Z       Tests  2349 passed | 60 skipped (2409)
+2026-12-12T20:21:28.3274724Z ##[group]Run pnpm run test:browser:package
+2026-12-12T20:21:29.6301622Z Running 459 tests using 1 worker
+2026-12-12T20:21:30.3035348Z   ✓    1 [chromium] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR2 › built ESM fractional grid preserves native pixels and source (285ms)
+2026-12-12T20:21:30.5051480Z   ✓    2 [chromium] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR2 › built UMD fractional grid preserves native pixels and source (194ms)
+2026-12-12T20:21:30.7403056Z   ✓    3 [chromium] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR3 › built ESM fractional grid preserves native pixels and source (223ms)
+2026-12-12T20:21:30.9552791Z   ✓    4 [chromium] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR3 › built UMD fractional grid preserves native pixels and source (202ms)
+2026-12-12T20:24:06.0316518Z   ✓  142 [chromium] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint origins (3.2s)
+2026-12-12T20:24:07.7106713Z   ✓  143 [chromium] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint source guards (1.7s)
+2026-12-12T20:24:08.1056026Z   ✓  144 [chromium] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint animation dependency fallbacks (389ms)
+2026-12-12T20:24:11.4940431Z   ✓  146 [chromium] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint origins (3.2s)
+2026-12-12T20:24:13.1715830Z   ✓  147 [chromium] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint source guards (1.7s)
+2026-12-12T20:24:13.5551906Z   ✓  148 [chromium] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint animation dependency fallbacks (388ms)
+2026-12-12T20:24:18.0669431Z   ✓  154 [firefox] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR2 › built ESM fractional grid preserves native pixels and source (1.2s)
+2026-12-12T20:24:18.4158484Z   ✓  155 [firefox] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR2 › built UMD fractional grid preserves native pixels and source (340ms)
+2026-12-12T20:24:18.8142139Z   ✓  156 [firefox] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR3 › built ESM fractional grid preserves native pixels and source (384ms)
+2026-12-12T20:24:19.1855447Z   ✓  157 [firefox] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR3 › built UMD fractional grid preserves native pixels and source (344ms)
+2026-12-12T20:25:28.3123038Z   -  237 [firefox] › test/browser/package.test.ts:423:9 › built ESM: native style-resources matches actual source pixels
+2026-12-12T20:25:31.1655427Z   -  240 [firefox] › test/browser/package.test.ts:423:9 › built UMD: native style-resources matches actual source pixels
+2026-12-12T20:26:31.0946983Z   ✓  295 [firefox] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint origins (2.5s)
+2026-12-12T20:26:32.6435163Z   ✓  296 [firefox] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint source guards (1.5s)
+2026-12-12T20:26:33.1485926Z   ✓  297 [firefox] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint animation dependency fallbacks (499ms)
+2026-12-12T20:26:36.0973072Z   ✓  299 [firefox] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint origins (2.6s)
+2026-12-12T20:26:37.5997563Z   ✓  300 [firefox] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint source guards (1.5s)
+2026-12-12T20:26:38.1044917Z   ✓  301 [firefox] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint animation dependency fallbacks (498ms)
+2026-12-12T20:26:42.6597743Z   ✓  307 [webkit] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR2 › built ESM fractional grid preserves native pixels and source (458ms)
+2026-12-12T20:26:43.0812842Z   ✓  308 [webkit] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR2 › built UMD fractional grid preserves native pixels and source (413ms)
+2026-12-12T20:26:43.6203513Z   ✓  309 [webkit] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR3 › built ESM fractional grid preserves native pixels and source (532ms)
+2026-12-12T20:26:44.1406455Z   ✓  310 [webkit] › test/browser/package.test.ts:14:11 › Safari fractional grid DPR3 › built UMD fractional grid preserves native pixels and source (509ms)
+2026-12-12T20:29:08.3145552Z   ✓  448 [webkit] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint origins (3.2s)
+2026-12-12T20:29:10.0988291Z   ✓  449 [webkit] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint source guards (1.8s)
+2026-12-12T20:29:10.6964764Z   ✓  450 [webkit] › test/browser/package.test.ts:1552:9 › built ESM preserves HTTP SVG relative paint animation dependency fallbacks (592ms)
+2026-12-12T20:29:14.7125472Z   ✓  452 [webkit] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint origins (3.1s)
+2026-12-12T20:29:16.5196186Z   ✓  453 [webkit] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint source guards (1.8s)
+2026-12-12T20:29:17.0512828Z   ✓  454 [webkit] › test/browser/package.test.ts:1552:9 › built UMD preserves HTTP SVG relative paint animation dependency fallbacks (530ms)
+2026-12-12T20:29:21.4936214Z   2 skipped
+2026-12-12T20:29:21.4936585Z   457 passed (7.9m)

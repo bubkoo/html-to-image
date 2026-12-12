@@ -1,0 +1,94 @@
+{
+  "originalFailurePreserved": true,
+  "codeCommit": "a0f0bde5c69b955cca2cc240b35bf0c263aa6a3f",
+  "reportingConfigCommit": "c0cfdea76ef75fa8c013483aa146d1a4b05152e6",
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "UMD": {
+    "bytes": 200937,
+    "sha256": "143e76a6115659c71acfe02cccd1824d14ba3272d4ce2484ec9c1c6e8d094206"
+  },
+  "originalFull": {
+    "rawReceipt": "original-full-receipt.json",
+    "coverage": {
+      "passed": 2575,
+      "failed": 1,
+      "skipped": 60
+    },
+    "failure": "Chromium disposed capture: third collectGarbage runner-frame acquisition1000ms timeout, before WeakRef verdict; not captured-source retention assertion",
+    "sourceStarted": false,
+    "exitCode": 1,
+    "inputCount": 408,
+    "inputBytesUnchanged": true
+  },
+  "supplement": {
+    "rawReceipt": "reporting-receipt.json",
+    "coverage": {
+      "passed": 2576,
+      "failed": 0,
+      "skipped": 60
+    },
+    "source": {
+      "passed": 2457,
+      "failed": 0,
+      "skipped": 60,
+      "firstExecution": true
+    },
+    "inputCount": 408,
+    "inputBytesUnchanged": true,
+    "reportingOnlyChange": "coverage.reportOnFailure:true; installed Vitest5.0.5 type and implementation reviewed; added post-test report I/O, no GC/assert/timeout/exit-code change"
+  },
+  "package": {
+    "passed": 466,
+    "failed": 0,
+    "skipped": 2,
+    "fontRedirectNewTests": 6,
+    "sourceBaseNewTests": 6,
+    "notRepeated": true,
+    "fullLogSHA256": "0a6a68608561120d778ab1c8a16d65f1b118eb8e7cc10999a575d4ddbd89b77a"
+  },
+  "lintBuildTypesAndPackageConsumers": "passed",
+  "coverageReport": {
+    "path": "output/playwright/final-integration-ca9-reporting/lcov.info",
+    "sha256": "f1be884c5fb7f6cc762f9bc4341c6644cd02c0cf12a85e6bce01dfb56f2dce6d",
+    "estimateReceipt": "../remaining-integration-ca9-codecov.json"
+  },
+  "status": "local terminal; original pipeline failed, supplemental source/coverage passed; remote and phone still separate",
+  "files": {
+    "original-full-receipt.json": {
+      "bytes": 2406,
+      "sha256": "a057ed8becd0e8a12ab482a2ce2f5498f7f4c451a2579c049cb722c86b54cbe2"
+    },
+    "package-excerpt.log": {
+      "bytes": 1644,
+      "sha256": "e894b7baf4a08a1f45f7d9c23f82330ac21f02a1ffbf653a68497cd75ef98d47"
+    },
+    "coverage-report-excerpt.log": {
+      "bytes": 824,
+      "sha256": "24b4c9232328b1bc72a8e5cfdff5c074527bee0c18e2dda9847d4127a0f76219"
+    },
+    "coverage-failure.log": {
+      "bytes": 2299,
+      "sha256": "6274791e99b017fb7ad398e89341f1d3119b8b33eda553fc46f304195feb1be9"
+    },
+    "reporting-receipt.json": {
+      "bytes": 1417,
+      "sha256": "8a5aa487e95bb58bd418fe7bf7817c467f97ed1bd140b4dea6d6ba3e26ea4962"
+    },
+    "source-excerpt.log": {
+      "bytes": 426,
+      "sha256": "8695b8335f613167347d4320c738f98d8b4f1cecbc3b17cae453112e67385cc8"
+    }
+  },
+  "limits": [
+    "No remote CI/Codecov/physical-device acceptance claimed for ca9.",
+    "Supplemental green does not erase original timeout, original181/Mac failures, or demonstrate universal GC stability.",
+    "Both invocations preserved408 inputs; source code/UMD same, one reporting option changed between invocations."
+  ],
+  "sourceReportRecipe": {
+    "source": "pnpm run test:browser:source (first execution; original && never reached this stage)",
+    "coverage": "pnpm run test:coverage after config c0cfdea adds only reportOnFailure:true",
+    "report": "output/playwright/final-integration-ca9-reporting/lcov.info; SHA f1be884c5fb7f6cc762f9bc4341c6644cd02c0cf12a85e6bce01dfb56f2dce6d",
+    "lineAccounting": "Per SF union DA and BRDA line numbers. No positive count: miss. Executed line with any zero branch: partial. Otherwise full. Functions alone add no line. No cross-revision union.",
+    "semanticsReview": "Installed vitest5.0.5 cli-api.De07GUeT.js:12863-12885 runTests then generateCoverage/testRun.end/reportCoverage;11783-11791 sets failed exit1;6547-6553 and13201-13211 reportOnFailure skips early cleanup/return, then reporters+cleanup. Optional boolean typed plugin.d.C8mmycim.d.ts:1900-1905; defaultfalse. Current config has no thresholds/autoUpdate."
+  }
+}

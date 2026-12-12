@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "commit": "34378637f2d0164d56d67ad7d29e1bf3a1aa3a9d",
+  "parent": "2f8d3ee4b1954417084ce08c9611e3e198281698",
+  "sourceTree": "a1f0024258a63fa3301358d54abfae66e02509d7",
+  "change": "One shared real-HTTP font fixture qualifies native stylesheet/font loading and opaque CSSOM, then asserts the redirected font URL, embedded font bytes, no warnings, unchanged source. Both source test and ESM/UMD package tests call this exact contract. Existing cancellation/error tests use the same setup.",
+  "files": {
+    "test/browser-unit/font-remote-stylesheet.test.ts": "94d442867c9a341997d49f2dbeabd3636544c9a7538e6b97265d4197c6ded20b",
+    "test/browser/fixtures/font-remote-stylesheet.mjs": "4d5c647d77eadbd40300512d1892383b7dc1d7a95372ba551d95d6106d55b4a1",
+    "test/browser/package.test.ts": "9c684eb52ad8e2c7c8d8717b14de5c620cd7efa6fd09478bd0e2a219f5ba4e03"
+  },
+  "checks": {
+    "lint": "passed",
+    "format": "passed via normal hooks",
+    "browserTypes": "passed",
+    "packageList": {
+      "count": 6,
+      "entries": [
+        "ESM",
+        "UMD"
+      ],
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "sha256": "5d8313425a400b1af6a94af2c82ae1d06c5a87ff48d3af39c7de6dd7c5370c4f"
+    },
+    "normalHooks": "passed",
+    "sourceUnchanged": true
+  },
+  "notRun": [
+    "No browser or build for this test-only commit; root final integrated build and full package suite will be the execution authority.",
+    "Previous 12 source checks and 72 related checks remain valid historical results for parent2f8d3ee; moved shared fixture has not yet been browser-executed."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "testSHA256": "4e0b8da33c30f839891f3a942c6eb6d023b6c7954c24702abecc0ba6f02ded4f",
+  "runs": [
+    {
+      "role": "before-reasons",
+      "exitCode": 1,
+      "sourceSHA256": "54fd9abc721535cfe7f473f4f1efc4619184111965fb7fbe449780a7f1ecf407"
+    },
+    {
+      "role": "candidate-reasons",
+      "exitCode": 0,
+      "sourceSHA256": "7f6b4dc3c6e4e62d20732b4031a8ab396201ac2c2e40870bb0a532bcca615f3a"
+    }
+  ]
+}

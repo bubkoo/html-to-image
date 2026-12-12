@@ -1,0 +1,47 @@
+
+> html-to-image@1.11.13 test /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+> pnpm run test:coverage && pnpm run test:browser:source
+
+
+> html-to-image@1.11.13 test:coverage /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+> TEST_SUITE=coverage vitest run --config vitest.browser.config.mts --coverage
+
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+      Coverage enabled with istanbul
+
+ ❯ |chromium| test/browser-unit/capture-lifetime.test.ts (4 tests | 1 failed) 3404ms
+   × holding a disposed capture does not retain its source document 2400ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| test/browser-unit/capture-lifetime.test.ts > holding a disposed capture does not retain its source document
+TimeoutError: page.waitForSelector: Timeout 1000ms exceeded.
+Call log:
+[2m  - waiting for locator('iframe[data-vitest="true"]')[22m
+[2m    - locator resolved to visible <iframe loading="eager" data-vitest="true" name="vitest-iframe" allowfullscreen="true" allow="clipboard-write;" src="/?sessionId=c7b111da-30dd-4444-b847-31365dbf034b&iframeId=%2FUsers%2Fbytedance%2F.codex%2Fworktrees%2Fremove-repository-learnings%2Fhtml-to-image%2Ftest%2Fbrowser-unit%2Fcapture-lifetime.test.ts"></iframe>[22m
+
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/capture-lifetime.test.ts/holding-a-disposed-capture-does-not-retain-its-source-document.png
+
+ ❯ collectGarbage test/browser-unit/capture-lifetime.test.ts:62:18
+     60|   await commands.collectGarbage()
+     61|   await commands.collectGarbage()
+     62|   await commands.collectGarbage()
+       |                  ^
+     63| }
+     64|
+ ❯ test/browser-unit/capture-lifetime.test.ts:103:5
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=74329161:5237:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 223 passed | 2 skipped (226)
+      Tests  1 failed | 2575 passed | 60 skipped (2636)
+   Start at  05:34:53
+   Duration  38.51s (worker 91%, tests 8%, import 1%)
+
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Test failed. See above for more details.

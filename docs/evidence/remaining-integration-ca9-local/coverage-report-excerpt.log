@@ -1,0 +1,22 @@
+
+> html-to-image@1.11.13 test:coverage /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+> TEST_SUITE=coverage vitest run --config vitest.browser.config.mts --coverage
+
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+      Coverage enabled with istanbul
+
+
+ Test Files  224 passed | 2 skipped (226)
+      Tests  2576 passed | 60 skipped (2636)
+   Start at  05:42:07
+   Duration  39.99s (worker 91%, tests 8%, import 1%)
+
+ % Coverage report from istanbul
+
+=============================== Coverage summary ===============================
+Statements   : 92.24% ( 5365/5816 )
+Branches     : 85.5% ( 3881/4539 )
+Functions    : 96.9% ( 908/937 )
+Lines        : 94.83% ( 4921/5189 )
+================================================================================

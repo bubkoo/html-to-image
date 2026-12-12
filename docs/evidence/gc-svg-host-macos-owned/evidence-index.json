@@ -1,0 +1,54 @@
+{
+  "scope": "Five original small evidence files copied byte-for-byte. Large existing native snapshot and duplicated full canonical graph text not copied.",
+  "files": {
+    "receipt.json": {
+      "bytes": 3458,
+      "sha256": "bc7852ffa719bdcdadcf2bdb7be6b78f5852a90d855998eb277976d94cf716ea"
+    },
+    "primary.json": {
+      "bytes": 33,
+      "sha256": "e8c79cb95d75b4b18d7edee3636b2198e1aadc364c6fcf6923d1d57acde5e398"
+    },
+    "stdout-graph.json": {
+      "bytes": 41027,
+      "sha256": "a28e9c2817d79a4dbcb5cc5a86a9423b4c4d734926882235ee0fce4d2de95b5b"
+    },
+    "root-paths.json": {
+      "bytes": 1942,
+      "sha256": "ea0d5b8591f54871cc81d79d4c4883ec4f064651124e74f18f0b2a6a5b3273ee"
+    },
+    "native-phases.json": {
+      "bytes": 1503,
+      "sha256": "b0eeec329e0de98834e517e94191c6fa22c1c1d2752266a17e394ac1a80d6ef9"
+    }
+  },
+  "canonicalWitnessOriginal": {
+    "bytes": 100467,
+    "sha256": "203f7b343a6563fd54f3cc6c4a10b665b702779ca63d25aeaa7775cc2061fa20",
+    "summary": {
+      "requestID": "1797108972202-2-svg-fragment_frozen-host-tree",
+      "primaryMode": "single-source",
+      "nativeControlPresent": false,
+      "primary": {
+        "capturedCollected": false
+      },
+      "status": "postfailure-witness-only",
+      "heapRequested": true,
+      "attempts": [
+        {
+          "requestID": "1797108972202-2-svg-fragment_frozen-host-tree-captured",
+          "role": "captured",
+          "status": "postfailure-target-witness",
+          "uniqueTarget": null,
+          "nativeAck": null
+        }
+      ]
+    }
+  },
+  "limits": [
+    "No native comparison exists for this single-source SVG case.",
+    "Coverage failed at original cached false assertion; original && prevented source stage from running.",
+    "Contains explicit weak CacheIR and inspector paths; native field/backend semantics and all incoming still require classification.",
+    "Exactly one Mac pnpm test, no GC retries or subsequent product changes."
+  ]
+}

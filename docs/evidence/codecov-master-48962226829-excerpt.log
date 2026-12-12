@@ -1,0 +1,13 @@
+2026-12-12T10:16:41.7076063Z Tested checkout: 2ba87584f84f7291a4a2204140a42ec3cf089c91
+2026-12-12T10:20:16.1338286Z ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+2026-12-12T10:20:16.1340889Z  FAIL   chromium  test/browser-unit/native-scroll.test.ts > native scroll visible-text preserves native glyph placement
+2026-12-12T10:20:16.1451095Z  Test Files  1 failed | 190 passed | 2 skipped (193)
+2026-12-12T10:20:16.1457446Z       Tests  1 failed | 2183 passed | 47 skipped (2231)
+2026-12-12T10:20:18.1622091Z Running 345 tests using 1 worker
+2026-12-12T10:27:20.3376221Z   1) [chromium] › test/browser/package.test.ts:302:9 › built ESM: native scroll matches actual source pixels 
+2026-12-12T10:27:20.3406285Z   2) [chromium] › test/browser/package.test.ts:302:9 › built UMD: native scroll matches actual source pixels 
+2026-12-12T10:27:20.3423600Z   3) [webkit] › test/browser/package.test.ts:302:9 › built ESM: native scroll matches actual source pixels 
+2026-12-12T10:27:20.3445134Z   4) [webkit] › test/browser/package.test.ts:302:9 › built UMD: native scroll matches actual source pixels 
+2026-12-12T10:27:20.3464593Z   4 failed
+2026-12-12T10:27:20.3470027Z   2 skipped
+2026-12-12T10:27:20.3470731Z   339 passed (7.0m)

@@ -1,0 +1,38 @@
+{
+  "head": "c0cfdea76ef75fa8c013483aa146d1a4b05152e6",
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "startedUTC": "2026-12-12T21:41:44.294695+00:00",
+  "inputCount": 408,
+  "reason": "Source stage was never started in original && command; reportOnFailure changes only post-test reporting and retains earlier runner timeout. Each requested stage runs once.",
+  "stages": [
+    {
+      "stage": "test:browser:types",
+      "exitCode": 0,
+      "logSHA256": "8ae639a07d13c06ab87ef8823b08735428ffd90eef133d798e14447c83570e86",
+      "terminal": []
+    },
+    {
+      "stage": "test:browser:source",
+      "exitCode": 0,
+      "logSHA256": "8695b8335f613167347d4320c738f98d8b4f1cecbc3b17cae453112e67385cc8",
+      "terminal": [
+        " Test Files  211 passed | 2 skipped (213)",
+        "      Tests  2457 passed | 60 skipped (2517)"
+      ]
+    },
+    {
+      "stage": "test:coverage",
+      "exitCode": 0,
+      "logSHA256": "24b4c9232328b1bc72a8e5cfdff5c074527bee0c18e2dda9847d4127a0f76219",
+      "terminal": [
+        " Test Files  224 passed | 2 skipped (226)",
+        "      Tests  2576 passed | 60 skipped (2636)"
+      ]
+    }
+  ],
+  "endedUTC": "2026-12-12T21:42:48.677275+00:00",
+  "inputBytesUnchanged": true,
+  "headAfter": "c0cfdea76ef75fa8c013483aa146d1a4b05152e6",
+  "coverageReportAvailable": true,
+  "lcovSHA256": "f1be884c5fb7f6cc762f9bc4341c6644cd02c0cf12a85e6bce01dfb56f2dce6d"
+}

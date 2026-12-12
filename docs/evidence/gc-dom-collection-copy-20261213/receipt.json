@@ -1,0 +1,164 @@
+{
+  "scope": "Bounded native-field evidence motivating production DOM collection indexing; not a full native ownership/root-cause or GC stability proof. Earlier source20e graph is not current source628 acceptance.",
+  "observedFailure": {
+    "runID": 49015615923,
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/49015615923",
+    "jobID": 150764907812,
+    "head": "59279c904795eb89df638f72996547379e6a8880",
+    "sourceTree": "20e74a9d7139fb864c84f8eff64f080ca806f01b",
+    "command": [
+      "pnpm",
+      "test"
+    ],
+    "invocations": 1,
+    "exitCode": 1,
+    "harnessErrors": [],
+    "stages": {
+      "coverage": {
+        "started": true,
+        "terminalTestsLine": "2465 passed | 60 skipped (2525)"
+      },
+      "browser:source": {
+        "started": true,
+        "terminalTestsLine": "1 failed | 2345 passed | 60 skipped (2406)"
+      }
+    },
+    "failedCase": "Firefox root-margin-lifetime / margin-cascade",
+    "primary": {
+      "nativeCollected": true,
+      "capturedCollected": false
+    },
+    "cssAnimation": "All four canonical primaries in this particular run passed; do not relabel this margin failure as a CSS-animation failure.",
+    "canonicalStatus": "postfailure-witness-only",
+    "attemptStatus": "postfailure-target-witness",
+    "attemptID": "1797103583768-2-margin-cascade-captured",
+    "collection": "Timely original witness; snapshot 367ms + analysis 843ms, not late-helper timeout evidence.",
+    "receipt": {
+      "path": "gc-native-stdout-49015615923/receipt.json",
+      "bytes": 8750,
+      "sha256": "87940e32a3b1cdccbdd87dc0299063ae1a4d1f880ea096b527924f57736456ff"
+    }
+  },
+  "nativeGraph": {
+    "path": "gc-native-stdout-49015615923/css-animation-gc-onehost/04-patched-hook1/stdout-graphs/1797103583768-2-margin-cascade-captured/stdout-graph.json",
+    "bytes": 24106,
+    "sha256": "7fa9564d729a01ec46ca24bb6b648dbb0f8142d09e90f0ba4363efafa09c7b6a"
+  },
+  "snapshot": {
+    "bytes": 1532902,
+    "sha256": "4bfb548198dfa8996f491a375bd6f4b93c205a6437326747ca1354ec0ba73f7e",
+    "zipCRC32": "feea92d4",
+    "artifactID": 16634523033,
+    "artifactMember": "css-animation-gc-onehost/04-patched-hook1/stdout-graphs/1797103583768-2-margin-cascade-captured/existing-snapshot.fxsnapshot",
+    "zipMemberBytesAndCRCAndReceiptSHA256Verified": true,
+    "nativeCreationHashKnown": false,
+    "copiedIntoThisIndexDirectory": false,
+    "newArchiveCreated": false,
+    "wholeArtifactDownloaded": false
+  },
+  "nativeAndReaderCrossValidation": {
+    "snapshotNodes": 112387,
+    "snapshotEdges": 388567,
+    "nativeNodeRowsMatched": 23,
+    "coarseCensusCountsAndBytesMatchedExcludingSyntheticRoot": true,
+    "scriptCountMatched": 24954,
+    "scriptFilenameBucketsMatched": 113,
+    "productionScriptIDsMatched": 910,
+    "selfHostedScriptIDsMatched": 123,
+    "selectedScriptIDsMatched": 64,
+    "nodeIDUnique": true,
+    "allReferentsPresent": true,
+    "unknownMessages": 0,
+    "limits": [
+      "Native descriptiveType API failed; descriptiveType was not cross-validated.",
+      "No frames in this snapshot; frame-cache code path was source-reviewed, not empirically exercised."
+    ],
+    "receipt": {
+      "path": "reader-receipt.json",
+      "bytes": 4795,
+      "sha256": "65c987f902d45d9fc253dc02f64d706d161f3474d1cd4eab3995d38fc2aed0cb"
+    },
+    "upstreamFormatSources": [
+      "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/devtools/shared/heapsnapshot/CoreDump.proto",
+      "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/devtools/shared/heapsnapshot/HeapSnapshot.cpp#L195"
+    ]
+  },
+  "holder": {
+    "hex": "0x73d00c267800",
+    "nodeID": 127337394239488,
+    "exactNodeMatch": true,
+    "typeName": "Document",
+    "coarseType": "DOMNode",
+    "descriptiveTypeName": "#document",
+    "incoming": "HTMLDocument wrapper 64750139563304 --Reflected Node--> holder",
+    "notAdjacentAddressInference": true,
+    "causalLimit": "Exact native Document identity does not identify the C++ owner or fully explain why its wrapper remains preserved."
+  },
+  "fieldEvidence": {
+    "arrayFromScriptID": 7133464375472,
+    "arrayFromFunctionID": 52160561180512,
+    "arrayFromOwnGlobalID": 4298927685456,
+    "ordinal32": {
+      "kind": "cacheir-object",
+      "targetID": 64750139848136,
+      "targetClass": "Array Iterator",
+      "shapeID": 64750140091904,
+      "baseShapeID": 20600267105328,
+      "globalID": 6252062149072,
+      "nativeSemantics": "Type::JSObject is traced with unconditional TraceEdge; no weak-field gate on this branch."
+    },
+    "ordinal33": {
+      "kind": "cacheir-weak-object",
+      "sameTargetID": 64750139848136,
+      "nativeSemantics": "Distinct WeakObject field goes through ShouldTraceWeakEdgeInStub. Baseline depends on traceWeakEdges; Ion weak fields are traced strongly, so label alone is not a universal weak-bit."
+    },
+    "opsDistinction": "All operation names are appended to the field label. CheckWeakValueResult / UncheckedLoadWeakObjectResult in ops do not reclassify a cacheir-object field as weak.",
+    "nativeSourceRevision": "fdd757a2e09c9471cddf383e64e631e4ce178499",
+    "sourceReferences": [
+      {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/js/src/jit/CacheIRCompiler.cpp#L1297",
+        "lines": "1297-1323",
+        "supports": "All operation names appended to individual kind label"
+      },
+      {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/js/src/jit/CacheIRCompiler.cpp#L1364",
+        "lines": "1364-1375",
+        "supports": "JSObject TraceEdge versus distinct WeakObject gated branch"
+      },
+      {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/js/src/jit/CacheIRCompiler.cpp#L1276",
+        "lines": "1277-1283",
+        "supports": "Ion/Baseline weak-field tracing distinction"
+      },
+      {
+        "url": "https://github.com/mozilla-firefox/firefox/blob/fdd757a2e09c9471cddf383e64e631e4ce178499/js/src/jit/CacheIRCompiler.h#L1267",
+        "lines": "1267-1272",
+        "supports": "JSObject GCPtr versus WeakObject WeakHeapPtr type mapping"
+      }
+    ],
+    "selectedOriginalFieldAndPathData": {
+      "path": "selected-field-paths.json",
+      "bytes": 10783,
+      "sha256": "3ede7c572c3b674317e6dc85963dc8c790dbe5f3c65600395706a7999b520f01"
+    },
+    "interpretation": "Concrete strong CacheIR object field to a foreign Array Iterator object supports avoiding foreign iteration of DOM collections. This is narrower than a complete C++ retaining-cause proof.",
+    "nativeSourceBound": "Pinned Firefox 157 upstream source semantics; no runtime per-edge marking instrumentation. The snapshot format itself does not encode strong/weak bits."
+  },
+  "productionChange": {
+    "commit": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+    "sourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+    "baselineCommit": "841283bdbb3a973ba4be55ec615b55eeecb1c5ce",
+    "DOMArrayFromCallsReplaced": 75,
+    "algorithm": "Reuse original util.toArray length-once/index reads in dependency-free dom.ts; util.toArray(any) delegates. Source/clone DOM collections only; own Map/Set/string/bytes and serialized-private snapshot parser paths retained.",
+    "originalLifetimeTestsUnchangedByFix": true,
+    "methodControl": "Three-engine actual iframe throwing DOM iterators: baseline 3 failures; final CI document-access files all pass. This is an iteration-method control, not reproduction of the intermittent GC failure.",
+    "finalRemoteReceipt": "../remaining-integration-89-ci/receipt.json",
+    "localRemainingFailure": "../remaining-integration-89-local/receipt.json"
+  },
+  "interpretation": {
+    "cacheirObject": "Unconditional TraceEdge/GCPtr object field; weak words in appended ops do not change this field type.",
+    "weakNamedFields": "Separate field kinds. Ion weak fields can also be traced strongly; label filtering is not a universal strong/weak bit.",
+    "reader": "No strong/weak bits in snapshot format; native node/census/script checks validate decoding, not ownership causality.",
+    "remaining": "Do not infer complete root-cause, universal GC stability, new phone acceptance or a paired native comparison for the local SVG case."
+  }
+}

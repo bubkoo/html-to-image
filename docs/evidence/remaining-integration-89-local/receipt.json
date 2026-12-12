@@ -1,0 +1,93 @@
+{
+  "head": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+  "productionSourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+  "umd": {
+    "bytes": 194901,
+    "sha256": "03463da372ca0c18dc66f17e484886f8532b98b118795c394be1fbcb8974d43e"
+  },
+  "scope": "Original local full pnpm test after owned offline frozen dependency installation; no rerun by this audit. Remote Linux success is separate evidence.",
+  "dependencyLayout": "owned frozen offline installation; former shared target preserved",
+  "inputsUnchanged": true,
+  "headUnchanged": true,
+  "coverage": {
+    "passed": 2468,
+    "failed": 0,
+    "skipped": 60,
+    "total": 2528
+  },
+  "source": {
+    "passed": 2348,
+    "failed": 1,
+    "skipped": 60,
+    "total": 2409
+  },
+  "failure": {
+    "engine": "firefox",
+    "file": "test/browser-unit/svg-fragment-lifetime.test.ts",
+    "test": "a frozen SVG host-tree capture releases its source document before rendering",
+    "line": 71,
+    "cachedCollected": false,
+    "expected": true,
+    "sourceFactory": "document.implementation.createHTMLDocument, same realm",
+    "nativeControlPresent": false,
+    "originalGCCommands": 3,
+    "originalCachedWeakRefReads": 1,
+    "pixelAssertionsAfterFailure": "not reached; no pixel failure claimed",
+    "testSourceURL": "https://github.com/bubkoo/html-to-image/blob/89ba32767569e1d3433f5b19b33b7f8a1a4ec230/test/browser-unit/svg-fragment-lifetime.test.ts#L38"
+  },
+  "builtPackage": {
+    "passed": 454,
+    "failed": 0,
+    "skipped": 2,
+    "scope": "Earlier full package run of this same source/UMD; not repeated after dependency-layout repair",
+    "excerpt": "package-excerpt.log",
+    "originalLogBytes": 58036,
+    "originalLogSHA256": "6320f39cc2652f9983e8d42b94f261cc773de3d9803a479188be7d33784045fb"
+  },
+  "priorHarnessFailure": {
+    "result": "incomplete-harness-failure",
+    "reportedUnhandledErrors": 651,
+    "reportedCoveragePercent": 0,
+    "sourceStageStarted": false,
+    "note": "Original command failed on coverage-provider browser dynamic imports. Command preview is not proof that source stage started."
+  },
+  "originalLocalReceiptSHA256": "2126a05c13a030eea9dd3afd6c56e12b62751ecc03e3bae87022bd7750949db4",
+  "files": {
+    "coverage-and-source.log": {
+      "bytes": 6429,
+      "sha256": "08c364f04ab16b573ceb7e762507bfff6210428b854edcbe14b67e28ce3a92fd"
+    },
+    "package-excerpt.log": {
+      "bytes": 186,
+      "sha256": "66fdef3b95566b0ebfe66e76ed6f1d4e2f8c1f00fc229f28d8876730589353df"
+    }
+  },
+  "interpretation": "Remote all-green does not erase this actual local source failure or establish universal collection stability. No native=true is fabricated for this single-source case.",
+  "diagnosticPreparation": {
+    "commit": "284cc6e99d29471746263ec723ef0b851d8f03ec",
+    "sourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+    "mode": "single-source",
+    "review": "mode/schema/extract/archive reviewed; no runtime outcome claimed here",
+    "rootStandardHeadStill": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+    "linuxSingleRun": {
+      "runID": 49023560840,
+      "outcome": "no-witness; original test passed; failure-only single-source hook not invoked",
+      "runtimeSingleSourceChannelValidated": false,
+      "receipt": "../gc-svg-host-single-witness-49023560840.json",
+      "profileStopped": true
+    },
+    "macSingleWitness": {
+      "diagnosticHead": "2493689bf8b86c7bd18e7dfc2223f01dd830519f",
+      "sourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+      "primaryMode": "single-source",
+      "primary": {
+        "capturedCollected": false
+      },
+      "nativeControlPresent": false,
+      "timelyCanonical": true,
+      "sourceStageStarted": false,
+      "receipt": "../gc-svg-host-macos-owned/receipt.json",
+      "notAProductFix": true
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "scope": "Remote no-CORS font stylesheet fetched manually by collectFontRules; actual nested HTTP 302 URL identity, not fake CSSOM",
+  "base": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+  "commit": "2f8d3ee4b1954417084ce08c9611e3e198281698",
+  "sourceTree": "a1f0024258a63fa3301358d54abfae66e02509d7",
+  "change": "Use ResourceLoader.responseURL for relative fonts and imports in a fetched remote stylesheet. Resolver-provided Blob still has requested URL identity.",
+  "runs": {
+    "before": {
+      "numTotalTests": 1,
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 0,
+      "success": false,
+      "log": {
+        "path": "output/font-stylesheet-response-url/before.log",
+        "sha256": "23e5faf935fdded01b67be70a920324d8c7e04784e912e4f7880eb0f2f65fd7d"
+      },
+      "json": {
+        "path": "output/font-stylesheet-response-url/before.json",
+        "sha256": "c71e33bbda3037c0d6c69a1797c67d932ca3d8f34e30e0804fd0654ab7d149a2"
+      },
+      "failures": [
+        {
+          "name": "remote nested font CSS resolves its font from the actual redirect response URL",
+          "messages": [
+            "AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]\n    at http://localhost:63315/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/test/browser-unit/font-remote-stylesheet.test.ts?import&browserv=1797110378665:44:21\n    at async http://localhost:63315/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-CsiIGTSA.js?v=44bfc2cc:5237:20"
+          ]
+        }
+      ]
+    },
+    "after": {
+      "numTotalTests": 12,
+      "numPassedTests": 12,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "success": true,
+      "log": {
+        "path": "output/font-stylesheet-response-url/after.log",
+        "sha256": "b91dc7a05e8568ee7def916495045c19c1676d272e9ce83517e442aa368d33f4"
+      },
+      "json": {
+        "path": "output/font-stylesheet-response-url/after.json",
+        "sha256": "eec213cb7eb2915cdd1ec645c27d4e6582d6f3c476b3cfebe854bf39abba7ba9"
+      }
+    },
+    "related": {
+      "numTotalTests": 72,
+      "numPassedTests": 72,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "success": true,
+      "log": {
+        "path": "output/font-stylesheet-response-url/related.log",
+        "sha256": "c0ad962d6f78d04196646574ecb84acb6bdec8b7f2d1b2a212149d5385b5cd54"
+      },
+      "json": {
+        "path": "output/font-stylesheet-response-url/related.json",
+        "sha256": "e5371e74af69bafa22436934a4fc0788e0e7907da9625d6c805f448393203a52"
+      }
+    }
+  },
+  "qualifications": [
+    "Real cross-origin native stylesheet and font loaded first; link.sheet.cssRules throws naturally in each engine.",
+    "Source regression verifies final/font.ttf requested and an embedded data:font/ttf resource, no warning, original DOM unchanged.",
+    "false/null cancellation preserves exact reason and no later font load; resolver sentinel propagates as ResourceResolverError.cause without fallback warning.",
+    "Original localhost/127 alternate-origin native-link error is retained separately as harness error, excluded from product red/green."
+  ],
+  "checks": {
+    "scopedLint": "passed",
+    "prettier": "passed",
+    "browserTypes": "passed",
+    "build": "passed",
+    "consumerSmoke": "installed tarball ESM/CJS/UMD and TS4.9/current passed",
+    "normalHooks": "passed",
+    "testedBytesUnchangedAfterHooks": {
+      "src/embed-webfonts.ts": true,
+      "test/browser-unit/font-remote-stylesheet.test.ts": true,
+      "test/browser/fixtures/resource-policy-server.mjs": true,
+      "vitest.browser.config.mts": true
+    }
+  },
+  "artifacts": {
+    "es/embed-webfonts.js": {
+      "sha256": "973f204c7b8acb28fb8b6987a1eedec05bddbe75dea8049897a747cc21de6b9f",
+      "bytes": 18586
+    },
+    "lib/embed-webfonts.js": {
+      "sha256": "2ca1efaf2975769c40f377474e95ebb1a81ac9408386577fe9434394ddab14f0",
+      "bytes": 33397
+    },
+    "dist/html-to-image.js": {
+      "sha256": "89df38b38f0d51845296fe7ec117cf3b6299ed6938b907d3b7a54daf7ffc9458",
+      "bytes": 194935
+    }
+  },
+  "limits": [
+    "No full source/coverage/package-browser suite, CI, or device run for this isolated commit.",
+    "Actual new HTTP font regression ran against source; installed package consumer smoke checks the generated packages but does not re-execute that HTTP scenario.",
+    "Existing preserved before case is the redirect-font case; cancellation/error contracts were added after reproduction and passed."
+  ]
+}

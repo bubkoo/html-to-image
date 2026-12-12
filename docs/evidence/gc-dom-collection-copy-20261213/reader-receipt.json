@@ -1,0 +1,145 @@
+{
+  "inputSnapshotSHA256": "4bfb548198dfa8996f491a375bd6f4b93c205a6437326747ca1354ec0ba73f7e",
+  "scope": "Only the one verified FF157 fdd757 snapshot; no browser/native/GC/CI/production mutation",
+  "protobufRuntime": {
+    "existingPackage": true,
+    "version": "6.31.1",
+    "installedNewDependencies": false
+  },
+  "format": {
+    "snapshotSHA256": "4bfb548198dfa8996f491a375bd6f4b93c205a6437326747ca1354ec0ba73f7e",
+    "packedBytes": 1532902,
+    "uncompressedBytes": 7283349,
+    "messages": 112388,
+    "largestMessageBytes": 126373,
+    "nodes": 112387,
+    "edges": 388567,
+    "root": 140729259380632,
+    "metadataTimestamp": 1797103583794099,
+    "frames": 0,
+    "oneByteTableEntries": 345,
+    "twoByteTableEntries": 9503,
+    "stringEvents": {
+      "2-byte-raw": 9503,
+      "2-byte-ref": 491534,
+      "1-byte-raw": 345,
+      "1-byte-ref": 55583
+    },
+    "unknownMessages": 0,
+    "coarseCounts": {
+      "Other": 18582,
+      "String": 21897,
+      "Script": 24954,
+      "Object": 46871,
+      "DOMNode": 83
+    },
+    "allNodeIDsUnique": true,
+    "allEdgeReferentsExist": true,
+    "allIncomingOrSensitivityTraversalPerformed": false,
+    "edgeStrengthFlagPresent": false,
+    "nullNamedEdges": 0,
+    "emptyStringNamedEdges": 0,
+    "oneByteTableNonASCIIEntries": 0
+  },
+  "crossValidation": {
+    "nativeNodeRows": 23,
+    "allScriptNodes": 24954,
+    "allScriptFilenameBuckets": 113,
+    "nativeProductionAndSelfHostedScriptIDs": 1033,
+    "selectedScriptIDs": 64,
+    "allComparedTypeClassFilenameBytesAndCountsMatched": true,
+    "nativeDescriptiveTypeUnavailable": true,
+    "framesInThisFile": 0,
+    "frameBranchEmpiricallyValidated": false
+  },
+  "holder": {
+    "hex": "0x73d00c267800",
+    "id": 127337394239488,
+    "exactNodeMatch": true,
+    "type": "Document",
+    "coarse": "DOMNode",
+    "description": "#document",
+    "incomingCount": 1,
+    "outgoingCount": 2,
+    "notAnAdjacentAddressGuess": true
+  },
+  "allIncomingCounts": {
+    "sourceWindow": 79,
+    "targetDocumentWrapper": 3,
+    "preservedWrapperHolder": 1
+  },
+  "sensitivity": {
+    "modes": [
+      {
+        "mode": "all-original-edges",
+        "reachableNodes": 112387,
+        "allThreeTargetsReachable": true
+      },
+      {
+        "mode": "omit-named-WeakRef",
+        "reachableNodes": 112387,
+        "allThreeTargetsReachable": true
+      },
+      {
+        "mode": "omit-named-Debugger",
+        "reachableNodes": 111944,
+        "allThreeTargetsReachable": true
+      },
+      {
+        "mode": "omit-both-names",
+        "reachableNodes": 111944,
+        "allThreeTargetsReachable": true
+      }
+    ],
+    "actualStrongWeakFlagAvailable": false,
+    "productionStrongChainEstablished": false,
+    "preservedWrapperOwnerIdentified": false
+  },
+  "encoding": "UTF16LE two-byte strings; one-byte values preserved losslessly as byte-to-codepoint Latin1. All script filename buckets cross-match native. Missing vs explicit empty string distinguished.",
+  "unknownFields": "Recursive deterministic protobuf serialization versus DiscardUnknownFields clone; any difference preserves raw message and refuses interpretation. This file has zero unknown fields.",
+  "files": {
+    "incoming_sensitivity.py": {
+      "bytes": 4725,
+      "sha256": "107136e8cccdad910982dbaf9c68ca6d06e8fc5dde7ab960bcd30ee5cac93485"
+    },
+    "source-identity.json": {
+      "bytes": 671,
+      "sha256": "96de5ba80ef42407abd1e28da1a6d936326afef9da62b482a68eaa68c099f9d3"
+    },
+    "named-edge-sensitivity.json": {
+      "bytes": 15016,
+      "sha256": "73c771b8c4cbe484a96069997855518c17a64f3a0e16c20b07e460fd594da355"
+    },
+    "crosscheck.py": {
+      "bytes": 3893,
+      "sha256": "f37a779b8c721748744c52b19b1924176ee19354593e13a82f8d31f005a8485f"
+    },
+    "CoreDump.proto": {
+      "bytes": 6420,
+      "sha256": "e70bc419939682c9b360bceba48b7f5e081dd83e6a56b221da7b792a2752f56e"
+    },
+    "all-incoming.json": {
+      "bytes": 47168,
+      "sha256": "f492be0f0a53bb6e3e76f9574325bd78794348bfb3e06e94193d06d7e6c8324c"
+    },
+    "format-compatibility.json": {
+      "bytes": 899,
+      "sha256": "4632b7ed55cd837651bfa185b13d7d0cc8e77cc28bbd8a6a2fc1cb1d4247ceb5"
+    },
+    "reader_ff157.py": {
+      "bytes": 12323,
+      "sha256": "bf82a4a842ab2cb05fa4449286617dd6b53bda0cac23cc0cff6af963583b2864"
+    },
+    "native-crosscheck.json": {
+      "bytes": 15271,
+      "sha256": "a19e172c1ffdc319e8252fe4b85b62adc306915ecd477b05cbc129fe181f811f"
+    },
+    "HeapSnapshot.cpp": {
+      "bytes": 53923,
+      "sha256": "ad8b330fda57b8f262221a559478e8313543baed8f0d5907208fd5d9d411a99a"
+    }
+  },
+  "outputBytesExcludingThisReceiptAndPythonCache": 160309,
+  "wholeParsedGraphPersisted": false,
+  "originalNativeGraphSHA256": "7fa9564d729a01ec46ca24bb6b648dbb0f8142d09e90f0ba4363efafa09c7b6a"
+}

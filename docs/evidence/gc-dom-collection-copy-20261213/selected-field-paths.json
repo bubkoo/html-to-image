@@ -1,0 +1,379 @@
+{
+  "snapshotSHA256": "4bfb548198dfa8996f491a375bd6f4b93c205a6437326747ca1354ec0ba73f7e",
+  "provenance": "Unmodified row/path values selected from existing offline script-origin-sensitivity.json and array-from-cache-fields.json. Only field semantics below come from separately reviewed pinned native source.",
+  "originScript": {
+    "id": 7133464396912,
+    "typeName": "js::BaseScript",
+    "size": 11136,
+    "coarseType": 2,
+    "className": null,
+    "scriptFilename": "http://localhost:63315/src/capture.ts",
+    "descriptiveTypeName": null
+  },
+  "sourceWindowPath": [
+    {
+      "source": {
+        "id": 7133464396912,
+        "typeName": "js::BaseScript",
+        "size": 11136,
+        "coarseType": 2,
+        "className": null,
+        "scriptFilename": "http://localhost:63315/src/capture.ts",
+        "descriptiveTypeName": null
+      },
+      "edge": "GetProp [kind: cacheir-object, ops: GuardToObject GuardShape LoadObject GuardObjectFuseProperty CheckWeakValueResultForDynamicSlot UncheckedLoadWeakObjectResult]",
+      "edgeOrdinal": 85,
+      "target": {
+        "id": 64750139769496,
+        "typeName": "JSObject",
+        "size": 600,
+        "coarseType": 1,
+        "className": "Array",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      }
+    },
+    {
+      "source": {
+        "id": 64750139769496,
+        "typeName": "JSObject",
+        "size": 600,
+        "coarseType": 1,
+        "className": "Array",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      },
+      "edge": "constructor",
+      "edgeOrdinal": 40,
+      "target": {
+        "id": 52876352760792,
+        "typeName": "JSObject",
+        "size": 120,
+        "coarseType": 1,
+        "className": "Function",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      }
+    },
+    {
+      "source": {
+        "id": 52876352760792,
+        "typeName": "JSObject",
+        "size": 120,
+        "coarseType": 1,
+        "className": "Function",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      },
+      "edge": "from",
+      "edgeOrdinal": 2,
+      "target": {
+        "id": 52160561180512,
+        "typeName": "JSObject",
+        "size": 80,
+        "coarseType": 1,
+        "className": "Function",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      }
+    },
+    {
+      "source": {
+        "id": 52160561180512,
+        "typeName": "JSObject",
+        "size": 80,
+        "coarseType": 1,
+        "className": "Function",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      },
+      "edge": "JSFunction script",
+      "edgeOrdinal": 2,
+      "target": {
+        "id": 7133464375472,
+        "typeName": "js::BaseScript",
+        "size": 3536,
+        "coarseType": 2,
+        "className": null,
+        "scriptFilename": "self-hosted",
+        "descriptiveTypeName": null
+      }
+    },
+    {
+      "source": {
+        "id": 7133464375472,
+        "typeName": "js::BaseScript",
+        "size": 3536,
+        "coarseType": 2,
+        "className": null,
+        "scriptFilename": "self-hosted",
+        "descriptiveTypeName": null
+      },
+      "edge": "GetProp [kind: cacheir-object, ops: GuardToObject GuardShape LoadObject GuardObjectFuseProperty CheckWeakValueResultForDynamicSlot UncheckedLoadWeakObjectResult]",
+      "edgeOrdinal": 32,
+      "target": {
+        "id": 64750139848136,
+        "typeName": "JSObject",
+        "size": 88,
+        "coarseType": 1,
+        "className": "Array Iterator",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      }
+    },
+    {
+      "source": {
+        "id": 64750139848136,
+        "typeName": "JSObject",
+        "size": 88,
+        "coarseType": 1,
+        "className": "Array Iterator",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      },
+      "edge": "shape",
+      "edgeOrdinal": 0,
+      "target": {
+        "id": 64750140091904,
+        "typeName": "js::Shape",
+        "size": 32,
+        "coarseType": 0,
+        "className": null,
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      }
+    },
+    {
+      "source": {
+        "id": 64750140091904,
+        "typeName": "js::Shape",
+        "size": 32,
+        "coarseType": 0,
+        "className": null,
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      },
+      "edge": "base",
+      "edgeOrdinal": 0,
+      "target": {
+        "id": 20600267105328,
+        "typeName": "js::BaseShape",
+        "size": 24,
+        "coarseType": 0,
+        "className": null,
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      }
+    },
+    {
+      "source": {
+        "id": 20600267105328,
+        "typeName": "js::BaseShape",
+        "size": 24,
+        "coarseType": 0,
+        "className": null,
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      },
+      "edge": "baseshape_global",
+      "edgeOrdinal": 0,
+      "target": {
+        "id": 6252062149072,
+        "typeName": "JSObject",
+        "size": 6488,
+        "coarseType": 1,
+        "className": "Window",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      }
+    }
+  ],
+  "documentContinuation": [
+    {
+      "source": {
+        "id": 6252062149072,
+        "typeName": "JSObject",
+        "size": 6488,
+        "coarseType": 1,
+        "className": "Window",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      },
+      "edge": "CLASS_OBJECT(BoundFunction)",
+      "edgeOrdinal": 3,
+      "target": {
+        "id": 64750139563304,
+        "typeName": "JSObject",
+        "size": 56,
+        "coarseType": 1,
+        "className": "HTMLDocument",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      }
+    }
+  ],
+  "nativeHolderContinuation": [
+    {
+      "source": {
+        "id": 64750139563304,
+        "typeName": "JSObject",
+        "size": 56,
+        "coarseType": 1,
+        "className": "HTMLDocument",
+        "scriptFilename": null,
+        "descriptiveTypeName": null
+      },
+      "edge": "Reflected Node",
+      "edgeOrdinal": 3,
+      "target": {
+        "id": 127337394239488,
+        "typeName": "Document",
+        "size": 7744,
+        "coarseType": 4,
+        "className": null,
+        "scriptFilename": null,
+        "descriptiveTypeName": "#document"
+      }
+    }
+  ],
+  "arrayFromOrdinal32": {
+    "edgeOrdinal": 32,
+    "name": "GetProp [kind: cacheir-object, ops: GuardToObject GuardShape LoadObject GuardObjectFuseProperty CheckWeakValueResultForDynamicSlot UncheckedLoadWeakObjectResult]",
+    "fieldKind": "cacheir-object",
+    "explicitWeakFieldName": false,
+    "operatorTextMentionsWeak": true,
+    "target": {
+      "id": 64750139848136,
+      "typeName": "JSObject",
+      "className": "Array Iterator",
+      "scriptFilename": null,
+      "descriptiveTypeName": null,
+      "size": 88,
+      "coarseType": 1
+    },
+    "directScriptEdges": [],
+    "shapeToGlobal": [
+      {
+        "globalID": 6252062149072,
+        "isSourceWindow": true,
+        "path": [
+          {
+            "source": 64750139848136,
+            "edge": "shape",
+            "edgeOrdinal": 0,
+            "target": {
+              "id": 64750140091904,
+              "typeName": "js::Shape",
+              "className": null,
+              "scriptFilename": null,
+              "descriptiveTypeName": null,
+              "size": 32,
+              "coarseType": 0
+            }
+          },
+          {
+            "source": 64750140091904,
+            "edge": "base",
+            "edgeOrdinal": 0,
+            "target": {
+              "id": 20600267105328,
+              "typeName": "js::BaseShape",
+              "className": null,
+              "scriptFilename": null,
+              "descriptiveTypeName": null,
+              "size": 24,
+              "coarseType": 0
+            }
+          },
+          {
+            "source": 20600267105328,
+            "edge": "baseshape_global",
+            "edgeOrdinal": 0,
+            "target": {
+              "id": 6252062149072,
+              "typeName": "JSObject",
+              "className": "Window",
+              "scriptFilename": null,
+              "descriptiveTypeName": null,
+              "size": 6488,
+              "coarseType": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "arrayFromOrdinal33": {
+    "edgeOrdinal": 33,
+    "name": "[weak] cacheir-weak-object",
+    "fieldKind": "cacheir-weak-object",
+    "explicitWeakFieldName": true,
+    "operatorTextMentionsWeak": false,
+    "target": {
+      "id": 64750139848136,
+      "typeName": "JSObject",
+      "className": "Array Iterator",
+      "scriptFilename": null,
+      "descriptiveTypeName": null,
+      "size": 88,
+      "coarseType": 1
+    },
+    "directScriptEdges": [],
+    "shapeToGlobal": [
+      {
+        "globalID": 6252062149072,
+        "isSourceWindow": true,
+        "path": [
+          {
+            "source": 64750139848136,
+            "edge": "shape",
+            "edgeOrdinal": 0,
+            "target": {
+              "id": 64750140091904,
+              "typeName": "js::Shape",
+              "className": null,
+              "scriptFilename": null,
+              "descriptiveTypeName": null,
+              "size": 32,
+              "coarseType": 0
+            }
+          },
+          {
+            "source": 64750140091904,
+            "edge": "base",
+            "edgeOrdinal": 0,
+            "target": {
+              "id": 20600267105328,
+              "typeName": "js::BaseShape",
+              "className": null,
+              "scriptFilename": null,
+              "descriptiveTypeName": null,
+              "size": 24,
+              "coarseType": 0
+            }
+          },
+          {
+            "source": 20600267105328,
+            "edge": "baseshape_global",
+            "edgeOrdinal": 0,
+            "target": {
+              "id": 6252062149072,
+              "typeName": "JSObject",
+              "className": "Window",
+              "scriptFilename": null,
+              "descriptiveTypeName": null,
+              "size": 6488,
+              "coarseType": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "A path from production Script seeds is not evidence that every Script seed is a live GC root.",
+    "The CoreDump format itself has no strong/weak bit. cacheir-object field strength is separately supported by pinned CacheIRCompiler TraceEdge source.",
+    "ops text contains all CacheIR operations, not the type of this individual field. Broad weak-substring filtering cannot establish absence of strong paths.",
+    "Preserved-wrapper/native ownership is not fully explained; selected path does not by itself establish exclusive causality for the intermittent original GC failure."
+  ]
+}

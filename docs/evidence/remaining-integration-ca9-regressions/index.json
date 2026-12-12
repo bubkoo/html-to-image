@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "scope": "Small pre-integration regression evidence; original logs and large heap snapshots stay private",
+  "integratedCommit": "a0f0bde5c69b955cca2cc240b35bf0c263aa6a3f",
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "localFullStatus": "Original coverage2575pass/1runner-timeout/60skip retained; first source2457pass/0fail/60skip; reporting-enabled coverage2576pass/0fail/60skip; package466pass/0fail/2skip.",
+  "remoteAuthorityBeforeThisBatch": {
+    "commit": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+    "sourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+    "ci": 49021176604,
+    "ciAndCodeQL": "success",
+    "codecovPatchAndProject": "failure; gate unresolved"
+  },
+  "sourceFileIdentity": {
+    "src/svg-style-scope.ts": {
+      "sha256": "c3de8f358740064006a718ab537156721e129f10747a0ebe1be24bf175bf2bd1",
+      "matchesIsolatedCommit": "f688b53a22eb00c4fe7d673859c06be734fac0e4"
+    },
+    "src/embed-webfonts.ts": {
+      "sha256": "e96b094a31207357650c1b5bf180e4887af05798f3fe71b136ce8c7ffcf0182c",
+      "matchesIsolatedCommit": "2f8d3ee4b1954417084ce08c9611e3e198281698"
+    },
+    "src/svg-references.ts": {
+      "sha256": "7f6b4dc3c6e4e62d20732b4031a8ab396201ac2c2e40870bb0a532bcca615f3a",
+      "matchesIsolatedCommit": "c47b775d6fedb58f8e48e1390cc19809e28b7008"
+    }
+  },
+  "regressions": {
+    "sourceBase": {
+      "before": {
+        "passed": 256,
+        "failed": 11,
+        "total": 267
+      },
+      "after": {
+        "passed": 273,
+        "failed": 0,
+        "addedControls": 6
+      },
+      "meaning": "11 prior HTTP source-base failures cleared; 6 additional escaped-base/CSP checks also pass. Event legacy-fallback checks are not native-fidelity passes. Changed source coverage rows/branch IDs were not naively unioned with old628."
+    },
+    "fontResponseURL": {
+      "before": {
+        "engine": "chromium",
+        "failed": 1,
+        "nativeQualification": "passed",
+        "expectedPath": "final/font.ttf",
+        "actualPath": "font.ttf in requested CSS directory"
+      },
+      "afterSource": {
+        "passed": 12,
+        "failed": 0
+      },
+      "relatedSource": {
+        "passed": 72,
+        "failed": 0
+      },
+      "builtRegression": {
+        "cases": 6,
+        "engines": [
+          "chromium",
+          "firefox",
+          "webkit"
+        ],
+        "entries": [
+          "ESM",
+          "UMD"
+        ],
+        "status": "All6 passed in actual final200937-byte UMD/ESM package suite; full package466pass/0fail/2skip."
+      },
+      "meaning": "Actual nested302 font URL, embedded font bytes, unchanged source, exact cancellation reason and resolver cause. Initial alternate-host link failure remains harness-only."
+    },
+    "svgStateRelease": {
+      "before": {
+        "passed": 0,
+        "failed": 15
+      },
+      "after": {
+        "passed": 15,
+        "failed": 0
+      },
+      "sameFinalTestSHA256": "4e0b8da33c30f839891f3a942c6eb6d023b6c7954c24702abecc0ba6f02ded4f",
+      "controlBreakdown": {
+        "successAndFailureSourceRelease": 6,
+        "lateCancellationClosure": 9
+      },
+      "finalBuiltSVG": {
+        "passed": 54,
+        "failed": 0
+      },
+      "relatedSource": {
+        "passed": 693,
+        "failed": 0,
+        "identityLimit": "Pre-final lint cleanup and assertion parallelization; not represented as the exact final source run. Final15 and package54 use final bytes."
+      },
+      "meaning": "Invocation-owned state is retired/cleared and late callbacks reject without writing state back. Retained private callback and settled capture Promise are deliberate controls. Original three GC test files and budgets are byte-unchanged. Does not establish universal GC stability or erase prior Mac witness."
+    }
+  },
+  "files": {
+    "svg-source-base-receipt.json": {
+      "sha256": "4b342b935d0446d7fe4c51b1a9c1837247de5406f3941dd3bd13258bb7f4f54b",
+      "bytes": 2690,
+      "original": "output/playwright/svg-contract-coverage-628/candidate-receipt.json"
+    },
+    "font-response-url-receipt.json": {
+      "sha256": "4f1d93230caeb4aae9ba9472127c892d68b671e2acc2498021c3036f93a15a6a",
+      "bytes": 4571,
+      "original": "output/font-stylesheet-response-url/receipt.json"
+    },
+    "font-package-prepare-receipt.json": {
+      "sha256": "51f8b1f81e1dcb49473d760a5ad564cd6e375cc79fb07f0ed516318fdd207a71",
+      "bytes": 1637,
+      "original": "output/font-stylesheet-response-url/package-prepare-receipt.json"
+    },
+    "svg-state-release-receipt.json": {
+      "sha256": "89ccfcb4a95871812d501b3b736e25e8f7cb104723d7acec9b94fc41040098ad",
+      "bytes": 3581,
+      "original": "output/playwright/svg-reference-state-lifetime/receipt.json"
+    },
+    "svg-state-release-pair-identity.json": {
+      "sha256": "80851e6e8deb5bc70723e3dda34a3729cb1f27fde243bf07b4d9f4f2974913b8",
+      "bytes": 416,
+      "original": "output/playwright/svg-reference-state-lifetime/reasons-pair-identity.json"
+    },
+    "before-after-excerpts.log": {
+      "sha256": "ffd6f8cab3e7dc59c1b696d7d8a39cc63a23386236078bc4cb3f898481e061e9",
+      "bytes": 14252,
+      "derivedFrom": [
+        {
+          "role": "SVG source-base before",
+          "original": "output/playwright/svg-contract-coverage-628/target.log",
+          "sha256": "ed79a153464e6a7621febafece0b5abb3019cdd52f0cc62395b59bab263c6c8b",
+          "bytes": 22008,
+          "excerpted": true
+        },
+        {
+          "role": "SVG source-base after",
+          "original": "output/playwright/svg-contract-coverage-628/candidate-target.log",
+          "sha256": "a6b78fcab407e54ec0c07415c1ed05881c61634f5b31563f79f6a0bed1f70ebc",
+          "bytes": 260,
+          "excerpted": false
+        },
+        {
+          "role": "Font redirect before",
+          "original": "output/font-stylesheet-response-url/before.log",
+          "sha256": "23e5faf935fdded01b67be70a920324d8c7e04784e912e4f7880eb0f2f65fd7d",
+          "bytes": 1872,
+          "excerpted": false
+        },
+        {
+          "role": "Font redirect source after",
+          "original": "output/font-stylesheet-response-url/after.log",
+          "sha256": "b91dc7a05e8568ee7def916495045c19c1676d272e9ce83517e442aa368d33f4",
+          "bytes": 599,
+          "excerpted": false
+        },
+        {
+          "role": "Font related source after",
+          "original": "output/font-stylesheet-response-url/related.log",
+          "sha256": "c0ad962d6f78d04196646574ecb84acb6bdec8b7f2d1b2a212149d5385b5cd54",
+          "bytes": 1078,
+          "excerpted": false
+        },
+        {
+          "role": "SVG state-release before",
+          "original": "output/playwright/svg-reference-state-lifetime/before-reasons.log",
+          "sha256": "8fcdcdf792f15b5470097dd86d09ccef08046c542f8942e485cee4e9aa780de8",
+          "bytes": 24511,
+          "excerpted": true
+        },
+        {
+          "role": "SVG state-release after",
+          "original": "output/playwright/svg-reference-state-lifetime/candidate-reasons.log",
+          "sha256": "16f253c649ec0299095c9a385cf37a372448b120413f75d3dff250fab21b5153",
+          "bytes": 620,
+          "excerpted": false
+        },
+        {
+          "role": "SVG state-release package after",
+          "original": "output/playwright/svg-reference-state-lifetime/package-svg-final.log",
+          "sha256": "cb97d70d93762da9f598156ad0b9d3720af100d4651560d7219fd13ef47a5e6a",
+          "bytes": 7809,
+          "excerpted": true
+        }
+      ]
+    }
+  },
+  "limits": [
+    "No new CI, browser, GC, or device run was performed to prepare these docs.",
+    "No threshold/ignore/upload policy changed; prior remote89 Codecov red and original181/Mac failures remain.",
+    "Final integrated UMD/counts are recorded separately in the local receipt; original failed pipeline is retained."
+  ],
+  "localFullReceipt": "../remaining-integration-ca9-local/receipt.json",
+  "localReportingCommit": "c0cfdea76ef75fa8c013483aa146d1a4b05152e6"
+}

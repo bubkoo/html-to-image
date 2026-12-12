@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "status": "complete",
+  "baseCommit": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+  "scope": "SVG invocation owned state release, no new production diagnostic observer",
+  "originalGCTestsUnchanged": {
+    "test/browser-unit/svg-fragment-lifetime.test.ts": true,
+    "test/browser-unit/css-animation-lifetime.test.ts": true,
+    "test/browser-unit/root-margin-lifetime.test.ts": true
+  },
+  "hashes": {
+    "src/svg-references.ts": "7f6b4dc3c6e4e62d20732b4031a8ab396201ac2c2e40870bb0a532bcca615f3a",
+    "es/svg-references.js": "360869890d477a67b9cd3e716eab09071402ae6ce251e83faf531dc91903af09",
+    "lib/svg-references.js": "6e00e5be2838a49ec3fcccf8b34167792c9ed36db3793551a2fb5270f082f2d1",
+    "dist/html-to-image.js": "00c95f0fe84989891004cfdd53689c9e71f34a3d1a4e2878f339b50695391c25",
+    "test/browser-unit/svg-reference-state.test.ts": "4e0b8da33c30f839891f3a942c6eb6d023b6c7954c24702abecc0ba6f02ded4f",
+    "test/browser-unit/svg-fragment-lifetime.test.ts": "c7147eaf9edabe47341775bedf2cf55770bf3ed10afb11d6bd2a4602d043ea4c",
+    "test/browser-unit/css-animation-lifetime.test.ts": "21ccfe09dd7d24fa9c19175fbe434d272fbb7ed642cea8a6dc81a2d99973874a",
+    "test/browser-unit/root-margin-lifetime.test.ts": "bf9e6d48a3a8d50267aba416fe46d7b889ce4deb8b53079d4421403bb750915c",
+    "package.json": "c34fdd629f4da9a738bd957db20946913204fb6f8444122376260c1eea9b6b01",
+    "pnpm-lock.yaml": "386f6a8ca82bb6a6d255b74749bfb86a8291264a7460e377a2ca9dbaaabb5be9"
+  },
+  "causalControl": {
+    "sameFinalTestSHA256": "4e0b8da33c30f839891f3a942c6eb6d023b6c7954c24702abecc0ba6f02ded4f",
+    "old89": {
+      "passed": 0,
+      "failed": 15,
+      "log": "before-reasons.log",
+      "json": "before-reasons.json"
+    },
+    "candidate": {
+      "passed": 15,
+      "failed": 0,
+      "log": "candidate-reasons.log",
+      "json": "candidate-reasons.json"
+    },
+    "gcPerControl": 3,
+    "retainedObject": "real private URL rewrite callback, not user source or element",
+    "extraTopology": "settled renderer.capture Promise is kept in held.capture in addition to Capture and renderer",
+    "cancellationReasons": [
+      "DOMException",
+      "false",
+      "null"
+    ]
+  },
+  "relatedSource": {
+    "passed": 693,
+    "failed": 0,
+    "log": "source-related.log",
+    "json": "source-related.json",
+    "identityLimit": "before lint-only cleanup throw positioning and assertion parallelization; final causal9, built checks use final bytes"
+  },
+  "checks": {
+    "lint": "passed",
+    "browserTypes": "passed with final reason table",
+    "build": "passed",
+    "packageConsumers": "passed",
+    "packageSVG": {
+      "passed": 54,
+      "failed": 0,
+      "entrypoints": [
+        "ESM",
+        "UMD"
+      ],
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "log": "package-svg-final.log"
+    }
+  },
+  "limitations": [
+    "Original full-suite intermittent Firefox failure is retained; one targeted green is not stability evidence.",
+    "Firefox local-pattern image was transparent in both old89 and candidate with identical frozen SVG bytes; final control uses a known blue root background and does not claim to fix that pre-existing paint behavior.",
+    "No new heap, GC diagnostic, CI, push or PR in this production branch."
+  ],
+  "commit": "c47b775d6fedb58f8e48e1390cc19809e28b7008",
+  "sourceTree": "3688e5b7aca60e834f2f08fc40a34eb09ad9fb72",
+  "normalHooks": "passed; final source/test hashes equal tested pair",
+  "noPostCommitBuild": "built byte identity reused; hooks left both tested files unchanged"
+}

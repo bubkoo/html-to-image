@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "sourceTree": "ca9a1b71150ac3de430f30236a0c6332e4904840",
+  "head": "c0cfdea76ef75fa8c013483aa146d1a4b05152e6",
+  "algorithm": "Per SF union DA and BRDA line numbers; no positive DA/BR hit=miss; executed line with any unhit branch=partial; otherwise full. No target merging.",
+  "old89": {
+    "full": 4550,
+    "miss": 376,
+    "partial": 498,
+    "total": 5424,
+    "percent": 83.88643067846607,
+    "fullNeededFor88.14": 231
+  },
+  "current": {
+    "full": 4762,
+    "miss": 296,
+    "partial": 502,
+    "total": 5560,
+    "percent": 85.64748201438849,
+    "fullNeededFor88.14": 139
+  },
+  "reportSHA256": "f1be884c5fb7f6cc762f9bc4341c6644cd02c0cf12a85e6bce01dfb56f2dce6d",
+  "patchDirectGitAddedLineEstimates": {
+    "89-vs-staleCodecov": {
+      "full": 3207,
+      "miss": 294,
+      "partial": 405,
+      "total": 3906,
+      "percent": 82.10445468509985,
+      "fullNeededFor88.14": 236
+    },
+    "89-vs-actualMaster": {
+      "full": 1113,
+      "miss": 138,
+      "partial": 128,
+      "total": 1379,
+      "percent": 80.71065989847716,
+      "fullNeededFor88.14": 103
+    },
+    "ca9-vs-staleCodecov": {
+      "full": 3494,
+      "miss": 234,
+      "partial": 415,
+      "total": 4143,
+      "percent": 84.33502293024378,
+      "fullNeededFor88.14": 158
+    },
+    "ca9-vs-actualMaster": {
+      "full": 1404,
+      "miss": 83,
+      "partial": 140,
+      "total": 1627,
+      "percent": 86.2937922556853,
+      "fullNeededFor88.14": 31
+    }
+  },
+  "limit": "Actual git added executable lines intersect the current complete LCOV. The old89/actualmaster estimate exactly matches recorded remote80.71066 and266 missing; the new estimate is not a remote verdict.",
+  "observedUTC": "2026-12-12T21:46:50.787192+00:00",
+  "projectTargetGapPercentagePoints": 2.4925179856115136,
+  "patchTargetGapPercentagePoints": 1.8462077443146967,
+  "validatedOldPatchAccounting": {
+    "expectedPercent": 80.71066,
+    "expectedMissing": 266,
+    "matchingBase": "actual master2ba87584, not stale project basebefce38",
+    "exactNumerator": 1113,
+    "exactDenominator": 1379
+  },
+  "topModuleGaps": [
+    {
+      "file": "src/css-animation-snapshots.ts",
+      "full": 344,
+      "miss": 22,
+      "partial": 66,
+      "total": 432,
+      "percent": 79.62962962962963,
+      "fullNeededFor88.14": 37
+    },
+    {
+      "file": "src/clone-scrollbars.ts",
+      "full": 282,
+      "miss": 40,
+      "partial": 47,
+      "total": 369,
+      "percent": 76.42276422764228,
+      "fullNeededFor88.14": 44
+    },
+    {
+      "file": "src/root-margin-cascade.ts",
+      "full": 376,
+      "miss": 22,
+      "partial": 51,
+      "total": 449,
+      "percent": 83.74164810690424,
+      "fullNeededFor88.14": 20
+    },
+    {
+      "file": "src/clone-scroll.ts",
+      "full": 87,
+      "miss": 39,
+      "partial": 24,
+      "total": 150,
+      "percent": 58.0,
+      "fullNeededFor88.14": 46
+    },
+    {
+      "file": "src/svg-references.ts",
+      "full": 424,
+      "miss": 20,
+      "partial": 34,
+      "total": 478,
+      "percent": 88.7029288702929,
+      "fullNeededFor88.14": 0
+    },
+    {
+      "file": "src/clone-scroll-native.ts",
+      "full": 155,
+      "miss": 12,
+      "partial": 28,
+      "total": 195,
+      "percent": 79.48717948717949,
+      "fullNeededFor88.14": 17
+    },
+    {
+      "file": "src/embed-webfonts.ts",
+      "full": 211,
+      "miss": 22,
+      "partial": 18,
+      "total": 251,
+      "percent": 84.06374501992032,
+      "fullNeededFor88.14": 11
+    },
+    {
+      "file": "src/svg-style-scope.ts",
+      "full": 368,
+      "miss": 18,
+      "partial": 22,
+      "total": 408,
+      "percent": 90.19607843137256,
+      "fullNeededFor88.14": 0
+    },
+    {
+      "file": "src/content-visibility.ts",
+      "full": 263,
+      "miss": 5,
+      "partial": 27,
+      "total": 295,
+      "percent": 89.15254237288136,
+      "fullNeededFor88.14": 0
+    },
+    {
+      "file": "src/svg-style-imports.ts",
+      "full": 169,
+      "miss": 10,
+      "partial": 16,
+      "total": 195,
+      "percent": 86.66666666666667,
+      "fullNeededFor88.14": 3
+    },
+    {
+      "file": "src/css-nesting.ts",
+      "full": 21,
+      "miss": 13,
+      "partial": 11,
+      "total": 45,
+      "percent": 46.666666666666664,
+      "fullNeededFor88.14": 19
+    },
+    {
+      "file": "src/style-serialization.ts",
+      "full": 86,
+      "miss": 9,
+      "partial": 14,
+      "total": 109,
+      "percent": 78.89908256880734,
+      "fullNeededFor88.14": 11
+    }
+  ],
+  "meaningfulRemainingContracts": [
+    {
+      "module": "src/embed-webfonts.ts",
+      "lines": [
+        174,
+        321,
+        322,
+        331
+      ],
+      "contract": "Native-loaded style/adopted fonts inside shadow roots: exact resource/pixels and original sheets unchanged."
+    },
+    {
+      "module": "src/svg-references.ts",
+      "lines": [
+        644,
+        645,
+        646,
+        647
+      ],
+      "contract": "Qualified paint dependency B HTTP/parse failure preserves legacy fallback; caller resolver error/abort propagates exact cause/reason and late result cannot write closed state."
+    },
+    {
+      "module": "src/root-margin-cascade.ts",
+      "lines": [
+        524,
+        788,
+        789
+      ],
+      "contract": "Public capture fallback for uncertain layer/nested CSS after onClone preserves original inline and complete stylesheet without partial mutation."
+    }
+  ],
+  "remoteGate": "No new remote verdict yet; previous89 project/patch gates remain red.",
+  "limits": [
+    "Complete localca9 LCOV only, no union of old or isolated targets.",
+    "Displayed88.14 threshold held fixed; fullNeeded values assume fixed denominator, not a target number of synthetic tests.",
+    "Oldbefce is observed project coverage comparator; old89 patch exactly matches actualmaster diff. New git-diff estimates are not a remote verdict.",
+    "Local branch lacks master-only3ReactFlow package cases; only final actual tested merge/report determines remote numbers."
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "baseCommit": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+  "commits": [
+    "bc688dd001354a32b708fb80a86737b8034c3a63",
+    "f688b53a22eb00c4fe7d673859c06be734fac0e4"
+  ],
+  "targetResult": {
+    "pass": 273,
+    "fail": 0,
+    "files": 9,
+    "engines": 3
+  },
+  "priorSameTopologyResult": {
+    "pass": 256,
+    "fail": 11,
+    "total": 267
+  },
+  "additionalBaseCSPControls": 6,
+  "sourceChangedOnly": "src/svg-style-scope.ts",
+  "lcov": "candidate-coverage/lcov.info",
+  "lcovSHA256": "d941065de5002c11d80e740339eddf58c9fd519f25cd09ef1990abd67e7703b4",
+  "coverage": [
+    {
+      "file": "src/svg-references.ts",
+      "baselineFullSuite": {
+        "FNF": 47,
+        "FNH": 41,
+        "LF": 317,
+        "LH": 279,
+        "BRF": 273,
+        "BRH": 219
+      },
+      "candidateTargetOnly": {
+        "FNF": 47,
+        "FNH": 37,
+        "LF": 317,
+        "LH": 273,
+        "BRF": 273,
+        "BRH": 181
+      },
+      "previousMissedLineNumbersNowExercised": [
+        392,
+        393,
+        397,
+        398,
+        399,
+        401,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409,
+        413,
+        414,
+        415,
+        416,
+        417,
+        419,
+        423,
+        426,
+        427,
+        429,
+        430,
+        431,
+        436,
+        437,
+        455
+      ]
+    },
+    {
+      "file": "src/svg-relative-paint.ts",
+      "baselineFullSuite": {
+        "FNF": 21,
+        "FNH": 21,
+        "LF": 129,
+        "LH": 121,
+        "BRF": 86,
+        "BRH": 75
+      },
+      "candidateTargetOnly": {
+        "FNF": 21,
+        "FNH": 20,
+        "LF": 129,
+        "LH": 118,
+        "BRF": 86,
+        "BRH": 71
+      },
+      "previousMissedLineNumbersNowExercised": [
+        26
+      ]
+    },
+    {
+      "file": "src/svg-style-scope.ts",
+      "baselineFullSuite": {
+        "FNF": 60,
+        "FNH": 58,
+        "LF": 384,
+        "LH": 367,
+        "BRF": 225,
+        "BRH": 200
+      },
+      "candidateTargetOnly": {
+        "FNF": 60,
+        "FNH": 52,
+        "LF": 388,
+        "LH": 325,
+        "BRF": 227,
+        "BRH": 171
+      },
+      "previousMissedLineNumbersNowExercised": [
+        668,
+        673
+      ]
+    }
+  ],
+  "scope": "targeted behavior coverage only; not full-suite or CodeCov gate result",
+  "checks": [
+    "eslint",
+    "prettier",
+    "browser-types",
+    "normal commit hooks"
+  ],
+  "browsers": "all targeted processes terminal; window released to root/opaque",
+  "priorFailuresPreserved": [
+    "target.log",
+    "config-array-merge-error.log",
+    "realm-controls.json",
+    "base-csp-mutation-control-failure.log",
+    "base-csp-webkit-image-event-timeout.log"
+  ]
+}

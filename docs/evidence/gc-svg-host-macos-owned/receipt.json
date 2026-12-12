@@ -1,0 +1,87 @@
+{
+  "status": "single-source-postfailure-witness",
+  "head": "2493689bf8b86c7bd18e7dfc2223f01dd830519f",
+  "sourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+  "pinnedProduction": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+  "profile": "mac-owned",
+  "platform": "Darwin",
+  "CI": null,
+  "GITHUB_ACTIONS": null,
+  "sourceFiles": 40,
+  "originalCommand": [
+    "pnpm",
+    "test"
+  ],
+  "testInvocations": 1,
+  "originalTestExitCode": 1,
+  "harnessErrors": [],
+  "stages": {
+    "coverage": {
+      "started": true,
+      "terminalTestsLine": "1 failed | 2467 passed | 60 skipped (2528)"
+    },
+    "browser:source": {
+      "started": false,
+      "terminalTestsLine": null
+    }
+  },
+  "primaryMode": "single-source",
+  "nativeControlPresent": false,
+  "primary": {
+    "capturedCollected": false
+  },
+  "canonicalStatus": "postfailure-witness-only",
+  "attemptID": "1797108972202-2-svg-fragment_frozen-host-tree-captured",
+  "attemptStatus": "postfailure-target-witness",
+  "timelyCanonical": true,
+  "canonicalAndStdoutGraphEqual": true,
+  "uniqueTarget": true,
+  "validRootPaths": 4,
+  "graph": {
+    "file": "stdout-graph.json",
+    "bytes": 41027,
+    "sha256": "a28e9c2817d79a4dbcb5cc5a86a9423b4c4d734926882235ee0fce4d2de95b5b",
+    "ids": {
+      "reference": 11815864472848,
+      "target": 70121194358536
+    },
+    "errors": []
+  },
+  "existingSnapshot": {
+    "path": "/Users/bytedance/.codex/worktrees/root-margin-end-ambiguity/html-to-image/.vitest/css-animation-gc-mac-owned/04-patched-hook1/stdout-graphs/1797108972202-2-svg-fragment_frozen-host-tree-captured/existing-snapshot.fxsnapshot",
+    "bytes": 2653454,
+    "sha256": "1206388a67d06043fc3f127d52ad812c13b977ef09b680a6efb979bca5eacedd",
+    "sameFileStatBeforeAfter": true,
+    "nativeCreationHashKnown": false,
+    "copiedIntoSmallEvidenceFolder": false
+  },
+  "identity": {
+    "all40SourceHashesMatch89": true,
+    "inputIdentityBeforeAfterBytesEqual": true,
+    "inputIdentitySHA256": "da55e957d6da2bb7417760d0d0c46a9bdb9e8515299d124cc5359bf6b406408d",
+    "fullInputCount": 413,
+    "fullInputsBeforeAfterBytesEqual": true
+  },
+  "restore": {
+    "ownedOriginalBeforeAfterSHA256": "167f74eaecd516b31dcb22f6a27eb7fb9306e785f42f02385a1c2331a9af2559",
+    "ownedOriginalBeforeAfterBytesMatch": true,
+    "originalThreeJugglerSourceHashesMatch": true,
+    "patchedByteGuardMatch": true,
+    "runnerRestoreExit": 0,
+    "observedDevToolsPriorStateRestored": true,
+    "sharedFirefoxSHA256": "167f74eaecd516b31dcb22f6a27eb7fb9306e785f42f02385a1c2331a9af2559",
+    "sharedFirefoxNeverPatchedAndUnchanged": true,
+    "browserProcessesAfter": []
+  },
+  "observationDifferences": [
+    "Observer patched before testing; existing WeakRef registered only after cached failure; snapshot/inspector may perturb later graph.",
+    "Independent APFS Firefox clone and own offline-frozen node_modules; non-Firefox engines private readonly aliases to original paths.",
+    "DEBUG pw:browser added; CI/GITHUB_ACTIONS/worker/headless/provider/JIT not fabricated or altered."
+  ],
+  "limits": [
+    "No native comparison exists for this single-source SVG case.",
+    "Coverage failed at original cached false assertion; original && prevented source stage from running.",
+    "Contains explicit weak CacheIR and inspector paths; native field/backend semantics and all incoming still require classification.",
+    "Exactly one Mac pnpm test, no GC retries or subsequent product changes."
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  "2026-12-12T20:56:12.228Z pw:browser [pid=69685][out] codex heap begin {\"requestID\":\"1797108972202-2-svg-fragment_frozen-host-tree-captured\",\"utc\":\"2026-12-12T20:56:12.228Z\"}",
+  "2026-12-12T20:56:12.229Z pw:browser [pid=69685][out] codex heap ids {\"requestID\":\"1797108972202-2-svg-fragment_frozen-host-tree-captured\",\"utc\":\"2026-12-12T20:56:12.228Z\",\"ids\":{\"reference\":11815864472848}}",
+  "2026-12-12T20:56:12.229Z pw:browser [pid=69685][out] codex heap snapshot-begin {\"requestID\":\"1797108972202-2-svg-fragment_frozen-host-tree-captured\",\"utc\":\"2026-12-12T20:56:12.228Z\"}",
+  "2026-12-12T20:56:12.764Z pw:browser [pid=69685][out] codex heap file {\"requestID\":\"1797108972202-2-svg-fragment_frozen-host-tree-captured\",\"utc\":\"2026-12-12T20:56:12.763Z\",\"file\":\"/var/folders/kp/slfd3g7d7cncz6fnd8yqvt_c0000gn/T/15931.fxsnapshot\"}",
+  "2026-12-12T20:56:12.764Z pw:browser [pid=69685][out] codex heap analysis-begin {\"requestID\":\"1797108972202-2-svg-fragment_frozen-host-tree-captured\",\"utc\":\"2026-12-12T20:56:12.763Z\"}",
+  "2026-12-12T20:56:13.634Z pw:browser [pid=69685][out] codex heap analysis-resolved {\"requestID\":\"1797108972202-2-svg-fragment_frozen-host-tree-captured\",\"utc\":\"2026-12-12T20:56:13.634Z\",\"targetPresent\":true}",
+  "2026-12-12T20:56:13.634Z pw:browser [pid=69685][out] codex heap return {\"requestID\":\"1797108972202-2-svg-fragment_frozen-host-tree-captured\",\"utc\":\"2026-12-12T20:56:13.634Z\",\"ccRequested\":false}"
+]

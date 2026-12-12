@@ -1,0 +1,205 @@
+[SVG source-base before]
+original=output/playwright/svg-contract-coverage-628/target.log
+sha256=ed79a153464e6a7621febafece0b5abb3019cdd52f0cc62395b59bab263c6c8b
+5:  ❯ |firefox| test/browser-unit/svg-fragment-paint.test.ts (40 tests | 4 failed) 5289ms
+6:    × HTTP relative paint selector-external-smil keeps native output and source declarations 227ms
+7:    × HTTP relative paint external-smil-dependency keeps native output and source declarations 177ms
+8:    × HTTP relative paint external-smil-dependency-timed keeps native output and source declarations 204ms
+9:    × HTTP relative paint external-smil-dependency-event keeps native output and source declarations 204ms
+10:  ❯ |webkit| test/browser-unit/svg-fragment-paint.test.ts (40 tests | 1 failed) 7041ms
+11:    × HTTP relative paint external-smil-dependency-event keeps native output and source declarations 235ms
+12:  ❯ |chromium| test/browser-unit/svg-fragment-paint.test.ts (40 tests | 6 failed) 9436ms
+13:    × HTTP relative paint attribute-relative keeps native output and source declarations 256ms
+14:    × HTTP relative paint inline-important keeps native output and source declarations 267ms
+15:    × HTTP relative paint selector-external-smil keeps native output and source declarations 298ms
+16:    × HTTP relative paint external-smil-dependency keeps native output and source declarations 250ms
+17:    × HTTP relative paint external-smil-dependency-timed keeps native output and source declarations 252ms
+18:    × HTTP relative paint external-smil-dependency-event keeps native output and source declarations 249ms
+22:  FAIL  |chromium| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint attribute-relative keeps native output and source declarations
+23:  FAIL  |chromium| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint inline-important keeps native output and source declarations
+24:  FAIL  |chromium| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency keeps native output and source declarations
+25:  FAIL  |chromium| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency-timed keeps native output and source declarations
+26: AssertionError: expected 800 to be +0 // Object.is equality
+51:  FAIL  |chromium| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint selector-external-smil keeps native output and source declarations
+52: AssertionError: expected 400 to be +0 // Object.is equality
+74:  FAIL  |chromium| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency-event keeps native output and source declarations
+75: AssertionError: expected false to be true // Object.is equality
+97:  FAIL  |webkit| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency-event keeps native output and source declarations
+98: AssertionError: expected false to be true // Object.is equality
+119:  FAIL  |firefox| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint selector-external-smil keeps native output and source declarations
+120: AssertionError: expected 400 to be +0 // Object.is equality
+169:  FAIL  |firefox| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency keeps native output and source declarations
+170:  FAIL  |firefox| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency-timed keeps native output and source declarations
+171: AssertionError: expected 800 to be +0 // Object.is equality
+221:  FAIL  |firefox| test/browser-unit/svg-fragment-paint.test.ts > HTTP relative paint external-smil-dependency-event keeps native output and source declarations
+222: AssertionError: expected false to be true // Object.is equality
+272:  Test Files  3 failed | 6 passed (9)
+273:       Tests  11 failed | 256 passed (267)
+
+[SVG source-base after]
+original=output/playwright/svg-contract-coverage-628/candidate-target.log
+sha256=a6b78fcab407e54ec0c07415c1ed05881c61634f5b31563f79f6a0bed1f70ebc
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/svg-relative-paint-origin/html-to-image
+      Coverage enabled with istanbul
+
+
+ Test Files  9 passed (9)
+      Tests  273 passed (273)
+   Start at  05:15:15
+   Duration  10.92s (tests 92%, worker 5%, import 3%)
+
+
+[Font redirect before]
+original=output/font-stylesheet-response-url/before.log
+sha256=23e5faf935fdded01b67be70a920324d8c7e04784e912e4f7880eb0f2f65fd7d
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image
+
+ ❯ |chromium| test/browser-unit/font-remote-stylesheet.test.ts (1 test | 1 failed) 100ms
+   × remote nested font CSS resolves its font from the actual redirect response URL 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| test/browser-unit/font-remote-stylesheet.test.ts > remote nested font CSS resolves its font from the actual redirect response URL
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/font-remote-stylesheet.test.ts/remote-nested-font-CSS-resolves-its-font-from-the-actual-redirect-response-URL.png
+
+- Expected
++ Received
+
+  [
+-   "http://localhost:63316/test/browser/resource-policy/fffb89a3-72fd-4ec5-8207-a3a6b2977d79/font-stylesheet/final/font.ttf",
++   "http://localhost:63316/test/browser/resource-policy/fffb89a3-72fd-4ec5-8207-a3a6b2977d79/font-stylesheet/font.ttf",
+  ]
+
+ ❯ test/browser-unit/font-remote-stylesheet.test.ts:47:23
+     45|       },
+     46|     })
+     47|     expect(requested).toEqual([new URL('final/font.ttf', base).href])
+       |                       ^
+     48|     expect(warnings).toEqual([])
+     49|     expect(decodeURIComponent(svg)).toContain('data:font/ttf;base64,')
+ ❯ node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-CsiIGTSA.js?v=44bfc2cc:5237:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  05:19:38
+   Duration  459ms (tests 60%, worker 30%, import 10%)
+
+JSON report written to /Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/output/font-stylesheet-response-url/before.json
+
+[Font redirect source after]
+original=output/font-stylesheet-response-url/after.log
+sha256=b91dc7a05e8568ee7def916495045c19c1676d272e9ce83517e442aa368d33f4
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image
+
+ ✓ |chromium| test/browser-unit/font-remote-stylesheet.test.ts (4 tests) 66ms
+ ✓ |webkit| test/browser-unit/font-remote-stylesheet.test.ts (4 tests) 72ms
+ ✓ |firefox| test/browser-unit/font-remote-stylesheet.test.ts (4 tests) 59ms
+
+ Test Files  3 passed (3)
+      Tests  12 passed (12)
+   Start at  05:24:29
+   Duration  1.27s (tests 41%, worker 41%, import 18%)
+
+JSON report written to /Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/output/font-stylesheet-response-url/after.json
+
+[Font related source after]
+original=output/font-stylesheet-response-url/related.log
+sha256=c0ad962d6f78d04196646574ecb84acb6bdec8b7f2d1b2a212149d5385b5cd54
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image
+
+ ✓ |chromium| test/browser-unit/resource-response-urls.test.ts (7 tests) 36ms
+ ✓ |webkit| test/browser-unit/resource-response-urls.test.ts (7 tests) 40ms
+ ✓ |webkit| test/browser-unit/resource-resolver-cancellation.test.ts (3 tests) 133ms
+ ✓ |chromium| test/browser-unit/resource-resolver-cancellation.test.ts (3 tests) 297ms
+ ✓ |chromium| test/browser-unit/iframe-fonts.test.ts (14 tests) 312ms
+ ✓ |webkit| test/browser-unit/iframe-fonts.test.ts (14 tests) 328ms
+ ✓ |firefox| test/browser-unit/resource-response-urls.test.ts (7 tests) 92ms
+ ✓ |firefox| test/browser-unit/resource-resolver-cancellation.test.ts (3 tests) 504ms
+ ✓ |firefox| test/browser-unit/iframe-fonts.test.ts (14 tests) 528ms
+
+ Test Files  9 passed (9)
+      Tests  72 passed (72)
+   Start at  05:24:49
+   Duration  2.20s (tests 63%, worker 25%, import 12%)
+
+JSON report written to /Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/output/font-stylesheet-response-url/related.json
+
+[SVG state-release before]
+original=output/playwright/svg-reference-state-lifetime/before-reasons.log
+sha256=8fcdcdf792f15b5470097dd86d09ccef08046c542f8942e485cee4e9aa780de8
+4:  ❯ |webkit| test/browser-unit/svg-reference-state.test.ts (5 tests | 5 failed) 258ms
+5:    × a retained retired SVG callback releases source state after success 107ms
+6:    × a retained failed SVG callback releases state and preserves the original reason 48ms
+7:    × cancellation (DOMException) closes SVG state before a late resource can write it back 36ms
+8:    × cancellation (false) closes SVG state before a late resource can write it back 31ms
+9:    × cancellation (null) closes SVG state before a late resource can write it back 35ms
+10:  ❯ |chromium| test/browser-unit/svg-reference-state.test.ts (5 tests | 5 failed) 347ms
+11:    × a retained retired SVG callback releases source state after success 116ms
+12:    × a retained failed SVG callback releases state and preserves the original reason 83ms
+13:    × cancellation (DOMException) closes SVG state before a late resource can write it back 55ms
+14:    × cancellation (false) closes SVG state before a late resource can write it back 44ms
+15:    × cancellation (null) closes SVG state before a late resource can write it back 49ms
+16:  ❯ |firefox| test/browser-unit/svg-reference-state.test.ts (5 tests | 5 failed) 295ms
+17:    × a retained retired SVG callback releases source state after success 135ms
+18:    × a retained failed SVG callback releases state and preserves the original reason 84ms
+19:    × cancellation (DOMException) closes SVG state before a late resource can write it back 25ms
+20:    × cancellation (false) closes SVG state before a late resource can write it back 25ms
+21:    × cancellation (null) closes SVG state before a late resource can write it back 25ms
+25:  FAIL  |chromium| test/browser-unit/svg-reference-state.test.ts > a retained retired SVG callback releases source state after success
+26: AssertionError: {"native":true,"captured":false}: expected false to be true // Object.is equality
+49:  FAIL  |chromium| test/browser-unit/svg-reference-state.test.ts > a retained failed SVG callback releases state and preserves the original reason
+50: AssertionError: {"native":true,"captured":false}: expected false to be true // Object.is equality
+73:  FAIL  |chromium| test/browser-unit/svg-reference-state.test.ts > cancellation (DOMException) closes SVG state before a late resource can write it back
+74:  FAIL  |chromium| test/browser-unit/svg-reference-state.test.ts > cancellation (false) closes SVG state before a late resource can write it back
+75:  FAIL  |chromium| test/browser-unit/svg-reference-state.test.ts > cancellation (null) closes SVG state before a late resource can write it back
+76: AssertionError: promise resolved "undefined" instead of rejecting
+104:  FAIL  |firefox| test/browser-unit/svg-reference-state.test.ts > a retained retired SVG callback releases source state after success
+105: AssertionError: {"native":true,"captured":false}: expected false to be true // Object.is equality
+154:  FAIL  |firefox| test/browser-unit/svg-reference-state.test.ts > a retained failed SVG callback releases state and preserves the original reason
+155: AssertionError: {"native":true,"captured":false}: expected false to be true // Object.is equality
+204:  FAIL  |firefox| test/browser-unit/svg-reference-state.test.ts > cancellation (DOMException) closes SVG state before a late resource can write it back
+205:  FAIL  |firefox| test/browser-unit/svg-reference-state.test.ts > cancellation (false) closes SVG state before a late resource can write it back
+206:  FAIL  |firefox| test/browser-unit/svg-reference-state.test.ts > cancellation (null) closes SVG state before a late resource can write it back
+207: AssertionError: promise resolved "undefined" instead of rejecting
+262:  FAIL  |webkit| test/browser-unit/svg-reference-state.test.ts > a retained retired SVG callback releases source state after success
+263: AssertionError: {"native":true,"captured":false}: expected false to be true // Object.is equality
+285:  FAIL  |webkit| test/browser-unit/svg-reference-state.test.ts > a retained failed SVG callback releases state and preserves the original reason
+286: AssertionError: {"native":true,"captured":false}: expected false to be true // Object.is equality
+308:  FAIL  |webkit| test/browser-unit/svg-reference-state.test.ts > cancellation (DOMException) closes SVG state before a late resource can write it back
+309:  FAIL  |webkit| test/browser-unit/svg-reference-state.test.ts > cancellation (false) closes SVG state before a late resource can write it back
+310:  FAIL  |webkit| test/browser-unit/svg-reference-state.test.ts > cancellation (null) closes SVG state before a late resource can write it back
+311: AssertionError: promise resolved "undefined" instead of rejecting
+339:  Test Files  3 failed (3)
+340:       Tests  15 failed (15)
+
+[SVG state-release after]
+original=output/playwright/svg-reference-state-lifetime/candidate-reasons.log
+sha256=16f253c649ec0299095c9a385cf37a372448b120413f75d3dff250fab21b5153
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/root-margin-end-ambiguity/html-to-image
+
+ ✓ |chromium| test/browser-unit/svg-reference-state.test.ts (5 tests) 150ms
+ ✓ |webkit| test/browser-unit/svg-reference-state.test.ts (5 tests) 155ms
+ ✓ |firefox| test/browser-unit/svg-reference-state.test.ts (5 tests) 302ms
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  05:32:10
+   Duration  1.63s (tests 60%, worker 22%, import 18%)
+
+JSON report written to /Users/bytedance/.codex/worktrees/root-margin-end-ambiguity/html-to-image/output/playwright/svg-reference-state-lifetime/candidate-reasons.json
+
+[SVG state-release package after]
+original=output/playwright/svg-reference-state-lifetime/package-svg-final.log
+sha256=cb97d70d93762da9f598156ad0b9d3720af100d4651560d7219fd13ef47a5e6a
+67:   54 passed (1.7m)

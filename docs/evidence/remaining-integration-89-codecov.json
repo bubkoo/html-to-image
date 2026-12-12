@@ -1,0 +1,160 @@
+{
+  "head": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+  "productionSourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+  "scope": "Exact GitHub check-run readback. CI and CodeQL success do not imply every merge gate is green.",
+  "mergeGate": {
+    "ci": "success",
+    "codeql": "success",
+    "codecovPatch": "failure",
+    "codecovProject": "failure",
+    "allChecksPassed": false
+  },
+  "checks": [
+    {
+      "id": 150787642967,
+      "name": "codecov/patch",
+      "head": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://app.codecov.io/gh/bubkoo/html-to-image/pull/669",
+      "title": "80.71% of diff hit (target 88.14%)",
+      "summary": "[View this Pull Request on Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/pull/669?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=checks&utm_campaign=pr+comments&utm_term=bubkoo)\n\n80.71% of diff hit (target 88.14%)"
+    },
+    {
+      "id": 150787639358,
+      "name": "codecov/project",
+      "head": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://app.codecov.io/gh/bubkoo/html-to-image/pull/669",
+      "title": "83.88% (-4.26%) compared to befce38",
+      "summary": "[View this Pull Request on Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/pull/669?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=checks&utm_campaign=pr+comments&utm_term=bubkoo)\n\n83.88% (-4.26%) compared to befce38"
+    }
+  ],
+  "codecovReport": {
+    "patchPercent": 80.71066,
+    "targetPercent": 88.14,
+    "changedLinesMissing": 266,
+    "projectPercent": 83.88,
+    "basePercent": 88.14,
+    "base": "befce380ab9352c48371db6c8120dc38d7b69f58",
+    "headFiles": 38,
+    "headLines": 5424,
+    "hits": 4550,
+    "misses": 376,
+    "partials": 498,
+    "reportBehindMasterCommits": 5
+  },
+  "localMapping": {
+    "source": "test/coverage/lcov.info; coverage-final.json is not configured/present",
+    "scope": "Separate local source628 report; no equality with remote Codecov line accounting asserted",
+    "files": 38,
+    "DARecords": 5053,
+    "DAHitRecords": 4707,
+    "BRDARecords": 4519,
+    "BRDAHitRecords": 3822,
+    "bytes": 176877,
+    "sha256": "74ae18000f56f77e36b01beb2f7891b9d763ea41e3b57d504fbe81a2c35fd29c"
+  },
+  "interpretation": {
+    "gate": "Third merge gate remains red until meaningful coverage or a demonstrated reporting correction passes the actual checks.",
+    "reporting": "A stale base warning and differing local percentages alone do not prove upload/merge error.",
+    "semantics": "Codecov treats partial lines as misses; its percentage need not equal Istanbul statement/line percentage.",
+    "reference": "https://docs.codecov.com/docs/frequently-asked-questions"
+  },
+  "thresholdOrIgnoreChanged": false,
+  "testsRerun": false,
+  "observedUTC": "2026-12-12T20:55:47.253685+00:00",
+  "headLineAccounting": {
+    "algorithm": "Per SF, union DA and BRDA line numbers. No line hit => miss; executed line with any unhit branch => partial; otherwise full hit. Functions alone do not add coverage lines.",
+    "fullHits": 4550,
+    "misses": 376,
+    "partials": 498,
+    "total": 5424,
+    "source": "Root existing test/coverage/lcov.info; exact equality to remote Codecov counts",
+    "notHeadUploadLoss": true
+  },
+  "baselineChain": {
+    "master": {
+      "head": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+      "sourceFileCount": 31,
+      "pushCI": {
+        "runID": 48962226829,
+        "jobID": 150593827765,
+        "conclusion": "failure",
+        "coverage": {
+          "passed": 2183,
+          "failed": 1,
+          "skipped": 47,
+          "total": 2231
+        },
+        "sourceStarted": false,
+        "sourceNotStartedReason": "pnpm test uses coverage && source; coverage failed",
+        "package": {
+          "passed": 339,
+          "failed": 4,
+          "skipped": 2,
+          "total": 345
+        },
+        "codecovStep": "skipped",
+        "coverallsStep": "skipped",
+        "testFailure": "Chromium native scroll visible-text glyph placement; package Chromium/WebKit ESM/UMD native-scroll pixel comparisons"
+      }
+    },
+    "reportedBase": {
+      "commit": "befce380ab9352c48371db6c8120dc38d7b69f58",
+      "sourceFileCount": 20,
+      "behindActualMasterCommits": 5,
+      "reportedFiles": 19,
+      "reportedLines": 2125,
+      "reportedCoveragePercent": 88.14
+    },
+    "interpretation": {
+      "actualMasterCoveragePercentage": "Unavailable from current Codecov report; do not call 88.14% actual master coverage.",
+      "staleBaseChain": "Latest master CI fails products; default-success Codecov upload step is skipped. Previous de790 master push also skipped Codecov. Current report compares against befce38, exactly five commits behind.",
+      "defaultSelection": "Codecov documents default use of successful CI parents and pseudo-comparison when real base lacks coverage. A raw upload after failure alone would not make the failed master a valid passing baseline.",
+      "rootFixDirection": "Preserve original failing verdict. Require fresh complete coverage provenance and actual base CI resolution before claiming a refreshed comparison. Add meaningful missing behavior tests independently; do not lower target or ignore lines.",
+      "references": [
+        "https://docs.codecov.com/docs/comparing-commits",
+        "https://docs.codecov.com/docs/frequently-asked-questions"
+      ]
+    },
+    "masterSteps": [
+      {
+        "name": "\ud83e\uddea\u3000Test migrated regressions and browser behavior",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 13
+      },
+      {
+        "name": "\ud83d\udce6\u3000Test built package in browsers",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 14
+      },
+      {
+        "name": "\ud83d\udd11\u3000Generate Token",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 16
+      },
+      {
+        "name": "\ud83d\udca1\u3000Coveralls",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 17
+      },
+      {
+        "name": "\ud83d\udca1\u3000Codecov",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 18
+      }
+    ],
+    "excerpt": {
+      "file": "codecov-master-48962226829-excerpt.log",
+      "bytes": 1251,
+      "sha256": "7597c1c28e2d8d1f28e664f02f30bea422cc549c8bc9314dc563a723bc58a457"
+    }
+  }
+}

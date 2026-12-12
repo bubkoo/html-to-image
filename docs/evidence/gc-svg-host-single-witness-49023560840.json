@@ -1,0 +1,266 @@
+{
+  "runID": 49023560840,
+  "url": "https://github.com/bubkoo/html-to-image/actions/runs/49023560840",
+  "jobID": 150790660581,
+  "head": "284cc6e99d29471746263ec723ef0b851d8f03ec",
+  "event": "workflow_dispatch",
+  "attempt": 1,
+  "conclusion": "success",
+  "originalCommand": [
+    "pnpm",
+    "test"
+  ],
+  "testInvocations": 1,
+  "primaryTestExitCode": 0,
+  "harnessErrors": [],
+  "stages": {
+    "coverage": {
+      "started": true,
+      "terminalTestsLine": "2468 passed | 60 skipped (2528)"
+    },
+    "browser:source": {
+      "started": true,
+      "terminalTestsLine": "2349 passed | 60 skipped (2409)"
+    }
+  },
+  "singleSourceSVG": {
+    "failed": false,
+    "singleSourcePrimaryRecorded": false,
+    "heapRequested": false,
+    "graphExists": false,
+    "outcome": "no-witness",
+    "nativeControlExists": false,
+    "note": "The original SVG test passed. Its failure-only hook was not invoked; no native=true or diagnostic primary was invented."
+  },
+  "pairedCSSPrimaries": [
+    {
+      "label": "disposed-capture",
+      "primaryMode": "paired",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": true
+      },
+      "status": "primary-passed-no-heap-requested",
+      "heapRequested": false
+    },
+    {
+      "label": "disposed-capture",
+      "primaryMode": "paired",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": true
+      },
+      "status": "primary-passed-no-heap-requested",
+      "heapRequested": false
+    },
+    {
+      "label": "frozen-before-render",
+      "primaryMode": "paired",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": true
+      },
+      "status": "primary-passed-no-heap-requested",
+      "heapRequested": false
+    },
+    {
+      "label": "frozen-before-render",
+      "primaryMode": "paired",
+      "primary": {
+        "nativeCollected": true,
+        "capturedCollected": true
+      },
+      "status": "primary-passed-no-heap-requested",
+      "heapRequested": false
+    }
+  ],
+  "identity": {
+    "sourceTree": "628d31b8b9b314eb99cc53d5d46daa0c73ac3331",
+    "sourceFiles": 40,
+    "allSourceHashesMatchPinned89": true,
+    "inputIdentityBeforeAfterBytesEqual": true,
+    "inputIdentitySHA256": "a32657bb93b22a148bd3fcf4e4b995e2cff4eef80510df4a9e0775db11bcee57",
+    "fullInputCount": 411,
+    "fullInputsBeforeAfterBytesEqual": true
+  },
+  "restore": {
+    "originalOmniBeforeAfterSHA256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
+    "originalThreeNativeSourceHashesBeforeAfterEqual": true,
+    "patchedByteGuardMatched": true,
+    "runnerRestoreExit": 0,
+    "finalRestore": {
+      "status": "restored",
+      "restored": true,
+      "sha256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3"
+    },
+    "browserProcessesAfter": []
+  },
+  "stdoutArchive": {
+    "status": "skipped",
+    "reason": "original-test-passed-or-not-run"
+  },
+  "smallReadback": {
+    "artifactID": 16637374414,
+    "archiveBytes": 203724,
+    "totalEntryCount": 57,
+    "bytesFetchedByRange": 85003,
+    "rangeRequests": 32,
+    "selected": [
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108132757-0-frozen-before-render/phase.jsonl",
+        "bytes": 462,
+        "sha256": "d46fd8d30602ec924047dbdf2483e230d7c5929d2513cdd929eb72c1c7a57822"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108132757-0-frozen-before-render/primary.json",
+        "bytes": 59,
+        "sha256": "fdabaeb254e8096809613dfd8395ccaa636cda2f3b5b45aef9db7adb802f1b59"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108132757-0-frozen-before-render/witness.json",
+        "bytes": 1767,
+        "sha256": "34fd53885e8f8a9998b8ab7cfa9eab3f7515741c2fe7227e1b6c49ddfc08d5d5"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108133043-1-disposed-capture/phase.jsonl",
+        "bytes": 454,
+        "sha256": "5119979d40e4bd7a7cc6e8d881542c6e0924cfa17938fc76ba0d27fd63d7a676"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108133043-1-disposed-capture/primary.json",
+        "bytes": 59,
+        "sha256": "fdabaeb254e8096809613dfd8395ccaa636cda2f3b5b45aef9db7adb802f1b59"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108133043-1-disposed-capture/witness.json",
+        "bytes": 1759,
+        "sha256": "9447d03b7fb13d51711c4cd23397661d66c37b1543d5b1ea2c094ffd45d11b5f"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108344543-0-frozen-before-render/phase.jsonl",
+        "bytes": 462,
+        "sha256": "38e33b67a33bcc5559cf6412d4968b1eb4e66d123c8615047aa97ba8bbb2685f"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108344543-0-frozen-before-render/primary.json",
+        "bytes": 59,
+        "sha256": "fdabaeb254e8096809613dfd8395ccaa636cda2f3b5b45aef9db7adb802f1b59"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108344543-0-frozen-before-render/witness.json",
+        "bytes": 1767,
+        "sha256": "4664e1245c61d36d54fa31face22e7144f3047326d6a5237868348348513eae9"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108344869-1-disposed-capture/phase.jsonl",
+        "bytes": 454,
+        "sha256": "db201bc58609ba480474d67aded3fad5bc06860859e1d38c9afd199ad09de8a9"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108344869-1-disposed-capture/primary.json",
+        "bytes": 59,
+        "sha256": "fdabaeb254e8096809613dfd8395ccaa636cda2f3b5b45aef9db7adb802f1b59"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797108344869-1-disposed-capture/witness.json",
+        "bytes": 1759,
+        "sha256": "99c27de78d1545c19efc702f0267e36c2033d3351fa69ff38b5b0fb434c1ee65"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/factor.json",
+        "bytes": 83,
+        "sha256": "3d7378b30f2c3f678d266c9337a349cadf6cae6e8c500dec3de526f40c322eb7"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/attachments/scrollbar-box/chromium-gutter.json",
+        "bytes": 31071,
+        "sha256": "b61a27fa1b6d8a3abc75a7f5d97b46786fec991ee2b19686c237285a9b1a6c44"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/firefox-original-after.json",
+        "bytes": 755,
+        "sha256": "7f5e277692ce489c5e2ba33565732b23fbffb1fc965b30486ccbf9fecc6290ad"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/firefox-original-before.json",
+        "bytes": 755,
+        "sha256": "c44438bc2f23ac55eeb20deb5452811ae72d08341c7182cbf2ec546a815d5719"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/firefox-patched-before.json",
+        "bytes": 754,
+        "sha256": "62a919d5d76fdb9c742d381a90b1212e43897f450e8c62c55b842fa7379f4396"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/inputs-after.json",
+        "bytes": 46272,
+        "sha256": "684b77301fb944321b5e05a138ccced98f822e379bab873deb694931ae0771d3"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/inputs-before.json",
+        "bytes": 46272,
+        "sha256": "684b77301fb944321b5e05a138ccced98f822e379bab873deb694931ae0771d3"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/installation/install.json",
+        "bytes": 1677,
+        "sha256": "3303485584d26b803712f923863e1bd4a28e9a2f960f59bf3f84d2d51d016347"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/installation/restore.json",
+        "bytes": 127,
+        "sha256": "7a0805814587d54d25aa1e61be9eb04a0475ec12ac1583810f7ccd210ea6dd94"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/receipt.json",
+        "bytes": 3124,
+        "sha256": "7593a18d16e4310a36915f60d893e23d19610e7ab7003e8d8de7a38a21893ecd"
+      },
+      {
+        "path": "css-animation-gc-onehost/04-patched-hook1/test-exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "path": "css-animation-gc-onehost/baseline-inputs.json",
+        "bytes": 46272,
+        "sha256": "684b77301fb944321b5e05a138ccced98f822e379bab873deb694931ae0771d3"
+      },
+      {
+        "path": "css-animation-gc-onehost/final-restore/restore.json",
+        "bytes": 127,
+        "sha256": "7a0805814587d54d25aa1e61be9eb04a0475ec12ac1583810f7ccd210ea6dd94"
+      },
+      {
+        "path": "css-animation-gc-onehost/input-identity-after.json",
+        "bytes": 6647,
+        "sha256": "a32657bb93b22a148bd3fcf4e4b995e2cff4eef80510df4a9e0775db11bcee57"
+      },
+      {
+        "path": "css-animation-gc-onehost/input-identity-before.json",
+        "bytes": 6647,
+        "sha256": "a32657bb93b22a148bd3fcf4e4b995e2cff4eef80510df4a9e0775db11bcee57"
+      },
+      {
+        "path": "css-animation-gc-onehost/shared-environment.json",
+        "bytes": 1091,
+        "sha256": "40bd03513a3a61001be8f9ab4fef7736757a33167778bcfb218d3feae4c4ab13"
+      },
+      {
+        "path": "css-animation-gc-onehost/summary.json",
+        "bytes": 4185,
+        "sha256": "e16b223949cca41e7ffdfdedfd54387912808e3d9caee64002db60011f70ccaa"
+      }
+    ],
+    "omittedLargeMembers": [],
+    "archiveOrHeapSaved": false
+  },
+  "profileStoppedAfterSingleRun": true,
+  "sameProfileRetryDispatched": false,
+  "limits": [
+    "This Linux no-witness run does not negate the retained Mac source628 SVG failure or prove GC stability.",
+    "No SVG native control exists; the paired CSS records are independent controls.",
+    "No graph, target or retaining chain was obtained in this profile.",
+    "Whole artifact ZIP and any heap were not downloaded."
+  ]
+}

@@ -1,14 +1,36 @@
 # 开放 PR 处理台账
 
-## 2026-12-13 当前合入、主分支失败与剩余验收
+## 2026-12-13 当前整合、标准 CI 与剩余验收
 
 本轮 19 个 bubkoo 自有 PR 已合并，学习笔记清理提交为 `de79057`；`.learnings` 已清除且不再跟踪，开发依赖沿用 #668，未发布 npm。后续修复只保留一个整合草稿 [#669](https://github.com/bubkoo/html-to-image/pull/669)，未批量处理其他贡献者的 PR。
 
-本批最新生产代码提交 `b68c467`、源码树 `20e74a9` 已通过本地 lint、浏览器类型、完整构建及安装包消费者；新增休眠 paint 域的三引擎 HTTP SVG 构建包定向 **18／18** 通过。上批 `7062e89` 已有本地完整构建包 **454 通过／0 失败／2 既有跳过**、远端完整包 **457 通过／0 失败／2 跳过**。当前准确 UMD 为 195539 字节、SHA256 `441c7ac4a93df16a88ba4bdd11e4ece4437ceac74b5228bb1784a25bc5741f37`。本批远端完整 CI 已结束，结果见下段；最终手机输出仍待验。最近只读 USB 为 0，单次 Safari 会话也未能建立，已请求重连并清理自有驱动，未改电脑网络。
+本地新整合生产代码提交为 `a0f0bde`、源码树为 `ca9a1b7`；UMD 为 **200937 字节**、SHA256 `143e76a6115659c71acfe02cccd1824d14ba3272d4ce2484ec9c1c6e8d094206`。[本轮本地完整记录](evidence/remaining-integration-ca9-local/receipt.json)中 lint、build、浏览器类型、包消费者通过，完整构建包 **466 通过／0 失败／2 既有跳过**，包含新增字体重定向与父 HTML API 异 base 各 6 项。原 `pnpm test` 的 coverage **2575 通过／1 失败／60 跳过**继续保留：Chromium `capture-lifetime` 的第三次 `collectGarbage` 获取 runner frame 超时 1000ms，尚未到 WeakRef 判定；原 `&&` 因此未启动 source。这是工具命令超时，不是源码持有判定，原 test 退出码仍为 1。
 
-当前准确 head `1816161` 的[完整 CI 49004006223](https://github.com/bubkoo/html-to-image/actions/runs/49004006223)为 coverage **2465 通过／0 失败／60 跳过**、source **2343 通过／3 失败／60 跳过**、构建包 **457 通过／0 失败／2 跳过**，CodeQL 通过。三项 source 失败均为 Firefox 原三次 GC 后 native 已回收、captured 未回收：两项 CSS 动画及一项根留白快照；不据此认定新增源码回归或像素失败。实际 tested merge `05ea7e6` 的父提交是 master `2ba8758` 与 head `1816161`，生产源码树同为 `20e74a9`；[准确回执和终态日志](evidence/remaining-integration-181-ci/receipt.json)保留原始失败，#669 继续草稿。
+随后报告配置提交 `c0cfdea` 仅增加 `coverage.reportOnFailure:true`。已核已安装 Vitest 5.0.5 的类型及实现：测试结束后保留数据并输出报告，增加报表 I/O／结束后回调，GC、断言、期限及失败退出码不变；不保证崩溃也有报告。原未开始的 source 首次执行为 **2457 通过／0 失败／60 跳过**；新增开关后仅执行一次 coverage，得到 **2576 通过／0 失败／60 跳过**及真实 LCOV。两次各 408 项输入前后字节相同，生产源码树与 UMD 不变；后一次绿色不抹去原超时或旧生命周期失败。#669 仍为草稿，手机与新远端门禁分开验收，未发布 npm。
 
-同生产源码的[独立诊断记录](evidence/gc-current-source20e-diagnostics/index.json)没有取得当前持有路径：`49004256535` 复现两项 CSS 失败，但原生堆分析约 5.5 秒后返回，已超过客户端原定约 1.55 秒的操作期限，晚到属性只被释放，图未保存；这是取证通道缺口，不是产品根因。随后只在诊断分支修正晚到结果归档；一次浅克隆前置失败未运行任何测试，另一次 CSS 通过而留白失败。补上留白的判定后观察点后，同一配置预定的两次采样（`49009864527`、`49011033033`）均原断言全过、未请求堆；两次已结束，不继续同配置循环。原三次 GC、严格断言和判定期限未放宽，观察版通过不能抹去标准 CI 的三项失败，也未验证晚到取证已实际成功。
+[本批真实 LCOV 复算](evidence/remaining-integration-ca9-codecov.json)为 **4762 full／296 miss／502 partial／5560 行＝85.64748%**；实际 master `2ba8758` 改动行的 patch 估计为 **1404／1627＝86.29379%**。旧 `89ba327` 按相同算法与实际 master diff 可精确重现远端 **80.71066%／266 行未完整覆盖**，说明 patch 使用实际 master，project 的旧比较基线才是 `befce38`。以显示目标 88.14% 和当前分母计算，project／patch 分别还需 139／31 行达到 full；这不是造测试的数量目标。未拼旧定向报告，未修改门槛或 ignore；以上是本地估计，新远端 Codecov 仍待实际检查。
+
+本轮[修复前后小证据](evidence/remaining-integration-ca9-regressions/index.json)包含：SVG 隔离测量保留真实源 base 后，原 267 项中的 11 失败消除，加 6 项 base／CSP 控制共 **273 通过**；真实字体 CSS 302 后错目录请求修正，源码 **12 项新合同＋72 项相关检查通过**，ESM／UMD 三引擎 6 项同合同已在整合包通过；SVG 调用状态在成功、失败和取消后关闭，最终同字节对照为旧版 **0／15→15／15**、该修复分支最终相关包 **54 通过**。这 15 项覆盖成功／错误释放 6 项与取消关闭 9 项；旧版取消项先在退役回调行为处失败，不能将全部 15 红都称为已证回收失败，也不以定向合同替代整套验收；693 项相关源码结果早于最终 lint 清理／断言并行调整，不作为最终字节的完整验收。旧 Mac 单源失败图、原生命周期失败及 legacy fallback 与原生像素的区别继续保留。
+
+上一远端生产代码提交为 `89ba327`、生产源码树为 `628d31b8`；其本地 lint、源码／浏览器类型、完整构建和安装包消费者已通过。该批 UMD 为 **194901 字节**、SHA256 `03463da372ca0c18dc66f17e484886f8532b98b118795c394be1fbcb8974d43e`。尚未合并 #669，未发布 npm。
+
+`89ba327` 的[准确验证（自动 PR CI 49021176604）](https://github.com/bubkoo/html-to-image/actions/runs/49021176604)与 CodeQL 均首次运行通过：coverage **2468 通过／0 失败／60 跳过**，source **2349 通过／0 失败／60 跳过**，构建包 **457 通过／0 失败／2 既有跳过**。实际 tested merge `808a2c7` 的父提交为 master `2ba8758` 与 head `89ba327`，源码树同为 `628d31b8`；[准确回执与终态摘要](evidence/remaining-integration-89-ci/receipt.json)记录新增 iframe iterator 用例三引擎、原 Firefox 两项 CSS 动画及一项根留白三次 GC 断言本轮通过，以及倍率／HTTP SVG 包检查。一次绿色不证明回收普遍稳定，旧失败仍保留。
+
+`89ba327` 的第三个合并门仍红：[Codecov 检查及基线链路回执](evidence/remaining-integration-89-codecov.json)为 patch **80.71066%／目标 88.14%**、266 条改动行未完整覆盖，project **83.88%**。本地 LCOV 按 DA／BRDA 行并集可精确复算远端 **4550 hit／376 miss／498 partial／5424 行**，不是 head 上传丢数据；但比较基线 `befce38` 落后实际 master 5 个提交。最新 master `2ba8758` 的 CI 原生字形／包像素失败，使默认 success 条件下的 Codecov 上传跳过，不能把旧基线的 88.14% 当成当前 master 的实测值。该阶段未改门槛或 ignore；后续整合的完整 coverage 结果见上方 `ca9a1b7` 记录。
+
+同 `89ba327` head／UMD 的[本地完整检查](evidence/remaining-integration-89-local/receipt.json)在独有的冻结依赖安装后为 coverage **2468 通过／0 失败／60 跳过**、source **2348 通过／1 失败／60 跳过**。唯一失败是 Firefox `svg-fragment-lifetime.test.ts:71`：原三次 GC 后缓存的 `collected=false`；它由同 realm 的 `createHTMLDocument` 创建源文档，**没有 native 对照**，后续像素断言未执行。本地完整构建包已有 **454 通过／0 失败／2 跳过**，与远端差异包含 master 的 3 项 React Flow；此前 651 条 provider 动态导入工具错误单独保留，不能替代这次真实 SVG 失败。本地真实红例继续保留，单次 Linux 观察见下段。
+
+该生产源码的[单次 Linux 手动诊断 49023560840](evidence/gc-svg-host-single-witness-49023560840.json)绑定诊断 head `284cc6e`／source `628d31b8`：原 `pnpm test` 仅运行一次，coverage **2468 通过／0 失败／60 跳过**、source **2349 通过／0 失败／60 跳过**，无 harness 错误。SVG 原测试通过，failure-only 的 single-source hook 未进入；没有单源 primary、堆请求或图，结论仍为 **no witness**，不能称单源取证通道已实测成功。40 个生产文件匹配 `89ba327`，411 项诊断输入前后字节相同，原 Firefox 整包与 3 份原生源码恢复、无残留自有浏览器进程。该 profile 已停止，不继续同配置 Linux 采样；这次通过不抹去上方 Mac SVG 失败，也不证明回收稳定。
+
+同生产源码的[单次 Mac-owned 单源诊断](evidence/gc-svg-host-macos-owned/receipt.json)随后真实复现：诊断 head `2493689`／source `628d31b8`，coverage **2467 通过／1 失败／60 跳过**，仍是 Firefox SVG 原三次 GC 后缓存 false；原 `&&` 使 source 阶段未运行。primary 仅 `capturedCollected:false`，没有 native 对照；这次及时取得匹配的原生图、唯一目标及 4 条 root 路径，已归档单个原快照，**不是 late 通道成功或产品修复**。40 个生产文件匹配 `89ba327`、413 项诊断输入前后相同，独有 Firefox 整包／3 份 Juggler 源码严格恢复，共享 Firefox 未修改、无残留自有浏览器进程。图仍含 weak／inspector 路径，尚不能把它们当成已证明的完整强持有链；Linux no-witness 与原本地红例均继续保留。
+
+[独立失败图与有界修复证据](evidence/gc-dom-collection-copy-20261213/receipt.json)绑定旧 source `20e74a9` 的诊断 `49015615923`：根留白原生已回收、captured 未回收，已保存真实图及单个原快照。全图读取与原生节点／census 交叉核验后，定位到 self-hosted `Array.from` 的 `kind: cacheir-object` 字段连接外部 Array Iterator，再到其 shape／base／source Window。固定 Firefox 157 源码证明该字段是 `GCPtr`／无条件 `TraceEdge`；ops 名称含 `Weak` 不能把字段判弱，另一个 `cacheir-weak-object` 是不同字段。C++ 上游 owner 和完整故障因果仍未证明。`89ba327` 因此将 **75 个 source／clone DOM 集合入口**改为原 `toArray` 的 length／index 复制；Map、Set、字符串、字节与私有序列化快照路径保留，未改原 GC 断言／次数／期限。真实 iframe iterator 负控的三引擎 **3 失败→3 通过**只证明迭代方法及输出保持，不能叙述成原间歇 GC 失败的确定性修复。
+
+本批手机输出仍待验：最近只读 USB 为 **0**，单次 Safari 会话未建立；自有 driver 已停止、无自有窗口，电脑网络未改。新 HTTP payload 仅已准备，尚未真机执行，不借旧 6／6 或旧 `018756c` 的 20／21 验收。
+
+此前准确 head `1816161` 的[完整 CI 49004006223](https://github.com/bubkoo/html-to-image/actions/runs/49004006223)为 coverage **2465 通过／0 失败／60 跳过**、source **2343 通过／3 失败／60 跳过**、构建包 **457 通过／0 失败／2 跳过**，CodeQL 通过。三项 source 失败均为 Firefox 原三次 GC 后 native 已回收、captured 未回收：两项 CSS 动画及一项根留白快照；不据此认定新增源码回归或像素失败。实际 tested merge `05ea7e6` 的父提交是 master `2ba8758` 与 head `1816161`，生产源码树同为 `20e74a9`；[准确回执和终态日志](evidence/remaining-integration-181-ci/receipt.json)保留原始失败，#669 继续草稿。
+
+此前 source `20e74a9` 的[五次独立诊断记录](evidence/gc-current-source20e-diagnostics/index.json)均未取得路径：`49004256535` 复现两项 CSS 失败，但原生堆分析约 5.5 秒后返回，已超过客户端原定约 1.55 秒的操作期限，晚到属性只被释放，图未保存；这是取证通道缺口，不是产品根因。随后只在诊断分支修正晚到结果归档；一次浅克隆前置失败未运行任何测试，另一次 CSS 通过而留白失败。补上留白的判定后观察点后，同一配置预定的两次采样（`49009864527`、`49011033033`）均原断言全过、未请求堆；两次已结束，不继续同配置循环。原三次 GC、严格断言和判定期限未放宽，观察版通过不能抹去标准 CI 的三项失败，也未验证晚到取证已实际成功。
 
 上一已完成的准确 head `fe53957` 的[完整 CI 49001953731](https://github.com/bubkoo/html-to-image/actions/runs/49001953731)为 coverage **2465 通过／0 失败／60 跳过**、source **2344 通过／2 失败／60 跳过**、构建包 **457 通过／0 失败／2 跳过**。两项失败均为 Firefox `css-animation-lifetime` 的首次绘制前及持有已 dispose 快照后的源文档回收断言：native 已回收、captured 未回收，不能解释为像素失败。WebKit 原生分数坐标 ESM/UMD、新 12 项倍率回归及 master 的 3 项 React Flow 均通过，CodeQL 通过。实际 tested merge `6d6e51f` 的父提交是 master `2ba8758` 与 head `fe53957`，生产源码树同为 `7062e89`；[小回执及终态日志](evidence/remaining-integration-fe-ci/receipt.json)保留准确身份。一次 coverage 绿色不证明回收问题已修复。
 
@@ -26,11 +48,11 @@
 
 内阴影修复仅对已证明覆盖画布的、不透明且受限的定位矩形，把零模糊、零扩展的 inset 阴影表达为克隆内纯色色条；复用一次私有 SVG 解析，不改公开 SVG、源节点或每次单绘制。真实桌面 WebKit 用例 **234 通道差异→0**，API/DPR1、2、3 的分支检查通过；该 `13b1983` 源码树的定向源码 **164 通过／1 平台跳过**、ESM/UMD 构建包 **30 通过**，lint、类型、构建和安装包消费者通过。最终远端结果以 [#669 checks](https://github.com/bubkoo/html-to-image/pull/669/checks) 的准确 head 为准，不借用旧绿色。
 
-原通用放大候选已撤出，因为会让同输入 Chromium 从零差变为 DPR2 **32**、DPR3 **92** 通道差异。独立原生截图确认相同几何在两引擎的像素落点不同后，新的[受限 Safari 兼容路径](evidence/webkit-fractional-grid-20261213.json) `e7ddf39`（源码树 `401a642`）只对已验证的 Safari 27.2、DPR2/3 和合格矩形快照启用；其它浏览器、未知样式或探测失败保留原路径。小探针在原路径已正确时撤回补偿，只缓存原始布尔结果。WebKit 四种 DPR／API 倍率组合从 **32、92、60、32** 通道差异归零，Chromium、Firefox 保持原路径零差；源码合同 **21／21**、ESM/UMD 构建包 **18／18** 通过，整合构建与原候选 11 个文件哈希一致。源码、公开 SVG、滚动位置及每次单源绘制不变。最终整树 CI 结果见上方 `1816161`，手机仍待本批复验，不称跨版本通用修复。
+原通用放大候选已撤出，因为会让同输入 Chromium 从零差变为 DPR2 **32**、DPR3 **92** 通道差异。独立原生截图确认相同几何在两引擎的像素落点不同后，新的[受限 Safari 兼容路径](evidence/webkit-fractional-grid-20261213.json) `e7ddf39`（源码树 `401a642`）只对已验证的 Safari 27.2、DPR2/3 和合格矩形快照启用；其它浏览器、未知样式或探测失败保留原路径。小探针在原路径已正确时撤回补偿，只缓存原始布尔结果。WebKit 四种 DPR／API 倍率组合从 **32、92、60、32** 通道差异归零，Chromium、Firefox 保持原路径零差；源码合同 **21／21**、ESM/UMD 构建包 **18／18** 通过，整合构建与原候选 11 个文件哈希一致。源码、公开 SVG、滚动位置及每次单源绘制不变。该阶段远端结果见上方 `89ba327`；本地新整合 `ca9a1b7` 的实际结果见顶部，手机仍待本批复验，不称跨版本通用修复。
 
 [此前真实 iPhone 验收](evidence/ios-remaining-integration-20261213.json)绑定 `018756c` 源码树及准确 UMD，标准模式、DPR3 原生裁剪无缩放：**20／21 通过**，11 项根留白、6 项 mask、文字两项与阴影均通过；分数坐标仍有 **92 通道差异**。与[旧 19／21 记录](evidence/ios-remaining-integration-20261212.json)使用完全相同的原生阴影参照，阴影 **2106→0**。留白/mask 比较按 fixture 底色合成并独立核验导出 alpha；原生滚动直接比较原始 RGBA。字体为同字节 data URL，真实 HTTP 外部 SVG 仍未验收。补充 ESM 原生策略探针在本离线文档返回 page，因此新 file-only 分支未启用；额外锁资源后的无效诊断已排除。仅关闭验证过归属的自有窗口，释放会话及驱动，电脑网络设置未改。
 
-[旧 28 项元数据回读](evidence/old-pr-current-readback-20261212.json)为 **27 open、#398 closed/unmerged、0 merged**；没有以状态比较代替代码与行为验收。#398 的可信点击、新标签和清理已有[旧准确 UMD 的有界真机验收](evidence/ios-integrated-acceptance.json)，不重复列为从未完成，也不借给新整树。[12-12／de790 历史机器审计](evidence/open-pr-current-audit.json)的外部 SVG、原生滚动像素、根布局、源文档生命周期是四类验收工作，并非四个缺陷或四个旧 PR。下方较早的分支状态仅代表当时结果。
+[旧 28 项元数据回读](evidence/old-pr-current-readback-20261212.json)为 **27 open、#398 closed/unmerged、0 merged**；没有以状态比较代替代码与行为验收。#398 的可信点击、新标签和清理已有[旧准确 UMD 的有界真机验收](evidence/ios-integrated-acceptance.json)，不重复列为从未完成，也不借给新整树。[12-12／de790 历史机器审计](https://github.com/bubkoo/html-to-image/blob/18161619f9fbd1ca4aeec3ab5380255a9dd87f63/docs/evidence/open-pr-current-audit.json)（该文件在当前稀疏 checkout 未展开）的外部 SVG、原生滚动像素、根布局、源文档生命周期是四类验收工作，并非四个缺陷或四个旧 PR。下方较早的分支状态仅代表当时结果。
 
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 
