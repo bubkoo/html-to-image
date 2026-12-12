@@ -11,6 +11,7 @@ import { resourcePolicyServer } from './test/browser/fixtures/resource-policy-se
 import { scrollbarStyleResourcesServer } from './test/browser/fixtures/scrollbar-style-resources-server.mjs'
 import { captureGCFailureHeap } from './test/browser/gc-failure.mjs'
 import { getGCRunnerFrame } from './test/browser/gc-frame.mjs'
+import { recordFirefoxGCWitness } from './test/browser/firefox-gc-witness.mjs'
 
 const names = ['chromium', 'firefox', 'webkit'] as const
 const selected = process.env.TEST_BROWSER
@@ -43,6 +44,10 @@ const svgStyleBlobStops = new Map<string, () => void>()
 
 export default defineConfig({
   define: {
+    __CSS_ANIMATION_GC_WITNESS__: JSON.stringify(
+      process.platform === 'linux' &&
+        process.env.CSS_ANIMATION_GC_WITNESS === '1',
+    ),
     __GC_OBSERVER_DIAGNOSTICS__: JSON.stringify(
       process.env.GC_OBSERVER_DIAGNOSTICS === '1',
     ),
@@ -131,6 +136,9 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       commands: {
+        async recordCSSAnimationGCWitness({ page }, request) {
+          await recordFirefoxGCWitness(page, request)
+        },
         async recordReferenceOnlyLifetime({ page }, record: string) {
           if (process.env.GC_REFERENCE_PROBE !== '1') return
           const primary = JSON.parse(record)

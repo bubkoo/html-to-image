@@ -8,7 +8,11 @@
   "sameFixtureBefore": {
     "failed": 9,
     "passed": 3,
-    "engines": ["chromium", "firefox", "webkit"],
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
     "normalDecodedVideoControlsPassed": 3
   },
   "sameFixtureAfter": {
@@ -19,14 +23,24 @@
     "coverage": 1234,
     "source": 1115,
     "packages": 162,
-    "inheritedSkips": [4, 4],
+    "inheritedSkips": [
+      4,
+      4
+    ],
     "lintBuildTypesTarballConsumers": "passed",
     "scope": "working-tree input hashes later match committed ea97a25; local smoke HEAD metadata was the parent before commit"
   },
   "desktopNative": {
     "pairs": 18,
-    "formats": ["esm", "umd"],
-    "modes": ["empty", "selected", "play-pause"],
+    "formats": [
+      "esm",
+      "umd"
+    ],
+    "modes": [
+      "empty",
+      "selected",
+      "play-pause"
+    ],
     "allRGBAChannelsPerCase": 11264,
     "differentChannels": 0,
     "sourceBeforeAfterExact": true,
@@ -68,7 +82,10 @@
   },
   "posterHistory": {
     "scope": "same recorded public state in separate controlled WebKit scenes; not a proof about every possible browser API",
-    "comparedStates": ["webkit-poster", "webkit-poster-play-pause"],
+    "comparedStates": [
+      "webkit-poster",
+      "webkit-poster-play-pause"
+    ],
     "recordedStateKeys": [
       "readyState",
       "currentSrc",
@@ -83,8 +100,18 @@
       "currentTime"
     ],
     "sameRecordedState": true,
-    "initialNativeCenter": [255, 0, 0, 255],
-    "afterPlayPauseNativeCenter": [0, 0, 255, 255],
+    "initialNativeCenter": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "afterPlayPauseNativeCenter": [
+      0,
+      0,
+      255,
+      255
+    ],
     "automaticPosterFallbackNotShipped": true
   },
   "remaining": [
@@ -163,7 +190,10 @@
         "coveragePassed": 1234,
         "sourcePassed": 1115,
         "packagesPassed": 162,
-        "inheritedSkips": [4, 4]
+        "inheritedSkips": [
+          4,
+          4
+        ]
       },
       "codeql": {
         "run": 43676719916,
@@ -181,7 +211,10 @@
       "coverage": 1234,
       "source": 1115,
       "packages": 162,
-      "inheritedSkips": [4, 4],
+      "inheritedSkips": [
+        4,
+        4
+      ],
       "allChecks": "success",
       "reviews": 0,
       "unresolvedThreads": 0,

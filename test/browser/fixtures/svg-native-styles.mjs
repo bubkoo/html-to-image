@@ -443,6 +443,17 @@ export async function checkSVGNativeStyles(api, name, readNative, record) {
       '<use href="/test/browser/fixtures/svg-styles/whole-style.svg#icon" width="20" height="20"/>'
     document.body.append(wholeControl)
   }
+  let nestedControl
+  if (name === 'nested-external') {
+    // The outer file's green fallback can have a BBox before its nested SVG
+    // has loaded. This known dependency has inline CSS only: a native use
+    // proves the browser has consumed that document and its target symbol.
+    nestedControl = document.createElementNS(namespace, 'svg')
+    nestedControl.style.cssText = 'position:absolute;left:-9999px;opacity:0'
+    nestedControl.innerHTML =
+      '<use href="/test/browser/fixtures/svg-styles/file-media-active.svg#icon" width="20" height="20"/>'
+    document.body.append(nestedControl)
+  }
   const requests = []
   const renderer = api.createRenderer({
     pixelRatio: 1,
@@ -459,6 +470,7 @@ export async function checkSVGNativeStyles(api, name, readNative, record) {
   try {
     const uses = Array.from(root.querySelectorAll('use'))
     if (wholeControl) uses[0] = wholeControl.querySelector('use')
+    if (nestedControl) uses.push(nestedControl.querySelector('use'))
     const samples = wholeControl ? uses.map(() => []) : undefined
     await Promise.all(
       uses.map(async (use, index) => {
@@ -576,6 +588,7 @@ export async function checkSVGNativeStyles(api, name, readNative, record) {
     outsideStyle?.remove()
     disabledSheet?.remove()
     wholeControl?.remove()
+    nestedControl?.remove()
     loadedFontSheet?.remove()
     opaqueSheet?.remove()
     root.remove()

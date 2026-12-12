@@ -26,4 +26,6 @@ yarn-error.log
 npm-debug.log
 lerna-debug.log
 pnpm-lock.yaml
+
+# Frozen evidence bytes and their published hashes must stay unchanged.
 docs/evidence/
