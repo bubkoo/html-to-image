@@ -500,6 +500,14 @@ export function createSVGStyleEnvironment(
   source: Document,
   signal?: AbortSignal,
 ) {
+  // Set the trusted source base before CSP forbids later bases. The frame stays
+  // in the library page without retaining or modifying the source document.
+  const baseURI = readDocumentProperty(source, 'baseURI')
+  const baseHref = baseURI
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
   const width =
     readOptionalDOMProperty(
       readDocumentProperty(source, 'defaultView'),
@@ -649,6 +657,10 @@ export function createSVGStyleEnvironment(
                 )('meta[data-svg-style-policy]')
               )
                 return
+              if (readDocumentProperty(result, 'baseURI') !== baseURI)
+                throw new Error(
+                  'SVG style environment could not preserve the source base URI',
+                )
               const fontSet = readDocumentProperty(
                 result,
                 'fonts',
@@ -681,7 +693,7 @@ export function createSVGStyleEnvironment(
           writeDOMProperty(
             ownFrame,
             'srcdoc',
-            `<!doctype html><meta data-svg-style-policy http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' data:; img-src blob:; font-src data:; base-uri 'none'; form-action 'none'"><style>html,body{margin:0;overflow:hidden}</style><body></body>`,
+            `<!doctype html><base href="${baseHref}"><meta data-svg-style-policy http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' data:; img-src blob:; font-src data:; base-uri 'none'; form-action 'none'"><style>html,body{margin:0;overflow:hidden}</style><body></body>`,
           )
           readDOMMethod(
             readDocumentProperty(document, 'documentElement'),
