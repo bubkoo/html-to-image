@@ -1,5 +1,10 @@
 name: 🏷️　Label(Patch Size)
-on: pull_request_target
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+concurrency:
+  group: pr-size-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -15,7 +20,7 @@ jobs:
         with:
           github-token: "${{ env.bot_token }}"
           script: |
-            if (!['opened', 'synchronize'].includes(context.payload.action)) return
+            if (!['opened', 'synchronize', 'reopened'].includes(context.payload.action)) return
             if (process.env.IGNORED !== '!.gitignore\npnpm-lock.yaml') {
               throw new Error('Unsupported patch-size ignore configuration')
             }
