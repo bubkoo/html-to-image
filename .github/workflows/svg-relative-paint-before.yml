@@ -1,0 +1,44 @@
+name: SVG relative paint before
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  relative-paint-before:
+    if: >-
+      github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/codex/svg-relative-paint-origin')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HTML_TO_IMAGE_SMOKE_PORT: '4213'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Record explicit diagnostic revision
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Diagnostic checkout: $(git rev-parse HEAD)"
+          echo "Diagnostic source tree: $(git rev-parse HEAD:src)"
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm run build
+      - run: pnpm run test:browser:types
+      - name: Native before and candidate capability only
+        run: pnpm exec playwright test --config playwright.relative-paint.config.ts
+      - name: Upload original browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: svg-relative-paint-before
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore

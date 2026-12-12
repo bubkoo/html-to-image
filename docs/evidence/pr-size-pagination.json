@@ -31,9 +31,7 @@
     "status": "implemented-locally-and-dry-run-verified-not-committed",
     "branch": "codex/pr-size-pagination",
     "baseCommit": "f8d1c4b1abb7decf143fdf418ad08fa8b22bd309",
-    "trackedChanges": [
-      ".github/workflows/pr-label-patch-size.yml"
-    ],
+    "trackedChanges": [".github/workflows/pr-label-patch-size.yml"],
     "originalFailure": {
       "head": "b921bf7877eca62c46bd06deffdb22cdbf63c314",
       "workflow": "Label(Patch Size), not behavioral CI",
@@ -55,10 +53,7 @@
         "500": "XL",
         "1000": "XXL"
       },
-      "actions": [
-        "opened",
-        "synchronize"
-      ],
+      "actions": ["opened", "synchronize"],
       "labels": "Keep unrelated labels; add missing desired size label before removing stale size/*; do not rewrite already-correct label or create/update label color.",
       "existingSizeColorSnapshot": "ededed"
     },
@@ -78,11 +73,7 @@
       "head": "a2caa9df24cdfaac5f54ee59ff61696b3de8bdfb",
       "base": "877c476888bbc2146a15d3c673f7a3385f3b9ddb",
       "files": 128,
-      "pageCounts": [
-        100,
-        28,
-        0
-      ],
+      "pageCounts": [100, 28, 0],
       "additions": 44344,
       "deletions": 216,
       "excludedFiles": [
@@ -145,5 +136,9 @@
     "fullThirdPartySourceOrReadmeIncluded": false,
     "phonePrivateFoldersTraversedOrIncluded": false,
     "scope": "Explicit file allowlist; secret/URL pattern scan, not a guarantee to detect arbitrary secrets."
+  },
+  "publishedVerifier": {
+    "sha256": "880e5497243638a997760c80f300e623f7b9a47b0bd1e04cbcbcca6f6e4dbf73",
+    "note": "Normal-hook formatted publication copy; original verify-archive.mjs remains byte-identical inside the indexed raw archive."
   }
 }
