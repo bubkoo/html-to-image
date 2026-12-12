@@ -11,7 +11,7 @@
   "include": [
     "src/**/*.ts",
     "vitest.browser.config.mts",
-    "playwright.config.ts",
+    "playwright*.config.ts",
     "test/browser-unit/**/*.ts",
     "test/browser/**/*.ts",
     "test/spec/**/*.ts"

@@ -1,15 +1,10 @@
 name: SVG relative paint before
-on:
-  pull_request:
-    branches:
-      - codex/svg-paint-url-tokens
-    types: [opened, synchronize, reopened]
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
   relative-paint-before:
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/svg-relative-paint-origin'
+    if: github.ref == 'refs/heads/codex/svg-relative-paint-origin'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -19,14 +14,11 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify exact diagnostic source
+      - name: Record explicit diagnostic revision
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^2)" = "${{ github.event.pull_request.head.sha }}"
-          echo "Tested checkout: $(git rev-parse HEAD)"
-          echo "PR head in tested merge: $(git rev-parse HEAD^2)"
-          echo "Tested source tree: $(git rev-parse HEAD:src)"
-          test "$(git rev-parse HEAD:src)" = "d0e834c5f5e46aab98db7d50fd1ed46cfc1c3605"
+          echo "Diagnostic checkout: $(git rev-parse HEAD)"
+          echo "Diagnostic source tree: $(git rev-parse HEAD:src)"
       - uses: pnpm/action-setup@v4
         with:
           run_install: false
@@ -39,7 +31,7 @@ jobs:
       - run: pnpm run build
       - run: pnpm run test:browser:types
       - name: Native before and candidate capability only
-        run: pnpm exec playwright test --config playwright.config.ts --grep 'relative paint base'
+        run: pnpm exec playwright test --config playwright.relative-paint.config.ts
       - name: Upload original browser report
         if: always()
         uses: actions/upload-artifact@v4
