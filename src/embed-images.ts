@@ -1,3 +1,4 @@
+import { serializeMaskRules } from './style-serialization.js'
 import {
   hasDOMProperty,
   readDOMMethod,
@@ -22,12 +23,13 @@ async function embedProp(
   const propValue = readDOMMethod(style, 'getPropertyValue')(propName)
   if (propValue) {
     const cssString = await embedResources(propValue, baseURI, options)
-    readDOMMethod(style, 'setProperty')(
-      propName,
-      cssString,
-      readDOMMethod(style, 'getPropertyPriority')(propName),
-    )
-    return true
+    if (cssString !== propValue)
+      readDOMMethod(style, 'setProperty')(
+        propName,
+        cssString,
+        readDOMMethod(style, 'getPropertyPriority')(propName),
+      )
+    return cssString !== propValue
   }
   return false
 }
@@ -37,13 +39,30 @@ async function embedBackground(
   baseURI: string,
   options: Options,
 ) {
-  if (!style) return
-  ;(await embedProp('background', style, baseURI, options)) ||
-    (await embedProp('background-image', style, baseURI, options))
-  ;(await embedProp('mask', style, baseURI, options)) ||
-    (await embedProp('-webkit-mask', style, baseURI, options)) ||
-    (await embedProp('mask-image', style, baseURI, options)) ||
-    (await embedProp('-webkit-mask-image', style, baseURI, options))
+  if (!style) return false
+  // A shorthand write resets properties absent from its serialization. In
+  // particular mask resets mask-border, even when the URL did not change.
+  const background = await embedProp(
+    'background-image',
+    style,
+    baseURI,
+    options,
+  )
+  const mask = await embedProp('mask-image', style, baseURI, options)
+  const webkitMask = await embedProp(
+    '-webkit-mask-image',
+    style,
+    baseURI,
+    options,
+  )
+  const border = await embedProp('mask-border-source', style, baseURI, options)
+  const webkitBorder = await embedProp(
+    '-webkit-mask-box-image-source',
+    style,
+    baseURI,
+    options,
+  )
+  return background || mask || webkitMask || border || webkitBorder
 }
 
 interface EmbedContext {
@@ -88,9 +107,8 @@ async function embedStyleRules(
         Array.from(rules).map(async (rule) => {
           if (readDOMProperty(rule, 'type') === CSSRule.STYLE_RULE) {
             const style = readDOMProperty(rule as CSSStyleRule, 'style')
-            const before = readDOMProperty(style, 'cssText')
-            await embedBackground(style, baseURI, options)
-            changed = changed || before !== readDOMProperty(style, 'cssText')
+            changed =
+              (await embedBackground(style, baseURI, options)) || changed
           }
           if (hasDOMProperty('cssRules', rule)) {
             await visit(readDOMProperty(rule as CSSGroupingRule, 'cssRules'))
@@ -103,9 +121,7 @@ async function embedStyleRules(
       writeDOMProperty(
         node,
         'textContent',
-        Array.from(readDOMProperty(sheet, 'cssRules'))
-          .map((rule) => readDOMProperty(rule, 'cssText'))
-          .join('\n'),
+        serializeMaskRules(readDOMProperty(sheet, 'cssRules')),
       )
     }
   } finally {

@@ -1,3 +1,4 @@
+import { preserveMaskAttributes } from './style-serialization.js'
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import type { Options } from './types.js'
@@ -276,7 +277,11 @@ export async function svgToDataURL(
   transform?: (svg: SVGElement) => SVGElement | undefined,
 ): Promise<string> {
   return Promise.resolve()
-    .then(() => new XMLSerializer().serializeToString(transform?.(svg) || svg))
+    .then(() => {
+      const output = transform?.(svg) || svg
+      preserveMaskAttributes(output)
+      return new XMLSerializer().serializeToString(output)
+    })
     .then((xml) =>
       // eslint-disable-next-line no-control-regex
       xml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''),
