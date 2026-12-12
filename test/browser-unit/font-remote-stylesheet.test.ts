@@ -1,67 +1,22 @@
 import { expect, test } from 'vitest'
 import * as api from '../../src'
 
+const fixtureURL = '/test/browser/fixtures/font-remote-stylesheet.mjs'
+
 async function withRemoteFont(
   run: (source: HTMLDivElement, base: URL) => Promise<void>,
 ) {
-  const id = crypto.randomUUID()
-  const prefix = `/test/browser/resource-policy/${id}/`
-  const family = `RedirectMetrics_${id.replace(/-/g, '')}`
-  const origin = new URL(location.href)
-  origin.port = String(Number(origin.port) + 1)
-  const base = new URL(prefix + 'font-stylesheet/', origin)
-  const setup = await fetch(prefix + 'setup', { method: 'POST' })
-  expect(setup.ok).toBe(true)
-  const link = document.createElement('link')
-  link.rel = 'stylesheet'
-  link.href = new URL('entry.css', base).href
-  const loaded = new Promise<void>((resolve, reject) => {
-    link.onload = () => resolve()
-    link.onerror = () => reject(new Error('Native remote stylesheet failed'))
-  })
-  const source = document.createElement('div')
-  source.style.cssText = `width:40px;height:20px;background:white;color:red;font:20px/20px ${family}`
-  source.textContent = 'A'
-  document.head.append(link)
-  document.body.append(source)
-  try {
-    await loaded
-    const fonts = await document.fonts.load(`20px ${family}`)
-    expect(fonts.length).toBeGreaterThan(0)
-    // A real no-CORS stylesheet is unreadable even though its server allows
-    // the separate capture fetch. This enters the remote CSS path naturally.
-    expect(() => link.sheet!.cssRules).toThrow()
-    await run(source, base)
-  } finally {
-    link.onload = null
-    link.onerror = null
-    link.remove()
-    source.remove()
-    await fetch(prefix + 'cleanup', { method: 'POST' })
-  }
+  const fixture = await import(/* @vite-ignore */ fixtureURL)
+  await fixture.withRemoteFont(run)
 }
 
 test('remote nested font CSS resolves its font from the actual redirect response URL', async () => {
-  await withRemoteFont(async (source, base) => {
-    const before = source.outerHTML
-    const requested: string[] = []
-    const warnings: string[] = []
-    const svg = await api.toSvg(source, {
-      pixelRatio: 1,
-      resources: {
-        resolve: ({ url, kind }) => {
-          if (kind === 'font') requested.push(url)
-          return undefined
-        },
-      },
-      onEvent: (event) => {
-        if (event.type === 'warning') warnings.push(event.diagnostic.resource)
-      },
-    })
-    expect(requested).toEqual([new URL('final/font.ttf', base).href])
-    expect(warnings).toEqual([])
-    expect(decodeURIComponent(svg)).toContain('data:font/ttf;base64,')
-    expect(source.outerHTML).toBe(before)
+  const fixture = await import(/* @vite-ignore */ fixtureURL)
+  expect(await fixture.checkRemoteFontStylesheet(api)).toEqual({
+    fonts: 1,
+    warnings: 0,
+    fontEmbedded: true,
+    sourceUnchanged: true,
   })
 })
 
