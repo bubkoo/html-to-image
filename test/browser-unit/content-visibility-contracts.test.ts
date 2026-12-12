@@ -1,0 +1,60 @@
+import { expect, test } from 'vitest'
+import { commands, server } from 'vitest/browser'
+import * as api from '../../src'
+
+const moduleURL = '/test/browser/fixtures/content-visibility-contracts.mjs'
+
+async function readNative(id: string) {
+  const image = new Image()
+  image.src =
+    'data:image/png;base64,' + (await commands.screenshotScrollSource('#' + id))
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const context = canvas.getContext('2d')!
+  context.drawImage(image, 0, 0)
+  return context.getImageData(0, 0, canvas.width, canvas.height)
+}
+
+;[
+  'comments-strings-list',
+  'link-fallback',
+  'visibility-variable-fallback',
+  'containment-variable-fallback',
+  'style-observer-fallback',
+  'pseudo-fallback',
+].forEach((kind) => {
+  test(`content visibility contract ${kind}`, async () => {
+    const fixture = await import(/* @vite-ignore */ moduleURL)
+    const result = await fixture.checkContentVisibilityContract(
+      api,
+      kind,
+      readNative,
+      async (record: unknown) => {
+        await commands.recordScrollbarBoxEvidence(
+          JSON.stringify({
+            ...(record as Record<string, unknown>),
+            engine: server.browser,
+            kind: 'visibility-contract-' + kind,
+          }),
+        )
+      },
+    )
+    expect(result.sourceActive).toBe(true)
+    expect(result.sourceUnchanged).toBe(true)
+    expect(result.visibilityAtHook).toBe('auto')
+    expect(result.unrelatedBytesPreserved).toBe(true)
+    expect(result.linkPreserved).toBe(true)
+    if (kind === 'comments-strings-list') {
+      expect(result.privateCascade).toBe(true)
+      expect(result.differentChannels).toBe(0)
+      expect(result.alphaDifferentPixels).toBe(0)
+    } else {
+      // Unknown grammar/source is a whole-plan fallback, not a pixel repair.
+      expect(result.privateCascade).toBe(false)
+      expect(result.userSheetPreserved).toBe(true)
+      expect(result.allTargetDeclarationsPreserved).toBe(true)
+    }
+  })
+})

@@ -38,6 +38,9 @@ const nativeCases = [
   'grid-item',
   'contained-relative-child',
   'empty-prefix',
+  'nested-empty-prefix',
+  'nested-text-barrier',
+  'nested-whitespace-barrier',
   'fieldset-content',
   'important-root',
   'important-child',
@@ -121,6 +124,9 @@ const cascadeCases = [
   'child-shorthand',
   'unknown-layer',
   'unknown-style-attribute',
+  'removed-style-new16',
+  'unknown-late-layer',
+  'unknown-late-duplicate',
 ]
 
 cascadeCases.forEach((kind) => {
@@ -136,6 +142,14 @@ cascadeCases.forEach((kind) => {
     )
     expect(result.sourceUnchanged).toBe(true)
     expect(result.rawStyleAtHook).toBe(true)
+    if (
+      kind === 'removed-style-new16' ||
+      kind === 'unknown-late-layer' ||
+      kind === 'unknown-late-duplicate'
+    ) {
+      expect(result.authorStylePreserved).toBe(true)
+      expect(result.hasPrivateMath).toBe(false)
+    }
     if (kind.startsWith('unknown-')) {
       // A safety negative: desired native rendering STILL fails. Not a fix.
       expect(result.differentChannels).toBeGreaterThan(0)

@@ -41,6 +41,9 @@ export const rootLayoutCases = [
   ['grid-item', 'display:block', 'display:grid', true],
   ['contained-relative-child', 'display:flow-root', '', true],
   ['empty-prefix', 'display:block', 'display:block', true],
+  ['nested-empty-prefix', 'display:block', 'display:block', true],
+  ['nested-text-barrier', 'display:block', 'display:block', true],
+  ['nested-whitespace-barrier', 'display:block', 'display:block', true],
   ['fieldset-content', 'display:block;min-inline-size:0', '', true],
   ['important-root', 'margin:16px'],
   ['important-child', 'display:block', '', true],
@@ -84,6 +87,27 @@ function createScene(entry) {
     const empty = document.createElement('div')
     empty.style.cssText = 'height:0;min-height:0;margin:0 0 12px'
     root.prepend(empty)
+  }
+  if (entry[0].startsWith('nested-') && entry[0] !== 'nested-fieldset') {
+    const prefix = document.createElement('div')
+    prefix.setAttribute('data-collapse-prefix', '')
+    prefix.style.cssText =
+      'display:block;height:0;min-height:0;margin:0 0 12px;border:0;padding:0;font-size:0;line-height:8px'
+    const inner = document.createElement('div')
+    inner.style.cssText =
+      'display:block;height:0;min-height:0;margin:0;border:0;padding:0'
+    prefix.append(
+      document.createTextNode(' '),
+      document.createComment('prefix'),
+      inner,
+    )
+    if (entry[0] === 'nested-text-barrier')
+      inner.append(document.createTextNode('x'))
+    if (entry[0] === 'nested-whitespace-barrier') {
+      inner.style.whiteSpace = 'pre'
+      inner.append(document.createTextNode(' '))
+    }
+    root.prepend(prefix)
   }
   if (entry[0] === 'important-root' || entry[0] === 'important-child') {
     const style = document.createElement('style')
@@ -349,6 +373,9 @@ export const rootMarginCascadeCases = [
   'child-shorthand',
   'unknown-layer',
   'unknown-style-attribute',
+  'removed-style-new16',
+  'unknown-late-layer',
+  'unknown-late-duplicate',
 ]
 
 export async function checkRootMarginCascade(api, kind, readNative, record) {
@@ -428,6 +455,7 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       'selected-margin',
       'selected-no-margin',
       'initially-unmatched',
+      'removed-style-new16',
     ].includes(kind)
   )
     margin = 16
@@ -458,7 +486,7 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
   const oracle = createOracle('-oracle', margin)
   const priorOracle = unsupported ? createOracle('-prior', 24) : undefined
   if (priorOracle) priorOracle.style.left = '170px'
-  let baselineMargin, rawStyleAtHook
+  let baselineMargin, rawStyleAtHook, authorStyleText
   const options = { pixelRatio: 1, skipFonts: true }
   if (kind === 'selected-margin') options.includeStyleProperties = ['margin']
   if (kind === 'selected-no-margin') options.includeStyleProperties = []
@@ -482,6 +510,18 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       copy.querySelector('style').textContent = copy
         .querySelector('style')
         .textContent.replace('24px', '16px')
+    if (kind === 'removed-style-new16') {
+      copy.querySelector('style').remove()
+      const style = copy.ownerDocument.createElement('style')
+      authorStyleText = `#${copy.id}{margin:16px!important}`
+      style.textContent = authorStyleText
+      copy.append(style)
+    }
+    if (kind === 'unknown-late-layer' || kind === 'unknown-late-duplicate') {
+      authorStyleText =
+        kind === 'unknown-late-layer' ? `@layer late{${css}}` : css + css
+      copy.querySelector('style').textContent = authorStyleText
+    }
     if (kind === 'new-rule16') {
       const style = copy.ownerDocument.createElement('style')
       style.textContent = `#${copy.id}{margin:16px!important}`
@@ -553,6 +593,14 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       hasPrivateMath: decodeURIComponent(
         svg.slice(svg.indexOf(',') + 1),
       ).includes('--hti-'),
+      authorStylePreserved:
+        authorStyleText == null ||
+        new DOMParser()
+          .parseFromString(
+            decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+            'image/svg+xml',
+          )
+          .querySelector('style')?.textContent === authorStyleText,
       userAgent: navigator.userAgent,
     }
     if (record) {
