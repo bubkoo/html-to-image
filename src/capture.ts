@@ -65,6 +65,9 @@ export async function createCapture(
       await ensureSVGSymbols(node as HTMLElement, root, options)
       task.clearInheritedStyles()
       await embedWebFonts(root, options, node)
+      task.cssAnimations.prepareSources(root, (copy) =>
+        task.getCloneSource(copy),
+      )
       task.clearCloneSources()
       task.check()
       await embedImages(root, options)
@@ -77,6 +80,7 @@ export async function createCapture(
             height,
             cloneDocument,
             task.getClonedStyles(),
+            task.getSVGTransform(),
           ),
           width,
           height,

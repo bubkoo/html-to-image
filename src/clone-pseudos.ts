@@ -1,3 +1,5 @@
+import type { Options } from './types.js'
+import { getTask } from './task.js'
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { uuid, getStyleProperties } from './util.js'
@@ -46,6 +48,7 @@ function clonePseudoElement<T extends HTMLElement>(
   clonedNode: T,
   pseudo: Pseudo,
   selected?: readonly string[],
+  options?: Options,
 ) {
   const style = readDOMMethod(
     readDocumentProperty(
@@ -54,6 +57,15 @@ function clonePseudoElement<T extends HTMLElement>(
     ) || window,
     'getComputedStyle',
   )(nativeNode, pseudo)
+  const animationState = options && getTask(options)?.cssAnimations
+  const animationPseudo = pseudo === ':before' ? '::before' : '::after'
+  animationState?.observe(
+    nativeNode,
+    clonedNode,
+    style,
+    selected,
+    animationPseudo,
+  )
   const content = readDOMMethod(style, 'getPropertyValue')('content')
   if (content === '' || content === 'none') {
     return
@@ -76,13 +88,20 @@ function clonePseudoElement<T extends HTMLElement>(
     'appendChild',
   )(getPseudoElementStyle(className, pseudo, style, selected))
   readDOMMethod(clonedNode, 'appendChild')(styleElement)
+  animationState?.rememberPseudo(
+    clonedNode,
+    animationPseudo,
+    styleElement,
+    `.${className}:${pseudo}`,
+  )
 }
 
 export function clonePseudoElements<T extends HTMLElement>(
   nativeNode: T,
   clonedNode: T,
   selected?: readonly string[],
+  options?: Options,
 ) {
-  clonePseudoElement(nativeNode, clonedNode, ':before', selected)
-  clonePseudoElement(nativeNode, clonedNode, ':after', selected)
+  clonePseudoElement(nativeNode, clonedNode, ':before', selected, options)
+  clonePseudoElement(nativeNode, clonedNode, ':after', selected, options)
 }

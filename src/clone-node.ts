@@ -535,7 +535,7 @@ function decorate<T extends HTMLElement>(
       selected,
       isRoot,
     )
-    clonePseudoElements(nativeNode, clonedNode, selected)
+    clonePseudoElements(nativeNode, clonedNode, selected, options)
     cloneInputValue(nativeNode, clonedNode)
     cloneOptionSelection(nativeNode, clonedNode)
     cloneClipPathReferences(nativeNode, clonedNode)
@@ -587,6 +587,11 @@ function decorate<T extends HTMLElement>(
     }
     if (sourceStyle)
       restoreScrollbarBox(nativeNode, clonedNode, sourceStyle, selected)
+    const animationState = getTask(options)?.cssAnimations
+    animationState?.rememberStylesheet(nativeNode, clonedNode)
+    if (sourceStyle)
+      animationState?.observe(nativeNode, clonedNode, sourceStyle, selected)
+    animationState?.sealBaseline(clonedNode)
     options.onCloneNode?.(nativeNode, clonedNode)
   }
 
