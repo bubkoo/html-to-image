@@ -17,6 +17,13 @@ import {
   isInstanceOfElement,
   getStyleProperties,
 } from './util.js'
+import {
+  prepareInlineStylePriority,
+  hasInlinePriority,
+  recordCopiedInlineStyle,
+  restoreCopiedInlinePriority,
+  clearInlineStylePriority,
+} from './inline-style-priority.js'
 import { getMimeType } from './mimes.js'
 import { resourceToDataURL } from './dataurl.js'
 import { getTask } from './task.js'
@@ -245,65 +252,91 @@ function cloneCSSStyle<T extends HTMLElement>(
     ) || window,
     'getComputedStyle',
   )(nativeNode)
-  if (readDOMProperty(sourceStyle, 'cssText') && selected == null) {
-    writeDOMProperty(
-      targetStyle,
-      'cssText',
-      readDOMProperty(sourceStyle, 'cssText'),
-    )
-    writeDOMProperty(
-      targetStyle,
-      'transformOrigin',
-      readDOMProperty(sourceStyle, 'transformOrigin'),
-    )
-  } else {
-    let inheritedStyle: CSSStyleDeclaration | undefined
-    const task = getTask(options)
-    const shadowHost = readDOMProperty(
-      readDOMMethod(nativeNode, 'getRootNode')() as ShadowRoot,
-      'host',
-    )
-    const parent = isRoot
-      ? null
-      : readDOMProperty(nativeNode, 'assignedSlot') ||
-        readDOMProperty(nativeNode, 'parentElement') ||
-        shadowHost
-    getStyleProperties(sourceStyle, selected).forEach((name) => {
-      let value = readDOMMethod(sourceStyle, 'getPropertyValue')(name)
-      if (selected == null && parent && name.startsWith('--')) {
-        // Equal inherited variables are already available from the copied ancestor.
-        if (task) {
-          if (value === task.getInheritedStyleValue(parent, name)) return
-        } else {
-          inheritedStyle ||= readDOMMethod(
-            readDocumentProperty(
-              readDOMProperty(nativeNode, 'ownerDocument'),
-              'defaultView',
-            ) || window,
-            'getComputedStyle',
-          )(parent)
-          if (value === readDOMMethod(inheritedStyle, 'getPropertyValue')(name))
-            return
-        }
-      }
-      if (
-        name === 'display' &&
-        value === 'inline' &&
-        isInstanceOfElement(nativeNode, HTMLIFrameElement)
-      ) {
-        value = 'block'
-      }
-
-      if (name === 'd' && readDOMMethod(clonedNode, 'getAttribute')('d')) {
-        value = `path(${readDOMMethod(clonedNode, 'getAttribute')('d')})`
-      }
-
-      readDOMMethod(targetStyle, 'setProperty')(
-        name,
-        value,
-        readDOMMethod(sourceStyle, 'getPropertyPriority')(name),
+  const priority = prepareInlineStylePriority(
+    Reflect.apply(Element.prototype.getAttribute, nativeNode, ['style']),
+    readDOMProperty(clonedNode, 'ownerDocument'),
+  )
+  try {
+    // Keep native cssText declaration order, then restore only copied flags.
+    if (readDOMProperty(sourceStyle, 'cssText') && selected == null) {
+      writeDOMProperty(
+        targetStyle,
+        'cssText',
+        readDOMProperty(sourceStyle, 'cssText'),
       )
-    })
+      writeDOMProperty(
+        targetStyle,
+        'transformOrigin',
+        readDOMProperty(sourceStyle, 'transformOrigin'),
+      )
+      if (priority)
+        Array.from(targetStyle).forEach((name) =>
+          recordCopiedInlineStyle(
+            priority,
+            name,
+            readDOMMethod(targetStyle, 'getPropertyValue')(name),
+          ),
+        )
+    } else {
+      let inheritedStyle: CSSStyleDeclaration | undefined
+      const task = getTask(options)
+      const shadowHost = readDOMProperty(
+        readDOMMethod(nativeNode, 'getRootNode')() as ShadowRoot,
+        'host',
+      )
+      const parent = isRoot
+        ? null
+        : readDOMProperty(nativeNode, 'assignedSlot') ||
+          readDOMProperty(nativeNode, 'parentElement') ||
+          shadowHost
+      getStyleProperties(sourceStyle, selected).forEach((name) => {
+        let value = readDOMMethod(sourceStyle, 'getPropertyValue')(name)
+        if (
+          selected == null &&
+          parent &&
+          name.startsWith('--') &&
+          !(priority && hasInlinePriority(priority, name))
+        ) {
+          // Equal inherited variables are already available from the copied ancestor.
+          if (task) {
+            if (value === task.getInheritedStyleValue(parent, name)) return
+          } else {
+            inheritedStyle ||= readDOMMethod(
+              readDocumentProperty(
+                readDOMProperty(nativeNode, 'ownerDocument'),
+                'defaultView',
+              ) || window,
+              'getComputedStyle',
+            )(parent)
+            if (
+              value === readDOMMethod(inheritedStyle, 'getPropertyValue')(name)
+            )
+              return
+          }
+        }
+        if (
+          name === 'display' &&
+          value === 'inline' &&
+          isInstanceOfElement(nativeNode, HTMLIFrameElement)
+        ) {
+          value = 'block'
+        }
+
+        if (name === 'd' && readDOMMethod(clonedNode, 'getAttribute')('d')) {
+          value = `path(${readDOMMethod(clonedNode, 'getAttribute')('d')})`
+        }
+
+        readDOMMethod(targetStyle, 'setProperty')(
+          name,
+          value,
+          readDOMMethod(sourceStyle, 'getPropertyPriority')(name),
+        )
+        if (priority) recordCopiedInlineStyle(priority, name, value)
+      })
+    }
+    if (priority) restoreCopiedInlinePriority(priority, targetStyle)
+  } finally {
+    if (priority) clearInlineStylePriority(priority)
   }
   return sourceStyle
 }

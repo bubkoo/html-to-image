@@ -128,6 +128,28 @@ export function rewriteSVGStyleURLs(
   return result + text.slice(start)
 }
 
+// Reuse the same token grammar for asynchronous SVG definition loading. Keep
+// replacements by occurrence so repeated URLs retain resolver order and raw
+// tokens whose resolver returns undefined are left untouched.
+export async function rewriteSVGStyleURLsAsync(
+  text: string,
+  resolve: (value: string) => Promise<string | undefined>,
+): Promise<string> {
+  const values: string[] = []
+  rewriteSVGStyleURLs(text, (value) => {
+    values.push(value)
+    return undefined
+  })
+  const replacements: (string | undefined)[] = []
+  for (let index = 0; index < values.length; index += 1) {
+    // Preserve the ordered definition traversal and its cycle/alias handling.
+    // eslint-disable-next-line no-await-in-loop
+    replacements.push(await resolve(values[index]))
+  }
+  let index = 0
+  return rewriteSVGStyleURLs(text, () => replacements[index++])
+}
+
 function ruleHead(text: string) {
   let quote = ''
   let parentheses = 0
