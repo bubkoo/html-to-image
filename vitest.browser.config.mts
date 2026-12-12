@@ -1,3 +1,4 @@
+import { svgPaintURLTokenServer } from './test/browser/fixtures/svg-paint-url-tokens-server.mjs'
 import { svgResponseURLServer } from './test/browser/fixtures/svg-response-url-server.mjs'
 import { videoReadinessServer } from './test/browser/fixtures/video-readiness-server.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -69,6 +70,7 @@ export default defineConfig({
           svgStyleTraces.forEach((urls, marker) => {
             if (path.includes(marker)) urls.push(path)
           })
+          if (svgPaintURLTokenServer(request, response)) return
           if (svgResponseURLServer(request, response)) return
           if (videoReadinessServer(request, response)) return
           if (await resourcePolicy(request, response)) return

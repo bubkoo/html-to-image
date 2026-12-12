@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import {
   prepareSVGFileStyle,
   rewriteSVGStyleURLs,
+  rewriteSVGStyleURLsAsync,
 } from '../../src/svg-style-imports'
 
 test.each(['ordered', 'urls', 'untyped'])(
@@ -112,4 +113,38 @@ test.each([
   } finally {
     frame.remove()
   }
+})
+
+test('async SVG URL rewriting retains tokens and resolves occurrences in order', async () => {
+  const css = String.raw`/* url(ignored.svg) */url("#paint\28 a\29 ") purple, URL("https://example.invalid/a.svg?case=(red)#paint"),url("#same"),url("#same");--text:"url(ignored.svg)"`
+  const calls: string[] = []
+  let active = false
+  const actual = await rewriteSVGStyleURLsAsync(css, async (value) => {
+    expect(active).toBe(false)
+    active = true
+    await Promise.resolve()
+    calls.push(value)
+    active = false
+    return value.startsWith('#') ? '#private-' + calls.length : undefined
+  })
+  expect(calls).toEqual([
+    '#paint(a)',
+    'https://example.invalid/a.svg?case=(red)#paint',
+    '#same',
+    '#same',
+  ])
+  expect(actual).toBe(
+    '/* url(ignored.svg) */url("#private-1") purple, URL("https://example.invalid/a.svg?case=(red)#paint"),url("#private-3"),url("#private-4");--text:"url(ignored.svg)"',
+  )
+})
+
+test('async SVG URL rewriting preserves unchanged raw tokens and rejection identity', async () => {
+  const css = String.raw`URL( "#paint\28 a\29 " ) purple`
+  expect(await rewriteSVGStyleURLsAsync(css, async () => undefined)).toBe(css)
+  const reason = { message: 'resolver rejected' }
+  await expect(
+    rewriteSVGStyleURLsAsync(css, async () => {
+      throw reason
+    }),
+  ).rejects.toBe(reason)
 })
