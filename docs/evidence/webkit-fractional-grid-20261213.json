@@ -1,0 +1,158 @@
+{
+  "base": "2b65788dbdbad45f10d9ac933188c0b2935c197e",
+  "branch": "codex/webkit-fractional-grid",
+  "sourceTree": "401a642de17b54469f1b4d381e53441f11b66a11",
+  "filesSHA256": {
+    "src/capture.ts": "ec9c6ce028b3430574b94204d3ecd4e3f6eed6ac7603f023cbe991fb31522617",
+    "src/opaque-snapshot.ts": "d9706bca5f2f2c1a73b336f6df5bc85d3a46edd3483639a400f881b842558fb3",
+    "src/snapshot-density.ts": "44fdfb50b11b4170ce5746d37bb0cbf9ea900ad318fc6c661d506001b8d79e66",
+    "src/webkit-fractional-grid.ts": "faa1faba29fec59ef79e2ee846dda2901f05469647394a36c1ad83467a05e810",
+    "es/capture.js": "555f3fb2f5533df2ab1036a4997cc67ccb900aa382e7e2814d51c433d39719b4",
+    "es/opaque-snapshot.js": "b48beb40ae51d706858ad60c6565afea353fbbbac2a338749413e807cd42ce75",
+    "es/snapshot-density.js": "1d23a95fe52e9fe4980513e21d64d5da54f6b07dce1a205e64f638b15fde37a5",
+    "es/webkit-fractional-grid.js": "78b7ff89583a28a695c22455da065b1fcc28da4712d1e8a2c6aaf6858f977ae8",
+    "dist/html-to-image.js": "03e2471adc2162da8052abb11b28ac15fe9bb2f7ebfa5121e48fe50191a3cf33",
+    "test/browser/fixtures/webkit-fractional-grid.mjs": "9a3c8dd97aabf2a934b67e76a9e890e1238a879657555cf2aaa9ae26f759c2e3",
+    "test/browser-unit/webkit-fractional-grid.test.ts": "09be57b2e22d59457a788f588f097de552b06ae6961098bc2cb00f18ec60767c",
+    "independent-native-DPR3-receipt": "cc1139609b7723f758f20981db2eec8ef2ea68eec6a58b8b990d22f610afcad9"
+  },
+  "routing": "Only measured Safari Version27.2 / AppleWebKit605.1.15 / Apple Computer, Inc.; C/FF/unknown retain old path. This is an explicit engine workaround, not generic capability identification.",
+  "sourceDPR": "library-realm platform getter applied to source view synchronously; source overrides bypassed; failed/unknown access falls back to0",
+  "probeScope": "Empirical Safari native blue bounds DPR2[1,3)^2, DPR3[2,5)^2. Full RGBA baseline/candidate comparison only qualifies/revokes this measured Safari workaround; no claim of engine identification or universal layout equivalence.",
+  "probeResults": [
+    {
+      "nativeRatio": 2,
+      "kind": "baseline",
+      "expectedBlueBounds": [
+        1,
+        3
+      ],
+      "differentChannels": 12,
+      "rgbaValues": 256
+    },
+    {
+      "nativeRatio": 2,
+      "kind": "candidate",
+      "expectedBlueBounds": [
+        1,
+        3
+      ],
+      "differentChannels": 0,
+      "rgbaValues": 256
+    },
+    {
+      "nativeRatio": 3,
+      "kind": "baseline",
+      "expectedBlueBounds": [
+        2,
+        5
+      ],
+      "differentChannels": 20,
+      "rgbaValues": 576
+    },
+    {
+      "nativeRatio": 3,
+      "kind": "candidate",
+      "expectedBlueBounds": [
+        2,
+        5
+      ],
+      "differentChannels": 0,
+      "rgbaValues": 576
+    }
+  ],
+  "parseAndRetention": "one final-SVG parse; private alternatives are strings only before await; shadow and grid alternatives mutually exclusive; probe uses only its own library-realm resources",
+  "sourceDrawsPerAttempt": 1,
+  "budgets": {
+    "nativeRatios": [
+      2,
+      3
+    ],
+    "apiRatios": "1 or native ratio",
+    "maxPrivateEdge": 2048,
+    "maxPrivatePixels": 1048576,
+    "maxPrivateRGBABytes": 4194304,
+    "probeTimeoutMsPerImage": 1000,
+    "persistentProbeCache": "two primitive booleans; unknown not cached; transient pending promises removed on settlement"
+  },
+  "checks": {
+    "sourceContracts": {
+      "passed": 21,
+      "failed": 0
+    },
+    "builtNativeESM_UMD": {
+      "passed": 18,
+      "failed": 0,
+      "scope": "new fractional12 + existing native-scroll6"
+    },
+    "remainingWKNativeRatios": [
+      {
+        "native": 2,
+        "api": 2,
+        "legacyDifferentChannels": 60,
+        "candidateDifferentChannels": 0,
+        "sourceUnchanged": true,
+        "frozenUnchanged": true
+      },
+      {
+        "native": 3,
+        "api": 1,
+        "legacyDifferentChannels": 32,
+        "candidateDifferentChannels": 0,
+        "sourceUnchanged": true,
+        "frozenUnchanged": true
+      }
+    ],
+    "visibleMonoText": {
+      "nativeDarkPixels": [
+        50,
+        418
+      ],
+      "candidateDifferentChannels": [
+        0,
+        0
+      ],
+      "scope": "normal 400 10px/20px monospace/pre; full native RGBA; historical pre-final guard build diagnostic, not final-byte identity claim"
+    },
+    "lintTypesBuildConsumers": "passed",
+    "logs": [
+      "build-final.log",
+      "consumer-final.log",
+      "types-final.log",
+      "lint-final.log",
+      "grid-contracts-final.json",
+      "package-final.log",
+      "remaining-ratios.json"
+    ]
+  },
+  "limitations": [
+    "No new physical-device acceptance yet",
+    "Text is restricted to plain ASCII, mono/pre, explicit px metrics and default font/text variants; complex text or unknown styles fall back",
+    "Version27.3 and other unmeasured browser identities fall back",
+    "The first Vite run failed FF navigation before measurement; original harness log retained. Stable static HTTP and final package checks supply actual assertions."
+  ],
+  "commit": "565e05ef1007b12a8fd5bba4a7f8048be522a250",
+  "hooks": "normal lint-staged eslint/prettier and commitlint passed",
+  "postCommitBytesMatchTestedBuild": true,
+  "integrationCommit": "e7ddf39db364367baf72285baf9f368112328ab4",
+  "integratedBuildHashesMatch": true,
+  "integratedChecks": {
+    "lint": {
+      "conclusion": "success",
+      "logSHA256": "be9908605fcf41b4220f93a4cd813fb9260486dc560ae94ed88ff568640f131b"
+    },
+    "types": {
+      "conclusion": "success",
+      "logSHA256": "8ae639a07d13c06ab87ef8823b08735428ffd90eef133d798e14447c83570e86"
+    },
+    "build": {
+      "conclusion": "success",
+      "logSHA256": "3c7f276a281fada2a50e9dfb9f19eabb83d0766b909d66058c19366bf07c8599"
+    },
+    "consumers": {
+      "conclusion": "success",
+      "logSHA256": "bbc70e03feb5267d2973756743794253f85095d35585b2a1214e9510431edf70"
+    }
+  },
+  "candidateBranchPushed": false
+}

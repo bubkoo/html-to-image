@@ -1,0 +1,104 @@
+2026-12-12T16:18:38.9971929Z Tested checkout: 9e9e01eab3f5d4ffa0b98804e1459c419735c113
+2026-12-12T16:18:38.9988615Z PR head in tested merge: 2b65788dbdbad45f10d9ac933188c0b2935c197e
+2026-12-12T16:18:56.0951188Z ##[group]Run pnpm run test:package
+2026-12-12T16:18:59.4658809Z ##[group]Run pnpm run test:browser:types
+2026-12-12T16:19:37.2384983Z ##[group]Run pnpm run test:coverage
+2026-12-12T16:21:51.0348776Z ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+2026-12-12T16:21:51.0349154Z 
+2026-12-12T16:21:51.0359262Z  FAIL   firefox  test/browser-unit/css-animation-lifetime.test.ts > a frozen CSS animation releases its source iframe before lazy rendering
+2026-12-12T16:21:51.0360337Z AssertionError: {"nativeCollected":true,"capturedCollected":false}: expected { nativeCollected: true, …(1) } to deeply equal { nativeCollected: true, …(1) }
+2026-12-12T16:21:51.0360741Z 
+2026-12-12T16:21:51.0360847Z Failure screenshot:
+2026-12-12T16:21:51.0361521Z   - .vitest/attachments/failure-screenshots/css-animation-lifetime.test.ts/a-frozen-CSS-animation-releases-its-source-iframe-before-lazy-rendering.png
+2026-12-12T16:21:51.0361979Z 
+2026-12-12T16:21:51.0362093Z - Expected
+2026-12-12T16:21:51.0362330Z + Received
+2026-12-12T16:21:51.0362439Z 
+2026-12-12T16:21:51.0362544Z   {
+2026-12-12T16:21:51.0362797Z -   "capturedCollected": true,
+2026-12-12T16:21:51.0363193Z +   "capturedCollected": false,
+2026-12-12T16:21:51.0363672Z     "nativeCollected": true,
+2026-12-12T16:21:51.0364071Z   }
+2026-12-12T16:21:51.0364243Z 
+2026-12-12T16:21:51.0364737Z  ❯ test/browser-unit/css-animation-lifetime.test.ts:107:52
+2026-12-12T16:21:51.0375516Z     105|           captured: captured.reference,
+2026-12-12T16:21:51.0376208Z     106|         })
+2026-12-12T16:21:51.0378029Z     107|       expect(diagnosis, JSON.stringify(diagnosis)).toEqual({
+2026-12-12T16:21:51.0378944Z        |                                                    ^
+2026-12-12T16:21:51.0379518Z     108|         nativeCollected: true,
+2026-12-12T16:21:51.0379994Z     109|         capturedCollected: true,
+2026-12-12T16:21:51.0414320Z  Test Files  1 failed | 211 passed | 2 skipped (214)
+2026-12-12T16:21:51.0415256Z       Tests  1 failed | 2440 passed | 60 skipped (2501)
+2026-12-12T16:21:51.5703563Z ##[group]Run pnpm run test:browser:source
+2026-12-12T16:21:55.2784698Z  ✓  firefox  test/browser-unit/css-animation-lifetime.test.ts (2 tests) 566ms
+2026-12-12T16:23:28.7828431Z  Test Files  199 passed | 2 skipped (201)
+2026-12-12T16:23:28.7839129Z       Tests  2322 passed | 60 skipped (2382)
+2026-12-12T16:23:29.2961896Z ##[group]Run pnpm run test:browser:package
+2026-12-12T16:31:10.8328001Z   1) [webkit] › test/browser/package.test.ts:354:9 › built ESM: native scroll matches actual source pixels 
+2026-12-12T16:31:10.8328432Z 
+2026-12-12T16:31:10.8328659Z     Error: expect(received).toEqual(expected) // deep equality
+2026-12-12T16:31:10.8328927Z 
+2026-12-12T16:31:10.8329059Z     - Expected  - 1
+2026-12-12T16:31:10.8329338Z     + Received  + 9
+2026-12-12T16:31:10.8329488Z 
+2026-12-12T16:31:10.8329608Z     - Array []
+2026-12-12T16:31:10.8329830Z     + Array [
+2026-12-12T16:31:10.8329993Z     +   Object {
+2026-12-12T16:31:10.8330239Z     +     "error": "fractional: native/capture channel 657: 128, expected 96
+2026-12-12T16:31:10.8330640Z     + checkNativeScroll@http://127.0.0.1:4173/test/browser/fixtures/native-scroll.mjs:219:26
+2026-12-12T16:31:10.8330952Z     + @
+2026-12-12T16:31:10.8331114Z     + @",
+2026-12-12T16:31:10.8331294Z     +     "kind": "fractional",
+2026-12-12T16:31:10.8331479Z     +   },
+2026-12-12T16:31:10.8331943Z     + ]
+2026-12-12T16:31:10.8332026Z 
+2026-12-12T16:31:10.8332132Z       475 |         report.executed.length,
+2026-12-12T16:31:10.8332344Z       476 |       )
+2026-12-12T16:31:10.8332551Z     > 477 |       expect(report.failed).toEqual([])
+2026-12-12T16:31:10.8332784Z           |                             ^
+2026-12-12T16:31:10.8332987Z       478 |     })
+2026-12-12T16:31:10.8333149Z       479 |   })
+2026-12-12T16:31:10.8333340Z       480 | })
+2026-12-12T16:31:10.8333626Z         at /home/runner/work/html-to-image/html-to-image/test/browser/package.test.ts:477:29
+2026-12-12T16:31:10.8333837Z 
+2026-12-12T16:31:10.8334117Z     Error Context: test-results/package-built-ESM-native-scroll-matches-actual-source-pixels-webkit/error-context.md
+2026-12-12T16:31:10.8334519Z 
+2026-12-12T16:31:10.8334838Z     attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+2026-12-12T16:31:10.8335283Z     test-results/package-built-ESM-native-scroll-matches-actual-source-pixels-webkit/trace.zip
+2026-12-12T16:31:10.8335599Z     Usage:
+2026-12-12T16:31:10.8336955Z   2) [webkit] › test/browser/package.test.ts:354:9 › built UMD: native scroll matches actual source pixels 
+2026-12-12T16:31:10.8337187Z 
+2026-12-12T16:31:10.8337326Z     Error: expect(received).toEqual(expected) // deep equality
+2026-12-12T16:31:10.8337492Z 
+2026-12-12T16:31:10.8337691Z     - Expected  - 1
+2026-12-12T16:31:10.8337893Z     + Received  + 9
+2026-12-12T16:31:10.8337986Z 
+2026-12-12T16:31:10.8338061Z     - Array []
+2026-12-12T16:31:10.8338225Z     + Array [
+2026-12-12T16:31:10.8338390Z     +   Object {
+2026-12-12T16:31:10.8338638Z     +     "error": "fractional: native/capture channel 657: 128, expected 96
+2026-12-12T16:31:10.8339008Z     + checkNativeScroll@http://127.0.0.1:4173/test/browser/fixtures/native-scroll.mjs:219:26
+2026-12-12T16:31:10.8339289Z     + @
+2026-12-12T16:31:10.8339444Z     + @",
+2026-12-12T16:31:10.8339625Z     +     "kind": "fractional",
+2026-12-12T16:31:10.8339810Z     +   },
+2026-12-12T16:31:10.8339971Z     + ]
+2026-12-12T16:31:10.8340055Z 
+2026-12-12T16:31:10.8340162Z       475 |         report.executed.length,
+2026-12-12T16:31:10.8340369Z       476 |       )
+2026-12-12T16:31:10.8340664Z     > 477 |       expect(report.failed).toEqual([])
+2026-12-12T16:31:10.8341036Z           |                             ^
+2026-12-12T16:31:10.8341291Z       478 |     })
+2026-12-12T16:31:10.8341463Z       479 |   })
+2026-12-12T16:31:10.8341624Z       480 | })
+2026-12-12T16:31:10.8341904Z         at /home/runner/work/html-to-image/html-to-image/test/browser/package.test.ts:477:29
+2026-12-12T16:31:10.8342108Z 
+2026-12-12T16:31:10.8342383Z     Error Context: test-results/package-built-UMD-native-scroll-matches-actual-source-pixels-webkit/error-context.md
+2026-12-12T16:31:10.8342669Z 
+2026-12-12T16:31:10.8342948Z     attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+2026-12-12T16:31:10.8343376Z     test-results/package-built-UMD-native-scroll-matches-actual-source-pixels-webkit/trace.zip
+2026-12-12T16:31:10.8343690Z     Usage:
+2026-12-12T16:31:10.8345024Z   2 failed
+2026-12-12T16:31:10.8346231Z   2 skipped
+2026-12-12T16:31:10.8346401Z   443 passed (7.7m)
+

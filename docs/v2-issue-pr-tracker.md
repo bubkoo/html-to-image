@@ -1,22 +1,26 @@
 # V2 Issue / PR 回应台账
 
-## 2026-12-12 当前合入、主分支失败与剩余验收
+## 2026-12-13 当前合入、主分支失败与剩余验收
 
 本轮 19 个 bubkoo 自有 PR 已合并，学习笔记清理提交为 `de79057`；`.learnings` 已清除且不再跟踪，开发依赖沿用 #668，未发布 npm。后续修复只保留一个整合草稿 [#669](https://github.com/bubkoo/html-to-image/pull/669)，未批量处理其他贡献者的 PR。
 
-准确 head `649e252` 的[完整 CI 48989368180](https://github.com/bubkoo/html-to-image/actions/runs/48989368180)为 coverage **2419 通过／1 失败／60 跳过**、source **2301 通过／60 跳过**、构建包 **437 通过／2 失败／2 跳过**。coverage 的 Firefox 动画 iframe 在首次绘制前仍被持有（native 已回收、captured 未回收）；包仍仅余 WebKit 分数坐标 ESM、UMD，实际 128、原生 96。新增 SVG、阴影检查及 CodeQL 通过。测试合并 `bb447f5` 含 master `2ba8758` 的 React Flow 回归，生产源码树与 head 同为 `13b1983`；[小回执](evidence/remaining-integration-649-ci.json)记录身份和原日志摘要。旧 `42210e4` 的 coverage 曾全过，不能借此宣称回收稳定。首轮 `d4c2df6` 的[失败 CI](https://github.com/bubkoo/html-to-image/actions/runs/48967057263)保留，其中 14 项外边距折叠回退及 Linux 字体参考失败已清除。
+本批最新生产代码提交 `1930825`、源码树 `7062e89` 已通过本地 lint、浏览器类型、完整构建及安装包消费者；三引擎完整构建包 **454 通过／0 失败／2 既有跳过**，WebKit 原分数坐标失败归零。准确 UMD 为 195521 字节、SHA256 `63c496ae2d469a5abde606629e02c5cdc5bfc405b2def5f123b9bb64c33f6865`。本批远端完整 CI、最终手机输出仍待验；只读检查 USB 为 0，已请求重连，未改电脑网络。
 
-同源码的[单次手动观察 48991427902](https://github.com/bubkoo/html-to-image/actions/runs/48991427902)中，CSS 动画四个 coverage/source 主判定均通过，未请求堆快照，结论为 **no witness**。另一个 Firefox 留白快照的 source 回收断言失败；该观察不是修复或稳定性证明，原标准 CI 的 CSS 动画失败继续保留。源码身份前后相同，原 Firefox 字节已恢复。
+上一已完成的准确 head `2b65788` 的[完整 CI 48996690985](https://github.com/bubkoo/html-to-image/actions/runs/48996690985)为 coverage **2440 通过／1 失败／60 跳过**、source **2322 通过／0 失败／60 跳过**、构建包 **443 通过／2 失败／2 跳过**。coverage 的 Firefox 动画 iframe 在首次绘制前仍被持有（native 已回收、captured 未回收）；包仍仅余 WebKit 分数坐标 ESM、UMD，首个通道 657 实际 128、原生 96，日志未提供总差异通道数。新增 SVG、阴影检查及 CodeQL 通过。测试合并 `9e9e01e` 含 master `2ba8758` 的 React Flow 回归且通过，生产源码树与 head 同为 `018756c`；[小回执及原日志摘要](evidence/remaining-integration-2b-ci/receipt.json)记录准确身份。此前 `649e252` 的[失败回执](evidence/remaining-integration-649-ci.json)继续保留。旧 `42210e4` 的 coverage 曾全过，不能借此宣称回收稳定。首轮 `d4c2df6` 的[失败 CI](https://github.com/bubkoo/html-to-image/actions/runs/48967057263)保留，其中 14 项外边距折叠回退及 Linux 字体参考失败已清除。
 
-当前候选源码树 `018756c` 再修正外部常量 `<set>` 的过宽动画保护：仅实际原生能力证明不活动、目标属于外部 symbol、直接 paint 依赖为已验证静态矩形 pattern 时，放行 direct relative fill 的文件基准校正；不删除或修改动画、原属性或选择器输入。WebKit 原 **800 通道差异→0**，Chromium、Firefox 保持零差；内部动画或未知依赖仍严格保留旧回退，不称完整 SMIL 支持。最终本地 lint、类型、构建、安装包消费者通过，整合定向源码 **116 通过／1 平台跳过**、构建包 **30 通过**。
+此前 `13b1983` 源码的[单次手动观察 48991427902](https://github.com/bubkoo/html-to-image/actions/runs/48991427902)中，CSS 动画四个 coverage/source 主判定均通过，未请求堆快照，结论为 **no witness**。另一个 Firefox 留白快照的 source 回收断言失败；该观察不是修复或稳定性证明，原标准 CI 的 CSS 动画失败继续保留。源码身份前后相同，原 Firefox 字节已恢复。
+
+新整合源码树 `7062e89` 再补[受限的 SVG 常量 paint 依赖](evidence/svg-constant-paint-dependency-20261213.json)：外部 pattern 内原 `<set>` 本来已被完整保留，错误是 page-base 的红色冻结样式覆盖了蓝色依赖。仅在已实测 Safari 27.2 身份域，允许一个零时、隐式父目标的常量 fill set 通过依赖资格，节点、属性和时序原样；不把外部 symbol 的探针结果当成 pattern 内联后的能力证明。原生蓝／导出红的 **800 通道差异→0**；最终源码 **24／24**、WK ESM/UMD **10 次严格原生比较零差**，另两次只证明旧回退保持。`begin=indefinite` 负控仍有 800 通道原生差异，不能算作原生通过。更早的宽 flag 三引擎结果仅为诊断，最终整树以本批完整检查为准。
+
+此前源码树 `018756c` 再修正外部常量 `<set>` 的过宽动画保护：仅实际原生能力证明不活动、目标属于外部 symbol、直接 paint 依赖为已验证静态矩形 pattern 时，放行 direct relative fill 的文件基准校正；不删除或修改动画、原属性或选择器输入。WebKit 原 **800 通道差异→0**，Chromium、Firefox 保持零差；内部动画或未知依赖仍严格保留旧回退，不称完整 SMIL 支持。最终本地 lint、类型、构建、安装包消费者通过，整合定向源码 **116 通过／1 平台跳过**、构建包 **30 通过**。
 
 此前整合源码树 `13b1983` 修复 Chromium 的跨文档样式表 fill：只在真实文件身份、重要声明归属及原生能力均可证明时冻结不显示的 paint，保持原选择器输入，stroke 与未知上下文保留旧回退。原两项各 800 通道差异归零；WebKit 外部 SMIL 的已有回退不称原生保真。
 
 内阴影修复仅对已证明覆盖画布的、不透明且受限的定位矩形，把零模糊、零扩展的 inset 阴影表达为克隆内纯色色条；复用一次私有 SVG 解析，不改公开 SVG、源节点或每次单绘制。真实桌面 WebKit 用例 **234 通道差异→0**，API/DPR1、2、3 的分支检查通过；该 `13b1983` 源码树的定向源码 **164 通过／1 平台跳过**、ESM/UMD 构建包 **30 通过**，lint、类型、构建和安装包消费者通过。最终远端结果以 [#669 checks](https://github.com/bubkoo/html-to-image/pull/669/checks) 的准确 head 为准，不借用旧绿色。
 
-分数坐标仍未解决：私有 CSS zoom 虽使 WebKit 零差，却让同输入 Chromium 从零差变为 DPR2 **32**、DPR3 **92** 通道差异；显式放大 px 也有同类回退，候选已撤出。没有用 UA、偶然的 CSS 字段、平台跳过或放宽像素容差掩盖回退。
+原通用放大候选已撤出，因为会让同输入 Chromium 从零差变为 DPR2 **32**、DPR3 **92** 通道差异。独立原生截图确认相同几何在两引擎的像素落点不同后，新的[受限 Safari 兼容路径](evidence/webkit-fractional-grid-20261213.json) `e7ddf39`（源码树 `401a642`）只对已验证的 Safari 27.2、DPR2/3 和合格矩形快照启用；其它浏览器、未知样式或探测失败保留原路径。小探针在原路径已正确时撤回补偿，只缓存原始布尔结果。WebKit 四种 DPR／API 倍率组合从 **32、92、60、32** 通道差异归零，Chromium、Firefox 保持原路径零差；源码合同 **21／21**、ESM/UMD 构建包 **18／18** 通过，整合构建与原候选 11 个文件哈希一致。源码、公开 SVG、滚动位置及每次单源绘制不变。最终整树 CI 和手机尚待本批复验，不称跨版本通用修复。
 
-[新真实 iPhone 验收](evidence/ios-remaining-integration-20261213.json)绑定当前 `018756c` 源码树及准确 UMD，标准模式、DPR3 原生裁剪无缩放：**20／21 通过**，11 项根留白、6 项 mask、文字两项与阴影均通过；分数坐标仍有 **92 通道差异**。与[旧 19／21 记录](evidence/ios-remaining-integration-20261212.json)使用完全相同的原生阴影参照，阴影 **2106→0**。留白/mask 比较按 fixture 底色合成并独立核验导出 alpha；原生滚动直接比较原始 RGBA。字体为同字节 data URL，真实 HTTP 外部 SVG 仍未验收。补充 ESM 原生策略探针在本离线文档返回 page，因此新 file-only 分支未启用；额外锁资源后的无效诊断已排除。仅关闭验证过归属的自有窗口，释放会话及驱动，电脑网络设置未改。
+[此前真实 iPhone 验收](evidence/ios-remaining-integration-20261213.json)绑定 `018756c` 源码树及准确 UMD，标准模式、DPR3 原生裁剪无缩放：**20／21 通过**，11 项根留白、6 项 mask、文字两项与阴影均通过；分数坐标仍有 **92 通道差异**。与[旧 19／21 记录](evidence/ios-remaining-integration-20261212.json)使用完全相同的原生阴影参照，阴影 **2106→0**。留白/mask 比较按 fixture 底色合成并独立核验导出 alpha；原生滚动直接比较原始 RGBA。字体为同字节 data URL，真实 HTTP 外部 SVG 仍未验收。补充 ESM 原生策略探针在本离线文档返回 page，因此新 file-only 分支未启用；额外锁资源后的无效诊断已排除。仅关闭验证过归属的自有窗口，释放会话及驱动，电脑网络设置未改。
 
 [旧 28 项元数据回读](evidence/old-pr-current-readback-20261212.json)为 **27 open、#398 closed/unmerged、0 merged**；没有以状态比较代替代码与行为验收。#398 的可信点击、新标签和清理已有[旧准确 UMD 的有界真机验收](evidence/ios-integrated-acceptance.json)，不重复列为从未完成，也不借给新整树。[机器审计](evidence/open-pr-current-audit.json)的外部 SVG、原生滚动像素、根布局、源文档生命周期是四类验收工作，并非四个缺陷或四个旧 PR。下方较早的分支状态仅代表当时结果。
 

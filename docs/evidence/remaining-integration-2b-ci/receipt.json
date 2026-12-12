@@ -1,0 +1,119 @@
+{
+  "scope": "Original CI attempt only; no rerun, no source edits, all failures retained.",
+  "head": "2b65788dbdbad45f10d9ac933188c0b2935c197e",
+  "sourceTree": "018756ca4aaaa13976071ff5aa6ae55b8f45040c",
+  "tested": {
+    "checkout": "9e9e01eab3f5d4ffa0b98804e1459c419735c113",
+    "parents": [
+      "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+      "2b65788dbdbad45f10d9ac933188c0b2935c197e"
+    ],
+    "tree": "b5c97ff06af21ac19d1e994e60299ccb6485f21c",
+    "sourceTree": "018756ca4aaaa13976071ff5aa6ae55b8f45040c",
+    "evidence": "Terminal job checkout+verify log, fetched read-only merge object. Added base parent contains React Flow test PR #670; source tree unchanged."
+  },
+  "ci": {
+    "id": 48996690985,
+    "job": 150703480592,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/48996690985"
+  },
+  "codeql": {
+    "id": 48996691114,
+    "job": 150703480887,
+    "status": "completed",
+    "conclusion": "success",
+    "checkout": "9e9e01eab3f5d4ffa0b98804e1459c419735c113",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/48996691114"
+  },
+  "coverage": {
+    "conclusion": "failure",
+    "tests": {
+      "passed": 2440,
+      "failed": 1,
+      "skipped": 60,
+      "total": 2501
+    },
+    "files": {
+      "passed": 211,
+      "failed": 1,
+      "skipped": 2,
+      "total": 214
+    },
+    "failures": [
+      {
+        "engine": "firefox",
+        "file": "test/browser-unit/css-animation-lifetime.test.ts",
+        "line": 107,
+        "test": "a frozen CSS animation releases its source iframe before lazy rendering",
+        "nativeCollected": true,
+        "capturedCollected": false
+      }
+    ]
+  },
+  "source": {
+    "conclusion": "success",
+    "tests": {
+      "passed": 2322,
+      "failed": 0,
+      "skipped": 60,
+      "total": 2382
+    },
+    "files": {
+      "passed": 199,
+      "failed": 0,
+      "skipped": 2,
+      "total": 201
+    },
+    "note": "Firefox lifetime file passed both tests in this non-coverage phase; coverage red remains."
+  },
+  "package": {
+    "conclusion": "failure",
+    "tests": {
+      "passed": 443,
+      "failed": 2,
+      "skipped": 2,
+      "total": 447
+    },
+    "failures": [
+      {
+        "engine": "webkit",
+        "format": "ESM",
+        "file": "test/browser/package.test.ts",
+        "line": 354,
+        "test": "native scroll matches actual source pixels",
+        "kind": "fractional",
+        "firstMismatch": {
+          "channel": 657,
+          "actual": 128,
+          "expected": 96
+        },
+        "totalDifferingChannels": null,
+        "note": "Job log contains first mismatch only; no full-pixel count inferred."
+      },
+      {
+        "engine": "webkit",
+        "format": "UMD",
+        "file": "test/browser/package.test.ts",
+        "line": 354,
+        "test": "native scroll matches actual source pixels",
+        "kind": "fractional",
+        "firstMismatch": {
+          "channel": 657,
+          "actual": 128,
+          "expected": 96
+        },
+        "totalDifferingChannels": null,
+        "note": "Job log contains first mismatch only; no full-pixel count inferred."
+      }
+    ]
+  },
+  "logs": {
+    "ci": "ci-excerpt.log",
+    "codeql": "codeql-excerpt.log",
+    "source": "GitHub connector fetch_workflow_job_logs, after terminal."
+  }
+}
+
