@@ -128,6 +128,7 @@ export default defineConfig({
     testTimeout: 30000,
     coverage: {
       provider: 'istanbul',
+      reportOnFailure: true,
       reporter: ['text-summary', 'lcov'],
       reportsDirectory: 'test/coverage',
       include: ['src/**/*.ts'],
