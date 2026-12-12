@@ -475,7 +475,7 @@ export function cloneNativeScroll(
     task.addClonedStyle(
       existing.retire +
         `${existing.selector}{${declarations}}` +
-        `${existing.ownerSelector}{scroll-snap-type:both mandatory!important;scroll-padding:0px!important;scroll-behavior:auto!important;}`,
+        `${existing.ownerSelector}{scroll-snap-type:both mandatory!important;scroll-padding:0px!important;scroll-behavior:auto!important;overflow-anchor:none!important;}`,
       existing.ownerSelector,
     )
     return true
@@ -537,5 +537,8 @@ export function cloneNativeScroll(
   )
   readDOMMethod(style, 'setProperty')('scroll-padding', '0px', 'important')
   readDOMMethod(style, 'setProperty')('scroll-behavior', 'auto', 'important')
+  // Embedded fonts can relayout the SVG image after its initial snap. Anchoring
+  // would then move the frozen source offset; later user callbacks can opt in.
+  readDOMMethod(style, 'setProperty')('overflow-anchor', 'none', 'important')
   return true
 }
