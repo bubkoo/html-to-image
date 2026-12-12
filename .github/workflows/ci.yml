@@ -64,12 +64,17 @@ jobs:
       - name: 🌐　Install browser engines
         run: pnpm exec playwright install --with-deps
 
-      - name: 🧪　Test migrated regressions and browser behavior
+      - name: 🧪　Test coverage
+        id: browser_coverage
+        run: pnpm run test:coverage
+
+      - name: 🧪　Test browser source
         id: browser_source
-        run: pnpm run test
+        if: ${{ !cancelled() && (success() || steps.browser_coverage.outcome == 'failure') }}
+        run: pnpm run test:browser:source
 
       - name: 📦　Test built package in browsers
-        if: ${{ !cancelled() && (success() || steps.browser_source.outcome == 'failure') }}
+        if: ${{ !cancelled() && (success() || steps.browser_coverage.outcome == 'failure' || steps.browser_source.outcome == 'failure') }}
         run: pnpm run test:browser:package
 
       - name: 📋　Upload browser report
