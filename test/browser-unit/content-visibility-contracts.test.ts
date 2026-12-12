@@ -28,6 +28,9 @@ async function readNative(id: string) {
   'style-media-fallback',
   'style-type-fallback',
   'style-inherit-fallback',
+  'callback-all-reset',
+  'callback-replace-subtree',
+  'cascade-color-only-rule',
 ].forEach((kind) => {
   test(`content visibility contract ${kind}`, async () => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
@@ -47,12 +50,18 @@ async function readNative(id: string) {
     )
     expect(result.sourceActive).toBe(true)
     expect(result.sourceUnchanged).toBe(true)
-    expect(result.visibilityAtHook).toBe('auto')
+    expect(result.visibilityAtHook).toBe(
+      kind === 'callback-replace-subtree' ? 'visible' : 'auto',
+    )
     expect(result.unrelatedBytesPreserved).toBe(true)
     expect(result.linkPreserved).toBe(true)
     expect(result.sheetMetadataPreserved).toBe(true)
     expect(result.nonTargetDeclarationsPreserved).toBe(true)
-    if (kind === 'comments-strings-list' || kind === 'cascade-class-content') {
+    if (
+      kind === 'comments-strings-list' ||
+      kind === 'cascade-class-content' ||
+      kind === 'cascade-color-only-rule'
+    ) {
       expect(result.privateCascade).toBe(true)
       expect(result.differentChannels).toBe(0)
       expect(result.alphaDifferentPixels).toBe(0)
@@ -62,10 +71,24 @@ async function readNative(id: string) {
       expect(result.userSheetPreserved).toBe(true)
       expect(result.allTargetDeclarationsPreserved).toBe(true)
     }
-    if (kind === 'cascade-class-content') {
+    if (
+      kind === 'cascade-class-content' ||
+      kind === 'cascade-color-only-rule'
+    ) {
       expect(result.nativeFinalVisibility).toBe('auto')
       expect(result.nativeFinalContainment).toBe('content')
       expect(result.nativeWitnessContainment).toBe('content')
+    }
+    if (kind === 'cascade-color-only-rule') {
+      expect(result.unrelatedColorRulePreserved).toBe(true)
+      expect(result.nativeFinalBackground).toBe('rgb(0, 255, 0)')
+    }
+    if (kind === 'callback-all-reset' || kind === 'callback-replace-subtree') {
+      expect(result.nativeFinalVisibility).toBe('visible')
+      expect(result.differentChannels).toBe(0)
+      expect(result.alphaDifferentPixels).toBe(0)
+      expect(result.resetPriorityPreserved).toBe(true)
+      expect(result.replacedSubtreePreserved).toBe(true)
     }
     if (kind === 'style-inherit-fallback') {
       expect(result.nativeFinalVisibility).toBe('visible')

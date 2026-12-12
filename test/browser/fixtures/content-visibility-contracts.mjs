@@ -2,6 +2,11 @@ let sequence = 0
 const uri =
   'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22/%3E'
 const untouched = `--quoted-witness:"@layer { all:var(--x); } [style]";--uri-witness:url("${uri}");/* @ { } [style] */`
+const isCascade = (kind) =>
+  kind === 'cascade-class-content' || kind === 'cascade-color-only-rule'
+const colorRule = (root) => `#${root.id}.after{background-color:lime!important}`
+const resetStyle =
+  'all:initial!important;display:block!important;width:160px!important;height:80px!important;margin:0!important;padding:0!important;border:0!important;background:lime!important'
 
 export const contentVisibilityContractCases = [
   'comments-strings-list',
@@ -14,6 +19,9 @@ export const contentVisibilityContractCases = [
   'style-media-fallback',
   'style-type-fallback',
   'style-inherit-fallback',
+  'callback-all-reset',
+  'callback-replace-subtree',
+  'cascade-color-only-rule',
 ]
 
 function createScene(kind) {
@@ -30,7 +38,7 @@ function createScene(kind) {
   child.setAttribute('data-cv-contract', 'a,b')
   child.style.cssText =
     'display:block;width:160px;height:40px;margin:24px 0 0;padding:0;border:0;background:blue;content-visibility:auto'
-  if (kind === 'style-inherit-fallback')
+  if (kind === 'style-inherit-fallback' || kind === 'callback-all-reset')
     child.style.contentVisibility = 'visible'
   child.innerHTML =
     '<div style="width:160px;height:40px;background:blue"></div>'
@@ -38,7 +46,11 @@ function createScene(kind) {
   const tail = document.createElement('div')
   tail.style.cssText = 'width:160px;height:40px;background:red'
   root.append(tail)
-  if (kind === 'cascade-class-content') {
+  if (kind === 'callback-replace-subtree') {
+    root.style.contentVisibility = 'visible'
+    root.style.display = 'flow-root'
+  }
+  if (isCascade(kind)) {
     root.className = 'before'
     root.style.position = 'relative'
     const witness = document.createElement('aside')
@@ -52,11 +64,20 @@ function createScene(kind) {
     style.textContent =
       `:is(#${root.id}.after,#${root.id}.unused),:where(#${root.id}.after){content-visibility:auto!important}` +
       `#${root.id}.after,#${root.id}>[data-cv-witness]{contain:content!important;${untouched}}`
+    if (kind === 'cascade-color-only-rule') style.textContent += colorRule(root)
     root.append(witness, style)
   }
   viewport.append(root)
   document.body.append(viewport)
   return { viewport, root, child }
+}
+
+function replaceSubtree(root) {
+  const replacement = root.ownerDocument.createElement('div')
+  replacement.id = root.id + '-replacement'
+  replacement.style.cssText =
+    'width:160px;height:80px;background:lime;content-visibility:visible'
+  root.replaceChildren(replacement)
 }
 
 function activateCascade(root) {
@@ -70,7 +91,7 @@ function activateCascade(root) {
 
 function literalCSS(root, kind) {
   const selector =
-    kind === 'style-inherit-fallback'
+    kind === 'style-inherit-fallback' || kind === 'callback-all-reset'
       ? `#${root.id}`
       : `#${root.id},[data-cv-contract="a,b"]`
   return `${selector}{content-visibility:auto!important;contain:none!important;${untouched}}`
@@ -106,7 +127,15 @@ export async function checkContentVisibilityContract(
     skipFonts: true,
     onClone({ root: copy }) {
       visibilityAtHook = copy.style.contentVisibility
-      if (kind === 'cascade-class-content') {
+      if (kind === 'callback-replace-subtree') {
+        replaceSubtree(copy)
+        atHook = [copy, copy.firstElementChild].map((node) => ({
+          id: node.id,
+          properties: properties(node),
+        }))
+        return
+      }
+      if (isCascade(kind)) {
         activateCascade(copy)
         expectedSheet = copy.querySelector('style').textContent
         atHook = [copy, copy.querySelector('section')].map((node) => ({
@@ -149,6 +178,7 @@ export async function checkContentVisibilityContract(
       if (kind === 'style-type-fallback') style.type = 'text/plain'
       if (kind === 'style-inherit-fallback')
         style.textContent += `#${copy.id}{content-visibility:inherit!important}`
+      if (kind === 'callback-all-reset') copy.style.cssText = resetStyle
       expectedSheet = style.textContent
       if (kind === 'style-media-fallback' || kind === 'style-type-fallback')
         expectedMetadata = [
@@ -173,18 +203,30 @@ export async function checkContentVisibilityContract(
     const actual = await capture.toImageData()
     let nativeTopInset = 0
     let nativeFinalVisibility, nativeFinalContainment, nativeWitnessContainment
-    if (kind === 'cascade-class-content' || kind === 'style-inherit-fallback') {
+    let nativeFinalBackground
+    if (
+      isCascade(kind) ||
+      kind === 'style-inherit-fallback' ||
+      kind === 'callback-all-reset' ||
+      kind === 'callback-replace-subtree'
+    ) {
       // The oracle is a real, separately authored final DOM state. It never
       // receives the library's SVG/private declarations or computed rewrite.
       expected = createScene(kind)
       expected.viewport.id = expected.root.id + '-viewport'
-      if (kind === 'cascade-class-content') activateCascade(expected.root)
+      if (isCascade(kind)) activateCascade(expected.root)
+      else if (kind === 'callback-replace-subtree')
+        replaceSubtree(expected.root)
       else {
         const style = expected.root.ownerDocument.createElement('style')
         style.textContent =
           literalCSS(expected.root, kind) +
-          `#${expected.root.id}{content-visibility:inherit!important}`
+          (kind === 'style-inherit-fallback'
+            ? `#${expected.root.id}{content-visibility:inherit!important}`
+            : '')
         expected.root.append(style)
+        if (kind === 'callback-all-reset')
+          expected.root.style.cssText = resetStyle
       }
       native = await readNative(expected.viewport.id)
       nativeTopInset = Math.max(
@@ -197,6 +239,7 @@ export async function checkContentVisibilityContract(
       const nativeStyle = getComputedStyle(expected.root)
       nativeFinalVisibility = nativeStyle.contentVisibility
       nativeFinalContainment = nativeStyle.contain
+      nativeFinalBackground = nativeStyle.backgroundColor
       const witness = expected.root.querySelector('[data-cv-witness]')
       if (witness) nativeWitnessContainment = getComputedStyle(witness).contain
     }
@@ -229,9 +272,29 @@ export async function checkContentVisibilityContract(
       nativeFinalVisibility,
       nativeFinalContainment,
       nativeWitnessContainment,
+      nativeFinalBackground,
       privateCascade: svg.includes('--hti-cv-'),
-      unrelatedBytesPreserved: styles.some((text) => text.includes(untouched)),
-      userSheetPreserved: styles.includes(expectedSheet),
+      unrelatedBytesPreserved:
+        kind === 'callback-replace-subtree' ||
+        styles.some((text) => text.includes(untouched)),
+      userSheetPreserved:
+        expectedSheet == null
+          ? styles.length === 0
+          : styles.includes(expectedSheet),
+      unrelatedColorRulePreserved:
+        kind !== 'cascade-color-only-rule' ||
+        styles.some((text) => text.includes(colorRule(root))),
+      resetPriorityPreserved:
+        kind !== 'callback-all-reset' ||
+        (xml.querySelector('#' + root.id).style.getPropertyValue('all') ===
+          'initial' &&
+          xml.querySelector('#' + root.id).style.getPropertyPriority('all') ===
+            'important'),
+      replacedSubtreePreserved:
+        kind !== 'callback-replace-subtree' ||
+        (!xml.querySelector('#' + child.id) &&
+          xml.querySelector('#' + root.id + '-replacement')?.style
+            .backgroundColor === 'lime'),
       sheetMetadataPreserved:
         !expectedMetadata ||
         Array.from(xml.querySelectorAll('style')).some(
