@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
@@ -240,7 +241,7 @@ export async function embedSVGReferences(
   const find = (scope: Scope, id: string) => {
     if (!scope.ids) {
       scope.ids = new Map()
-      const nodes = Array.from(
+      const nodes = copyDOMCollection(
         readDocumentMethod(scope.root, 'querySelectorAll')('[id]'),
       )
       if (readDocumentProperty(scope.root, 'nodeType') === Node.ELEMENT_NODE)
@@ -256,17 +257,18 @@ export async function embedSVGReferences(
     return scope.ids.get(id)
   }
   const sourceScope = localScope(source)
-  ;[root, ...Array.from(readDOMMethod(root, 'querySelectorAll')('*'))].forEach(
-    (node) => {
-      primary.add(node)
-      if (readDOMProperty(node, 'id')) ids.add(readDOMProperty(node, 'id'))
-      const original = task?.getCloneSource(node)
-      if (original) {
-        copies.set(original, node)
-        origins.set(node, { source: original, scope: localScope(original) })
-      }
-    },
-  )
+  ;[
+    root,
+    ...copyDOMCollection(readDOMMethod(root, 'querySelectorAll')('*')),
+  ].forEach((node) => {
+    primary.add(node)
+    if (readDOMProperty(node, 'id')) ids.add(readDOMProperty(node, 'id'))
+    const original = task?.getCloneSource(node)
+    if (original) {
+      copies.set(original, node)
+      origins.set(node, { source: original, scope: localScope(original) })
+    }
+  })
 
   const append = (node: Element) => {
     if (!definitions) {
@@ -470,7 +472,7 @@ export async function embedSVGReferences(
         readDOMMethod(node, 'setAttribute')('id', alias)
       }
       if (scope.external) {
-        Array.from(readDOMProperty(native, 'children')).forEach(
+        copyDOMCollection(readDOMProperty(native, 'children')).forEach(
           (child, index) =>
             register(
               child,
@@ -481,7 +483,7 @@ export async function embedSVGReferences(
     }
     register(original, copy)
     if (!scope.external) {
-      Array.from(readDOMMethod(copy, 'querySelectorAll')('*')).forEach(
+      copyDOMCollection(readDOMMethod(copy, 'querySelectorAll')('*')).forEach(
         (node) => {
           const native = task?.getCloneSource(node)
           if (native && readDOMMethod(copy, 'contains')(node))
@@ -654,7 +656,7 @@ export async function embedSVGReferences(
         ['image', 'feImage'].includes(readDOMProperty(node, 'localName'))
       )
         setSVGReference(node, new URL(href, baseFor(original, scope)).href)
-      const attributes = Array.from(readDOMProperty(node, 'attributes'))
+      const attributes = copyDOMCollection(readDOMProperty(node, 'attributes'))
       for (let index = 0; index < attributes.length; index += 1) {
         const attribute = attributes[index]
         if (paintPropertySet.has(readDOMProperty(attribute, 'localName'))) {
@@ -694,7 +696,7 @@ export async function embedSVGReferences(
         }
       }
     }
-    const children = Array.from(readDOMProperty(node, 'children'))
+    const children = copyDOMCollection(readDOMProperty(node, 'children'))
     for (let index = 0; index < children.length; index += 1) {
       // eslint-disable-next-line no-await-in-loop
       await visit(children[index], scope)

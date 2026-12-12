@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMMethod,
@@ -282,7 +283,7 @@ function cloneCSSStyle<T extends HTMLElement>(
         readDOMProperty(sourceStyle, 'transformOrigin'),
       )
       if (priority)
-        Array.from(targetStyle).forEach((name) =>
+        copyDOMCollection(targetStyle).forEach((name) =>
           recordCopiedInlineStyle(
             priority,
             name,

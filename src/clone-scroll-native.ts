@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMProperty,
@@ -137,14 +138,14 @@ function existingSnapTarget(
     elementValue(original, 'clientTop') !== topBorder
   )
     return
-  const children = Array.from(
+  const children = copyDOMCollection(
     elementValue(clone, 'children') as HTMLCollection,
   ) as HTMLElement[]
   // Pseudo cloning has already assigned a unique class to this container.
   // Reuse it without changing the identity of the existing target: author
   // attribute selectors can observe even private inline snap declarations.
   const classes = new Set(
-    Array.from(elementValue(clone, 'classList') as DOMTokenList),
+    copyDOMCollection(elementValue(clone, 'classList') as DOMTokenList),
   )
   // Every source STYLE was registered before decoration; these unmapped direct
   // STYLE nodes are the pseudo sheets created by clonePseudoElements. Do not
@@ -179,7 +180,7 @@ function existingSnapTarget(
         name === 'style'
       )
         return
-      const siblings = Array.from(
+      const siblings = copyDOMCollection(
         elementValue(ancestor, 'children') as HTMLCollection,
       )
       const index = siblings
@@ -208,7 +209,7 @@ function existingSnapTarget(
     const align = task.getInheritedStyleValue(source, 'scroll-snap-align')
     if (align && align !== 'none') selectors.push('')
     if (
-      Array.from(elementValue(node, 'children') as HTMLCollection).some(
+      copyDOMCollection(elementValue(node, 'children') as HTMLCollection).some(
         (child) => elementValue(child, 'localName') === 'style',
       )
     ) {
@@ -351,7 +352,7 @@ export function cloneNativeScroll(
   y: number,
 ) {
   const style = readDOMProperty(clone, 'style')
-  const descendants = Array.from(
+  const descendants = copyDOMCollection(
     readDOMMethod(clone, 'querySelectorAll')('*'),
   ) as HTMLElement[]
   const containsPositionedBox =
@@ -414,7 +415,7 @@ export function cloneNativeScroll(
           'important',
         )
       if (
-        !Array.from(readDOMProperty(child, 'children')).some(
+        !copyDOMCollection(readDOMProperty(child, 'children')).some(
           (node) => readDOMProperty(node, 'tagName') === 'STYLE',
         )
       )

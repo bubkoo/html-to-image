@@ -1,4 +1,9 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import type { Options } from './types.js'
 import { getTask } from './task.js'
@@ -37,14 +42,7 @@ export function delay<T>(ms: number) {
 }
 
 export function toArray<T>(arrayLike: any): T[] {
-  const arr: T[] = []
-
-  // CSS declarations and DOM collections reach this boundary through `any`.
-  for (let i = 0, l = readDOMProperty(arrayLike, 'length'); i < l; i++) {
-    arr.push(readDOMProperty(arrayLike, i))
-  }
-
-  return arr
+  return copyDOMCollection<T>(arrayLike)
 }
 
 export function getStyleProperties(

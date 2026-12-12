@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
@@ -85,7 +86,7 @@ async function embedStyleRules(
     let changed = false
     const visit = async (rules: CSSRuleList): Promise<void> => {
       await Promise.all(
-        Array.from(rules).map(async (rule) => {
+        copyDOMCollection(rules).map(async (rule) => {
           if (readDOMProperty(rule, 'type') === CSSRule.STYLE_RULE) {
             const style = readDOMProperty(rule as CSSStyleRule, 'style')
             const before = readDOMProperty(style, 'cssText')
@@ -103,7 +104,7 @@ async function embedStyleRules(
       writeDOMProperty(
         node,
         'textContent',
-        Array.from(readDOMProperty(sheet, 'cssRules'))
+        copyDOMCollection(readDOMProperty(sheet, 'cssRules'))
           .map((rule) => readDOMProperty(rule, 'cssText'))
           .join('\n'),
       )
