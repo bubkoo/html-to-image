@@ -116,6 +116,8 @@ dump('codex-jit-prefs '+JSON.stringify(Object.fromEntries(['javascript.options.b
         for entry, data in original_bytes.items():
             assert target.read(entry) == replacements.get(entry, data)
     manifest = {
+        "diagnosticVersion": 10,
+        "postSnapshotGCAndCCRequested": False,
         "originalSHA256": expected_omni,
         "patchedSHA256": sha(patched.read_bytes()),
         "methodSHA256": sha(method_path.read_bytes()),

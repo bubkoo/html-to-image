@@ -10,13 +10,14 @@ permissions:
 
 jobs:
   linux-firefox-witness:
-    if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'codex/css-animation-gc-reference-witness' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'workflow_dispatch' || ((github.head_ref == 'codex/css-animation-gc-reference-witness' || github.head_ref == 'codex/gc-witness-phase-receipts') && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       WITNESS_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       WITNESS_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.witness-browsers-onehost
+      DEBUG: pw:browser
     steps:
       - uses: actions/checkout@v4
         with:

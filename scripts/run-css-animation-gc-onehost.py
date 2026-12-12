@@ -187,6 +187,7 @@ def one_case(executor, root, output, base_env, baseline, case):
     env = {**base_env, "CSS_ANIMATION_GC_OBSERVER_INSTALLED": installed,
            "CSS_ANIMATION_GC_WITNESS": hook, "CSS_ANIMATION_GC_WITNESS_FACTOR": name}
     result = {"case": name, "observerInstalled": installed, "hookEnabled": hook,
+              "browserStdoutDebug": env.get("DEBUG"),
               "startedUTC": utc(), "command": ["pnpm", "test"], "testInvocations": 0,
               "testExitCode": None, "harnessErrors": [], "observerInstallStarted": False}
     save(folder / "receipt.json", result)
@@ -265,6 +266,17 @@ def one_case(executor, root, output, base_env, baseline, case):
             except Exception as error:
                 primary["observationError"] = repr(error)
             result["primaryRecords"].append(primary)
+        result["phaseFiles"] = []
+        for path in sorted(folder.glob("attachments/css-animation-gc-witness/*/phase.jsonl")):
+            entry = {"path": str(path.relative_to(folder)), "sha256": sha(path.read_bytes()),
+                     "bytes": path.stat().st_size, "records": 0, "incompleteLines": 0}
+            for line in path.read_text(errors="replace").splitlines():
+                try:
+                    json.loads(line)
+                    entry["records"] += 1
+                except (ValueError, TypeError):
+                    entry["incompleteLines"] += 1
+            result["phaseFiles"].append(entry)
         result["finishedUTC"] = utc()
         save(folder / "receipt.json", result)
     return result
@@ -310,7 +322,7 @@ def main():
         raise RuntimeError("Refuse to overwrite an earlier one-host experiment")
     save(output / "shared-environment.json", {"UTC": utc(), "platform": platform.platform(),
          "osRelease": Path("/etc/os-release").read_text(),
-         "environment": {key: env.get(key) for key in ("ImageOS", "ImageVersion", "RUNNER_OS", "RUNNER_ARCH", "RUNNER_NAME", "GITHUB_RUN_ID", "GITHUB_SHA", "PLAYWRIGHT_BROWSERS_PATH")},
+         "environment": {key: env.get(key) for key in ("ImageOS", "ImageVersion", "RUNNER_OS", "RUNNER_ARCH", "RUNNER_NAME", "GITHUB_RUN_ID", "GITHUB_SHA", "PLAYWRIGHT_BROWSERS_PATH", "DEBUG", "PWDEBUG")},
          "versions": {name: subprocess.check_output(args, cwd=root, env=env, text=True).strip()
                       for name, args in {"node": ["node", "--version"], "pnpm": ["pnpm", "--version"],
                                          "playwright": ["node", "-p", "require('playwright/package.json').version"]}.items()}})
