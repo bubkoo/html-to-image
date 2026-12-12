@@ -1,4 +1,4 @@
-name: Root margin end ambiguity before
+name: Root margin end native controls
 
 on:
   pull_request:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  native-before:
+  native-controls:
     if: >-
       github.head_ref == 'codex/root-margin-end-ambiguity' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -17,14 +17,14 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 2
-      - name: Verify before source identity
+      - name: Verify candidate source identity
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git rev-parse HEAD:src)" = "13a163613232f011e8d47f333bd48e68cbae9a6d"
+          test "$(git rev-parse HEAD:src)" = "d0008e3ee7f533d2867da236e951a65a56172b75"
           echo "Tested exact head: $(git rev-parse HEAD)"
-          echo "Unchanged before src tree: $(git rev-parse HEAD:src)"
+          echo "Candidate src tree: $(git rev-parse HEAD:src)"
           cat /etc/os-release
           echo "ImageOS=$ImageOS ImageVersion=$ImageVersion"
       - uses: pnpm/action-setup@v4
@@ -41,7 +41,7 @@ jobs:
           pnpm --version
       - run: pnpm run test:browser:types
       - run: pnpm exec playwright install --with-deps
-      - name: Native before and existing logical-hook controls, once
+      - name: Native snapshots and existing logical-hook controls, once
         env:
           SCROLLBAR_BOX_EVIDENCE: '1'
         run: >-
@@ -50,6 +50,6 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: root-margin-end-native-before
+          name: root-margin-end-native-controls
           path: .vitest/attachments/
           if-no-files-found: warn

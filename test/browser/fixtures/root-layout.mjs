@@ -645,41 +645,84 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
 
 // Independent before control: the end is authored inline; selecting no
 // computed properties must not make that unrelated end block top normalization.
-export async function checkAmbiguousMarginEnd(api, readNative, record) {
-  const { stage, root } = createScene([
-    'ambiguous-selected-end',
-    'display:block',
-    '',
-    true,
-  ])
+export async function checkAmbiguousMarginEnd(
+  api,
+  readNative,
+  record,
+  mode = 'baseline',
+) {
+  const makeScene = () => {
+    const scene = createScene([
+      'ambiguous-selected-end',
+      'display:block',
+      '',
+      true,
+    ])
+    const item = scene.root.firstElementChild
+    item.style.setProperty(
+      'margin-bottom',
+      '12px',
+      mode === 'logical-clear' ? '' : 'important',
+    )
+    item.style.setProperty(
+      'margin-block-end',
+      '24px',
+      mode === 'logical-clear' ? 'important' : '',
+    )
+    if (mode !== 'baseline')
+      scene.root.lastElementChild.style.background = 'lime'
+    return scene
+  }
+  const { stage, root } = makeScene()
   const child = root.firstElementChild
-  child.style.setProperty('margin-bottom', '12px', 'important')
-  child.style.setProperty('margin-block-end', '24px')
+  const callbackProperty =
+    mode === 'logical-clear' ? 'margin-block-end' : 'margin-bottom'
+  const authorChange = (node) => {
+    if (mode !== 'baseline') node.style.setProperty(callbackProperty, '16px')
+  }
   const before = stage.outerHTML
   const sourceComputedEnd = getComputedStyle(child).marginBottom
-  let cloneEnd, cloneEndPriority, cloneTop
+  let cloneEnd, cloneEndPriority, cloneTop, callbackValue, callbackPriority
   const renderer = api.createRenderer({
     pixelRatio: 1,
     skipFonts: true,
     includeStyleProperties: [],
     onCloneNode(source, copy) {
       if (source !== child) return
+      authorChange(copy)
       cloneTop = copy.style.marginTop
       cloneEnd = copy.style.marginBottom
       cloneEndPriority = copy.style.getPropertyPriority('margin-bottom')
+      callbackValue = copy.style.getPropertyValue(callbackProperty)
+      callbackPriority = copy.style.getPropertyPriority(callbackProperty)
     },
   })
-  let capture
+  let capture, expected
   try {
-    const native = await readNative(root.id)
+    let native = await readNative(root.id)
     capture = await renderer.capture(root)
     const actual = await capture.toImageData()
     const frozenSVG = await capture.toSvg()
+    let nativeComputedEnd = sourceComputedEnd
+    if (mode !== 'baseline') {
+      // Apply the author's setter to independent real DOM; native CSS decides
+      // the remaining alias order after the original priority is cleared.
+      expected = makeScene()
+      const expectedChild = expected.root.firstElementChild
+      authorChange(expectedChild)
+      native = await readNative(expected.root.id)
+      nativeComputedEnd = getComputedStyle(expectedChild).marginBottom
+    }
     const result = {
+      mode,
       sourceComputedEnd,
+      nativeComputedEnd,
       cloneTop,
       cloneEnd,
       cloneEndPriority,
+      callbackProperty,
+      callbackValue,
+      callbackPriority,
       sourceUnchanged: stage.outerHTML === before,
       nativeDifferentChannels: differences(native, actual),
     }
@@ -704,6 +747,7 @@ export async function checkAmbiguousMarginEnd(api, readNative, record) {
   } finally {
     capture?.dispose()
     renderer.dispose()
+    expected?.stage.remove()
     stage.remove()
   }
 }
