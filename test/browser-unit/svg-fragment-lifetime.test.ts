@@ -2,6 +2,7 @@
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
+import { recordGCFailure } from './gc-failure'
 declare const __GC_OBSERVER_DIAGNOSTICS__: boolean
 
 const fixtureURL = '/test/browser/fixtures/svg-fragment-paint.mjs'
@@ -44,6 +45,12 @@ test('a frozen SVG host-tree capture releases its source document before renderi
     await commands.collectGarbage()
     await commands.collectGarbage()
     const collected = reference.deref() === undefined
+    if (!collected)
+      await recordGCFailure(
+        reference,
+        collected,
+        'svg-fragment/frozen-host-tree',
+      )
     if (__GC_OBSERVER_DIAGNOSTICS__) {
       const url = '/test/browser/fixtures/gc-observer-controls.mjs'
       const controls = await import(/* @vite-ignore */ url)

@@ -42,10 +42,7 @@
     "coverage": 1234,
     "source": 1115,
     "packages": 162,
-    "inheritedSkips": [
-      4,
-      4
-    ],
+    "inheritedSkips": [4, 4],
     "note": "One independent remote pass, not a lifecycle fix or acceptance for a later head"
   },
   "next": "Reduce source.implementation property access versus createHTMLDocument invocation, then inspect the actual retained native relationship. No production change.",
@@ -58,10 +55,7 @@
     "coverage": 1234,
     "sourcePassed": 1112,
     "sourceFailed": 3,
-    "skips": [
-      4,
-      4
-    ],
+    "skips": [4, 4],
     "packages": "not run",
     "scope": "three Firefox environment/cancellation checks; not the local iframe control; root not established"
   }
