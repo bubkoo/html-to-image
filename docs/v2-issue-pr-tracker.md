@@ -2,21 +2,19 @@
 
 ## 2026-12-12 当前合入、主分支失败与剩余验收
 
-[#650](https://github.com/bubkoo/html-to-image/pull/650) 已合入 master `5a78551`，随后 `de79057` 清除旧分支带回的学习笔记；本轮 19 个自有 PR 均已合并，`.learnings` 不再跟踪。下方旧“草稿／未合入”文字保留为历史阶段。开发依赖沿用 #668 的更新，未发布 npm。
+本轮 19 个 bubkoo 自有 PR 已合并，master 为 `de79057`；`.learnings` 已清除且不再跟踪，开发依赖沿用 #668，未发布 npm。后续修复只保留一个整合草稿 [#669](https://github.com/bubkoo/html-to-image/pull/669)，未批量处理其他贡献者的 PR。
 
-后续修复只保留一个整合草稿 [#669](https://github.com/bubkoo/html-to-image/pull/669)。首轮整合 `d4c2df6` 的 [完整 CI 48967057263](https://github.com/bubkoo/html-to-image/actions/runs/48967057263) 实际为 coverage **2303 通过／15 失败／60 跳过**、source **2184 通过／15 失败／60 跳过**、构建包 **419 通过／8 失败／2 跳过**；没有沿用分支绿色合并。它暴露不透明证明遗漏子元素外边距折叠，14 项真实回退已在源码提交 `78960fa`（源码树 `232a826`）中修复：只有可阻止折叠的独立格式上下文才允许不透明面。原 14 项、33 个新增正负控和 18 个构建包检查通过；相关 411 项为 **409 通过／原 WebKit 阴影 1 失败／Firefox mask 特性不支持 1 跳过**。
+准确 head `42210e4` 的[完整 CI 48969516245](https://github.com/bubkoo/html-to-image/actions/runs/48969516245)为 coverage **2354 通过／60 跳过**、source **2235 通过／60 跳过**、构建包 **425 通过／2 失败／2 跳过**；仅余 WebKit 分数坐标的 ESM、UMD 两项，实际 128、原生 96。首轮 `d4c2df6` 的[失败 CI](https://github.com/bubkoo/html-to-image/actions/runs/48967057263)保留；它暴露的 14 项子外边距折叠回退和 Linux 字体参考失败已在本次准确 head 清除。一次 GC 全过不证明历史间歇持有已修复。
 
-该候选还为已证明不透明的私有画布选择读回后端，原 WebKit 字形 21 通道差异归零，公开画布仍可清空为透明。字体重试参考改为明确已知不透明的同类表面，并增加 capture、独立 fresh decode 各自对原生源截图的严格零差对照；本机旧版也通过，未声称本机复现了远端 214。当前源码 lint、类型、构建、包消费者及定向检查通过，后续准确整合 head 的完整 CI 仍须验收。
+当前本地整合源码树 `13b1983` 修复 Chromium 的跨文档样式表 fill：只在真实文件身份、重要声明归属及原生能力均可证明时冻结不显示的 paint，保持原选择器输入，stroke 与未知上下文保留旧回退。原两项各 800 通道差异归零；WebKit 外部 SMIL 的已有回退不称原生保真。
 
-[本轮真实 iPhone 有界验收](evidence/ios-remaining-integration-20261212.json)使用标准模式离线入口、准确 UMD、原生 DPR3 裁剪而无缩放：**21 项中 19 通过／2 失败**。11 项根节点留白、6 项 mask（含暂停动画组合）、字形和普通滚动通过；分数坐标与内阴影仍严格失败。字体使用仓库同字节 data URL，不称 HTTP 字体链路通过；外部 SVG 的真实 HTTP 资源测试页未能加载，因此该真机子集仍待完成。首个遗漏 doctype 的兼容模式入口单独保留为测试入口错误，不计本次通过。仅关闭自有验证页和本轮服务，未改电脑网络设置、未发布 npm。
+内阴影修复仅对已证明覆盖画布的、不透明且受限的定位矩形，把零模糊、零扩展的 inset 阴影表达为克隆内纯色色条；复用一次私有 SVG 解析，不改公开 SVG、源节点或每次单绘制。真实桌面 WebKit 用例 **234 通道差异→0**，API/DPR1、2、3 的分支检查通过；最终整合定向源码 **164 通过／1 平台跳过**、ESM/UMD 构建包 **30 通过**，lint、类型、构建和安装包消费者通过。最终远端结果以 [#669 checks](https://github.com/bubkoo/html-to-image/pull/669/checks) 的准确 head 为准，不借用旧绿色。
 
-准确主分支 `de79057` 的 [CI 48957703460](https://github.com/bubkoo/html-to-image/actions/runs/48957703460) 仍失败：coverage **2183 通过／1 Chromium 原生滚动字形失败／47 跳过**；其后的完整 source 因原 `coverage && source` 未执行；构建包 **336 通过／4 Chromium、WebKit 原生滚动组失败／2 跳过**。本轮已执行的 GC 覆盖用例未报告失败，不能由此宣布历史持有问题已修复。候选分支已分开三个测试阶段以保留后续结果，整体失败状态不被吞掉。
+分数坐标仍未解决：私有 CSS zoom 虽使 WebKit 零差，却让同输入 Chromium 从零差变为 DPR2 **32**、DPR3 **92** 通道差异；显式放大 px 也有同类回退，候选已撤出。没有用 UA、偶然的 CSS 字段、平台跳过或放宽像素容差掩盖回退。
 
-[旧 28 项最新元数据回读](evidence/old-pr-current-readback-20261212.json)仍为 **27 open、#398 closed/unmerged、0 merged**，28 个 head/state 与既有 reviewed/observed 字段一致；未比较 title、代码、行为或 CI，未关闭、重开、合并或评论这些旧 PR。**#398 的真实可信点击、新标签和清理已有[旧准确 UMD 的有界真机验收](evidence/ios-integrated-acceptance.json)**，不再重复列为“从未完成”，也不借给当前新整树。
+[真实 iPhone 记录](evidence/ios-remaining-integration-20261212.json)绑定旧源码树 `232a826` 及准确 UMD，标准模式离线入口、DPR3 原始裁剪无缩放：**19／21 通过**，含 11 项根留白、6 项 mask（含暂停动画）、字形和普通滚动；分数坐标与内阴影仍失败。字体为仓库同字节 data URL；真实 HTTP 外部 SVG 未加载，不称 HTTP 链路通过。后续源码须重新验收；自有页面、会话及服务已清理，电脑网络设置未改。
 
-当前[机器审计](evidence/open-pr-current-audit.json)保留四类工作流级验收：外部 SVG 当前页面保真、完整原生滚动像素、根节点布局剩余边界、动画及源文档生命周期。它不是四个缺陷或四个旧 PR 的计数。`@layer` 留白候选本地相关 **336 项源码／96 项 ESM、UMD 构建包**通过（包测试被打断后的 33 个未执行项单独续跑）；候选尚无最终远端和新整树真机结论，未知 layer/selector 归属及既有回退范围继续保留。
-
-新增分支验证各保留自己的输入范围：SVG 同 33 项由 **16 失败／17 通过**变为 **2 失败／31 通过**，剩余 Chromium 跨文档样式 paint 与 WebKit 外部 SMIL 回退未称原生保真；mask 加暂停动画相关三引擎 **123 通过／12 平台跳过**、构建包 **6 通过**；滚动锚定新增 **15 项**与构建包 **6 项**通过。准确 Linux 配对确认不透明面候选修复 Chromium 字形 **214 通道差异→0**。WebKit 字形后端、内阴影和 Firefox 动画生命周期仍有独立调查，未减少 GC 次数或放宽像素断言，也不将这些分支结果合计成当前完整 CI。
+[旧 28 项元数据回读](evidence/old-pr-current-readback-20261212.json)为 **27 open、#398 closed/unmerged、0 merged**；没有以状态比较代替代码与行为验收。#398 的可信点击、新标签和清理已有[旧准确 UMD 的有界真机验收](evidence/ios-integrated-acceptance.json)，不重复列为从未完成，也不借给新整树。[机器审计](evidence/open-pr-current-audit.json)的外部 SVG、原生滚动像素、根布局、源文档生命周期是四类验收工作，并非四个缺陷或四个旧 PR。下方较早的分支状态仅代表当时结果。
 
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 

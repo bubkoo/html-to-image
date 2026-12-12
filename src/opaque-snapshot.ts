@@ -1,3 +1,8 @@
+import {
+  normalizeInsetShadows,
+  safeInsetShadowRules,
+} from './inset-shadow-snapshot.js'
+
 const htmlNS = 'http://www.w3.org/1999/xhtml'
 const svgNS = 'http://www.w3.org/2000/svg'
 
@@ -168,10 +173,11 @@ function leavesCoverageUnchanged(
 }
 
 /** Prove coverage from the final serialized snapshot; never from the source. */
-export function isOpaqueSnapshot(
+function inspectOpaqueSnapshot(
   svgURL: string,
   width: number,
   height: number,
+  visit?: (svg: SVGElement, root: HTMLElement, rulesSafe: boolean) => void,
 ) {
   let parserStyle: HTMLStyleElement | undefined
   try {
@@ -236,17 +242,73 @@ export function isOpaqueSnapshot(
     const parserDocument = document.implementation.createHTMLDocument()
     parserStyle = parserDocument.createElement('style')
     parserDocument.head.append(parserStyle)
-    return styles.every((style) => {
+    let rulesSafe = true
+    const opaque = styles.every((style) => {
       const text = style.textContent || ''
       // Reject resource-bearing or escaped syntax before inert CSSOM parsing.
       if (/@import\b|@namespace\b|\\/i.test(text)) return false
       parserStyle!.textContent = text
       const rules = parserStyle!.sheet?.cssRules
+      if (rules && visit) {
+        try {
+          // Consume each live sheet before replacing the parser's text.
+          rulesSafe = rulesSafe && safeInsetShadowRules(rules, root)
+        } catch {
+          rulesSafe = false
+        }
+      }
       return !!rules && leavesCoverageUnchanged(rules, [svg, foreign, root])
     })
+    if (opaque) {
+      try {
+        visit?.(svg as unknown as SVGElement, root, rulesSafe)
+      } catch {
+        // Optional private normalization cannot weaken the coverage proof.
+      }
+    }
+    return opaque
   } catch {
     return false
   } finally {
     parserStyle?.remove()
   }
+}
+
+export function isOpaqueSnapshot(
+  source: string,
+  width: number,
+  height: number,
+) {
+  return inspectOpaqueSnapshot(source, width, height)
+}
+
+/** Reuse the coverage parser; retain only the serialized private image. */
+export function prepareRasterSnapshot(
+  source: string,
+  width: number,
+  height: number,
+  pixelRatio: number,
+  canvasWidth: number,
+  canvasHeight: number,
+) {
+  let rasterSource = source
+  const eligible =
+    source.length <= 1_000_000 &&
+    [1, 2, 3].includes(pixelRatio) &&
+    canvasWidth === width &&
+    canvasHeight === height
+  const opaque = inspectOpaqueSnapshot(
+    source,
+    width,
+    height,
+    eligible
+      ? (svg, root, rulesSafe) => {
+          if (!normalizeInsetShadows(svg, root, rulesSafe)) return
+          rasterSource =
+            source.slice(0, source.indexOf(',') + 1) +
+            encodeURIComponent(new XMLSerializer().serializeToString(svg))
+        }
+      : undefined,
+  )
+  return { source: rasterSource, opaque }
 }

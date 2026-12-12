@@ -6,8 +6,7 @@ import { applyStyle } from './apply-style.js'
 import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
-import { isOpaqueSnapshot } from './opaque-snapshot.js'
-import { prepareInsetShadowSnapshot } from './inset-shadow-snapshot.js'
+import { prepareRasterSnapshot } from './opaque-snapshot.js'
 import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
 import {
   disposeMarginCascade,
@@ -164,18 +163,20 @@ function fromSnapshot(
   const render = () => {
     task.check()
     if (!raster) {
-      const source =
-        [1, 2, 3].includes(pixelRatio) &&
-        canvasWidth === width &&
-        canvasHeight === height
-          ? prepareInsetShadowSnapshot(svg!, width, height)
-          : svg!
+      const source = svg!
       raster = (async () => {
         task.stage('render')
         if (!width || !height || !canvasWidth || !canvasHeight) {
           throw new Error('Cannot rasterize a zero-sized capture')
         }
-        const opaque = isOpaqueSnapshot(source, width, height)
+        const { source: rasterSource, opaque } = prepareRasterSnapshot(
+          source,
+          width,
+          height,
+          pixelRatio,
+          canvasWidth,
+          canvasHeight,
+        )
         let canvas: HTMLCanvasElement | undefined
         const attempts = options.stabilizationAttempts ?? 1
         for (let attempt = 0; attempt < attempts; attempt += 1) {
@@ -185,11 +186,11 @@ function fromSnapshot(
           // A document-level XML comment gives retries a fresh decode key
           // without changing visual content, selectors or the saved snapshot.
           const renderSource = attempt
-            ? source.replace(
+            ? rasterSource.replace(
                 ',',
                 `,${encodeURIComponent(`<!-- html-to-image retry ${uuid()} -->`)}`,
               )
-            : source
+            : rasterSource
           // eslint-disable-next-line no-await-in-loop
           const image = await createImage(renderSource, options)
           task.check()
