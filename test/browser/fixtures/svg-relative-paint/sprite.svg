@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs><pattern id="paint" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="red"/></pattern></defs>
+  <symbol id="flat" viewBox="0 0 20 20"><rect width="20" height="20" fill="red"/></symbol>
+</svg>
