@@ -2,9 +2,9 @@
 
 ## 2026-12-12 当前合入、主分支失败与剩余验收
 
-本轮 19 个 bubkoo 自有 PR 已合并，master 为 `de79057`；`.learnings` 已清除且不再跟踪，开发依赖沿用 #668，未发布 npm。后续修复只保留一个整合草稿 [#669](https://github.com/bubkoo/html-to-image/pull/669)，未批量处理其他贡献者的 PR。
+本轮 19 个 bubkoo 自有 PR 已合并，学习笔记清理提交为 `de79057`；`.learnings` 已清除且不再跟踪，开发依赖沿用 #668，未发布 npm。后续修复只保留一个整合草稿 [#669](https://github.com/bubkoo/html-to-image/pull/669)，未批量处理其他贡献者的 PR。
 
-准确 head `42210e4` 的[完整 CI 48969516245](https://github.com/bubkoo/html-to-image/actions/runs/48969516245)为 coverage **2354 通过／60 跳过**、source **2235 通过／60 跳过**、构建包 **425 通过／2 失败／2 跳过**；仅余 WebKit 分数坐标的 ESM、UMD 两项，实际 128、原生 96。首轮 `d4c2df6` 的[失败 CI](https://github.com/bubkoo/html-to-image/actions/runs/48967057263)保留；它暴露的 14 项子外边距折叠回退和 Linux 字体参考失败已在本次准确 head 清除。一次 GC 全过不证明历史间歇持有已修复。
+准确 head `649e252` 的[完整 CI 48989368180](https://github.com/bubkoo/html-to-image/actions/runs/48989368180)为 coverage **2419 通过／1 失败／60 跳过**、source **2301 通过／60 跳过**、构建包 **437 通过／2 失败／2 跳过**。coverage 的 Firefox 动画 iframe 在首次绘制前仍被持有（native 已回收、captured 未回收）；包仍仅余 WebKit 分数坐标 ESM、UMD，实际 128、原生 96。新增 SVG、阴影检查及 CodeQL 通过。测试合并 `bb447f5` 含 master `2ba8758` 的 React Flow 回归，生产源码树与 head 同为 `13b1983`；[小回执](evidence/remaining-integration-649-ci.json)记录身份和原日志摘要。旧 `42210e4` 的 coverage 曾全过，不能借此宣称回收稳定。首轮 `d4c2df6` 的[失败 CI](https://github.com/bubkoo/html-to-image/actions/runs/48967057263)保留，其中 14 项外边距折叠回退及 Linux 字体参考失败已清除。
 
 当前本地整合源码树 `13b1983` 修复 Chromium 的跨文档样式表 fill：只在真实文件身份、重要声明归属及原生能力均可证明时冻结不显示的 paint，保持原选择器输入，stroke 与未知上下文保留旧回退。原两项各 800 通道差异归零；WebKit 外部 SMIL 的已有回退不称原生保真。
 

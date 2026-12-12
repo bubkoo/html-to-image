@@ -1,0 +1,57 @@
+{
+  "head": "649e2529347b4ce8a29386465c7ade3af0104ca6",
+  "testedMerge": "bb447f52399935dc69b62f27c0768e8fe4ca1543",
+  "testedParents": [
+    "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+    "649e2529347b4ce8a29386465c7ade3af0104ca6"
+  ],
+  "headAndTestedRuntimeTree": "13b1983d93ada724d46e6f917657f242d40c56df",
+  "baseChange": "master gained the React Flow regression in #670; no production source changes",
+  "ci": {
+    "run": 48989368180,
+    "job": 150680107415,
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/48989368180",
+    "conclusion": "failure",
+    "rawJobLogSHA256": "db64d0072cbef067a09ca1ccfb566bee895751e63a3ef30791638a8a3ded0020"
+  },
+  "coverage": {
+    "passed": 2419,
+    "failed": 1,
+    "skipped": 60,
+    "failure": {
+      "engine": "firefox",
+      "test": "a frozen CSS animation releases its source iframe before lazy rendering",
+      "nativeCollected": true,
+      "capturedCollected": false
+    }
+  },
+  "source": {
+    "passed": 2301,
+    "failed": 0,
+    "skipped": 60
+  },
+  "package": {
+    "passed": 437,
+    "failed": 2,
+    "skipped": 2,
+    "failures": {
+      "engine": "webkit",
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "case": "fractional",
+      "channel": 657,
+      "actual": 128,
+      "native": 96
+    }
+  },
+  "newShadowAndStylesheetPaintChecks": "passed; this is not universal native fidelity or GC stability",
+  "codeQL": {
+    "run": 48989368175,
+    "conclusion": "success"
+  },
+  "physicalAcceptance": "new runtime pending device reconnection; prior 19/21 receipt binds older 232a826 runtime only",
+  "retriesOrRelaxations": "none; original strict primary GC/pixel assertions retained",
+  "npmPublished": false
+}
