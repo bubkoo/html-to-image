@@ -1,0 +1,13 @@
+   × existing scroll target both-inline preserves bars and authored pseudo paint 184ms
+   × existing scroll target both-inline preserves bars and authored pseudo paint 139ms
+   × existing scroll target both-inline preserves bars and authored pseudo paint 87ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |chromium| test/browser-unit/native-scroll-existing-target.test.ts > existing scroll target both-inline preserves bars and authored pseudo paint
+AssertionError: expected 4722 to be +0 // Object.is equality
+ FAIL  |firefox| test/browser-unit/native-scroll-existing-target.test.ts > existing scroll target both-inline preserves bars and authored pseudo paint
+AssertionError: expected 242 to be +0 // Object.is equality
+ ❯ startTests node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps/plugins.DPQHVT0p-pshO7a_1.js?v=16ec19c3:6514:9
+ FAIL  |webkit| test/browser-unit/native-scroll-existing-target.test.ts > existing scroll target both-inline preserves bars and authored pseudo paint
+AssertionError: expected 4722 to be +0 // Object.is equality
+ Test Files  3 failed (3)
+      Tests  3 failed | 15 skipped (18)

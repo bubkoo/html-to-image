@@ -1,0 +1,13 @@
+
+> html-to-image@1.11.13 test:browser:source /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+> vitest run --config vitest.browser.config.mts
+
+
+ RUN  v5.0.5 /Users/bytedance/.codex/worktrees/remove-repository-learnings/html-to-image
+
+
+ Test Files  223 passed | 2 skipped (225)
+      Tests  2562 passed | 60 skipped (2622)
+   Start at  07:00:36
+   Duration  21.64s (worker 91%, tests 8%, import 1%)
+

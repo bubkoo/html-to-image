@@ -1,0 +1,55 @@
+{
+  "head": "d5163072f7e2e662c17f57a4b4ee6080b08ad16d",
+  "sourceTree": "c1c9b32fd254a3c78c196e9b2685a22a892f2a8b",
+  "UMD": {
+    "bytes": 201602,
+    "sha256": "8ac215e718aabd3026e2e9b9e554b93576c77043489f8aa1ed2dad7d99c0d296"
+  },
+  "inputs": 414,
+  "beforeInputsSHA256": "9ffa24f00917e5dc75d755d80fcbe5b2969ef9302f6fd5919f979ab5ac73ba06",
+  "afterInputsSHA256": "9ffa24f00917e5dc75d755d80fcbe5b2969ef9302f6fd5919f979ab5ac73ba06",
+  "checks": {
+    "lint": "passed",
+    "build": "passed",
+    "types": "passed",
+    "consumers": "passed",
+    "coverage": {
+      "passed": 2681,
+      "failed": 0,
+      "skipped": 60
+    },
+    "source": {
+      "passed": 2562,
+      "failed": 0,
+      "skipped": 60
+    },
+    "package": {
+      "passed": 484,
+      "failed": 0,
+      "skipped": 2
+    }
+  },
+  "packageOriginalLogSHA256": "0d3da4c484bca2dd94edd56ad9f6a1ce9319b847279c6951ae431af97c9ce24a",
+  "files": {
+    "package-excerpt.log": {
+      "bytes": 740,
+      "sha256": "c0dca4c5eb0e52e91724e974c503a8e1fb4c82f6f97115952a93ceceb461b7d7"
+    },
+    "test-coverage.log": {
+      "bytes": 826,
+      "sha256": "4058de768636a468aa08c51f21186c9394eec5bbabe70c9f39ed84edc485fce3"
+    },
+    "test-browser-source.log": {
+      "bytes": 426,
+      "sha256": "fd5f729e442c9dda87f78cfba15ed0c03dc327f6a980bbc87a0be8760914f8ef"
+    },
+    "receipt.json": {
+      "bytes": 1677,
+      "sha256": "c5f7271aff952d4b71afee55a7981da4f6279682787203fd5d1de22edc066ab9"
+    },
+    "local-coverage-accounting.json": {
+      "bytes": 865,
+      "sha256": "0416a5851b3b3c567b06c5b43c69b9b9a4e678a216eab73eab3b5a4e5b3b4eb6"
+    }
+  }
+}

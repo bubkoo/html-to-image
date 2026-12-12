@@ -1,0 +1,8 @@
+  ✓   10 [chromium] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline (151ms)
+  ✓   16 [chromium] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline (165ms)
+  ✓  172 [firefox] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline (523ms)
+  ✓  178 [firefox] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline (197ms)
+  ✓  334 [webkit] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline (258ms)
+  ✓  340 [webkit] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline (224ms)
+  2 skipped
+  484 passed (5.2m)

@@ -1,0 +1,33 @@
+> playwright test --config playwright.config.ts --grep 'existing scroll target: both-inline'
+  ✘  1 [chromium] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline (198ms)
+  ✘  2 [chromium] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline (192ms)
+  ✘  3 [firefox] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline (799ms)
+  ✘  4 [firefox] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline (890ms)
+  ✘  5 [webkit] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline (416ms)
+  ✘  6 [webkit] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline (421ms)
+  1) [chromium] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline 
+    Expected: 0
+    Received: 4722
+  2) [chromium] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline 
+    Expected: 0
+    Received: 4722
+  3) [firefox] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline 
+    Expected: 0
+    Received: 242
+  4) [firefox] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline 
+    Expected: 0
+    Received: 242
+  5) [webkit] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline ─
+    Expected: 0
+    Received: 4722
+  6) [webkit] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline ─
+    Expected: 0
+    Received: 4722
+  6 failed
+    [chromium] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline 
+    [chromium] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline 
+    [firefox] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline ─
+    [firefox] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline ─
+    [webkit] › test/browser/package.test.ts:135:9 › built ESM existing scroll target: both-inline ──
+    [webkit] › test/browser/package.test.ts:135:9 › built UMD existing scroll target: both-inline ──
+ ELIFECYCLE  Command failed with exit code 1.

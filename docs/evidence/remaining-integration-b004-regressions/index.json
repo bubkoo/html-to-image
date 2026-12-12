@@ -45,6 +45,10 @@
     "smil-ci-blue-network.json": {
       "bytes": 6331,
       "sha256": "a8a40f8c7d018738853b9d6390780f6b04907f5762f1015788b2539757b3cb1c"
+    },
+    "smil-author-static-input.json": {
+      "bytes": 11106,
+      "sha256": "37793d2b9f9e12e619a84971dafc1147c1ae614f6c1977ac9782011a323dfce8"
     }
   },
   "limits": [

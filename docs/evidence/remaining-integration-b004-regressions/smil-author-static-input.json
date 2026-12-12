@@ -1,0 +1,243 @@
+{
+  "sourceTree": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "claim": "Explicit author-supplied state only; not automatic native SMIL fidelity",
+  "engines": {
+    "chromium": {
+      "engine": "chromium",
+      "records": [
+        {
+          "mode": "resources.resolve",
+          "color": "blue",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "2e0d9146e8cd2c2f742643f9615f368dfe5d65060f3175e1bd02773db0c79673",
+          "requests": [
+            "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg"
+          ],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "1c080000dc1c8bbea8d0bd758aec3d6273acecac45df6974fd9d1df3196b7505",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "resources.resolve",
+          "color": "red",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "b34a3790917860fb32de60cc69599f8428e29f298bb77d7e82ce0c3c51fc28ff",
+          "requests": [
+            "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg"
+          ],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "ef28d9b41c883e68644708d8a2949b7ce2f8341072f9dff76307fa15df3a69a1",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "onClone",
+          "color": "blue",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "2e0d9146e8cd2c2f742643f9615f368dfe5d65060f3175e1bd02773db0c79673",
+          "requests": [],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "1c080000dc1c8bbea8d0bd758aec3d6273acecac45df6974fd9d1df3196b7505",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "onClone",
+          "color": "red",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "b34a3790917860fb32de60cc69599f8428e29f298bb77d7e82ce0c3c51fc28ff",
+          "requests": [],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "ef28d9b41c883e68644708d8a2949b7ce2f8341072f9dff76307fa15df3a69a1",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        }
+      ],
+      "nativeScreenshots": 0,
+      "nativeColorSamples": 0
+    },
+    "webkit": {
+      "engine": "webkit",
+      "records": [
+        {
+          "mode": "resources.resolve",
+          "color": "blue",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "2e0d9146e8cd2c2f742643f9615f368dfe5d65060f3175e1bd02773db0c79673",
+          "requests": [
+            "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg"
+          ],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "1c080000dc1c8bbea8d0bd758aec3d6273acecac45df6974fd9d1df3196b7505",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "resources.resolve",
+          "color": "red",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "b34a3790917860fb32de60cc69599f8428e29f298bb77d7e82ce0c3c51fc28ff",
+          "requests": [
+            "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg"
+          ],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "ef28d9b41c883e68644708d8a2949b7ce2f8341072f9dff76307fa15df3a69a1",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "onClone",
+          "color": "blue",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "2e0d9146e8cd2c2f742643f9615f368dfe5d65060f3175e1bd02773db0c79673",
+          "requests": [],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "1c080000dc1c8bbea8d0bd758aec3d6273acecac45df6974fd9d1df3196b7505",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "onClone",
+          "color": "red",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "b34a3790917860fb32de60cc69599f8428e29f298bb77d7e82ce0c3c51fc28ff",
+          "requests": [],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "ef28d9b41c883e68644708d8a2949b7ce2f8341072f9dff76307fa15df3a69a1",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        }
+      ],
+      "nativeScreenshots": 0,
+      "nativeColorSamples": 0
+    },
+    "firefox": {
+      "engine": "firefox",
+      "records": [
+        {
+          "mode": "resources.resolve",
+          "color": "blue",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "2e0d9146e8cd2c2f742643f9615f368dfe5d65060f3175e1bd02773db0c79673",
+          "requests": [
+            "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg"
+          ],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "1c080000dc1c8bbea8d0bd758aec3d6273acecac45df6974fd9d1df3196b7505",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "resources.resolve",
+          "color": "red",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "b34a3790917860fb32de60cc69599f8428e29f298bb77d7e82ce0c3c51fc28ff",
+          "requests": [
+            "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg"
+          ],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "ef28d9b41c883e68644708d8a2949b7ce2f8341072f9dff76307fa15df3a69a1",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "onClone",
+          "color": "blue",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "2e0d9146e8cd2c2f742643f9615f368dfe5d65060f3175e1bd02773db0c79673",
+          "requests": [],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "1c080000dc1c8bbea8d0bd758aec3d6273acecac45df6974fd9d1df3196b7505",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        },
+        {
+          "mode": "onClone",
+          "color": "red",
+          "sourceURL": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/assets/animated-dependency-sprite.svg",
+          "sourceBase": "http://localhost:63315/test/browser/fixtures/svg-relative-paint/page.html",
+          "sourceDOM_SHA256": "338ee079103644f060eeaf04efafd430e48ed39b3eba63de2491d95fe16b54b9",
+          "staticXML_SHA256": "b34a3790917860fb32de60cc69599f8428e29f298bb77d7e82ce0c3c51fc28ff",
+          "requests": [],
+          "dimensions": [
+            20,
+            20
+          ],
+          "actualRGBA_SHA256": "ef28d9b41c883e68644708d8a2949b7ce2f8341072f9dff76307fa15df3a69a1",
+          "fullAuthorRGBA": true,
+          "sourceUnchanged": true,
+          "automaticNativeSMILRead": false
+        }
+      ],
+      "nativeScreenshots": 0,
+      "nativeColorSamples": 0
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "head": "d5163072f7e2e662c17f57a4b4ee6080b08ad16d",
+  "sourceTree": "c1c9b32fd254a3c78c196e9b2685a22a892f2a8b",
+  "LCOVsha256": "0ad0a4195dd3aa87234ca2b5026ebdafacab34ef884955788726b73155fe3913",
+  "coverage": "2681 passed, 0 failed, 60 skips",
+  "masterDiffBase": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+  "project": {
+    "full": 4826,
+    "partial": 490,
+    "miss": 274,
+    "total": 5590,
+    "percent": 86.33273703041145
+  },
+  "actualMasterPatch": {
+    "full": 1438,
+    "partial": 142,
+    "miss": 79,
+    "total": 1659,
+    "percent": 86.6787221217601
+  },
+  "method": "Complete local LCOV, DA and BRDA union by line with uncovered branch classed partial. Patch intersects current coverage with Git-added lines relative to the actual master SHA.",
+  "limit": "Local estimate. No remote Codecov verdict, target report union or threshold change."
+}

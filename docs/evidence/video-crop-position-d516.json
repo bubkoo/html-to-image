@@ -1,0 +1,337 @@
+{
+  "observedAt": "2026-12-12T23:03:57.023936+00:00",
+  "identity": {
+    "head": "d5163072f7e2e662c17f57a4b4ee6080b08ad16d",
+    "sourceTree": "c1c9b32fd254a3c78c196e9b2685a22a892f2a8b",
+    "inputCount": 390,
+    "videoModuleSHA256": "fe8c30ac7ccf2d6659b1e6256876c0f9e41da23effaf5463a5f5078f3f9d4dee"
+  },
+  "branch": "codex/video-crop-diagnostic-d516",
+  "case": {
+    "intrinsic": [
+      960,
+      540
+    ],
+    "viewport": [
+      240,
+      160
+    ],
+    "objectFit": "none",
+    "objectPosition": "100% 100%",
+    "pixelRatio": 1,
+    "mathematicalCrop": [
+      720,
+      380,
+      240,
+      160
+    ]
+  },
+  "execution": {
+    "command": "SCROLLBAR_BOX_EVIDENCE=1 TEST_SUITE=browser vitest run --config vitest.browser.config.mts --api 63325 test/browser-unit/video-crop-private.test.ts",
+    "invocations": 1,
+    "engines": 3,
+    "exitCode": 1,
+    "pass": 2,
+    "fail": 1,
+    "skip": 0,
+    "elapsedSeconds": 1.72,
+    "ownAPIPortsReleased": [
+      63325,
+      63326
+    ],
+    "noAdditionalBrowserInvocation": true
+  },
+  "rows": [
+    {
+      "engine": "chromium",
+      "width": 240,
+      "height": 160,
+      "nativeWidth": 240,
+      "nativeHeight": 160,
+      "nativeUniqueColors": 12646,
+      "sourceUnchanged": true,
+      "nativeDifferentChannels": 0,
+      "nativeMaxDifference": 0,
+      "sourceDifferentChannels": 0,
+      "sourceMaxDifference": 0,
+      "state": {
+        "currentSrc": "http://localhost:63325/base/test/resources/video/flower.webm",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "videoWidth": 960,
+        "videoHeight": 540
+      },
+      "pngs": {
+        "native": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/chromium-video-crop-none-bottom-right-native.png",
+          "sha256": "08252b208f613c23d0e362fddb185ac3b6d55490903ee571263d0d8e240846ee",
+          "bytes": 35945,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 2,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        },
+        "capture": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/chromium-video-crop-none-bottom-right-capture.png",
+          "sha256": "c6001c97f33758c3cfe99a465edc095cc82351aa02e31a6edcee24aae68667cf",
+          "bytes": 49569,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 6,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        },
+        "authored": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/chromium-video-crop-none-bottom-right-authored.png",
+          "sha256": "08252b208f613c23d0e362fddb185ac3b6d55490903ee571263d0d8e240846ee",
+          "bytes": 35945,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 2,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "width": 240,
+      "height": 160,
+      "nativeWidth": 240,
+      "nativeHeight": 160,
+      "nativeUniqueColors": 12646,
+      "sourceUnchanged": true,
+      "nativeDifferentChannels": 0,
+      "nativeMaxDifference": 0,
+      "sourceDifferentChannels": 0,
+      "sourceMaxDifference": 0,
+      "state": {
+        "currentSrc": "http://localhost:63325/base/test/resources/video/flower.webm",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "videoWidth": 960,
+        "videoHeight": 540
+      },
+      "pngs": {
+        "native": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/firefox-video-crop-none-bottom-right-native.png",
+          "sha256": "cf57abc5e79058d46ff42324e097f6dd95966c4e648dcaae8976981abf68de4e",
+          "bytes": 43788,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 6,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        },
+        "capture": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/firefox-video-crop-none-bottom-right-capture.png",
+          "sha256": "d251580dbd30388e5421de6137292636458fe8e0394fc1d18d932018e7402328",
+          "bytes": 43816,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 6,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        },
+        "authored": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/firefox-video-crop-none-bottom-right-authored.png",
+          "sha256": "cf57abc5e79058d46ff42324e097f6dd95966c4e648dcaae8976981abf68de4e",
+          "bytes": 43788,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 6,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 240,
+      "height": 160,
+      "nativeWidth": 240,
+      "nativeHeight": 160,
+      "nativeUniqueColors": 14339,
+      "sourceUnchanged": true,
+      "nativeDifferentChannels": 9560,
+      "nativeMaxDifference": 1,
+      "sourceDifferentChannels": 0,
+      "sourceMaxDifference": 0,
+      "state": {
+        "currentSrc": "http://localhost:63325/base/test/resources/video/flower.webm",
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 4,
+        "videoWidth": 960,
+        "videoHeight": 540
+      },
+      "pngs": {
+        "native": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/webkit-video-crop-none-bottom-right-native.png",
+          "sha256": "086d21a3ba3c1033084c0b5efd8b3bdbd79ac1dec545aaad62352c26d0df7428",
+          "bytes": 53747,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 6,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        },
+        "capture": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/webkit-video-crop-none-bottom-right-capture.png",
+          "sha256": "885e515679700e593faa463e23f8f79ea99125f2df35ed394cac8557d7f5eef2",
+          "bytes": 53833,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 6,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        },
+        "authored": {
+          "path": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/.vitest/attachments/scrollbar-box/webkit-video-crop-none-bottom-right-authored.png",
+          "sha256": "086d21a3ba3c1033084c0b5efd8b3bdbd79ac1dec545aaad62352c26d0df7428",
+          "bytes": 53747,
+          "ihdr": {
+            "width": 240,
+            "height": 160,
+            "bitDepth": 8,
+            "colorType": 6,
+            "compression": 0,
+            "filter": 0,
+            "interlace": 0
+          },
+          "ICC": false
+        }
+      },
+      "offlinePNGDifference": {
+        "projection": "Pillow RGBA8 no resize; informational only; browser ImageData comparison is authoritative",
+        "channelHistograms": [
+          {
+            "-1": 555,
+            "0": 35032,
+            "1": 2813
+          },
+          {
+            "-1": 702,
+            "0": 35892,
+            "1": 1806
+          },
+          {
+            "-1": 996,
+            "0": 34716,
+            "1": 2688
+          },
+          {
+            "0": 38400
+          }
+        ],
+        "differentPixels": 8701
+      }
+    }
+  ],
+  "inputs": {
+    "count": 390,
+    "changed": [],
+    "headAfter": "d5163072f7e2e662c17f57a4b4ee6080b08ad16d",
+    "sourceAfter": "c1c9b32fd254a3c78c196e9b2685a22a892f2a8b",
+    "afterChanged": []
+  },
+  "scope": "Only the paused loaded flower first frame, DPR1, object-fit:none, bottom-right integer crop. No fit matrix, no new media, no production edits, no standard regression added.",
+  "conclusion": "C/FF exact native equality. WebKit strict oracle remains red with stable native/source; all browser ImageData errors max 1. This does not prove an aspect-ratio/cropping defect or a production fix. No threshold relaxed.",
+  "staticPreparation": "Initial private test lint rejected bitwise/no-console before any browser; arithmetic and console.warn correction passed lint. Original browser failure retained unchanged.",
+  "videoModuleRevisionSHA256": {
+    "ad502b847b6a48590f2588d0d6528045042b7874": "fe8c30ac7ccf2d6659b1e6256876c0f9e41da23effaf5463a5f5078f3f9d4dee",
+    "3aa89915df83678313cfb6edbb3d77e9b926aa9d": "fe8c30ac7ccf2d6659b1e6256876c0f9e41da23effaf5463a5f5078f3f9d4dee",
+    "d5163072f7e2e662c17f57a4b4ee6080b08ad16d": "fe8c30ac7ccf2d6659b1e6256876c0f9e41da23effaf5463a5f5078f3f9d4dee"
+  },
+  "communicationCorrection": "Initial coordination message incorrectly called d516 source8e01 (the prior3aa source). The before-run identity manifest and this receipt record the actual d516 source c1c9b32 tree; no source was changed during the test.",
+  "offlineGeometry": {
+    "sameCoordinate": {
+      "allRGBAChannelsAtMost1": true,
+      "allAlphaExact": true,
+      "boundaryEvidence": {
+        "horizontal": {
+          "nativeNeighborRGBContrastAtLeast3Pairs": 15763,
+          "captureSameCoordinateNonzeroContrastPairs": 15763,
+          "lost": 0
+        },
+        "vertical": {
+          "nativeNeighborRGBContrastAtLeast3Pairs": 18184,
+          "captureSameCoordinateNonzeroContrastPairs": 18184,
+          "lost": 0
+        }
+      }
+    },
+    "onePixelTranslationControls": [
+      {
+        "dx": -1,
+        "dy": 0,
+        "channelsBeyondObservedQuantizationBound1": 47923,
+        "maxDifference": 45
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "channelsBeyondObservedQuantizationBound1": 47633,
+        "maxDifference": 44
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "channelsBeyondObservedQuantizationBound1": 52575,
+        "maxDifference": 26
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "channelsBeyondObservedQuantizationBound1": 52804,
+        "maxDifference": 27
+      }
+    ],
+    "interpretation": "All native RGB neighbor boundaries with contrast >=3 remain nonzero at the exact same adjacent coordinates, and any cardinal whole-pixel shift creates many errors beyond the observed +/-1. These offline controls support matching crop geometry and local color quantization; they do not turn the strict WebKit 9560-channel failure into a pass or prove a browser root cause."
+  },
+  "privateInputRetiredTo": "/Users/bytedance/.codex/worktrees/html-v2-evidence-resume/html-to-image/output/playwright/video-crop-none-bottom-right-d516/video-crop-private.test.ts",
+  "trackedStatusAfter": ""
+}

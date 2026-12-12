@@ -1,0 +1,46 @@
+{
+  "head": "d5163072f7e2e662c17f57a4b4ee6080b08ad16d",
+  "sourceTree": "c1c9b32fd254a3c78c196e9b2685a22a892f2a8b",
+  "inputCount": 414,
+  "inputsEqualCommit": true,
+  "UMD": {
+    "bytes": 201602,
+    "sha256": "8ac215e718aabd3026e2e9b9e554b93576c77043489f8aa1ed2dad7d99c0d296"
+  },
+  "buildAndConsumerEvidence": "../existing-inline-scroll-3aa/{build,consumers}.log, candidate bytes proven in native-inline-scroll-target/receipt.json",
+  "lintAndTypes": "Passed for identical production and test inputs before normal hooks",
+  "startedUTC": "2026-12-12T22:59:51.816963+00:00",
+  "stages": [
+    {
+      "stage": "test:coverage",
+      "log": "test-coverage.log",
+      "logSHA256": "4058de768636a468aa08c51f21186c9394eec5bbabe70c9f39ed84edc485fce3",
+      "exitCode": 0,
+      "seconds": 43.766,
+      "invocations": 1
+    },
+    {
+      "stage": "test:browser:source",
+      "log": "test-browser-source.log",
+      "logSHA256": "fd5f729e442c9dda87f78cfba15ed0c03dc327f6a980bbc87a0be8760914f8ef",
+      "exitCode": 0,
+      "seconds": 22.695,
+      "invocations": 1
+    },
+    {
+      "stage": "test:browser:package",
+      "log": "test-browser-package.log",
+      "logSHA256": "0d3da4c484bca2dd94edd56ad9f6a1ce9319b847279c6951ae431af97c9ce24a",
+      "exitCode": 0,
+      "seconds": 312.714,
+      "invocations": 1
+    }
+  ],
+  "lcovSHA256": "0ad0a4195dd3aa87234ca2b5026ebdafacab34ef884955788726b73155fe3913",
+  "finishedUTC": "2026-12-12T23:06:11.092321+00:00",
+  "afterHead": "d5163072f7e2e662c17f57a4b4ee6080b08ad16d",
+  "sourceTreeAfter": "c1c9b32fd254a3c78c196e9b2685a22a892f2a8b",
+  "inputBytesUnchanged": true,
+  "UMDBytesUnchanged": true,
+  "allStagesPassed": true
+}

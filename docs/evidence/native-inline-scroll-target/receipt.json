@@ -1,0 +1,265 @@
+{
+  "issueScope": [
+    408,
+    345,
+    376
+  ],
+  "base": "3aa89915df83678313cfb6edbb3d77e9b926aa9d",
+  "baseSource": "8e01be50de4f9ecf4750e01f198aaf0f9b4c5774",
+  "candidate": "d5163072f7e2e662c17f57a4b4ee6080b08ad16d",
+  "candidateSource": "c1c9b32fd254a3c78c196e9b2685a22a892f2a8b",
+  "behavior": "The real two-axis scroller has both authored pseudo elements and an inline-block child. The existing native snap path accepts its single measured border box. The source scroller is not touched.",
+  "candidateInputs": {
+    "src/clone-scroll-native.ts": {
+      "bytes": 19665,
+      "sha256": "c8d7b2c5399642cc74c1928ad9678dc427a238456c76e90f7c39bbbbc3d65ec6"
+    },
+    "test/browser-unit/native-scroll-existing-target.test.ts": {
+      "bytes": 1793,
+      "sha256": "0455efe60cac9416e4e8471dd721499d98a687d9d8c4d87e681015ea5782870a"
+    },
+    "test/browser/fixtures/native-scroll-existing-target.mjs": {
+      "bytes": 8816,
+      "sha256": "5cef85024d63b404879cecaaed836c50187101defc530ea96df97614dab88bb2"
+    },
+    "test/browser/package.test.ts": {
+      "bytes": 76578,
+      "sha256": "a89123cc40ba078167cd410b9acd06c5ebf5d162c85ecc03468a7ef38be7f9f3"
+    }
+  },
+  "originalSourceCases": {
+    "chromium": {
+      "differentChannels": 4722,
+      "barStripDifferentChannels": 4480,
+      "nativeColors": {
+        "red": 1120,
+        "black": 680,
+        "blue": 106,
+        "orange": 25,
+        "purple": 25
+      },
+      "captureColors": {
+        "red": 0,
+        "black": 0,
+        "blue": 16,
+        "orange": 25,
+        "purple": 25
+      },
+      "sourceUnchanged": true,
+      "comparedViewport": [
+        100,
+        100
+      ],
+      "offsets": [
+        40,
+        50
+      ],
+      "offsetsAfter": [
+        40,
+        50
+      ],
+      "client": [
+        90,
+        90
+      ],
+      "originalRecord": {
+        "bytes": 64729,
+        "sha256": "5e50ed362df809bc2f046e9db8110060c0a9a6116835dbd9ec806c7606bb23c4"
+      },
+      "native": "chromium-native-before.png",
+      "capture": "chromium-capture-before.png"
+    },
+    "firefox": {
+      "differentChannels": 242,
+      "barStripDifferentChannels": 0,
+      "nativeColors": {
+        "red": 0,
+        "black": 0,
+        "blue": 6,
+        "orange": 25,
+        "purple": 25
+      },
+      "captureColors": {
+        "red": 0,
+        "black": 0,
+        "blue": 16,
+        "orange": 25,
+        "purple": 25
+      },
+      "sourceUnchanged": true,
+      "comparedViewport": [
+        100,
+        100
+      ],
+      "offsets": [
+        40,
+        50
+      ],
+      "offsetsAfter": [
+        40,
+        50
+      ],
+      "client": [
+        100,
+        100
+      ],
+      "originalRecord": {
+        "bytes": 50434,
+        "sha256": "028297052dcc27f9ec4a493548948bbf06ae782f1fceb1252274989281e5b3a0"
+      },
+      "native": "firefox-native-before.png",
+      "capture": "firefox-capture-before.png"
+    },
+    "webkit": {
+      "differentChannels": 4722,
+      "barStripDifferentChannels": 4480,
+      "nativeColors": {
+        "red": 1120,
+        "black": 680,
+        "blue": 106,
+        "orange": 25,
+        "purple": 25
+      },
+      "captureColors": {
+        "red": 0,
+        "black": 0,
+        "blue": 16,
+        "orange": 25,
+        "purple": 25
+      },
+      "sourceUnchanged": true,
+      "comparedViewport": [
+        100,
+        100
+      ],
+      "offsets": [
+        40,
+        50
+      ],
+      "offsetsAfter": [
+        40,
+        50
+      ],
+      "client": [
+        90,
+        90
+      ],
+      "originalRecord": {
+        "bytes": 61306,
+        "sha256": "0bcf738493dd8e97379c204e91634bd33815bbd0a96dc8a1dbdd9f3bc0903c2a"
+      },
+      "native": "webkit-native-before.png",
+      "capture": "webkit-capture-before.png"
+    }
+  },
+  "targetBeforeAfter": {
+    "source": {
+      "beforePassed": 0,
+      "beforeFailed": 3,
+      "afterPassed": 3,
+      "relatedAfterPassed": 18
+    },
+    "built": {
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "beforePassed": 0,
+      "beforeFailed": 6,
+      "afterPassed": 6,
+      "relatedAfterPassed": 36
+    }
+  },
+  "builds": {
+    "baselineUMD": {
+      "bytes": 201576,
+      "sha256": "25ba80a14324dc72d5c011c26a0ee20e35940886796f04f7eecb89bb473017d2"
+    },
+    "candidateUMD": {
+      "bytes": 201602,
+      "sha256": "8ac215e718aabd3026e2e9b9e554b93576c77043489f8aa1ed2dad7d99c0d296"
+    },
+    "candidateESM": {
+      "bytes": 20407,
+      "sha256": "54eebd51b0bf418643057151cbd2185bd806bcf8d38eee1caa4e3b9dae90f0cb"
+    },
+    "candidateCJS": {
+      "bytes": 23966,
+      "sha256": "243094e0f5916390427dc6586d182ef5d598685fcc00712b4e78ca36eae6ca49"
+    }
+  },
+  "staticAndInstalledConsumerChecks": "lint, browser types, build and installed ESM/CJS/UMD consumers passed",
+  "originalLogs": {
+    "before.log": {
+      "bytes": 7791,
+      "sha256": "174f277fb21782f891e7a910323f837d47651d827a7aeb23e9971136f7c050c6"
+    },
+    "after.log": {
+      "bytes": 223,
+      "sha256": "deaa1a2525286f40548e6fa54d307ae21f0b8d6419987a25bf0a778f937d40d1"
+    },
+    "before-package.log": {
+      "bytes": 12090,
+      "sha256": "db1fac0394279511ceb46da091f87c92789d151bce93fead9a34b9c6f83731b3"
+    },
+    "after-package.log": {
+      "bytes": 5259,
+      "sha256": "2e7f4177887780b380410a76bea4ad46e2360d33dbfd235b93ac53683f882549"
+    },
+    "build.log": {
+      "bytes": 1198,
+      "sha256": "7436ec40308d4fd64ef1737cf8f12ca514af5b0d1d09e1569af98d636bd27150"
+    },
+    "consumers.log": {
+      "bytes": 230,
+      "sha256": "bbc70e03feb5267d2973756743794253f85095d35585b2a1214e9510431edf70"
+    }
+  },
+  "evidenceSubset": {
+    "after-package-excerpt.log": {
+      "bytes": 4421,
+      "sha256": "729f56701acf3668fc28afd85f8b56ae07ce4c875530d0b2b218f1936b748d83"
+    },
+    "webkit-native-before.png": {
+      "bytes": 774,
+      "sha256": "c720271947070091133de70b8385d93093d91be3606e1fe41a91619873a46c06"
+    },
+    "after-excerpt.log": {
+      "bytes": 54,
+      "sha256": "feba5f007dd2415f0a14d2bc10c89c5ec26bea98bf771869e2790f4a7571cb88"
+    },
+    "chromium-capture-before.png": {
+      "bytes": 659,
+      "sha256": "895a774e6665960ee4c0690907615bc21d79f840e6148ec0a1c74fda242e6e36"
+    },
+    "webkit-capture-before.png": {
+      "bytes": 735,
+      "sha256": "33589d3a76dbde2864be2d006d2f0cf1dffd3b1aa2e73747350ba13f2e0ba305"
+    },
+    "firefox-capture-before.png": {
+      "bytes": 377,
+      "sha256": "6d002f0376d180d70ad304cfba0de496d1af82a4ea87bc2abe3e30a42ae85901"
+    },
+    "before-excerpt.log": {
+      "bytes": 1158,
+      "sha256": "968308f7f3593486dde10b9e872896de450fced12e8df94e7322191127ada247"
+    },
+    "firefox-native-before.png": {
+      "bytes": 385,
+      "sha256": "5ab24dd9e90c9e6f9f0d98156539cfb16fa1af4acf2c1f8c83fc4bae1973b704"
+    },
+    "chromium-native-before.png": {
+      "bytes": 686,
+      "sha256": "0466ade8685c5413b1a87a01b02faedaec8d6de7ab38bd0429acc8b7e6212637"
+    },
+    "before-package-excerpt.log": {
+      "bytes": 2336,
+      "sha256": "59024b2ef95c8db6e86b336d550d9a2aa77651685121089613135cda03808641"
+    },
+    "consumers-excerpt.log": {
+      "bytes": 82,
+      "sha256": "5f12835697f2a4b7efe0c936259b3c994c21c2b1607a617e2d622c87a7518750"
+    }
+  },
+  "limits": "Same fixture and strict full screenshot oracle for the source pair and built pair. Previous source files, original package traces and full logs are retained locally. This receipt covers the displayed fixture and unchanged existing-target controls. Full CI and physical iPhone verification are separate."
+}
