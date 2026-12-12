@@ -269,9 +269,12 @@ export function createImage(
   })
 }
 
-export async function svgToDataURL(svg: SVGElement): Promise<string> {
+export async function svgToDataURL(
+  svg: SVGElement,
+  transform?: (svg: SVGElement) => SVGElement | undefined,
+): Promise<string> {
   return Promise.resolve()
-    .then(() => new XMLSerializer().serializeToString(svg))
+    .then(() => new XMLSerializer().serializeToString(transform?.(svg) || svg))
     .then((xml) =>
       // eslint-disable-next-line no-control-regex
       xml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''),
@@ -286,6 +289,7 @@ export async function nodeToDataURL(
   height: number,
   ownerDocument: Document = readDOMProperty(node, 'ownerDocument'),
   clonedStyles = '',
+  transform?: (svg: SVGElement) => SVGElement | undefined,
 ): Promise<string> {
   const xmlns = 'http://www.w3.org/2000/svg'
   const svg = readDocumentMethod(ownerDocument, 'createElementNS')(xmlns, 'svg')
@@ -323,7 +327,7 @@ export async function nodeToDataURL(
   }
   readDOMMethod(svg, 'appendChild')(foreignObject)
   readDOMMethod(foreignObject, 'appendChild')(node)
-  return svgToDataURL(svg)
+  return svgToDataURL(svg, transform)
 }
 
 export const isInstanceOfElement = <

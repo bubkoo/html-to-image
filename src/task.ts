@@ -1,3 +1,4 @@
+import { CSSAnimationSnapshots } from './css-animation-snapshots.js'
 import { readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type {
@@ -39,6 +40,20 @@ export function copyOptions(
 }
 
 export class CaptureTask {
+  readonly cssAnimations = new CSSAnimationSnapshots()
+
+  getSVGTransform() {
+    if (!this.cssAnimations.eligible) {
+      this.cssAnimations.clear()
+      return undefined
+    }
+    return this.transformSVG.bind(this)
+  }
+
+  private transformSVG(svg: SVGElement) {
+    return this.cssAnimations.transform(svg, () => this.check())
+  }
+
   readonly controller = new AbortController()
 
   readonly context: ExtensionContext
@@ -270,6 +285,7 @@ export class CaptureTask {
   dispose() {
     if (this.disposed) return
     this.disposed = true
+    this.cssAnimations.clear()
     this.controller.abort(new DOMException('Capture disposed', 'AbortError'))
     this.cleanups.forEach((cleanup) => cleanup())
     this.cleanups = []
