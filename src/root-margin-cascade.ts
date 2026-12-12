@@ -1,4 +1,5 @@
 import { getRootLayerContext } from './root-layer-context.js'
+import { resolveNestedSelector } from './css-nesting.js'
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import {
   elementProperty,
@@ -34,6 +35,7 @@ interface Rule {
   end: number
   selector: string
   canonical: string
+  restoreSelector?: string
   declarations: Declaration[]
 }
 interface MarginDTO {
@@ -52,10 +54,12 @@ interface StyleDTO {
   margins: readonly MarginDTO[]
   rules: readonly Rule[]
   layered: boolean
+  nested: boolean
 }
 interface ParsedStyles {
   rules: Rule[]
   layered: boolean
+  nested: boolean
 }
 interface BoundTarget {
   key: number
@@ -172,11 +176,13 @@ function parseRules(text: string): ParsedStyles | undefined {
     const sheet = readDOMProperty(style, 'sheet')
     if (!sheet) return
     const result: Rule[] = []
-    let layered = false
+    let layered = false,
+      nested = false
     const visit = (
       nativeRules: CSSRuleList,
       from: number,
       to: number,
+      parent?: string,
     ): boolean => {
       const marks = boundaries(text, from, to, '{};')
       if (!marks) return false
@@ -212,6 +218,7 @@ function parseRules(text: string): ParsedStyles | undefined {
         if (depth) return false
         const close = marks[end]
         if (/^@layer(?:\s|$)/i.test(header)) {
+          if (parent) return false
           const children = readDOMProperty(
             parsed as CSSGroupingRule,
             'cssRules',
@@ -222,21 +229,60 @@ function parseRules(text: string): ParsedStyles | undefined {
           if (
             !header ||
             header.startsWith('@') ||
-            selector.includes('/*') ||
-            readDOMProperty(parsed, 'type') !== 1 ||
-            marks
-              .slice(n + 1, end)
-              .some((at) => text[at] === '{' || text[at] === '}')
+            (!parent && selector.includes('/*')) ||
+            readDOMProperty(parsed, 'type') !== 1
           )
             return false
-          const canonical = readDOMProperty(
+          const authored = readDOMProperty(
             parsed as CSSStyleRule,
             'selectorText',
           )
+          const canonical = parent
+            ? resolveNestedSelector(authored, parent)
+            : authored
           // Inline baseline removal is observable by literal style-attribute rules.
           if (/\[\s*(?:[^\]"']*\|)?style(?:\s|[~|^$*]?=|\])/i.test(canonical))
             return false
           const css = readDOMProperty(parsed as CSSStyleRule, 'style')
+          const children = readDOMProperty(
+            parsed as CSSStyleRule & { cssRules?: CSSRuleList },
+            'cssRules',
+          )
+          const hasChildren =
+            children && readDOMProperty(children, 'length') > 0
+          const unsafeSelector =
+            /:((?!first-of-type\b)[\w-])/.test(authored) ||
+            /(^|[\s>+~])([A-Z][\w-]*)/.test(authored) ||
+            /\[\s*[A-Z]/.test(authored)
+          if (
+            marks
+              .slice(n + 1, end)
+              .some((at) => text[at] === '{' || text[at] === '}')
+          ) {
+            // Only declaration-free, static style containers are qualified.
+            // Mixed declarations/CSSNestedDeclarations and group rules remain
+            // outside this bounded parser; native CSSOM must agree with spans.
+            const relations = boundaries(
+              authored,
+              0,
+              authored.length,
+              ',>+~ \n\t\r\f',
+            )
+            if (
+              !hasChildren ||
+              readDOMProperty(css, 'length') ||
+              unsafeSelector ||
+              !relations ||
+              relations.length ||
+              !visit(children, open + 1, close, canonical)
+            )
+              return false
+            nested = true
+            previous = close + 1
+            n = end + 1
+            continue
+          }
+          if (hasChildren) return false
           if (readDOMMethod(css, 'getPropertyValue')('all')) return false
           if (
             [
@@ -297,19 +343,14 @@ function parseRules(text: string): ParsedStyles | undefined {
             )
           )
             return false
-          if (
-            declarations.length &&
-            (/:((?!first-of-type\b)[\w-])/.test(canonical) ||
-              /(^|[\s>+~])([A-Z][\w-]*)/.test(canonical) ||
-              /\[\s*[A-Z]/.test(canonical))
-          )
-            return false
+          if (declarations.length && unsafeSelector) return false
 
           result.push({
             start: previous,
             end: close + 1,
-            selector,
+            selector: parent ? canonical : selector,
             canonical,
+            restoreSelector: parent ? selector : undefined,
             declarations,
           })
         }
@@ -321,8 +362,9 @@ function parseRules(text: string): ParsedStyles | undefined {
         !trivia(text.slice(previous, to))
       )
     }
-    return visit(readDOMProperty(sheet, 'cssRules'), 0, text.length)
-      ? { rules: result, layered }
+    return visit(readDOMProperty(sheet, 'cssRules'), 0, text.length) &&
+      !(nested && layered)
+      ? { rules: result, layered, nested }
       : undefined
   } finally {
     readDOMMethod(style, 'remove')()
@@ -383,6 +425,14 @@ export function prepareMarginCascade(
               )
             )
               hasImportant = true
+            const children = readDOMProperty(
+              rule as CSSStyleRule & { cssRules?: CSSRuleList },
+              'cssRules',
+            )
+            if (children && readDOMProperty(children, 'length')) {
+              if (readDOMProperty(declaration, 'length') || !inspect(children))
+                return false
+            }
           } else {
             if (!/^@layer(?:\s|\{)/i.test(readDOMProperty(rule, 'cssText')))
               return false
@@ -484,10 +534,12 @@ export function prepareMarginCascade(
             )
             if (!relations) return
             if (relations.length) {
-              if (!anchor || !branch.startsWith(anchor)) return
+              const branchAnchor =
+                anchor && rule.restoreSelector ? `:is(${anchor})` : anchor
+              if (!branchAnchor || !branch.startsWith(branchAnchor)) return
               const rest = branch.slice(relations[0]).trimStart()
               if (rest.startsWith('+') || rest.startsWith('~')) return
-              const afterId = branch[anchor.length]
+              const afterId = branch[branchAnchor.length]
               if (afterId && /[A-Za-z0-9_-]/.test(afterId)) return
             } else if (branch.includes(':first-of-type')) return
           }
@@ -514,12 +566,25 @@ export function prepareMarginCascade(
         }
       }
     }
-    const dto = { text, margins, rules, layered: parsed.layered }
+    const dto = {
+      text,
+      margins,
+      rules,
+      layered: parsed.layered,
+      nested: parsed.nested,
+    }
     sourceStyles.set(style, dto)
     styleInputs.push(dto)
   }
   if (!all.some((item) => item.priority === 'important')) return
   const layerContext = getRootLayerContext(root)
+  // Nested layer replay needs a separate proof. Keep both unknown external
+  // layer context and any layer/nesting combination on the original path.
+  if (
+    styleInputs.some((input) => input.nested) &&
+    (styleInputs.some((input) => input.layered) || layerContext !== '')
+  )
+    return
   if (layerContext === undefined && styleInputs.some((input) => input.layered))
     return
   return {
@@ -661,6 +726,7 @@ export function finishMarginCascade(
       }
     }
     let layered = plan.inputs.some((input) => input.layered)
+    let nested = plan.inputs.some((input) => input.nested)
     const output: {
       style: Element
       text: string
@@ -677,6 +743,7 @@ export function finishMarginCascade(
         }
         const rules = parsed.rules
         layered ||= parsed.layered
+        nested ||= parsed.nested
         const prior = new Map(bound.dto.margins.map((item) => [item.key, item]))
         const counts = new Map<string, number>()
         {
@@ -751,7 +818,7 @@ export function finishMarginCascade(
                     }
                     restores.push(
                       `${suffix(
-                        rule.selector,
+                        rule.restoreSelector || rule.selector,
                         affected.map((target) => paths.get(target)!),
                       )}{${property}:${declaration.value}${declaration.priority ? '!important' : ''}}`,
                     )
@@ -784,7 +851,10 @@ export function finishMarginCascade(
         output.push({ style: bound.clone, text: next })
       }
     }
-    if (layered && plan.layerContext === undefined) {
+    if (
+      (layered && plan.layerContext === undefined) ||
+      (nested && (layered || plan.layerContext !== ''))
+    ) {
       restoreInline(plan)
       return
     }
