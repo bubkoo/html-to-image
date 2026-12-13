@@ -1,0 +1,224 @@
+{
+  "scope": "Desktop WebKit live HTTP external use. The qualified pattern dependency is a separate, same-origin, unmodified HTTP SVG document containing an isolated rectangle pattern and a single named self-click fill set. Same-file, separately active local and unqualified external states are outside this extension.",
+  "prs": [
+    427,
+    585
+  ],
+  "baseline": {
+    "head": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+    "umdSha": "a0c0003b952e67f84b65af99923aee06127c48accdae21f2d7d1da7680df6f76"
+  },
+  "candidate": {
+    "head": "11c99dabbcfcefff512cef07c89f249f153ae783",
+    "umdSha": "56169622a0a89831980034a6ed8829986b423db0e887ee8f5678dc78c15f70ed",
+    "sourceTree": "a8190eaa1fa40d1762c13e89e8edf3d7132280dd"
+  },
+  "webKit": {
+    "version": "27.2",
+    "sourceDOMAndPaintUnchanged": true,
+    "unchangedNativeCropsBetweenBuilds": true,
+    "pairedExports": [
+      {
+        "stage": "before",
+        "nativeCropRGBASHA256": "57cb60b8e5e9bc63dc31ad46e7b38666854f929cdca00939bfe0d3bb4cab3e5b",
+        "nativeRGBA": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "beforeDifferentChannels": 800,
+        "afterDifferentChannels": 0
+      },
+      {
+        "stage": "dispatched-to-local-same-id",
+        "nativeCropRGBASHA256": "57cb60b8e5e9bc63dc31ad46e7b38666854f929cdca00939bfe0d3bb4cab3e5b",
+        "nativeRGBA": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "beforeDifferentChannels": 800,
+        "afterDifferentChannels": 0
+      },
+      {
+        "stage": "started-independent-document",
+        "nativeCropRGBASHA256": "57cb60b8e5e9bc63dc31ad46e7b38666854f929cdca00939bfe0d3bb4cab3e5b",
+        "nativeRGBA": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "beforeDifferentChannels": 800,
+        "afterDifferentChannels": 0
+      },
+      {
+        "stage": "restored-same-reference",
+        "nativeCropRGBASHA256": "57cb60b8e5e9bc63dc31ad46e7b38666854f929cdca00939bfe0d3bb4cab3e5b",
+        "nativeRGBA": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "beforeDifferentChannels": 800,
+        "afterDifferentChannels": 0
+      }
+    ],
+    "trustedLocalSameIDClick": {
+      "begin": "dependency-paint.click+0s",
+      "beforeLocalPatternRGBA": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "afterLocalPatternRGBA": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "hostedUseRGBA": [
+        0,
+        128,
+        0,
+        255
+      ]
+    },
+    "imageReferenceControl": {
+      "qualification": "An additional visible rectangle in the standalone asset lets the normal HTML img be sampled. This counterexample is distinct from the qualified closed dependency graph.",
+      "afterClickingImage": {
+        "stage": "clicked-image",
+        "hostedUse": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "image": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "independent": [
+          0,
+          128,
+          0,
+          255
+        ]
+      },
+      "afterIndependentStart": {
+        "stage": "started-independent-document",
+        "hostedUse": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "image": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "independent": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      "timedControl": {
+        "begin": "0s",
+        "observed": {
+          "stage": "before",
+          "hostedUse": [
+            0,
+            0,
+            255,
+            255
+          ],
+          "image": [
+            0,
+            0,
+            255,
+            255
+          ],
+          "independent": [
+            0,
+            0,
+            255,
+            255
+          ]
+        }
+      }
+    }
+  },
+  "firefoxSeparateBoundary": {
+    "version": "157.0",
+    "initialFailure": {
+      "kind": "external-smil-dependency-valid-event",
+      "nativeRGBA": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "actualRGBA": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differentChannels": 800,
+      "traceZipSHA256": "69c0fd2cc9a60ec26282ba700cc2434b1d0d7b257d96e56389da498bdea48ab2"
+    },
+    "sameLiveSourceESMPair": {
+      "condition": "Default headless Desktop Firefox, parent ESM API and an HTTP iframe with a different base path. The exact same visible source instance was captured by both independently built ESMs. No clock or fixture state was modified.",
+      "baseline": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+      "candidate": "11c99dabbcfcefff512cef07c89f249f153ae783",
+      "esmPolicySHA256": {
+        "/esm-baseline/": "b3ab8859d5427e5f820579bf3ed5b4b5390a7ccef22a1e35bb9718f013e97d4a",
+        "/esm-candidate/": "a167285b9f525a8498d4483e81933e590dd40915f091cc4f10cc443ffa845183"
+      },
+      "fixtureSHA256": "0b72e2b43cc7000c7f1e1084d43a01bd89c0040cf79c39646724bc3ddf48548e",
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "nativePNG_SHA256": "472439d69a72beb81c04f7f774930aaeeed5c04b1e24580f79ccf93ef41a01da",
+      "beforeBetweenAndAfterNativePNGsIdentical": true,
+      "sourceDOMUnchanged": true,
+      "baselineDifferentChannels": 800,
+      "candidateDifferentChannels": 800
+    }
+  },
+  "checks": {
+    "baselineWebKitSourceRegression": {
+      "expectedDifferentChannels": 0,
+      "received": 800
+    },
+    "candidateThreeEngineSourcePassed": 216,
+    "candidateThreeEngineESMAndUMDPackagePassed": 6,
+    "candidateBuildESMCJSUMD": true,
+    "candidateBrowserTypeCheckAndAffectedLint": true
+  },
+  "references": {
+    "svgSubresourceModes": "https://svgwg.org/svg2-draft/conform.html#processing-modes-for-svg-sub-resource-documents",
+    "webkitIsolatedPaintDocument": "https://github.com/WebKit/WebKit/blob/main/Source/WebCore/svg/IsolatedSVGDocumentContext.cpp#L58",
+    "webkitUseCloneFilter": "https://github.com/WebKit/WebKit/blob/main/Source/WebCore/svg/SVGUseElement.cpp#L204"
+  },
+  "rawSHA256": {
+    "baselineGestureReceipt": "b8f774a531f875913bceef5720182a8e9cea1b9f708f394cf8ccdb6e39a16717",
+    "candidateGestureReceipt": "a9baaab054332ac1ea15fbaababce0006121218a0594ae164be90f662b2335e3",
+    "clickImageReceipt": "54ad104886c3d5a49120ee4a8a6835e358052efd5847230a35940ceacc1b138f",
+    "timedImageReceipt": "058490fbf8b0eb89dbb5171de097afbcdb44f766ea4681bb7f96c7fbfbaa73d4",
+    "firefoxPairedESMReceipt": "0ef136b7ec61f06866b03a7c3fa6634143d574aaa0241d3ac02b2f37047ac071",
+    "candidatePackageLog": "4b4095f7f4103e8b369b2adbdf2d7a8f2111d98d45b0b55854b8f2b08caab8e6",
+    "candidateSourceLog": "b0b092dbd67873ebf8efcc061047c2bab4dc8aa25d53ba493dc349915e2fe7a9"
+  }
+}

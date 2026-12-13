@@ -1,0 +1,321 @@
+{
+  "head": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+  "original": {
+    "head": "9ee9e0f9dd311e48eabee59f26ac8efffcefb6db",
+    "files": {
+      "test/resources/svg-font/node.html": {
+        "blob": "31f32b360c22d346d4d579387a44216edf41e9c1",
+        "sha256": "aa599c9507e4f7faabadc0736bb9dc500a1cd72f0d1a3662ab8ffd91281c273a"
+      },
+      "test/resources/svg-font/style.css": {
+        "blob": "94f63651b1ae0b6dd73b40dcbdd2db4d9e1c0dbc",
+        "sha256": "74c99ac6b5f8a98cdef1779dca892fde5439d659ff9f3f192564a105ebd47b0a"
+      },
+      "test/resources/svg-font/image": {
+        "blob": "74ce8c794f879d27b2865a782b0b14426755ade7",
+        "sha256": "1412abb7a7c0a1257479f118f5d322adf0e9acc1f6df028a1e9aa2c436d55f1d"
+      },
+      "test/resources/page.html": {
+        "blob": "9b116fb845265be86fefbbdfda78d2cd888e0917",
+        "sha256": "77a46456e8ce3f38dd228bbda7ad7f6c771c0e04431f63ef20ff31d760d304ea"
+      },
+      "test/spec/helper.ts": {
+        "blob": "03e8a4326671b712325cb4dacc17f428f63f2e0c",
+        "sha256": "dcaec51f83340b6701272d2fe6513cf86b00cef429003b2a67541ddd17eec5ec"
+      },
+      "test/spec/svg.spec.ts": {
+        "blob": "0b8111384fe60f134ba7e43f4733a0e8dbce61e5",
+        "sha256": "9c3ba4133794ef0a75dbefe012fa8fb78ab172d8dc612597f3afc58c55c0e3d8"
+      }
+    }
+  },
+  "fontSHA256": "609ed7142290b5032cdd169a0f9f11c61eac8584215b381e4d21089196b7e7fe",
+  "bundleSHA256": {
+    "v1.11.11": "4f8f3c5b12c389117c41aee7982c06a27b506477c6b203f547be2dd2d4cf8c47",
+    "v1.11.13": "f051e233eb85b7b667ecabd606df2dd0657cbe0f9ada59a979971b6e962b3fee",
+    "esm": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8",
+    "umd": "a0c0003b952e67f84b65af99923aee06127c48accdae21f2d7d1da7680df6f76"
+  },
+  "comparison": "Headless desktop DPR1. The original fixture and capture markup retain their original CSS with the outer harness aligned to integral device pixels. PNGs are compared as RGBA with the same browser decoder.",
+  "issue": 534,
+  "pullRequest": 581,
+  "legacyRevisions": {
+    "v1.11.11": "efdf04338f3b943e9a0b27c4e1ee0b09d470c743",
+    "v1.11.13": "995728147e4459a58188af51b5fcc3f8a7010207"
+  },
+  "originalRegression": "09bee44",
+  "scope": {
+    "original": "Exact PR page, SVG, styles and reference PNG from the pinned fork. The declared font is system Georgia; the fixture declares no web font.",
+    "direct": "The same SVG geometry with a controlled web font and mapped A glyph. A same-origin HTTP stylesheet directly declares the font face.",
+    "imported": "The same controlled remote font through a same-origin HTTP stylesheet import. The fixture tests both the wrapper capture and the direct SVG root.",
+    "pending": "The original chart application, original font bytes, and app CSS remain unavailable. The v1.11.11 direct cases select the font but still have glyph antialiasing differences.",
+    "firstNativeCapture": "At a fractional outer vertical origin, the locator screenshot was 120 by 121 while the export was 120 by 120. The replay aligns the outer harness only, retaining exact SVG and fixture CSS."
+  },
+  "rawReadbackSHA256": "d4a7d776064a9f64a128d633874d70671b5ed010f31cb4b7025853b5ea3e4765",
+  "probeSHA256": "88484d182aa939d813b3b44028a1b3df98abd0e65820788a2fb6511956f99e8b",
+  "beforeAfterSourceMarkupAndNativePNGEqual": true,
+  "allRemoteCasesServedHTTPFont": true,
+  "groupedByEngine": {
+    "chromium": {
+      "version": "156.0.8078.4",
+      "originalHarnessPosition": [
+        8,
+        67.8125
+      ],
+      "alignedHarnessPosition": [
+        8,
+        68
+      ],
+      "cases": {
+        "original": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "c4a4c512605a9e853a2d420d626503b57efc8d3d1f36aba05d660dee33ca5cd9",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 1053,
+            "v1.11.13": 0,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [],
+          "archivedReferenceDifferences": 1725
+        },
+        "imported-wrapper": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "bc3a6a74d8292f4e97efdeca31d84fe0d19f57009ddeb7cd409da49e8d88a77b",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 10830,
+            "v1.11.13": 10818,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10818
+        },
+        "imported-svg-root": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "bc3a6a74d8292f4e97efdeca31d84fe0d19f57009ddeb7cd409da49e8d88a77b",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 10830,
+            "v1.11.13": 10818,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10818
+        },
+        "direct-wrapper": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "bc3a6a74d8292f4e97efdeca31d84fe0d19f57009ddeb7cd409da49e8d88a77b",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 390,
+            "v1.11.13": 10818,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "v1.11.11",
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10818
+        },
+        "direct-svg-root": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "bc3a6a74d8292f4e97efdeca31d84fe0d19f57009ddeb7cd409da49e8d88a77b",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 390,
+            "v1.11.13": 10818,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "v1.11.11",
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10818
+        }
+      }
+    },
+    "firefox": {
+      "version": "157.0",
+      "originalHarnessPosition": [
+        8,
+        68.63333129882812
+      ],
+      "alignedHarnessPosition": [
+        8,
+        69
+      ],
+      "cases": {
+        "original": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "a8d534d6de1a817e16c09cc8e505776968b1a06eb55387b01a7791c307c8466c",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 1191,
+            "v1.11.13": 0,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [],
+          "archivedReferenceDifferences": 1725
+        },
+        "imported-wrapper": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "534def9eb87bf884f8fb43bdda4a14869ecb251614a42f3c5a694bb938dd52c7",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 10827,
+            "v1.11.13": 10818,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10818
+        },
+        "imported-svg-root": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "534def9eb87bf884f8fb43bdda4a14869ecb251614a42f3c5a694bb938dd52c7",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 10827,
+            "v1.11.13": 10818,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10818
+        },
+        "direct-wrapper": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "534def9eb87bf884f8fb43bdda4a14869ecb251614a42f3c5a694bb938dd52c7",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 390,
+            "v1.11.13": 10818,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "v1.11.11",
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10818
+        },
+        "direct-svg-root": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "534def9eb87bf884f8fb43bdda4a14869ecb251614a42f3c5a694bb938dd52c7",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 390,
+            "v1.11.13": 10818,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "v1.11.11",
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10818
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "originalHarnessPosition": [
+        8,
+        67.8125
+      ],
+      "alignedHarnessPosition": [
+        8,
+        68
+      ],
+      "cases": {
+        "original": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "621e33321afb3e81b44572cafd3375599c298224e806346db60d7e47624383c1",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 1233,
+            "v1.11.13": 0,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [],
+          "archivedReferenceDifferences": 1752
+        },
+        "imported-wrapper": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "fe93df96ec66947c2be0ebd2841642811f96b9866c467282778f007d1d20586c",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 10881,
+            "v1.11.13": 10890,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10890
+        },
+        "imported-svg-root": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "fe93df96ec66947c2be0ebd2841642811f96b9866c467282778f007d1d20586c",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 10881,
+            "v1.11.13": 10890,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10890
+        },
+        "direct-wrapper": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "fe93df96ec66947c2be0ebd2841642811f96b9866c467282778f007d1d20586c",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 393,
+            "v1.11.13": 10890,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "v1.11.11",
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10890
+        },
+        "direct-svg-root": {
+          "rgbaChannelsCompared": 57600,
+          "nativePNG": "fe93df96ec66947c2be0ebd2841642811f96b9866c467282778f007d1d20586c",
+          "rgbaDifferencesByBuild": {
+            "v1.11.11": 393,
+            "v1.11.13": 10890,
+            "esm": 0,
+            "umd": 0
+          },
+          "buildsEmbeddingWebFont": [
+            "v1.11.11",
+            "esm",
+            "umd"
+          ],
+          "rgbaDifferencesWithExplicitSkipFonts": 10890
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "pullRequest": 451,
+  "head": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+  "sourceTree": "c9dc45168543deeb0f05c9433eb6082236de6ddc",
+  "engine": "27.2",
+  "dpr": 2,
+  "videoSHA256": "57ac7b62cb3b27981aae094132fd86d3901f8ed0ae573199be91e7272af6f97b",
+  "nativeFrameSHA256": "ab07eda96e2321c389dad5e67ba1008388f108c279298c664b368b5b2d12e742",
+  "sourceFrameUnchanged": true,
+  "oldNativeSnapshotDifference": 0,
+  "caseOriginsCSS": {
+    "fractional": {
+      "name": "fractional",
+      "x": 17.25,
+      "y": 13.75
+    },
+    "aligned": {
+      "name": "aligned",
+      "x": 17,
+      "y": 13
+    },
+    "different-phase": {
+      "name": "different-phase",
+      "x": 17.125,
+      "y": 13.625
+    }
+  },
+  "method": "Recover affine per-pixel source-over coefficients from same-frame CSS black and white. Withhold RGB 37,141,213. Match every 8-bit RGB and alpha channel of the native browser PNG. Compare element CSS to ancestor background and same video on integer device grid.",
+  "heldOutBackground": [
+    37,
+    141,
+    213
+  ],
+  "fractionalEdgeResults": [
+    {
+      "offsetCase": "fractional",
+      "backgroundOwner": "self",
+      "observedEdgePixels": 668,
+      "predictionRgbDifference": 488,
+      "predictionRgbEdgeDifference": 488,
+      "maxRgbError": 1,
+      "alphaDifferencesClearVsBlack": 333
+    },
+    {
+      "offsetCase": "fractional",
+      "backgroundOwner": "root",
+      "observedEdgePixels": 668,
+      "predictionRgbDifference": 543,
+      "predictionRgbEdgeDifference": 543,
+      "maxRgbError": 2,
+      "alphaDifferencesClearVsBlack": 668
+    },
+    {
+      "offsetCase": "different-phase",
+      "backgroundOwner": "self",
+      "observedEdgePixels": 668,
+      "predictionRgbDifference": 130,
+      "predictionRgbEdgeDifference": 130,
+      "maxRgbError": 1,
+      "alphaDifferencesClearVsBlack": 203
+    }
+  ],
+  "alignedNativeSelfBackgroundImagesEqual": true,
+  "ordinaryCSSControl": {
+    "RGBA_ChannelDifference": 0,
+    "alphaCounts": {
+      "0": 286207,
+      "255": 26593
+    },
+    "sourceFrameHasDifferentAlphaFromSameBoxCSSPixels": 335
+  },
+  "quantizationFeasibility": {
+    "description": "Half-byte intervals are inclusive. Pairwise intersection on one shared slope is equivalent to allowing a free source intercept per RGB channel. The held-out colors are included only in this offline existence diagnostic. This is not a predictor.",
+    "counts": {
+      "fractional-self": {
+        "pixels": 668,
+        "straight feasible": 668,
+        "unpremultiply-to-premultiplied feasible": 668
+      },
+      "fractional-root": {
+        "pixels": 668,
+        "straight feasible": 652,
+        "unpremultiply-to-premultiplied feasible": 652,
+        "straight impossible": 16,
+        "unpremultiply-to-premultiplied impossible": 16
+      },
+      "different-phase-self": {
+        "pixels": 668,
+        "straight feasible": 653,
+        "unpremultiply-to-premultiplied feasible": 653,
+        "straight impossible": 15,
+        "unpremultiply-to-premultiplied impossible": 15
+      }
+    },
+    "differentPhaseWitness": {
+      "pixel": [
+        101,
+        75
+      ],
+      "observed": [
+        [
+          91,
+          104,
+          112,
+          255
+        ],
+        [
+          140,
+          153,
+          161,
+          255
+        ],
+        [
+          98,
+          131,
+          154,
+          255
+        ]
+      ],
+      "input_colors": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          37,
+          141,
+          213
+        ]
+      ],
+      "lower": "3485/71",
+      "upper": "340/7",
+      "conflict": [
+        2,
+        255,
+        161,
+        213,
+        154
+      ]
+    }
+  },
+  "nativeImagesSHA256": {
+    "fractional-transparent": "3c536dfd984fa23024405c9150a0f9296cdd36474eac7259a9d027cf32e8ea02",
+    "fractional-self-black": "2e5e1359f809de976a33b53cad9dd6f2fc9528ae5079b90c123dec1eb415e1ed",
+    "fractional-root-black": "4eef39458f53887bbd33868804085493933fc856b4e357175f20ed24082521ff",
+    "fractional-css-self-black": "2ba64abedac59311acf93904e039dad0a741e77cdefa82cf5a0762133cad1720",
+    "fractional-self-white": "07b3dd1fbcb7f219a83acbf9a7994d55a361ec10d240526cdcdca5817b680163",
+    "fractional-root-white": "c2ce8b8fe5c26fb7be25e658c3fb4197c9fc34f935e2154f2e33cd2dc42b565c",
+    "fractional-css-self-white": "078eed1ba8a628564b069fa1ceaa3f0172c21478e81773a0a798a69b72290d6b",
+    "fractional-self-mixed": "3fe075dec6727b1e93f68c8c959a649eac2515f695a217d88b7d679428963281",
+    "fractional-root-mixed": "db9f8e7b6e317de7d68ec8fc29d97acc127d92798ef97c0b89efcb6d4f4aaad5",
+    "fractional-css-self-mixed": "d0631df3f9e4a3335aa1bf83cde52df019cf9165fc8c44fae72b98dbf538f876",
+    "fractional-self-magenta": "f1799bc841a6ca305e408e5f1c7cc57ba1aae5bb0aed4bbac2807057a9693125",
+    "aligned-transparent": "c5d485ce470e7a9d93d427982e4a307737b6f99ad3bdc989989bb2c4824dcbe2",
+    "aligned-self-black": "c5d485ce470e7a9d93d427982e4a307737b6f99ad3bdc989989bb2c4824dcbe2",
+    "aligned-root-black": "57db4d26f7a84d0cc7cef7020993a5439f703b8bbef0870020dd4a2e8014a4c7",
+    "aligned-self-white": "c5d485ce470e7a9d93d427982e4a307737b6f99ad3bdc989989bb2c4824dcbe2",
+    "aligned-root-white": "6bf148c9547372f4cffa58a6844a6d5a6ef08aac6eda269c344db15b85388ddc",
+    "aligned-self-mixed": "c5d485ce470e7a9d93d427982e4a307737b6f99ad3bdc989989bb2c4824dcbe2",
+    "aligned-root-mixed": "e70fee0151e96916459c8088ca854f104c79e7a7f969212415edb23d71b997bd",
+    "different-phase-transparent": "68c4030d8c9b7912ec057a28472fd61cd9946d5500908c10d2325d95bea56358",
+    "different-phase-self-black": "12675b7f52533d675e573db9bd229749cf1560e02fcc7e9cad73098bbb844bd5",
+    "different-phase-self-white": "a733fb640d5dc82990a84746ac668ff2ad95827eeb52a2d59ad126ce53c03d07",
+    "different-phase-self-mixed": "eedfcda3b8688548772431e6ec3193a1af0184fc9b15dcbfde585eb43355697d"
+  },
+  "rawReadbackSHA256": "1aa466a72e0d487b7696496aa346aaabf8474209fef2bef4bfbfb8f1fdfaba1d",
+  "remaining": "Exact media-edge capture requires the native compositing state or a separately validated equivalent. Two background screenshots cannot determine the exact CSS background result for this video layer."
+}

@@ -148,9 +148,10 @@
       "disposition": "核心等价。条件字体规则和 HTTP 导入顺序随 #678 合入，八项真实 iPhone 字形及两项 HTTP 验证通过。",
       "evidence": [
         "test/browser-unit/svg-font-glyphs.test.ts",
-        "docs/evidence/svg-font-glyphs.json"
+        "docs/evidence/svg-font-glyphs.json",
+        "docs/evidence/pr581-original-fixture-ce4abb9.json"
       ],
-      "remainingBoundary": "含直接 SVG 根入口；原中文字库字节、完整原应用及旧平台未整体复测；不移植附带工具链/参考图改动"
+      "remainingBoundary": "原 Georgia PR 测试和直接／导入的 HTTP 字体替代样本已在三引擎的构建包通过。仍缺原中文字库字节及完整原应用。"
     },
     {
       "number": 577,
@@ -387,7 +388,8 @@
         "docs/evidence/video-empty-frame.json",
         "docs/evidence/pr451-paused-native-video-dpr2.json",
         "docs/evidence/pr451-firefox-paused-frame.json",
-        "docs/evidence/pr451-webkit-fractional-root-088b0a8.json"
+        "docs/evidence/pr451-webkit-fractional-root-088b0a8.json",
+        "docs/evidence/pr451-webkit-edge-compositing-ce4abb9.json"
       ],
       "remainingBoundary": "Mac WebKit DPR2 的方角暂停视频现已覆盖根与视频分数偏移相消的场景。macOS Firefox 157 前台同设备网格的圆角、回调定位与近等比含留白暂停视频已对照。未对齐的 WebKit 视频边缘、分数圆角合成、流媒体和当前真机仍待验。",
       "desktopNativeVideoRaster": {
@@ -953,7 +955,7 @@
         585,
         427
       ],
-      "condition": "当前浏览器页面保真。桌面 WebKit 已处理核实无效的点击表达式。有效事件和真机紫色回退仍需原 HTTP use 的实际绘制状态。",
+      "condition": "当前浏览器页面保真。桌面 WebKit 已处理核实无效的点击表达式，并验证独立同源 HTTP 图案内的有效单点击。Firefox 主线和候选 ESM 在同一原生绿色帧各差 800 通道。多事件和真机紫色回退仍需实际实例绘制信号。",
       "evidence": [
         "docs/evidence/svg-styles-native-matrix.json",
         "docs/evidence/svg-redirect-native-matrix.json"
@@ -964,6 +966,7 @@
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "staticInheritance": "docs/evidence/pr427-inherited-paint-bd74405.json",
       "desktopClickTiming": "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
+      "isolatedClickAndFirefoxPair": "docs/evidence/pr427-webkit-isolated-click-ce4abb9.json",
       "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json"
     },
     {
@@ -981,7 +984,8 @@
       "evidence": [
         "docs/evidence/scrollbar-extension-probes.json",
         "docs/evidence/pr81-original-scroll-preview.json",
-        "docs/evidence/pr408-webkit-gutter-088b0a8.json"
+        "docs/evidence/pr408-webkit-gutter-088b0a8.json",
+        "docs/evidence/pr408-webkit-single-gutter-ce4abb9.json"
       ],
       "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
@@ -1767,6 +1771,28 @@
     "sourceTree": "c9dc45168543deeb0f05c9433eb6082236de6ddc",
     "evidence": "docs/evidence/pr408-webkit-rtl-gutter-8d6eb19.json"
   },
+  "desktopSingleGutterFollowup": {
+    "runtimeHead": "40bd49c4461de76188820028a8cd841a2ae7f3d9",
+    "sourceTree": "46d2d659f616eac73ab750c60b133381e80b60a9",
+    "evidence": "docs/evidence/pr408-webkit-single-gutter-ce4abb9.json"
+  },
+  "latestFontFixtureReadback": {
+    "head": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+    "originalPRExactBuiltCases": 6,
+    "controlledRemoteFontExactBuiltCases": 24,
+    "evidence": "docs/evidence/pr581-original-fixture-ce4abb9.json"
+  },
+  "latestWebKitVideoEdgeProbe": {
+    "head": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+    "evidence": "docs/evidence/pr451-webkit-edge-compositing-ce4abb9.json"
+  },
+  "desktopIsolatedSVGClickFollowup": {
+    "candidate": "11c99dabbcfcefff512cef07c89f249f153ae783",
+    "integratedRuntime": "a708226710ff7af9daeaeed7c300c354cfc61375",
+    "integratedSourceTree": "5004165ce74128b1d0c72aff9645f88f197a6393",
+    "evidence": "docs/evidence/pr427-webkit-isolated-click-ce4abb9.json"
+  },
+  "latestPhysicalReadback": "docs/evidence/iphone-ce4abb9-device-readback.json",
   "latestWebKitViewportThumbBoundary": {
     "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
     "evidence": [

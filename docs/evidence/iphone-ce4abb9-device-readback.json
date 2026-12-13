@@ -1,0 +1,15 @@
+{
+  "head": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+  "tree": "7e0775534b1225e3d2d0b6650c9b91597a90ef67",
+  "umdSHA256": "a0c0003b952e67f84b65af99923aee06127c48accdae21f2d7d1da7680df6f76",
+  "desktopPreflight": {
+    "selectedImageCasesExact": 3,
+    "roundedVideoSampleDifferencesBefore": 8,
+    "roundedVideoSampleDifferencesAfter": 0
+  },
+  "physicalSessionCreated": false,
+  "physicalCasesRun": 0,
+  "attemptedAtUTC": "2026-12-13T21:53:01.364311+00:00",
+  "outcome": "SafariDriver reported that the USB iPhone was locked.",
+  "rawReceiptSHA256": "83b67dece1d960ee22a620a0cd0bf0e050d8663e1342858fe130beb007d94329"
+}

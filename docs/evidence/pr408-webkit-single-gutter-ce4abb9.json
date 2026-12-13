@@ -1,0 +1,441 @@
+{
+  "issues": [
+    345,
+    81
+  ],
+  "prs": [
+    376,
+    408
+  ],
+  "scope": "Mac WebKit 27.2 at top level, a horizontal document with matching html and body directions, a single classic stable gutter and both scrollbar axes occupied. Author clone overrides keep their existing path. Visible-content comparisons exclude OS tracks and the window edge.",
+  "engine": "27.2",
+  "baseline": {
+    "head": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+    "umdSHA256": "a0c0003b952e67f84b65af99923aee06127c48accdae21f2d7d1da7680df6f76",
+    "rawReportSHA256": "18c0de984af9fbafd1d0ef3887f2dfab5a0b0d56d36a95dea66873ec8e6456cc"
+  },
+  "candidate": {
+    "head": "40bd49c4461de76188820028a8cd841a2ae7f3d9",
+    "umdSHA256": "e849c3a23caf841184ddb36b3ac54a1ee3bf2e0ace37375115a456fc6c97572c",
+    "rawReportSHA256": "a8769e71c4e0e58b1ef712cffd5659f92c83ee2ccc696dbe67295199b7fd2e41"
+  },
+  "readback": {
+    "window": [
+      240,
+      120
+    ],
+    "reportedRootOriginAndClientBorders": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "visibleContentLeft": "Zero for LTR. RTL has the full measured vertical gutter on its left, including 10, 13 and 20 CSS pixels.",
+    "capturePreservedSource": "For every row the source DOM, scroll and measured rectangles were unchanged. No source mutations were observed. Native screenshots matched byte-for-byte across both builds and before and after capture.",
+    "repair": [
+      {
+        "case": "single20",
+        "direction": "ltr",
+        "scroll": [
+          45,
+          55
+        ],
+        "contentLeft": 0,
+        "baselineSize": [
+          220,
+          112
+        ],
+        "baselineContentDifferentChannels": 16605,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "567d7d51a86e2f9276f105ea73e81985ebeb5dbfa248061aea654ddbe265e8e7"
+      },
+      {
+        "case": "single20",
+        "direction": "rtl",
+        "scroll": [
+          -45,
+          55
+        ],
+        "contentLeft": 20,
+        "baselineSize": [
+          220,
+          112
+        ],
+        "baselineContentDifferentChannels": 16515,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "f053d6d021f07aaa3fdca004bff8243f12b17a8c810ab5ac982772eb278b00cb"
+      },
+      {
+        "case": "single-odd",
+        "direction": "ltr",
+        "scroll": [
+          45,
+          55
+        ],
+        "contentLeft": 0,
+        "baselineSize": [
+          227,
+          113
+        ],
+        "baselineContentDifferentChannels": 15279,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "80eeb5a7d6048fa637af25a4c5fb3d8967a010ad778913146daf3b3868afd846"
+      },
+      {
+        "case": "single-odd",
+        "direction": "rtl",
+        "scroll": [
+          -45,
+          55
+        ],
+        "contentLeft": 13,
+        "baselineSize": [
+          227,
+          113
+        ],
+        "baselineContentDifferentChannels": 15189,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "db209218aa03be180db016c8db235b3cc1ae2544c27229b7c4d21129bcf9462f"
+      },
+      {
+        "case": "single-start",
+        "direction": "ltr",
+        "scroll": [
+          0,
+          0
+        ],
+        "contentLeft": 0,
+        "baselineSize": [
+          230,
+          112
+        ],
+        "baselineContentDifferentChannels": 12361,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "6aa0461adba6feeed39f96fb53bf9585e351b2e4dde860eb30353f20e8236668"
+      },
+      {
+        "case": "single-start",
+        "direction": "rtl",
+        "scroll": [
+          0,
+          0
+        ],
+        "contentLeft": 10,
+        "baselineSize": [
+          230,
+          112
+        ],
+        "baselineContentDifferentChannels": 12316,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "8899e448dd9ad159a73fb7d3e651957f0f88f8ca24fe9c3671af0c22ff659e81"
+      },
+      {
+        "case": "single-end",
+        "direction": "ltr",
+        "scroll": [
+          227,
+          222
+        ],
+        "contentLeft": 0,
+        "baselineSize": [
+          230,
+          112
+        ],
+        "baselineContentDifferentChannels": 19827,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "58a929d756e28eb4d17f1f78fa7a7e8c9fe81fc4008e129a14595754e7b666ec"
+      },
+      {
+        "case": "single-end",
+        "direction": "rtl",
+        "scroll": [
+          -227,
+          222
+        ],
+        "contentLeft": 10,
+        "baselineSize": [
+          230,
+          112
+        ],
+        "baselineContentDifferentChannels": 19782,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "333cb8cc00bb70ce6c0a43b96eac0ea6769b2a86ff26dd15ea5f388ac633a46c"
+      },
+      {
+        "case": "single-body",
+        "direction": "ltr",
+        "scroll": [
+          45,
+          55
+        ],
+        "contentLeft": 0,
+        "baselineSize": [
+          230,
+          112
+        ],
+        "baselineContentDifferentChannels": 37092,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "aa15b9494ea830f2e79d191b3ebbc6d4b4ec5892998113b30133ca7ee8f1e670"
+      },
+      {
+        "case": "single-body",
+        "direction": "rtl",
+        "scroll": [
+          -45,
+          55
+        ],
+        "contentLeft": 10,
+        "baselineSize": [
+          230,
+          112
+        ],
+        "baselineContentDifferentChannels": 36960,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "64ac9137b89e83a6b310dc0e4ce694d2178caf280a2cc0d69a0944ad12532763"
+      }
+    ],
+    "control": [
+      {
+        "case": "single-no-x",
+        "direction": "ltr",
+        "bodyDirection": "ltr",
+        "clientSize": [
+          230,
+          120
+        ],
+        "outputSize": [
+          230,
+          120
+        ],
+        "contentDifferentChannels": 18168,
+        "sharedOutputPNGSHA256": "d54a56c73a60ce93cbdebd6be617b44c1948eda29807950d167815c90e583db4"
+      },
+      {
+        "case": "single-no-x",
+        "direction": "rtl",
+        "bodyDirection": "rtl",
+        "clientSize": [
+          230,
+          120
+        ],
+        "outputSize": [
+          230,
+          120
+        ],
+        "contentDifferentChannels": 18168,
+        "sharedOutputPNGSHA256": "97dab5ed6d11e1ae7c21fa9f53481e00c42a22994495e6d2fc3ef94fd3107d7e"
+      },
+      {
+        "case": "single-opposite",
+        "direction": "ltr",
+        "bodyDirection": "rtl",
+        "clientSize": [
+          230,
+          112
+        ],
+        "outputSize": [
+          230,
+          112
+        ],
+        "contentDifferentChannels": 14655,
+        "sharedOutputPNGSHA256": "5f6afd43bda3e908dce1e2d0b1d87244e883805222346f9e83fa831ffea984f7"
+      },
+      {
+        "case": "single-opposite",
+        "direction": "rtl",
+        "bodyDirection": "ltr",
+        "clientSize": [
+          230,
+          112
+        ],
+        "outputSize": [
+          230,
+          112
+        ],
+        "contentDifferentChannels": 14610,
+        "sharedOutputPNGSHA256": "c0817cab783c69b7e2e9f62a4f302c447ca490ffd9f9488a592f51d30c63ce95"
+      },
+      {
+        "case": "auto",
+        "direction": "ltr",
+        "bodyDirection": "ltr",
+        "clientSize": [
+          230,
+          112
+        ],
+        "outputSize": [
+          240,
+          120
+        ],
+        "contentDifferentChannels": 0,
+        "sharedOutputPNGSHA256": "8d3fd1cad64ed90af0192e3e5c6a6ff9d678399ad31af82bd8e42ff55651dea3"
+      },
+      {
+        "case": "auto",
+        "direction": "rtl",
+        "bodyDirection": "rtl",
+        "clientSize": [
+          230,
+          112
+        ],
+        "outputSize": [
+          240,
+          120
+        ],
+        "contentDifferentChannels": 0,
+        "sharedOutputPNGSHA256": "b42aa2f286d0c1d893a6118e632bbfc7982d0fae5ec23b2c4536478c202b56f5"
+      },
+      {
+        "case": "both",
+        "direction": "ltr",
+        "bodyDirection": "ltr",
+        "clientSize": [
+          220,
+          112
+        ],
+        "outputSize": [
+          240,
+          120
+        ],
+        "contentDifferentChannels": 0,
+        "sharedOutputPNGSHA256": "9d43471c93bdbcbf9db90b0643fd6b3e7af3bcf321209d5cfbced311fc16aad3"
+      },
+      {
+        "case": "both",
+        "direction": "rtl",
+        "bodyDirection": "rtl",
+        "clientSize": [
+          220,
+          112
+        ],
+        "outputSize": [
+          240,
+          120
+        ],
+        "contentDifferentChannels": 0,
+        "sharedOutputPNGSHA256": "c25fe060228c926aee4b3716e960eaa488b3590fb0b5fe54c8ab04b671e6ac59"
+      }
+    ],
+    "onCloneNode": [
+      {
+        "direction": "ltr",
+        "inlineSize": "173px",
+        "blockSize": "91px",
+        "sharedOutputPNGSHA256": "063731652adb1e429fc742a8814e2790182195a0b890b64c3a005e394a90ce22"
+      },
+      {
+        "direction": "rtl",
+        "inlineSize": "173px",
+        "blockSize": "91px",
+        "sharedOutputPNGSHA256": "1c6117d9ba7e03e04281ab1a3a242e47c77309874e006af02f1135015fca0e70"
+      }
+    ],
+    "dprTwo": {
+      "baselineExportSize": [
+        460,
+        224
+      ],
+      "candidateExportSize": [
+        480,
+        240
+      ],
+      "cases": [
+        {
+          "direction": "ltr",
+          "position": [
+            0,
+            0
+          ],
+          "bodyOverflow": false,
+          "nativeSHA256": "7dcaa5a78f528b9d5a76b760a5a8b6ff23e7ac717fde3c86543503755f3e1cc4",
+          "different": 0
+        },
+        {
+          "direction": "ltr",
+          "position": [
+            45,
+            55
+          ],
+          "bodyOverflow": false,
+          "nativeSHA256": "343248c3f6249dee303d9747a55efa20f00e82d2d484b7bcb5f61ab576551626",
+          "different": 0
+        },
+        {
+          "direction": "ltr",
+          "position": [
+            227,
+            222
+          ],
+          "bodyOverflow": false,
+          "nativeSHA256": "825f116e9950d51d087624bd1f89f8e6c8bd3b8e6a2c8a36c92b3f44c51b999d",
+          "different": 0
+        },
+        {
+          "direction": "ltr",
+          "position": [
+            45,
+            55
+          ],
+          "bodyOverflow": true,
+          "nativeSHA256": "343248c3f6249dee303d9747a55efa20f00e82d2d484b7bcb5f61ab576551626",
+          "different": 0
+        },
+        {
+          "direction": "rtl",
+          "position": [
+            0,
+            0
+          ],
+          "bodyOverflow": false,
+          "nativeSHA256": "ee2f837f30aa4e7fbb6779b7e86213946860c955125b494e3299ef1889567019",
+          "different": 0
+        },
+        {
+          "direction": "rtl",
+          "position": [
+            -45,
+            55
+          ],
+          "bodyOverflow": false,
+          "nativeSHA256": "7e5a620448e0c209158fa700f1567004099d3792ef71ffbfd20be0bf69623885",
+          "different": 0
+        },
+        {
+          "direction": "rtl",
+          "position": [
+            -227,
+            222
+          ],
+          "bodyOverflow": false,
+          "nativeSHA256": "fad4ddac169561b998e23b64ff7c3f05febe756041206229cea04a698c60fb46",
+          "different": 0
+        },
+        {
+          "direction": "rtl",
+          "position": [
+            -45,
+            55
+          ],
+          "bodyOverflow": true,
+          "nativeSHA256": "7e5a620448e0c209158fa700f1567004099d3792ef71ffbfd20be0bf69623885",
+          "different": 0
+        }
+      ]
+    }
+  },
+  "checks": {
+    "baselineSourceFailed": 6,
+    "baselinePackageFailed": 4,
+    "baselineFailure": "230×112 export where a 240×120 viewport was expected.",
+    "sourcePassed": 260,
+    "sourceSkipped": 109,
+    "packagePassed": 184,
+    "packageSkipped": 44,
+    "static": [
+      "affected-file eslint",
+      "browser test TypeScript",
+      "ESM/CJS/UMD build",
+      "git diff --check"
+    ]
+  }
+}
