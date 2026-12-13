@@ -15,6 +15,8 @@ const cases = [
   'legacy-layers-scrolled',
   'standard-zero',
   'standard-scrolled',
+  'rounded-track-shadow',
+  'rounded-track-shadow-transparent',
 ]
 cases.forEach((kind) => {
   test.skipIf(

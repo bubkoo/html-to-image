@@ -11,9 +11,13 @@ export const nativeScrollbarCases = [
   'legacy-layers-scrolled',
   'standard-zero',
   'standard-scrolled',
+  'rounded-track-shadow',
+  'rounded-track-shadow-transparent',
 ]
 
 export async function checkNativeScrollbars(api, kind, readNative) {
+  if (kind.startsWith('rounded-track-shadow'))
+    return checkRoundedScrollbar(api, kind, readNative)
   const root = document.createElement('div')
   root.id = `native-bars-${++sequence}`
   root.style.cssText =
@@ -105,6 +109,91 @@ export async function checkNativeScrollbars(api, kind, readNative) {
   } finally {
     renderer.dispose()
     root.remove()
+    sheet.remove()
+  }
+}
+
+async function checkRoundedScrollbar(api, kind, readNative) {
+  const frame = document.createElement('div')
+  frame.id = `rounded-bars-${++sequence}`
+  const transparent = kind.endsWith('-transparent')
+  const background = transparent ? 'transparent' : 'white'
+  frame.style.cssText = `position:absolute;left:0;top:0;width:240px;height:120px;background:${background}`
+  const panel = document.createElement('div')
+  panel.id = frame.id + '-panel'
+  panel.style.cssText = `width:240px;height:120px;overflow:auto;background:${background}`
+  panel.innerHTML =
+    '<div style="height:320px"><div style="height:50px;background:blue"></div><div style="height:20px;background:green"></div></div>'
+  frame.append(panel)
+  const sheet = document.createElement('style')
+  const id = '#' + panel.id
+  sheet.textContent =
+    id +
+    '::-webkit-scrollbar{width:20px}' +
+    id +
+    '::-webkit-scrollbar-track{box-shadow:inset 0 0 5px grey;border-radius:10px}' +
+    id +
+    '::-webkit-scrollbar-thumb{background:red;border-radius:10px}' +
+    id +
+    '::-webkit-scrollbar-thumb:hover{background:#b30000}'
+  document.head.append(sheet)
+  document.body.append(frame)
+  try {
+    panel.scrollTop = 55
+    const before = frame.outerHTML
+    const native = await readNative(frame.id)
+    const actual = await api.toImageData(frame, { pixelRatio: 1 })
+    if (
+      actual.width !== native.width ||
+      actual.height !== native.height ||
+      actual.width !== 240 ||
+      actual.height !== 120 ||
+      frame.outerHTML !== before ||
+      panel.scrollTop !== 55
+    ) {
+      throw new Error(
+        'Rounded scrollbar capture changed the measured box or source',
+      )
+    }
+    if (transparent) {
+      // The screenshot runner may compound against the document background.
+      // Read the uncomposited output explicitly to catch an opaque readback.
+      const corner = (actual.height - 1) * actual.width * 4
+      if (actual.data[corner + 3] !== 0 || actual.data[3] !== 255)
+        throw new Error('Rounded scrollbar capture changed the source alpha')
+      return { kind }
+    }
+    const exactWebKit = /Version\/27\.2\s+Safari\//.test(navigator.userAgent)
+    const contentWidth = panel.clientWidth
+    let nativeThumbPixels = 0
+    let actualThumbPixels = 0
+    for (let i = 0; i < actual.data.length; i += 4) {
+      const x = (i / 4) % actual.width
+      if (exactWebKit || x < contentWidth) {
+        for (let channel = 0; channel < 4; channel += 1) {
+          if (actual.data[i + channel] !== native.data[i + channel])
+            throw new Error(
+              `Rounded scrollbar native pixel differs at channel ${i + channel}`,
+            )
+        }
+      }
+      if (x >= contentWidth) {
+        const red = (data) =>
+          data[i] === 255 &&
+          data[i + 1] === 0 &&
+          data[i + 2] === 0 &&
+          data[i + 3] === 255
+        if (red(native.data)) nativeThumbPixels++
+        if (red(actual.data)) actualThumbPixels++
+      }
+    }
+    if (contentWidth < 240 && (!nativeThumbPixels || !actualThumbPixels))
+      throw new Error(
+        'Rounded thumb was absent from the reserved scrollbar strip',
+      )
+    return { kind }
+  } finally {
+    frame.remove()
     sheet.remove()
   }
 }

@@ -1,4 +1,5 @@
 import { splitCssList } from './css-list.js'
+import { supportedSafari272 } from './webkit-fractional-grid.js'
 import {
   copyDOMCollection,
   hasDOMProperty,
@@ -180,8 +181,27 @@ export async function cloneScrollbarStyles(
   if (!rules.length) return
   readDOMMethod(readDOMProperty(clone, 'classList'), 'add')(id)
   const task = getTask(options)
-  if (task) task.addClonedStyle(rules.join('\n'), `.${id}`)
-  else {
+  if (task) {
+    let insetScrollbarShadow = false
+    if (
+      supportedSafari272() &&
+      (!selected || selected.includes('box-shadow'))
+    ) {
+      try {
+        const computed = readDOMMethod(view, 'getComputedStyle')
+        const track = computed(source, '::-webkit-scrollbar-track')
+        insetScrollbarShadow =
+          /\binset\b/.test(readDOMProperty(track, 'boxShadow')) &&
+          readDOMProperty(
+            computed(source, '::-webkit-scrollbar'),
+            'display',
+          ) !== 'none'
+      } catch {
+        // Keep the ordinary raster when the effective track paint is unknown.
+      }
+    }
+    task.addClonedStyle(rules.join('\n'), `.${id}`, insetScrollbarShadow)
+  } else {
     const sheet = readDOMMethod(
       readDOMProperty(clone, 'ownerDocument'),
       'createElement',

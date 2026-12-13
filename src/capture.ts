@@ -8,7 +8,15 @@ import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
 import { prepareRasterSnapshot } from './opaque-snapshot.js'
-import { sourceWebKitRatio, useWebKitGrid } from './webkit-fractional-grid.js'
+import {
+  sourceWebKitRatio,
+  supportedSafari272,
+  useWebKitGrid,
+} from './webkit-fractional-grid.js'
+import {
+  readScrollbarPixels,
+  isOpaqueScrollbarRaster,
+} from './webkit-scrollbar-raster.js'
 import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
 import {
   disposeMarginCascade,
@@ -112,8 +120,9 @@ export async function createCapture(
       task.clearCloneSources()
       task.check()
       await embedImages(root, options)
+      const styles = task.getClonedStyles(root)
       const clonedStyles = await embedClonedStyles(
-        task.getClonedStyles(root),
+        styles.text,
         cloneDocument,
         options,
       )
@@ -143,6 +152,7 @@ export async function createCapture(
           canvasHeight,
           pixelRatio,
           nativeRatio,
+          insetScrollbarShadow: styles.insetScrollbarShadow,
         },
         options,
         task,
@@ -167,6 +177,7 @@ interface Snapshot {
   readonly canvasHeight: number
   readonly pixelRatio: number
   readonly nativeRatio: number
+  readonly insetScrollbarShadow: boolean
 }
 
 function fromSnapshot(
@@ -204,6 +215,19 @@ function fromSnapshot(
           (await useWebKitGrid(snapshot.nativeRatio)) === true
             ? prepared.denseSource
             : prepared.source
+        const useScrollbarReadback =
+          snapshot.insetScrollbarShadow &&
+          supportedSafari272() &&
+          typeof VideoFrame === 'function' &&
+          !options.backgroundColor &&
+          rasterSource === source &&
+          canvasWidth === width &&
+          canvasHeight === height &&
+          [1, 2, 3].includes(pixelRatio) &&
+          [width, height].every((dimension) => Number.isInteger(dimension)) &&
+          width * pixelRatio <= 2048 &&
+          height * pixelRatio <= 2048 &&
+          width * height * pixelRatio * pixelRatio <= 1024 * 1024
         task.check()
         let canvas: HTMLCanvasElement | undefined
         const attempts = options.stabilizationAttempts ?? 1
@@ -252,13 +276,24 @@ function fromSnapshot(
               readDOMProperty(canvas, 'height'),
             )
           }
-          ctx.drawImage(
-            image,
-            0,
-            0,
-            readDOMProperty(canvas, 'width'),
-            readDOMProperty(canvas, 'height'),
-          )
+          const outputWidth = readDOMProperty(canvas, 'width')
+          const outputHeight = readDOMProperty(canvas, 'height')
+          ctx.drawImage(image, 0, 0, outputWidth, outputHeight)
+          if (
+            useScrollbarReadback &&
+            (prepared.opaque || isOpaqueScrollbarRaster(ctx))
+          ) {
+            // eslint-disable-next-line no-await-in-loop
+            const pixels = await readScrollbarPixels(
+              image,
+              renderSource,
+              outputWidth,
+              outputHeight,
+              options,
+            )
+            task.check()
+            if (pixels) ctx.putImageData(pixels, 0, 0)
+          }
         }
         return canvas!
       })()
