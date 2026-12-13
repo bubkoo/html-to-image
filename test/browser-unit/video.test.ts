@@ -1,6 +1,15 @@
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
-import { toImageData } from '../../src'
+import { createRenderer, toImageData } from '../../src'
+
+test('preserves the fractional border box of a decoded video capture root', async () => {
+  const url = '/test/browser/fixtures/video-root-size.mjs'
+  const { checkVideoRootSize } = await import(/* @vite-ignore */ url)
+  await checkVideoRootSize(
+    { createRenderer },
+    '/base/test/resources/video/flower',
+  )
+})
 
 test.each(['empty', 'selected', 'play-pause'])(
   'a video without a frame or poster preserves its visible background: %s',

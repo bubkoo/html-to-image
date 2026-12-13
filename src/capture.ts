@@ -70,7 +70,8 @@ export async function createCapture(
       const viewport = html
         ? prepareDocumentViewport(source, options)
         : undefined
-      const { width, height } = viewport ?? getImageSize(source, options)
+      const dimensions = viewport ?? getImageSize(source, options)
+      const { width, height } = dimensions
       const pixelRatio = options.pixelRatio ?? getPixelRatio()
       const nativeRatio = sourceWebKitRatio(node)
       const canvasWidth = options.canvasWidth ?? width
@@ -156,6 +157,14 @@ export async function createCapture(
           canvasHeight,
           pixelRatio,
           nativeRatio,
+          defaultVideoViewport:
+            'measuredVideoBox' in dimensions &&
+            dimensions.measuredVideoBox === true &&
+            options.width == null &&
+            options.height == null &&
+            options.canvasWidth == null &&
+            options.canvasHeight == null &&
+            !preserveInsetOrder,
           insetScrollbarShadow: styles.insetScrollbarShadow,
         },
         options,
@@ -181,6 +190,7 @@ interface Snapshot {
   readonly canvasHeight: number
   readonly pixelRatio: number
   readonly nativeRatio: number
+  readonly defaultVideoViewport: boolean
   readonly insetScrollbarShadow: boolean
 }
 
@@ -198,6 +208,7 @@ function fromSnapshot(
     canvasHeight,
     pixelRatio,
     nativeRatio,
+    defaultVideoViewport,
     insetScrollbarShadow,
   } = snapshot
   let svg: string | null = snapshot.svg
@@ -239,10 +250,12 @@ function fromSnapshot(
           canvasHeight,
           nativeRatio,
           fillScaledViewport,
+          defaultVideoViewport &&
+            outputWidth === inputWidth &&
+            outputHeight === inputHeight,
         )
         const rasterSource =
-          prepared.denseSource &&
-          (await useWebKitGrid(nativeRatio)) === true
+          prepared.denseSource && (await useWebKitGrid(nativeRatio)) === true
             ? prepared.denseSource
             : prepared.source
         const useScrollbarReadback =
@@ -303,7 +316,14 @@ function fromSnapshot(
               readDOMProperty(canvas, 'height'),
             )
           }
-          ctx.drawImage(image, 0, 0, outputWidth, outputHeight)
+          const viewport = prepared.videoViewport
+          ctx.drawImage(
+            image,
+            0,
+            0,
+            viewport ? viewport.width * pixelRatio : outputWidth,
+            viewport ? viewport.height * pixelRatio : outputHeight,
+          )
           if (
             useScrollbarReadback &&
             (prepared.opaque || isOpaqueScrollbarRaster(ctx))
