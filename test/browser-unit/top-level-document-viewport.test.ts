@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import * as api from '../../src'
+import { supportedSafari272 } from '../../src/webkit-fractional-grid'
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -78,6 +79,53 @@ test.runIf(server.browser === 'chromium').each(cases)(
       const png = await commands.topLevelViewport(name)
       expect(
         await fixture.compareTopLevelViewport(api, popup, png, atInlineEnd),
+      ).toEqual({
+        size: [240, 120],
+        differentChannels: 0,
+        sourceUnchanged: true,
+      })
+    } finally {
+      popup.close()
+    }
+  },
+)
+
+test
+  .runIf(
+    server.browser === 'webkit' &&
+      navigator.platform.startsWith('Mac') &&
+      supportedSafari272(),
+  )
+  .each([
+    { atInlineEnd: false, bodyOverflow: false },
+    { atInlineEnd: true, bodyOverflow: false },
+    { atInlineEnd: false, bodyOverflow: true },
+  ])(
+  'WebKit top-level double gutter with end $atInlineEnd and body overflow $bodyOverflow',
+  async ({ atInlineEnd, bodyOverflow }) => {
+    const fixture = await import(/* @vite-ignore */ fixtureURL)
+    const name = `top-level-viewport-${crypto.randomUUID()}`
+    const popup = window.open('about:blank', name)
+    if (!popup) throw new Error('Failed to open the top-level viewport fixture')
+    try {
+      await commands.topLevelViewport(name, true)
+      popup.document.open()
+      popup.document.write(
+        fixture.topLevelViewportMarkup(
+          'stable both-edges',
+          true,
+          'ltr',
+          false,
+          bodyOverflow,
+        ),
+      )
+      popup.document.close()
+      await fixture.scrollTopLevelViewport(popup, true, atInlineEnd)
+      expect(popup.document.documentElement.clientWidth).toBe(220)
+      expect(popup.document.documentElement.clientHeight).toBe(112)
+      const png = await commands.topLevelViewport(name)
+      expect(
+        await fixture.compareTopLevelViewport(api, popup, png, 10),
       ).toEqual({
         size: [240, 120],
         differentChannels: 0,

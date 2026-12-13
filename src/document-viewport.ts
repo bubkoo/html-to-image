@@ -1,6 +1,7 @@
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import type { Options } from './types.js'
+import { supportedSafari272 } from './webkit-fractional-grid.js'
 
 function setOverflow(style: CSSStyleDeclaration, x: string, y: string) {
   // The viewport uses physical axes. Remove the copied logical aliases so a
@@ -23,6 +24,7 @@ interface TrailingScrollbarViewport {
   rtl: boolean
   topLevel: boolean
   left: number
+  inlineSnapInset: number
   contentWidth: number
   documentHeight: number
   clientWidth: number
@@ -132,6 +134,33 @@ export function prepareDocumentViewport(
     Object.keys(options.style || {}).length ||
     options.backgroundColor,
   )
+  const navigator = readDOMProperty(view, 'navigator')
+  const userAgent = readDOMProperty(navigator, 'userAgent')
+  const visualViewport = readDOMProperty(view, 'visualViewport')
+  const macWebKitBothEdges =
+    topLevel &&
+    !rtl &&
+    bodyValue('direction') === 'ltr' &&
+    gutter === 'stable both-edges' &&
+    initialLeft === 0 &&
+    contentWidth === clientWidth &&
+    width > clientWidth &&
+    (width - clientWidth) % 2 === 0 &&
+    height > clientHeight &&
+    scrollWidth > clientWidth &&
+    scrollHeight > clientHeight &&
+    visualViewport &&
+    readDOMProperty(visualViewport, 'scale') === 1 &&
+    readDOMProperty(visualViewport, 'offsetLeft') === 0 &&
+    readDOMProperty(visualViewport, 'offsetTop') === 0 &&
+    readDOMProperty(navigator, 'platform').startsWith('Mac') &&
+    readDOMProperty(navigator, 'maxTouchPoints') === 0 &&
+    supportedSafari272(userAgent, readDOMProperty(navigator, 'vendor'))
+  // WebKit gives both classic gutters to the viewport while the document
+  // reports a zero inline origin. The two occupied gutters share the gap.
+  const trailingLeft = macWebKitBothEdges
+    ? (width - clientWidth) / 2
+    : initialLeft
   // Chromium's outermost viewport keeps the scrollbar on the right by
   // default. An ordinary RTL box in the SVG puts it on the opposite side.
   // The measured root origin distinguishes those sides with a single gutter.
@@ -139,12 +168,11 @@ export function prepareDocumentViewport(
   // The cloned body returns to visible overflow before the outer scroll box
   // takes over, preserving its original position and dimensions.
   const trailingScrollbar =
-    (topLevel
-      ? rtl || stable
-      : stable && !rtl && bodyValue('direction') === 'ltr') &&
-    /\b(?:HeadlessChrome|Chrome)\/\d+/.test(
-      readDOMProperty(readDOMProperty(view, 'navigator'), 'userAgent'),
-    ) &&
+    (macWebKitBothEdges ||
+      ((topLevel
+        ? rtl || stable
+        : stable && !rtl && bodyValue('direction') === 'ltr') &&
+        /\b(?:HeadlessChrome|Chrome)\/\d+/.test(userAgent))) &&
     !authorChangesClone &&
     (!bodyNeedsReset ||
       (gutter === 'stable both-edges' &&
@@ -165,13 +193,14 @@ export function prepareDocumentViewport(
     scrollY >= 0 &&
     initialTop === 0 &&
     (gutter === 'stable both-edges'
-      ? initialLeft > 0 && contentWidth + initialLeft * 2 === width
+      ? trailingLeft > 0 && contentWidth + trailingLeft * 2 === width
       : initialLeft === 0 &&
         (stable ? contentWidth <= clientWidth : contentWidth === clientWidth))
       ? {
           rtl,
           topLevel,
-          left: initialLeft,
+          left: trailingLeft,
+          inlineSnapInset: macWebKitBothEdges ? 0 : trailingLeft,
           contentWidth,
           documentHeight,
           clientWidth,
@@ -352,6 +381,7 @@ function wrapTrailingScrollbar(copy: HTMLElement, viewport: DocumentViewport) {
     rtl,
     topLevel,
     left,
+    inlineSnapInset,
     contentWidth,
     documentHeight,
     clientWidth,
@@ -437,8 +467,9 @@ function wrapTrailingScrollbar(copy: HTMLElement, viewport: DocumentViewport) {
   set('scrollbar-gutter', 'auto', 'important')
   setOverflow(rootStyle, 'visible', 'visible')
 
+  // WebKit snaps this scroll box to the measured horizontal offset directly.
   const anchor = make(
-    `${reset}position:absolute!important;left:${origin + scrollX - left}px!important;top:${scrollY}px!important;width:1px!important;height:1px!important;scroll-snap-align:start start!important;`,
+    `${reset}position:absolute!important;left:${origin + scrollX - inlineSnapInset}px!important;top:${scrollY}px!important;width:1px!important;height:1px!important;scroll-snap-align:start start!important;`,
   )
   readDOMMethod(layout, 'appendChild')(copy)
   const append = readDOMMethod(scrollport, 'append')

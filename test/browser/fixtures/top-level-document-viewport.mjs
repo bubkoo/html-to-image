@@ -79,9 +79,14 @@ export async function compareTopLevelViewport(
     if (native.width === size[0] && native.height === size[1]) {
       differentChannels = 0
       const documentBox = source.getBoundingClientRect()
-      const left = contentOnly ? documentBox.left + view.scrollX : 0
-      const right = contentOnly ? left + documentBox.width : size[0]
-      const bottom = contentOnly ? source.clientHeight : size[1]
+      const left =
+        typeof contentOnly === 'number'
+          ? contentOnly
+          : contentOnly
+            ? documentBox.left + view.scrollX
+            : 0
+      const right = contentOnly === false ? size[0] : left + documentBox.width
+      const bottom = contentOnly === false ? size[1] : source.clientHeight
       const maskedNativeCorner =
         expectedCorner &&
         left === 0 &&

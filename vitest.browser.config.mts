@@ -302,6 +302,13 @@ export default defineConfig({
             await target.setViewportSize({ width: 240, height: 120 })
             return ''
           }
+          if (context.browser()?.browserType().name() === 'webkit') {
+            const png = await target.screenshot({
+              scale: 'css',
+              omitBackground: true,
+            })
+            return png.toString('base64')
+          }
           // Capture the visual viewport, even when the RTL document's
           // scrollable extent extends behind its left edge.
           const session = await context.newCDPSession(target)

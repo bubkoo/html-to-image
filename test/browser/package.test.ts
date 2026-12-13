@@ -2850,13 +2850,27 @@ const documentViewportCases = [
       page,
       browserName,
     }) => {
+      const webKitGutter =
+        browserName === 'webkit' &&
+        direction === 'ltr' &&
+        gutter === 'stable both-edges' &&
+        verticalOverflow
       test.skip(
-        browserName !== 'chromium',
-        'Chromium top-level scrollbar policy',
+        browserName !== 'chromium' && !webKitGutter,
+        'Top-level scrollbar geometry',
       )
       const fixtureURL =
         '/test/browser/fixtures/top-level-document-viewport.mjs'
       await page.goto('/test/browser/umd.html')
+      if (webKitGutter)
+        test.skip(
+          !(await page.evaluate(
+            () =>
+              navigator.platform.startsWith('Mac') &&
+              navigator.userAgent.includes('Version/27.2 '),
+          )),
+          'WebKit 27.2 macOS viewport geometry',
+        )
       await page.setViewportSize({ width: 240, height: 120 })
       const markup = await page.evaluate(
         async ({
@@ -2887,9 +2901,11 @@ const documentViewportCases = [
         },
         { fixtureURL, verticalOverflow },
       )
-      const png = (await page.screenshot({ scale: 'css' })).toString('base64')
+      const png = (
+        await page.screenshot({ scale: 'css', omitBackground: webKitGutter })
+      ).toString('base64')
       const result = await page.evaluate(
-        async ({ fixtureURL, format, png }) => {
+        async ({ fixtureURL, format, png, webKitGutter }) => {
           const endpoint = '/es/index.js'
           const api =
             format === 'ESM'
@@ -2900,9 +2916,14 @@ const documentViewportCases = [
                   }
                 ).htmlToImage
           const fixture = await import(/* @vite-ignore */ fixtureURL)
-          return fixture.compareTopLevelViewport(api, window, png)
+          return fixture.compareTopLevelViewport(
+            api,
+            window,
+            png,
+            webKitGutter ? 10 : false,
+          )
         },
-        { fixtureURL, format, png },
+        { fixtureURL, format, png, webKitGutter },
       )
       expect(result).toEqual({
         size: [240, 120],
