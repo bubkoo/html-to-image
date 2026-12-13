@@ -695,6 +695,7 @@ export async function freezeSVGFragmentStyles(
   fileBase: (node: Element) => string,
   fileURL: string | undefined,
   measureStylesheetPaint: () => Promise<boolean | undefined>,
+  rebaseInactiveFill = false,
 ) {
   const view = (readDocumentProperty(document, 'defaultView') ||
     window) as Window & typeof globalThis
@@ -956,7 +957,7 @@ export async function freezeSVGFragmentStyles(
         let value = readDOMMethod(style, 'getPropertyValue')(name)
         if (
           (name === 'fill' || name === 'stroke') &&
-          !animated &&
+          (!animated || (name === 'fill' && rebaseInactiveFill)) &&
           originalNode &&
           originals.length === sources.length
         ) {
@@ -981,6 +982,7 @@ export async function freezeSVGFragmentStyles(
           }
           if (
             name === 'fill' &&
+            !animated &&
             stylesheetRules &&
             fileURL &&
             freezeStylesheetPaint(

@@ -3,8 +3,8 @@ const prefix = '/test/browser/fixtures/svg-relative-paint/'
 const red = [255, 0, 0, 255],
   green = [0, 128, 0, 255],
   white = [255, 255, 255, 255],
-  blue = [0, 0, 255, 255],
-  inlineFallback = [128, 0, 128, 255]
+  inlineFallback = [128, 0, 128, 255],
+  blue = [0, 0, 255, 255]
 const cascadeCases = [
   'attribute-override',
   'inline-override',
@@ -33,6 +33,16 @@ export const relativePaintCases = [
   'xml-base-same-file',
   ...inheritedPaintCases,
 ]
+const safariPaintAssets = {
+  'external-smil': 'animated-sprite.svg',
+  'selector-external-smil': 'animated-selector-sprite.svg',
+  'external-smil-dependency': 'animated-dependency-sprite.svg',
+  'external-smil-dependency-timed': 'timed-dependency-sprite.svg',
+  'external-smil-dependency-event': 'event-dependency-sprite.svg',
+  'external-smil-dependency-valid-event': 'valid-event-dependency-sprite.svg',
+}
+export const safariPaintCases = Object.keys(safariPaintAssets)
+export const validEventPaintCase = 'external-smil-dependency-valid-event'
 const equal = (a, b) => a.every((value, i) => value === b[i])
 const center = (image, tile) =>
   Array.from(
@@ -54,26 +64,31 @@ function scene(ids) {
   root.id = 'relative-paint-' + crypto.randomUUID()
   root.style.cssText = `display:flex;width:${20 * ids.length}px;height:20px;margin:0;padding:0;background:white`
   const crossDocument = crossDocumentCases.includes(ids[0])
-  if (crossDocument || cascadeCases.includes(ids[0])) {
+  const selector = ids[0] === 'selector-external-smil'
+  if (crossDocument || selector || cascadeCases.includes(ids[0])) {
     const style = document.createElement('style')
     const target = crossDocument ? 'sprite.svg' : 'assets/override-sprite.svg'
-    style.textContent = `rect[id^="override-"]{fill:url(${prefix}${target}#paint)!important}`
+    style.textContent = selector
+      ? 'rect[fill*="sprite.svg"],rect[style*="sprite.svg"]{x:5px!important;width:10px!important}'
+      : `rect[id^="override-"]{fill:url(${prefix}${target}#paint)!important}`
     root.append(style)
   }
   const uses = ids.map((id, i) => {
     const svg = document.createElementNS(ns, 'svg'),
       use = document.createElementNS(ns, 'use')
-    const asset = crossDocumentCases.includes(id)
-      ? 'cross-document-override.svg'
-      : cascadeCases.includes(id)
-        ? 'override-sprite.svg'
-        : id === 'inactive-important'
-          ? 'inactive-sprite.svg'
-          : id === 'xml-base-same-file'
-            ? 'xml-base-same-file.svg'
-            : id === 'inherited-sibling-css'
-              ? 'inherited-css.svg'
-              : 'sprite.svg'
+    const asset =
+      safariPaintAssets[id] ||
+      (crossDocumentCases.includes(id)
+        ? 'cross-document-override.svg'
+        : cascadeCases.includes(id)
+          ? 'override-sprite.svg'
+          : id === 'inactive-important'
+            ? 'inactive-sprite.svg'
+            : id === 'xml-base-same-file'
+              ? 'xml-base-same-file.svg'
+              : id === 'inherited-sibling-css'
+                ? 'inherited-css.svg'
+                : 'sprite.svg')
     svg.setAttribute('width', '20')
     svg.setAttribute('height', '20')
     svg.style.flex = 'none'
@@ -113,13 +128,16 @@ async function ready(uses) {
   }
   throw new Error('Native HTTP SVG control geometry did not load within60RAF')
 }
-function palette(image, colors) {
+function palette(image, colors, inset = false) {
   if (image.width !== 20 * colors.length || image.height !== 20)
     throw new Error('Native palette dimensions invalid')
   for (let y = 0; y < 20; y += 1)
     for (let x = 0; x < image.width; x += 1) {
       const at = 4 * (y * image.width + x),
-        color = colors[Math.floor(x / 20)]
+        color =
+          inset && x < 20 && (x < 5 || x >= 15)
+            ? white
+            : colors[Math.floor(x / 20)]
       if (color.some((v, i) => image.data[at + i] !== v))
         throw new Error('Independent native palette control not ready')
     }
@@ -180,7 +198,7 @@ function measurementTrace() {
   }
 }
 export async function checkRelativePaintBase(api, kind, readNative) {
-  if (!relativePaintCases.includes(kind))
+  if (!relativePaintCases.includes(kind) && !safariPaintCases.includes(kind))
     throw new Error('Unknown relative paint control')
   const { root, uses } = scene([kind, 'page-flat', 'file-flat']),
     trace = measurementTrace(),
@@ -217,26 +235,36 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     if (
       !equal(color, red) &&
       !equal(color, green) &&
+      !(crossDocumentCases.includes(kind) && equal(color, white)) &&
       !(kind === 'inherited-sibling-css' && equal(color, blue)) &&
-      !(crossDocumentCases.includes(kind) && equal(color, white))
+      !(kind === 'external-smil-dependency' && equal(color, blue))
     )
-      throw new Error('Native paint is outside the page and file controls')
+      throw new Error(
+        'Native paint is outside the controlled page/file palette',
+      )
     if (kind === 'absolute-self' && !equal(color, green))
       throw new Error('Absolute-self native control is not file-green')
     if (kind === 'inherited-explicit-override' && !equal(color, red))
       throw new Error('Explicit page paint override did not stay red')
-    palette(native, [color, red, green])
+    if (kind === 'selector-external-smil') {
+      try {
+        palette(native, [color, red, green], true)
+      } catch {
+        palette(native, [color, red, green])
+      }
+    } else palette(native, [color, red, green])
     capture = await renderer.capture(root)
     const actual = await capture.toImageData(),
       frozenSVG = await capture.toSvg(),
       after = await readNative(root.id)
+    if (kind === validEventPaintCase) palette(actual, [red, red, green])
     return {
       kind,
       nativeMode: equal(color, red)
         ? 'page'
         : equal(color, green)
           ? 'file'
-          : equal(color, blue)
+          : kind === 'inherited-sibling-css' && equal(color, blue)
             ? 'stylesheet'
             : 'unpainted',
       nativeColor: color,

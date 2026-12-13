@@ -27,6 +27,14 @@ import {
   type SVGStylePolicy,
 } from './svg-style-scope.js'
 import { detectStylesheetPaint } from './svg-stylesheet-paint.js'
+import {
+  detectExternalConstantFillSet,
+  hasExternalConstantFillSet,
+  safeConstantFillDependency,
+  svgIgnoresDashedClickTiming,
+  type SVGPatternSetPolicy,
+} from './svg-smil-policy.js'
+import { supportedSafari272 } from './webkit-fractional-grid.js'
 
 export const svgNamespace = 'http://www.w3.org/2000/svg'
 const xlinkNamespace = 'http://www.w3.org/1999/xlink'
@@ -147,6 +155,7 @@ class SVGReferenceState {
   definitions?: SVGDefsElement
   stylePolicy?: Promise<SVGStylePolicy | undefined>
   stylesheetPaintPolicy?: Promise<boolean | undefined>
+  externalSetPaint?: Promise<SVGPatternSetPolicy | undefined>
   styledScopes = new Map<string, Scope>()
   fragmentRoots = new WeakMap<Node, number>()
   activeUses = new Map<string, Element>()
@@ -235,6 +244,7 @@ class SVGReferenceState {
     this.definitions = undefined
     this.stylePolicy = undefined
     this.stylesheetPaintPolicy = undefined
+    this.externalSetPaint = undefined
     this.pageStyles = undefined
     return this.cleanupFailure
   }
@@ -584,6 +594,130 @@ async function runSVGReferences(state: SVGReferenceState) {
     return pending
   }
 
+  const nativeExternalSetPaint = () => {
+    state.check()
+    state.externalSetPaint ||= (async () => {
+      const probe = createSVGStyleEnvironment(
+        readDOMProperty(state.source, 'ownerDocument'),
+        task?.context.signal,
+      )
+      try {
+        const measure = state.afterAwait(await probe.getDocument(true))
+        const appliesExternalSet = state.afterAwait(
+          await detectExternalConstantFillSet(
+            measure,
+            () => state.check(),
+            task?.context.signal,
+          ),
+        )
+        if (appliesExternalSet) return undefined
+        return svgIgnoresDashedClickTiming(measure)
+          ? 'ignores-dashed-click'
+          : 'constant'
+      } finally {
+        probe.dispose()
+      }
+    })().catch((error) => {
+      state.check()
+      loader.warn(
+        Object.freeze({
+          code: 'resource-error',
+          resource: 'external-svg-constant-fill-set-probe',
+          message:
+            'Native SVG constant-set paint could not be measured: ' +
+            (error instanceof Error ? error.message : String(error)),
+        }),
+      )
+      return undefined
+    })
+    return state.externalSetPaint
+  }
+
+  const mayUseInactiveFill = (original: Element, scope: Scope) =>
+    scope.external &&
+    scope.stylePolicy?.relativePaint === 'file' &&
+    supportedSafari272() &&
+    !CSS.supports('-webkit-touch-callout', 'none') &&
+    hasExternalConstantFillSet(original, state.scopeRoot(scope))
+
+  const inactiveFillDependenciesSafe = async (
+    original: Element,
+    scope: Scope,
+  ) => {
+    const dependencies = new Map<string, Set<string>>()
+    const nodes = [
+      original,
+      ...copyDOMCollection(readDOMMethod(original, 'querySelectorAll')('*')),
+    ]
+    let valid = true
+    nodes.forEach((node) => {
+      const inline = readDOMProperty(node as SVGElement, 'style')
+      const value =
+        readDOMMethod(inline, 'getPropertyValue')('fill') ||
+        readDOMMethod(node, 'getAttribute')('fill') ||
+        ''
+      rewriteSVGStyleURLs(value, (reference) => {
+        if (reference.startsWith('#')) return undefined
+        try {
+          const target = new URL(reference, baseFor(node, scope))
+          const id = decodeURIComponent(target.hash.slice(1))
+          if (!id) {
+            valid = false
+            return undefined
+          }
+          target.hash = ''
+          let ids = dependencies.get(target.href)
+          if (!ids) {
+            ids = new Set()
+            dependencies.set(target.href, ids)
+          }
+          ids.add(id)
+        } catch {
+          valid = false
+        }
+        return undefined
+      })
+    })
+    if (!valid || dependencies.size === 0) return false
+    const patternSets = state.afterAwait(await nativeExternalSetPaint())
+    if (!patternSets) return false
+    const qualified = state.afterAwait(
+      await Promise.all(
+        Array.from(dependencies, async ([url, ids]) => {
+          try {
+            const dependency =
+              url === scope.url ? scope : state.afterAwait(await loadScope(url))
+            return Array.from(ids).every((id) => {
+              state.check()
+              // Same-file patterns cannot include the already-qualified sibling
+              // set. External files must have no other resource or animation.
+              const paint =
+                dependency === scope
+                  ? find(scope, id)
+                  : state.scopeRoot(dependency)
+              if (!paint) return false
+              const type = readDOMProperty(paint, 'nodeType')
+              return (
+                (type === Node.DOCUMENT_NODE || type === Node.ELEMENT_NODE) &&
+                safeConstantFillDependency(
+                  paint as Document | Element,
+                  id,
+                  patternSets,
+                )
+              )
+            })
+          } catch (error) {
+            state.check()
+            task?.check()
+            if (error instanceof ResourceResolverError) throw error
+            return false
+          }
+        }),
+      ),
+    )
+    return qualified.every(Boolean)
+  }
+
   const copyDefinition = async (
     original: Element,
     scope: Scope,
@@ -709,6 +843,9 @@ async function runSVGReferences(state: SVGReferenceState) {
           (node) => baseFor(node, scope),
           scope.url,
           nativeStylesheetPaintPolicy,
+          mayUseInactiveFill(original, scope)
+            ? state.afterAwait(await inactiveFillDependenciesSafe(original, scope))
+            : false,
         ),
       )
     }

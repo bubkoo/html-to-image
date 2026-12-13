@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs><pattern id="paint" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="red"/></pattern></defs>
+  <symbol id="external-smil-dependency-valid-event" viewBox="0 0 20 20"><rect id="event-dependency-target" width="20" height="20" fill="url(assets/valid-event-dependency-sprite.svg#paint) purple"/></symbol>
+  <set href="#event-dependency-target" attributeName="fill" to="red" begin="0s"/>
+</svg>

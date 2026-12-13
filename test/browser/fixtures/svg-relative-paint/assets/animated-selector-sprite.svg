@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <style>rect[fill*="sprite.svg"]{x:5px!important;width:10px!important}</style>
+  <defs><pattern id="paint" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="red"/></pattern></defs>
+  <symbol id="selector-external-smil" viewBox="0 0 20 20"><rect width="20" height="20" fill="white"/><rect id="animated-selector-target" width="20" height="20" fill="url(assets/animated-selector-sprite.svg#paint) purple"/></symbol>
+  <set href="#animated-selector-target" attributeName="fill" to="red" begin="0s"/>
+</svg>
