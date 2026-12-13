@@ -110,6 +110,12 @@ export async function createCapture(
       task.stage('serialize')
       finishMarginCascade(rootLayout?.cascade, root)
       finishContentVisibility(rootLayout?.visibility, root)
+      const preserveInsetOrder = Boolean(
+        options.onClone ||
+        options.onCloneNode ||
+        plugins.some(({ transformClone }) => transformClone) ||
+        Object.keys(options.style || {}).length,
+      )
       return fromSnapshot(
         {
           svg: await nodeToDataURL(
@@ -119,6 +125,7 @@ export async function createCapture(
             cloneDocument,
             clonedStyles,
             task.getSVGTransform(),
+            preserveInsetOrder,
           ),
           width,
           height,

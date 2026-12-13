@@ -283,6 +283,55 @@ export async function svgToDataURL(
     .then((html) => `data:image/svg+xml;charset=utf-8,${html}`)
 }
 
+function preserveInlineInsetOrder(svg: SVGElement) {
+  const inset =
+    /^(?:top|right|bottom|left|inset(?:-(?:block|inline)(?:-(?:start|end))?)?)$/
+  const owner = readDOMProperty(svg, 'ownerDocument')
+  const probe = readDocumentMethod(owner, 'createElementNS')(
+    'http://www.w3.org/1999/xhtml',
+    'div',
+  ).style
+  const nodes = readDOMMethod(svg, 'querySelectorAll')('[style*="inset-" i]')
+  copyDOMCollection(nodes).forEach((node) => {
+    const element = node as HTMLElement | SVGElement
+    const style = readDOMProperty(element, 'style')
+    if (!style) return
+    const getValue = readDOMMethod(style, 'getPropertyValue')
+    if (
+      getValue('inset') === 'auto' &&
+      getValue('inset-block') === 'auto' &&
+      getValue('inset-inline') === 'auto'
+    )
+      return
+    const properties = copyDOMCollection(style)
+    const insets = properties.filter((name) => inset.test(name))
+    if (
+      !insets.some((name) => name.startsWith('inset-')) ||
+      !insets.some((name) => !name.startsWith('inset-'))
+    )
+      return
+    const text = readDOMMethod(element, 'getAttribute')('style') || ''
+    probe.cssText = text
+    const replay = copyDOMCollection(probe).filter((name) => inset.test(name))
+    if (insets.join() === replay.join()) return
+
+    // CSSOM shorthand compression can move a physical inset before its
+    // logical alias when the style attribute is reparsed. Retain CSSOM's
+    // effective declaration order without dropping either declaration.
+    const reset = properties.includes('all')
+    const declarations = (reset ? properties : insets)
+      .map((name) => {
+        const priority = readDOMMethod(style, 'getPropertyPriority')(name)
+        return `${CSS.escape(name)}:${getValue(name)}${priority ? ' !important' : ''};`
+      })
+      .join('')
+    readDOMMethod(element, 'setAttribute')(
+      'style',
+      reset ? declarations : `${text};${declarations}`,
+    )
+  })
+}
+
 export async function nodeToDataURL(
   node: HTMLElement,
   width: number,
@@ -290,6 +339,7 @@ export async function nodeToDataURL(
   ownerDocument: Document = readDOMProperty(node, 'ownerDocument'),
   clonedStyles = '',
   transform?: (svg: SVGElement) => SVGElement | undefined,
+  preserveInsetOrder = false,
 ): Promise<string> {
   const xmlns = 'http://www.w3.org/2000/svg'
   const svg = readDocumentMethod(ownerDocument, 'createElementNS')(xmlns, 'svg')
@@ -327,7 +377,16 @@ export async function nodeToDataURL(
   }
   readDOMMethod(svg, 'appendChild')(foreignObject)
   readDOMMethod(foreignObject, 'appendChild')(node)
-  return svgToDataURL(svg, transform)
+  return svgToDataURL(
+    svg,
+    preserveInsetOrder
+      ? (input) => {
+          const snapshot = transform?.(input) || input
+          preserveInlineInsetOrder(snapshot)
+          return snapshot
+        }
+      : transform,
+  )
 }
 
 export const isInstanceOfElement = <
