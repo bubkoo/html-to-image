@@ -526,14 +526,14 @@ export function cloneNativeScroll(
     readDocumentProperty(owner, 'scrollingElement') ===
       readDocumentProperty(owner, 'documentElement')
   ) {
-    // The body's offsetParent fallback does not make it a containing block.
-    // A zero-size in-flow target moves with the body's own scrollport without
-    // giving the outer viewport another floating snap area.
+    // A static body can be the offsetParent fallback without containing an
+    // absolute target. Use an in-flow block with no height or float. Keeping
+    // its content width avoids Chromium's empty-box snap origin.
     const left = number('padding-left') + originX - x
+    const right = number('padding-right') + x - originX
     const top = number('padding-top') + originY - y
-    const right = readDOMProperty(original, 'clientWidth') - left
     const bottom = readDOMProperty(original, 'clientHeight') - top
-    declarations = `position:relative!important;display:block!important;float:none!important;width:0!important;height:0!important;margin:0!important;scroll-margin-left:${left}px!important;scroll-margin-right:${right}px!important;scroll-margin-top:${top}px!important;scroll-margin-bottom:${bottom}px!important;`
+    declarations = `position:relative!important;display:block!important;float:none!important;width:100%!important;height:0!important;margin:0!important;scroll-margin-left:${left}px!important;scroll-margin-right:${right}px!important;scroll-margin-top:${top}px!important;scroll-margin-bottom:${bottom}px!important;`
   } else if (containsPositionedBox) {
     // An absolute target is safe only inside a source containing block. Its
     // percentage dimensions describe the native scrollport without adding a

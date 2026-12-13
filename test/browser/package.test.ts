@@ -2050,6 +2050,7 @@ const documentViewportCases = [
   'root-mixed',
   'independent-body',
   'independent-body-absolute',
+  'independent-body-padded',
 ]
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {

@@ -17,6 +17,7 @@ const documentViewportCases = [
   'root-mixed',
   'independent-body',
   'independent-body-absolute',
+  'independent-body-padded',
 ]
 
 test.each(documentViewportCases)(

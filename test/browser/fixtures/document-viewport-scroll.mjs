@@ -99,6 +99,7 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
   const horizontal = kind === 'horizontal'
   const independentBody = kind.startsWith('independent-body')
   const bodyAbsolute = kind === 'independent-body-absolute'
+  const bodyPadded = kind === 'independent-body-padded'
   const rootOverflow =
     {
       'root-auto': 'auto',
@@ -121,6 +122,7 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     ${bodyOverflow ? 'html{overflow:visible!important}' : ''}
     body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow ? `overflow:${bodyOverflow}!important;height:80px` : ''}}
     ${independentBody ? 'html,body{scrollbar-width:none}body{overflow:auto;width:310px;height:206px}' : ''}
+    ${bodyPadded ? 'body{padding:6px 9px 4px 5px;border:3px solid #224477}' : ''}
     ${bothAxes ? '::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-corner{background:#94469f}' : ''}
     ${scrollbar}
   </style>${bothAxes ? grid : horizontal ? row : bodyContent}
@@ -158,8 +160,8 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
       (bodyOffsets().join() !== '35,24' ||
         source.clientWidth !== width ||
         source.clientHeight !== height ||
-        doc.body.clientWidth !== 310 ||
-        doc.body.clientHeight !== 206)
+        doc.body.clientWidth !== (bodyPadded ? 324 : 310) ||
+        doc.body.clientHeight !== (bodyPadded ? 216 : 206))
     ) {
       throw Error(
         'The body and viewport must scroll independently with scrollbars hidden',
@@ -214,13 +216,14 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     const compareHeight = nativeGutterPixels ? height : clientHeight
     // The viewport background is the body's solid color. In the horizontal
     // fixture the blue first column still covers the corner after scrolling.
-    const corner = independentBody
-      ? [8, 122, 88, 255]
-      : bothAxes
-        ? [58, 96, 163, 255]
-        : horizontal
-          ? [0, 0, 255, 255]
-          : [221, 238, 136, 255]
+    const corner =
+      independentBody && !bodyPadded
+        ? [8, 122, 88, 255]
+        : bothAxes
+          ? [58, 96, 163, 255]
+          : horizontal
+            ? [0, 0, 255, 255]
+            : [221, 238, 136, 255]
     const track = horizontal ? [2, 115] : [235, 2]
     const thumb = horizontal ? [55, 115] : [235, 55]
     const scrollbarPixels = (image) => ({
