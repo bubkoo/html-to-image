@@ -24,9 +24,8 @@ interface Declaration {
   start: number
   end: number
   property: string
-  value: string
   priority: string
-  properties: readonly Property[]
+  values: readonly { property: Property; value: string }[]
 }
 interface Rule {
   start: number
@@ -40,8 +39,6 @@ interface MarginDTO {
   key: string
   selector: string
   branches: readonly string[]
-  property: string
-  value: string
   priority: string
   properties: readonly Property[]
   matches: readonly (readonly number[])[]
@@ -115,7 +112,7 @@ const keyFor = (selector: string, declaration: Declaration) =>
   [
     selector,
     declaration.property,
-    declaration.value,
+    ...declaration.values.map(({ value }) => value),
     declaration.priority,
   ].join('\0')
 const scalar = (value: string) => {
@@ -207,6 +204,8 @@ function parseRules(text: string): Rule[] | undefined {
       const declarations: Declaration[] = [],
         covered = new Set<string>()
       let start = open + 1
+      let expandedShorthand = false
+      let escapedProperty = false
       {
         const items0 = [...semis, close]
         for (let index0 = 0; index0 < items0.length; index0++) {
@@ -216,32 +215,61 @@ function parseRules(text: string): Rule[] | undefined {
           if (colons.length) {
             const colon = colons[0],
               property = trivia(text.slice(start, colon)).toLowerCase()
+            escapedProperty ||= property.includes('\\')
             if (
               property === 'margin' ||
               physical.includes(property as Property)
             ) {
               if (text.slice(start, end).includes('/*')) return
               const raw = trivia(text.slice(colon + 1, end))
-              const important = /!\s*important\s*$/i.test(raw)
-              const value = scalar(raw.replace(/!\s*important\s*$/i, '').trim())
-              if (!value) return
+              const priority = /!\s*important\s*$/i.test(raw) ? 'important' : ''
+              const authored = raw.replace(/!\s*important\s*$/i, '').trim()
+              const uniform = scalar(authored)
               const properties =
                 property === 'margin' ? physical : [property as Property]
-              if (properties.some((p) => covered.has(p))) return
-              properties.forEach((p) => covered.add(p))
+              if (!uniform) {
+                const components = authored.split(/\s+/)
+                if (
+                  property !== 'margin' ||
+                  components.length > physical.length ||
+                  !components.every(scalar)
+                )
+                  return
+                expandedShorthand = true
+              }
+              const values: { property: Property; value: string }[] = []
+              // The native parser supplies the shorthand's actual longhands.
+              // Reject overlapping declarations so these values have one owner.
+              for (let index = 0; index < properties.length; index += 1) {
+                const side = properties[index]
+                if (covered.has(side)) return
+                const value =
+                  uniform ||
+                  scalar(readDOMMethod(css, 'getPropertyValue')(side))
+                if (
+                  !value ||
+                  (!uniform &&
+                    readDOMMethod(css, 'getPropertyPriority')(side) !==
+                      priority)
+                )
+                  return
+                covered.add(side)
+                values.push({ property: side, value })
+              }
               declarations.push({
                 start,
                 end: end < close ? end + 1 : end,
                 property,
-                value,
-                priority: important ? 'important' : '',
-                properties,
+                priority,
+                values,
               })
             }
           }
           start = end + 1
         }
       }
+      // An escaped property can supply a second owner for a CSSOM longhand.
+      if (expandedShorthand && escapedProperty) return
       if (
         physical.some(
           (p) =>
@@ -430,10 +458,8 @@ export function prepareMarginCascade(
             key,
             selector: rule.selector,
             branches,
-            property: declaration.property,
-            value: declaration.value,
             priority: declaration.priority,
-            properties: declaration.properties,
+            properties: declaration.values.map(({ property }) => property),
             matches: matched,
           }
           margins.push(item)
@@ -634,15 +660,15 @@ export function finishMarginCascade(
                 if (!old) continue // New/changed author declaration stays literal.
                 const declarations: string[] = []
                 {
-                  const items13 = declaration.properties
+                  const items13 = declaration.values
                   for (let index13 = 0; index13 < items13.length; index13++) {
-                    const property = items13[index13]
+                    const { property, value } = items13[index13]
                     const affected = targets.filter((target) =>
                       target.properties.includes(property),
                     )
                     if (!affected.length) {
                       declarations.push(
-                        `${property}:${declaration.value}${declaration.priority ? '!important' : ''};`,
+                        `${property}:${value}${declaration.priority ? '!important' : ''};`,
                       )
                       continue
                     }
@@ -662,7 +688,7 @@ export function finishMarginCascade(
                           ),
                           active = channel(plan, target, property, 'active')
                         declarations.push(
-                          `${active}:calc(${declaration.value} * min(1,max(calc(var(${initial},0) - ${old.id}),calc(${old.id} - var(${initial},0)))))${declaration.priority ? '!important' : ''};`,
+                          `${active}:calc(${value} * min(1,max(calc(var(${initial},0) - ${old.id}),calc(${old.id} - var(${initial},0)))))${declaration.priority ? '!important' : ''};`,
                         )
                       }
                     }
@@ -670,7 +696,7 @@ export function finishMarginCascade(
                       `${suffix(
                         rule.selector,
                         affected.map((target) => paths.get(target)!),
-                      )}{${property}:${declaration.value}${declaration.priority ? '!important' : ''}}`,
+                      )}{${property}:${value}${declaration.priority ? '!important' : ''}}`,
                     )
                   }
                 }

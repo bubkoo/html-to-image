@@ -61,12 +61,13 @@ export function prepareDocumentViewport(
   const computed = readDOMMethod(view, 'getComputedStyle')
   const rootValue = readDOMMethod(computed(source), 'getPropertyValue')
   const bodyValue = readDOMMethod(computed(body), 'getPropertyValue')
+  const rootX = rootValue('overflow-x')
+  const rootY = rootValue('overflow-y')
+  const overflowFromBody = rootX === 'visible' && rootY === 'visible'
   const untransformed = ['transform', 'translate', 'rotate', 'scale'].every(
     (name) => ['', 'none'].includes(rootValue(name)),
   )
   if (
-    rootValue('overflow-x') !== 'visible' ||
-    rootValue('overflow-y') !== 'visible' ||
     rootValue('display') !== 'block' ||
     bodyValue('display') !== 'block' ||
     rootValue('writing-mode') !== 'horizontal-tb' ||
@@ -91,11 +92,12 @@ export function prepareDocumentViewport(
   const scrollsVertically =
     scrollHeight > readDOMProperty(source, 'clientHeight')
 
-  // Browsers propagate the body's overflow to a visible document root. The
-  // cloned HTML is inside an SVG and has no viewport to receive those values.
+  // The viewport takes the HTML overflow unless both axes are visible.
+  // In that case the body's overflow propagates and its own box is visible.
   const bodyX = bodyValue('overflow-x')
   const bodyY = bodyValue('overflow-y')
-  const bodyNeedsReset = bodyX !== 'visible' || bodyY !== 'visible'
+  const bodyNeedsReset =
+    overflowFromBody && (bodyX !== 'visible' || bodyY !== 'visible')
   // A shorter HTML box can have overflowing content without representing an
   // ordinary viewport-sized source. Replacing its height would change layout.
   if (
@@ -125,8 +127,8 @@ export function prepareDocumentViewport(
   return {
     width,
     height,
-    overflowX: viewportOverflow(bodyX),
-    overflowY: viewportOverflow(bodyY),
+    overflowX: viewportOverflow(overflowFromBody ? bodyX : rootX),
+    overflowY: viewportOverflow(overflowFromBody ? bodyY : rootY),
     bodyNeedsReset,
     backgroundColor: useBodyColor ? bodyColor : undefined,
   }

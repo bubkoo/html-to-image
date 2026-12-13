@@ -4,7 +4,20 @@ import * as api from '../../src'
 
 const moduleURL = '/test/browser/fixtures/document-viewport-scroll.mjs'
 
-test.each(['styled', 'horizontal', 'body-hidden', 'body-clip', 'both-axes'])(
+const documentViewportCases = [
+  'styled',
+  'horizontal',
+  'body-hidden',
+  'body-clip',
+  'both-axes',
+  'root-auto',
+  'root-scroll',
+  'root-hidden',
+  'root-clip',
+  'root-mixed',
+]
+
+test.each(documentViewportCases)(
   'document viewport %s preserves scroll position and paint',
   async (kind) => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
@@ -18,7 +31,9 @@ test.each(['styled', 'horizontal', 'body-hidden', 'body-clip', 'both-axes'])(
     )
     expect(result.sourceUnchanged).toBe(true)
     expect(result.offsets).toEqual([
-      kind === 'horizontal' || kind === 'both-axes' ? 45 : 0,
+      kind === 'horizontal' || kind === 'both-axes' || kind.startsWith('root-')
+        ? 45
+        : 0,
       kind === 'horizontal' ? 0 : 55,
     ])
     expect(result.differentChannels, JSON.stringify(result.nativeCorner)).toBe(

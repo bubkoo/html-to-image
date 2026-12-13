@@ -1277,6 +1277,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'loser-winner',
     'inline16',
     'style-text16',
+    'shorthand-sides',
     'non-target-insert',
   ].forEach((kind) => {
     test(`built ${format} root margin cascade: ${kind}`, async ({
@@ -1308,6 +1309,12 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
               ? await import(/* @vite-ignore */ esmURL)
               : browser.htmlToImage
           if (!api) throw new Error('Built root-margin API missing')
+          if (kind === 'shorthand-sides') {
+            const shorthandURL =
+              '/test/browser/fixtures/root-margin-shorthand.mjs'
+            const shorthand = await import(/* @vite-ignore */ shorthandURL)
+            return shorthand.checkRootMarginShorthand(api)
+          }
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           const readNative = async (id: string) => {
             const image = new Image()
@@ -1330,6 +1337,13 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       )
       expect(result.sourceUnchanged).toBe(true)
       expect(result.differentChannels).toBe(0)
+      if (kind === 'shorthand-sides') {
+        expect(result, JSON.stringify(result.rows)).toMatchObject({
+          rawStyleAtHook: true,
+          nativeMarginsMatch: true,
+          dimensionsMatch: true,
+        })
+      }
       if (!kind.startsWith('important-'))
         expect(result.alphaDifferentPixels).toBe(0)
       const endpoint =
@@ -2029,6 +2043,11 @@ const documentViewportCases = [
   'body-hidden',
   'body-clip',
   'both-axes',
+  'root-auto',
+  'root-scroll',
+  'root-hidden',
+  'root-clip',
+  'root-mixed',
 ]
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
@@ -2072,7 +2091,11 @@ const documentViewportCases = [
       )
       expect(result.sourceUnchanged).toBe(true)
       expect(result.offsets).toEqual([
-        kind === 'horizontal' || kind === 'both-axes' ? 45 : 0,
+        kind === 'horizontal' ||
+        kind === 'both-axes' ||
+        kind.startsWith('root-')
+          ? 45
+          : 0,
         kind === 'horizontal' ? 0 : 55,
       ])
       expect(result.differentChannels).toBe(0)

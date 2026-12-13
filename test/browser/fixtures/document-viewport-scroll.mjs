@@ -97,7 +97,14 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     frame.addEventListener('load', resolve, { once: true }),
   )
   const horizontal = kind === 'horizontal'
-  const bothAxes = kind === 'both-axes'
+  const rootOverflow = {
+    'root-auto': 'auto',
+    'root-scroll': 'scroll',
+    'root-hidden': 'hidden',
+    'root-clip': 'clip',
+    'root-mixed': 'hidden scroll',
+  }[kind]
+  const bothAxes = kind === 'both-axes' || rootOverflow !== undefined
   const bodyClip = kind === 'body-clip'
   const frameBackdrop = [37, 29, 61, 255]
   if (bothAxes) frame.style.backgroundColor = 'rgb(37, 29, 61)'
@@ -107,6 +114,7 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
       ? 'hidden'
       : ''
   frame.srcdoc = `<!doctype html><meta charset="utf-8"><style>
+    ${rootOverflow ? `html{overflow:${rootOverflow}}` : ''}
     ${bodyOverflow ? 'html{overflow:visible!important}' : ''}
     body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow ? `overflow:${bodyOverflow}!important;height:80px` : ''}}
     ${bothAxes ? '::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-corner{background:#94469f}' : ''}
