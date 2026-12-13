@@ -1,0 +1,362 @@
+{
+  "head": "d5fc4a062121559d1b2709ec113b7c1fb9bc6cec",
+  "tree": "4eda4125311a28be51c2d0a06e94f4859643a4ba",
+  "scope": "Chromium custom rounded vertical scrollbar in #345 and #408",
+  "environment": {
+    "platform": "darwin arm64",
+    "browser": "Playwright Chromium 156.0.8078.4",
+    "args": [
+      "--enable-features=CDPScreenshotNewSurface,OverlayScrollbar:mode/classic"
+    ],
+    "ignoredDefaultArgs": [
+      "--hide-scrollbars"
+    ],
+    "deviceScaleFactor": 1,
+    "bundle": "dist/html-to-image.js",
+    "bundleSha256": "73bed9bba8c76ce1d4d7f7bdbcdbd4dca5697de8d90e41414aba788c8235dd46"
+  },
+  "fixture": {
+    "viewport": [
+      240,
+      120
+    ],
+    "clientSize": [
+      220,
+      120
+    ],
+    "scroll": {
+      "top": 55,
+      "left": 0
+    },
+    "contentHeight": 320,
+    "scrollbarWidth": 20,
+    "track": "box-shadow: inset 0 0 5px grey; border-radius: 10px",
+    "thumb": "background: red; border-radius: 10px",
+    "squareControlThumbTopAndHeight": [
+      20,
+      45
+    ],
+    "markupSha256": "bada54b69c8d8caf064692c651ce604739b7d089331eb7f51a4bd592ab9baf13",
+    "nativePngSha256": "eb0227888a98eeca0ed9ec85b6d7ad702a0e2e7026bbc82021d48917f567fde9",
+    "exportedPngSha256": "c93ff142440f7ee8d9a47d06ec1a6a2f59cc9841c5b8dc3b5f4a6032e064cfea",
+    "serializedSvgSha256": "a086383c90ffb73940a6604be53db1e0aea8628a56b0fcdc56c0438ca57fef90",
+    "sourceMarkupAndScrollUnchanged": true,
+    "sourceMutationRecords": []
+  },
+  "reading": {
+    "comparison": "Exact 8-bit RGBA, no tolerance",
+    "differentPixels": 18,
+    "differentChannels": 54,
+    "maximumChannelDelta": 7,
+    "differentAlphaChannels": 0,
+    "affectedScrollbarXInclusive": [
+      220,
+      239
+    ],
+    "colorSampleFormat": [
+      "x",
+      "y",
+      "nativeRGBA",
+      "exportRGBA"
+    ]
+  },
+  "rendererBoundaries": {
+    "export": {
+      "differentChannels": 54,
+      "maximumChannelDelta": 7
+    },
+    "decoded-alpha-true": {
+      "differentChannels": 54,
+      "maximumChannelDelta": 7
+    },
+    "decoded-alpha-false": {
+      "differentChannels": 54,
+      "maximumChannelDelta": 7
+    },
+    "decoded-will-read": {
+      "differentChannels": 54,
+      "maximumChannelDelta": 7
+    },
+    "decoded-white-backdrop": {
+      "differentChannels": 54,
+      "maximumChannelDelta": 7
+    },
+    "author-live-foreign-object": {
+      "differentChannels": 0,
+      "maximumChannelDelta": 0
+    },
+    "frozen-live-svg": {
+      "differentChannels": 0,
+      "maximumChannelDelta": 0
+    },
+    "frozen-img-screenshot": {
+      "differentChannels": 54,
+      "maximumChannelDelta": 7
+    }
+  },
+  "deterministicControls": {
+    "default-zero": {
+      "differentChannels": 78,
+      "maximumChannelDelta": 7
+    },
+    "default-square": {
+      "differentChannels": 0,
+      "maximumChannelDelta": 0
+    },
+    "default-squareShadow": {
+      "differentChannels": 0,
+      "maximumChannelDelta": 0
+    },
+    "default-trackShadowOnly": {
+      "differentChannels": 6,
+      "maximumChannelDelta": 2
+    },
+    "default-thumbOnly": {
+      "differentChannels": 5,
+      "maximumChannelDelta": 8
+    },
+    "default-flatTrack": {
+      "differentChannels": 38,
+      "maximumChannelDelta": 8
+    },
+    "default-coloredTranslucent": {
+      "differentChannels": 2607,
+      "maximumChannelDelta": 2
+    },
+    "disableGPU-rounded": {
+      "differentChannels": 54,
+      "maximumChannelDelta": 7
+    },
+    "legacyScreenshot-rounded": {
+      "differentChannels": 54,
+      "maximumChannelDelta": 7
+    }
+  },
+  "geometryControls": {
+    "changedImagePaddingPixels": [
+      1,
+      2,
+      16,
+      32,
+      64,
+      128
+    ],
+    "sameExportAfterImageVariations": [
+      "geometricPrecision",
+      "identity SVG group",
+      "group isolation",
+      "visible overflow",
+      "paint containment",
+      "translateZ(0)",
+      "will-change",
+      "object-fit: cover"
+    ],
+    "ordinaryBoxes": {
+      "nativeVsOrdinaryHtml": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "exportVsOrdinaryHtml": {
+        "differentChannels": 0,
+        "maximumChannelDelta": 0
+      },
+      "exportVsOrdinaryLiveForeignObject": {
+        "differentChannels": 0,
+        "maximumChannelDelta": 0
+      },
+      "exportVsOrdinaryImageForeignObject": {
+        "differentChannels": 0,
+        "maximumChannelDelta": 0
+      }
+    },
+    "nativeVsSameSvgAsTopLevelDocument": {
+      "differentChannels": 0,
+      "maximumChannelDelta": 0
+    }
+  },
+  "compositingControls": [
+    {
+      "case": "roundedWhite",
+      "extra": "none",
+      "nativeToPng": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "differentAlphaChannels": 0
+    },
+    {
+      "case": "roundedTransparent",
+      "extra": "none",
+      "nativeToPng": {
+        "differentChannels": 13,
+        "maximumChannelDelta": 5
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 13,
+        "maximumChannelDelta": 5
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 13,
+        "maximumChannelDelta": 5
+      },
+      "differentAlphaChannels": 4
+    },
+    {
+      "case": "roundedColored",
+      "extra": "none",
+      "nativeToPng": {
+        "differentChannels": 2884,
+        "maximumChannelDelta": 2
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 2884,
+        "maximumChannelDelta": 2
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 2884,
+        "maximumChannelDelta": 2
+      },
+      "differentAlphaChannels": 0
+    },
+    {
+      "case": "roundedSolidShadowless",
+      "extra": "none",
+      "nativeToPng": {
+        "differentChannels": 4,
+        "maximumChannelDelta": 8
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 4,
+        "maximumChannelDelta": 8
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 4,
+        "maximumChannelDelta": 8
+      },
+      "differentAlphaChannels": 0
+    },
+    {
+      "case": "roundedWhite",
+      "extra": "transform",
+      "nativeToPng": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "differentAlphaChannels": 0
+    },
+    {
+      "case": "roundedWhite",
+      "extra": "opacity",
+      "nativeToPng": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "differentAlphaChannels": 0
+    },
+    {
+      "case": "roundedWhite",
+      "extra": "relative",
+      "nativeToPng": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "differentAlphaChannels": 0
+    },
+    {
+      "case": "roundedWhite",
+      "extra": "isolated",
+      "nativeToPng": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "differentAlphaChannels": 0
+    },
+    {
+      "case": "roundedWhite",
+      "extra": "contains",
+      "nativeToPng": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentAndScrollbar": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "nativeToSplitContentTrackAndThumb": {
+        "differentChannels": 54,
+        "maximumChannelDelta": 7
+      },
+      "differentAlphaChannels": 0
+    }
+  ],
+  "result": "The same frozen SVG matches native live RGBA in a document and already differs when it is painted as an img before the destination canvas. The two square controls match exactly. Padding or recompositing independent track and thumb images yields the same deviation. A candidate requires an exact image-safe readback of the live custom scrollbar paint or an equivalent image paint path. No production fix applied.",
+  "browserSources": [
+    "https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/svg/graphics/svg_image.cc#L456",
+    "https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/paint/custom_scrollbar_theme.cc#L189"
+  ],
+  "rawEvidenceSha256": {
+    "boundary.json": "ae75c371c4bd781fc3f37cd34914f7c0ff90ab8f66ace5ada25b7e639c0659d9",
+    "paint-path.json": "7424f377698e39c03a9cf96bc1024c71eaaed080968deb681930415f22a26561",
+    "layer-probe.json": "04d54e4390007dde65bccb0530d8aa8e0a9ecb4a4cc95d88a3c357431a05d097"
+  },
+  "differentPixels": [
+    [220,8,[212,212,212,255],[214,214,214,255]],
+    [220,9,[202,202,202,255],[203,203,203,255]],
+    [224,21,[252,218,218,255],[251,217,217,255]],
+    [235,21,[252,218,218,255],[251,217,217,255]],
+    [221,24,[225,190,190,255],[224,189,189,255]],
+    [222,24,[254,10,10,255],[255,11,11,255]],
+    [237,24,[254,10,10,255],[255,11,11,255]],
+    [238,24,[225,190,190,255],[224,189,189,255]],
+    [220,26,[214,158,158,255],[213,157,157,255]],
+    [239,26,[214,158,158,255],[213,157,157,255]],
+    [220,28,[238,62,62,255],[237,69,69,255]],
+    [220,29,[250,18,18,255],[249,25,25,255]],
+    [239,29,[248,24,24,255],[249,25,25,255]],
+    [222,60,[254,5,5,255],[255,6,6,255]],
+    [237,60,[254,5,5,255],[255,6,6,255]],
+    [238,60,[225,182,182,255],[226,183,183,255]],
+    [222,61,[243,131,131,255],[244,132,132,255]],
+    [237,61,[243,131,131,255],[244,132,132,255]]
+  ]
+}

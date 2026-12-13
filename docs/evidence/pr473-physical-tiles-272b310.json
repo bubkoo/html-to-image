@@ -1,0 +1,740 @@
+{
+  "pr": 473,
+  "revision": "272b3106d1cc87d52847a4ed0494a46e3689abba",
+  "sourceTree": "d51e1a91331a42b6946bada5bafc954e5e8cdd67",
+  "UMD": "943079a7eccc77b89667996070709fb2eae8db9445d1eba531fdacaa14c74e55",
+  "artifacts": {
+    "physical-tiles.cjs": "012cd7b49f51b2980c746679d436fadfd98b9eeef07b2cec75ce34db130042c9",
+    "physical-tiles.json": "1f67def1915e8a783aee2cdf3622b85480fd7a5ffc187fe30fab31295ccd3738",
+    "verification.json": "9d869248e325c3e73dd5d2359305ac43562f036f27ef311da784bbbd19c5ae29",
+    "repeat-minimal.cjs": "babe83591121985bd6e4e6f2b2357856295be9bbbfdb0b864d35fcf0d8930fcd",
+    "repeat-minimal.json": "b5dab278d5c2421c6221955ad353bd4730063199e7d62b4a7bd9e964f1a8e756"
+  },
+  "reference": "The corresponding full production capture.toImageData() and the same published SVG decoded as a full image in the same canvas context.",
+  "outputAxes": "The crop has integer physical coordinates. A bounded SVG pattern uses a rational viewBox to map the separate output-axis scales to the original 263×217 capture.",
+  "conclusion": "The bounded viewport pattern did not preserve full-render RGBA at arbitrary physical crop origins or under fractional/horizontal-only/anisotropic output scaling. The proof separates existing WebKit canvas backend differences from region mismatches. The memory allocation was not retested.",
+  "tileOrder": [
+    "left-top",
+    "right-top",
+    "left-bottom",
+    "right-bottom"
+  ],
+  "viewportPatternCounters": [
+    {
+      "engine": "chromium",
+      "mode": "viewportPattern",
+      "context": "default",
+      "tiles": 24,
+      "exactAgainstProduction": 3,
+      "exactAgainstSameContextFullSVG": 3,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "mode": "viewportPattern",
+      "context": "software",
+      "tiles": 24,
+      "exactAgainstProduction": 3,
+      "exactAgainstSameContextFullSVG": 3,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "mode": "viewportPattern",
+      "context": "default",
+      "tiles": 24,
+      "exactAgainstProduction": 3,
+      "exactAgainstSameContextFullSVG": 3,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "mode": "viewportPattern",
+      "context": "software",
+      "tiles": 24,
+      "exactAgainstProduction": 3,
+      "exactAgainstSameContextFullSVG": 3,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "mode": "viewportPattern",
+      "context": "default",
+      "tiles": 24,
+      "exactAgainstProduction": 3,
+      "exactAgainstSameContextFullSVG": 3,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "mode": "viewportPattern",
+      "context": "software",
+      "tiles": 24,
+      "exactAgainstProduction": 3,
+      "exactAgainstSameContextFullSVG": 0,
+      "errors": []
+    }
+  ],
+  "reproducible": [
+    {
+      "engine": "chromium",
+      "configuration": "native",
+      "fixture": "gradient",
+      "tile": [
+        126,
+        0,
+        137,
+        101
+      ],
+      "logicalRegion": [
+        126,
+        0,
+        137,
+        101
+      ],
+      "firstRunDifferentChannels": 3929,
+      "repeatedDifferentChannels": 3929,
+      "firstRunAlphaChannels": 0,
+      "repeatedAlphaChannels": 0,
+      "firstRunExample": {
+        "point": [
+          127,
+          12
+        ],
+        "actual": [
+          92,
+          59,
+          169,
+          163
+        ],
+        "expected": [
+          92,
+          61,
+          171,
+          163
+        ]
+      },
+      "repeatedExample": {
+        "point": [
+          127,
+          12
+        ],
+        "actual": [
+          92,
+          59,
+          169,
+          163
+        ],
+        "expected": [
+          92,
+          61,
+          171,
+          163
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "configuration": "width-only",
+      "fixture": "glyphs",
+      "tile": [
+        0,
+        0,
+        202,
+        127
+      ],
+      "logicalRegion": [
+        0,
+        0,
+        126.19002375296913,
+        101.69372693726937
+      ],
+      "firstRunDifferentChannels": 6870,
+      "repeatedDifferentChannels": 6870,
+      "firstRunAlphaChannels": 1829,
+      "repeatedAlphaChannels": 1829,
+      "firstRunExample": {
+        "point": [
+          174,
+          87
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "expected": [
+          255,
+          0,
+          0,
+          1
+        ]
+      },
+      "repeatedExample": {
+        "point": [
+          174,
+          87
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "expected": [
+          255,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "configuration": "two-axes",
+      "fixture": "alpha-image",
+      "tile": [
+        205,
+        0,
+        222,
+        113
+      ],
+      "logicalRegion": [
+        126.26463700234191,
+        0,
+        136.7353629976581,
+        100.90946502057614
+      ],
+      "firstRunDifferentChannels": 8,
+      "repeatedDifferentChannels": 7,
+      "firstRunAlphaChannels": 2,
+      "repeatedAlphaChannels": 2,
+      "firstRunExample": {
+        "point": [
+          285,
+          98
+        ],
+        "actual": [
+          19,
+          138,
+          136,
+          120
+        ],
+        "expected": [
+          19,
+          137,
+          135,
+          121
+        ]
+      },
+      "repeatedExample": {
+        "point": [
+          285,
+          98
+        ],
+        "actual": [
+          19,
+          138,
+          136,
+          120
+        ],
+        "expected": [
+          19,
+          137,
+          135,
+          121
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "engine": "chromium",
+      "fixture": "gradient",
+      "configuration": "native",
+      "browserDPR": 1,
+      "exportRatio": 1,
+      "output": [
+        263,
+        217
+      ],
+      "seam": [
+        126,
+        101
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        0,
+        3929,
+        14554,
+        16517
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        0,
+        3929,
+        14554,
+        16517
+      ]
+    },
+    {
+      "engine": "chromium",
+      "fixture": "gradient",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        0,
+        7941,
+        28958,
+        32735
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        0,
+        7941,
+        28958,
+        32735
+      ]
+    },
+    {
+      "engine": "chromium",
+      "fixture": "shadow",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        9223,
+        9669,
+        7724,
+        10719
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        9223,
+        9669,
+        7724,
+        10719
+      ]
+    },
+    {
+      "engine": "chromium",
+      "fixture": "glyphs",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        3334,
+        5095,
+        3462,
+        3372
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        3334,
+        5095,
+        3462,
+        3372
+      ]
+    },
+    {
+      "engine": "chromium",
+      "fixture": "gradient",
+      "configuration": "two-axes",
+      "browserDPR": 1.5,
+      "exportRatio": 1.375,
+      "output": [
+        427,
+        243
+      ],
+      "seam": [
+        205,
+        113
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        0,
+        28704,
+        26561,
+        15037
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        0,
+        28704,
+        26561,
+        15037
+      ]
+    },
+    {
+      "engine": "chromium",
+      "fixture": "alpha-image",
+      "configuration": "two-axes",
+      "browserDPR": 1.5,
+      "exportRatio": 1.375,
+      "output": [
+        427,
+        243
+      ],
+      "seam": [
+        205,
+        113
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        5546,
+        6839,
+        6043,
+        6462
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        5546,
+        6839,
+        6043,
+        6462
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "gradient",
+      "configuration": "native",
+      "browserDPR": 1,
+      "exportRatio": 1,
+      "output": [
+        263,
+        217
+      ],
+      "seam": [
+        126,
+        101
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        37233,
+        0,
+        0,
+        0
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        37233,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "gradient",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        57877,
+        75379,
+        60425,
+        75028
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        57877,
+        75379,
+        60425,
+        75028
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "shadow",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        12666,
+        16067,
+        16233,
+        23505
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        12666,
+        16067,
+        16233,
+        23505
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "glyphs",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        6870,
+        13953,
+        8080,
+        9291
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        6870,
+        13953,
+        8080,
+        9291
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "gradient",
+      "configuration": "two-axes",
+      "browserDPR": 1.5,
+      "exportRatio": 1.375,
+      "output": [
+        427,
+        243
+      ],
+      "seam": [
+        205,
+        113
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        46159,
+        70909,
+        57697,
+        72203
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        46159,
+        70909,
+        57697,
+        72203
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "alpha-image",
+      "configuration": "two-axes",
+      "browserDPR": 1.5,
+      "exportRatio": 1.375,
+      "output": [
+        427,
+        243
+      ],
+      "seam": [
+        205,
+        113
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        4067,
+        9231,
+        8300,
+        11840
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        4067,
+        9231,
+        8300,
+        11840
+      ]
+    },
+    {
+      "engine": "webkit",
+      "fixture": "gradient",
+      "configuration": "native",
+      "browserDPR": 1,
+      "exportRatio": 1,
+      "output": [
+        263,
+        217
+      ],
+      "seam": [
+        126,
+        101
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        12516,
+        14874,
+        15964,
+        14720
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        12516,
+        14874,
+        15964,
+        14720
+      ]
+    },
+    {
+      "engine": "webkit",
+      "fixture": "gradient",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        24017,
+        29165,
+        29023,
+        28621
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        24017,
+        29165,
+        29023,
+        28621
+      ]
+    },
+    {
+      "engine": "webkit",
+      "fixture": "shadow",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        10843,
+        26431,
+        15533,
+        33091
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        10837,
+        26746,
+        15534,
+        32929
+      ]
+    },
+    {
+      "engine": "webkit",
+      "fixture": "glyphs",
+      "configuration": "width-only",
+      "browserDPR": 1.25,
+      "exportRatio": 1.25,
+      "output": [
+        421,
+        271
+      ],
+      "seam": [
+        202,
+        127
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        7648,
+        10866,
+        7119,
+        7739
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        7687,
+        10890,
+        7138,
+        7746
+      ]
+    },
+    {
+      "engine": "webkit",
+      "fixture": "gradient",
+      "configuration": "two-axes",
+      "browserDPR": 1.5,
+      "exportRatio": 1.375,
+      "output": [
+        427,
+        243
+      ],
+      "seam": [
+        205,
+        113
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        22074,
+        26758,
+        27202,
+        26452
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        22074,
+        26758,
+        27202,
+        26452
+      ]
+    },
+    {
+      "engine": "webkit",
+      "fixture": "alpha-image",
+      "configuration": "two-axes",
+      "browserDPR": 1.5,
+      "exportRatio": 1.375,
+      "output": [
+        427,
+        243
+      ],
+      "seam": [
+        205,
+        113
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstProduction": [
+        0,
+        8,
+        0,
+        0
+      ],
+      "viewportPatternWithSoftwareCanvasAgainstSameContextSVG": [
+        4549,
+        6351,
+        5251,
+        5679
+      ]
+    }
+  ],
+  "sourceAndSerializedCaptureUnchanged": true
+}

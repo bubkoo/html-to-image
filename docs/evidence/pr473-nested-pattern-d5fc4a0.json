@@ -1,0 +1,969 @@
+{
+  "pr": 473,
+  "head": "d5fc4a062121559d1b2709ec113b7c1fb9bc6cec",
+  "umdSHA256": "73bed9bba8c76ce1d4d7f7bdbcdbd4dca5697de8d90e41414aba788c8235dd46",
+  "scope": "Desktop Playwright readback of one unchanged serialized SVG per fixture. Compare decoded output to the same rasterized SVG at the matching physical coordinates.",
+  "baseTile": {
+    "sourceCSSSize": [
+      262,
+      214
+    ],
+    "tileCSSSize": [
+      131,
+      107
+    ],
+    "originsCSS": [
+      [
+        0,
+        0
+      ],
+      [
+        131,
+        107
+      ]
+    ]
+  },
+  "phaseSweep": {
+    "originsCSS": [
+      [
+        131,
+        107
+      ],
+      [
+        127,
+        101
+      ]
+    ],
+    "physicalPaddingGrids": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "additionalControls": [
+      "absolute outer viewBox with a tile-sized pattern viewBox",
+      "absolute outer viewBox with an offset tile-sized pattern image"
+    ]
+  },
+  "readback": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "dpr": 1,
+      "fixture": "vector",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          7381
+        ],
+        "viewportPattern": [
+          0,
+          7381
+        ],
+        "image": [
+          0,
+          7381
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "dpr": 1,
+      "fixture": "translucent",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          7437
+        ],
+        "viewportPattern": [
+          0,
+          7437
+        ],
+        "image": [
+          0,
+          7437
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "dpr": 1,
+      "fixture": "opaque",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          7386
+        ],
+        "viewportPattern": [
+          0,
+          7386
+        ],
+        "image": [
+          0,
+          7386
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "dpr": 2,
+      "fixture": "vector",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          7425
+        ],
+        "viewportPattern": [
+          0,
+          7425
+        ],
+        "image": [
+          0,
+          7425
+        ],
+        "filterImage": [
+          48652,
+          45336
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "dpr": 2,
+      "fixture": "translucent",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          7362
+        ],
+        "viewportPattern": [
+          0,
+          7362
+        ],
+        "image": [
+          0,
+          7362
+        ],
+        "filterImage": [
+          46432,
+          43873
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "dpr": 2,
+      "fixture": "opaque",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          7395
+        ],
+        "viewportPattern": [
+          0,
+          7395
+        ],
+        "image": [
+          0,
+          7395
+        ],
+        "filterImage": [
+          37593,
+          35652
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "dpr": 1,
+      "fixture": "vector",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          0
+        ],
+        "viewportPattern": [
+          0,
+          0
+        ],
+        "image": [
+          42008,
+          0
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "dpr": 1,
+      "fixture": "translucent",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          0
+        ],
+        "viewportPattern": [
+          0,
+          0
+        ],
+        "image": [
+          41677,
+          0
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "dpr": 1,
+      "fixture": "opaque",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          0
+        ],
+        "viewportPattern": [
+          0,
+          0
+        ],
+        "image": [
+          41679,
+          0
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "dpr": 2,
+      "fixture": "vector",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          0
+        ],
+        "viewportPattern": [
+          0,
+          0
+        ],
+        "image": [
+          167331,
+          0
+        ],
+        "filterImage": [
+          68352,
+          64841
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "dpr": 2,
+      "fixture": "translucent",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          0
+        ],
+        "viewportPattern": [
+          0,
+          0
+        ],
+        "image": [
+          167331,
+          0
+        ],
+        "filterImage": [
+          56542,
+          51389
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "dpr": 2,
+      "fixture": "opaque",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          0
+        ],
+        "viewportPattern": [
+          0,
+          0
+        ],
+        "image": [
+          167337,
+          0
+        ],
+        "filterImage": [
+          41824,
+          41303
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          0,
+          0
+        ],
+        "paddedTo64PhysicalPixels": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "dpr": 1,
+      "fixture": "vector",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          18692
+        ],
+        "viewportPattern": [
+          0,
+          18692
+        ],
+        "image": [
+          0,
+          18692
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          13981,
+          15650
+        ],
+        "paddedTo64PhysicalPixels": [
+          15465,
+          17087
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "dpr": 1,
+      "fixture": "translucent",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          15459
+        ],
+        "viewportPattern": [
+          0,
+          15459
+        ],
+        "image": [
+          0,
+          15459
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          13818,
+          15371
+        ],
+        "paddedTo64PhysicalPixels": [
+          13860,
+          15371
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "dpr": 1,
+      "fixture": "opaque",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          10717
+        ],
+        "viewportPattern": [
+          0,
+          10717
+        ],
+        "image": [
+          0,
+          10717
+        ],
+        "filterImage": [
+          0,
+          0
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          9414,
+          10479
+        ],
+        "paddedTo64PhysicalPixels": [
+          9466,
+          10488
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "dpr": 2,
+      "fixture": "vector",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          56964
+        ],
+        "viewportPattern": [
+          0,
+          56964
+        ],
+        "image": [
+          0,
+          56964
+        ],
+        "filterImage": [
+          90037,
+          81905
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          56964,
+          61796
+        ],
+        "paddedTo64PhysicalPixels": [
+          60992,
+          67960
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "dpr": 2,
+      "fixture": "translucent",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          56779
+        ],
+        "viewportPattern": [
+          0,
+          56779
+        ],
+        "image": [
+          0,
+          56779
+        ],
+        "filterImage": [
+          78797,
+          75029
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          55253,
+          6
+        ],
+        "paddedTo64PhysicalPixels": [
+          58431,
+          64832
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "dpr": 2,
+      "fixture": "opaque",
+      "channelsDifferentAtBaseOrigins": {
+        "nestedPattern": [
+          0,
+          0
+        ],
+        "smallPattern": [
+          0,
+          38216
+        ],
+        "viewportPattern": [
+          0,
+          38216
+        ],
+        "image": [
+          0,
+          38216
+        ],
+        "filterImage": [
+          60709,
+          57210
+        ]
+      },
+      "channelsDifferentAtPhaseOrigins": {
+        "minimumAcrossVariants": [
+          37307,
+          6
+        ],
+        "paddedTo64PhysicalPixels": [
+          40190,
+          44542
+        ]
+      }
+    }
+  ],
+  "chromiumAllocation": {
+    "version": "156.0.8078.4",
+    "sourceWidth": 1024,
+    "regionHeight": 500,
+    "fixture": "Solid-color HTML bands, 900 nodes at the 18,000px source height.",
+    "trace": "CDP light memory-infra dumps before and after decode, canvas allocation, draw and readback, with no data loss reported. A null field means the allocator was not reported in that dump. Renderer snapshots do not measure peak or total memory.",
+    "results": [
+      {
+        "method": "bounded-svg",
+        "sourceHeight": 18000,
+        "tileStart": 17476,
+        "naturalImageSize": [
+          1024,
+          500
+        ],
+        "outputSize": [
+          1024,
+          500
+        ],
+        "comparedRGBAChannels": 2048000,
+        "differentRGBAChannels": 0,
+        "reportedRendererBytes": {
+          "afterCanvasAndSource": {
+            "canvasSurfaceBytes": null,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 17003964
+          },
+          "afterDraw": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 21136636
+          },
+          "afterReadback": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 21140668
+          }
+        }
+      },
+      {
+        "method": "pattern",
+        "sourceHeight": 18000,
+        "tileStart": 17476,
+        "naturalImageSize": [
+          1024,
+          18000
+        ],
+        "outputSize": [
+          1024,
+          500
+        ],
+        "comparedRGBAChannels": 2048000,
+        "differentRGBAChannels": 0,
+        "reportedRendererBytes": {
+          "afterCanvasAndSource": {
+            "canvasSurfaceBytes": null,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 16618212
+          },
+          "afterDraw": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": 73728000,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 20806244
+          },
+          "afterReadback": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": 73728000,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 20943812
+          }
+        }
+      },
+      {
+        "method": "small-pattern",
+        "sourceHeight": 8200,
+        "tileStart": 7676,
+        "naturalImageSize": [
+          1024,
+          500
+        ],
+        "outputSize": [
+          1024,
+          500
+        ],
+        "comparedRGBAChannels": 2048000,
+        "differentRGBAChannels": 0,
+        "reportedRendererBytes": {
+          "afterCanvasAndSource": {
+            "canvasSurfaceBytes": null,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 19042700
+          },
+          "afterDraw": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": 2048080,
+            "mallocAllocatedObjectsBytes": 27362764
+          },
+          "afterReadback": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": 2048080,
+            "mallocAllocatedObjectsBytes": 27238012
+          }
+        }
+      },
+      {
+        "method": "small-pattern",
+        "sourceHeight": 18000,
+        "tileStart": 17476,
+        "naturalImageSize": [
+          1024,
+          500
+        ],
+        "outputSize": [
+          1024,
+          500
+        ],
+        "comparedRGBAChannels": 2048000,
+        "differentRGBAChannels": 0,
+        "reportedRendererBytes": {
+          "afterCanvasAndSource": {
+            "canvasSurfaceBytes": null,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 28803596
+          },
+          "afterDraw": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": 2048080,
+            "mallocAllocatedObjectsBytes": 37242236
+          },
+          "afterReadback": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": 2048080,
+            "mallocAllocatedObjectsBytes": 37319868
+          }
+        }
+      },
+      {
+        "method": "viewport-pattern",
+        "sourceHeight": 18000,
+        "tileStart": 17476,
+        "naturalImageSize": [
+          1024,
+          500
+        ],
+        "outputSize": [
+          1024,
+          500
+        ],
+        "comparedRGBAChannels": 2048000,
+        "differentRGBAChannels": 0,
+        "reportedRendererBytes": {
+          "afterCanvasAndSource": {
+            "canvasSurfaceBytes": null,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 28899068
+          },
+          "afterDraw": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": 2048080,
+            "mallocAllocatedObjectsBytes": 37340284
+          },
+          "afterReadback": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": 2048080,
+            "mallocAllocatedObjectsBytes": 37511356
+          }
+        }
+      },
+      {
+        "method": "nested-pattern",
+        "sourceHeight": 18000,
+        "tileStart": 17476,
+        "naturalImageSize": [
+          1024,
+          500
+        ],
+        "outputSize": [
+          1024,
+          500
+        ],
+        "comparedRGBAChannels": 2048000,
+        "differentRGBAChannels": 307200,
+        "reportedRendererBytes": {
+          "afterCanvasAndSource": {
+            "canvasSurfaceBytes": null,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": null,
+            "mallocAllocatedObjectsBytes": 28927260
+          },
+          "afterDraw": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": 16796252,
+            "mallocAllocatedObjectsBytes": 66855016
+          },
+          "afterReadback": {
+            "canvasSurfaceBytes": 2048000,
+            "discardableAllocatedObjectBytesReported": null,
+            "bitmapShaderBytesReported": 16796252,
+            "mallocAllocatedObjectsBytes": 66907368
+          }
+        }
+      }
+    ]
+  },
+  "rawReceiptsSHA256": {
+    "receipt.json": "01f6194a541739df8dad2e64d7dd870255f664c137359b0d4ace4eedbb48bfc6",
+    "small-tile.json": "cf39ee802fca0b64fd72925196bafcf73be1f240a933f2e8e831b94f8e9cdec1",
+    "phase-pattern.json": "44ad63b19f7184e3a8843d5abb73b5b4d5f82d2ca88fc00e5754e94144bcea10",
+    "18000-bounded-svg-software-trace-summary.json": "16222a900bc7e644b7cb10553de8fdd0964325885af1eae0fe354e82c1a9e792",
+    "18000-pattern-software-trace-summary.json": "8c5ab3e7cf7d8c61e5ccfcff2e92965009af95fd73a255c46d24bd5cd4b8948e",
+    "8200-small-pattern-software-trace-summary.json": "e90c2e3aad6ecdd1efe4cdedbe10f67a682435d8c5e85bd0c2be6c5a4623cb0f",
+    "18000-small-pattern-software-trace-summary.json": "e9fa27a9f72730c7418b64c859f4b2acbf48f35b3e0608a24abe86b8004aea8b",
+    "18000-viewport-pattern-software-trace-summary.json": "544e65681cb21e99192a8bcf4ee4d8490208e9afbf686feafa489c151919d097",
+    "18000-nested-pattern-software-trace-summary.json": "84b79c31634732a189b924ebe64c46667eeac677acab30563492dc0a2b5a7ad8"
+  },
+  "fractionalAndCompositedControl": "pr473-physical-tiles-272b310.json",
+  "boundary": "The full-size SVG pattern reads without a security error and is exact across 36 small regions, but differs on the giant flat-band case. Region-sized patterns retain region-sized tracked buffers on Chromium flat bands. A 64-pixel padded origin is exact on every tested Chromium phase case and WebKit still differs. A general region path still requires exact complex pixels within a bounded intermediate on all three engines."
+}

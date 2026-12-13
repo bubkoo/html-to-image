@@ -306,9 +306,10 @@
         "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json",
         "docs/evidence/pr504-responsive-selection/webkit-bitmap-cache.json",
         "docs/evidence/pr504-responsive-selection/webkit-fractional-origin.json",
-        "docs/evidence/pr504-responsive-selection/webkit-scrolled-phase-088b0a8.json"
+        "docs/evidence/pr504-responsive-selection/webkit-scrolled-phase-088b0a8.json",
+        "docs/evidence/pr504-sampling-d5fc4a0.json"
       ],
-      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。",
+      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。WebKit 单图采样可对齐，重新插入完整 SVG 树后仍有有色背景、叠放和作者定位差异。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -367,9 +368,11 @@
         "docs/evidence/pr473-historical-controls.json",
         "docs/evidence/style-copy-performance.json",
         "docs/evidence/pr473-gradient-tile-e7.json",
-        "docs/evidence/pr473-platform-regions-bd74405.json"
+        "docs/evidence/pr473-platform-regions-bd74405.json",
+        "docs/evidence/pr473-nested-pattern-d5fc4a0.json",
+        "docs/evidence/pr473-physical-tiles-272b310.json"
       ],
-      "remainingBoundary": "Chromium/Firefox 的 CanvasPattern 有 32 对跨缝零差，WebKit 16 对读取触发 SecurityError。Chromium 的 1024×500 裁区仍触发原始 1024×18000 的 73,728,000 字节整图分配。仍需同时满足三引擎、严格像素和中间栅格有界的路径。",
+      "remainingBoundary": "Chromium/Firefox 的 CanvasPattern 有 32 对跨缝零差，WebKit 16 对读取触发 SecurityError。Chromium 的 1024×500 裁区仍触发原始 1024×18000 的 73,728,000 字节整图分配。仍需同时满足三引擎、严格像素和中间栅格有界的路径。全尺寸嵌套 SVG 图案已可读，但在 18,000px 高的纯色带上差 307,200 通道。限定图案大小的缓存符合 1024×500 裁区，在渐变、非等比缩放和跨缝混合场景仍有像素反例。",
       "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
       "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json",
       "desktopSolidReadbackFollowup": "docs/evidence/native-raster-followup-5e81000.json"
@@ -518,9 +521,11 @@
         "docs/evidence/scrollbar-stylesheet-resources.json",
         "docs/evidence/pr408-body-propagated-double-gutter-e7.json",
         "docs/evidence/pr408-webkit-native-thumb-state-89d.json",
-        "docs/evidence/pr408-webkit-native-thumb-package-89d.json"
+        "docs/evidence/pr408-webkit-native-thumb-package-89d.json",
+        "docs/evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json",
+        "docs/evidence/pr345-chromium-rounded-d5fc4a0.json"
       ],
-      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。",
+      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。Mac WebKit 无横向滚动范围的单侧和双侧留槽已通过，横轴独占和可横向滚动的反向布局待验。Chromium 圆角在 SVG 图像绘制阶段已有 54 个 RGB 通道差异，原生活动滑块仍缺绘制信号。",
       "relatedIssues": [
         81,
         345
@@ -980,12 +985,14 @@
         345,
         81
       ],
-      "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。活页面中的主文档探测可改变作者样式、使滚动从 91px 归零，需保留源状态的信号。",
+      "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。活页面中的主文档探测可改变作者样式、使滚动从 91px 归零，需保留源状态的信号。Chromium 圆角差异在 SVG 图像绘制时已出现，实时 SVG 文档读数与原生一致。Mac WebKit 无横向滚动范围的留槽已验证，活动滑块仍需原生绘制状态。",
       "evidence": [
         "docs/evidence/scrollbar-extension-probes.json",
         "docs/evidence/pr81-original-scroll-preview.json",
         "docs/evidence/pr408-webkit-gutter-088b0a8.json",
-        "docs/evidence/pr408-webkit-single-gutter-ce4abb9.json"
+        "docs/evidence/pr408-webkit-single-gutter-ce4abb9.json",
+        "docs/evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json",
+        "docs/evidence/pr345-chromium-rounded-d5fc4a0.json"
       ],
       "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
@@ -1746,7 +1753,8 @@
     "macContainedImage": {
       "integratedHead": "44e631b4ed176c42b7b455101599fa15d8c0ee61",
       "evidence": "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json"
-    }
+    },
+    "fullTreeCompositingFollowup": "docs/evidence/pr504-sampling-d5fc4a0.json"
   },
   "latestLargeRegionAllocation": {
     "checkedMaster": "bd7440549d5cc876d64d6044c21819c28c47a63a",
@@ -1765,7 +1773,9 @@
       },
       "absentInAll": ["drawElementImage", "layoutSubtree", "requestPaint", "ElementImage"],
       "rawReceiptSha256": "2762f79625ba893f5a51ac4a536fe91d5a79443af31694f0acba9fe647ee7d90"
-    }
+    },
+    "nestedPatternReadback": "docs/evidence/pr473-nested-pattern-d5fc4a0.json",
+    "scaledCropFollowup": "docs/evidence/pr473-physical-tiles-272b310.json"
   },
   "desktopRTLViewportFollowup": {
     "runtimeHead": "4ae1f53b7c14a2fc8d25f7a19adada4fe59fd25e",
@@ -1944,5 +1954,17 @@
     "heapRequests": 0,
     "inputIdentitySHA256": "c02761159f29d0647ef1f77007b88f3b31de34a5829c97d7051f51ff81e6849d",
     "summarySHA256": "744cc65a84db80aa34838779c18e369d20604138e85e98f37ab4a7f008bb8bfd"
+  },
+  "desktopNoHorizontalRangeGutterFollowup": {
+    "sourceCommit": "272b3106d1cc87d52847a4ed0494a46e3689abba",
+    "sourceTree": "d51e1a91331a42b6946bada5bafc954e5e8cdd67",
+    "nativeMacWebKitZeroDifferenceCases": 16,
+    "evidence": "docs/evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json"
+  },
+  "latestChromiumRoundedScrollbarBoundary": {
+    "runtimeHead": "d5fc4a062121559d1b2709ec113b7c1fb9bc6cec",
+    "imageDifferentRGBChannels": 54,
+    "liveSVGDocumentDifferentRGBChannels": 0,
+    "evidence": "docs/evidence/pr345-chromium-rounded-d5fc4a0.json"
   }
 }

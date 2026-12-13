@@ -1,0 +1,1064 @@
+{
+  "head": "d5fc4a062121559d1b2709ec113b7c1fb9bc6cec",
+  "sourceTree": "739723170b853f4b537131ff17ede4e3c918b786",
+  "umdSHA256": "73bed9bba8c76ce1d4d7f7bdbcdbd4dca5697de8d90e41414aba788c8235dd46",
+  "engines": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "rawProbeSHA256": {
+    "residual": "e89b0434647d427f1dd6779acb5e0c1ec75146713ac4503da6cb70ef4fef4720",
+    "source-controls": "2eae064dbd1f42398ab2f5dc237f1a595ba93f7b839aa26448b8dd70e1fd959b",
+    "dpr2-stress": "b8cc79a72d82f82c0a0f99b641671086e49ef5f44d56ea2a9c60affce0cdf3c2",
+    "dpr2-direct": "a0fa9a520755d5928c6bab64f9159e58d79652c1bc2f8b1f4a2dc1a04b3319b9",
+    "substituted-layers": "52979503ce83fc164625afcd15a87f9c297f60d78824f4bd9a82f9d2c93429fc"
+  },
+  "firstTexelResiduals": [
+    {
+      "engine": "firefox",
+      "deviceScaleFactor": 1,
+      "density": "2x",
+      "fit": "none",
+      "nativeScreenshotSHA256": "dc94bbf1f6dc85b0c61f3337f76c45782d465158ecdaad33ad0b2f954a9c8eeb",
+      "default": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0,
+        "first": [
+          {
+            "x": 20,
+            "y": 20,
+            "original": [
+              0,
+              5,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              255,
+              255
+            ],
+            "delta": [
+              0,
+              -5,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "readback": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "syncWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "asyncWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "loadEventWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      }
+    },
+    {
+      "engine": "firefox",
+      "deviceScaleFactor": 1,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeScreenshotSHA256": "ee5c65bf1c1c4110d2df8e039b2788b725848e881bec117da0b3bee1606066d3",
+      "default": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0,
+        "first": [
+          {
+            "x": 16,
+            "y": 18,
+            "original": [
+              0,
+              9,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              1,
+              255,
+              255
+            ],
+            "delta": [
+              0,
+              -8,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "readback": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "syncWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "asyncWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "loadEventWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "deviceScaleFactor": 1,
+      "density": "2x",
+      "fit": "none",
+      "nativeScreenshotSHA256": "7e35a630994155cd6a0d11e8b37752fc10406df66bd5d48412bb1e70aceb4f1d",
+      "default": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0,
+        "first": [
+          {
+            "x": 20,
+            "y": 20,
+            "original": [
+              0,
+              11,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              5,
+              255,
+              255
+            ],
+            "delta": [
+              0,
+              -6,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "readback": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "syncWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "asyncWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "loadEventWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "deviceScaleFactor": 1,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeScreenshotSHA256": "7900a50e09ef34dc7bf8042e0520adb245a9ad783c9f8f85cad1ae200c3042b6",
+      "default": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0,
+        "first": [
+          {
+            "x": 16,
+            "y": 18,
+            "original": [
+              0,
+              14,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              11,
+              255,
+              255
+            ],
+            "delta": [
+              0,
+              -3,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "readback": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "syncWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "asyncWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      },
+      "loadEventWithoutSrc": {
+        "pixels": 1,
+        "channels": 1,
+        "alpha": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "deviceScaleFactor": 2,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeScreenshotSHA256": "11ba17a33956e2a931796aab233c629fecd53fd8c3285f30443018519c306965",
+      "default": {
+        "pixels": 3,
+        "channels": 3,
+        "alpha": 0,
+        "first": [
+          {
+            "x": 32,
+            "y": 35,
+            "original": [
+              0,
+              5,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              8,
+              255,
+              255
+            ],
+            "delta": [
+              0,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "x": 31,
+            "y": 36,
+            "original": [
+              0,
+              5,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              8,
+              255,
+              255
+            ],
+            "delta": [
+              0,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "x": 32,
+            "y": 36,
+            "original": [
+              0,
+              1,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              3,
+              255,
+              255
+            ],
+            "delta": [
+              0,
+              2,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "readback": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "syncWithoutSrc": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "asyncWithoutSrc": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "loadEventWithoutSrc": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      }
+    }
+  ],
+  "controls": {
+    "flatAndPixelatedNativeComparedExactly": true,
+    "everyNativeBeforeAfterScreenshotMatched": true,
+    "firefoxTransparentScreenshot": "Playwright reports Not implemented for omitBackground. Transparent native controls were run in WebKit."
+  },
+  "artDirection": [
+    {
+      "engine": "chromium",
+      "retainedPictureSources": {
+        "channels": 800,
+        "blue": 0,
+        "green": 400
+      },
+      "clearedPictureSources": {
+        "channels": 0,
+        "blue": 400,
+        "green": 0
+      },
+      "hookPreservedAuthoredSource": true
+    },
+    {
+      "engine": "firefox",
+      "retainedPictureSources": {
+        "channels": 800,
+        "blue": 0,
+        "green": 400
+      },
+      "clearedPictureSources": {
+        "channels": 0,
+        "blue": 400,
+        "green": 0
+      },
+      "hookPreservedAuthoredSource": true
+    },
+    {
+      "engine": "webkit",
+      "retainedPictureSources": {
+        "channels": 800,
+        "blue": 0,
+        "green": 400
+      },
+      "clearedPictureSources": {
+        "channels": 0,
+        "blue": 400,
+        "green": 0
+      },
+      "hookPreservedAuthoredSource": true
+    }
+  ],
+  "directDPR1FixedDensity": [
+    {
+      "engine": "firefox",
+      "density": 2,
+      "objectPosition": "center",
+      "texture": "impulse",
+      "nativeScreenshotSHA256": "dc94bbf1f6dc85b0c61f3337f76c45782d465158ecdaad33ad0b2f954a9c8eeb",
+      "directHighReadbackChannels": 0
+    },
+    {
+      "engine": "firefox",
+      "density": 2,
+      "objectPosition": "left top",
+      "texture": "impulse",
+      "nativeScreenshotSHA256": "bbb17b4c922c877aecf9949d4d0cf7125f09a4296898f22f34779f9c9756f4a7",
+      "directHighReadbackChannels": 1
+    },
+    {
+      "engine": "firefox",
+      "density": 2,
+      "objectPosition": "center",
+      "texture": "multiple",
+      "nativeScreenshotSHA256": "337c977303af0f08966bda6525abf7187f0668c1a7c9ebc0541a3af71986d10f",
+      "directHighReadbackChannels": 79
+    },
+    {
+      "engine": "firefox",
+      "density": 1.5,
+      "objectPosition": "center",
+      "texture": "impulse",
+      "nativeScreenshotSHA256": "ee5c65bf1c1c4110d2df8e039b2788b725848e881bec117da0b3bee1606066d3",
+      "directHighReadbackChannels": 1
+    },
+    {
+      "engine": "firefox",
+      "density": 1.5,
+      "objectPosition": "left top",
+      "texture": "impulse",
+      "nativeScreenshotSHA256": "f8056a905f2702ba5b4cf0aa8e17c7708142a2458223db2815f8c597e99b3bba",
+      "directHighReadbackChannels": 1
+    },
+    {
+      "engine": "firefox",
+      "density": 1.5,
+      "objectPosition": "center",
+      "texture": "multiple",
+      "nativeScreenshotSHA256": "88c8d7dd655c5f54c9b717bd4a37155dee079bb921542fa731838c237ce68069",
+      "directHighReadbackChannels": 129
+    },
+    {
+      "engine": "webkit",
+      "density": 2,
+      "objectPosition": "center",
+      "texture": "impulse",
+      "nativeScreenshotSHA256": "7e35a630994155cd6a0d11e8b37752fc10406df66bd5d48412bb1e70aceb4f1d",
+      "directHighReadbackChannels": 0
+    },
+    {
+      "engine": "webkit",
+      "density": 2,
+      "objectPosition": "left top",
+      "texture": "impulse",
+      "nativeScreenshotSHA256": "3d9296c560c0505db27158e55faef518fc7448817289d2f72e1944df481cb48b",
+      "directHighReadbackChannels": 0
+    },
+    {
+      "engine": "webkit",
+      "density": 2,
+      "objectPosition": "center",
+      "texture": "multiple",
+      "nativeScreenshotSHA256": "a791b228bf8d231f91e02cba51068c24ee20205d84cf2f4757b5f499482f6897",
+      "directHighReadbackChannels": 0
+    },
+    {
+      "engine": "webkit",
+      "density": 1.5,
+      "objectPosition": "center",
+      "texture": "impulse",
+      "nativeScreenshotSHA256": "7900a50e09ef34dc7bf8042e0520adb245a9ad783c9f8f85cad1ae200c3042b6",
+      "directHighReadbackChannels": 0
+    },
+    {
+      "engine": "webkit",
+      "density": 1.5,
+      "objectPosition": "left top",
+      "texture": "impulse",
+      "nativeScreenshotSHA256": "c482c1605101a7b73b1273bff120bfe1b66272aed8ce09671e123694ed14248d",
+      "directHighReadbackChannels": 0
+    },
+    {
+      "engine": "webkit",
+      "density": 1.5,
+      "objectPosition": "center",
+      "texture": "multiple",
+      "nativeScreenshotSHA256": "d17e1a746179a4b321dbaed8be6b732a25da81d41e3c86b44a5ed4d6cecbba19",
+      "directHighReadbackChannels": 0
+    }
+  ],
+  "directDPR2FixedDensity": [
+    {
+      "density": "2x",
+      "texture": "rich-colors",
+      "nativeScreenshotSHA256": "e1c09209bcce6685d5e010ae4a5d95c8ea2e3b60ce4a94514b231feebe917572",
+      "denseSVGDefault": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "denseSVGReadback": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directDefaultHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackLow": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "density": "2x",
+      "texture": "rich-alpha",
+      "nativeScreenshotSHA256": "eede86d8aeafd249725feb7f4cca31d465dbd1096578accdcc316af048e000ff",
+      "denseSVGDefault": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "denseSVGReadback": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directDefaultHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackLow": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "density": "2x",
+      "texture": "rich-alpha-clear",
+      "nativeScreenshotSHA256": "491e4d6baf22e14a13b1f61e265c4bb02a5357c3d406b9b2d50ebca2d6b8dafb",
+      "denseSVGDefault": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "denseSVGReadback": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directDefaultHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackLow": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "density": "1.5x",
+      "texture": "rich-colors",
+      "nativeScreenshotSHA256": "064432a7a6405a5c67e81f36f461885c3f82dd1738598617fb6c0c2dd80739db",
+      "denseSVGDefault": {
+        "pixels": 2889,
+        "channels": 8225,
+        "alpha": 0
+      },
+      "denseSVGReadback": {
+        "pixels": 2073,
+        "channels": 3501,
+        "alpha": 0
+      },
+      "directDefaultHigh": {
+        "pixels": 2889,
+        "channels": 8225,
+        "alpha": 0
+      },
+      "directReadbackHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackLow": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "density": "1.5x",
+      "texture": "rich-alpha",
+      "nativeScreenshotSHA256": "caf4962d47166d73594d7afdd9f4bae1c499d60692790f9f6bb2d45981b41748",
+      "denseSVGDefault": {
+        "pixels": 2875,
+        "channels": 8927,
+        "alpha": 1007
+      },
+      "denseSVGReadback": {
+        "pixels": 2447,
+        "channels": 5182,
+        "alpha": 1007
+      },
+      "directDefaultHigh": {
+        "pixels": 2875,
+        "channels": 8927,
+        "alpha": 1007
+      },
+      "directReadbackHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackLow": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "density": "1.5x",
+      "texture": "rich-alpha-clear",
+      "nativeScreenshotSHA256": "d4882efea83a19231eab8f22227b2e714b35ceaf20b0a44dc506a7a3f3a4a3bb",
+      "denseSVGDefault": {
+        "pixels": 2885,
+        "channels": 10723,
+        "alpha": 2697
+      },
+      "denseSVGReadback": {
+        "pixels": 2456,
+        "channels": 6071,
+        "alpha": 1247
+      },
+      "directDefaultHigh": {
+        "pixels": 2885,
+        "channels": 10723,
+        "alpha": 2697
+      },
+      "directReadbackHigh": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "directReadbackLow": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      }
+    }
+  ],
+  "privateLayerSubstitution": [
+    {
+      "case": "aligned",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "07fc992804dd843796e40d9626f234b98494aabed79b3ee67033762e82536e75",
+      "substitution": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "firstDifference": null
+    },
+    {
+      "case": "transparent",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "9a6e2419e6a9754aab5aab60c9c0e4e381183029bb34dbf1ff9a009dd6c8c3f9",
+      "substitution": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "firstDifference": null
+    },
+    {
+      "case": "position",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "5a777cb2059c86d34a9d7786e10904834e93fd5fb989844a0486466b091b99e1",
+      "substitution": {
+        "pixels": 695,
+        "channels": 1997,
+        "alpha": 0
+      },
+      "firstDifference": {
+        "point": [
+          16,
+          35
+        ],
+        "native": [
+          197,
+          206,
+          211,
+          255
+        ],
+        "candidate": [
+          197,
+          207,
+          211,
+          255
+        ]
+      }
+    },
+    {
+      "case": "overlap",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "e40f088adf25199146da9d8b72063e297894992ebc6327f05ce6d78caa6bd7c9",
+      "substitution": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "firstDifference": null
+    },
+    {
+      "case": "overlap-opacity",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "9efdd01df8fd62bce7ca7a48fca59cad71d8d3d12eb1797a0b77b83e516c1ebb",
+      "substitution": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "firstDifference": null
+    },
+    {
+      "case": "translated",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "7bb00c5006700490d752c54f5f5bd2b615e5e88999e7a00617b44ef86c745929",
+      "substitution": {
+        "pixels": 779,
+        "channels": 2258,
+        "alpha": 0
+      },
+      "firstDifference": {
+        "point": [
+          26,
+          28
+        ],
+        "native": [
+          218,
+          227,
+          235,
+          255
+        ],
+        "candidate": [
+          210,
+          219,
+          225,
+          255
+        ]
+      }
+    },
+    {
+      "case": "scaled",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "9b26592e405cae43f2eb0202e573ae0898a34496b20c6be40babee201fa6eec3",
+      "substitution": {
+        "pixels": 957,
+        "channels": 3135,
+        "alpha": 399
+      },
+      "firstDifference": {
+        "point": [
+          26,
+          28
+        ],
+        "native": [
+          215,
+          224,
+          232,
+          255
+        ],
+        "candidate": [
+          214,
+          223,
+          230,
+          255
+        ]
+      }
+    },
+    {
+      "case": "scale-down",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "85509dadc13ad26e25891300aa18e9ba3a9034bab4ab940ddd6358a9fcab979a",
+      "substitution": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "firstDifference": null
+    },
+    {
+      "case": "cropped-none",
+      "deviceScaleFactor": 1,
+      "nativeScreenshotSHA256": "dfa43f8db28c77acee3a19d9d61e00ae5c4c2292806f0a3eafad02ccf4dc040d",
+      "substitution": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "firstDifference": null
+    },
+    {
+      "case": "aligned",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "fba2d0f272b8e4b868c2ec8e4255e3e9941fb35916e2b404c07e1b5bda49c460",
+      "substitution": {
+        "pixels": 2266,
+        "channels": 3980,
+        "alpha": 1007
+      },
+      "firstDifference": {
+        "point": [
+          48,
+          51
+        ],
+        "native": [
+          175,
+          175,
+          188,
+          255
+        ],
+        "candidate": [
+          175,
+          175,
+          189,
+          255
+        ]
+      }
+    },
+    {
+      "case": "transparent",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "0498685ec50dc06d004e2d6549aa0fdb25ce3c0fad0a260b0bd107f487690ddd",
+      "substitution": {
+        "pixels": 0,
+        "channels": 0,
+        "alpha": 0
+      },
+      "firstDifference": null
+    },
+    {
+      "case": "position",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "4afb3d4af208016cc7aa09116bd94877b05fa660c03f339ca39e199415dc7dcc",
+      "substitution": {
+        "pixels": 2198,
+        "channels": 3842,
+        "alpha": 973
+      },
+      "firstDifference": {
+        "point": [
+          33,
+          69
+        ],
+        "native": [
+          175,
+          175,
+          188,
+          255
+        ],
+        "candidate": [
+          175,
+          175,
+          189,
+          255
+        ]
+      }
+    },
+    {
+      "case": "overlap",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "8aac7922084ae155b6e399013bdaba0dcdd25bc2a171c9fbd1e46bcbbf95a09d",
+      "substitution": {
+        "pixels": 4468,
+        "channels": 7855,
+        "alpha": 1980
+      },
+      "firstDifference": {
+        "point": [
+          48,
+          51
+        ],
+        "native": [
+          175,
+          175,
+          188,
+          255
+        ],
+        "candidate": [
+          175,
+          175,
+          189,
+          255
+        ]
+      }
+    },
+    {
+      "case": "overlap-opacity",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "39bf3055a07b92598c1bdf72a6cd5f0f8b082a85ea97db019fd2d61cbb607574",
+      "substitution": {
+        "pixels": 4207,
+        "channels": 7296,
+        "alpha": 1007
+      },
+      "firstDifference": {
+        "point": [
+          48,
+          51
+        ],
+        "native": [
+          175,
+          175,
+          188,
+          255
+        ],
+        "candidate": [
+          175,
+          175,
+          189,
+          255
+        ]
+      }
+    },
+    {
+      "case": "translated",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "893f13956ea9cbb911d1c86e6b197eabcf7f48b5d138b21c49ddafe207f95a65",
+      "substitution": {
+        "pixels": 2939,
+        "channels": 8397,
+        "alpha": 0
+      },
+      "firstDifference": {
+        "point": [
+          55,
+          55
+        ],
+        "native": [
+          196,
+          201,
+          211,
+          255
+        ],
+        "candidate": [
+          197,
+          201,
+          212,
+          255
+        ]
+      }
+    },
+    {
+      "case": "scaled",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "8966df15cdfa4efe017f367ea8d4810ec435d8bf38a67628d50589d18c3c1aa8",
+      "substitution": {
+        "pixels": 3928,
+        "channels": 12643,
+        "alpha": 1674
+      },
+      "firstDifference": {
+        "point": [
+          52,
+          56
+        ],
+        "native": [
+          218,
+          227,
+          235,
+          255
+        ],
+        "candidate": [
+          213,
+          221,
+          230,
+          255
+        ]
+      }
+    },
+    {
+      "case": "scale-down",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "b0bcdc5711baf0be0969d1961cee5cd6cab5461559f0461b5409159c48dd2b65",
+      "substitution": {
+        "pixels": 9109,
+        "channels": 25521,
+        "alpha": 0
+      },
+      "firstDifference": {
+        "point": [
+          16,
+          60
+        ],
+        "native": [
+          217,
+          226,
+          234,
+          255
+        ],
+        "candidate": [
+          218,
+          227,
+          235,
+          255
+        ]
+      }
+    },
+    {
+      "case": "cropped-none",
+      "deviceScaleFactor": 2,
+      "nativeScreenshotSHA256": "c6d7dce523f8ccee0aa4296d4d29f8fe7335788fdacfadadd6ece3453b6d42ec",
+      "substitution": {
+        "pixels": 9712,
+        "channels": 16999,
+        "alpha": 4410
+      },
+      "firstDifference": {
+        "point": [
+          17,
+          30
+        ],
+        "native": [
+          213,
+          199,
+          227,
+          255
+        ],
+        "candidate": [
+          213,
+          200,
+          228,
+          255
+        ]
+      }
+    }
+  ],
+  "conclusion": [
+    "Source-only srcset synchronous/eager decode stays paintable. Picture sources can override it if retained.",
+    "For the simple MAC WebKit fixture, high smoothing with DPR1 physical-box sampling and readback with DPR2 physical-box sampling can reproduce the isolated native image.",
+    "Substituting the resulting RGBA layer back into the scene failed against native in nearby composition and positioning cases. The isolated route is insufficient as a general library raster fix."
+  ]
+}
