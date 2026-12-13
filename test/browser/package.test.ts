@@ -2850,12 +2850,12 @@ const documentViewportCases = [
         { gutter, direction, verticalOverflow: true, bodyOverflow: false },
       ]),
     ),
-    {
+    ...['ltr', 'rtl'].map((direction) => ({
       gutter: 'stable both-edges',
-      direction: 'ltr',
+      direction,
       verticalOverflow: true,
       bodyOverflow: true,
-    },
+    })),
   ]
   cases.forEach(({ gutter, direction, verticalOverflow, bodyOverflow }) => {
     test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}${bodyOverflow ? ' from body' : ''}`, async ({
@@ -2864,7 +2864,6 @@ const documentViewportCases = [
     }) => {
       const webKitGutter =
         browserName === 'webkit' &&
-        direction === 'ltr' &&
         gutter === 'stable both-edges' &&
         verticalOverflow
       test.skip(

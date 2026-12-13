@@ -139,8 +139,7 @@ export function prepareDocumentViewport(
   const visualViewport = readDOMProperty(view, 'visualViewport')
   const macWebKitBothEdges =
     topLevel &&
-    !rtl &&
-    bodyValue('direction') === 'ltr' &&
+    bodyValue('direction') === direction &&
     gutter === 'stable both-edges' &&
     initialLeft === 0 &&
     contentWidth === clientWidth &&

@@ -96,13 +96,15 @@ test
       navigator.platform.startsWith('Mac') &&
       supportedSafari272(),
   )
-  .each([
-    { atInlineEnd: false, bodyOverflow: false },
-    { atInlineEnd: true, bodyOverflow: false },
-    { atInlineEnd: false, bodyOverflow: true },
-  ])(
-  'WebKit top-level double gutter with end $atInlineEnd and body overflow $bodyOverflow',
-  async ({ atInlineEnd, bodyOverflow }) => {
+  .each(
+    ['ltr', 'rtl'].flatMap((direction) => [
+      { direction, atInlineEnd: false, bodyOverflow: false },
+      { direction, atInlineEnd: true, bodyOverflow: false },
+      { direction, atInlineEnd: false, bodyOverflow: true },
+    ]),
+  )(
+  'WebKit top-level $direction double gutter with end $atInlineEnd and body overflow $bodyOverflow',
+  async ({ direction, atInlineEnd, bodyOverflow }) => {
     const fixture = await import(/* @vite-ignore */ fixtureURL)
     const name = `top-level-viewport-${crypto.randomUUID()}`
     const popup = window.open('about:blank', name)
@@ -114,7 +116,7 @@ test
         fixture.topLevelViewportMarkup(
           'stable both-edges',
           true,
-          'ltr',
+          direction,
           false,
           bodyOverflow,
         ),
