@@ -1,117 +1,156 @@
-import { copyDOMCollection, readDOMMethod, readDOMProperty } from './dom.js'
+import { readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import {
   elementProperty,
   elementStyle,
   getStyleParent,
   nodeProperty,
-  nodeRoot,
 } from './style-parent.js'
 
 export interface NestedBlockSizePlan {
-  readonly ends: WeakMap<Element, 'adjoining' | 'boxless'>
-  readonly sizingSelectors: WeakMap<Document, readonly string[] | null>
+  readonly ends: WeakMap<Element, number | 'boxless'>
+  readonly roots: WeakSet<Element>
 }
 
 const sizes = ['height', 'block-size']
 const value = (style: CSSStyleDeclaration, name: string) =>
   readDOMMethod(style, 'getPropertyValue')(name)
-const hasConstrainingSize = (style: CSSStyleDeclaration) => {
-  const get = readDOMMethod(style, 'getPropertyValue')
+const number = (style: CSSStyleDeclaration, name: string) =>
+  parseFloat(value(style, name))
+
+const textHasLine = (node: Node, parent: CSSStyleDeclaration) => {
+  const text = nodeProperty(node, 'textContent') || ''
   return (
-    Boolean(get('all')) ||
-    sizes.some((name) => {
-      const size = get(name)
-      return Boolean(size && size !== 'auto')
-    })
+    /[^\t\n\f\r ]/.test(text) ||
+    (text !== '' &&
+      !['normal', 'nowrap'].includes(value(parent, 'white-space')))
   )
 }
 
-function sizingSelectors(doc: Document): readonly string[] | null {
-  const selectors: string[] = []
-  const visited = new Set<CSSStyleSheet>()
-  const visitRules = (rules: CSSRuleList, nested: boolean): boolean =>
-    copyDOMCollection(rules).every((rule) => {
-      const type = readDOMProperty(rule, 'type')
-      if (type === CSSRule.IMPORT_RULE) {
-        const sheet = readDOMProperty(rule as CSSImportRule, 'styleSheet')
-        return Boolean(sheet && visitSheet(sheet))
-      }
-      if (type === CSSRule.KEYFRAMES_RULE) return true
-      const declaration = readDOMProperty(rule as CSSStyleRule, 'style')
-      if (declaration && hasConstrainingSize(declaration)) {
-        if (nested || type !== CSSRule.STYLE_RULE) return false
-        const selector = readDOMProperty(rule as CSSStyleRule, 'selectorText')
-        selectors.push(selector)
-      }
-      const group = readDOMProperty(rule as CSSGroupingRule, 'cssRules')
-      return (
-        !group ||
-        visitRules(
-          group,
-          nested ||
-            type === CSSRule.STYLE_RULE ||
-            readDOMProperty(rule as CSSScopeRule, 'start') !== undefined,
-        )
+const afterBox = (
+  node: Element,
+  computed: (element: Element, pseudo?: string) => CSSStyleDeclaration,
+) => !['none', 'normal'].includes(value(computed(node, '::after'), 'content'))
+
+function metric<K extends 'offsetTop' | 'offsetHeight' | 'offsetParent'>(
+  node: Element,
+  name: K,
+): HTMLElement[K] {
+  return Reflect.apply(
+    Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)!.get!,
+    node,
+    [],
+  )
+}
+
+function observedEndMargin(
+  source: HTMLElement,
+  margin: number,
+  plan: NestedBlockSizePlan,
+  computed: (element: Element, pseudo?: string) => CSSStyleDeclaration,
+) {
+  // CSSOM can return the same used height for auto and for an author size,
+  // including declarations in a closed slot. Verify the exposed flow gap.
+  // Require a difference beyond the rounding of the three offset metrics.
+  if (!Number.isInteger(margin) || Math.abs(margin) <= 3) return false
+  const offsetParent = metric(source, 'offsetParent')
+  if (!offsetParent) return false
+  const bottom = metric(source, 'offsetTop') + metric(source, 'offsetHeight')
+  let current: Element = source
+  for (;;) {
+    const parent = nodeProperty(current, 'parentElement')
+    if (
+      !parent ||
+      elementProperty(parent, 'namespaceURI') !== 'http://www.w3.org/1999/xhtml'
+    )
+      return false
+    const own = computed(current)
+    const parentStyle = computed(parent)
+    if (
+      value(own, 'position') !== 'static' ||
+      number(own, 'margin-bottom') !== 0 ||
+      !['block', 'flow-root'].includes(value(parentStyle, 'display')) ||
+      value(parentStyle, 'writing-mode') !== 'horizontal-tb' ||
+      ['column-count', 'column-width'].some(
+        (name) => !['', 'auto'].includes(value(parentStyle, name)),
       )
-    })
-  const visitSheet = (sheet: CSSStyleSheet): boolean => {
-    if (visited.has(sheet)) return true
-    visited.add(sheet)
-    return visitRules(readDOMProperty(sheet, 'cssRules'), false)
-  }
-  try {
-    const sheets = [
-      ...copyDOMCollection(readDocumentProperty(doc, 'styleSheets')),
-      ...copyDOMCollection(
-        readDocumentProperty(doc, 'adoptedStyleSheets') || [],
-      ),
-    ]
-    return sheets.every(visitSheet) ? selectors : null
-  } catch {
-    // CSSOM cannot read some cross-origin sheets. Their cascade is unknown.
-    return null
+    )
+      return false
+    // An inline box can be shifted within an anonymous line box even when
+    // no end margin adjoins it. Only a normal block supplies this evidence.
+    for (
+      let next = nodeProperty(current, 'nextSibling');
+      next;
+      next = nodeProperty(next, 'nextSibling')
+    ) {
+      const type = nodeProperty(next, 'nodeType')
+      if (type === Node.TEXT_NODE && textHasLine(next, parentStyle))
+        return false
+      if (type !== Node.ELEMENT_NODE) continue
+      const following = next as Element
+      const followingStyle = computed(following)
+      const position = value(followingStyle, 'position')
+      const display = value(followingStyle, 'display')
+      if (display === 'none' || ['absolute', 'fixed'].includes(position))
+        continue
+      if (
+        display !== 'block' ||
+        position !== 'static' ||
+        value(followingStyle, 'writing-mode') !== 'horizontal-tb' ||
+        value(followingStyle, 'float') !== 'none' ||
+        value(followingStyle, 'clear') !== 'none' ||
+        number(followingStyle, 'margin-top') !== 0 ||
+        elementProperty(following, 'namespaceURI') !==
+          'http://www.w3.org/1999/xhtml' ||
+        elementProperty(following, 'firstElementChild') ||
+        !['none', 'normal'].includes(
+          value(computed(following, '::before'), 'content'),
+        ) ||
+        metric(following, 'offsetHeight') === 0
+      )
+        return false
+      return (
+        metric(following, 'offsetParent') === offsetParent &&
+        metric(following, 'offsetTop') - bottom === margin
+      )
+    }
+    if (
+      plan.roots.has(parent) ||
+      value(parentStyle, 'display') !== 'block' ||
+      value(parentStyle, 'clear') !== 'none' ||
+      value(parentStyle, 'float') !== 'none' ||
+      value(parentStyle, 'contain') !== 'none' ||
+      value(parentStyle, 'overflow-x') !== 'visible' ||
+      value(parentStyle, 'overflow-y') !== 'visible' ||
+      ['border-bottom-width', 'padding-bottom', 'min-height'].some(
+        (name) => number(parentStyle, name) !== 0,
+      ) ||
+      afterBox(parent, computed) ||
+      metric(parent, 'offsetParent') !== offsetParent ||
+      metric(parent, 'offsetTop') + metric(parent, 'offsetHeight') !== bottom
+    )
+      return false
+    current = parent
   }
 }
 
-function computedAuto(
+function canRestoreAuto(
   source: HTMLElement,
-  doc: Document,
+  margin: number,
   plan: NestedBlockSizePlan,
+  computed: (element: Element, pseudo?: string) => CSSStyleDeclaration,
 ) {
   const map = Object.getOwnPropertyDescriptor(
     Element.prototype,
     'computedStyleMap',
   )?.value as Element['computedStyleMap'] | undefined
+  if (!map) return observedEndMargin(source, margin, plan, computed)
   try {
-    if (map) {
-      const computed = Reflect.apply(map, source, [])
-      return sizes.every((name) => {
-        const size = readDOMMethod(computed, 'get')(name)
-        return size && readDOMMethod(size, 'toString')() === 'auto'
-      })
-    }
-    // Without Typed OM (Firefox), only infer the UA default when no author
-    // sizing rule can apply. A declared size can equal the used auto size.
-    const getAnimations = Object.getOwnPropertyDescriptor(
-      Element.prototype,
-      'getAnimations',
-    )?.value as Element['getAnimations'] | undefined
-    if (
-      nodeRoot(source) !== doc ||
-      hasConstrainingSize(elementStyle(source)) ||
-      !getAnimations ||
-      Reflect.apply(getAnimations, source, []).length
-    )
-      return false
-    if (!plan.sizingSelectors.has(doc))
-      plan.sizingSelectors.set(doc, sizingSelectors(doc))
-    return plan.sizingSelectors
-      .get(doc)
-      ?.every(
-        (selector) =>
-          !Reflect.apply(Element.prototype.matches, source, [selector]),
-      )
+    const style = Reflect.apply(map, source, [])
+    return sizes.every((name) => {
+      const size = readDOMMethod(style, 'get')(name)
+      return size && readDOMMethod(size, 'toString')() === 'auto'
+    })
   } catch {
     return false
   }
@@ -128,16 +167,10 @@ function adjoiningChild(
     child = nodeProperty(child, 'previousSibling')
   ) {
     const type = nodeProperty(child, 'nodeType')
-    if (type === Node.TEXT_NODE) {
-      const text = nodeProperty(child, 'textContent') || ''
-      if (
-        /[^\t\n\f\r ]/.test(text) ||
-        (text && !['normal', 'nowrap'].includes(value(style, 'white-space')))
-      )
-        return
-    } else if (type === Node.ELEMENT_NODE) {
+    if (type === Node.TEXT_NODE && textHasLine(child, style)) return
+    if (type === Node.ELEMENT_NODE) {
       const end = ends.get(child as Element)
-      if (end === 'adjoining') return child as Element
+      if (typeof end === 'number') return child as Element
       if (end !== 'boxless') return
     }
   }
@@ -171,7 +204,8 @@ export function preserveNestedBlockSize(
 
   // Reuse the style already read during child cloning. Most boxes have no
   // adjoining end at all and need no source layout or stylesheet reads.
-  if (parseFloat(get('margin-bottom'))) plan.ends.set(source, 'adjoining')
+  const ownMargin = parseFloat(get('margin-bottom'))
+  if (ownMargin) plan.ends.set(source, ownMargin)
   if (display !== 'block') return
   const child = adjoiningChild(source, style, plan.ends)
   if (!child) return
@@ -220,8 +254,12 @@ export function preserveNestedBlockSize(
     if (parentDisplay !== 'contents') break
     parent = getStyleParent(parent)
   }
-  const after = value(computed(source, '::after'), 'content')
-  if (!['none', 'normal'].includes(after) || !computedAuto(source, doc, plan))
+  const margin = plan.ends.get(child)
+  if (
+    typeof margin !== 'number' ||
+    afterBox(source, computed) ||
+    !canRestoreAuto(source, margin, plan, computed)
+  )
     return
   const target = elementStyle(copy)
   sizes.forEach((name) => {
@@ -231,5 +269,5 @@ export function preserveNestedBlockSize(
       readDOMMethod(target, 'getPropertyPriority')(name),
     )
   })
-  plan.ends.set(source, 'adjoining')
+  plan.ends.set(source, ownMargin || margin)
 }

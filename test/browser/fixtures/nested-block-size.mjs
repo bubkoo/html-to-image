@@ -1,6 +1,8 @@
 export const nestedBlockSizeModes = [
   'auto',
   'nested-auto',
+  'closed-slot-fixed',
+  'negative-end',
   'inline-auto',
   'stylesheet-auto',
   'mixed-fixed-important',
@@ -25,6 +27,10 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
       </div>
       <div id="indicator" style="width:80px;height:12px;background:#f00000"></div>
     `
+  if (mode === 'closed-slot-fixed') {
+    fixture.attachShadow({ mode: 'closed' }).innerHTML =
+      '<style>::slotted(#wrapper) { block-size:70px }</style><slot></slot>'
+  }
   const wrapper = fixture.querySelector('#wrapper')
   const indicator = fixture.querySelector('#indicator')
   const styles = document.createElement('style')
@@ -44,6 +50,7 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
   document.body.append(fixture)
   try {
     const paragraph = wrapper.querySelector('p')
+    if (mode === 'negative-end') paragraph.style.marginBottom = '-16px'
     paragraph.scrollTop = 35
     const markup = fixture.outerHTML
     const sourceTop =

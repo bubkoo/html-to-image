@@ -222,7 +222,7 @@ export function prepareRootLayout(source: HTMLElement): RootLayoutPlan {
     independentRoot: root.item && root.block,
     nestedBlockSize: {
       ends: new WeakMap(),
-      sizingSelectors: new WeakMap(),
+      roots: new WeakSet([source]),
     },
     cascade,
     visibility: prepareContentVisibility(source),
