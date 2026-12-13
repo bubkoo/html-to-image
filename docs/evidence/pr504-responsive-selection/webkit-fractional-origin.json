@@ -1,0 +1,296 @@
+{
+  "scope": "macOS WebKit 27.2 with native DPR 2 or 3 and fully visible, untransformed fixed root contain PNG/JPEG images that already qualify for the private device grid.",
+  "cause": "Dropping the source origin changed which device pixels WebKit used to lay out and snap the fitted bitmap. An SVG translation can arrive after that layout decision and preserve the error.",
+  "fix": "Apply the source device phase as private CSS layout margins and crop the integer-aligned interior back to the original width and height.",
+  "nativeCropRule": "Use the element interior in the same full-device screenshot after distinguishing the surrounding magenta pixels. A locator screenshot of a fractional CSS box can enclose extra outer pixels.",
+  "baseline": "2283c5f68b0265c277da1d4ae5b8cb947cb00ae1",
+  "testedPatch": "84d00777203c276b05178fdad7a6e3e3762c732e",
+  "integratedRuntime": {
+    "head": "5d0df703480230c95fdcd7393739c3ee663a623a",
+    "srcTree": "47a60c4c80fcf278499fdd69779c03687f0e3579",
+    "umdSHA256": "30915fb701f72540a7a72990cc0bdc6d56ddf085537cffa0146a7b0072c3e4f7",
+    "baselineUMD_SHA256": "425cdbd45d3ffa091b5365d3b57f5d16870c1e2e99854a6d7ad0bf96273a0341"
+  },
+  "focusedChecks": {
+    "baselineMacWebKitWarmRegressionFailures": 4,
+    "threeEngineSourcePassed": 69,
+    "threeEngineBuiltPackagePassed": 24,
+    "sameOutputAPNGControls": 4,
+    "sameOutputOtherControls": 54
+  },
+  "sameNativeScreenshots": [
+    {
+      "dpr": 2,
+      "case": "integer",
+      "sourceBox": [
+        16,
+        12,
+        52,
+        47
+      ],
+      "nativeCrop": [
+        32,
+        24,
+        104,
+        94
+      ],
+      "nativePNG_SHA256": "bba6cfb1faf94a297983e634d8664e9e4079175a6febf233f6b4684432382b09",
+      "previousNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0,
+      "privateMargin": [
+        "0px",
+        "0px"
+      ],
+      "drawImageDestination": [
+        0,
+        0,
+        104,
+        94
+      ]
+    },
+    {
+      "dpr": 2,
+      "case": "quarter",
+      "sourceBox": [
+        96.25,
+        12.25,
+        52,
+        47
+      ],
+      "nativeCrop": [
+        193,
+        25,
+        104,
+        94
+      ],
+      "nativePNG_SHA256": "40d345c141fce487042ef2140a0d302974cbc665e2194e104f1dd7ce933375b4",
+      "previousNativeDifferentChannels": 17032,
+      "candidateNativeDifferentChannels": 0,
+      "privateMargin": [
+        "0.25px",
+        "0.25px"
+      ],
+      "drawImageDestination": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "dpr": 2,
+      "case": "offset",
+      "sourceBox": [
+        176.125,
+        12.21875,
+        52,
+        47
+      ],
+      "nativeCrop": [
+        352,
+        24,
+        104,
+        94
+      ],
+      "nativePNG_SHA256": "83b10754b8b12e7032717839aebd132f2ce410d60523727251449b937c8e8761",
+      "previousNativeDifferentChannels": 16993,
+      "candidateNativeDifferentChannels": 0,
+      "privateMargin": [
+        "0.125px",
+        "0.21875px"
+      ],
+      "drawImageDestination": [
+        0,
+        0
+      ]
+    },
+    {
+      "dpr": 3,
+      "case": "integer",
+      "sourceBox": [
+        16,
+        12,
+        52,
+        47
+      ],
+      "nativeCrop": [
+        48,
+        36,
+        156,
+        141
+      ],
+      "nativePNG_SHA256": "4d2b278b33141575508a6e1ef49d7dcf6cde1f67093b225b5929f3b1457f1e2a",
+      "previousNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0,
+      "privateMargin": [
+        "0px",
+        "0px"
+      ],
+      "drawImageDestination": [
+        0,
+        0,
+        156,
+        141
+      ]
+    },
+    {
+      "dpr": 3,
+      "case": "quarter",
+      "sourceBox": [
+        96.25,
+        12.25,
+        52,
+        47
+      ],
+      "nativeCrop": [
+        289,
+        37,
+        156,
+        141
+      ],
+      "nativePNG_SHA256": "d2aa9a3580e3e7801e484a86c8382e880c2f1892ccee10c7b3ea1d1fa850202e",
+      "previousNativeDifferentChannels": 39498,
+      "candidateNativeDifferentChannels": 0,
+      "privateMargin": [
+        "0.25px",
+        "0.25px"
+      ],
+      "drawImageDestination": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "dpr": 3,
+      "case": "offset",
+      "sourceBox": [
+        176.125,
+        12.21875,
+        52,
+        47
+      ],
+      "nativeCrop": [
+        528,
+        37,
+        156,
+        141
+      ],
+      "nativePNG_SHA256": "d2aa9a3580e3e7801e484a86c8382e880c2f1892ccee10c7b3ea1d1fa850202e",
+      "previousNativeDifferentChannels": 39498,
+      "candidateNativeDifferentChannels": 0,
+      "privateMargin": [
+        "0.125px",
+        "0.21875px"
+      ],
+      "drawImageDestination": [
+        0,
+        -1
+      ]
+    }
+  ],
+  "sameOutputFallbackCases": [
+    {
+      "dpr": 2,
+      "case": "negative",
+      "sourceBox": [
+        -0.25,
+        74.25,
+        52,
+        47
+      ],
+      "previousCandidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "onClone",
+      "sourceBox": [
+        96.25,
+        74.25,
+        52,
+        47
+      ],
+      "previousCandidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "scrollClip",
+      "sourceBox": [
+        176.25,
+        73.25,
+        52,
+        47
+      ],
+      "previousCandidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "transform",
+      "sourceBox": [
+        16.25,
+        135.25,
+        52,
+        47
+      ],
+      "previousCandidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "negative",
+      "sourceBox": [
+        -0.25,
+        74.25,
+        52,
+        47
+      ],
+      "previousCandidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "onClone",
+      "sourceBox": [
+        96.25,
+        74.25,
+        52,
+        47
+      ],
+      "previousCandidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "scrollClip",
+      "sourceBox": [
+        176.25,
+        73.25,
+        52,
+        47
+      ],
+      "previousCandidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "transform",
+      "sourceBox": [
+        16.25,
+        135.25,
+        52,
+        47
+      ],
+      "previousCandidateDifferentChannels": 0
+    }
+  ],
+  "compositionControls": {
+    "originAndNativeCropMatchWithWillChangeAndZeroBlur": true,
+    "exampleOpacity": 0.999,
+    "transparentOpacityControlExact": true,
+    "opaqueAncestorCompositeMaxDifference": 1,
+    "scope": "The residual matches the difference between the layered native control and the ordinary native control."
+  },
+  "rawReceiptSHA256": {
+    "phase-pairs.json": "4fba51161335f5c90223adc490e38382350c203d31950b8c4b633e743b85c3bb",
+    "measure.json": "87f8ec2e7c00bd9fcb08e044193dbc2cd3c1e0b3c3a46f7c358585d7bc09a65a",
+    "replay-phase.json": "b0d835c33986a556dbb286f614844f47855bf24e8aabaf6b61d18a2f752c3366",
+    "ancestor-composition.json": "165148cebd90ad42595a566537eefcba834669443a75bc50b836efa8bc62884b",
+    "static-apng-boundary-receipt.json": "af85c6ff3d9030a4376668fd2826655276f7b18cbcaa1e0b7429a6f5462d5f3d",
+    "static-scope-controls-receipt.json": "d5531c41ef2ea175a3e40e331ec9ccaf1f46ec1eb4aa809b72867d164c9000d0",
+    "before-package.log": "9305bcd567aef6ec7449262a4ff65d6c21da4a90b7f2615200a3f02a19d06274",
+    "after-package.log": "b6da7562a37d14417165d7138dc07b34cde4a2a597d184d8aefb4a7bba818295"
+  }
+}

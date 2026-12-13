@@ -302,9 +302,10 @@
         "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json",
         "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json",
         "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json",
-        "docs/evidence/pr504-responsive-selection/webkit-bitmap-cache.json"
+        "docs/evidence/pr504-responsive-selection/webkit-bitmap-cache.json",
+        "docs/evidence/pr504-responsive-selection/webkit-fractional-origin.json"
       ],
-      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 的实色、纹理和 JPEG 均有冷、热缓存的原生零差用例。自动盒、固有密度、WebKit 分数起点和 contain/cover 选图真机仍有独立验收。",
+      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存和完全可见根图的分数起点。负坐标、滚动裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -1847,5 +1848,19 @@
       "docs/evidence/pr504-responsive-selection/webkit-bitmap-cache.json",
       "docs/evidence/pr451-firefox-paused-frame.json"
     ]
+  },
+  "currentSourceGCWitness": {
+    "run": "https://github.com/bubkoo/html-to-image/actions/runs/49159226457",
+    "head": "2283c5f68b0265c277da1d4ae5b8cb947cb00ae1",
+    "sourceTree": "f4546108d1d11ead6e0f0dc7a2a0dc2ed2320eb6",
+    "scope": "current",
+    "case": "04-patched-hook1",
+    "sourceFilesMatchedBeforeAndAfter": 45,
+    "testExitCode": 0,
+    "firefoxArchiveRestored": true,
+    "cssAnimationPrimaryPairsPassed": 4,
+    "heapRequests": 0,
+    "inputIdentitySHA256": "c02761159f29d0647ef1f77007b88f3b31de34a5829c97d7051f51ff81e6849d",
+    "summarySHA256": "744cc65a84db80aa34838779c18e369d20604138e85e98f37ab4a7f008bb8bfd"
   }
 }
