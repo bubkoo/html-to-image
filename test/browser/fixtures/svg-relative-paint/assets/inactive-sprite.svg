@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <style>rect.inactive{fill:url(/test/browser/fixtures/svg-relative-paint/sprite.svg#paint)!important}</style>
+  <symbol id="inactive-important" viewBox="0 0 20 20"><rect width="20" height="20" fill="url(sprite.svg#paint) purple"/></symbol>
+</svg>

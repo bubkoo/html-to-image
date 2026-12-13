@@ -95,6 +95,10 @@ test.each([
   'attribute-override',
   'inline-override',
   'inline-important',
+  'cross-document-attribute-override',
+  'cross-document-inline-override',
+  'inactive-important',
+  'xml-base-same-file',
 ])(
   'parent API preserves HTTP source document paint base for %s',
   async (kind) => {

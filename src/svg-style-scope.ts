@@ -15,6 +15,12 @@ import {
   relativePaintRules,
 } from './svg-relative-paint.js'
 import {
+  detectStylesheetPaint,
+  freezeStylesheetPaint,
+  stylesheetPaintRules,
+  type StylesheetPaintRules,
+} from './svg-stylesheet-paint.js'
+import {
   rewriteSVGStyleURLs,
   type SVGImportPolicy,
   type SVGLayerPolicy,
@@ -28,6 +34,7 @@ export interface SVGStylePolicy extends SVGImportPolicy {
   whole: boolean
   fragment?: 'file' | 'page'
   relativePaint?: 'file' | 'page'
+  stylesheetCrossDocumentPaint?: boolean
 }
 
 type SVGPageStyleSnapshot = (() => string) & { readonly complete: boolean }
@@ -255,6 +262,7 @@ export async function detectSVGStylePolicy(
   reportFragmentError?: (error: unknown) => void,
   reportRelativePaintError?: (error: unknown) => void,
   measureRelativePaint = false,
+  reportStylesheetPaintError?: (error: unknown) => void,
 ): Promise<SVGStylePolicy> {
   const widths: number[] = []
   for (let index = 0; index < 4; index++) {
@@ -354,12 +362,25 @@ export async function detectSVGStylePolicy(
       reportRelativePaintError?.(error)
     }
   }
+  let stylesheetCrossDocumentPaint: boolean | undefined
+  if (measureRelativePaint && widths[0] === 1 && widths[1] !== 1) {
+    try {
+      stylesheetCrossDocumentPaint = await detectStylesheetPaint(
+        document,
+        check,
+      )
+    } catch (error) {
+      check()
+      reportStylesheetPaintError?.(error)
+    }
+  }
   return {
     file: widths[0] === 1,
     page: widths[1] === 1,
     whole: widths[3] === 21,
     fragment,
     relativePaint,
+    stylesheetCrossDocumentPaint,
     ...imports,
   }
 }
@@ -534,6 +555,7 @@ export function createSVGStyleEnvironment(
       reportFragmentError?: (error: unknown) => void,
       reportRelativePaintError?: (error: unknown) => void,
       measureRelativePaint = false,
+      reportStylesheetPaintError?: (error: unknown) => void,
     ): Promise<SVGStylePolicy> {
       const document = await this.getDocument(true)
       try {
@@ -544,6 +566,7 @@ export function createSVGStyleEnvironment(
           reportFragmentError,
           reportRelativePaintError,
           measureRelativePaint,
+          reportStylesheetPaintError,
         )
       } finally {
         lockResources(document)
@@ -685,6 +708,7 @@ export async function freezeSVGFragmentStyles(
   reportFontError: (error: unknown) => void,
   prepareFileStyle: (text: string) => Promise<SVGFileStyleSnapshot>,
   fileBase: (node: Element) => string,
+  fileURL?: string,
 ) {
   const view = (readDocumentProperty(document, 'defaultView') ||
     window) as Window & typeof globalThis
@@ -743,6 +767,7 @@ export async function freezeSVGFragmentStyles(
   )
   const shadow = readDOMMethod(container, 'attachShadow')({ mode: 'open' })
   let paintRules = relativePaintRules()
+  let stylesheetRules: StylesheetPaintRules | undefined
   if (policy.file || policy.page) {
     const sheet = new (readDOMProperty(view, 'CSSStyleSheet'))()
     let css = policy.page
@@ -769,12 +794,17 @@ export async function freezeSVGFragmentStyles(
             return media && media !== 'all' ? `@media ${media}{${text}}` : text
           })
           .join('\n')
+    // Identify flat file CSS before preparing imports and cascade layers.
+    const canFreezeStylesheetPaint =
+      !policy.page &&
+      policy.stylesheetCrossDocumentPaint === false &&
+      !css.includes('@')
     let complete = pageStyles.complete
     if (!policy.page) {
       const prepared = await prepareFileStyle(css)
       css = prepared.text
       complete = prepared.complete
-      if (policy.relativePaint === 'file') {
+      if (policy.relativePaint === 'file' || canFreezeStylesheetPaint) {
         complete =
           complete &&
           !readDOMMethod(
@@ -793,6 +823,10 @@ export async function freezeSVGFragmentStyles(
       paintRules = relativePaintRules(sheet)
       // An unavailable stylesheet might override the authored paint.
       if (!complete) paintRules.unknown = true
+    }
+    if (canFreezeStylesheetPaint && complete) {
+      const rules = stylesheetPaintRules(sheet)
+      if (!rules.unknown) stylesheetRules = rules
     }
     const removeFontFaces = (parent: CSSStyleSheet | CSSGroupingRule) => {
       for (
@@ -834,8 +868,10 @@ export async function freezeSVGFragmentStyles(
     'append',
   )(container)
   try {
-    const originals =
+    const rebaseRelativePaint =
       policy.relativePaint === 'file' && !paintRules.unknown
+    const originals =
+      rebaseRelativePaint || stylesheetRules
         ? [
             original,
             ...copyDOMCollection(
@@ -917,15 +953,26 @@ export async function freezeSVGFragmentStyles(
           !animated &&
           originalNode &&
           originals.length === sources.length
-        )
-          value = rebaseSVGRelativePaint(
-            value,
-            source,
-            originalNode,
-            name,
-            () => fileBase(originalNode),
-            paintRules,
-          )
+        ) {
+          if (rebaseRelativePaint)
+            value = rebaseSVGRelativePaint(
+              value,
+              source,
+              originalNode,
+              name,
+              () => fileBase(originalNode),
+              paintRules,
+            )
+          if (name === 'fill' && stylesheetRules && fileURL)
+            value = freezeStylesheetPaint(
+              value,
+              source,
+              originalNode,
+              name,
+              fileURL,
+              stylesheetRules,
+            )
+        }
         readDOMMethod(readDOMProperty(target, 'style'), 'setProperty')(
           name,
           value,

@@ -380,6 +380,18 @@ async function runSVGReferences(state: SVGReferenceState) {
           )
         },
         true,
+        (error) => {
+          state.check()
+          loader.warn(
+            Object.freeze({
+              code: 'resource-error',
+              resource: 'external-svg-stylesheet-paint-probe',
+              message:
+                'Native SVG stylesheet paint could not be measured; retaining existing URLs: ' +
+                (error instanceof Error ? error.message : String(error)),
+            }),
+          )
+        },
       )
       .catch((error) => {
         state.check()
@@ -667,6 +679,7 @@ async function runSVGReferences(state: SVGReferenceState) {
             return { text: prepared, complete }
           },
           (node) => baseFor(node, scope),
+          scope.url,
         ),
       )
     }

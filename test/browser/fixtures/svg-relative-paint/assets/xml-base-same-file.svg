@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:base="assets/">
+  <defs><pattern id="paint" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="red"/></pattern></defs>
+  <style>rect[id^="same-"]{fill:url(/test/browser/fixtures/svg-relative-paint/assets/xml-base-same-file.svg#paint)!important}</style>
+  <symbol id="xml-base-same-file" viewBox="0 0 20 20"><rect id="same-response" width="20" height="20" fill="url(/test/browser/fixtures/svg-relative-paint/assets/xml-base-same-file.svg#paint)"/></symbol>
+</svg>
