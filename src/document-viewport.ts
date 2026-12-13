@@ -1,4 +1,4 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import { readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type { Options } from './types.js'
 
@@ -8,8 +8,11 @@ function setOverflow(style: CSSStyleDeclaration, x: string, y: string) {
   const remove = readDOMMethod(style, 'removeProperty')
   remove('overflow-inline')
   remove('overflow-block')
-  writeDOMProperty(style, 'overflowX', x)
-  writeDOMProperty(style, 'overflowY', y)
+  // Retained author styles can declare the pre-propagation values important.
+  // A later inline option or callback can still replace these declarations.
+  const set = readDOMMethod(style, 'setProperty')
+  set('overflow-x', x, 'important')
+  set('overflow-y', y, 'important')
 }
 
 function viewportOverflow(value: string) {
@@ -88,10 +91,14 @@ export function normalizeDocumentViewport(
   // cloned HTML is inside an SVG and has no viewport to receive those values.
   const bodyX = bodyValue('overflow-x')
   const bodyY = bodyValue('overflow-y')
+  const bodyNeedsReset = bodyX !== 'visible' || bodyY !== 'visible'
+  // A body onCloneNode hook has already run when the root is decorated.
+  if (bodyNeedsReset && options.onCloneNode) return
+
   const rootStyle = readDOMProperty(copy, 'style')
   const bodyStyle = readDOMProperty(clonedBody, 'style')
   setOverflow(rootStyle, viewportOverflow(bodyX), viewportOverflow(bodyY))
-  if (bodyX !== 'visible' || bodyY !== 'visible') {
+  if (bodyNeedsReset) {
     setOverflow(bodyStyle, 'visible', 'visible')
   }
 

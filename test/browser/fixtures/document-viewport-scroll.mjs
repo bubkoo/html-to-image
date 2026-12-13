@@ -55,6 +55,8 @@ async function captureStyles(renderer, node, options) {
       ],
       rootTag: root.localName,
       overflowY: root.style.overflowY,
+      overflowPriority: root.style.getPropertyPriority('overflow-y'),
+      bodyOverflowY: body?.style.overflowY ?? null,
       rootBackground: root.style.backgroundColor,
       bodyBackground: body?.style.backgroundColor ?? null,
     }
@@ -73,8 +75,9 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
   )
   const horizontal = kind === 'horizontal'
   const bodyOverflow =
-    kind === 'body-hidden' ? 'overflow:hidden;height:80px' : ''
+    kind === 'body-hidden' ? 'overflow:hidden!important;height:80px' : ''
   frame.srcdoc = `<!doctype html><meta charset="utf-8"><style>
+    ${bodyOverflow ? 'html{overflow:visible!important}' : ''}
     body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow}}
     ${scrollbar}
   </style>${horizontal ? row : bodyContent}`
@@ -150,6 +153,13 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
         onClone({ root }) {
           root.style.overflowY = 'scroll'
           root.style.backgroundColor = 'cyan'
+        },
+      })
+    } else if (kind === 'body-hidden') {
+      result.bodyCallback = await captureStyles(renderer, source, {
+        ...dimensions,
+        onCloneNode(original, copy) {
+          if (original === doc.body) copy.style.overflowY = 'scroll'
         },
       })
     }

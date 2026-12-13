@@ -1951,14 +1951,18 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         })
         expect(result.options).toMatchObject({
           overflowY: 'hidden',
+          overflowPriority: '',
           rootBackground: 'magenta',
           bodyBackground: 'rgb(221, 238, 136)',
         })
         expect(result.callback).toMatchObject({
           overflowY: 'scroll',
+          overflowPriority: '',
           rootBackground: 'cyan',
           bodyBackground: 'rgb(221, 238, 136)',
         })
+      } else if (kind === 'body-hidden') {
+        expect(result.bodyCallback.bodyOverflowY).toBe('scroll')
       }
     })
   })

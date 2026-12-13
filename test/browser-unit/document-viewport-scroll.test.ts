@@ -34,14 +34,18 @@ test.each(['styled', 'horizontal', 'body-hidden'])(
       })
       expect(result.options).toMatchObject({
         overflowY: 'hidden',
+        overflowPriority: '',
         rootBackground: 'magenta',
         bodyBackground: 'rgb(221, 238, 136)',
       })
       expect(result.callback).toMatchObject({
         overflowY: 'scroll',
+        overflowPriority: '',
         rootBackground: 'cyan',
         bodyBackground: 'rgb(221, 238, 136)',
       })
+    } else if (kind === 'body-hidden') {
+      expect(result.bodyCallback.bodyOverflowY).toBe('scroll')
     }
   },
 )
