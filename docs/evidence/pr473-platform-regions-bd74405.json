@@ -1,0 +1,2126 @@
+{
+  "originalReceiptSHA256": "9b80d3193834f0b73cf6629b1fde714188e6487f38030680a10d80f4e984eb2a",
+  "pr": 473,
+  "historicalHead": "0b677d591b33c4a92d854095e6935bba0db34ce3",
+  "master": "bd7440549d5cc876d64d6044c21819c28c47a63a",
+  "masterTree": "9d465c4c04da203b8943d3c9e9f7c128a5af8052",
+  "umdSHA256": "7a2a88556538238ff167cb6b74e8eb71a83b151dca1cffa1580c0ddc3dff6eb1",
+  "scope": "Local macOS browser comparison of unchanged production UMD. Origin-clean exact region output and source-side raster bounds are independent criteria.",
+  "result": {
+    "status": "No tested path establishes exact crossover pixels and raster allocation bounded to the region across the three engines.",
+    "canvasPattern": "Physically resized SVG retaining the original viewBox with an integer translation and no-repeat matches all 32 Chromium/Firefox transparent and opaque DPR1/2 regions. WebKit rejects all 16 readbacks. Native Chromium renderer creates one whole-source discardable allocation after fill in both normal canvas readback modes, even though the output SkSurface remains one tile.",
+    "rectangularDraw": "Drawing the full SVG translated into the destination clip gives the same channel comparisons as using a source rectangle in this gradient fixture. The Firefox witness meets pixel equality. Chromium and WebKit show seams.",
+    "cropDecode": "Chromium already-decoded HTMLImageElement carrying foreignObject exports throws at bitmap readback for data URL, Blob URL and locally mocked same-origin HTTP. The same API and same origin correctly crop a pure SVG. Direct SVG Blob input fails, and ImageDecoder does not support SVG in these builds.",
+    "htmlInCanvas": "Chrome 158 drawable cold clone within a region-sized canvas using preserveElementGeometry shows channel differences in all four gradient and DPR combinations.",
+    "limits": "Discardable allocation bytes are captured after draw/readback. They are not total RSS, a peak sampling guarantee, or a claim about full-source allocation in other engines. The flat-band memory fixture has known piecewise-constant pixels and does not establish arbitrary scene equivalence."
+  },
+  "exactGradientPixelTest": {
+    "cssSource": [
+      262,
+      214
+    ],
+    "regionsCSS": [
+      [
+        0,
+        0,
+        131,
+        107
+      ],
+      [
+        131,
+        0,
+        131,
+        107
+      ],
+      [
+        0,
+        107,
+        131,
+        107
+      ],
+      [
+        131,
+        107,
+        131,
+        107
+      ]
+    ],
+    "reference": "All raw RGBA channels of UMD capture.toImageData whole output, including its exact private input SVG when selected.",
+    "rows": [
+      {
+        "browser": "chromium",
+        "version": "156.0.8078.4",
+        "dpr": 1,
+        "paint": "opaque",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          262,
+          214
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": false,
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              16234,
+              14268,
+              7386
+            ],
+            "totalChannels": 37888
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              16234,
+              14268,
+              7386
+            ],
+            "totalChannels": 37888
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              16234,
+              14268,
+              7386
+            ],
+            "totalChannels": 37888
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              16234,
+              14268,
+              7386
+            ],
+            "totalChannels": 37888
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              0,
+              43188,
+              38120,
+              39511
+            ],
+            "totalChannels": 120819
+          }
+        }
+      },
+      {
+        "browser": "chromium",
+        "version": "156.0.8078.4",
+        "dpr": 1,
+        "paint": "translucent",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          262,
+          214
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": false,
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              16286,
+              14234,
+              7437
+            ],
+            "totalChannels": 37957
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              16286,
+              14234,
+              7437
+            ],
+            "totalChannels": 37957
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              16286,
+              14234,
+              7437
+            ],
+            "totalChannels": 37957
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              16286,
+              14234,
+              7437
+            ],
+            "totalChannels": 37957
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              0,
+              43188,
+              38095,
+              39510
+            ],
+            "totalChannels": 120793
+          }
+        }
+      },
+      {
+        "browser": "chromium",
+        "version": "156.0.8078.4",
+        "dpr": 2,
+        "paint": "opaque",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          524,
+          428
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": false,
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              16256,
+              14269,
+              7395
+            ],
+            "totalChannels": 37920
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              37501,
+              38332,
+              35305,
+              35583
+            ],
+            "totalChannels": 146721
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              16256,
+              14269,
+              7395
+            ],
+            "totalChannels": 37920
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              16256,
+              14269,
+              7395
+            ],
+            "totalChannels": 37920
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              16256,
+              14269,
+              7395
+            ],
+            "totalChannels": 37920
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              0,
+              172645,
+              152368,
+              157921
+            ],
+            "totalChannels": 482934
+          }
+        }
+      },
+      {
+        "browser": "chromium",
+        "version": "156.0.8078.4",
+        "dpr": 2,
+        "paint": "translucent",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          524,
+          428
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": false,
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              16234,
+              14325,
+              7362
+            ],
+            "totalChannels": 37921
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              46316,
+              48338,
+              45954,
+              43793
+            ],
+            "totalChannels": 184401
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              16234,
+              14325,
+              7362
+            ],
+            "totalChannels": 37921
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              16234,
+              14325,
+              7362
+            ],
+            "totalChannels": 37921
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              16234,
+              14325,
+              7362
+            ],
+            "totalChannels": 37921
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              0,
+              172636,
+              152294,
+              157918
+            ],
+            "totalChannels": 482848
+          }
+        }
+      },
+      {
+        "browser": "firefox",
+        "version": "157.0",
+        "dpr": 1,
+        "paint": "opaque",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          262,
+          214
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": false,
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              38451,
+              43200,
+              38116,
+              39508
+            ],
+            "totalChannels": 159275
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              38451,
+              43200,
+              38116,
+              39508
+            ],
+            "totalChannels": 159275
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              38451,
+              43200,
+              38116,
+              39508
+            ],
+            "totalChannels": 159275
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              0,
+              43200,
+              38116,
+              39508
+            ],
+            "totalChannels": 120824
+          }
+        }
+      },
+      {
+        "browser": "firefox",
+        "version": "157.0",
+        "dpr": 1,
+        "paint": "translucent",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          262,
+          214
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": false,
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              43457,
+              43199,
+              38097,
+              39508
+            ],
+            "totalChannels": 164261
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              43457,
+              43199,
+              38097,
+              39508
+            ],
+            "totalChannels": 164261
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              43457,
+              43199,
+              38097,
+              39508
+            ],
+            "totalChannels": 164261
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              0,
+              43199,
+              38097,
+              39508
+            ],
+            "totalChannels": 120804
+          }
+        }
+      },
+      {
+        "browser": "firefox",
+        "version": "157.0",
+        "dpr": 2,
+        "paint": "opaque",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          524,
+          428
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": false,
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              41824,
+              48116,
+              26206,
+              41303
+            ],
+            "totalChannels": 157449
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              34828,
+              26171,
+              58351,
+              30573
+            ],
+            "totalChannels": 149923
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              34828,
+              26171,
+              58351,
+              30573
+            ],
+            "totalChannels": 149923
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              34828,
+              26171,
+              58351,
+              30573
+            ],
+            "totalChannels": 149923
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              0,
+              171898,
+              153060,
+              157229
+            ],
+            "totalChannels": 482187
+          }
+        }
+      },
+      {
+        "browser": "firefox",
+        "version": "157.0",
+        "dpr": 2,
+        "paint": "translucent",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          524,
+          428
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": false,
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              56542,
+              50456,
+              86547,
+              51389
+            ],
+            "totalChannels": 244934
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              35913,
+              39085,
+              47003,
+              33856
+            ],
+            "totalChannels": 155857
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              35913,
+              39085,
+              47003,
+              33856
+            ],
+            "totalChannels": 155857
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              35913,
+              39085,
+              47003,
+              33856
+            ],
+            "totalChannels": 155857
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalChannels": 0
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              0,
+              171887,
+              152981,
+              157223
+            ],
+            "totalChannels": 482091
+          }
+        }
+      },
+      {
+        "browser": "webkit",
+        "version": "27.2",
+        "dpr": 1,
+        "paint": "opaque",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          262,
+          214
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": {
+          "error": "TypeError",
+          "message": "Image type is not supported"
+        },
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              13167,
+              12013,
+              10717
+            ],
+            "totalChannels": 35897
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              13167,
+              12013,
+              10717
+            ],
+            "totalChannels": 35897
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              13167,
+              12013,
+              10717
+            ],
+            "totalChannels": 35897
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              10004,
+              9677,
+              11415,
+              9282
+            ],
+            "totalChannels": 40378
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              13167,
+              12013,
+              10717
+            ],
+            "totalChannels": 35897
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              38473,
+              40098,
+              37921,
+              37424
+            ],
+            "totalChannels": 153916
+          }
+        }
+      },
+      {
+        "browser": "webkit",
+        "version": "27.2",
+        "dpr": 1,
+        "paint": "translucent",
+        "fullInput": [
+          262,
+          214
+        ],
+        "fullOutput": [
+          262,
+          214
+        ],
+        "actualPrivateDensity": false,
+        "imageDecoderSVG": {
+          "error": "TypeError",
+          "message": "Image type is not supported"
+        },
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              21121,
+              17755,
+              15459
+            ],
+            "totalChannels": 54335
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              21121,
+              17755,
+              15459
+            ],
+            "totalChannels": 54335
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              21121,
+              17755,
+              15459
+            ],
+            "totalChannels": 54335
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              14055,
+              15260,
+              15663,
+              13149
+            ],
+            "totalChannels": 58127
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              21121,
+              17755,
+              15459
+            ],
+            "totalChannels": 54335
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              43809,
+              48762,
+              44756,
+              43417
+            ],
+            "totalChannels": 180744
+          }
+        }
+      },
+      {
+        "browser": "webkit",
+        "version": "27.2",
+        "dpr": 2,
+        "paint": "opaque",
+        "fullInput": [
+          524,
+          428
+        ],
+        "fullOutput": [
+          524,
+          428
+        ],
+        "actualPrivateDensity": true,
+        "imageDecoderSVG": {
+          "error": "TypeError",
+          "message": "Image type is not supported"
+        },
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              52439,
+              38950,
+              36795
+            ],
+            "totalChannels": 128184
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              52439,
+              38950,
+              36795
+            ],
+            "totalChannels": 128184
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              52439,
+              38950,
+              36795
+            ],
+            "totalChannels": 128184
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              34155,
+              33951,
+              34359,
+              31887
+            ],
+            "totalChannels": 134352
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              52439,
+              38950,
+              36795
+            ],
+            "totalChannels": 128184
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              154295,
+              160148,
+              152044,
+              149869
+            ],
+            "totalChannels": 616356
+          }
+        }
+      },
+      {
+        "browser": "webkit",
+        "version": "27.2",
+        "dpr": 2,
+        "paint": "translucent",
+        "fullInput": [
+          524,
+          428
+        ],
+        "fullOutput": [
+          524,
+          428
+        ],
+        "actualPrivateDensity": true,
+        "imageDecoderSVG": {
+          "error": "TypeError",
+          "message": "Image type is not supported"
+        },
+        "methods": {
+          "source-rect-data": {
+            "channelsPerRegion": [
+              0,
+              84392,
+              58398,
+              54726
+            ],
+            "totalChannels": 197516
+          },
+          "source-rect-blob": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "source-rect-http": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "pattern-physical": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "offscreen": {
+            "channelsPerRegion": [
+              0,
+              84392,
+              58398,
+              54726
+            ],
+            "totalChannels": 197516
+          },
+          "translate": {
+            "channelsPerRegion": [
+              0,
+              84392,
+              58398,
+              54726
+            ],
+            "totalChannels": 197516
+          },
+          "bitmap-data-image": {
+            "channelsPerRegion": [
+              51930,
+              57996,
+              51817,
+              48807
+            ],
+            "totalChannels": 210550
+          },
+          "bitmap-blob-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-http-image": {
+            "channelsPerRegion": [
+              "SecurityError",
+              "SecurityError",
+              "SecurityError",
+              "SecurityError"
+            ],
+            "totalChannels": null
+          },
+          "bitmap-blob-input": {
+            "channelsPerRegion": [
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError",
+              "InvalidStateError"
+            ],
+            "totalChannels": null
+          },
+          "wrapped-image": {
+            "channelsPerRegion": [
+              0,
+              84392,
+              58398,
+              54726
+            ],
+            "totalChannels": 197516
+          },
+          "svg-view-fragment": {
+            "channelsPerRegion": [
+              175620,
+              194832,
+              179231,
+              173296
+            ],
+            "totalChannels": 722979
+          }
+        }
+      }
+    ]
+  },
+  "chromeHtmlInCanvas": {
+    "browserVersion": "158.0.8127.108",
+    "rows": [
+      {
+        "dpr": 1,
+        "paint": "opaque",
+        "existingTargetWithoutDrawable": "InvalidStateError",
+        "channelsPerRegionVsNormalExport": [
+          11789,
+          12251,
+          10843,
+          11275
+        ],
+        "totalChannelsVsNormalExport": 46158
+      },
+      {
+        "dpr": 1,
+        "paint": "translucent",
+        "existingTargetWithoutDrawable": "InvalidStateError",
+        "channelsPerRegionVsNormalExport": [
+          12057,
+          12467,
+          10998,
+          11473
+        ],
+        "totalChannelsVsNormalExport": 46995
+      },
+      {
+        "dpr": 2,
+        "paint": "opaque",
+        "existingTargetWithoutDrawable": "InvalidStateError",
+        "channelsPerRegionVsNormalExport": [
+          37227,
+          38662,
+          34192,
+          35388
+        ],
+        "totalChannelsVsNormalExport": 145469
+      },
+      {
+        "dpr": 2,
+        "paint": "translucent",
+        "existingTargetWithoutDrawable": "InvalidStateError",
+        "channelsPerRegionVsNormalExport": [
+          38254,
+          39475,
+          34958,
+          36359
+        ],
+        "totalChannelsVsNormalExport": 149046
+      }
+    ]
+  },
+  "chromeRasterAllocation": {
+    "methodology": "Independent fresh browser per mode. One separate CDP memory-infra light trace per stage, with successful Tracing.requestMemoryDump and no trace data loss. Only the browser fixture and one region canvas are retained during capture. Allocator fields are bytes reported by the renderer; absent nodes are null.",
+    "usage": "node output/playwright/pr473-bd744-platform-regions/chromium-region-allocation.cjs 18000:pattern:software 18000:pattern 18000:source-rect:software 18000:bounded-svg:software 18000:translate:software 8200:pattern:software",
+    "measurements": [
+      {
+        "traceFile": "18000-bounded-svg-software-trace.json.gz",
+        "version": "156.0.8078.4",
+        "mode": "bounded-svg",
+        "willReadFrequently": true,
+        "root": [
+          1024,
+          18000
+        ],
+        "domBands": 900,
+        "imageIntrinsic": [
+          1024,
+          500
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "cropOrigin": [
+          0,
+          17476
+        ],
+        "rgbaChannelsChecked": 2048000,
+        "channelsDifferingFromKnownFlatBands": 0,
+        "rendererSnapshots": {
+          "beforeDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterCanvasAndSource": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDraw": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterReadback": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          }
+        }
+      },
+      {
+        "traceFile": "18000-pattern-default-trace.json.gz",
+        "version": "156.0.8078.4",
+        "mode": "pattern",
+        "willReadFrequently": false,
+        "root": [
+          1024,
+          18000
+        ],
+        "domBands": 900,
+        "imageIntrinsic": [
+          1024,
+          18000
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "cropOrigin": [
+          0,
+          17476
+        ],
+        "rgbaChannelsChecked": 2048000,
+        "channelsDifferingFromKnownFlatBands": 0,
+        "rendererSnapshots": {
+          "beforeDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterCanvasAndSource": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDraw": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": 73744384,
+            "rendererDiscardableObjectBytes": 73728000,
+            "rendererDiscardableObjectCount": 1
+          },
+          "afterReadback": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": 73744384,
+            "rendererDiscardableObjectBytes": 73728000,
+            "rendererDiscardableObjectCount": 1
+          }
+        }
+      },
+      {
+        "traceFile": "18000-pattern-software-trace.json.gz",
+        "version": "156.0.8078.4",
+        "mode": "pattern",
+        "willReadFrequently": true,
+        "root": [
+          1024,
+          18000
+        ],
+        "domBands": 900,
+        "imageIntrinsic": [
+          1024,
+          18000
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "cropOrigin": [
+          0,
+          17476
+        ],
+        "rgbaChannelsChecked": 2048000,
+        "channelsDifferingFromKnownFlatBands": 0,
+        "rendererSnapshots": {
+          "beforeDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterCanvasAndSource": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDraw": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": 73744384,
+            "rendererDiscardableObjectBytes": 73728000,
+            "rendererDiscardableObjectCount": 1
+          },
+          "afterReadback": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": 73744384,
+            "rendererDiscardableObjectBytes": 73728000,
+            "rendererDiscardableObjectCount": 1
+          }
+        }
+      },
+      {
+        "traceFile": "18000-source-rect-software-trace.json.gz",
+        "version": "156.0.8078.4",
+        "mode": "source-rect",
+        "willReadFrequently": true,
+        "root": [
+          1024,
+          18000
+        ],
+        "domBands": 900,
+        "imageIntrinsic": [
+          1024,
+          18000
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "cropOrigin": [
+          0,
+          17476
+        ],
+        "rgbaChannelsChecked": 2048000,
+        "channelsDifferingFromKnownFlatBands": 0,
+        "rendererSnapshots": {
+          "beforeDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterCanvasAndSource": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDraw": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterReadback": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          }
+        }
+      },
+      {
+        "traceFile": "18000-translate-software-trace.json.gz",
+        "version": "156.0.8078.4",
+        "mode": "translate",
+        "willReadFrequently": true,
+        "root": [
+          1024,
+          18000
+        ],
+        "domBands": 900,
+        "imageIntrinsic": [
+          1024,
+          18000
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "cropOrigin": [
+          0,
+          17476
+        ],
+        "rgbaChannelsChecked": 2048000,
+        "channelsDifferingFromKnownFlatBands": 0,
+        "rendererSnapshots": {
+          "beforeDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterCanvasAndSource": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDraw": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterReadback": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          }
+        }
+      },
+      {
+        "traceFile": "8200-pattern-software-trace.json.gz",
+        "version": "156.0.8078.4",
+        "mode": "pattern",
+        "willReadFrequently": true,
+        "root": [
+          1024,
+          8200
+        ],
+        "domBands": 410,
+        "imageIntrinsic": [
+          1024,
+          8200
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "cropOrigin": [
+          0,
+          7676
+        ],
+        "rgbaChannelsChecked": 2048000,
+        "channelsDifferingFromKnownFlatBands": 0,
+        "rendererSnapshots": {
+          "beforeDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDecode": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterCanvasAndSource": {
+            "canvasSkSurfaceBytes": null,
+            "rendererDiscardableGroupBytes": null,
+            "rendererDiscardableObjectBytes": null,
+            "rendererDiscardableObjectCount": null
+          },
+          "afterDraw": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": 33603584,
+            "rendererDiscardableObjectBytes": 33587200,
+            "rendererDiscardableObjectCount": 1
+          },
+          "afterReadback": {
+            "canvasSkSurfaceBytes": 2048000,
+            "rendererDiscardableGroupBytes": 33603584,
+            "rendererDiscardableObjectBytes": 33587200,
+            "rendererDiscardableObjectCount": 1
+          }
+        }
+      }
+    ]
+  },
+  "earlierReceipts": [
+    {
+      "name": "pr473-native-region-5e81000/pr473-region-and-rss.json",
+      "head": "5e810005af33b9d3ead37235018ea6f1ce079ba8",
+      "sha256": "329fbda86318b1c8fbeb703cd9a4a883ae95d17234703223a4da907625b353a5"
+    },
+    {
+      "name": "legacy-integrated-5e81000/region-from-native-raster.json",
+      "head": "499cac46edf89718f215f2784d5bb1f62eb4c597",
+      "sha256": "6280f22ee226add6bfdd2668e0b4b02ef259b2806e690886fdec90bcbe4fdeda"
+    }
+  ],
+  "standardsAndBrowserSources": {
+    "devtools": "https://chromedevtools.github.io/devtools-protocol/tot/Tracing/",
+    "imagePattern": "https://raw.githubusercontent.com/chromium/chromium/156.0.8078.4/third_party/blink/renderer/platform/graphics/image_pattern.cc",
+    "paintImage": "https://raw.githubusercontent.com/chromium/chromium/156.0.8078.4/cc/paint/paint_image.cc",
+    "htmlInCanvas": "https://developer.chrome.com/docs/web-platform/html-in-canvas/2d?hl=en"
+  },
+  "rawArtifactSHA256": {
+    "18000-bounded-svg-software-trace-summary.json": "eab78dad116181d6bdc55269faaac5bf31339df12606f19d24bd68dec27bbadb",
+    "18000-bounded-svg-software-trace.json.gz": "9bcfbb9c25928fd8e1701db11ca9e44933d50234f9add70c782ba78af60ab5bc",
+    "18000-pattern-default-trace-summary.json": "4cc61def44e706eeaabc098e6341fa1f7313758a16b13b22330db672d4f6342b",
+    "18000-pattern-default-trace.json.gz": "424e3a86aa1e9c0826d3c7b269d9adc784657e54432dafc50ee8c067296a9875",
+    "18000-pattern-software-trace-summary.json": "60d5f5a55081be92bd678462255d68a60887268e3b81c6a7b1dfa7132e071b00",
+    "18000-pattern-software-trace.json.gz": "ec94bad75ba1ba0cc5d337202e54aec69584086c7069096a592de5d1e8ef0761",
+    "18000-source-rect-software-trace-summary.json": "48dc489b284090c34cba0a8d407d9f4496dc5f1daccb3aa6826ec5ea031b4fb2",
+    "18000-source-rect-software-trace.json.gz": "14abf73e69e68e5cbb03bdd6be734d1ebc58c2f2e20c64c9ba3d73fe62f68f15",
+    "18000-translate-software-trace-summary.json": "ad4a0cc39182f8e2abf10df792d580bf9744a0348f841fc2dfee1e36f6bcf6e3",
+    "18000-translate-software-trace.json.gz": "686b60b3707747e425f0b522a2af8c54762274aaa7b6fa4422b70391a99be62c",
+    "8200-pattern-software-trace-summary.json": "fadca3622d2e85f29ac654dfececea615758a8c8567bd00229e2d382254ecaf5",
+    "8200-pattern-software-trace.json.gz": "de1bb58547fb5b9bdc743ede009b2ae7a8b2107a5d1f4bad308998861c8f50a2",
+    "chromium-region-allocation.cjs": "10583fdeeca395805a013ff30dff1df755d9870f30286c6d0f6b023e58388658",
+    "chromium-region-allocation.log": "90cf3536371387ffd1536a1aadec843ab474856d4d43f03634f0f30f98e6faeb",
+    "html-in-canvas.cjs": "ec18754da817b556dc951a28654f1019b7a0b502a19e9ab2bd6d63a56b062513",
+    "html-in-canvas.json": "d292918d2e3b053297145863ce1738325588bfa75b9152b536500432c3231de8",
+    "html-in-canvas.log": "592b6d01f4597643283cf16c4f197a8ab0a576c8e746ee5460fef66511e3ef27",
+    "make-receipt.cjs": "d18a941078a097f52d3feab21a07fa7bd434abfab319518a46f349c4fd834d52",
+    "svg-source-regions.cjs": "61d6cbceba9c5887e301d3b7885249f44284d42f6775b4a2c7d00a811b88c8ac",
+    "svg-source-regions.json": "ce4e036d5421dfbacf6ba4199e2fb93d3f3afbb7b8e4479fcaeff54c5a5d7e0f",
+    "svg-source-regions.log": "c0fc47cd1c616922d9c6b2a6baafaf401caf5c94dc3bbcafa84a06b0b4bdedd0"
+  }
+}

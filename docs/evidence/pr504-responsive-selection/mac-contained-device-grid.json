@@ -1,0 +1,243 @@
+{
+  "scope": "Fixed root image with contain and a static embedded PNG or JPEG, native desktop Mac WebKit DPR 2 or 3, bounded device viewport, and stable isolated raster styles.",
+  "cause": "An integral image element can have fractional contained image edges. The default SVG image decoder snaps at the CSS grid. The private dense viewport retains the device grid while decoding, with the public SVG retained byte-for-byte in the verified cases.",
+  "isolatedReceiptSHA256": "e81c1c654add928700b70c0fa2018823665be2f590f9b15396ac3eb110234da8",
+  "isolatedCandidate": {
+    "head": "1ff96470031d57778cf297e58d51d40268c3e510",
+    "tree": "f645552250e89f004024fc76e68ec5bf8114fdf1",
+    "base": "bd7440549d5cc876d64d6044c21819c28c47a63a",
+    "umdSHA256": "32bb6f00c10dbaf8743a3d054358b35864d0bbee5e07532385e317ebae30984b",
+    "desktopWebKit": "27.2",
+    "snapshotPublicSVG_SHA256": "c030cdd8bb5666687bc6570aacd9d7de2cf7f88209bc50f4570cb163692bc6bf",
+    "sameNativePNGResampling": [
+      {
+        "dpr": 2,
+        "translucentTexture": false,
+        "differentChannelsBefore": 208,
+        "differentChannelsAfter": 0,
+        "nativePngSHA256": "a3b91eb40b89f62c867efff81ed295f65fb0b4bc45d465428021f2d79fe45c38"
+      },
+      {
+        "dpr": 2,
+        "translucentTexture": true,
+        "differentChannelsBefore": 18031,
+        "differentChannelsAfter": 0,
+        "nativePngSHA256": "775adfc15e0bccdfb0c2ec33d1a2ba47e1cecc572396decad960a07deb19a487"
+      },
+      {
+        "dpr": 3,
+        "translucentTexture": false,
+        "differentChannelsBefore": 312,
+        "differentChannelsAfter": 0,
+        "nativePngSHA256": "1a70da2abdd3d60e81709a85cd066f6ed0d959552a28e5aa49e1623fbbea8e63"
+      },
+      {
+        "dpr": 3,
+        "translucentTexture": true,
+        "differentChannelsBefore": 39973,
+        "differentChannelsAfter": 0,
+        "nativePngSHA256": "556bc61988d7bf98549a4b17b4870a3d071ca8dc8619f9a2405f1db191104c0d"
+      }
+    ],
+    "jpegNativeExact": 4,
+    "apngBaselineAndCandidateSameOutputSHA256Pairs": 4,
+    "apngNativeSecondFrameCompared": true,
+    "apngNativeSecondFrameExportedAsFirstFrameInBoth": true,
+    "nativeDPR2HTTPAndLayoutGuardPairs": 54,
+    "livePhysicalIPhoneRun": false,
+    "observations": {
+      "packageBeforePassed": 8,
+      "packageBeforeFailed": 4,
+      "packageAfterPassedIncludingOldGrid": 24,
+      "sourceAfterPassed": 199,
+      "sourceAfterSkipped": 5
+    },
+    "evidenceSHA256": {
+      "source-before.log": "2c5d7b736ec145edb588a6d0fb6b0818c2c0a546f6cbe11af8cc0dccc1f7057a",
+      "source-static.log": "ea04d6813968d96e3fdf508bebb49eba488a2dc89903aec4bd693a874441203e",
+      "package-before.log": "5c3971b51dbf4e05dd2578f54e28a0ff8ce178bb7e0d046f3c73ec1f10d475b1",
+      "package-static.log": "e8d5f6f23c521b867ea7e2f104bf9e6e928cfd7ce051db7d594751212ac6f5cc",
+      "scope-before.json": "cc58fe9d3852baf51fd337791f3e8daa7b66ea1249a8dd28fcad2662c527cb41",
+      "scope-after.json": "4ddc7abc684c2ca7d79c3f056abad5e3494d37662810b47bb5e0fc809985c989",
+      "static-opaque-and-alpha.json": "591c24e5ac0dc2c2bd248e80d91e09a2ba13c2dfcf27dee9ee80c920b7898fd4",
+      "static-jpeg-receipt.json": "cc133e78dae32583a4567bef57cf69f58ea63f519b2b4717cee44c726f62cbf4",
+      "apng-boundary-receipt.json": "834829e31c53e6c2213e5fe439b93102530791979182d7e61549a17f3188af0e",
+      "static-apng-boundary-receipt.json": "af89e985983520c0bf185f298c34bcc9431eeed1357cfdef0491b0c3e3bfde0a",
+      "static-scope-controls-receipt.json": "e84571ed79605c09f2355b33b54c537957c34a12833730043ca70be2605c24af"
+    }
+  },
+  "integratedRuntime": {
+    "head": "44e631b4ed176c42b7b455101599fa15d8c0ee61",
+    "tree": "d8dab14b8a9b8c18393838c13332cd15b795c078",
+    "umdSHA256": "62a8e2464160f535a31c456ab07e260f0e97eb0318f5f8fc5de338bd27e9eaaf",
+    "focusedPackagePassed": 30,
+    "sameNativeExactPNG": 4,
+    "baselineExactAPNG": 4,
+    "pngReplaySHA256": "01a33d44c3338f9c95b208208aba7f9aa8ae072a17e73f9820a63077853742ac",
+    "apngReplaySHA256": "a8f045ed6dc45ee9ee94f575d0001f7a244124959139b73c9393e176b1b37f11",
+    "lintBuildTypesTarball": "success"
+  },
+  "additionalTextureAndOriginProbe": {
+    "candidate": "ea5921bdb695ca7e46e6bafb178a71984f088d41",
+    "payloadSHA256": "a75e82e7e8a8a2f876a4ba2bc8bbb808d7a95cde9157541c00181b4fa2a23141",
+    "rows": [
+      {
+        "ratio": 2,
+        "kind": "landscape-percent",
+        "nativeDimensions": [
+          104,
+          94
+        ],
+        "exportDimensions": [
+          104,
+          94
+        ],
+        "before": 17971,
+        "after": 10004,
+        "changed": 16059
+      },
+      {
+        "ratio": 2,
+        "kind": "portrait-percent",
+        "nativeDimensions": [
+          94,
+          104
+        ],
+        "exportDimensions": [
+          94,
+          104
+        ],
+        "before": 16952,
+        "after": 9970,
+        "changed": 15026
+      },
+      {
+        "ratio": 2,
+        "kind": "upscaled-offset",
+        "nativeDimensions": [
+          122,
+          86
+        ],
+        "exportDimensions": [
+          122,
+          86
+        ],
+        "before": 15793,
+        "after": 8440,
+        "changed": 14334
+      },
+      {
+        "ratio": 2,
+        "kind": "exact-aspect",
+        "nativeDimensions": [
+          120,
+          80
+        ],
+        "exportDimensions": [
+          120,
+          80
+        ],
+        "before": 29794,
+        "after": 17222,
+        "changed": 26506
+      },
+      {
+        "ratio": 2,
+        "kind": "fractional-origin",
+        "nativeDimensions": [
+          106,
+          96
+        ],
+        "exportDimensions": [
+          104,
+          94
+        ],
+        "before": null,
+        "after": null,
+        "changed": 16059
+      },
+      {
+        "ratio": 3,
+        "kind": "landscape-percent",
+        "nativeDimensions": [
+          156,
+          141
+        ],
+        "exportDimensions": [
+          156,
+          141
+        ],
+        "before": 39993,
+        "after": 22020,
+        "changed": 35775
+      },
+      {
+        "ratio": 3,
+        "kind": "portrait-percent",
+        "nativeDimensions": [
+          141,
+          156
+        ],
+        "exportDimensions": [
+          141,
+          156
+        ],
+        "before": 39749,
+        "after": 22153,
+        "changed": 35470
+      },
+      {
+        "ratio": 3,
+        "kind": "upscaled-offset",
+        "nativeDimensions": [
+          183,
+          129
+        ],
+        "exportDimensions": [
+          183,
+          129
+        ],
+        "before": 35556,
+        "after": 19208,
+        "changed": 32084
+      },
+      {
+        "ratio": 3,
+        "kind": "exact-aspect",
+        "nativeDimensions": [
+          180,
+          120
+        ],
+        "exportDimensions": [
+          180,
+          120
+        ],
+        "before": 71001,
+        "after": 45346,
+        "changed": 61270
+      },
+      {
+        "ratio": 3,
+        "kind": "fractional-origin",
+        "nativeDimensions": [
+          159,
+          144
+        ],
+        "exportDimensions": [
+          156,
+          141
+        ],
+        "before": null,
+        "after": null,
+        "changed": 35775
+      }
+    ],
+    "boundary": "Four high-frequency RGBA texture scenarios at each DPR retain native color differences. Fractional placement also affected the native screenshot bounds in both baseline and candidate."
+  },
+  "remaining": [
+    "native iPhone retest of selected currentSrc from the preceding fix",
+    "high-frequency texture sampling",
+    "fractional origin capture",
+    "APNG current-frame fidelity"
+  ]
+}

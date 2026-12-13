@@ -298,9 +298,10 @@
         "docs/evidence/pr504-responsive-selection/fixed-fill-density-6c08092.json",
         "docs/evidence/pr504-responsive-selection/fixed-fill-async-error-6c08092.jsonl",
         "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json",
-        "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json"
+        "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json",
+        "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json"
       ],
-      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。ffd4bc8 验证普通流固定 contain/cover 盒的选图缺口。36 组均嵌入当前候选，26 组整图零差。自动盒、固有密度敏感模式、半透明纹理和 WebKit 分数落点仍有独立边界。",
+      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 的实色、半透明纹理和 JPEG 已有原生零差用例。自动盒、固有密度、高频纹理、WebKit 分数起点和 contain/cover 选图真机仍有独立验收。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -358,9 +359,10 @@
       "evidence": [
         "docs/evidence/pr473-historical-controls.json",
         "docs/evidence/style-copy-performance.json",
-        "docs/evidence/pr473-gradient-tile-e7.json"
+        "docs/evidence/pr473-gradient-tile-e7.json",
+        "docs/evidence/pr473-platform-regions-bd74405.json"
       ],
-      "remainingBoundary": "同一 SVG 的冷裁切在 Firefox 四组为零差，Chromium/WebKit 仍有差异。平面内容 RSS 采样缺 WebKit 进程覆盖，不能推出浏览器峰值上界。页面 CSS 模式与通用分片仍需分别验收。",
+      "remainingBoundary": "Chromium/Firefox 的 CanvasPattern 有 32 对跨缝零差，WebKit 16 对读取触发 SecurityError。Chromium 的 1024×500 裁区仍触发原始 1024×18000 的 73,728,000 字节整图分配。仍需同时满足三引擎、严格像素和中间栅格有界的路径。",
       "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
       "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json",
       "desktopSolidReadbackFollowup": "docs/evidence/native-raster-followup-5e81000.json"
@@ -1652,7 +1654,18 @@
     },
     "nativeCasesPerEngine": 15,
     "captureHookEvidence": "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json",
-    "samplingReceipt": "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json"
+    "samplingReceipt": "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json",
+    "macContainedImage": {
+      "integratedHead": "44e631b4ed176c42b7b455101599fa15d8c0ee61",
+      "evidence": "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json"
+    }
+  },
+  "latestLargeRegionAllocation": {
+    "checkedMaster": "bd7440549d5cc876d64d6044c21819c28c47a63a",
+    "wholeSourceRasterBytes": 73728000,
+    "canvasPatternChromiumFirefoxExactRegions": 32,
+    "canvasPatternWebKitRejectedRegions": 16,
+    "evidence": "docs/evidence/pr473-platform-regions-bd74405.json"
   },
   "latestWebKitViewportThumbBoundary": {
     "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
