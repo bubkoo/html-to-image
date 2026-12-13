@@ -25,7 +25,9 @@
         "docs/evidence/svg-data-relative-urls.json",
         "docs/evidence/svg-response-bases.json",
         "docs/evidence/video-empty-frame.json",
-        "docs/evidence/scrollbar-stylesheet-resources.json"
+        "docs/evidence/scrollbar-stylesheet-resources.json",
+        "docs/evidence/pr427-inherited-relative-paint-89d.json",
+        "docs/evidence/pr427-674-combined-e99a.json"
       ],
       "remainingBoundary": "The tested flat important cross-document stylesheet fill was merged in #673. Current-instance Firefox SMIL still needs native frame data or a public signal. Wider style/resource scopes, restricted CSP, and related real-device behavior remain scoped by the evidence.",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
@@ -434,7 +436,9 @@
       "evidence": [
         "test/browser-unit/svg-dependencies.test.ts",
         "test/browser-unit/transformed-svg.test.ts",
-        "docs/evidence/svg-reference-dependencies.json"
+        "docs/evidence/svg-reference-dependencies.json",
+        "docs/evidence/pr427-inherited-relative-paint-89d.json",
+        "docs/evidence/pr427-674-combined-e99a.json"
       ],
       "remainingBoundary": "已确定跟随当前浏览器页面外观；外部兄弟CSS/字体、相对attribute/inline paint来源及重定向/片段范围仍有开放边界，不按任意sprite已完成。",
       "domPropertyLifetimeCandidate": {
@@ -1523,7 +1527,7 @@
     "base": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
     "treesWithoutConflicts": {
       "672": "3dc170596f9051ed54c72eb090cd87c1449f5968",
-      "674": "9b5b3f395d67924d57c114577d46430a76ed99cb",
+      "674": "530bdf0ff3f936a318080b439e8085c2f80acef2",
       "675": "0af0e044e5b01a01aa2b5e0d7589a51a443f9155",
       "678": "0165f311684efe31f60bdd8b2b018505addfc63e",
       "680": "f66009aecd4f610cd221ed9a864f0c380c20a978"
@@ -1581,10 +1585,11 @@
     },
     {
       "pr": 674,
-      "head": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
-      "base": "e89cb66929349a2c63e48266e239616b205a52d4",
+      "head": "e99a717952fab523d7ec857f32af78ebd724fca7",
+      "base": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
       "evidence": "docs/evidence/safari-inactive-svg-set-4f2ec6d.json",
-      "remaining": "physical iPhone HTTP fixture acceptance"
+      "remaining": "Exact combined Linux CI and physical iPhone HTTP replay",
+      "status": "Combined inheritance and inactive-set desktop regressions passed"
     },
     {
       "pr": 675,
@@ -1653,5 +1658,19 @@
       112
     ],
     "missing": "Native composited active thumb state. The controlled source can distinguish it only with a previously observed pointer coordinate."
+  },
+  "latestInheritedSVGRelativePaint": {
+    "evidence": "docs/evidence/pr427-674-combined-e99a.json",
+    "isolatedEvidence": "docs/evidence/pr427-inherited-relative-paint-89d.json",
+    "head": "e99a717952fab523d7ec857f32af78ebd724fca7",
+    "pr": 674,
+    "linuxCI": {
+      "run": 49132088947,
+      "status": "in-progress"
+    },
+    "codeQL": {
+      "run": 49132088894,
+      "status": "in-progress"
+    }
   }
 }
