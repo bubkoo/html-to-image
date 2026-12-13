@@ -2911,6 +2911,20 @@ const documentViewportCases = [
         })),
       ),
     ),
+    ...['ltr', 'rtl'].flatMap((direction) =>
+      [
+        { gutter: 'stable' },
+        { gutter: 'stable both-edges' },
+        { gutter: 'stable', horizontalOverflow: false },
+        { gutter: 'stable both-edges', verticalOverflow: true },
+      ].map((variant) => ({
+        direction,
+        verticalOverflow: false,
+        bodyOverflow: false,
+        oppositeBodyDirection: true,
+        ...variant,
+      })),
+    ),
   ]
   cases.forEach((viewport) => {
     const {
@@ -2933,6 +2947,7 @@ const documentViewportCases = [
       const chromiumGutter =
         browserName === 'chromium' &&
         horizontalOverflow &&
+        !oppositeBodyDirection &&
         (verticalOverflow || !bodyOverflow)
       test.skip(
         !webKitGutter && !chromiumGutter,
@@ -3025,9 +3040,13 @@ const documentViewportCases = [
           contentOnly: webKitGutter ? contentLeft : false,
         },
       )
+      const mixedBothAxes =
+        verticalOverflow && horizontalOverflow && oppositeBodyDirection
       expect(result).toEqual({
-        size: [240, 120],
-        differentChannels: 0,
+        size: mixedBothAxes
+          ? [gutter === 'stable' ? 230 : 220, 112]
+          : [240, 120],
+        differentChannels: mixedBothAxes ? null : 0,
         sourceUnchanged: true,
       })
     })

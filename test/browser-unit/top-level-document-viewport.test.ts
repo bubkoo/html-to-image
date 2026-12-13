@@ -129,6 +129,8 @@ test
           { gutter, atInlineEnd: true },
           { gutter, bodyOverflow: true },
           { gutter, oppositeBodyDirection: true },
+          { gutter, oppositeBodyDirection: true, horizontalOverflow: false },
+          { gutter, oppositeBodyDirection: true, verticalOverflow: true },
         ]),
         { gutter: 'auto' },
       ].map((variant) => ({
@@ -190,11 +192,11 @@ test
       )
       expect(root.clientHeight).toBe(horizontalOverflow ? 112 : 120)
       if (!verticalOverflow) {
-        expect(root.scrollWidth).toBe(457)
-        expect(root.scrollHeight).toBe(112)
+        expect(root.scrollWidth).toBe(horizontalOverflow ? 457 : 240)
+        expect(root.scrollHeight).toBe(root.clientHeight)
         if (
           gutter !== 'auto' &&
-          !oppositeBodyDirection &&
+          horizontalOverflow &&
           !bodyOverflow &&
           !atInlineEnd
         )
@@ -204,7 +206,8 @@ test
             viewport: ['240', '112'],
           })
       }
-      const mixedHorizontal = !verticalOverflow && oppositeBodyDirection
+      const mixedBothAxes =
+        verticalOverflow && horizontalOverflow && oppositeBodyDirection
       const png = await commands.topLevelViewport(name)
       expect(
         await fixture.compareTopLevelViewport(
@@ -214,8 +217,10 @@ test
           !verticalOverflow || (single && direction === 'ltr') ? 0 : 10,
         ),
       ).toEqual({
-        size: [240, mixedHorizontal ? 112 : 120],
-        differentChannels: mixedHorizontal ? null : 0,
+        size: mixedBothAxes
+          ? [root.clientWidth, root.clientHeight]
+          : [240, 120],
+        differentChannels: mixedBothAxes ? null : 0,
         sourceUnchanged: true,
       })
     } finally {

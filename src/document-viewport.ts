@@ -148,10 +148,8 @@ export function prepareDocumentViewport(
     height === clientHeight && scrollWidth === clientWidth && scrollX === 0
   const noVerticalRange =
     width === clientWidth && scrollHeight === clientHeight && scrollY === 0
-  const sameDirectionWithHorizontalScrollbar =
-    height > clientHeight &&
-    scrollWidth > clientWidth &&
-    bodyValue('direction') === direction
+  const hasHorizontalScrollbar =
+    height > clientHeight && scrollWidth > clientWidth
   const macWebKitClassicViewport =
     topLevel &&
     stable &&
@@ -159,8 +157,9 @@ export function prepareDocumentViewport(
     contentWidth === clientWidth &&
     ((width > clientWidth &&
       scrollHeight > clientHeight &&
-      (noHorizontalRange || sameDirectionWithHorizontalScrollbar)) ||
-      (noVerticalRange && sameDirectionWithHorizontalScrollbar)) &&
+      (noHorizontalRange ||
+        (hasHorizontalScrollbar && bodyValue('direction') === direction))) ||
+      (noVerticalRange && hasHorizontalScrollbar)) &&
     visualViewport &&
     readDOMProperty(visualViewport, 'scale') === 1 &&
     readDOMProperty(visualViewport, 'offsetLeft') === 0 &&

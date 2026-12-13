@@ -18,14 +18,20 @@ export function topLevelViewportMarkup(
   const bodyDirection = oppositeBodyDirection
     ? `direction: ${direction === 'ltr' ? 'rtl' : 'ltr'}; `
     : ''
-  const contentWidth = horizontalOverflow ? 450 : 184
+  const contentWidth =
+    horizontalOverflow || (oppositeBodyDirection && !verticalOverflow)
+      ? 450
+      : 184
   const contentHeight = verticalOverflow ? 320 : 75
   const markerTop = verticalOverflow ? 103 : 40
-  // Keep the horizontal fixture overflowing in the root's inline direction.
-  const mainOffset =
-    oppositeBodyDirection && horizontalOverflow && !verticalOverflow
-      ? `left:${direction === 'rtl' ? -224 : 224}px;`
-      : ''
+  // Reverse the inline layout direction so the root can reach the overflow.
+  const mixedHorizontal = oppositeBodyDirection && horizontalOverflow
+  const grid = gutter === 'stable both-edges'
+  const flowStyle = mixedHorizontal
+    ? grid
+      ? `display:grid;grid-template-columns:${contentWidth}px;justify-content:unsafe end`
+      : 'display:flex;flex-direction:row-reverse;justify-content:flex-start'
+    : ''
   return `<!doctype html><html dir="${direction}"><meta charset="utf-8"><style>
     html { overflow: ${bodyOverflow ? 'visible' : 'auto'}; scrollbar-gutter: ${gutter}; ${hideScrollbars ? 'scrollbar-width: none;' : ''} }
     body { margin: 7px; background: #ddee88; ${bodyDirection}${bodyOverflow ? 'overflow: auto;' : ''} }
@@ -35,12 +41,12 @@ export function topLevelViewportMarkup(
     ::-webkit-scrollbar-thumb { background: #888; }
     ::-webkit-scrollbar-corner { background: #94469f; }
   </style>
-  <main style="width:${contentWidth}px;height:${contentHeight}px;position:relative;${mainOffset}background:#3a60a3">
+  ${flowStyle ? `<section style="${flowStyle}">` : ''}<main style="width:${contentWidth}px;height:${contentHeight}px;position:relative;background:#3a60a3${mixedHorizontal && !grid ? ';flex:none' : ''}">
     <div style="position:absolute;top:25px;width:${contentWidth}px;height:18px;background:#087a58"></div>
     <div style="position:absolute;top:0;${direction === 'rtl' ? 'right' : 'left'}:93px;width:20px;height:100%;background:#ccc300"></div>
     <div style="position:absolute;left:4px;bottom:7px;width:20px;height:8px;background:#ff00bb"></div>
     <div style="position:absolute;right:4px;bottom:7px;width:20px;height:8px;background:#00ffbb"></div>
-  </main>
+  </main>${flowStyle ? '</section>' : ''}
   <div style="position:fixed;bottom:9px;left:7px;width:17px;height:11px;background:#046add"></div>
   <div style="position:fixed;bottom:9px;right:7px;width:17px;height:11px;background:#c23a04"></div>
   <div style="position:absolute;left:83px;top:${markerTop}px;width:11px;height:9px;background:#eb27cc"></div>`
