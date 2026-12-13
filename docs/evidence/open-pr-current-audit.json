@@ -378,9 +378,15 @@
       "evidence": [
         "test/browser-unit/video.test.ts",
         "docs/evidence/ios-video-aspect-b9f2dfd.json",
-        "docs/evidence/video-empty-frame.json"
+        "docs/evidence/video-empty-frame.json",
+        "docs/evidence/pr451-paused-native-video-dpr2.json"
       ],
-      "remainingBoundary": "媒体整数圆角和纵排逻辑角在三引擎源码与 ESM／UMD 已回归。部分分数视频底行差在裸 foreignObject 仍可复现，历史流媒体和真机新构建仍待验。",
+      "remainingBoundary": "整数圆角和纵排逻辑角已通过三引擎源码与构建包回归，待当前构建真机。Mac WebKit DPR2 的对齐方角暂停视频通过五组原生与 27 组定位对照。分数圆角、四分之一像素起点与流媒体仍待验。",
+      "desktopNativeVideoRaster": {
+        "head": "edb3a2203a6620ce84a32a598cae39a1499b23b8",
+        "base": "d1a533429913aa8a18ee23dc690ec43f1625b0c1",
+        "evidence": "docs/evidence/pr451-paused-native-video-dpr2.json"
+      },
       "emptyVideoIncrement": {
         "source": "ea97a25a45cb9db202d30d0f8dd704d57d7de3af",
         "scope": "HAVE_NOTHING without poster; transparent styled media box",

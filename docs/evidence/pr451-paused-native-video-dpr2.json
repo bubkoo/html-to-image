@@ -1,0 +1,246 @@
+{
+  "scope": "Desktop Mac WebKit at physical-grid DPR2, paused video, plain square corners and device-grid offsets. Root and clone checks select the private frame only when the box and media are suitable.",
+  "mechanism": "Decode the media into the snapped local fit rectangle before embedding the private raster. The public SVG for each capture retains the full intrinsic frame and authored CSS geometry.",
+  "webkitSource": "https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebCore/rendering/RenderVideo.cpp",
+  "baseline": {
+    "head": "d1a533429913aa8a18ee23dc690ec43f1625b0c1",
+    "tree": "7f6e4fb6dab08778f736b5abbf43ff13a0670800",
+    "umdSHA256": "62a8e2464160f535a31c456ab07e260f0e97eb0318f5f8fc5de338bd27e9eaaf"
+  },
+  "candidate": {
+    "head": "edb3a2203a6620ce84a32a598cae39a1499b23b8",
+    "tree": "19222e1df976e98fed9781a0d23f798aa79c7163",
+    "umdSHA256": "008d73679d2042fdb4720366f9c455569464dd8443a4eae32310dfb87618ba91"
+  },
+  "mediaSHA256": {
+    "webm": "c6f8a348953395598a9a73b9bab1676436410797bce9f398f4be1531d6e76dda",
+    "mp4": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451"
+  },
+  "fixture": "test/browser/fixtures/video-raster-grid.mjs",
+  "nativePairs": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "cases": 9,
+      "nativeExact": 0,
+      "identicalExportRGBA": 9,
+      "corrections": [],
+      "otherComparisons": [
+        {
+          "case": "horizontal-cover",
+          "differentChannelsBefore": 178499,
+          "differentChannelsAfter": 178499
+        },
+        {
+          "case": "vertical-cover",
+          "differentChannelsBefore": 128800,
+          "differentChannelsAfter": 128800
+        },
+        {
+          "case": "contain",
+          "differentChannelsBefore": 171214,
+          "differentChannelsAfter": 171214
+        },
+        {
+          "case": "fill",
+          "differentChannelsBefore": 205096,
+          "differentChannelsAfter": 205096
+        },
+        {
+          "case": "transparent",
+          "differentChannelsBefore": 413123,
+          "differentChannelsAfter": 413123
+        },
+        {
+          "case": "quarter-pixel-origin",
+          "differentChannelsBefore": 178499,
+          "differentChannelsAfter": 178499
+        },
+        {
+          "case": "rounded",
+          "differentChannelsBefore": 153066,
+          "differentChannelsAfter": 153066
+        },
+        {
+          "case": "ordinary-image",
+          "differentChannelsBefore": 910,
+          "differentChannelsAfter": 910
+        },
+        {
+          "case": "custom-position",
+          "differentChannelsBefore": 311667,
+          "differentChannelsAfter": 311667
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "cases": 9,
+      "nativeExact": 0,
+      "identicalExportRGBA": 9,
+      "corrections": [],
+      "otherComparisons": [
+        {
+          "case": "horizontal-cover",
+          "differentChannelsBefore": 237710,
+          "differentChannelsAfter": 237710
+        },
+        {
+          "case": "vertical-cover",
+          "differentChannelsBefore": 186911,
+          "differentChannelsAfter": 186911
+        },
+        {
+          "case": "contain",
+          "differentChannelsBefore": 200776,
+          "differentChannelsAfter": 200776
+        },
+        {
+          "case": "fill",
+          "differentChannelsBefore": 250718,
+          "differentChannelsAfter": 250718
+        },
+        {
+          "case": "transparent",
+          "differentChannelsBefore": 474970,
+          "differentChannelsAfter": 474970
+        },
+        {
+          "case": "quarter-pixel-origin",
+          "differentChannelsBefore": 210336,
+          "differentChannelsAfter": 210336
+        },
+        {
+          "case": "rounded",
+          "differentChannelsBefore": 236421,
+          "differentChannelsAfter": 236421
+        },
+        {
+          "case": "ordinary-image",
+          "differentChannelsBefore": 206234,
+          "differentChannelsAfter": 206234
+        },
+        {
+          "case": "custom-position",
+          "differentChannelsBefore": 309664,
+          "differentChannelsAfter": 309664
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "cases": 9,
+      "nativeExact": 5,
+      "identicalExportRGBA": 4,
+      "corrections": [
+        {
+          "case": "horizontal-cover",
+          "differentChannelsBefore": 126383,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "vertical-cover",
+          "differentChannelsBefore": 186469,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "contain",
+          "differentChannelsBefore": 105910,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "fill",
+          "differentChannelsBefore": 126776,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "transparent",
+          "differentChannelsBefore": 127701,
+          "differentChannelsAfter": 0
+        }
+      ],
+      "otherComparisons": [
+        {
+          "case": "quarter-pixel-origin",
+          "differentChannelsBefore": 223254,
+          "differentChannelsAfter": 223254
+        },
+        {
+          "case": "rounded",
+          "differentChannelsBefore": 109958,
+          "differentChannelsAfter": 109958
+        },
+        {
+          "case": "ordinary-image",
+          "differentChannelsBefore": 244511,
+          "differentChannelsAfter": 244511
+        },
+        {
+          "case": "custom-position",
+          "differentChannelsBefore": 310324,
+          "differentChannelsAfter": 310324
+        }
+      ]
+    }
+  ],
+  "crossCaptureFirefoxSVGObservation": "Repeating the baseline also changed bytes in the native PNG deBG ancillary chunk. The baseline repeat and the before/after RGBA buffers were byte-identical in all nine cases. Each Capture kept its own public SVG bytes fixed.",
+  "source": {
+    "focusedPassed": 160,
+    "focusedSkipped": 5,
+    "webkitAdditionalExactGeometryCases": 27,
+    "directSourceComparisonSHA256": "38b4c99bebebc599b156524e0c16a240c78c4ba093e909bbac9284bcf7aca164",
+    "nativeVariantSHA256": "c308e787e0983f1af2d89ceb791173f4ceed7a4c96315a2df381fca33f31d214"
+  },
+  "builtPackage": {
+    "videoAndImageGridPassed": 18,
+    "threeEngineUMDReplaySHA256": "a1b2f8362010032d060a50cbf55dc2716a771aba782578e8005873acec997ebf"
+  },
+  "remaining": {
+    "roundedAndQuarterPixel": "The two separately measured cases still differ by 109958 and 223254 channels and keep the baseline raster bytes.",
+    "otherMediaStates": "Playing video, live streams, and unqualified geometry have their existing paths.",
+    "physicalIPhoneRetest": "pending for the preceding video and responsive changes"
+  },
+  "fullLocalChecks": {
+    "coverage": {
+      "passed": 3041,
+      "skipped": 115
+    },
+    "builtPackage": {
+      "passed": 821,
+      "skipped": 58
+    },
+    "lintBuildTypesTarball": "success",
+    "source": {
+      "originalAndRepeat": {
+        "passed": 2920,
+        "failed": 2,
+        "skipped": 115,
+        "firefoxAssertions": [
+          "font=false/opened=true held reference at line 97",
+          "font=true/opened=true native reference at line 87"
+        ],
+        "reportsSHA256": [
+          "189efd68da28a8602d781327ef7b98e543f63dba1f67f4e0fbccc7f22d1ebe36",
+          "58bf73640ad982849576133c7a4015a8a02d3ade56ca7b4b551ec329ba0a17ca"
+        ]
+      },
+      "matchedBaselineInSameCheckout": {
+        "passed": 2922,
+        "skipped": 115,
+        "reportSHA256": "f34475fd2669bcc0da562a0c6ce62591c25cffa063c618b46c04d77eeae3ed4b"
+      },
+      "sameCandidateSourceInPreviousCheckout": {
+        "passed": 2922,
+        "skipped": 115,
+        "reportSHA256": "a349d0afc04292ad6d4ff198327eaa3440830f3294abab419de2dd0c29a49c7e"
+      },
+      "isolatedFirefox": {
+        "passed": 4,
+        "reportSHA256": "1c4ae9cb964c37e93d30c9f7b90bc89819ddb2f565507c548991f74d5a5942e7"
+      },
+      "status": "The two full-suite Firefox outcomes vary with the checkout. The SVG owner test dependency graph is byte-identical, and the video path exits before touching DOM in Firefox. The repeated full-suite failures remain recorded."
+    }
+  }
+}
