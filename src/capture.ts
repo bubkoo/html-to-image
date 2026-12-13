@@ -44,7 +44,7 @@ function getContext(
 ) {
   const getCanvasContext = readDOMMethod(canvas, 'getContext')
   // Readback-oriented opaque surfaces preserve native glyph compositing.
-  // On Safari 27.2, the default surface shifts repeating gradient stops.
+  // Safari 27.2 uses different sampling for SVG gradients on the default surface.
   // Public canvas copies keep their ordinary alpha-enabled context.
   const context =
     opaque || readFrequently

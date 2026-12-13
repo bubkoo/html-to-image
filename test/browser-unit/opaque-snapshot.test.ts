@@ -129,6 +129,28 @@ test('unused gradient text does not change the raster context', () => {
   })
 })
 
+test.runIf(supportedSafari272() && navigator.platform.startsWith('Mac'))(
+  'an ordinary gradient uses readback on desktop while preserving the touch platform path',
+  () => {
+    const source = serializedBox(
+      'background-image:linear-gradient(red 0px, blue 5px, red 10px)',
+    )
+    const supports = vi.spyOn(CSS, 'supports')
+    try {
+      supports.mockReturnValue(false)
+      expect(
+        prepareRasterSnapshot(source, 40, 40, 1, 40, 40).readFrequently,
+      ).toBe(true)
+      supports.mockReturnValue(true)
+      expect(
+        prepareRasterSnapshot(source, 40, 40, 1, 40, 40).readFrequently,
+      ).toBeUndefined()
+    } finally {
+      supports.mockRestore()
+    }
+  },
+)
+
 test('a repeating background is recognized after another CSS image layer', () => {
   const source = serializedBox(
     "background-image:url('data:,first'), repeating-linear-gradient(red 0px, blue 5px, red 10px)",

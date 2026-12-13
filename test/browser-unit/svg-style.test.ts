@@ -87,8 +87,8 @@ test('an SVG text font-family attribute selects its font face', async () => {
   )
 })
 
-test.each(['issue', 'nested', 'stripes'])(
-  'snapshot preserves native repeating gradient pixels (%s)',
+test.each(['issue', 'nested', 'stripes', 'linear-root', 'linear-nested'])(
+  'snapshot preserves native gradient pixels (%s)',
   async (kind) => {
     const fixtureURL = '/test/browser/fixtures/repeating-gradient.mjs'
     const fixture = await import(/* @vite-ignore */ fixtureURL)
@@ -101,7 +101,7 @@ test.each(['issue', 'nested', 'stripes'])(
       dimensions: [240, 120],
       nativeDimensions: [240, 120],
       differentChannels: 0,
-      alphaAtCorner: kind === 'issue' ? 255 : 0,
+      alphaAtCorner: kind === 'issue' || kind === 'linear-root' ? 255 : 0,
       alphaAtCenter: 255,
       returnedCanvasCanClear: true,
       sourceUnchanged: true,

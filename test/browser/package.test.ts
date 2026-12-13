@@ -2163,8 +2163,10 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     ).toBe(false)
   })
 
-  ;(['issue', 'nested', 'stripes'] as const).forEach((kind) => {
-    test(`built ${format} repeating gradient matches native pixels (${kind})`, async ({
+  ;(
+    ['issue', 'nested', 'stripes', 'linear-root', 'linear-nested'] as const
+  ).forEach((kind) => {
+    test(`built ${format} gradient matches native pixels (${kind})`, async ({
       page,
     }) => {
       await page.goto('/test/browser/umd.html')
@@ -2200,7 +2202,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         dimensions: [240, 120],
         nativeDimensions: [240, 120],
         differentChannels: 0,
-        alphaAtCorner: kind === 'issue' ? 255 : 0,
+        alphaAtCorner: kind === 'issue' || kind === 'linear-root' ? 255 : 0,
         alphaAtCenter: 255,
         returnedCanvasCanClear: true,
         sourceUnchanged: true,

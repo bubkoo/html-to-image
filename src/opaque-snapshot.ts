@@ -184,21 +184,18 @@ function parseSnapshot(source: string): Element | undefined {
   }
 }
 
-function hasRepeatingBackground(svg: Element) {
-  // Cloned element backgrounds are serialized as inline declarations. Read
-  // the actual background-image value so text and custom properties cannot
-  // opt unrelated snapshots into the software canvas.
+function hasLinearGradientBackground(svg: Element, allowNonRepeating: boolean) {
+  // Cloned backgrounds are inline declarations. Qualify the actual image
+  // layer so text, custom properties and image URLs cannot select this context.
+  const gradient = allowNonRepeating
+    ? /^(?:repeating-)?linear-gradient\(/i
+    : /^repeating-linear-gradient\(/i
   try {
-    const candidates = svg.querySelectorAll(
-      '[style*="repeating-linear-gradient(" i]',
-    )
+    const candidates = svg.querySelectorAll('[style*="linear-gradient(" i]')
     return Array.from(candidates).some((candidate) => {
       const value = (candidate as HTMLElement).style?.backgroundImage
       return (
-        !!value &&
-        splitCssList(value).some((layer) =>
-          /^repeating-linear-gradient\(/i.test(layer),
-        )
+        !!value && splitCssList(value).some((layer) => gradient.test(layer))
       )
     })
   } catch {
@@ -368,22 +365,26 @@ export function prepareRasterSnapshot(
     height * nativeRatio <= 2048 &&
     width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const coverageEligible = integralViewport(width, height)
-  // At native DPR3 on iOS, the readback context quantizes the gradient
-  // transition more coarsely than the default context.
+  // Desktop Safari's default canvas dithers ordinary linear gradients in SVG
+  // images. iOS native DPR3 needs the default context for repeating gradients.
+  const safariGradient =
+    supportedSafari272() && /linear-gradient\(/i.test(source)
+  const touchCallout =
+    safariGradient && CSS.supports('-webkit-touch-callout', 'none')
+  const desktopSafariGradient =
+    safariGradient && !touchCallout && navigator.platform.startsWith('Mac')
   const gradientCandidate =
-    supportedSafari272() &&
-    /repeating-linear-gradient\(/i.test(source) &&
-    !(
-      pixelRatio === 3 &&
-      nativeRatio === 3 &&
-      CSS.supports('-webkit-touch-callout', 'none')
-    )
+    safariGradient &&
+    (desktopSafariGradient || /repeating-linear-gradient\(/i.test(source)) &&
+    !(pixelRatio === 3 && nativeRatio === 3 && touchCallout)
   const svg =
     coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
   const readFrequently =
-    !!svg && gradientCandidate && hasRepeatingBackground(svg)
+    !!svg &&
+    gradientCandidate &&
+    hasLinearGradientBackground(svg, desktopSafariGradient)
   const opaque = inspectOpaqueSnapshot(
     coverageEligible ? svg : undefined,
     width,
