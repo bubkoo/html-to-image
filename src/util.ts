@@ -65,12 +65,30 @@ function getNodeDimension(
   style: CSSStyleDeclaration,
   dimension: 'width' | 'height',
   measureGutter: boolean,
+  measureVideoBox: boolean,
 ) {
   const value = readDOMMethod(style, 'getPropertyValue')
   const width = dimension === 'width'
-  const border = (name: string) => parseFloat(value(name) || '0')
-  const start = border(width ? 'border-left-width' : 'border-top-width')
-  const end = border(width ? 'border-right-width' : 'border-bottom-width')
+  const edge = (name: string) => parseFloat(value(name) || '0')
+  const start = edge(width ? 'border-left-width' : 'border-top-width')
+  const end = edge(width ? 'border-right-width' : 'border-bottom-width')
+  if (measureVideoBox) {
+    // The video becomes an image with the copied CSS box. Keep that box in
+    // CSS pixels before multiplying by the output pixel ratio.
+    const length = value(dimension)
+    if (length.endsWith('px')) {
+      const size = parseFloat(length)
+      const box =
+        value('box-sizing') === 'border-box'
+          ? size
+          : size +
+            edge(width ? 'padding-left' : 'padding-top') +
+            edge(width ? 'padding-right' : 'padding-bottom') +
+            start +
+            end
+      if (Number.isFinite(box)) return box
+    }
+  }
   const client = readDOMProperty(node, width ? 'clientWidth' : 'clientHeight')
   const clientBox = client + start + end
   if (!measureGutter) return clientBox
@@ -96,19 +114,43 @@ export function getImageSize(targetNode: HTMLElement, options: Options = {}) {
   const owner = readDOMProperty(targetNode, 'ownerDocument')
   const view = readDocumentProperty(owner, 'defaultView') || window
   const style = readDOMMethod(view, 'getComputedStyle')(targetNode)
+  const html =
+    readDOMProperty(targetNode, 'namespaceURI') ===
+    'http://www.w3.org/1999/xhtml'
+  // Resolved CSS sizes retain fractions and exclude transforms. Only use them
+  // when the source actually generates a box, including in an iframe.
+  const measureVideoBox =
+    html &&
+    readDOMProperty(targetNode, 'localName') === 'video' &&
+    readDOMProperty(readDOMMethod(targetNode, 'getClientRects')(), 'length') > 0
   // The HTML element and body may report viewport dimensions as client sizes.
   // Inline boxes also have offset bounds without a corresponding client box.
   const measureGutter =
-    readDOMProperty(targetNode, 'namespaceURI') ===
-      'http://www.w3.org/1999/xhtml' &&
+    html &&
     targetNode !== readDocumentProperty(owner, 'documentElement') &&
     targetNode !== readDocumentProperty(owner, 'body') &&
     readDOMMethod(style, 'getPropertyValue')('display') !== 'inline'
 
   return {
-    width: width ?? getNodeDimension(targetNode, style, 'width', measureGutter),
+    measuredVideoBox: measureVideoBox,
+    width:
+      width ??
+      getNodeDimension(
+        targetNode,
+        style,
+        'width',
+        measureGutter,
+        measureVideoBox,
+      ),
     height:
-      height ?? getNodeDimension(targetNode, style, 'height', measureGutter),
+      height ??
+      getNodeDimension(
+        targetNode,
+        style,
+        'height',
+        measureGutter,
+        measureVideoBox,
+      ),
   }
 }
 

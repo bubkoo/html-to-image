@@ -171,6 +171,96 @@ function observedEndMargin(
   }
 }
 
+function hasFollowingInlineBox(
+  source: HTMLElement,
+  computed: (element: Element, pseudo?: string) => CSSStyleDeclaration,
+) {
+  const parent = nodeProperty(source, 'parentElement')
+  if (!parent) return false
+  const style = computed(parent)
+  if (!['block', 'flow-root'].includes(value(style, 'display'))) return false
+  for (
+    let next = nodeProperty(source, 'nextSibling');
+    next;
+    next = nodeProperty(next, 'nextSibling')
+  ) {
+    const type = nodeProperty(next, 'nodeType')
+    if (type === Node.TEXT_NODE && textHasLine(next, style)) return true
+    if (type !== Node.ELEMENT_NODE) continue
+    const following = computed(next as Element)
+    const display = value(following, 'display')
+    if (
+      display === 'none' ||
+      ['absolute', 'fixed'].includes(value(following, 'position'))
+    )
+      continue
+    return /^inline(?:$|[- ])/.test(display)
+  }
+  return false
+}
+
+/** A non-generating pseudo inherits the computed size before layout. */
+function readAutoFromPseudo(
+  source: HTMLElement,
+  computed: (element: Element, pseudo?: string) => CSSStyleDeclaration,
+) {
+  try {
+    const owner = nodeProperty(source, 'ownerDocument')!
+    const view = readDocumentProperty(owner, 'defaultView') as
+      (Window & typeof globalThis) | null
+    if (!view) return false
+    const sheets = readDocumentProperty(owner, 'adoptedStyleSheets')
+    const Sheet = readDOMProperty(view, 'CSSStyleSheet')
+    if (!sheets || !Sheet) return false
+    const root = readDocumentProperty(owner, 'documentElement')
+    const path: string[] = []
+    for (
+      let node: Element | null = source;
+      node && node !== root;
+      node = nodeProperty(node, 'parentElement')
+    ) {
+      if (!nodeProperty(node, 'parentElement')) return false
+      let index = 1
+      for (
+        let sibling = elementProperty(node, 'previousElementSibling');
+        sibling;
+        sibling = elementProperty(sibling, 'previousElementSibling')
+      )
+        index += 1
+      path.push(`:nth-child(${index})`)
+    }
+    const selector = [':root', ...path.reverse()].join(' > ')
+    const sheet = new Sheet()
+    const apply = (size: string) =>
+      readDOMMethod(
+        sheet,
+        'replaceSync',
+      )(
+        `${selector}::after{height:${size}!important;block-size:${size}!important}`,
+      )
+    const testSize = (expected: string) => {
+      const pseudo = computed(source, '::after')
+      return (
+        ['none', 'normal'].includes(value(pseudo, 'content')) &&
+        sizes.every((name) => value(pseudo, name) === expected)
+      )
+    }
+    apply('91px')
+    const index = readDOMProperty(sheets, 'length')
+    try {
+      Reflect.apply(Array.prototype.push, sheets, [sheet])
+      if (!testSize('91px')) return false
+      apply('inherit')
+      return testSize('auto')
+    } finally {
+      if (readDOMProperty(sheets, index) === sheet)
+        Reflect.apply(Array.prototype.splice, sheets, [index, 1])
+    }
+  } catch {
+    return false
+  }
+}
+
 function canRestoreAuto(
   source: HTMLElement,
   margins: EndMargins,
@@ -181,7 +271,12 @@ function canRestoreAuto(
     Element.prototype,
     'computedStyleMap',
   )?.value as Element['computedStyleMap'] | undefined
-  if (!map) return observedEndMargin(source, margins, plan, computed)
+  if (!map)
+    return (
+      observedEndMargin(source, margins, plan, computed) ||
+      (hasFollowingInlineBox(source, computed) &&
+        readAutoFromPseudo(source, computed))
+    )
   try {
     const style = Reflect.apply(map, source, [])
     return sizes.every((name) => {

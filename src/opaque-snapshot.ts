@@ -346,9 +346,11 @@ export function prepareRasterSnapshot(
   canvasHeight: number,
   nativeRatio = 0,
   fillScaledViewport = false,
+  defaultVideoViewport = false,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
+  let videoViewport: { width: number; height: number } | undefined
   let normalizeRaster = false
   const serialize = (svg: Element) =>
     source.slice(0, source.indexOf(',') + 1) +
@@ -366,6 +368,7 @@ export function prepareRasterSnapshot(
     height * nativeRatio <= 2048 &&
     width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const coverageEligible = integralViewport(width, height)
+  const roundVideoViewport = defaultVideoViewport && !coverageEligible
   // At native DPR3 on iOS, the readback context quantizes the gradient
   // transition more coarsely than the default context.
   const gradientCandidate =
@@ -377,7 +380,10 @@ export function prepareRasterSnapshot(
       CSS.supports('-webkit-touch-callout', 'none')
     )
   const svg =
-    coverageEligible || gradientCandidate || fillScaledViewport
+    coverageEligible ||
+    gradientCandidate ||
+    fillScaledViewport ||
+    roundVideoViewport
       ? parseSnapshot(source)
       : undefined
   const readFrequently =
@@ -415,16 +421,30 @@ export function prepareRasterSnapshot(
     svg.setAttribute('preserveAspectRatio', 'none')
     normalizeRaster = true
   }
+  if (svg && roundVideoViewport && hasDefaultViewport(svg, width, height)) {
+    // A fractional intrinsic SVG image can snap its foreignObject at decode.
+    // Keep the copied frame at the requested scale and let the output bitmap
+    // clip the integral decoder viewport. The public SVG retains its size.
+    const roundedWidth = Math.ceil(width)
+    const roundedHeight = Math.ceil(height)
+    svg.setAttribute('width', String(roundedWidth))
+    svg.setAttribute('height', String(roundedHeight))
+    svg.setAttribute('viewBox', `0 0 ${roundedWidth} ${roundedHeight}`)
+    videoViewport = { width: roundedWidth, height: roundedHeight }
+    normalizeRaster = true
+  }
   if (svg && normalizeRaster) {
     try {
       rasterSource = serialize(svg)
     } catch {
       // Keep the saved SVG if private raster preparation fails.
+      videoViewport = undefined
     }
   }
   return {
     source: rasterSource,
     opaque,
+    ...(videoViewport ? { videoViewport } : {}),
     ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
   }

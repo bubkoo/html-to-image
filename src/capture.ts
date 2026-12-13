@@ -70,7 +70,8 @@ export async function createCapture(
       const viewport = html
         ? prepareDocumentViewport(source, options)
         : undefined
-      const { width, height } = viewport ?? getImageSize(source, options)
+      const dimensions = viewport ?? getImageSize(source, options)
+      const { width, height } = dimensions
       const pixelRatio = options.pixelRatio ?? getPixelRatio()
       const nativeRatio = sourceWebKitRatio(node)
       const canvasWidth = options.canvasWidth ?? width
@@ -135,23 +136,35 @@ export async function createCapture(
         plugins.some(({ transformClone }) => transformClone) ||
         Object.keys(options.style || {}).length,
       )
+      const svg = await nodeToDataURL(
+        wrapDocumentViewport(root, viewport),
+        width,
+        height,
+        cloneDocument,
+        clonedStyles,
+        task.getSVGTransform(),
+        preserveInsetOrder,
+      )
+      task.check()
+      // The snapshot already contains the resources used by every encoder.
+      task.resources.clear()
       return fromSnapshot(
         {
-          svg: await nodeToDataURL(
-            wrapDocumentViewport(root, viewport),
-            width,
-            height,
-            cloneDocument,
-            clonedStyles,
-            task.getSVGTransform(),
-            preserveInsetOrder,
-          ),
+          svg,
           width,
           height,
           canvasWidth,
           canvasHeight,
           pixelRatio,
           nativeRatio,
+          defaultVideoViewport:
+            'measuredVideoBox' in dimensions &&
+            dimensions.measuredVideoBox === true &&
+            options.width == null &&
+            options.height == null &&
+            options.canvasWidth == null &&
+            options.canvasHeight == null &&
+            !preserveInsetOrder,
           insetScrollbarShadow: styles.insetScrollbarShadow,
         },
         options,
@@ -177,6 +190,7 @@ interface Snapshot {
   readonly canvasHeight: number
   readonly pixelRatio: number
   readonly nativeRatio: number
+  readonly defaultVideoViewport: boolean
   readonly insetScrollbarShadow: boolean
 }
 
@@ -186,7 +200,17 @@ function fromSnapshot(
   task: CaptureTask,
   release: () => void,
 ): Capture {
-  const { width, height, canvasWidth, canvasHeight, pixelRatio } = snapshot
+  // Copy the render settings so clearing svg can release the serialized image.
+  const {
+    width,
+    height,
+    canvasWidth,
+    canvasHeight,
+    pixelRatio,
+    nativeRatio,
+    defaultVideoViewport,
+    insetScrollbarShadow,
+  } = snapshot
   let svg: string | null = snapshot.svg
   // The snapshot retains serialized content, never the live source tree.
   let raster: Promise<HTMLCanvasElement> | undefined
@@ -224,16 +248,18 @@ function fromSnapshot(
           pixelRatio,
           canvasWidth,
           canvasHeight,
-          snapshot.nativeRatio,
+          nativeRatio,
           fillScaledViewport,
+          defaultVideoViewport &&
+            outputWidth === inputWidth &&
+            outputHeight === inputHeight,
         )
         const rasterSource =
-          prepared.denseSource &&
-          (await useWebKitGrid(snapshot.nativeRatio)) === true
+          prepared.denseSource && (await useWebKitGrid(nativeRatio)) === true
             ? prepared.denseSource
             : prepared.source
         const useScrollbarReadback =
-          snapshot.insetScrollbarShadow &&
+          insetScrollbarShadow &&
           supportsScrollbarReadback() &&
           !options.backgroundColor &&
           rasterSource === source &&
@@ -290,7 +316,14 @@ function fromSnapshot(
               readDOMProperty(canvas, 'height'),
             )
           }
-          ctx.drawImage(image, 0, 0, outputWidth, outputHeight)
+          const viewport = prepared.videoViewport
+          ctx.drawImage(
+            image,
+            0,
+            0,
+            viewport ? viewport.width * pixelRatio : outputWidth,
+            viewport ? viewport.height * pixelRatio : outputHeight,
+          )
           if (
             useScrollbarReadback &&
             (prepared.opaque || isOpaqueScrollbarRaster(ctx))

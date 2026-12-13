@@ -23,6 +23,11 @@ export const nestedBlockSizeModes = [
   'flow-root',
   'selected-height',
   'clone-height',
+  'inline-following-auto',
+  'inline-following-margin-node',
+  'inline-following-margin-clone',
+  'inline-following-fixed',
+  'inline-following-clone-fixed',
 ]
 
 export async function checkNestedBlockSize({ toCanvas }, mode) {
@@ -50,6 +55,10 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
   const wrapper = fixture.querySelector('#wrapper')
   const inner = fixture.querySelector('#inner')
   const indicator = fixture.querySelector('#indicator')
+  if (mode.startsWith('inline-following-')) {
+    indicator.style.display = 'inline-block'
+    indicator.style.verticalAlign = 'top'
+  }
   if (mode.startsWith('following-margin')) indicator.style.marginTop = '11px'
   if (mode === 'following-margin-fixed') wrapper.style.height = '70px'
   if (mode === 'following-margin-dominant-fixed') {
@@ -97,6 +106,7 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
     styles.textContent =
       '#wrapper { height: auto } #wrapper { block-size: 70px !important }'
   if (mode === 'fixed-inline') wrapper.style.height = '70px'
+  if (mode === 'inline-following-fixed') wrapper.style.blockSize = '70px'
   if (mode === 'fixed-logical') wrapper.style.blockSize = '70px'
   if (mode === 'fixed-stylesheet')
     styles.textContent = '#wrapper { block-size: 70px }'
@@ -108,9 +118,27 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
     if (mode.endsWith('negative-end')) paragraph.style.marginBottom = '-16px'
     paragraph.scrollTop = 35
     const markup = fixture.outerHTML
-    const sourceTop =
-      indicator.getBoundingClientRect().top -
-      fixture.getBoundingClientRect().top
+    const measure = (root) =>
+      root.querySelector('#indicator').getBoundingClientRect().top -
+      root.getBoundingClientRect().top
+    const sourceTop = measure(fixture)
+    const marginCallback = [
+      'inline-following-margin-node',
+      'inline-following-margin-clone',
+    ].includes(mode)
+    const fixCallback = mode === 'inline-following-clone-fixed'
+    const applyInlineCallback = (root) => {
+      if (marginCallback) root.querySelector('p').style.marginBottom = '4px'
+      if (fixCallback) root.querySelector('#wrapper').style.blockSize = '70px'
+    }
+    let callbackTop
+    if (marginCallback || fixCallback) {
+      const reference = fixture.cloneNode(true)
+      applyInlineCallback(reference)
+      document.body.append(reference)
+      callbackTop = measure(reference)
+      reference.remove()
+    }
     const canvas = await toCanvas(fixture, {
       pixelRatio: 1,
       backgroundColor: '#fff',
@@ -150,6 +178,16 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
             },
           }
         : {}),
+      ...(mode === 'inline-following-margin-node'
+        ? {
+            onCloneNode: (element, copy) => {
+              if (element === paragraph) copy.style.marginBottom = '4px'
+            },
+          }
+        : {}),
+      ...(mode === 'inline-following-margin-clone' || fixCallback
+        ? { onClone: ({ root }) => applyInlineCallback(root) }
+        : {}),
     })
     // Sample inside the solid following block and exclude scrollbar and text paint.
     const samples = canvas
@@ -172,7 +210,7 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
               'nested-masked-fixed',
             ].includes(mode)
           ? 70
-          : sourceTop
+          : (callbackTop ?? sourceTop)
     return {
       redRows,
       expectedRows: Array.from({ length: 12 }, (_, y) => wanted + y),

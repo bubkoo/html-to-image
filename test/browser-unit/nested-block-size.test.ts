@@ -28,6 +28,11 @@ const fixtureURL = '/test/browser/fixtures/nested-block-size.mjs'
   'flow-root',
   'selected-height',
   'clone-height',
+  'inline-following-auto',
+  'inline-following-margin-node',
+  'inline-following-margin-clone',
+  'inline-following-fixed',
+  'inline-following-clone-fixed',
 ].forEach((mode) => {
   test(`nested block size preserves the native following box: ${mode}`, async () => {
     const { checkNestedBlockSize } = await import(/* @vite-ignore */ fixtureURL)

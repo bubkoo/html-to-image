@@ -1955,7 +1955,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }
       return results
     }, format)
-    expect(results).toHaveLength(24)
+    expect(results).toHaveLength(29)
     results.forEach((result) => {
       expect.soft(result.redRows, result.mode).toEqual(result.expectedRows)
       expect(result.sourceUnchanged).toBe(true)
@@ -2021,6 +2021,38 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} preserves the fractional video capture root`, async ({
+    page,
+  }) => {
+    await page.route(
+      /\/test\/browser\/video-root-size\.(webm|mp4)$/,
+      async (route) => {
+        const extension = route.request().url().split('.').pop()
+        await route.fulfill({
+          body: await readFile(`test/resources/video/flower.${extension}`),
+          contentType: `video/${extension}`,
+        })
+      },
+    )
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.evaluate(async (format) => {
+      const endpoint = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/video-root-size.mjs'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      await fixture.checkVideoRootSize(api, '/test/browser/video-root-size')
+    }, format)
+  })
+
   ;(['playback', 'preroll'] as const).forEach((group) => {
     test(`built ${format} captures visible video from srcObject (${group})`, async ({
       page,
