@@ -1527,7 +1527,7 @@
       "evidence": "docs/evidence/iphone-usb-master-20261214.json"
     }
   ],
-  "latestActualMaster": {
+  "earlierMasterNativeFidelityReadback": {
     "head": "f504f7ee4bc019be7f37a6e06af52982bf551b3f",
     "tree": "f064457a4ff328765e39d1722a5abf551ea5f6b7",
     "pushCI": "https://github.com/bubkoo/html-to-image/actions/runs/49138110341",
@@ -1546,6 +1546,30 @@
       "webkitCSSAnimationWeakRefSkippedPerStage": 2,
       "webkitSVGStyleOriginGCAssertionsRun": false
     }
+  },
+  "masterNativeVideoCIReadback": {
+    "head": "40deabb264c5668025c7a3038d546b95288a1608",
+    "tree": "46d0a7813dd75bc30a400b3fd2ebdc9e72003780",
+    "pushCodeQL": "https://github.com/bubkoo/html-to-image/actions/runs/49154579740",
+    "pushCodeQLStatus": "success",
+    "ciAttempts": [
+      {
+        "url": "https://github.com/bubkoo/html-to-image/actions/runs/49154579796/attempts/1",
+        "status": "failure",
+        "browserSourceFailure": "Two Firefox SVG owner lifetime assertions failed",
+        "builtPackagePassed": 821
+      },
+      {
+        "url": "https://github.com/bubkoo/html-to-image/actions/runs/49154579796/attempts/2",
+        "status": "success",
+        "coveragePassed": 3039,
+        "browserSourcePassed": 2920,
+        "builtPackagePassed": 820,
+        "browserStageSkip": "One additional WebKit srcObject preroll case skipped in each source stage",
+        "packageStageSkip": "WebKit ESM srcObject preroll skipped",
+        "firefoxSVGStyleOwnerTestsPassedInEachSourceStage": 4
+      }
+    ]
   },
   "latestCandidateMergeTreePreviews": {
     "base": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
