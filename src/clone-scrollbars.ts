@@ -32,6 +32,7 @@ function isUnpaintedCompositedScrollbar(
   source: HTMLElement,
   style: CSSStyleDeclaration,
   view: Window,
+  isDocumentViewport: boolean,
 ) {
   const document = readDOMProperty(source, 'ownerDocument')
   const body = readDOMProperty(document, 'body')
@@ -43,25 +44,34 @@ function isUnpaintedCompositedScrollbar(
     readDOMProperty(style, 'resize') !== 'none'
   )
     return false
-  for (
-    let element: Element | null = source;
-    element !== body;
-    element = readDOMProperty(element, 'parentElement')
-  ) {
-    if (
-      !element ||
-      readDOMProperty(element, 'namespaceURI') !==
-        'http://www.w3.org/1999/xhtml' ||
-      readDOMProperty(element, 'assignedSlot') ||
-      readDOMProperty(element, 'shadowRoot')
-    )
-      return false
+  if (!isDocumentViewport) {
+    for (
+      let element: Element | null = source;
+      element !== body;
+      element = readDOMProperty(element, 'parentElement')
+    ) {
+      if (
+        !element ||
+        readDOMProperty(element, 'namespaceURI') !==
+          'http://www.w3.org/1999/xhtml' ||
+        readDOMProperty(element, 'assignedSlot') ||
+        readDOMProperty(element, 'shadowRoot')
+      )
+        return false
+    }
   }
   if (readDOMProperty(body, 'shadowRoot')) return false
 
   const border = (name: string) =>
     parseFloat(readDOMMethod(style, 'getPropertyValue')(name))
   const occupied = (axis: 'Width' | 'Height', start: string, end: string) => {
+    // The root box can extend to its content height while its client box
+    // measures the viewport. Compare the viewport dimensions on this path.
+    if (isDocumentViewport)
+      return (
+        readDOMProperty(view, `inner${axis}`) !==
+        readDOMProperty(source, `client${axis}`)
+      )
     const borders = [border(start), border(end)]
     return (
       !borders.every(Number.isInteger) ||
@@ -155,6 +165,7 @@ export async function cloneScrollbarStyles(
   clone: HTMLElement,
   options: Options,
   selected?: readonly string[],
+  isDocumentViewport = false,
 ) {
   const style = readDOMProperty(clone, 'style')
   if (
@@ -192,7 +203,7 @@ export async function cloneScrollbarStyles(
     !Object.keys(options.style || {}).length &&
     supports('-webkit-touch-callout', 'none') &&
     supports('scrollbar-width', 'none') &&
-    isUnpaintedCompositedScrollbar(source, style, view)
+    isUnpaintedCompositedScrollbar(source, style, view, isDocumentViewport)
   ) {
     writeDOMProperty(style, 'scrollbarWidth', 'none')
     return

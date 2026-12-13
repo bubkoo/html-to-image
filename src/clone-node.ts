@@ -571,6 +571,7 @@ async function decorate<T extends HTMLElement>(
       clonedNode,
       options,
       selected,
+      viewport !== undefined,
     )
     if (viewport?.trailingScrollbar)
       viewport.trailingScrollbar.scrollbarClass = scrollbarClass
