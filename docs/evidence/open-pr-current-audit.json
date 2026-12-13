@@ -163,7 +163,8 @@
         "test/browser-unit/svg-style.test.ts",
         "docs/evidence/native-scroll-fidelity-master-2ba/iphone-ios-composited-20261213.json"
       ],
-      "remainingBoundary": "真机受控画布恢复 256 灰阶，严格差异仍有 132239 个通道、最大 1。原生元素平移 1 CSS px 自身也产生微小颜色差异。历史 Firefox 146 原应用和桌面 Safari 26.5.2 未核验。"
+      "remainingBoundary": "真机受控画布恢复 256 灰阶，严格差异仍有 132239 个通道、最大 1。原生元素平移 1 CSS px 自身也产生微小颜色差异。历史 Firefox 146 原应用和桌面 Safari 26.5.2 未核验。",
+      "desktopSafari2652Replay": "已确认实装版本 26.5.2。实例关闭远程自动化，SafariDriver 无法建会话，旧版本验证仍待。"
     },
     {
       "number": 575,
@@ -360,7 +361,8 @@
       ],
       "remainingBoundary": "同一 SVG 的冷裁切在 Firefox 四组为零差，Chromium/WebKit 仍有差异。平面内容 RSS 采样缺 WebKit 进程覆盖，不能推出浏览器峰值上界。页面 CSS 模式与通用分片仍需分别验收。",
       "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
-      "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json"
+      "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json",
+      "desktopSolidReadbackFollowup": "docs/evidence/native-raster-followup-5e81000.json"
     },
     {
       "number": 451,

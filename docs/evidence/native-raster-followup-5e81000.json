@@ -164,5 +164,50 @@
       ],
       "logSHA256": "471698847c32023c975789659b1b1f368d3b1a3edb90d285c25f1826d21ac506"
     }
+  },
+  "desktopSolidCornerReadback": {
+    "beforeHead": "499cac46edf89718f215f2784d5bb1f62eb4c597",
+    "candidate": "47f351e354097aa23a61af2df46a3f6ac595bd09",
+    "umdSHA256": "7a2a88556538238ff167cb6b74e8eb71a83b151dca1cffa1580c0ddc3dff6eb1",
+    "platform": "Mac desktop Playwright WebKit 27.2, device scale factors 1 and 2",
+    "reference": "Same unmodified DOM screenshot compared in raw RGBA, including transparent corner pixels.",
+    "roundSolidDifferences": [
+      {
+        "dpr": 1,
+        "beforeESM": 628,
+        "beforeUMD": 628,
+        "afterESM": 0,
+        "afterUMD": 0
+      },
+      {
+        "dpr": 2,
+        "beforeESM": 1267,
+        "beforeUMD": 1267,
+        "afterESM": 0,
+        "afterUMD": 0
+      }
+    ],
+    "additionalNativeMatches": [
+      "ordinary semi-transparent rounded fill",
+      "two non-overlapping sRGB rounded fills"
+    ],
+    "controlsKeptExistingRasterPath": [
+      "square",
+      "filter blur",
+      "CSS mix-blend-mode",
+      "display-p3",
+      "embedded image"
+    ],
+    "packageTestsPassed": 12,
+    "sourceTestsPassed": 130,
+    "sourceTestsSkipped": 5,
+    "logSHA256": {
+      "before-build.log": "9a740a316ccc245546f19683c4149fa892913d820b1b0a28abc296c3375896b2",
+      "before-package.log": "86116865be7afe58541afef92c44e0e2ca60dd61b0685eff28869692d674f51e",
+      "after-build.log": "23dd271637c03f5279be234a6c3ffb41f32569cf205edf775a723d9ac595c602",
+      "after-unit.log": "f0393e10b18baf7fbb2599a8f4fda95b5d4152e037c31cd8c10e1d3bf3f7b11e",
+      "after-package.log": "ecc1ddc62e0a3a5047082cf677764627cb92db86afaee256eef40a694e09c620"
+    },
+    "receiptSHA256": "31b72ac66aa5058e6abdfba5fdac49709343f8675a526fd08fed79a380d6be9c"
   }
 }

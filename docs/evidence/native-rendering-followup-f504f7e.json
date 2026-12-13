@@ -763,5 +763,14 @@
     "sharedDesktopReadbackCommit": "56f5bbc59b769acccbc34cb94b85363ae62f2128",
     "updatedUMDSHA256": "141d3fe582861b7a98ce811e5e1e623c3700ad64c36cb9505c4b69ff44acc926",
     "scope": "非触控 WebKit 27.2 的普通线性渐变复用读回画布。原断言要求零通道差异。"
+  },
+  "nativeSafari2652ReplayAvailability": {
+    "relatedPR": 577,
+    "installedBrowserVersion": "26.5.2",
+    "libraryHeadPrepared": "499cac46edf89718f215f2784d5bb1f62eb4c597",
+    "bundleSHA256": "3a6af27669a4f48a83faf9905613879b1317c0fce13f1f50c42ca1115ccfd9c1",
+    "sessionStatus": "Safari Remote Automation disabled (HTTP 500).",
+    "executedCases": 0,
+    "receiptSHA256": "d53bc8debc7abbf8622792f607d0b8ee4730f2a88590f7f8e3db9df267f4ea69"
   }
 }
