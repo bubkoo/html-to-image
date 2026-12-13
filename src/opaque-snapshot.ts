@@ -1,3 +1,4 @@
+import { splitCssList } from './css-list.js'
 import {
   normalizeInsetShadows,
   safeInsetShadowRules,
@@ -187,14 +188,22 @@ function hasRepeatingBackground(svg: Element) {
   // Cloned element backgrounds are serialized as inline declarations. Read
   // the actual background-image value so text and custom properties cannot
   // opt unrelated snapshots into the software canvas.
-  const candidates = svg.querySelectorAll(
-    '[style*="repeating-linear-gradient(" i]',
-  )
-  return Array.from(candidates).some((candidate) =>
-    /(?:^|,\s*)repeating-linear-gradient\(/i.test(
-      (candidate as HTMLElement).style?.backgroundImage || '',
-    ),
-  )
+  try {
+    const candidates = svg.querySelectorAll(
+      '[style*="repeating-linear-gradient(" i]',
+    )
+    return Array.from(candidates).some((candidate) => {
+      const value = (candidate as HTMLElement).style?.backgroundImage
+      return (
+        !!value &&
+        splitCssList(value).some((layer) =>
+          /^repeating-linear-gradient\(/i.test(layer),
+        )
+      )
+    })
+  } catch {
+    return false
+  }
 }
 
 function integralViewport(width: number, height: number) {
@@ -350,7 +359,7 @@ export function prepareRasterSnapshot(
     width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const coverageEligible = integralViewport(width, height)
   const gradientCandidate =
-    /repeating-linear-gradient\(/i.test(source) && supportedSafari272()
+    supportedSafari272() && /repeating-linear-gradient\(/i.test(source)
   const svg =
     coverageEligible || gradientCandidate ? parseSnapshot(source) : undefined
   const readFrequently =

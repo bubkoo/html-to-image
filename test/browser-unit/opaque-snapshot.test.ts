@@ -1,3 +1,4 @@
+import { supportedSafari272 } from '../../src/webkit-fractional-grid'
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
@@ -97,9 +98,23 @@ test.each([
 
 test('unused gradient text does not change the raster context', () => {
   const gradient = 'repeating-linear-gradient(red 0px, blue 5px, red 10px)'
-  const source = serializedBox('--unused-gradient:' + gradient)
+  const styles = [
+    '--unused-gradient:' + gradient,
+    "background-image:url('data:,repeating-linear-gradient(')",
+  ]
+  styles.forEach((declarations) => {
+    const source = serializedBox(declarations)
+    const prepared = prepareRasterSnapshot(source, 40, 40, 1, 40, 40)
+    expect(prepared.readFrequently).toBeUndefined()
+  })
+})
+
+test('a repeating background is recognized after another CSS image layer', () => {
+  const source = serializedBox(
+    "background-image:url('data:,first'), repeating-linear-gradient(red 0px, blue 5px, red 10px)",
+  )
   const prepared = prepareRasterSnapshot(source, 40, 40, 1, 40, 40)
-  expect(prepared.readFrequently).toBeUndefined()
+  expect(prepared.readFrequently).toBe(supportedSafari272() || undefined)
 })
 
 function scene() {
