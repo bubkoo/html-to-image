@@ -11,6 +11,31 @@ test('preserves the fractional border box of a decoded video capture root', asyn
   )
 })
 
+test.each(['video', 'logical'])(
+  'preserves rounded media corners through SVG serialization (%s)',
+  async (mode) => {
+    const url = '/test/browser/fixtures/corner-style.mjs'
+    const { checkCornerStyle } = await import(/* @vite-ignore */ url)
+    const result = await checkCornerStyle(
+      { createRenderer },
+      mode,
+      '/base/test/resources/video/flower',
+      (id: string) => commands.screenshotScrollSource('#' + id),
+    )
+    const dimensions = mode === 'video' ? [198, 132] : [48, 48]
+    expect(result).toEqual({
+      sourceUnchanged: true,
+      dimensions,
+      nativeDimensions: dimensions,
+      nativeCenterCovered: true,
+      nativeCornerClipped: true,
+      centerBandMasked: mode === 'logical',
+      differentSamples: 0,
+      priority: mode === 'video' ? '' : 'important',
+    })
+  },
+)
+
 test.each(['empty', 'selected', 'play-pause'])(
   'a video without a frame or poster preserves its visible background: %s',
   async (mode) => {

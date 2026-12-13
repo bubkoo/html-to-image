@@ -68,11 +68,23 @@ function boundaries(text: string, characters: string) {
   return quote || comment || round || square || curly ? undefined : result
 }
 
+type DeclarationSpan = { start: number; end: number }
+
+function replaceDeclarations(
+  text: string,
+  spans: readonly DeclarationSpan[],
+  declarations: string,
+) {
+  for (let i = spans.length - 1; i >= 0; i -= 1) {
+    const { start, end } = spans[i]
+    text =
+      text.slice(0, start) + (i === 0 ? declarations : '') + text.slice(end)
+  }
+  return spans.length ? text : text + declarations
+}
+
 /** Repair only mask-family serialization; other declaration bytes stay in place. */
-export function serializeMaskStyle(
-  style: CSSStyleDeclaration,
-  native = readDOMProperty(style, 'cssText'),
-): string {
+function serializeMaskStyle(style: CSSStyleDeclaration, native: string) {
   if (
     !borderInitial.some(([name, initial]) => {
       const value = readDOMMethod(style, 'getPropertyValue')(name)
@@ -84,7 +96,7 @@ export function serializeMaskStyle(
   if (declared.includes('all')) return native
   const marks = boundaries(native, ';')
   if (!marks) return native
-  const spans: { start: number; end: number }[] = []
+  const spans: DeclarationSpan[] = []
   let start = 0
   for (let i = 0; i <= marks.length; i += 1) {
     const end = i < marks.length ? marks[i] : native.length
@@ -120,26 +132,87 @@ export function serializeMaskStyle(
     declarations.push(`${name}:${value}${priority ? '!important' : ''};`)
   }
   if (!declarations.length) return native
-  let result = native
-  for (let i = spans.length - 1; i >= 0; i -= 1) {
-    const span = spans[i]
-    result =
-      result.slice(0, span.start) +
-      (i === 0 ? declarations.join('') : '') +
-      result.slice(span.end)
-  }
-  return spans.length ? result : native + declarations.join('')
+  return replaceDeclarations(native, spans, declarations.join(''))
 }
 
-/** Preserve native rule structure and non-mask bytes, including nested rules. */
-function serializeMaskRule(rule: CSSRule): string {
+const cornerFamily = /^(?:corner(?:-[a-z]+)*|border(?:-[a-z]+)*-radius)$/
+const cornerLonghand =
+  /^(?:border-(?:top-(?:left|right)|bottom-(?:left|right)|(?:start|end)-(?:start|end))-radius|corner-(?:top-(?:left|right)|bottom-(?:left|right)|(?:start|end)-(?:start|end))-shape)$/
+
+function rejectsCornerShorthand(name: string, value: string) {
+  return (
+    name.startsWith('corner') &&
+    !name.endsWith('-shape') &&
+    value !== 'normal' &&
+    !readDOMMethod(CSS, 'supports')(
+      name,
+      value.replace(/\s*!important\s*$/i, ''),
+    )
+  )
+}
+
+/** Keep the typed corner declarations when CSSOM emits an unparseable shorthand. */
+function serializeCornerStyle(style: CSSStyleDeclaration, native: string) {
+  const corners = native.matchAll(/(?:^|;)\s*(corner(?:-[a-z]+)*)\s*:([^;]*)/gi)
+  if (
+    !Array.from(corners).some(([, name, value]) =>
+      rejectsCornerShorthand(name.toLowerCase(), value.trim()),
+    )
+  )
+    return native
+
+  const marks = boundaries(native, ';')
+  if (!marks) return native
+  const spans: DeclarationSpan[] = []
+  let start = 0
+  let rejected = false
+  for (let i = 0; i <= marks.length; i += 1) {
+    const end = i < marks.length ? marks[i] : native.length
+    const text = native.slice(start, end)
+    const colon = boundaries(text, ':')?.[0]
+    const name = colon == null ? '' : text.slice(0, colon).trim().toLowerCase()
+    if (name === 'all') return native
+    if (colon != null && cornerFamily.test(name)) {
+      const value = text.slice(colon + 1).trim()
+      // An unresolved shorthand can hide its constituent values from CSSOM.
+      if (!cornerLonghand.test(name) && /\b(?:var|attr|env)\s*\(/i.test(value))
+        return native
+      rejected ||= rejectsCornerShorthand(name, value)
+      spans.push({ start, end: end < native.length ? end + 1 : end })
+    }
+    start = end + 1
+  }
+  if (!rejected) return native
+
+  // CSSOM's native order retains the cascade between physical and logical
+  // corners, including declarations changed by the caller's clone hook.
+  const get = readDOMMethod(style, 'getPropertyValue')
+  const priority = readDOMMethod(style, 'getPropertyPriority')
+  const declarations = copyDOMCollection(style)
+    .filter((name) => cornerLonghand.test(name) && get(name))
+    .map((name) => `${name}:${get(name)}${priority(name) ? '!important' : ''};`)
+    .join('')
+  return declarations
+    ? replaceDeclarations(native, spans, declarations)
+    : native
+}
+
+export function serializeStyle(
+  style: CSSStyleDeclaration,
+  native = readDOMProperty(style, 'cssText'),
+) {
+  return serializeCornerStyle(style, serializeMaskStyle(style, native))
+}
+
+/** Preserve native rule structure and unrelated declarations in nested rules. */
+function serializeStyleRule(rule: CSSRule): string {
   let text = readDOMProperty(rule, 'cssText')
   const brace = boundaries(text, '{')?.[0]
   let cursor = brace == null ? 0 : brace + 1
   if (hasDOMProperty('style', rule)) {
     const style = readDOMProperty(rule as CSSStyleRule, 'style')
     const before = readDOMProperty(style, 'cssText')
-    const after = serializeMaskStyle(style)
+    const after = serializeStyle(style)
     if (before) {
       const at = text.indexOf(before, cursor)
       if (at < 0) return text
@@ -153,7 +226,7 @@ function serializeMaskRule(rule: CSSRule): string {
     )
     for (let i = 0; i < children.length; i += 1) {
       const before = readDOMProperty(children[i], 'cssText')
-      const after = serializeMaskRule(children[i])
+      const after = serializeStyleRule(children[i])
       const at = text.indexOf(before, cursor)
       if (at < 0) return text
       text = text.slice(0, at) + after + text.slice(at + before.length)
@@ -162,11 +235,11 @@ function serializeMaskRule(rule: CSSRule): string {
   }
   return text
 }
-export function serializeMaskRules(rules: CSSRuleList): string {
-  return copyDOMCollection(rules).map(serializeMaskRule).join('\n')
+export function serializeStyleRules(rules: CSSRuleList): string {
+  return copyDOMCollection(rules).map(serializeStyleRule).join('\n')
 }
 
-export function preserveMaskAttributes(root: Element) {
+export function preserveStyleAttributes(root: Element) {
   const elements = [
     root,
     ...copyDOMCollection(readDOMMethod(root, 'querySelectorAll')('[style]')),
@@ -179,7 +252,7 @@ export function preserveMaskAttributes(root: Element) {
     // inline inset order, survive unchanged.
     const native = readDOMMethod(node, 'getAttribute')('style')
     if (native == null) continue
-    const serialized = serializeMaskStyle(style, native)
+    const serialized = serializeStyle(style, native)
     if (serialized !== native)
       readDOMMethod(node, 'setAttribute')('style', serialized)
   }

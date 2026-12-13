@@ -2295,6 +2295,66 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;(['video', 'logical'] as const).forEach((mode) => {
+    test(`built ${format} preserves rounded media corners (${mode})`, async ({
+      page,
+    }) => {
+      await page.route(
+        /\/test\/browser\/video-corner\.(webm|mp4)$/,
+        async (route) => {
+          const extension = route.request().url().split('.').pop()
+          await route.fulfill({
+            body: await readFile(`test/resources/video/flower.${extension}`),
+            contentType: `video/${extension}`,
+          })
+        },
+      )
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readCornerSource', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, mode }) => {
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/corner-style.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readCornerSource: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const { checkCornerStyle } = await import(
+            /* @vite-ignore */ fixtureURL
+          )
+          return checkCornerStyle(
+            api,
+            mode,
+            '/test/browser/video-corner',
+            browser.readCornerSource,
+          )
+        },
+        { format, mode },
+      )
+      const dimensions = mode === 'video' ? [198, 132] : [48, 48]
+      expect(result).toEqual({
+        sourceUnchanged: true,
+        dimensions,
+        nativeDimensions: dimensions,
+        nativeCenterCovered: true,
+        nativeCornerClipped: true,
+        centerBandMasked: mode === 'logical',
+        differentSamples: 0,
+        priority: mode === 'video' ? '' : 'important',
+      })
+    })
+  })
+
   test(`built ${format} preserves the fractional video capture root`, async ({
     page,
   }) => {

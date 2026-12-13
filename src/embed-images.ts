@@ -1,4 +1,4 @@
-import { serializeMaskRules } from './style-serialization.js'
+import { serializeStyleRules } from './style-serialization.js'
 import {
   copyDOMCollection,
   hasDOMProperty,
@@ -158,7 +158,7 @@ async function embedStyleRules(
       writeDOMProperty(
         node,
         'textContent',
-        serializeMaskRules(readDOMProperty(sheet, 'cssRules')),
+        serializeStyleRules(readDOMProperty(sheet, 'cssRules')),
       )
     }
   } finally {

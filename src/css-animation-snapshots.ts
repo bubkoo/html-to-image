@@ -6,7 +6,7 @@ import {
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
-import { serializeMaskStyle } from './style-serialization.js'
+import { serializeStyle } from './style-serialization.js'
 
 type Pseudo = '::before' | '::after' | null
 const fields = [
@@ -439,7 +439,7 @@ function literalCopy(svg: SVGElement, privateNonce: string): SVGElement {
         !attrPrefix &&
         !attrNamespace &&
         hasDOMProperty('style', element)
-          ? serializeMaskStyle(inline(element as HTMLElement), raw)
+          ? serializeStyle(inline(element as HTMLElement), raw)
           : raw
       if (value.includes(privateNonce) || /\battr\(\s*style\b/i.test(value))
         return reject()
