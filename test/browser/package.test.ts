@@ -1776,7 +1776,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }
       return results
     }, format)
-    expect(results).toHaveLength(8)
+    expect(results).toHaveLength(11)
     results.forEach((result) => {
       expect.soft(result.redRows, result.mode).toEqual(result.expectedRows)
       expect(result.sourceUnchanged).toBe(true)

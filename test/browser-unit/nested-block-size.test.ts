@@ -6,6 +6,9 @@ const fixtureURL = '/test/browser/fixtures/nested-block-size.mjs'
 ;[
   'auto',
   'nested-auto',
+  'inline-auto',
+  'stylesheet-auto',
+  'mixed-fixed-important',
   'fixed-inline',
   'fixed-logical',
   'fixed-stylesheet',

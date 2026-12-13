@@ -1,6 +1,9 @@
 export const nestedBlockSizeModes = [
   'auto',
   'nested-auto',
+  'inline-auto',
+  'stylesheet-auto',
+  'mixed-fixed-important',
   'fixed-inline',
   'fixed-logical',
   'fixed-stylesheet',
@@ -25,6 +28,13 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
   const wrapper = fixture.querySelector('#wrapper')
   const indicator = fixture.querySelector('#indicator')
   const styles = document.createElement('style')
+  if (mode === 'inline-auto')
+    wrapper.style.setProperty('height', 'auto', 'important')
+  if (mode === 'stylesheet-auto')
+    styles.textContent = '#wrapper { block-size: auto }'
+  if (mode === 'mixed-fixed-important')
+    styles.textContent =
+      '#wrapper { height: auto } #wrapper { block-size: 70px !important }'
   if (mode === 'fixed-inline') wrapper.style.height = '70px'
   if (mode === 'fixed-logical') wrapper.style.blockSize = '70px'
   if (mode === 'fixed-stylesheet')

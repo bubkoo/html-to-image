@@ -13,11 +13,19 @@ export interface NestedBlockSizePlan {
   readonly sizingSelectors: WeakMap<Document, readonly string[] | null>
 }
 
-const sizes = ['height', 'block-size', 'all']
+const sizes = ['height', 'block-size']
 const value = (style: CSSStyleDeclaration, name: string) =>
   readDOMMethod(style, 'getPropertyValue')(name)
-const hasSize = (style: CSSStyleDeclaration) =>
-  sizes.some((name) => Boolean(value(style, name)))
+const hasConstrainingSize = (style: CSSStyleDeclaration) => {
+  const get = readDOMMethod(style, 'getPropertyValue')
+  return (
+    Boolean(get('all')) ||
+    sizes.some((name) => {
+      const size = get(name)
+      return Boolean(size && size !== 'auto')
+    })
+  )
+}
 
 function sizingSelectors(doc: Document): readonly string[] | null {
   const selectors: string[] = []
@@ -31,7 +39,7 @@ function sizingSelectors(doc: Document): readonly string[] | null {
       }
       if (type === CSSRule.KEYFRAMES_RULE) return true
       const declaration = readDOMProperty(rule as CSSStyleRule, 'style')
-      if (declaration && hasSize(declaration)) {
+      if (declaration && hasConstrainingSize(declaration)) {
         if (nested || type !== CSSRule.STYLE_RULE) return false
         const selector = readDOMProperty(rule as CSSStyleRule, 'selectorText')
         selectors.push(selector)
@@ -78,7 +86,7 @@ function computedAuto(
   try {
     if (map) {
       const computed = Reflect.apply(map, source, [])
-      return ['height', 'block-size'].every((name) => {
+      return sizes.every((name) => {
         const size = readDOMMethod(computed, 'get')(name)
         return size && readDOMMethod(size, 'toString')() === 'auto'
       })
@@ -91,10 +99,7 @@ function computedAuto(
     )?.value as Element['getAnimations'] | undefined
     if (
       nodeRoot(source) !== doc ||
-      sizes.some((name) => {
-        const size = value(elementStyle(source), name)
-        return size && size !== 'auto'
-      }) ||
+      hasConstrainingSize(elementStyle(source)) ||
       !getAnimations ||
       Reflect.apply(getAnimations, source, []).length
     )
@@ -219,7 +224,7 @@ export function preserveNestedBlockSize(
   if (!['none', 'normal'].includes(after) || !computedAuto(source, doc, plan))
     return
   const target = elementStyle(copy)
-  ;['height', 'block-size'].forEach((name) => {
+  sizes.forEach((name) => {
     readDOMMethod(target, 'setProperty')(
       name,
       'auto',
