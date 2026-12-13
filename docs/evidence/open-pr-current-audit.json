@@ -143,7 +143,7 @@
       "reviewedHead": "9ee9e0f9dd311e48eabee59f26ac8efffcefb6db",
       "observedState": "open",
       "requirement": "SVG text 的 font-family 属性应选择并嵌入真实网络字体",
-      "disposition": "核心等价，补齐真实字形验证",
+      "disposition": "核心等价。条件字体规则和 HTTP 导入顺序随 #678 合入，八项真实 iPhone 字形及两项 HTTP 验证通过。",
       "evidence": [
         "test/browser-unit/svg-font-glyphs.test.ts",
         "docs/evidence/svg-font-glyphs.json"
@@ -298,7 +298,7 @@
         "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json",
         "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json"
       ],
-      "remainingBoundary": "#680 的真实 iPhone 离线和 HTTP/CORS 待验。WebKit 的 sizes=auto 在克隆回调中仍有同公开读数、不同内在宽度的反例。已知准确密度的普通手写 foreignObject 仍复现内部颜色采样差异。"
+      "remainingBoundary": "#680 的真实 iPhone 四项离线和两项 HTTP/CORS 验证通过。WebKit 的 sizes=auto 在克隆回调中仍有同公开读数、不同内在宽度的反例。准确密度的手写 foreignObject 仍复现内部颜色采样差异。"
     },
     {
       "number": 499,
@@ -465,13 +465,14 @@
       "reviewedHead": "9673188ab391df9f8a3db207ba855a2fd06a1cbe",
       "observedState": "open",
       "requirement": "CSS 尺寸、canvasWidth/Height、pixelRatio 输出一致",
-      "disposition": "原应用样式和 ref 入口已复验。默认按有效像素比输出保持原版行为。指定 pixelRatio:1 在同一用例实现固定 700×260，且与主线 DPR1 全 RGBA 一致。#618 已修复显式零和 NaN。",
+      "disposition": "原应用合入的 CommonJS 补丁和 V2 的 pixelRatio:1 均在三个引擎下固定输出 700×260。V2 默认沿用按有效像素比输出，#618 已修复显式零和 NaN。",
       "evidence": [
         "test/browser-unit/dimensions.test.ts",
         "docs/evidence/ios-safari-dimensions-8103b7b.json"
       ],
-      "remainingBoundary": "测试使用公开原应用源码及确定性图标输入。原报告的不同逻辑高度需要当时选择、设备与浏览器尺寸实测。主线与白底原生整图仍差 632／4,327／10,786 个通道。",
-      "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
+      "remainingBoundary": "同一引擎内两种固定尺寸路径各自跨 DPR 逐像素一致，旧补丁与 V2 之间仍有颜色差异。原截图的不同逻辑高度需要当时选择、设备与浏览器尺寸。",
+      "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
+      "applicationPatchPR": "https://github.com/msdio/stackticon/pull/122"
     },
     {
       "number": 408,

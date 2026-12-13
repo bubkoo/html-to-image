@@ -328,7 +328,40 @@
       ],
       "receiptSHA256": "ccca62c686e89e1a7ef34c6987cccce04da020f0e520d59cec259e0ec53bad87"
     },
-    "remainingEvidence": "The current source viewport scrollbar style preference needs a live layout signal that preserves source state. The Chromium rounded SVG decoder still differs around the scrollbar corners."
+    "remainingEvidence": "The current source viewport scrollbar style preference needs a live layout signal that preserves source state. The Chromium rounded SVG decoder still differs around the scrollbar corners.",
+    "htmlInCanvasControl": {
+      "browser": "Chrome 158.0.8127.108",
+      "nativeOutsideCanvasWithOptIn": "InvalidStateError: The element can only be drawn into its nearest ancestor <canvas>.",
+      "sourceAndDrawableClientWidthAndScrollTopEqual": true,
+      "pairs": [
+        {
+          "style": "square",
+          "preferDefaultScrollbars": false,
+          "differentRGBAChannels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "style": "rounded",
+          "preferDefaultScrollbars": false,
+          "differentRGBAChannels": 72,
+          "maxChannelDelta": 1
+        },
+        {
+          "style": "square",
+          "preferDefaultScrollbars": true,
+          "differentRGBAChannels": 72,
+          "maxChannelDelta": 7
+        },
+        {
+          "style": "rounded",
+          "preferDefaultScrollbars": true,
+          "differentRGBAChannels": 72,
+          "maxChannelDelta": 7
+        }
+      ],
+      "reference": "https://developer.chrome.com/docs/web-platform/html-in-canvas/2d",
+      "receiptSHA256": "b6bf28d5d0730c78687110f43b26ba59dc45cdaf9c6972abca948c0bbe191993"
+    }
   },
   "pr409Sizing": {
     "prHead": "9673188ab391df9f8a3db207ba855a2fd06a1cbe",
@@ -505,7 +538,160 @@
       "device display and browser settings behind the original height difference"
     ],
     "receiptSHA256": "3e2e2868535da069035d3f042f27c24e4cc10815db3cf9088355d6ddcb8828e3",
-    "followupSHA256": "e28b2c341e180b81a2e7b149ecb4af386ad6fe25125d50b6c18f831129571d42"
+    "followupSHA256": "e28b2c341e180b81a2e7b149ecb4af386ad6fe25125d50b6c18f831129571d42",
+    "shippedApplicationPatch": {
+      "upstreamPR": "https://github.com/msdio/stackticon/pull/122",
+      "upstreamMergedCommit": "4b3f2a5e74f55f852d9bdc2e062ca08eabaf8afd",
+      "patchBlob": "e4305327641ef2dbb328153a26976ffbb02656c6",
+      "patchedCommonJSBlob": "700a6b9e6b5ef56176cc34ac5f48654930823248",
+      "patchSHA256": "6205d3ac4be24e783389dfbd7b4549c293bb5c2c2ff051b7252489c4352dfa7d",
+      "testedLibraryCommit": "2a8fcc762137cf76a9fac970036b722b0ae6b92b",
+      "testedUMDSHA256": "3f171df708d57825529786aca2ca441aae16bddfc8f98b0ade177dd877c9ccc5",
+      "applicationFilesSHA256": {
+        "utils/imageConverter.ts": "efd6a06f70dd2db599d2be7f473e3aa8fb7bba4668bcd92c7bb35a58b3813ebe",
+        "components/loading/BlockLoading.tsx": "1746bd19432d45bbe714345effaabb38428365e3a709cd03d9fc9f8ff01601d1",
+        "components/stack-group/StackGroup.tsx": "c9c8b7f3fe7b6dde4dc01c363d4222bd9872493826a1c28cca8e45383d3132e3",
+        "components/stack/Stack.tsx": "9c87c0e4dd45a2e2f78d3ea8127bd9eb854b40e4e8b169aea5983bb32ed830ed"
+      },
+      "testedPNGCount": 60,
+      "casesPerVariant": {
+        "original": 15,
+        "shipped": 15,
+        "v2-default": 15,
+        "v2-ratio1": 15
+      },
+      "sourceDimensions": [
+        700,
+        260
+      ],
+      "originalAndV2DefaultDimensionsByDPR": [
+        [
+          700,
+          260
+        ],
+        [
+          1400,
+          520
+        ],
+        [
+          2100,
+          780
+        ]
+      ],
+      "shippedAndExplicitV2Ratio1Dimensions": [
+        700,
+        260
+      ],
+      "engineResults": [
+        {
+          "name": "chromium",
+          "version": "156.0.8078.4",
+          "controls": [
+            {
+              "viewportCSSPixels": [
+                1000,
+                600
+              ],
+              "testedDPR": [
+                1,
+                2,
+                3
+              ],
+              "fixedRGBAHashes": {
+                "shipped": "66d52713bb8e2a4f7822c1c51ab176f186baba0b4300c5422947a1e025ca3b5e",
+                "v2-ratio1": "7079e3895a7e34d804f59b5e8a4bd9e24ce6acdbacc19d888cd6ebf580c6d003"
+              }
+            },
+            {
+              "viewportCSSPixels": [
+                390,
+                680
+              ],
+              "testedDPR": [
+                2,
+                3
+              ],
+              "fixedRGBAHashes": {
+                "shipped": "66d52713bb8e2a4f7822c1c51ab176f186baba0b4300c5422947a1e025ca3b5e",
+                "v2-ratio1": "7079e3895a7e34d804f59b5e8a4bd9e24ce6acdbacc19d888cd6ebf580c6d003"
+              }
+            }
+          ]
+        },
+        {
+          "name": "firefox",
+          "version": "157.0",
+          "controls": [
+            {
+              "viewportCSSPixels": [
+                1000,
+                600
+              ],
+              "testedDPR": [
+                1,
+                2,
+                3
+              ],
+              "fixedRGBAHashes": {
+                "shipped": "691185f4287f548bf627a6631745b09be1449eb19b3a98656c222cd8456cc8f8",
+                "v2-ratio1": "9217ab70d8dec7ed458b770b04b27d7ff88a80ed0a3fa1bbda05d31468c88b4e"
+              }
+            },
+            {
+              "viewportCSSPixels": [
+                390,
+                680
+              ],
+              "testedDPR": [
+                2,
+                3
+              ],
+              "fixedRGBAHashes": {
+                "shipped": "691185f4287f548bf627a6631745b09be1449eb19b3a98656c222cd8456cc8f8",
+                "v2-ratio1": "9217ab70d8dec7ed458b770b04b27d7ff88a80ed0a3fa1bbda05d31468c88b4e"
+              }
+            }
+          ]
+        },
+        {
+          "name": "webkit",
+          "version": "27.2",
+          "controls": [
+            {
+              "viewportCSSPixels": [
+                1000,
+                600
+              ],
+              "testedDPR": [
+                1,
+                2,
+                3
+              ],
+              "fixedRGBAHashes": {
+                "shipped": "894a6fb47978cf1da5f1d8b234d571a7c7ec46372119fc5b7349a3627b41661a",
+                "v2-ratio1": "40cf568243911d181995a041b77505019156cb56c328d34ff7270f6781ce0f7e"
+              }
+            },
+            {
+              "viewportCSSPixels": [
+                390,
+                680
+              ],
+              "testedDPR": [
+                2,
+                3
+              ],
+              "fixedRGBAHashes": {
+                "shipped": "894a6fb47978cf1da5f1d8b234d571a7c7ec46372119fc5b7349a3627b41661a",
+                "v2-ratio1": "40cf568243911d181995a041b77505019156cb56c328d34ff7270f6781ce0f7e"
+              }
+            }
+          ]
+        }
+      ],
+      "scope": "Original BlockLoading, imageConverter, StackGroup, Stack, router, theme and CssBaseline. Only cloud upload is substituted and navigation observed in a local result route. Deterministic local icon selection.",
+      "receiptSHA256": "ea0292333c3fecc097e05e670452360974954f730a9bc64c4c5bdaea6054d9fd"
+    }
   },
   "externalSVG": {
     "currentRepairPR": 674,
