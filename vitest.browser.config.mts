@@ -12,6 +12,7 @@ import { scrollbarStyleResourcesServer } from './test/browser/fixtures/scrollbar
 import { captureGCFailureHeap } from './test/browser/gc-failure.mjs'
 import { getGCRunnerFrame } from './test/browser/gc-frame.mjs'
 import { recordFirefoxGCWitness } from './test/browser/firefox-gc-witness.mjs'
+import { chromiumLaunchOptions } from './test/browser/chromium-launch-options.mjs'
 
 const names = ['chromium', 'firefox', 'webkit'] as const
 const selected = process.env.TEST_BROWSER
@@ -328,11 +329,7 @@ export default defineConfig({
           : {}),
         provider: playwright({
           launchOptions:
-            browser === 'chromium'
-              ? {
-                  ignoreDefaultArgs: ['--hide-scrollbars'],
-                }
-              : undefined,
+            browser === 'chromium' ? chromiumLaunchOptions : undefined,
         }),
       })),
     },
