@@ -359,7 +359,8 @@
         "docs/evidence/pr473-gradient-tile-e7.json"
       ],
       "remainingBoundary": "同一 SVG 的冷裁切在 Firefox 四组为零差，Chromium/WebKit 仍有差异。平面内容 RSS 采样缺 WebKit 进程覆盖，不能推出浏览器峰值上界。页面 CSS 模式与通用分片仍需分别验收。",
-      "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json"
+      "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
+      "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json"
     },
     {
       "number": 451,
@@ -374,7 +375,7 @@
         "docs/evidence/ios-video-aspect-b9f2dfd.json",
         "docs/evidence/video-empty-frame.json"
       ],
-      "remainingBoundary": "未复测全部 object-fit、流媒体/CORS、播放时序及高 DPR 成本",
+      "remainingBoundary": "媒体整数圆角和纵排逻辑角在三引擎源码与 ESM／UMD 已回归。部分分数视频底行差在裸 foreignObject 仍可复现，历史流媒体和真机新构建仍待验。",
       "emptyVideoIncrement": {
         "source": "ea97a25a45cb9db202d30d0f8dd704d57d7de3af",
         "scope": "HAVE_NOTHING without poster; transparent styled media box",
@@ -382,7 +383,8 @@
         "local": "before 9 fail/3 pass, after 12 pass; full 1234/1115/162, inherited skips 4/4; 18 desktop native pairs exact",
         "remaining": "fresh final-head remote gates pending; poster-history and broader media states not resolved; no device GC claim",
         "device": "physical iPhone Safari/iOS 26.6.1: 6 exact native pairs, 12 source photos, 38 PASS / 2 INFO smoke and 4 cancellation controls; 104 inputs unchanged; session/server released"
-      }
+      },
+      "cornerSerializationFollowup": "docs/evidence/native-raster-followup-5e81000.json"
     },
     {
       "number": 443,
@@ -1749,5 +1751,10 @@
       }
     ],
     "closureMechanism": "GitHub closed the two PRs when their superseded source branches were removed. The verified heads have local archive refs."
+  },
+  "latestIntegratedRasterCandidate": {
+    "runtimeCommit": "e675cf2d9eeae1e640e34c3e08c41ca9322e72f2",
+    "targetedTestCommit": "9df9dbd8b901a65af04d3fcd6b565f601fba96c0",
+    "evidence": "docs/evidence/native-raster-followup-5e81000.json"
   }
 }

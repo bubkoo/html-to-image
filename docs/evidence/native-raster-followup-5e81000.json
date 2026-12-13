@@ -1,0 +1,168 @@
+{
+  "reviewedMaster": "5e810005af33b9d3ead37235018ea6f1ce079ba8",
+  "integratedRuntimeCommit": "e675cf2d9eeae1e640e34c3e08c41ca9322e72f2",
+  "integratedTargetedTestCommit": "9df9dbd8b901a65af04d3fcd6b565f601fba96c0",
+  "integratedUMDSHA256": "3a6af27669a4f48a83faf9905613879b1317c0fce13f1f50c42ca1115ccfd9c1",
+  "integratedTargetedSource": {
+    "passed": 244,
+    "skipped": 5
+  },
+  "integratedTargetedBuiltPackage": {
+    "passed": 54
+  },
+  "integratedTargetedSourceLogSHA256": "74e242fc141df16b0b93c4590db58874fa617064740b60fb77b441921a1a06e5",
+  "integratedTargetedBuiltLogSHA256": "99dbcb49ca5bf8923b4bf5da6d8459d9733e714508035fa203fca5ee63bf51bf",
+  "cornerSerialization": {
+    "pr": "https://github.com/bubkoo/html-to-image/pull/451",
+    "candidate": "c3d49e3cac9a940a2061e0f34a3b60a7c88fd203",
+    "candidateUMDSHA256": "e684856bd0fd999f0d30be55c62dc45c1b860ed604b68cbcffcd4754c792c762",
+    "sourceReceiptSHA256": "cba74f764a719604f47313a604240a0c4578d0a91690db7ecbbd1d79fac030f5",
+    "isolatedChecks": {
+      "engine": "Playwright WebKit 27.2",
+      "rootCause": "Typed radii and shapes are present in inline CSSOM, but text uses corner shorthands whose parser support is disabled in this engine.",
+      "decodedNativePositive": "Integer 198×132: paused 960×540 video, cover, object-position 83% 19%, radius 13px, brightness(0).",
+      "authorPositive": "Asymmetric inferred shapes and radii, vertical-rl and RTL, competing physical/logical declaration with var and !important; standard mask plus supported mask box image and a tested transparent stripe.",
+      "sourceBefore": {
+        "passed": 4,
+        "failed": 2,
+        "webkitDifferentSamples": [
+          24,
+          25
+        ]
+      },
+      "sourceAfter": {
+        "passed": 6,
+        "failed": 0,
+        "webkitDifferentSamples": [
+          0,
+          0
+        ]
+      },
+      "packageBefore": {
+        "passed": 8,
+        "failed": 4
+      },
+      "packageAfter": {
+        "passed": 12,
+        "failed": 0
+      },
+      "scope": "Observable sample geometry and reparse priority; not a claim of universal video RGBA equality."
+    },
+    "fractionalMediaBoundary": "The failure occurs in a nested media box where legacyVideoViewport is never set. A manually authored SVG foreignObject also paints the exposed bottom background at 131.5 CSS px, even with explicit corner clipping. The ordinary top-level img screenshot did not contain that pure background row."
+  },
+  "transparentFractionalDesktopGrid": {
+    "pr": "https://github.com/bubkoo/html-to-image/pull/473",
+    "candidate": "6f10152301dcff5339300fb4d2a7ccdc65705260",
+    "candidateUMDSHA256": "2eecf81973692494d4a6715ba17bf62d7ca7d95da345f107c0cfef77e4b69b64",
+    "sourceReceiptSHA256": "9e41c13c14253ec8cd9ad030ca4db8ea3bb0a11cc5ae55e9b68bd2d93a83323d",
+    "qualifiedPlatform": "Mac desktop WebKit 27.2, non-touch, native and output DPR2.",
+    "controls": [
+      {
+        "fixture": "opaque-css",
+        "DPR": 2,
+        "differentRGBAChannelsBefore": 241325,
+        "differentRGBAChannelsAfter": 0,
+        "differentRGBAChannelsBetweenBuilds": 241325
+      },
+      {
+        "fixture": "translucent-css",
+        "DPR": 2,
+        "differentRGBAChannelsBefore": 324520,
+        "differentRGBAChannelsAfter": 0,
+        "differentRGBAChannelsBetweenBuilds": 324520
+      },
+      {
+        "fixture": "opaque-css",
+        "DPR": 3,
+        "differentRGBAChannelsBefore": 453611,
+        "differentRGBAChannelsAfter": 453611,
+        "differentRGBAChannelsBetweenBuilds": 0
+      },
+      {
+        "fixture": "translucent-css",
+        "DPR": 3,
+        "differentRGBAChannelsBefore": 621164,
+        "differentRGBAChannelsAfter": 621164,
+        "differentRGBAChannelsBetweenBuilds": 0
+      }
+    ]
+  },
+  "combinedNativeCSSControls": {
+    "sourceReceiptSHA256": "d252d6259fd0253bd977396789bbfa85b1fea15c91b485023d968320da8c3aa7",
+    "roundedGradients": [
+      {
+        "fixture": "opaque-css",
+        "DPR": 1,
+        "differentRGBAChannels": 0
+      },
+      {
+        "fixture": "translucent-css",
+        "DPR": 1,
+        "differentRGBAChannels": 0
+      },
+      {
+        "fixture": "opaque-css",
+        "DPR": 2,
+        "differentRGBAChannels": 0
+      },
+      {
+        "fixture": "translucent-css",
+        "DPR": 2,
+        "differentRGBAChannels": 0
+      }
+    ],
+    "separateSolidCornerDifferences": [
+      {
+        "fixture": "solid-round",
+        "DPR": 1,
+        "differentRGBAChannels": 628,
+        "sameFrozenSVGReadbackDifferentRGBAChannels": 0
+      },
+      {
+        "fixture": "solid-round-fractional",
+        "DPR": 1,
+        "differentRGBAChannels": 628,
+        "sameFrozenSVGReadbackDifferentRGBAChannels": 0
+      },
+      {
+        "fixture": "solid-round",
+        "DPR": 2,
+        "differentRGBAChannels": 1267,
+        "sameFrozenSVGReadbackDifferentRGBAChannels": 0
+      }
+    ],
+    "roundedSolidReadbackFollowup": {
+      "receiptSHA256": "50bc7622e94105fb48c668d4cf12ecb5aa28886133f8d5e5745e8c5b3699fcb0",
+      "solidRoundedDifferentRGBAChannelsDPR1And2": {
+        "default": [
+          628,
+          1267
+        ],
+        "readback": [
+          0,
+          0
+        ]
+      },
+      "blurredRoundedDPR2": {
+        "default": 84798,
+        "readback": 83545
+      }
+    }
+  },
+  "iPhone": {
+    "usbDeviceDetected": true,
+    "safariDriverState": "The physical iPhone is locked",
+    "newCandidateRun": false,
+    "roundedVideoOfflineAdapterSHA256": "bbdbb7c8b40355f66ca1c51c515c707498b63f91fb26f85c5ea416d644364a7c",
+    "roundedVideoFixtureSHA256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+    "roundedVideoDesktopPreflight": {
+      "screenPixelRatio": 3,
+      "exactCases": 4,
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "logSHA256": "471698847c32023c975789659b1b1f368d3b1a3edb90d285c25f1826d21ac506"
+    }
+  }
+}
