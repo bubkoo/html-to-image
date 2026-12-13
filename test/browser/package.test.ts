@@ -2299,4 +2299,52 @@ const documentViewportCases = [
       })
     })
   })
+
+  const unoccupied = ['ltr', 'rtl'].flatMap((direction) =>
+    ['stable', 'stable both-edges'].map((gutter) => ({ direction, gutter })),
+  )
+  unoccupied.forEach(({ direction, gutter }) => {
+    test(`built ${format} ${direction} viewport with unoccupied ${gutter} gutter`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readViewportNative', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, direction, gutter }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readViewportNative: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL =
+            '/test/browser/fixtures/top-level-document-viewport.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkUnoccupiedViewport(
+            api,
+            browser.readViewportNative,
+            direction,
+            gutter,
+          )
+        },
+        { format, direction, gutter },
+      )
+      expect(result).toEqual({
+        size: [240, 120],
+        differentChannels: 0,
+        sourceUnchanged: true,
+        callbackSize: ['173px', '91px'],
+        callbackPriority: 'important',
+      })
+    })
+  })
 })

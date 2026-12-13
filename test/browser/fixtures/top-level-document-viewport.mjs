@@ -1,16 +1,18 @@
 import { readViewportScreenshot } from './document-viewport-scroll.mjs'
 
 export const viewportSize = { width: 240, height: 120 }
+let frameSequence = 0
 
 export function topLevelViewportMarkup(
   gutter,
   verticalOverflow,
   direction = 'rtl',
+  hideScrollbars = false,
 ) {
   const contentHeight = verticalOverflow ? 320 : 75
   const markerTop = verticalOverflow ? 103 : 40
   return `<!doctype html><html dir="${direction}"><meta charset="utf-8"><style>
-    html { overflow: auto; scrollbar-gutter: ${gutter}; }
+    html { overflow: auto; scrollbar-gutter: ${gutter}; ${hideScrollbars ? 'scrollbar-width: none;' : ''} }
     body { margin: 7px; background: #ddee88; }
     ::-webkit-scrollbar { width: 10px; height: 8px; }
     ::-webkit-scrollbar-button { display: none; }
@@ -93,5 +95,62 @@ export async function compareTopLevelViewport(
     }
   } finally {
     renderer.dispose()
+  }
+}
+
+export async function checkUnoccupiedViewport(
+  api,
+  readNative,
+  direction,
+  gutter,
+) {
+  const frame = document.createElement('iframe')
+  frame.id = 'unoccupied-viewport-' + ++frameSequence
+  frame.style.cssText =
+    'display:block;position:fixed;top:0;left:0;width:240px;height:120px;border:0'
+  const loaded = new Promise((resolve) =>
+    frame.addEventListener('load', resolve, { once: true }),
+  )
+  frame.srcdoc = topLevelViewportMarkup(gutter, true, direction, true)
+  document.body.append(frame)
+  try {
+    await loaded
+    const view = frame.contentWindow
+    const source = view.document.documentElement
+    const scrollX = direction === 'rtl' ? -45 : 45
+    view.scrollTo(scrollX, 55)
+    await new Promise((resolve) =>
+      view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)),
+    )
+    if (
+      source.clientWidth !== viewportSize.width ||
+      source.clientHeight !== viewportSize.height ||
+      view.scrollX !== scrollX ||
+      view.scrollY !== 55
+    ) {
+      throw Error('Expected a scrolled viewport with no scrollbar reservation')
+    }
+    const png = await readNative(frame.id)
+    const result = await compareTopLevelViewport(api, view, png)
+    const svg = await api.toSvg(source, {
+      onCloneNode(node, clone) {
+        if (node !== source) return
+        clone.style.setProperty('width', '173px', 'important')
+        clone.style.setProperty('height', '91px', 'important')
+      },
+    })
+    const copy = new DOMParser()
+      .parseFromString(
+        decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+        'image/svg+xml',
+      )
+      .querySelector('html')
+    return {
+      ...result,
+      callbackSize: [copy.style.width, copy.style.height],
+      callbackPriority: copy.style.getPropertyPriority('width'),
+    }
+  } finally {
+    frame.remove()
   }
 }

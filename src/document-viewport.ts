@@ -121,9 +121,17 @@ export function prepareDocumentViewport(
   const scrollY = readDOMProperty(view, 'scrollY')
   const rootBox = readDOMMethod(source, 'getBoundingClientRect')()
   const initialLeft = readDOMProperty(rootBox, 'left') + scrollX
+  const initialTop = readDOMProperty(rootBox, 'top') + scrollY
   const documentHeight = parseFloat(rootValue('height'))
   const topLevel = readDOMProperty(view, 'top') === view
   const rtl = direction === 'rtl'
+  const authorChangesClone = Boolean(
+    options.onClone ||
+    options.onCloneNode ||
+    options.plugins?.some(({ transformClone }) => transformClone) ||
+    Object.keys(options.style || {}).length ||
+    options.backgroundColor,
+  )
   // Chromium's outermost viewport keeps the scrollbar on the right by
   // default. An ordinary RTL box in the SVG puts it on the opposite side.
   // The measured root origin distinguishes those sides with a single gutter.
@@ -134,11 +142,7 @@ export function prepareDocumentViewport(
     /\b(?:HeadlessChrome|Chrome)\/\d+/.test(
       readDOMProperty(readDOMProperty(view, 'navigator'), 'userAgent'),
     ) &&
-    !options.onClone &&
-    !options.onCloneNode &&
-    !options.plugins?.some(({ transformClone }) => transformClone) &&
-    !Object.keys(options.style || {}).length &&
-    !options.backgroundColor &&
+    !authorChangesClone &&
     !bodyNeedsReset &&
     rootValue('position') === 'static' &&
     ['top', 'right', 'bottom', 'left'].every(
@@ -153,7 +157,7 @@ export function prepareDocumentViewport(
     scrollHeight >= clientHeight &&
     (rtl ? scrollX <= 0 : scrollX >= 0) &&
     scrollY >= 0 &&
-    readDOMProperty(rootBox, 'top') + scrollY === 0 &&
+    initialTop === 0 &&
     (gutter === 'stable both-edges'
       ? initialLeft > 0 && contentWidth + initialLeft * 2 === width
       : initialLeft === 0 &&
@@ -173,9 +177,21 @@ export function prepareDocumentViewport(
           gutter,
         }
       : undefined
+  // Stable only reserves space for classic scrollbars. Use the ordinary
+  // viewport path when both axes have no occupied gutter. Leave custom clone
+  // geometry on its existing path so viewport sizing cannot override it.
+  const stableWithoutReservation =
+    stable &&
+    !authorChangesClone &&
+    initialLeft === 0 &&
+    initialTop === 0 &&
+    contentWidth === width &&
+    clientWidth === width &&
+    clientHeight === height
   if (
     !trailingScrollbar &&
-    (stable || Math.round(contentWidth) !== clientWidth)
+    ((stable && !stableWithoutReservation) ||
+      Math.round(contentWidth) !== clientWidth)
   )
     return
 
