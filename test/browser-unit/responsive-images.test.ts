@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import * as api from '../../src'
 
 const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
+const artDirectionURL = '/test/browser/fixtures/art-directed-images.mjs'
 
 test.each([
   'density',
@@ -29,4 +30,23 @@ test.each([
 ])('exports the selected responsive image: %s', async (mode) => {
   const { checkResponsiveImage } = await import(/* @vite-ignore */ fixtureURL)
   expect(await checkResponsiveImage(api, mode)).toBe(true)
+})
+
+test.each([
+  'none',
+  'scale-down',
+  'image-root',
+  'srcset-only',
+  'lazy',
+  'clone-source',
+  'clone-node-source',
+  'selected-resource',
+  'selected-error',
+  'image-error-hook',
+  'non-unit-density',
+])('preserves intrinsic size and art direction: %s', async (mode) => {
+  const { checkArtDirectedImage } = await import(
+    /* @vite-ignore */ artDirectionURL
+  )
+  expect(await checkArtDirectedImage(api, mode)).toBe(true)
 })

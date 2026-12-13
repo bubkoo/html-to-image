@@ -173,7 +173,7 @@ async function embedStyleRules(
 
 const responsiveImages = new WeakMap<
   HTMLImageElement,
-  { url: string; inputs: string }
+  { url: string; inputs: string; unitDensity: boolean }
 >()
 
 function pictureSources(image: HTMLImageElement) {
@@ -220,6 +220,35 @@ function responsiveInputs(
   ])
 }
 
+function hasOnlyUnitDensityCandidates(
+  image: HTMLImageElement,
+  sources: HTMLSourceElement[],
+  selected: string,
+) {
+  if (!readDOMProperty(image, 'complete')) return false
+  let matches = readDOMProperty(image, 'src') === selected
+  const candidates = [image, ...sources]
+  for (let index = 0; index < candidates.length; index += 1) {
+    const candidate = candidates[index]
+    const srcset = readDOMProperty(candidate, 'srcset').trim()
+    if (!srcset) continue
+    // A single URL may contain commas, as in a data URL. Lists, width
+    // descriptors and non-unit densities need intrinsic size information.
+    const token = /^(\S+)(?:[\t\n\f\r ]+1(?:\.0+)?x)?$/.exec(srcset)
+    if (!token) return false
+    try {
+      if (
+        new URL(token[1], readDOMProperty(candidate, 'baseURI')).href ===
+        selected
+      )
+        matches = true
+    } catch {
+      return false
+    }
+  }
+  return matches
+}
+
 export function rememberResponsiveImage(
   source: HTMLImageElement,
   copy: HTMLImageElement,
@@ -235,19 +264,22 @@ export function rememberResponsiveImage(
   responsiveImages.set(copy, {
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
+    unitDensity: hasOnlyUnitDensityCandidates(source, sources, url),
   })
 }
 
 const pixelSize = /^\d+(?:\.\d+)?px$/
 
-function hasFixedImageBox(image: HTMLImageElement) {
+function hasFixedImageBox(image: HTMLImageElement, unitDensity: boolean) {
   const value = readDOMMethod(
     readDOMProperty(image, 'style'),
     'getPropertyValue',
   )
   const animation = value('animation-name')
+  const fit = value('object-fit')
   if (
-    !['fill', 'contain', 'cover'].includes(value('object-fit')) ||
+    (!['fill', 'contain', 'cover'].includes(fit) &&
+      !(unitDensity && ['none', 'scale-down'].includes(fit))) ||
     value('all') ||
     (animation && animation !== 'none') ||
     ['width', 'height'].some((name) => !pixelSize.test(value(name))) ||
@@ -273,8 +305,8 @@ function hasFixedImageBox(image: HTMLImageElement) {
 
   // In ordinary flow, the copied pixel dimensions determine the box.
   // Contain and cover fit the selected bitmap by its aspect ratio, which
-  // survives the switch to a single embedded image. None and scale-down
-  // can use the density-corrected intrinsic dimensions.
+  // survives the switch to a single embedded image. None and scale-down also
+  // need intrinsic sizing, which a single embedded 1x bitmap retains.
   let parent = readDOMProperty(image, 'parentElement')
   while (parent) {
     const style = readDOMProperty(parent, 'style')
@@ -297,7 +329,12 @@ function selectedImage(
   const { root } = context
   // An asynchronous recovery callback can restyle sibling images after their
   // resources were embedded, including changing object-fit.
-  if (!root || options.onImageErrorHandler || !hasFixedImageBox(image)) return
+  if (
+    !root ||
+    options.onImageErrorHandler ||
+    !hasFixedImageBox(image, snapshot.unitDensity)
+  )
+    return
   // The copy is inert. A stylesheet in the snapshot can override the copied
   // box or object-fit when the browser paints the SVG.
   context.hasStylesheets ??= Boolean(
