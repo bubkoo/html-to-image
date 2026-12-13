@@ -1,0 +1,664 @@
+{
+  "scope": "Static relative fill and stroke inherited by external SVG descendants in a same-origin HTTP iframe captured through the parent API.",
+  "baseline": {
+    "head": "bd7440549d5cc876d64d6044c21819c28c47a63a",
+    "tree": "9d465c4c04da203b8943d3c9e9f7c128a5af8052",
+    "umdSHA256": "7a2a88556538238ff167cb6b74e8eb71a83b151dca1cffa1580c0ddc3dff6eb1"
+  },
+  "candidate": {
+    "head": "bdd35332227e2edc06c299e9a18b23d22d2743cc",
+    "tree": "017071bcdcab2db2719869d3b826c7d37da1164e",
+    "umdSHA256": "bd7667d61cc1cb9a8ead5bd368b4ee873745fc661563fb860b347464d255da1a"
+  },
+  "nativeReference": "Playwright screenshots of the same live fixture, decoded at CSS scale. The parent and iframe have distinct document base paths. Source markup and the observed native center color stayed stable.",
+  "sourceFixture": "test/browser-unit/svg-fragment-paint.test.ts",
+  "packageFixture": "test/browser/package.test.ts",
+  "fixtureCases": "test/browser/fixtures/svg-relative-paint.mjs",
+  "focusedSource": {
+    "baselinePassed": 141,
+    "baselineFailed": 12,
+    "candidatePassed": 153
+  },
+  "builtPackageTests": {
+    "baselinePassed": 2,
+    "baselineFailed": 4,
+    "candidatePassed": 6,
+    "nativePairs": 102,
+    "exactBefore": 78,
+    "exactAfter": 102
+  },
+  "macOSFullChecks": {
+    "coverage": { "passed": 3038, "skipped": 115 },
+    "source": { "passed": 2919, "skipped": 115 },
+    "builtPackage": { "passed": 803, "skipped": 58 },
+    "lintBuildTypesTarball": "success"
+  },
+  "packageReportSHA256": {
+    "baseline": "051fd81d1b60fcaa09fa50000444e07af899d64040321c1583bcf72ab84a1e63",
+    "candidate": "10ce893f3f413c3224868db87dff56ff7b4c9aab83d2aec851d9e655e4fff716"
+  },
+  "comparisons": [
+    {
+      "engine": "chromium",
+      "format": "ESM",
+      "nativePairs": 17,
+      "exactBefore": 17,
+      "exactAfter": 17,
+      "changedCases": []
+    },
+    {
+      "engine": "chromium",
+      "format": "UMD",
+      "nativePairs": 17,
+      "exactBefore": 17,
+      "exactAfter": 17,
+      "changedCases": []
+    },
+    {
+      "engine": "firefox",
+      "format": "ESM",
+      "nativePairs": 17,
+      "exactBefore": 11,
+      "exactAfter": 17,
+      "changedCases": [
+        {
+          "case": "inherited-attribute",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-inline",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-symbol",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-explicit",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-stroke",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-sibling-css",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "format": "UMD",
+      "nativePairs": 17,
+      "exactBefore": 11,
+      "exactAfter": 17,
+      "changedCases": [
+        {
+          "case": "inherited-attribute",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-inline",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-symbol",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-explicit",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-stroke",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-sibling-css",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "format": "ESM",
+      "nativePairs": 17,
+      "exactBefore": 11,
+      "exactAfter": 17,
+      "changedCases": [
+        {
+          "case": "inherited-attribute",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-inline",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-symbol",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-explicit",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-stroke",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-sibling-css",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "format": "UMD",
+      "nativePairs": 17,
+      "exactBefore": 11,
+      "exactAfter": 17,
+      "changedCases": [
+        {
+          "case": "inherited-attribute",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-inline",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-symbol",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-explicit",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-stroke",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        },
+        {
+          "case": "inherited-sibling-css",
+          "nativeRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "baselineRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "candidateRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "differentChannelsBefore": 800,
+          "differentChannelsAfter": 0
+        }
+      ]
+    }
+  ],
+  "livePaintObservers": {
+    "control": "A live HTTP SVG use at the same URL and geometry. Install or remove its referenced green pattern, which only paints the left 12 of 40 pixels. Probe at x=6 and x=30.",
+    "browsers": ["Chromium 156.0.8078.4", "Firefox 157.0", "WebKit 27.2"],
+    "patternAbsentRGBA": [[128, 0, 128, 255], [128, 0, 128, 255]],
+    "patternPresentRGBA": [[0, 128, 0, 255], [255, 255, 255, 255]],
+    "opaqueFallback": "The use's computed fill, bounding box and hit target were identical despite different pixels in all three engines. Chromium and WebKit also returned the same intersection checks and lists. Firefox did not expose those intersection methods.",
+    "transparentFallbackControl": "For an authored none fallback, Chromium and WebKit hit testing changed when the pattern was present. Firefox still hit the blank use when the pattern was missing. The clipped positive control changed the hit outcome in all three engines.",
+    "rawObservationSHA256": "8a33e7bb7600047bbe2278a146eab28d29dcfab9866afa07c9cd0f21f2a5c5b2"
+  },
+  "remaining": {
+    "physicalStaticSubsetRetest": "pending",
+    "iPhone": "Earlier physical Safari still chose the authored purple fallback for nine HTTP paints on both the baseline and the combined candidate.",
+    "priorPhysicalEvidence": "docs/evidence/iphone-usb-master-20261214.json",
+    "openScopes": [
+      "actual external instance paint fallback",
+      "event-driven external SMIL and Firefox per-instance animation history"
+    ]
+  }
+}

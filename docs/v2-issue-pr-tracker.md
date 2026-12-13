@@ -8,6 +8,7 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #427／#585 的静态外部 SVG 继承路径在 `bdd3533` 修复。异基址 iframe 的子元素沿用父元素已解析的相对 `fill`／`stroke`。12 项源码失败和 24 对构建包的原生像素差异归零，真机待复验。原 SVG 实例的回退绘制与动态 SMIL 继续跟踪。[HTTP 回执](evidence/pr427-inherited-paint-bd74405.json)
 - [#81](https://github.com/bubkoo/html-to-image/issues/81) 的原预览已取证。原页面在滚动 90px 时导出的第一行仍与顶部相同。冻结页在 Chromium 可信点击时的原生 PNG 与旧归档逐字节相同。主线 ESM／UMD 的纵向文本在 Chromium 零差，Firefox 和 WebKit 分别有 15、6 个通道差 1。Chromium 整图另有 72 个滚动条通道和 6,420 个按钮悬停通道的差异。两个相同外部 DOM 和 480 项计算样式的按钮，在仅一方受封闭 Shadow DOM 内作者样式影响时已有 1,500 个原生通道差异。原页只可纵向滚动。[回放与原生对照](evidence/pr81-original-scroll-preview.json)
 - [#473](https://github.com/bubkoo/html-to-image/pull/473) 的原分片实现已用 900 个节点重放 **1024×18000** 的内容。三个引擎都返回 1024×16384 和 1024×1616 两页，两个裁切调用都使用同一个 1024×18000 SVG 图像。当前将同一 SVG 冷裁到四个区域时，Firefox 的四组对照零差，Chromium／WebKit 仍有差异。平面内容的 RSS 采样没有建立浏览器内部内存上界。[分片和内存证据](evidence/pr473-native-region-5e81000.json)
 - [#504](https://github.com/bubkoo/html-to-image/pull/504) 的固定 contain／cover 盒的选图修复已合流。三引擎原 36 组均导出回退图，候选全部嵌入原页面选中的资源，其中 26 组整图零差。双本机 HTTP 源的 12 项允许／拒绝用例通过，24 项回调、固有尺寸及布局对照保持一致。半透明纹理与 WebKit 分数落点仍有栅格差异，真实 iPhone 待验。[选图、HTTP 和像素对照](evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json)
@@ -16,7 +17,7 @@
 - #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
 - macOS WebKit 27.2 的默认 Canvas 解码会改变普通线性渐变颜色。读回模式使 24 组对照中的 18 组色差归零，6 组纯色保持零差。首轮主线 CI 在 Linux WebKit 复现根节点 **3,120**、嵌套节点 **2,200** 通道差异，源码和 ESM／UMD 一致。两个桌面环境共用读回路径，回归仍要求零差。已找到原范围中的 Safari 26.5.2，远程自动化关闭，旧版本对照仍待允许会话。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
 - [#409](https://github.com/bubkoo/html-to-image/pull/409) 的固定尺寸需求已有等价调用。使用 Stackticon 合入时的 BlockLoading、StackGroup、转换函数和实际 CommonJS 补丁，三个引擎的两种视口合计 60 份 PNG 均符合尺寸预期。原 1.11.11 和 V2 默认按有效 DPR 输出，旧补丁和 V2 的 `pixelRatio: 1` 均为 **700×260**。两条固定尺寸路径各自跨 DPR 逐像素一致，路径间仍有颜色差异。原报告的截图高度仍缺当时的设备与输入。[应用合入记录](https://github.com/msdio/stackticon/pull/122) · [尺寸和像素指纹](evidence/native-rendering-followup-f504f7e.json)
-- #674 的九个 HTTP 原始用例做了三引擎成对验证。把引用搬到图像模式会丢失原生绘制，独立同源 SVG 文档的变化也无法改写原实例。iPhone 的紫色回退仍需实际绘制信号。[实例归属证据](evidence/native-rendering-followup-f504f7e.json)
+- #674 的九个 HTTP 原始用例做了三引擎成对验证。紫色回退与真实图案在桌面可产生不同原生像素，同时返回相同的计算样式、包围盒及命中点。iPhone 仍需原实例的实际绘制信号。[实例归属证据](evidence/native-rendering-followup-f504f7e.json) · [命中与像素对照](evidence/pr427-inherited-paint-bd74405.json)
 - 当前主线 Firefox 的原动画与 SVG 源文档回收断言通过，三组组合动画的原生对照在 ESM／UMD 均零差。WebKit 的独立六对原生与库侧 iframe 都在三次 GC 后存活。#672 真机结果覆盖留白、阴影与遮罩。[当前基线与回收证据](evidence/native-rendering-followup-f504f7e.json)
 
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）

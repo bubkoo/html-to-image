@@ -27,9 +27,10 @@
         "docs/evidence/video-empty-frame.json",
         "docs/evidence/scrollbar-stylesheet-resources.json",
         "docs/evidence/pr427-inherited-relative-paint-89d.json",
-        "docs/evidence/pr427-674-combined-e99a.json"
+        "docs/evidence/pr427-674-combined-e99a.json",
+        "docs/evidence/pr427-inherited-paint-bd74405.json"
       ],
-      "remainingBoundary": "已合并静态样式表填充子集。仍需原 HTTP use 实例的实际绘制状态。图像模式、独立同源 iframe 和 CSS 宿主覆盖的最新桌面反例见证据。",
+      "remainingBoundary": "静态样式表填充与已确认的静态相对 fill/stroke 继承已合入。仍需原 HTTP use 实例的实际绘制状态及静态继承的当前构建真机复验。图像模式、独立同源 iframe 和 CSS 宿主覆盖的桌面反例见证据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -445,9 +446,10 @@
         "test/browser-unit/transformed-svg.test.ts",
         "docs/evidence/svg-reference-dependencies.json",
         "docs/evidence/pr427-inherited-relative-paint-89d.json",
-        "docs/evidence/pr427-674-combined-e99a.json"
+        "docs/evidence/pr427-674-combined-e99a.json",
+        "docs/evidence/pr427-inherited-paint-bd74405.json"
       ],
-      "remainingBoundary": "已确定跟随当前浏览器页面外观；外部兄弟CSS/字体、相对attribute/inline paint来源及重定向/片段范围仍有开放边界，不按任意sprite已完成。",
+      "remainingBoundary": "跟随当前浏览器页面外观。静态继承的 HTTP 原生对照已经通过三引擎，当前构建待真机复验。仍需确认原实例的实际回退、动态绘制和剩余作用域边界。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -942,7 +944,8 @@
       "notProven": "既有有界子集及统一文件样式原型不构成全部原页面保真验收。",
       "decision": "current-browser live-page output",
       "decisionEvidence": "docs/evidence/svg-native-page-contract.json",
-      "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
+      "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
+      "staticInheritance": "docs/evidence/pr427-inherited-paint-bd74405.json"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1676,11 +1679,17 @@
     "pr": 674,
     "linuxCI": {
       "run": 49132088947,
-      "status": "in-progress"
+      "status": "success"
     },
     "codeQL": {
       "run": 49132088894,
-      "status": "in-progress"
+      "status": "success"
+    },
+    "isolatedIntegration": {
+      "head": "bdd35332227e2edc06c299e9a18b23d22d2743cc",
+      "base": "bd7440549d5cc876d64d6044c21819c28c47a63a",
+      "evidence": "docs/evidence/pr427-inherited-paint-bd74405.json",
+      "physicalStaticSubsetRetest": "pending"
     }
   },
   "latestPhysicalUSBIntegration": {
