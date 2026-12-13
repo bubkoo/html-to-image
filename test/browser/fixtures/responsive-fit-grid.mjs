@@ -11,7 +11,9 @@ function bitmap(width, height, color) {
   return canvas.toDataURL()
 }
 
-export async function createContainedCandidate() {
+export async function createContainedCandidate(
+  selected = bitmap(97, 49, 'blue'),
+) {
   const host = document.createElement('div')
   host.style.cssText = 'position:fixed;left:0;top:0'
   const image = document.createElement('img')
@@ -19,7 +21,6 @@ export async function createContainedCandidate() {
   image.style.cssText =
     'display:block;width:52px;height:47px;background:white;' +
     'object-fit:contain;object-position:23% 61%'
-  const selected = bitmap(97, 49, 'blue')
   const ready = new Promise((resolve, reject) => {
     image.onload = () => {
       if (image.currentSrc === selected) resolve()
@@ -39,6 +40,74 @@ export async function createContainedCandidate() {
   } catch (error) {
     host.remove()
     throw error
+  }
+}
+
+function translucentTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 97
+  canvas.height = 49
+  const context = canvas.getContext('2d')
+  const pixels = context.createImageData(canvas.width, canvas.height)
+  for (let y = 0; y < canvas.height; y += 1) {
+    for (let x = 0; x < canvas.width; x += 1) {
+      const offset = (y * canvas.width + x) * 4
+      pixels.data[offset] = (x * 61 + y * 31) % 256
+      pixels.data[offset + 1] = (x * 73 + y * 7) % 256
+      pixels.data[offset + 2] = (x * 3 + y * 97) % 256
+      pixels.data[offset + 3] = ((x + y) % 4) * 63 + 55
+    }
+  }
+  context.putImageData(pixels, 0, 0)
+  return canvas.toDataURL()
+}
+
+export async function checkWarmedResponsiveFitGrid(api, ratio) {
+  const { image, selected, dispose } =
+    await createContainedCandidate(translucentTexture())
+  const original = image.outerHTML
+  const renderer = api.createRenderer({ pixelRatio: ratio, skipFonts: true })
+  let capture
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = width * ratio
+    canvas.height = height * ratio
+    const expected = canvas.getContext('2d', { willReadFrequently: true })
+    expected.fillStyle = 'white'
+    expected.fillRect(0, 0, canvas.width, canvas.height)
+    // These are the native WebKit device-pixel bounds of the contained image.
+    const [y, drawnHeight] = ratio === 2 ? [25, 53] : [38, 79]
+    expected.drawImage(image, 0, y, canvas.width, drawnHeight)
+    const native = expected.getImageData(0, 0, canvas.width, canvas.height)
+
+    capture = await renderer.capture(image)
+    const frozen = await capture.toSvg()
+    const publicImage = new Image()
+    publicImage.src = frozen
+    await publicImage.decode()
+    const publicCanvas = document.createElement('canvas')
+    publicCanvas.width = canvas.width
+    publicCanvas.height = canvas.height
+    const context = publicCanvas.getContext('2d')
+    context.drawImage(publicImage, 0, 0, canvas.width, canvas.height)
+    context.getImageData(0, 0, canvas.width, canvas.height)
+
+    const actual = await capture.toImageData()
+    if (actual.width !== native.width || actual.height !== native.height)
+      throw new Error('Unexpected responsive image raster dimensions')
+    return {
+      differentChannels: actual.data.reduce(
+        (sum, value, index) => sum + Number(value !== native.data[index]),
+        0,
+      ),
+      sourceUnchanged:
+        original === image.outerHTML && image.currentSrc === selected,
+      frozenUnchanged: (await capture.toSvg()) === frozen,
+    }
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    dispose()
   }
 }
 

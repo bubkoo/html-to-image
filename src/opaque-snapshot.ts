@@ -531,6 +531,13 @@ export function prepareRasterSnapshot(
       // A contained bitmap can have a fractional painted box even when its
       // element dimensions are integral. Decode on the device grid so the
       // decoder snaps those edges before any Canvas resampling.
+      // A default Canvas draw of the public SVG can cache a different decode
+      // of the embedded bitmap. Give the private SVG its own bitmap URL.
+      const bitmapSource = contents.root.getAttribute('src')!
+      contents.root.setAttribute(
+        'src',
+        bitmapSource.replace(/;base64,/i, ';hti-device-grid=1;base64,'),
+      )
       denseSource = scaleViewport(svg, contents.foreign, contents.root)
     }
   }

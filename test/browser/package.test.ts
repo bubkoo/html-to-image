@@ -1484,8 +1484,10 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             await page.locator('#' + id).screenshot({ scale: 'device' })
           ).toString('base64'),
         )
+        const desktop =
+          browserName === 'webkit' && process.platform === 'darwin'
         const result = await page.evaluate(
-          async ({ format, ratio }) => {
+          async ({ desktop, format, ratio }) => {
             const browser = window as typeof window & {
               htmlToImage: typeof import('../../src')
               readResponsiveNative: (id: string) => Promise<string>
@@ -1497,22 +1499,30 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 ? await import(/* @vite-ignore */ endpoint)
                 : browser.htmlToImage
             const fixture = await import(/* @vite-ignore */ fixtureURL)
-            return fixture.checkResponsiveFitGrid(
+            const solid = await fixture.checkResponsiveFitGrid(
               api,
               ratio,
               browser.readResponsiveNative,
             )
+            const warmed = desktop
+              ? await fixture.checkWarmedResponsiveFitGrid(api, ratio)
+              : undefined
+            return { solid, warmed }
           },
-          { format, ratio },
+          { desktop, format, ratio },
         )
-        expect(result.selected).toBe(true)
-        expect(result.sourceUnchanged).toBe(true)
-        expect(result.frozenUnchanged).toBe(true)
-        const desktop =
-          browserName === 'webkit' && process.platform === 'darwin'
+        expect(result.solid.selected).toBe(true)
+        expect(result.solid.sourceUnchanged).toBe(true)
+        expect(result.solid.frozenUnchanged).toBe(true)
         if (desktop || browserName !== 'webkit')
-          expect(result.differentChannels).toBe(0)
-        expect(result.sourceIsPublic).toBe(!desktop)
+          expect(result.solid.differentChannels).toBe(0)
+        expect(result.solid.sourceIsPublic).toBe(!desktop)
+        if (desktop)
+          expect(result.warmed).toEqual({
+            differentChannels: 0,
+            sourceUnchanged: true,
+            frozenUnchanged: true,
+          })
       })
     })
   })

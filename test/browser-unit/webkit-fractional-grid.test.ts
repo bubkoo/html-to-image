@@ -338,7 +338,9 @@ test('only stable contained bitmaps use the desktop device grid at native output
         )
         const scaled = doc.querySelector('img')!
         expect(scaled.style.zoom).toBe(String(ratio))
-        expect(scaled.getAttribute('src')).toBe(selected)
+        expect(scaled.getAttribute('src')).toBe(
+          selected.replace(';base64,', ';hti-device-grid=1;base64,'),
+        )
       }
     })
     expect(prepare(frozen, 1, 2).denseSource).toBeUndefined()
