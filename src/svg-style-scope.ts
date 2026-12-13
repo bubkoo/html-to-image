@@ -15,6 +15,11 @@ import {
   relativePaintRules,
 } from './svg-relative-paint.js'
 import {
+  freezeStylesheetPaint,
+  stylesheetPaintRules,
+  type StylesheetPaintRules,
+} from './svg-stylesheet-paint.js'
+import {
   rewriteSVGStyleURLs,
   type SVGImportPolicy,
   type SVGLayerPolicy,
@@ -468,6 +473,7 @@ async function detectSVGImportPolicy(
 export function createSVGStyleEnvironment(
   source: Document,
   signal?: AbortSignal,
+  copyLoadedFonts = true,
 ) {
   // Set the trusted source base before CSP forbids later bases. The frame stays
   // in the library page without retaining or modifying the source document.
@@ -488,12 +494,13 @@ export function createSVGStyleEnvironment(
       'innerHeight',
     ) || 768
   const fonts: FontFace[] = []
-  readOptionalDOMMethod(
-    readDocumentProperty(source, 'fonts'),
-    'forEach',
-  )?.((font) => {
-    if (readDOMProperty(font, 'status') === 'loaded') fonts.push(font)
-  })
+  if (copyLoadedFonts)
+    readOptionalDOMMethod(
+      readDocumentProperty(source, 'fonts'),
+      'forEach',
+    )?.((font) => {
+      if (readDOMProperty(font, 'status') === 'loaded') fonts.push(font)
+    })
   let frame: HTMLIFrameElement | undefined
   let pending: Promise<Document> | undefined
   let cancel: (() => void) | undefined
@@ -685,6 +692,8 @@ export async function freezeSVGFragmentStyles(
   reportFontError: (error: unknown) => void,
   prepareFileStyle: (text: string) => Promise<SVGFileStyleSnapshot>,
   fileBase: (node: Element) => string,
+  fileURL: string | undefined,
+  measureStylesheetPaint: () => Promise<boolean | undefined>,
 ) {
   const view = (readDocumentProperty(document, 'defaultView') ||
     window) as Window & typeof globalThis
@@ -743,6 +752,7 @@ export async function freezeSVGFragmentStyles(
   )
   const shadow = readDOMMethod(container, 'attachShadow')({ mode: 'open' })
   let paintRules = relativePaintRules()
+  let stylesheetRules: StylesheetPaintRules | undefined
   if (policy.file || policy.page) {
     const sheet = new (readDOMProperty(view, 'CSSStyleSheet'))()
     let css = policy.page
@@ -769,12 +779,15 @@ export async function freezeSVGFragmentStyles(
             return media && media !== 'all' ? `@media ${media}{${text}}` : text
           })
           .join('\n')
+    // Identify flat file CSS before preparing imports and cascade layers.
+    const canFreezeStylesheetPaint =
+      fileURL != null && !policy.page && css.includes('!') && !css.includes('@')
     let complete = pageStyles.complete
     if (!policy.page) {
       const prepared = await prepareFileStyle(css)
       css = prepared.text
       complete = prepared.complete
-      if (policy.relativePaint === 'file') {
+      if (policy.relativePaint === 'file' || canFreezeStylesheetPaint) {
         complete =
           complete &&
           !readDOMMethod(
@@ -793,6 +806,11 @@ export async function freezeSVGFragmentStyles(
       paintRules = relativePaintRules(sheet)
       // An unavailable stylesheet might override the authored paint.
       if (!complete) paintRules.unknown = true
+    }
+    if (canFreezeStylesheetPaint && complete) {
+      const rules = stylesheetPaintRules(sheet)
+      if (!rules.unknown && rules.rules.some((rule) => rule.fill))
+        stylesheetRules = rules
     }
     const removeFontFaces = (parent: CSSStyleSheet | CSSGroupingRule) => {
       for (
@@ -834,8 +852,10 @@ export async function freezeSVGFragmentStyles(
     'append',
   )(container)
   try {
-    const originals =
+    const rebaseRelativePaint =
       policy.relativePaint === 'file' && !paintRules.unknown
+    const originals =
+      rebaseRelativePaint || stylesheetRules
         ? [
             original,
             ...copyDOMCollection(
@@ -906,33 +926,51 @@ export async function freezeSVGFragmentStyles(
         ...copyDOMCollection(readDOMMethod(fragment, 'querySelectorAll')('*')),
       ]
     }
+    const stylesheetFills: CSSStyleDeclaration[] = []
     sources.forEach((source, index) => {
       const style = readDOMMethod(view, 'getComputedStyle')(source)
       const target = targets[index] as HTMLElement
+      const targetStyle = readDOMProperty(target, 'style')
+      const originalNode = originals[index]
       copyDOMCollection(style).forEach((name) => {
         let value = readDOMMethod(style, 'getPropertyValue')(name)
-        const originalNode = originals[index]
         if (
           (name === 'fill' || name === 'stroke') &&
           !animated &&
           originalNode &&
           originals.length === sources.length
-        )
-          value = rebaseSVGRelativePaint(
-            value,
-            source,
-            originalNode,
-            name,
-            () => fileBase(originalNode),
-            paintRules,
+        ) {
+          if (rebaseRelativePaint)
+            value = rebaseSVGRelativePaint(
+              value,
+              source,
+              originalNode,
+              name,
+              () => fileBase(originalNode),
+              paintRules,
+            )
+          if (
+            name === 'fill' &&
+            stylesheetRules &&
+            fileURL &&
+            freezeStylesheetPaint(
+              value,
+              source,
+              originalNode,
+              name,
+              fileURL,
+              stylesheetRules,
+            ) !== value
           )
-        readDOMMethod(readDOMProperty(target, 'style'), 'setProperty')(
-          name,
-          value,
-          'important',
-        )
+            stylesheetFills.push(targetStyle)
+        }
+        readDOMMethod(targetStyle, 'setProperty')(name, value, 'important')
       })
     })
+    if (stylesheetFills.length && (await measureStylesheetPaint()) === false)
+      stylesheetFills.forEach((style) =>
+        readDOMMethod(style, 'setProperty')('fill', 'none', 'important'),
+      )
     neutralizeStyles(copy)
   } finally {
     readDOMMethod(container, 'remove')()

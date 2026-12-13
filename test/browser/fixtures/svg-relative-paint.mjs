@@ -9,11 +9,18 @@ const cascadeCases = [
   'inline-override',
   'inline-important',
 ]
+const crossDocumentCases = [
+  'cross-document-attribute-override',
+  'cross-document-inline-override',
+]
 export const relativePaintCases = [
   'attribute-relative',
   'inline-relative',
   'absolute-self',
   ...cascadeCases,
+  ...crossDocumentCases,
+  'inactive-important',
+  'xml-base-same-file',
 ]
 const equal = (a, b) => a.every((value, i) => value === b[i])
 const center = (image, tile) =>
@@ -35,17 +42,25 @@ function scene(ids) {
   const root = document.createElement('div')
   root.id = 'relative-paint-' + crypto.randomUUID()
   root.style.cssText = `display:flex;width:${20 * ids.length}px;height:20px;margin:0;padding:0;background:white`
-  if (cascadeCases.includes(ids[0])) {
+  const crossDocument = crossDocumentCases.includes(ids[0])
+  if (crossDocument || cascadeCases.includes(ids[0])) {
     const style = document.createElement('style')
-    style.textContent = `rect[id^="override-"]{fill:url(${prefix}assets/override-sprite.svg#paint)!important}`
+    const target = crossDocument ? 'sprite.svg' : 'assets/override-sprite.svg'
+    style.textContent = `rect[id^="override-"]{fill:url(${prefix}${target}#paint)!important}`
     root.append(style)
   }
   const uses = ids.map((id, i) => {
     const svg = document.createElementNS(ns, 'svg'),
       use = document.createElementNS(ns, 'use')
-    const asset = cascadeCases.includes(id)
-      ? 'override-sprite.svg'
-      : 'sprite.svg'
+    const asset = crossDocumentCases.includes(id)
+      ? 'cross-document-override.svg'
+      : cascadeCases.includes(id)
+        ? 'override-sprite.svg'
+        : id === 'inactive-important'
+          ? 'inactive-sprite.svg'
+          : id === 'xml-base-same-file'
+            ? 'xml-base-same-file.svg'
+            : 'sprite.svg'
     svg.setAttribute('width', '20')
     svg.setAttribute('height', '20')
     svg.style.flex = 'none'
@@ -186,8 +201,12 @@ export async function checkRelativePaintBase(api, kind, readNative) {
       native = await readNative(root.id)
     }
     const color = center(native, 0)
-    if (!equal(color, red) && !equal(color, green))
-      throw new Error('Native paint is neither page-red nor file-green')
+    if (
+      !equal(color, red) &&
+      !equal(color, green) &&
+      !(crossDocumentCases.includes(kind) && equal(color, white))
+    )
+      throw new Error('Native paint is outside the page and file controls')
     if (kind === 'absolute-self' && !equal(color, green))
       throw new Error('Absolute-self native control is not file-green')
     palette(native, [color, red, green])
@@ -197,7 +216,11 @@ export async function checkRelativePaintBase(api, kind, readNative) {
       after = await readNative(root.id)
     return {
       kind,
-      nativeMode: equal(color, red) ? 'page' : 'file',
+      nativeMode: equal(color, red)
+        ? 'page'
+        : equal(color, green)
+          ? 'file'
+          : 'unpainted',
       nativeColor: color,
       actualColor: center(actual, 0),
       differentChannels: differences(native, actual),

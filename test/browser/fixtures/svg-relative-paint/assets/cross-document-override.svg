@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <style>rect[id^="override-"]{fill:url(/test/browser/fixtures/svg-relative-paint/sprite.svg#paint)!important}</style>
+  <symbol id="cross-document-attribute-override" viewBox="0 0 20 20"><rect id="override-attribute" width="20" height="20" fill="url(sprite.svg#paint) purple"/></symbol>
+  <symbol id="cross-document-inline-override" viewBox="0 0 20 20"><rect id="override-inline" width="20" height="20" style="fill:url(sprite.svg#paint) purple"/></symbol>
+</svg>
