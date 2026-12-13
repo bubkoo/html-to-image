@@ -1,10 +1,12 @@
 import {
   copyDOMCollection,
+  hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
+import { serializeMaskStyle } from './style-serialization.js'
 
 type Pseudo = '::before' | '::after' | null
 const fields = [
@@ -423,11 +425,26 @@ function literalCopy(svg: SVGElement, privateNonce: string): SVGElement {
       const localName = get<string>(Attr.prototype, 'localName', attr)!
       const attrPrefix = get<string | null>(Attr.prototype, 'prefix', attr)
       if (localName === 'is' && !attrPrefix) return reject()
-      const value = get<string>(Attr.prototype, 'value', attr)!
+      const attrNamespace = get<string | null>(
+        Attr.prototype,
+        'namespaceURI',
+        attr,
+      )!
+      const raw = get<string>(Attr.prototype, 'value', attr)!
+      if (raw.includes(privateNonce) || /\battr\(\s*style\b/i.test(raw))
+        return reject()
+      // The literal is about to be reparsed into a private document.
+      const value =
+        localName === 'style' &&
+        !attrPrefix &&
+        !attrNamespace &&
+        hasDOMProperty('style', element)
+          ? serializeMaskStyle(inline(element as HTMLElement), raw)
+          : raw
       if (value.includes(privateNonce) || /\battr\(\s*style\b/i.test(value))
         return reject()
       attributes.push({
-        namespace: get<string | null>(Attr.prototype, 'namespaceURI', attr)!,
+        namespace: attrNamespace,
         name: attrPrefix ? `${attrPrefix}:${localName}` : localName,
         value,
       })

@@ -1,0 +1,186 @@
+import {
+  copyDOMCollection,
+  hasDOMProperty,
+  readDOMMethod,
+  readDOMProperty,
+} from './dom.js'
+
+const family = (name: string) =>
+  /^(?:mask(?:-|$)|-webkit-mask(?:-|$))/.test(name)
+const borderInitial: readonly [string, string][] = [
+  ['mask-border-source', 'none'],
+  ['mask-border-slice', '0'],
+  ['mask-border-width', 'auto'],
+  ['mask-border-outset', '0'],
+  ['mask-border-repeat', 'stretch'],
+  ['mask-border-mode', 'alpha'],
+  ['-webkit-mask-box-image-source', 'none'],
+  ['-webkit-mask-box-image-slice', '0'],
+  ['-webkit-mask-box-image-width', 'auto'],
+  ['-webkit-mask-box-image-outset', '0'],
+  ['-webkit-mask-box-image-repeat', 'stretch'],
+]
+
+// Only declaration boundaries are needed; strings, escapes and functions stay
+// opaque so data URLs and custom-property token blocks are never rewritten.
+function boundaries(text: string, characters: string) {
+  const result: number[] = []
+  let quote = '',
+    comment = false,
+    round = 0,
+    square = 0,
+    curly = 0
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i],
+      next = text[i + 1]
+    if (comment) {
+      if (c === '*' && next === '/') {
+        comment = false
+        i += 1
+      }
+      continue
+    }
+    if (c === '\\') {
+      i += 1
+      continue
+    }
+    if (quote) {
+      if (c === quote) quote = ''
+      continue
+    }
+    if (c === '/' && next === '*') {
+      comment = true
+      i += 1
+      continue
+    }
+    if (c === '"' || c === "'") {
+      quote = c
+      continue
+    }
+    if (!round && !square && !curly && characters.includes(c)) result.push(i)
+    if (c === '(') round += 1
+    if (c === ')') round -= 1
+    if (c === '[') square += 1
+    if (c === ']') square -= 1
+    if (c === '{') curly += 1
+    if (c === '}') curly -= 1
+  }
+  return quote || comment || round || square || curly ? undefined : result
+}
+
+/** Repair only mask-family serialization; other declaration bytes stay in place. */
+export function serializeMaskStyle(
+  style: CSSStyleDeclaration,
+  native = readDOMProperty(style, 'cssText'),
+): string {
+  if (
+    !borderInitial.some(([name, initial]) => {
+      const value = readDOMMethod(style, 'getPropertyValue')(name)
+      return value && value !== initial
+    })
+  )
+    return native
+  const declared = copyDOMCollection(style)
+  if (declared.includes('all')) return native
+  const marks = boundaries(native, ';')
+  if (!marks) return native
+  const spans: { start: number; end: number }[] = []
+  let start = 0
+  for (let i = 0; i <= marks.length; i += 1) {
+    const end = i < marks.length ? marks[i] : native.length
+    const text = native.slice(start, end)
+    const colon = boundaries(text, ':')?.[0]
+    const name = colon == null ? '' : text.slice(0, colon).trim().toLowerCase()
+    // all and unresolved shorthand substitutions cannot be safely relocated.
+    if (
+      name === 'all' ||
+      (family(name) && /\b(?:var|attr|env)\s*\(/i.test(text))
+    )
+      return native
+    if (family(name))
+      spans.push({ start, end: end < native.length ? end + 1 : end })
+    start = end + 1
+  }
+  const declarations: string[] = []
+  const names = declared.filter(family)
+  for (let i = 0; i < names.length; i += 1) {
+    const name = names[i]
+    if (
+      [
+        'mask',
+        '-webkit-mask',
+        'mask-border',
+        '-webkit-mask-box-image',
+      ].includes(name)
+    )
+      return native
+    const value = readDOMMethod(style, 'getPropertyValue')(name)
+    if (!value || /\b(?:var|attr|env)\s*\(/i.test(value)) return native
+    const priority = readDOMMethod(style, 'getPropertyPriority')(name)
+    declarations.push(`${name}:${value}${priority ? '!important' : ''};`)
+  }
+  if (!declarations.length) return native
+  let result = native
+  for (let i = spans.length - 1; i >= 0; i -= 1) {
+    const span = spans[i]
+    result =
+      result.slice(0, span.start) +
+      (i === 0 ? declarations.join('') : '') +
+      result.slice(span.end)
+  }
+  return spans.length ? result : native + declarations.join('')
+}
+
+/** Preserve native rule structure and non-mask bytes, including nested rules. */
+function serializeMaskRule(rule: CSSRule): string {
+  let text = readDOMProperty(rule, 'cssText')
+  const brace = boundaries(text, '{')?.[0]
+  let cursor = brace == null ? 0 : brace + 1
+  if (hasDOMProperty('style', rule)) {
+    const style = readDOMProperty(rule as CSSStyleRule, 'style')
+    const before = readDOMProperty(style, 'cssText')
+    const after = serializeMaskStyle(style)
+    if (before) {
+      const at = text.indexOf(before, cursor)
+      if (at < 0) return text
+      text = text.slice(0, at) + after + text.slice(at + before.length)
+      cursor = at + after.length
+    }
+  }
+  if (hasDOMProperty('cssRules', rule)) {
+    const children = copyDOMCollection(
+      readDOMProperty(rule as CSSGroupingRule, 'cssRules'),
+    )
+    for (let i = 0; i < children.length; i += 1) {
+      const before = readDOMProperty(children[i], 'cssText')
+      const after = serializeMaskRule(children[i])
+      const at = text.indexOf(before, cursor)
+      if (at < 0) return text
+      text = text.slice(0, at) + after + text.slice(at + before.length)
+      cursor = at + after.length
+    }
+  }
+  return text
+}
+export function serializeMaskRules(rules: CSSRuleList): string {
+  return copyDOMCollection(rules).map(serializeMaskRule).join('\n')
+}
+
+export function preserveMaskAttributes(root: Element) {
+  const elements = [
+    root,
+    ...copyDOMCollection(readDOMMethod(root, 'querySelectorAll')('[style]')),
+  ]
+  for (let i = 0; i < elements.length; i += 1) {
+    const node = elements[i]
+    if (!hasDOMProperty('style', node)) continue
+    const style = readDOMProperty(node as HTMLElement, 'style')
+    // Use the existing attribute so other serialization repairs, such as the
+    // inline inset order, survive unchanged.
+    const native = readDOMMethod(node, 'getAttribute')('style')
+    if (native == null) continue
+    const serialized = serializeMaskStyle(style, native)
+    if (serialized !== native)
+      readDOMMethod(node, 'setAttribute')('style', serialized)
+  }
+}

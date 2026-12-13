@@ -1716,6 +1716,100 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }),
     )
   })
+  test(`built ${format.toUpperCase()} image resources preserve mask alpha and reset-only values`, async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'umd')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('maskLonghandNative', async (id: string) =>
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    const results = await page.evaluate(
+      async ({ format, browserName }) => {
+        const fixtureURL = '/test/browser/fixtures/mask-longhands.mjs'
+        const fixture = await import(/* @vite-ignore */ fixtureURL)
+        const esmURL = '/es/index.js'
+        const bridge = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+          maskLonghandNative: (id: string) => Promise<string>
+        }
+        const api =
+          format === 'esm'
+            ? await import(/* @vite-ignore */ esmURL)
+            : bridge.htmlToImage
+        const readNative = async (id: string) => {
+          const image = new Image()
+          image.src =
+            'data:image/png;base64,' + (await bridge.maskLonghandNative(id))
+          await image.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = image.width
+          canvas.height = image.height
+          canvas.getContext('2d')!.drawImage(image, 0, 0)
+          return canvas
+            .getContext('2d')!
+            .getImageData(0, 0, image.width, image.height)
+        }
+        const modes = [
+          'mask-image-url',
+          ...(browserName === 'webkit'
+            ? [
+                'gradient-border',
+                'gradient-border-alias',
+                'background-image-url-border',
+                'mask-border-url',
+                'gradient-border-child-animation',
+                'gradient-border-child-animation-mask',
+              ]
+            : []),
+        ]
+        const records = []
+        for (let index = 0; index < modes.length; index += 1) {
+          // eslint-disable-next-line no-await-in-loop
+          const record = await fixture.checkMaskLonghands(
+            api,
+            modes[index],
+            readNative,
+          )
+          records.push(record)
+        }
+        return records
+      },
+      { format, browserName },
+    )
+    await testInfo.attach('mask-longhand-results.json', {
+      body: Buffer.from(JSON.stringify(results)),
+      contentType: 'application/json',
+    })
+    expect(results.length).toBe(browserName === 'webkit' ? 7 : 1)
+    results.forEach((result) => {
+      expect(result.nativeLeft).toEqual([255, 0, 0, 255])
+      expect(result.nativeRight).toEqual([0, 255, 0, 255])
+      expect(result.differentChannels).toBe(0)
+      expect(result.alphaDifferentPixels).toBe(0)
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.embeddedURL).toBe(true)
+      expect(result.originalURLRetained).toBe(false)
+      expect(result.resourceCalls).toBe(
+        result.mode.startsWith('gradient-border') ? 0 : 1,
+      )
+      if (result.mode === 'gradient-border-alias')
+        expect(result.cssTextReads).toBeGreaterThan(0)
+      if (result.mode.startsWith('gradient-border-child-animation')) {
+        expect(result.animationTime).toBe(500)
+        expect(result.animationPlayState).toBe('paused')
+        expect(result.frozenAnimation).toBe(true)
+        expect(result.nativePoseInside).toEqual([0, 0, 255, 255])
+        expect(result.nativePoseRight).toEqual(
+          result.mode.endsWith('-mask') ? [255, 0, 0, 255] : [0, 0, 255, 255],
+        )
+      }
+    })
+  })
 })
 
 ;[1, 3].forEach((pixelRatio) => {
@@ -1892,10 +1986,17 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  ;['physical', 'logical-then-physical', 'with-reset'].forEach((mode) => {
+  ;[
+    'physical',
+    'logical-then-physical',
+    'with-reset',
+    'with-mask-border',
+  ].forEach((mode) => {
     test(`built ${format} preserves cloned inset order: ${mode}`, async ({
       page,
+      browserName,
     }) => {
+      test.skip(mode === 'with-mask-border' && browserName !== 'webkit')
       await page.goto('/test/browser/umd.html')
       if (format === 'UMD')
         await page.addScriptTag({ url: '/dist/html-to-image.js' })

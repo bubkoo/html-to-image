@@ -5,6 +5,10 @@ import {
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
+import {
+  preserveMaskAttributes,
+  serializeMaskStyle,
+} from './style-serialization.js'
 import type { Options } from './types.js'
 import { getTask } from './task.js'
 
@@ -347,7 +351,9 @@ function preserveInlineInsetOrder(svg: SVGElement) {
       .join('')
     readDOMMethod(element, 'setAttribute')(
       'style',
-      reset ? declarations : `${text};${declarations}`,
+      reset
+        ? declarations
+        : `${serializeMaskStyle(style, text)};${declarations}`,
     )
   })
 }
@@ -397,16 +403,12 @@ export async function nodeToDataURL(
   }
   readDOMMethod(svg, 'appendChild')(foreignObject)
   readDOMMethod(foreignObject, 'appendChild')(node)
-  return svgToDataURL(
-    svg,
-    preserveInsetOrder
-      ? (input) => {
-          const snapshot = transform?.(input) || input
-          preserveInlineInsetOrder(snapshot)
-          return snapshot
-        }
-      : transform,
-  )
+  return svgToDataURL(svg, (input) => {
+    const snapshot = transform?.(input) || input
+    if (preserveInsetOrder) preserveInlineInsetOrder(snapshot)
+    preserveMaskAttributes(snapshot)
+    return snapshot
+  })
 }
 
 export const isInstanceOfElement = <
