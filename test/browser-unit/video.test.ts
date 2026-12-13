@@ -68,28 +68,36 @@ test('a video frame keeps its intrinsic aspect ratio inside object-fit: contain'
   }
 })
 
-test.each([
-  'active',
-  'active-poster',
-  'paused-after-play',
-  'paused-before-play',
-])(
-  'captures the visible image from a video with srcObject (%s)',
-  async (mode) => {
+;(['playback', 'preroll'] as const).forEach((group) => {
+  test(`captures the visible image from a video with srcObject (${group})`, async (context) => {
     const url = '/test/browser/fixtures/live-video.mjs'
     const fixture = await import(/* @vite-ignore */ url)
     const result = await fixture.checkLiveVideo(
       toImageData,
-      mode,
+      group,
       (id: string) => commands.screenshotScrollSource('#' + id),
     )
-    expect(result).toMatchObject({
-      nativeSize: [124, 104],
-      exportSize: [124, 104],
-      sourceUnchanged: true,
-      differentChannelsOutsideInterpolation: 0,
-    })
-    if (server.browser !== 'webkit' || mode === 'paused-before-play')
-      expect(result.differentChannels).toBe(0)
-  },
-)
+    if (result.nativeUnavailable) {
+      if (server.browser === 'webkit') context.skip(result.nativeUnavailable)
+      throw Error(result.nativeUnavailable)
+    }
+    expect(result.frames.map(({ mode }: { mode: string }) => mode)).toEqual(
+      group === 'preroll'
+        ? ['paused-before-play']
+        : ['active', 'active-poster', 'paused-after-play'],
+    )
+    result.frames.forEach(
+      (frame: { decoded: boolean; differentChannels: number }) => {
+        expect(frame).toMatchObject({
+          nativeSize: [124, 104],
+          exportSize: [124, 104],
+          sourceUnchanged: true,
+          differentChannelsOutsideInterpolation: 0,
+        })
+        if (group === 'playback') expect(frame.decoded).toBe(true)
+        if (server.browser !== 'webkit' || group === 'preroll')
+          expect(frame.differentChannels).toBe(0)
+      },
+    )
+  })
+})

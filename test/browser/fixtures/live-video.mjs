@@ -1,3 +1,5 @@
+let sequence = 0
+
 async function pixelsFromPNG(base64) {
   const image = new Image()
   image.src = 'data:image/png;base64,' + base64
@@ -10,67 +12,94 @@ async function pixelsFromPNG(base64) {
   return context.getImageData(0, 0, canvas.width, canvas.height)
 }
 
-function event(video, name) {
-  return new Promise((resolve) =>
-    video.addEventListener(name, resolve, { once: true }),
+function hasDecodedFrame(video) {
+  return (
+    video.readyState >= video.HAVE_CURRENT_DATA &&
+    video.videoWidth === 80 &&
+    video.videoHeight === 40
   )
 }
 
-export async function checkLiveVideo(toImageData, mode, screenshot) {
+async function waitFor(video, condition, timeout) {
+  const deadline = performance.now() + timeout
+  while (!condition() && !video.error && performance.now() < deadline) {
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((resolve) => setTimeout(resolve, 25))
+  }
+  return condition()
+}
+
+export async function checkLiveVideo(toImageData, group, screenshot) {
   const canvas = document.createElement('canvas')
   canvas.width = 80
   canvas.height = 40
-  const context = canvas.getContext('2d')
-  const paint = () => {
-    context.fillStyle = 'lime'
-    context.fillRect(0, 0, 40, 40)
-    context.fillStyle = 'cyan'
-    context.fillRect(40, 0, 40, 40)
-  }
-  paint()
-  const stream = canvas.captureStream(24)
-  const track = stream.getVideoTracks()[0]
-  const ticker = setInterval(paint, 40)
+  // A connected generator can submit frames during document painting.
+  // Keep it outside the captured video rectangle.
+  canvas.style.cssText = 'position:fixed;left:160px;top:0'
+  const linuxWebKit =
+    navigator.platform.startsWith('Linux') &&
+    navigator.vendor === 'Apple Computer, Inc.'
+  // GStreamer can consume WebKit's WebGL display buffer directly.
+  const gl =
+    linuxWebKit && group === 'playback'
+      ? canvas.getContext('webgl', {
+          alpha: false,
+          preserveDrawingBuffer: true,
+        })
+      : null
+  const context = gl ? null : canvas.getContext('2d')
+  if (gl) gl.enable(gl.SCISSOR_TEST)
   const video = document.createElement('video')
-  video.id = 'capture-live-video'
+  video.id = 'capture-live-video-' + ++sequence
   video.playsInline = true
   video.muted = true
   video.style.cssText =
     'display:block;width:120px;height:100px;object-fit:contain;background:blue;border:2px solid red'
-  const preroll = mode === 'paused-before-play'
-  try {
-    if (mode !== 'active') {
-      const poster = document.createElement('canvas')
-      poster.width = poster.height = 20
-      const posterContext = poster.getContext('2d')
-      posterContext.fillStyle = 'yellow'
-      posterContext.fillRect(0, 0, 20, 20)
-      const image = new Image()
-      image.src = poster.toDataURL()
-      await image.decode()
-      video.poster = image.src
+  let ticker
+  let stream
+
+  const releaseStream = () => {
+    clearInterval(ticker)
+    video.pause()
+    video.srcObject = null
+    stream?.getTracks().forEach((track) => track.stop())
+  }
+  const startStream = () => {
+    stream = canvas.captureStream(24)
+    const track = stream.getVideoTracks()[0]
+    if (!track) throw Error('Canvas capture did not create a video track')
+    const paint = () => {
+      track.requestFrame?.()
+      if (gl) {
+        gl.scissor(0, 0, 40, 40)
+        gl.clearColor(0, 1, 0, 1)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.scissor(40, 0, 40, 40)
+        gl.clearColor(0, 1, 1, 1)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.flush()
+      } else {
+        context.fillStyle = 'lime'
+        context.fillRect(0, 0, 40, 40)
+        context.fillStyle = 'cyan'
+        context.fillRect(40, 0, 40, 40)
+      }
     }
-    document.body.append(video)
-    const loaded = event(video, 'loadeddata')
     video.srcObject = stream
-    if (!preroll) await video.play()
-    await loaded
-    if (mode === 'paused-after-play') {
-      await event(video, 'timeupdate')
-      video.pause()
-    }
-    await new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)),
-    )
+    paint()
+    ticker = setInterval(paint, 40)
+  }
+  const checkVisibleFrame = async (mode) => {
+    const preroll = mode === 'paused-before-play'
     if (
       video.currentSrc ||
       video.srcObject !== stream ||
-      video.videoWidth !== 80 ||
-      video.videoHeight !== 40 ||
-      video.readyState < video.HAVE_CURRENT_DATA ||
-      track.readyState !== 'live'
+      stream.getVideoTracks()[0]?.readyState !== 'live'
     ) {
       throw Error('MediaStream did not expose a decoded frame')
+    }
+    if (!preroll && !hasDecodedFrame(video)) {
+      throw Error('Playback lost the decoded MediaStream frame before capture')
     }
     if (
       video.paused !== (preroll || mode === 'paused-after-play') ||
@@ -78,6 +107,7 @@ export async function checkLiveVideo(toImageData, mode, screenshot) {
     ) {
       throw Error('Live video playback state did not qualify')
     }
+    const decoded = hasDecodedFrame(video)
     const source = video.outerHTML
     const playing = !video.paused
     const native = await pixelsFromPNG(await screenshot(video.id))
@@ -92,6 +122,7 @@ export async function checkLiveVideo(toImageData, mode, screenshot) {
     const exported = await toImageData(video, {
       pixelRatio: 1,
       skipFonts: true,
+      timeout: 5000,
     })
     let differentChannels = 0
     let differentChannelsOutsideInterpolation = 0
@@ -118,22 +149,100 @@ export async function checkLiveVideo(toImageData, mode, screenshot) {
       maxDifference = Math.max(maxDifference, difference)
     }
     return {
+      mode,
+      decoded,
       nativeSize: [native.width, native.height],
       exportSize: [exported.width, exported.height],
       sourceUnchanged:
         source === video.outerHTML &&
         video.srcObject === stream &&
         playing === !video.paused &&
-        track.readyState === 'live',
+        stream.getVideoTracks()[0]?.readyState === 'live',
       differentChannels,
       differentChannelsOutsideInterpolation,
       maxDifference,
     }
-  } finally {
-    clearInterval(ticker)
+  }
+
+  try {
+    const poster = document.createElement('canvas')
+    poster.width = poster.height = 20
+    const painter = poster.getContext('2d')
+    painter.fillStyle = 'yellow'
+    painter.fillRect(0, 0, 20, 20)
+    const posterImage = new Image()
+    posterImage.src = poster.toDataURL()
+    await posterImage.decode()
+    document.body.append(video, canvas)
+
+    if (group === 'preroll') {
+      video.poster = posterImage.src
+      startStream()
+      // GTK can display the native poster before decoding a frame. Elsewhere
+      // keep the decoded-but-paused control. This player has never been played.
+      await waitFor(
+        video,
+        () => hasDecodedFrame(video) || !video.paused,
+        linuxWebKit ? 400 : 2000,
+      )
+      if (!video.paused || video.played.length) {
+        return {
+          nativeUnavailable:
+            'The native MediaStream player started before poster capture',
+        }
+      }
+      if (!linuxWebKit && !hasDecodedFrame(video)) {
+        throw Error('Native preroll did not expose a decoded MediaStream frame')
+      }
+      return { frames: [await checkVisibleFrame('paused-before-play')] }
+    }
+
+    const attempts = []
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      startStream()
+      let playError
+      void video.play().catch((error) => {
+        playError = String(error)
+      })
+      // Qualify the native test input before exporting anything. A GStreamer
+      // startup can leave a live track at HAVE_NOTHING while time advances.
+      // eslint-disable-next-line no-await-in-loop
+      const ready = await waitFor(
+        video,
+        () => hasDecodedFrame(video) && !video.paused,
+        700,
+      )
+      if (ready) break
+      attempts.push({
+        readyState: video.readyState,
+        dimensions: [video.videoWidth, video.videoHeight],
+        paused: video.paused,
+        track: stream.getVideoTracks()[0].readyState,
+        error: playError || video.error?.message,
+      })
+      releaseStream()
+    }
+    if (attempts.length === 10) {
+      return {
+        nativeUnavailable:
+          'Canvas MediaStream did not deliver a native frame before capture: ' +
+          JSON.stringify(attempts),
+      }
+    }
+
+    const frames = [await checkVisibleFrame('active')]
+    video.poster = posterImage.src
+    frames.push(await checkVisibleFrame('active-poster'))
+    if (!(await waitFor(video, () => video.played.length > 0, 2000))) {
+      throw Error('The native stream did not record any playback')
+    }
     video.pause()
-    video.srcObject = null
-    track.stop()
+    frames.push(await checkVisibleFrame('paused-after-play'))
+    return { frames }
+  } finally {
+    releaseStream()
     video.remove()
+    canvas.remove()
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
   }
 }

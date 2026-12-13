@@ -1842,15 +1842,8 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  ;(
-    [
-      'active',
-      'active-poster',
-      'paused-after-play',
-      'paused-before-play',
-    ] as const
-  ).forEach((mode) => {
-    test(`built ${format} captures visible video from srcObject (${mode})`, async ({
+  ;(['playback', 'preroll'] as const).forEach((group) => {
+    test(`built ${format} captures visible video from srcObject (${group})`, async ({
       page,
       browserName,
     }) => {
@@ -1863,7 +1856,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         ),
       )
       const result = await page.evaluate(
-        async ({ format, mode }) => {
+        async ({ format, group }) => {
           const browser = window as typeof window & {
             htmlToImage: typeof import('../../src')
             readLiveVideo: (id: string) => Promise<string>
@@ -1877,20 +1870,34 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           return fixture.checkLiveVideo(
             api.toImageData,
-            mode,
+            group,
             browser.readLiveVideo,
           )
         },
-        { format, mode },
+        { format, group },
       )
-      expect(result).toMatchObject({
-        nativeSize: [124, 104],
-        exportSize: [124, 104],
-        sourceUnchanged: true,
-        differentChannelsOutsideInterpolation: 0,
-      })
-      if (browserName !== 'webkit' || mode === 'paused-before-play')
-        expect(result.differentChannels).toBe(0)
+      if (result.nativeUnavailable) {
+        test.skip(browserName === 'webkit', result.nativeUnavailable)
+        throw Error(result.nativeUnavailable)
+      }
+      expect(result.frames.map(({ mode }: { mode: string }) => mode)).toEqual(
+        group === 'preroll'
+          ? ['paused-before-play']
+          : ['active', 'active-poster', 'paused-after-play'],
+      )
+      result.frames.forEach(
+        (frame: { decoded: boolean; differentChannels: number }) => {
+          expect(frame).toMatchObject({
+            nativeSize: [124, 104],
+            exportSize: [124, 104],
+            sourceUnchanged: true,
+            differentChannelsOutsideInterpolation: 0,
+          })
+          if (group === 'playback') expect(frame.decoded).toBe(true)
+          if (browserName !== 'webkit' || group === 'preroll')
+            expect(frame.differentChannels).toBe(0)
+        },
+      )
     })
   })
 })
