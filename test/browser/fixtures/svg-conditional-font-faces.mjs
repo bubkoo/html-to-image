@@ -45,7 +45,9 @@ export async function checkConditionalSVGFontFace(api, mode, nativePNG) {
   }
   document.head.append(primary)
   const host = document.createElement('div')
-  host.innerHTML = `<svg id="svg-conditional-font-source" xmlns="http://www.w3.org/2000/svg" width="20" height="20" style="display:block;background:white"><text x="0" y="16" font-size="20" fill="red" font-family="${family}">A</text></svg>`
+  // An identity filter paints the glyph offscreen so native LCD color fringes
+  // do not affect the comparison with the canvas glyph.
+  host.innerHTML = `<svg id="svg-conditional-font-source" xmlns="http://www.w3.org/2000/svg" width="20" height="20" style="display:block;background:white"><text x="0" y="16" font-size="20" fill="red" style="filter:opacity(1)" font-family="${family}">A</text></svg>`
   const root = host.firstElementChild
   if (clonedStyle) root.append(alternative)
   else document.head.append(alternative)
@@ -62,8 +64,11 @@ export async function checkConditionalSVGFontFace(api, mode, nativePNG) {
     photograph.height = photo.naturalHeight
     const context = photograph.getContext('2d')
     context.drawImage(photo, 0, 0)
-    const native = redPixels(
-      context.getImageData(0, 0, photograph.width, photograph.height),
+    const native = context.getImageData(
+      0,
+      0,
+      photograph.width,
+      photograph.height,
     )
     const copy = await api.toCanvas(root, {
       pixelRatio: 1,
@@ -75,19 +80,23 @@ export async function checkConditionalSVGFontFace(api, mode, nativePNG) {
         },
       },
     })
-    const automatic = redPixels(
-      copy.getContext('2d').getImageData(0, 0, copy.width, copy.height),
-    )
+    const automatic = copy
+      .getContext('2d')
+      .getImageData(0, 0, copy.width, copy.height)
+    const samePixels =
+      native.width === automatic.width &&
+      native.height === automatic.height &&
+      native.data.every((value, index) => value === automatic.data[index])
     const expected = active ? 64 : 256
     const requested = active ? 'alternate,primary' : 'primary'
     if (
-      native !== expected ||
-      automatic !== native ||
+      redPixels(native) !== expected ||
+      !samePixels ||
       fontRequests.sort().join(',') !== requested ||
       source !== host.outerHTML
     )
       throw new Error(
-        `${mode}: native ${native}, cloned ${automatic}, requested ${fontRequests}, source unchanged ${source === host.outerHTML}`,
+        `${mode}: native ${redPixels(native)}, cloned ${redPixels(automatic)}, exact pixels ${samePixels}, requested ${fontRequests}, source unchanged ${source === host.outerHTML}`,
       )
   } finally {
     host.remove()
