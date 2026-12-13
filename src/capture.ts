@@ -325,7 +325,8 @@ function fromSnapshot(
           const ctx = getContext(
             canvas,
             prepared.opaque,
-            prepared.readFrequently,
+            prepared.readFrequently ||
+              (!prepared.opaque && rasterSource === prepared.denseSource),
           )
           if (options.backgroundColor) {
             ctx.fillStyle = options.backgroundColor

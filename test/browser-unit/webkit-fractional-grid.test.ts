@@ -259,6 +259,56 @@ test('unsafe final snapshots and unsupported sizes retain the exact previous sou
   }
 })
 
+test('transparent fractional snapshots qualify only for guarded desktop WebKit density', async () => {
+  const fixture = await import(/* @vite-ignore */ fixtureURL)
+  const nativeDesktop =
+    supportedSafari272() &&
+    navigator.platform.startsWith('Mac') &&
+    !CSS.supports('-webkit-touch-callout', 'none')
+  await ['gradient', 'translucent', 'solid', 'integer', 'blend'].reduce(
+    async (previous: Promise<void>, paint) => {
+      await previous
+      const { root, dispose } = fixture.createAlphaFractionalScene(paint)
+      const before = root.outerHTML
+      try {
+        const frozen = await api.toSvg(root, { pixelRatio: 2, skipFonts: true })
+        const prepared = prepareRasterSnapshot(frozen, 262, 214, 2, 262, 214, 2)
+        const eligible = ['gradient', 'translucent', 'solid'].includes(paint)
+        expect(Boolean(prepared.denseSource), paint).toBe(
+          nativeDesktop && eligible,
+        )
+        expect(prepared.opaque, paint).toBe(false)
+        expect(prepared.source, paint).toBe(frozen)
+        expect(
+          prepareRasterSnapshot(frozen, 262, 214, 1, 262, 214, 2).denseSource,
+          paint,
+        ).toBeUndefined()
+        expect(
+          prepareRasterSnapshot(frozen, 262, 214, 2, 100, 50, 2).denseSource,
+          paint,
+        ).toBeUndefined()
+        expect(
+          prepareRasterSnapshot(frozen, 262, 214, 3, 262, 214, 3).denseSource,
+          paint,
+        ).toBeUndefined()
+        const touch = vi.spyOn(CSS, 'supports').mockReturnValue(true)
+        try {
+          expect(
+            prepareRasterSnapshot(frozen, 262, 214, 2, 262, 214, 2).denseSource,
+            paint,
+          ).toBeUndefined()
+        } finally {
+          touch.mockRestore()
+        }
+        expect(root.outerHTML).toBe(before)
+      } finally {
+        dispose()
+      }
+    },
+    Promise.resolve(),
+  )
+})
+
 test('one raster preparation stays lazy and reuses immutable source across retries', async () => {
   const fixture = await import(/* @vite-ignore */ fixtureURL)
   const scene = await fixture.densityCapture(api, 'fractional', {

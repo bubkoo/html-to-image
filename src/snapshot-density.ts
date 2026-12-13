@@ -1,3 +1,5 @@
+import { splitCssList } from './css-list.js'
+
 const geometry = [
   'width',
   'height',
@@ -132,8 +134,17 @@ export function safeDensityRules(
 }
 
 /** Synchronous final-snapshot qualification; no nodes leave the caller. */
-export function canScaleSnapshot(root: HTMLElement, rulesSafe: boolean) {
-  if (root.style.position !== 'absolute' || !rulesSafe) return false
+export function canScaleSnapshot(
+  root: HTMLElement,
+  rulesSafe: boolean,
+  transparent = false,
+) {
+  if (
+    !rulesSafe ||
+    (root.style.position !== 'absolute' &&
+      !(transparent && root.style.position === 'relative'))
+  )
+    return false
   let fractionalGeometry = false
   const nodes = [
     root,
@@ -153,6 +164,11 @@ export function canScaleSnapshot(root: HTMLElement, rulesSafe: boolean) {
     const node = nodes[index]
     const style = node.style
     const value = (name: string) => style.getPropertyValue(name)
+    const background = value('background-image')
+    const ordinaryGradient =
+      transparent &&
+      /^linear-gradient\(/i.test(background) &&
+      splitCssList(background).length === 1
     if (
       Array.from(style).includes('all') ||
       responsive.test(node.getAttribute('style') || '') ||
@@ -193,7 +209,9 @@ export function canScaleSnapshot(root: HTMLElement, rulesSafe: boolean) {
       !initial(value('transform-style'), 'flat') ||
       !initial(value('visibility'), 'visible') ||
       !initial(value('z-index'), 'auto') ||
-      !initial(value('isolation'), 'auto') ||
+      (!initial(value('isolation'), 'auto') &&
+        !(transparent && index === 0 && value('isolation') === 'isolate')) ||
+      (!initial(background, 'none') && !ordinaryGradient) ||
       (value('display') === 'inline-block' &&
         value('vertical-align') !== 'top') ||
       (['auto', 'scroll'].some(
@@ -213,7 +231,6 @@ export function canScaleSnapshot(root: HTMLElement, rulesSafe: boolean) {
         'box-shadow',
         'text-shadow',
         'clip-path',
-        'background-image',
         'border-image-source',
         'mask-image',
         'mask-border-source',
@@ -227,13 +244,24 @@ export function canScaleSnapshot(root: HTMLElement, rulesSafe: boolean) {
         (name) =>
           name.startsWith('--') ||
           (name.includes('radius') &&
-            !/^(?:0(?:px|%)?\s*)*$/.test(value(name))) ||
+            !/^(?:0(?:px|%)?\s*)*$/.test(value(name)) &&
+            !(
+              transparent &&
+              index > 0 &&
+              /^(?:\d+(?:\.\d+)?px\s*){1,2}$/.test(value(name))
+            )) ||
           responsive.test(value(name)) ||
           (!(
             /^corner-.*-shape$/.test(name) && value(name) === 'superellipse(1)'
           ) &&
             (value(name).match(/[a-z-]+\s*\(/gi) || []).some(
-              (match) => !/^rgba?\s*\($/i.test(match),
+              (match) =>
+                !/^rgba?\s*\($/i.test(match) &&
+                !(
+                  ordinaryGradient &&
+                  name === 'background-image' &&
+                  /^linear-gradient\($/i.test(match)
+                ),
             )),
       )
     )

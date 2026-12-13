@@ -172,3 +172,73 @@ export async function checkFractionalGridNative(api, ratio, readNative) {
     root.remove()
   }
 }
+
+export function createAlphaFractionalScene(paint) {
+  const viewport = document.createElement('div')
+  viewport.style.cssText = 'position:fixed;top:0;left:0'
+  const root = document.createElement('div')
+  root.id = 'alpha-fractional-grid-' + crypto.randomUUID()
+  root.style.cssText =
+    'position:relative;width:262px;height:214px;overflow:hidden;isolation:isolate'
+  const layer = document.createElement('div')
+  layer.style.cssText =
+    'position:absolute;left:19.5px;top:12px;width:226px;height:182px'
+  if (paint === 'integer') layer.style.left = '20px'
+  if (paint === 'blend') layer.style.mixBlendMode = 'multiply'
+  if (paint === 'solid') layer.style.backgroundColor = 'rgba(199,44,100,.5)'
+  else
+    layer.style.backgroundImage =
+      paint === 'translucent'
+        ? 'linear-gradient(42deg, transparent, rgba(13,71,219,.8) 40%, rgba(199,44,100,.5))'
+        : 'linear-gradient(42deg, white, rgb(13,71,219) 40%, rgb(199,44,100))'
+  root.append(layer)
+  viewport.append(root)
+  document.body.append(viewport)
+  return { root, dispose: () => viewport.remove() }
+}
+
+export async function checkAlphaFractionalGridNative(api, paint, readNative) {
+  const { root, dispose } = createAlphaFractionalScene(paint)
+  const before = root.outerHTML
+  const renderer = api.createRenderer({
+    pixelRatio: devicePixelRatio,
+    skipFonts: true,
+  })
+  const draw = CanvasRenderingContext2D.prototype.drawImage
+  const sourceDraws = []
+  let capture
+  try {
+    capture = await renderer.capture(root)
+    const frozen = await capture.toSvg()
+    const expected = await readNative(root.id)
+    CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+      const image = args[0]
+      if (
+        image instanceof HTMLImageElement &&
+        image.src.startsWith('data:image/svg+xml') &&
+        !decodeURIComponent(image.src).includes('data-hti-grid-probe')
+      )
+        sourceDraws.push(image.src === frozen)
+      return Reflect.apply(draw, this, args)
+    }
+    const actual = await capture.toImageData()
+    if (actual.width !== expected.width || actual.height !== expected.height)
+      throw new Error('Native/export geometry differs')
+    const differentChannels = actual.data.reduce(
+      (sum, value, index) => sum + Number(value !== expected.data[index]),
+      0,
+    )
+    return {
+      differentChannels,
+      sourceDraws,
+      sourceUnchanged: root.outerHTML === before,
+      frozenUnchanged: (await capture.toSvg()) === frozen,
+      corner: [...actual.data.slice(0, 4)],
+    }
+  } finally {
+    CanvasRenderingContext2D.prototype.drawImage = draw
+    capture?.dispose()
+    renderer.dispose()
+    dispose()
+  }
+}

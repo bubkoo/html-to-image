@@ -39,7 +39,6 @@ function coversViewport(root: HTMLElement, width: number, height: number) {
   const style = root.style
   const value = (name: string) => style.getPropertyValue(name)
   if (
-    !opaqueColor(value('background-color')) ||
     value('width') !== `${width}px` ||
     value('height') !== `${height}px` ||
     !['block', 'flow-root'].includes(value('display')) ||
@@ -230,8 +229,10 @@ function inspectOpaqueSnapshot(
     root: HTMLElement,
     rulesSafe: boolean,
     densityRulesSafe: boolean,
+    transparent: boolean,
   ) => void,
   checkDensity = false,
+  checkTransparentDensity = false,
 ) {
   if (!svg) return false
   let parserStyle: HTMLStyleElement | undefined
@@ -265,7 +266,16 @@ function inspectOpaqueSnapshot(
       root.localName !== 'div' ||
       root.hasAttribute('hidden') ||
       root.hasAttribute('popover') ||
-      (root.hasAttribute('dir') && root.getAttribute('dir') !== 'ltr') ||
+      (root.hasAttribute('dir') && root.getAttribute('dir') !== 'ltr')
+    )
+      return false
+    const color = root.style.backgroundColor
+    const opaqueBackground = opaqueColor(color)
+    const transparent =
+      checkTransparentDensity &&
+      ['transparent', 'rgba(0, 0, 0, 0)'].includes(color)
+    if (
+      (!opaqueBackground && !transparent) ||
       !coversViewport(root, width, height)
     )
       return false
@@ -284,7 +294,7 @@ function inspectOpaqueSnapshot(
     parserDocument.head.append(parserStyle)
     let rulesSafe = true
     let densityRulesSafe = true
-    const opaque = styles.every((style) => {
+    const validStyles = styles.every((style) => {
       const text = style.textContent || ''
       // Reject resource-bearing or escaped syntax before inert CSSOM parsing.
       if (/@import\b|@namespace\b|\\/i.test(text)) return false
@@ -307,14 +317,20 @@ function inspectOpaqueSnapshot(
       }
       return !!rules && leavesCoverageUnchanged(rules, [svg, foreign, root])
     })
-    if (opaque) {
+    if (validStyles) {
       try {
-        visit?.(svg as unknown as SVGElement, root, rulesSafe, densityRulesSafe)
+        visit?.(
+          svg as unknown as SVGElement,
+          root,
+          rulesSafe,
+          densityRulesSafe,
+          transparent,
+        )
       } catch {
         // Optional private normalization cannot weaken the coverage proof.
       }
     }
-    return opaque
+    return validStyles && opaqueBackground
   } catch {
     return false
   } finally {
@@ -368,11 +384,22 @@ export function prepareRasterSnapshot(
   // Desktop WebKit's default canvas can change the colors of ordinary linear
   // gradients in SVG images. Native DPR3 on iOS needs the default context for
   // repeating gradients.
-  const safariGradient =
-    supportedSafari272() && /linear-gradient\(/i.test(source)
+  const safari = supportedSafari272()
+  const safariGradient = safari && /linear-gradient\(/i.test(source)
   const touchCallout =
-    safariGradient && CSS.supports('-webkit-touch-callout', 'none')
+    safari &&
+    (safariGradient || densityEligible) &&
+    CSS.supports('-webkit-touch-callout', 'none')
   const desktopSafariGradient = safariGradient && !touchCallout
+  // Transparent edges match the native desktop DPR2 grid with a dense
+  // viewport. DPR3 still has different sampling with this transform.
+  const transparentDensity =
+    safari &&
+    !touchCallout &&
+    navigator.platform.startsWith('Mac') &&
+    nativeRatio === 2 &&
+    pixelRatio === nativeRatio &&
+    densityEligible
   const gradientCandidate =
     safariGradient &&
     (desktopSafariGradient || /repeating-linear-gradient\(/i.test(source)) &&
@@ -390,12 +417,15 @@ export function prepareRasterSnapshot(
     width,
     height,
     eligible
-      ? (svg, root, rulesSafe, densityRulesSafe) => {
-          if (normalizeInsetShadows(svg, root, rulesSafe)) {
+      ? (svg, root, rulesSafe, densityRulesSafe, transparent) => {
+          if (!transparent && normalizeInsetShadows(svg, root, rulesSafe)) {
             normalizeRaster = true
             return
           }
-          if (!densityEligible || !canScaleSnapshot(root, densityRulesSafe))
+          if (
+            !densityEligible ||
+            !canScaleSnapshot(root, densityRulesSafe, transparent)
+          )
             return
           const foreign = svg.querySelector('foreignObject')!
           const rasterWidth = width * nativeRatio
@@ -411,6 +441,7 @@ export function prepareRasterSnapshot(
         }
       : undefined,
     densityEligible,
+    transparentDensity,
   )
   if (
     svg &&
