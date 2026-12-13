@@ -1,0 +1,5967 @@
+{
+  "head": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+  "tree": "f1d98bfcd7b2e3cec04fe83c2c79dfcf43d81600",
+  "umd": "2436d936de751b309088111f3414b8a8982840bfb4e0450c808110726aafd86f",
+  "logicalSource": [
+    262,
+    214
+  ],
+  "logicalTile": [
+    131,
+    107
+  ],
+  "earlierEvidence": "docs/evidence/native-scroll-fidelity-master-2ba/08f6480-large-raster-and-stable-gutter.json",
+  "scope": "Exact raw RGBA differences. Premultiplied byte comparison is a diagnostic, not an acceptance tolerance. Whole images are bounded reference controls; tile sizes describe script Input/Canvas only.",
+  "raw": {
+    "gradient-viewport.json": "8237a06b5ce66636688a28cc1553b666d3c025994cbde2ec4634ac4934bd262d",
+    "gradient-phase.json": "fecb1f06b396f408f73e513f1d7a0186adfb11e0bd24384aadbbcc72f85b92a8",
+    "native-region.json": "54d574180eae42e20fbeeb6b3c699267e7c7dda244e175b70770f9d2675fd4e4"
+  },
+  "engines": {
+    "chromium": {
+      "version": "156.0.8078.4",
+      "fixtures": {
+        "translucent-css": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 37957,
+              "alpha": 0,
+              "premultiplied": 37957,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 51,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16286
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14234
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7437
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "nestedViewport": {
+              "raw": 37957,
+              "alpha": 0,
+              "premultiplied": 37957,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 51,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16286
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14234
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7437
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 37957,
+                "alpha": 0,
+                "premultiplied": 37957,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 51,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 16286
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 14234
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 7437
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 9498,
+                "alpha": 0,
+                "premultiplied": 9498,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 51,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 4061
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 3569
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 1868
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 1,
+                "alpha": 0,
+                "premultiplied": 1,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 1,
+                "alpha": 0,
+                "premultiplied": 1,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 37921,
+              "alpha": 1,
+              "premultiplied": 37920,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 51,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16234
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14325
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7362
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewport": {
+              "raw": 37921,
+              "alpha": 1,
+              "premultiplied": 37920,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 51,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16234
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14325
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7362
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 37921,
+              "alpha": 1,
+              "premultiplied": 37920,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 51,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16234
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14325
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7362
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 37921,
+                "alpha": 1,
+                "premultiplied": 37920,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 51,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 16234
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 14325
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 7362
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 9647,
+                "alpha": 2,
+                "premultiplied": 9644,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 51,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 4060
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 3739
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 1848
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 3,
+                "alpha": 1,
+                "premultiplied": 2,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 12,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 3,
+                "alpha": 1,
+                "premultiplied": 2,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 12,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ],
+        "opaque-css": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 37888,
+              "alpha": 0,
+              "premultiplied": 37888,
+              "opaqueRGB": 37798,
+              "maximumRawDelta": 15,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16234
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14268
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7386
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "nestedViewport": {
+              "raw": 37888,
+              "alpha": 0,
+              "premultiplied": 37888,
+              "opaqueRGB": 37798,
+              "maximumRawDelta": 15,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16234
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14268
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7386
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 37888,
+                "alpha": 0,
+                "premultiplied": 37888,
+                "opaqueRGB": 37798,
+                "maximumRawDelta": 15,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 16234
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 14268
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 7386
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 9474,
+                "alpha": 0,
+                "premultiplied": 9474,
+                "opaqueRGB": 9453,
+                "maximumRawDelta": 8,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 4066
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 3555
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 1853
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 37920,
+              "alpha": 2,
+              "premultiplied": 37923,
+              "opaqueRGB": 37875,
+              "maximumRawDelta": 51,
+              "maximumPremultipliedDelta": 8,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16256
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14269
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7395
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewport": {
+              "raw": 37920,
+              "alpha": 2,
+              "premultiplied": 37923,
+              "opaqueRGB": 37875,
+              "maximumRawDelta": 51,
+              "maximumPremultipliedDelta": 8,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16256
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14269
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7395
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 37920,
+              "alpha": 2,
+              "premultiplied": 37923,
+              "opaqueRGB": 37875,
+              "maximumRawDelta": 51,
+              "maximumPremultipliedDelta": 8,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 16256
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 14269
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7395
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 37920,
+                "alpha": 2,
+                "premultiplied": 37923,
+                "opaqueRGB": 37875,
+                "maximumRawDelta": 51,
+                "maximumPremultipliedDelta": 8,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 16256
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 14269
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 7395
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 9453,
+                "alpha": 2,
+                "premultiplied": 9456,
+                "opaqueRGB": 9440,
+                "maximumRawDelta": 51,
+                "maximumPremultipliedDelta": 8,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 4058
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 3554
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 1841
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 6,
+                "alpha": 2,
+                "premultiplied": 9,
+                "opaqueRGB": 1,
+                "maximumRawDelta": 51,
+                "maximumPremultipliedDelta": 8,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 5
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 6,
+                "alpha": 2,
+                "premultiplied": 9,
+                "opaqueRGB": 1,
+                "maximumRawDelta": 51,
+                "maximumPremultipliedDelta": 8,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 5
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ],
+        "vector": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "nestedViewport": {
+              "raw": 36073,
+              "alpha": 0,
+              "premultiplied": 36073,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 15823
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 12869
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7381
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 36073,
+                "alpha": 0,
+                "premultiplied": 36073,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 15823
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 12869
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 7381
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 8979,
+                "alpha": 0,
+                "premultiplied": 8979,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 3936
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 3229
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 1814
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "nestedViewport": {
+              "raw": 35284,
+              "alpha": 0,
+              "premultiplied": 35284,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 15360
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 12499
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7425
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 35284,
+              "alpha": 0,
+              "premultiplied": 35284,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 15360
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 12499
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 7425
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 35284,
+                "alpha": 0,
+                "premultiplied": 35284,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 15360
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 12499
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 7425
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 8731,
+                "alpha": 1,
+                "premultiplied": 8729,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 3776
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 3127
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 1828
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 4,
+                "alpha": 1,
+                "premultiplied": 2,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 4,
+                "alpha": 1,
+                "premultiplied": 2,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ]
+      },
+      "nativeRegionCapability": {
+        "version": "156.0.8078.4",
+        "size": [
+          262,
+          214
+        ],
+        "region": [
+          131,
+          107,
+          131,
+          107
+        ],
+        "rows": [
+          {
+            "mode": "crop-svg-blob",
+            "error": {
+              "name": "InvalidStateError",
+              "message": "The source image could not be decoded."
+            }
+          },
+          {
+            "mode": "crop-svg-image",
+            "error": {
+              "name": "SecurityError",
+              "message": "Failed to execute 'getImageData' on 'CanvasRenderingContext2D': The canvas has been tainted by cross-origin data."
+            }
+          },
+          {
+            "mode": "draw-svg-image-source-rectangle",
+            "differingChannels": 7386
+          }
+        ],
+        "webcodecsSVG": "unavailable"
+      }
+    },
+    "firefox": {
+      "version": "157.0",
+      "fixtures": {
+        "translucent-css": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 0,
+              "alpha": 0,
+              "premultiplied": 0,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 0,
+              "maximumPremultipliedDelta": 0,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 0
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "nestedViewport": {
+              "raw": 0,
+              "alpha": 0,
+              "premultiplied": 0,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 0,
+              "maximumPremultipliedDelta": 0,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 0
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 0,
+              "alpha": 0,
+              "premultiplied": 0,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 0,
+              "maximumPremultipliedDelta": 0,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 0
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewport": {
+              "raw": 0,
+              "alpha": 0,
+              "premultiplied": 0,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 0,
+              "maximumPremultipliedDelta": 0,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 0
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 0,
+              "alpha": 0,
+              "premultiplied": 0,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 0,
+              "maximumPremultipliedDelta": 0,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 0
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ],
+        "opaque-css": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 0,
+              "alpha": 0,
+              "premultiplied": 0,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 0,
+              "maximumPremultipliedDelta": 0,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 0
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "nestedViewport": {
+              "raw": 0,
+              "alpha": 0,
+              "premultiplied": 0,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 0,
+              "maximumPremultipliedDelta": 0,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 0
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 3,
+              "alpha": 0,
+              "premultiplied": 3,
+              "opaqueRGB": 3,
+              "maximumRawDelta": 1,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 1
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 1
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 1
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewport": {
+              "raw": 3,
+              "alpha": 0,
+              "premultiplied": 3,
+              "opaqueRGB": 3,
+              "maximumRawDelta": 1,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 1
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 1
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 1
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 3,
+              "alpha": 0,
+              "premultiplied": 3,
+              "opaqueRGB": 3,
+              "maximumRawDelta": 1,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 1
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 1
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 1
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 3,
+                "alpha": 0,
+                "premultiplied": 3,
+                "opaqueRGB": 3,
+                "maximumRawDelta": 1,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 1
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 4,
+                "alpha": 0,
+                "premultiplied": 4,
+                "opaqueRGB": 4,
+                "maximumRawDelta": 1,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 2
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 2
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 4,
+                "alpha": 0,
+                "premultiplied": 4,
+                "opaqueRGB": 4,
+                "maximumRawDelta": 1,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 1
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 4,
+                "alpha": 0,
+                "premultiplied": 4,
+                "opaqueRGB": 4,
+                "maximumRawDelta": 1,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 1
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ],
+        "vector": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "nestedViewport": {
+              "raw": 0,
+              "alpha": 0,
+              "premultiplied": 0,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 0,
+              "maximumPremultipliedDelta": 0,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 0
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 0,
+                "alpha": 0,
+                "premultiplied": 0,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 0,
+                "maximumPremultipliedDelta": 0,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 0
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "nestedViewport": {
+              "raw": 7,
+              "alpha": 1,
+              "premultiplied": 8,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 6,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 1
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 4
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 2
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 7,
+              "alpha": 1,
+              "premultiplied": 8,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 6,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 0
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 1
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 4
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 2
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 7,
+                "alpha": 1,
+                "premultiplied": 8,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 6,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 4
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 2
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 7,
+                "alpha": 1,
+                "premultiplied": 8,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 3
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 7,
+                "alpha": 1,
+                "premultiplied": 8,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 3
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 7,
+                "alpha": 1,
+                "premultiplied": 8,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 0
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 1
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 3
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 3
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ]
+      },
+      "nativeRegionCapability": {
+        "version": "157.0",
+        "size": [
+          262,
+          214
+        ],
+        "region": [
+          131,
+          107,
+          131,
+          107
+        ],
+        "rows": [
+          {
+            "mode": "crop-svg-blob",
+            "error": {
+              "name": "InvalidStateError",
+              "message": "The image could not be decoded"
+            }
+          },
+          {
+            "mode": "crop-svg-image",
+            "differingChannels": 0,
+            "bitmap": [
+              131,
+              107
+            ]
+          },
+          {
+            "mode": "draw-svg-image-source-rectangle",
+            "differingChannels": 0
+          }
+        ],
+        "webcodecsSVG": "unavailable"
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "fixtures": {
+        "translucent-css": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 57295,
+              "alpha": 13804,
+              "premultiplied": 40520,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 73,
+              "maximumPremultipliedDelta": 2,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 23
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 21699
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 16766
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 18807
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "nestedViewport": {
+              "raw": 146772,
+              "alpha": 37663,
+              "premultiplied": 150264,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 222,
+              "maximumPremultipliedDelta": 205,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 23
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 49753
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 46268
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 50728
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 57295,
+                "alpha": 13804,
+                "premultiplied": 40520,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 73,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 23
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 21699
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 16766
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 18807
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 56950,
+                "alpha": 13703,
+                "premultiplied": 40404,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 127,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 23
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 21851
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 16365
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 18711
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 35600,
+                "alpha": 8887,
+                "premultiplied": 25653,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 85,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 23
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 12
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 16686
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 18879
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 35600,
+                "alpha": 8887,
+                "premultiplied": 25653,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 85,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 23
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 12
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 16686
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 18879
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 664712,
+            "foreignOffset": {
+              "raw": 226352,
+              "alpha": 54025,
+              "premultiplied": 161030,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 2,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 17
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 85297
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 65268
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 75770
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewport": {
+              "raw": 587063,
+              "alpha": 150620,
+              "premultiplied": 600965,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 223,
+              "maximumPremultipliedDelta": 205,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 17
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 199000
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 185139
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 202907
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 727215,
+              "alpha": 188351,
+              "premultiplied": 751265,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 205,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 175442
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 196430
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 180438
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 174905
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 226352,
+                "alpha": 54025,
+                "premultiplied": 161030,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 17
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 85297
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 65268
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 75770
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 226121,
+                "alpha": 54059,
+                "premultiplied": 161214,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 17
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 85746
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 65505
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 74853
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 142312,
+                "alpha": 34981,
+                "premultiplied": 102268,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 17
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 19
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 66263
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 76013
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 142312,
+                "alpha": 34981,
+                "premultiplied": 102268,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 17
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 19
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 66263
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 76013
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ],
+        "opaque-css": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "foreignOffset": {
+              "raw": 41800,
+              "alpha": 0,
+              "premultiplied": 41800,
+              "opaqueRGB": 41800,
+              "maximumRawDelta": 2,
+              "maximumPremultipliedDelta": 2,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 16
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 14984
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 13314
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 13486
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "nestedViewport": {
+              "raw": 125790,
+              "alpha": 13272,
+              "premultiplied": 125790,
+              "opaqueRGB": 72702,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 255,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 16
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 40742
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 39152
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 45880
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 41800,
+                "alpha": 0,
+                "premultiplied": 41800,
+                "opaqueRGB": 41800,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 16
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 14984
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 13314
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 13486
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 42005,
+                "alpha": 0,
+                "premultiplied": 42005,
+                "opaqueRGB": 42005,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 16
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 15103
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 13321
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 13565
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 26695,
+                "alpha": 0,
+                "premultiplied": 26695,
+                "opaqueRGB": 26695,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 16
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 6
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 13147
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 13526
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 26695,
+                "alpha": 0,
+                "premultiplied": 26695,
+                "opaqueRGB": 26695,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 16
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 6
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 13147
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 13526
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 643408,
+            "foreignOffset": {
+              "raw": 168108,
+              "alpha": 0,
+              "premultiplied": 168108,
+              "opaqueRGB": 168108,
+              "maximumRawDelta": 2,
+              "maximumPremultipliedDelta": 2,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 9
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 59660
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 53309
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 55130
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewport": {
+              "raw": 503082,
+              "alpha": 53088,
+              "premultiplied": 503082,
+              "opaqueRGB": 290730,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 255,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 9
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 162969
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 156609
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 183495
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 617128,
+              "alpha": 52832,
+              "premultiplied": 617128,
+              "opaqueRGB": 405800,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 255,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 154016
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 160763
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 152095
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 150254
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 168108,
+                "alpha": 0,
+                "premultiplied": 168108,
+                "opaqueRGB": 168108,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 9
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 59660
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 53309
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 55130
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 167660,
+                "alpha": 0,
+                "premultiplied": 167660,
+                "opaqueRGB": 167660,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 9
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 59604
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 52883
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 55164
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 106777,
+                "alpha": 0,
+                "premultiplied": 106777,
+                "opaqueRGB": 106777,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 9
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 7
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 52401
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 54360
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 106777,
+                "alpha": 0,
+                "premultiplied": 106777,
+                "opaqueRGB": 106777,
+                "maximumRawDelta": 2,
+                "maximumPremultipliedDelta": 2,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 9
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 7
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 52401
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 54360
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ],
+        "vector": [
+          {
+            "ratio": 1,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "nestedViewport": {
+              "raw": 555,
+              "alpha": 38,
+              "premultiplied": 466,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 85,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 54
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 155
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 165
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 181
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 14017
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 555,
+                "alpha": 38,
+                "premultiplied": 466,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 85,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 54
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 155
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 165
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 181
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 14017
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 551,
+                "alpha": 40,
+                "premultiplied": 463,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 127,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 54
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 152
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 158
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 187
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 14256
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 416,
+                "alpha": 38,
+                "premultiplied": 332,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 85,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 54
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 20
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 158
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 184
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 416,
+                "alpha": 38,
+                "premultiplied": 332,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 85,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 54
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 20
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 158
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 184
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 14740
+              }
+            ]
+          },
+          {
+            "ratio": 2,
+            "wholeRepeat": 0,
+            "numericForeignObjectWhole": 0,
+            "wholePhysicalIntrinsicChange": 0,
+            "nestedViewport": {
+              "raw": 1886,
+              "alpha": 79,
+              "premultiplied": 1689,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 76
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 628
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 519
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 663
+                }
+              ],
+              "largestImagePixels": 14017,
+              "largestCanvasPixels": 56068
+            },
+            "nestedViewportPhysicalIntrinsic": {
+              "raw": 1886,
+              "alpha": 79,
+              "premultiplied": 1689,
+              "opaqueRGB": 0,
+              "maximumRawDelta": 255,
+              "maximumPremultipliedDelta": 1,
+              "perTile": [
+                {
+                  "origin": [
+                    0,
+                    0
+                  ],
+                  "raw": 76
+                },
+                {
+                  "origin": [
+                    131,
+                    0
+                  ],
+                  "raw": 628
+                },
+                {
+                  "origin": [
+                    0,
+                    107
+                  ],
+                  "raw": 519
+                },
+                {
+                  "origin": [
+                    131,
+                    107
+                  ],
+                  "raw": 663
+                }
+              ],
+              "largestImagePixels": 56068,
+              "largestCanvasPixels": 56068
+            },
+            "phaseAlignment": [
+              {
+                "periodTestedCSSPixels": 1,
+                "raw": 1886,
+                "alpha": 79,
+                "premultiplied": 1689,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 255,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 76
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      131,
+                      0
+                    ],
+                    "raw": 628
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      107
+                    ],
+                    "raw": 519
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      131,
+                      107
+                    ],
+                    "raw": 663
+                  }
+                ],
+                "largestImagePixels": 14017,
+                "largestCanvasPixels": 56068
+              },
+              {
+                "periodTestedCSSPixels": 2,
+                "raw": 1912,
+                "alpha": 87,
+                "premultiplied": 1697,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 127,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 76
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      130,
+                      0
+                    ],
+                    "raw": 645
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      106
+                    ],
+                    "raw": 554
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      130,
+                      106
+                    ],
+                    "raw": 637
+                  }
+                ],
+                "largestImagePixels": 14256,
+                "largestCanvasPixels": 57024
+              },
+              {
+                "periodTestedCSSPixels": 4,
+                "raw": 1343,
+                "alpha": 88,
+                "premultiplied": 1126,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 127,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 76
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 64
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 547
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 656
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              },
+              {
+                "periodTestedCSSPixels": 8,
+                "raw": 1343,
+                "alpha": 88,
+                "premultiplied": 1126,
+                "opaqueRGB": 0,
+                "maximumRawDelta": 127,
+                "maximumPremultipliedDelta": 1,
+                "perTile": [
+                  {
+                    "origin": [
+                      0,
+                      0
+                    ],
+                    "privateOrigin": [
+                      0,
+                      0
+                    ],
+                    "raw": 76
+                  },
+                  {
+                    "origin": [
+                      131,
+                      0
+                    ],
+                    "privateOrigin": [
+                      128,
+                      0
+                    ],
+                    "raw": 64
+                  },
+                  {
+                    "origin": [
+                      0,
+                      107
+                    ],
+                    "privateOrigin": [
+                      0,
+                      104
+                    ],
+                    "raw": 547
+                  },
+                  {
+                    "origin": [
+                      131,
+                      107
+                    ],
+                    "privateOrigin": [
+                      128,
+                      104
+                    ],
+                    "raw": 656
+                  }
+                ],
+                "largestImagePixels": 14740,
+                "largestCanvasPixels": 58960
+              }
+            ]
+          }
+        ]
+      },
+      "nativeRegionCapability": {
+        "version": "27.2",
+        "size": [
+          262,
+          214
+        ],
+        "region": [
+          131,
+          107,
+          131,
+          107
+        ],
+        "rows": [
+          {
+            "mode": "crop-svg-blob",
+            "error": {
+              "name": "InvalidStateError",
+              "message": "Cannot decode the data in the argument to createImageBitmap"
+            }
+          },
+          {
+            "mode": "crop-svg-image",
+            "differingChannels": 13486,
+            "bitmap": [
+              131,
+              107
+            ]
+          },
+          {
+            "mode": "draw-svg-image-source-rectangle",
+            "differingChannels": 13486
+          }
+        ],
+        "webcodecsSVG": "unavailable"
+      }
+    }
+  }
+}

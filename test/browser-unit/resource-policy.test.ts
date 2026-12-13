@@ -1,5 +1,6 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import * as api from '../../src'
+import { ResourceLoader } from '../../src/resource-loader'
 
 const moduleURL = '/test/browser/fixtures/resource-policy.mjs'
 
@@ -12,6 +13,59 @@ test('HTTP resources deduplicate without clone preloads and expire with captures
     rendererDisposed: true,
     sourceUnchanged: true,
   })
+})
+
+test('a reusable SVG snapshot releases its fetched image and font inputs', async () => {
+  const root = document.createElement('div')
+  root.style.cssText = 'width:60px;height:20px;font:18px SnapshotInput'
+  const image = '/test/resources/images/image.png'
+  const font = '/test/browser/fixtures/font-metrics.ttf'
+  root.innerHTML = `<img src="${image}" width="20" height="20"><img src="${image}" width="20" height="20"><span>A</span>`
+  const style = document.createElement('style')
+  style.textContent = `@font-face{font-family:SnapshotInput;src:url("${font}") format("truetype")}`
+  document.head.append(style)
+  document.body.append(root)
+  const originalLoad = ResourceLoader.prototype.load
+  const owners = new Set<ResourceLoader>()
+  vi.spyOn(ResourceLoader.prototype, 'load').mockImplementation(function (
+    this: ResourceLoader,
+    ...args
+  ) {
+    owners.add(this)
+    return Reflect.apply(originalLoad, this, args)
+  })
+  const entries = () =>
+    [...owners].flatMap((owner) => [
+      ...(Reflect.get(owner, 'pending') as Map<string, Promise<Blob>>).keys(),
+    ])
+  let atSerialization: string[] = []
+  const renderer = api.createRenderer({
+    pixelRatio: 1,
+    onEvent(event) {
+      if (event.type === 'stage' && event.stage === 'serialize')
+        atSerialization = entries()
+    },
+  })
+  try {
+    const original = root.outerHTML
+    const capture = await renderer.capture(root)
+    expect(owners.size).toBe(1)
+    expect(atSerialization).toHaveLength(2)
+    expect(atSerialization.some((key) => key.includes(image))).toBe(true)
+    expect(atSerialization.some((key) => key.includes(font))).toBe(true)
+    expect(entries()).toEqual([])
+    const svg = decodeURIComponent(await capture.toSvg())
+    expect(svg).toContain('data:image/png;base64,')
+    expect(svg).toMatch(/data:(?:font\/ttf|application\/[^;]+);base64,/)
+    expect((await capture.toImageData()).width).toBe(60)
+    expect(root.outerHTML).toBe(original)
+    capture.dispose()
+    await expect(capture.toSvg()).rejects.toThrow(/disposed/)
+  } finally {
+    renderer.dispose()
+    root.remove()
+    style.remove()
+  }
 })
 
 test('fetchRequestInit no-cache revalidates the real HTTP cache', async () => {

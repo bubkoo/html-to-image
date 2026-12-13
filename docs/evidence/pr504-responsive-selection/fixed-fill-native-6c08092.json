@@ -1,0 +1,849 @@
+{
+  "bundle": "output/playwright/responsive-fill/guarded-umd.js",
+  "sha256": "7d9bf5c83bde8f25b867ec65e087a8be4cd06e00794e0cd5acdfe72fa7dca7b5",
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "results": [
+        {
+          "kind": "direct",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "source-only",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "sizes",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-root-img",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-fallback",
+          "chosen": "red",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-override",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "lime",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-remove-source",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-change-source",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "fallback",
+          "chosen": "red",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ]
+          }
+        },
+        {
+          "kind": "override",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "lime",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "results": [
+        {
+          "kind": "direct",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "source-only",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "sizes",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-root-img",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-fallback",
+          "chosen": "red",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-override",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "lime",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-remove-source",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-change-source",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "fallback",
+          "chosen": "red",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ]
+          }
+        },
+        {
+          "kind": "override",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "lime",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "results": [
+        {
+          "kind": "direct",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "source-only",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "sizes",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-root-img",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ],
+            "clonedSrc": "blue",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-fallback",
+          "chosen": "red",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-override",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "lime",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-remove-source",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "picture-change-source",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 1
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        },
+        {
+          "kind": "fallback",
+          "chosen": "red",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ],
+            "clonedSrc": "red",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "255,0,0,255"
+            ]
+          }
+        },
+        {
+          "kind": "override",
+          "chosen": "blue",
+          "sourceUnchanged": true,
+          "output": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,255,0,255"
+            ],
+            "clonedSrc": "lime",
+            "pictureSources": 0
+          },
+          "native": {
+            "size": [
+              20,
+              20
+            ],
+            "colors": [
+              "0,0,255,255"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

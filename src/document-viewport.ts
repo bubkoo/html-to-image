@@ -135,6 +135,9 @@ export function prepareDocumentViewport(
   // Chromium's outermost viewport keeps the scrollbar on the right by
   // default. An ordinary RTL box in the SVG puts it on the opposite side.
   // The measured root origin distinguishes those sides with a single gutter.
+  // Two propagated auto axes also retain the measured double-sided gutter.
+  // The cloned body returns to visible overflow before the outer scroll box
+  // takes over, preserving its original position and dimensions.
   const trailingScrollbar =
     (topLevel
       ? rtl || stable
@@ -143,7 +146,10 @@ export function prepareDocumentViewport(
       readDOMProperty(readDOMProperty(view, 'navigator'), 'userAgent'),
     ) &&
     !authorChangesClone &&
-    !bodyNeedsReset &&
+    (!bodyNeedsReset ||
+      (gutter === 'stable both-edges' &&
+        bodyX === 'auto' &&
+        bodyY === 'auto')) &&
     rootValue('position') === 'static' &&
     ['top', 'right', 'bottom', 'left'].every(
       (name) => rootValue(name) === 'auto',

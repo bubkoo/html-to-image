@@ -69,12 +69,30 @@ function getNodeDimension(
   style: CSSStyleDeclaration,
   dimension: 'width' | 'height',
   measureGutter: boolean,
+  measureVideoBox: boolean,
 ) {
   const value = readDOMMethod(style, 'getPropertyValue')
   const width = dimension === 'width'
-  const border = (name: string) => parseFloat(value(name) || '0')
-  const start = border(width ? 'border-left-width' : 'border-top-width')
-  const end = border(width ? 'border-right-width' : 'border-bottom-width')
+  const edge = (name: string) => parseFloat(value(name) || '0')
+  const start = edge(width ? 'border-left-width' : 'border-top-width')
+  const end = edge(width ? 'border-right-width' : 'border-bottom-width')
+  if (measureVideoBox) {
+    // The video becomes an image with the copied CSS box. Keep that box in
+    // CSS pixels before multiplying by the output pixel ratio.
+    const length = value(dimension)
+    if (length.endsWith('px')) {
+      const size = parseFloat(length)
+      const box =
+        value('box-sizing') === 'border-box'
+          ? size
+          : size +
+            edge(width ? 'padding-left' : 'padding-top') +
+            edge(width ? 'padding-right' : 'padding-bottom') +
+            start +
+            end
+      if (Number.isFinite(box)) return box
+    }
+  }
   const client = readDOMProperty(node, width ? 'clientWidth' : 'clientHeight')
   const clientBox = client + start + end
   if (!measureGutter) return clientBox
@@ -95,25 +113,45 @@ function getNodeDimension(
 
 export function getImageSize(targetNode: HTMLElement, options: Options = {}) {
   const { width, height } = options
-  if (width != null && height != null) return { width, height }
+  if (width != null && height != null)
+    return { width, height, legacyVideoViewport: undefined }
 
   const owner = readDOMProperty(targetNode, 'ownerDocument')
   const view = readDocumentProperty(owner, 'defaultView') || window
   const style = readDOMMethod(view, 'getComputedStyle')(targetNode)
+  const html =
+    readDOMProperty(targetNode, 'namespaceURI') ===
+    'http://www.w3.org/1999/xhtml'
+  // Resolved CSS sizes retain fractions and exclude transforms. Only use them
+  // when the source actually generates a box, including in an iframe.
+  const measureVideoBox =
+    html &&
+    readDOMProperty(targetNode, 'localName') === 'video' &&
+    readDOMProperty(readDOMMethod(targetNode, 'getClientRects')(), 'length') > 0
   // The HTML element and body may report viewport dimensions as client sizes.
   // Inline boxes also have offset bounds without a corresponding client box.
   const measureGutter =
-    readDOMProperty(targetNode, 'namespaceURI') ===
-      'http://www.w3.org/1999/xhtml' &&
+    html &&
     targetNode !== readDocumentProperty(owner, 'documentElement') &&
     targetNode !== readDocumentProperty(owner, 'body') &&
     readDOMMethod(style, 'getPropertyValue')('display') !== 'inline'
 
-  return {
-    width: width ?? getNodeDimension(targetNode, style, 'width', measureGutter),
-    height:
-      height ?? getNodeDimension(targetNode, style, 'height', measureGutter),
+  const measure = (axis: 'width' | 'height', precise = measureVideoBox) =>
+    getNodeDimension(targetNode, style, axis, measureGutter, precise)
+  const size = {
+    width: width ?? measure('width'),
+    height: height ?? measure('height'),
   }
+  const legacyVideoViewport =
+    measureVideoBox &&
+    width == null &&
+    height == null &&
+    options.canvasWidth == null &&
+    options.canvasHeight == null &&
+    !(Number.isInteger(size.width) && Number.isInteger(size.height))
+      ? { width: measure('width', false), height: measure('height', false) }
+      : undefined
+  return { ...size, legacyVideoViewport }
 }
 
 export function getPixelRatio() {
@@ -142,51 +180,20 @@ export function getPixelRatio() {
 // @see https://developer.mozilla.org/en-US/docs/Web/HTML/Element/canvas#maximum_canvas_size
 const canvasDimensionLimit = 16384
 
+function scaleShortCanvasAxis(size: number, longSide: number) {
+  // Canvas dimensions truncate fractions. Keep nonempty axes drawable.
+  return size === 0 ? 0 : Math.max(1, size * (canvasDimensionLimit / longSide))
+}
+
 export function checkCanvasDimensions(canvas: HTMLCanvasElement) {
-  if (
-    readDOMProperty(canvas, 'width') > canvasDimensionLimit ||
-    readDOMProperty(canvas, 'height') > canvasDimensionLimit
-  ) {
-    if (
-      readDOMProperty(canvas, 'width') > canvasDimensionLimit &&
-      readDOMProperty(canvas, 'height') > canvasDimensionLimit
-    ) {
-      if (
-        readDOMProperty(canvas, 'width') > readDOMProperty(canvas, 'height')
-      ) {
-        writeDOMProperty(
-          canvas,
-          'height',
-          readDOMProperty(canvas, 'height') *
-            (canvasDimensionLimit / readDOMProperty(canvas, 'width')),
-        )
-        writeDOMProperty(canvas, 'width', canvasDimensionLimit)
-      } else {
-        writeDOMProperty(
-          canvas,
-          'width',
-          readDOMProperty(canvas, 'width') *
-            (canvasDimensionLimit / readDOMProperty(canvas, 'height')),
-        )
-        writeDOMProperty(canvas, 'height', canvasDimensionLimit)
-      }
-    } else if (readDOMProperty(canvas, 'width') > canvasDimensionLimit) {
-      writeDOMProperty(
-        canvas,
-        'height',
-        readDOMProperty(canvas, 'height') *
-          (canvasDimensionLimit / readDOMProperty(canvas, 'width')),
-      )
-      writeDOMProperty(canvas, 'width', canvasDimensionLimit)
-    } else {
-      writeDOMProperty(
-        canvas,
-        'width',
-        readDOMProperty(canvas, 'width') *
-          (canvasDimensionLimit / readDOMProperty(canvas, 'height')),
-      )
-      writeDOMProperty(canvas, 'height', canvasDimensionLimit)
-    }
+  const width = readDOMProperty(canvas, 'width')
+  const height = readDOMProperty(canvas, 'height')
+  if (width > canvasDimensionLimit && width > height) {
+    writeDOMProperty(canvas, 'height', scaleShortCanvasAxis(height, width))
+    writeDOMProperty(canvas, 'width', canvasDimensionLimit)
+  } else if (height > canvasDimensionLimit) {
+    writeDOMProperty(canvas, 'width', scaleShortCanvasAxis(width, height))
+    writeDOMProperty(canvas, 'height', canvasDimensionLimit)
   }
 }
 

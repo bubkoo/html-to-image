@@ -701,38 +701,49 @@ test('built UMD validates explicit dimensions and preserves the scaled pixel buf
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  test(`built ${format} preserves large-image edge pixels after automatic scaling`, async ({
-    page,
-  }) => {
-    await page.goto('/test/browser/umd.html')
-    if (format === 'UMD')
-      await page.addScriptTag({ url: '/dist/html-to-image.js' })
-    const result = await page.evaluate(async (format) => {
-      const esmURL = '/es/index.js'
-      const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
-      const api =
-        format === 'ESM'
-          ? await import(/* @vite-ignore */ esmURL)
-          : (
-              window as typeof window & {
-                htmlToImage: typeof import('../../src')
-              }
-            ).htmlToImage
-      const fixture = await import(/* @vite-ignore */ fixtureURL)
-      return fixture.checkAutoScaleDimensions(api, 'tall', false)
-    }, format)
-    expect(result).toEqual({
-      size: [32, 16384],
-      cssSize: ['40px', '20000px'],
-      pixels: [
-        [255, 0, 0, 255],
-        [0, 128, 0, 255],
-        [0, 0, 255, 255],
-      ],
-      sourceUnchanged: true,
-      svgUnchanged: true,
-      svgViewport: '0 0 40 20000',
-      svgAspectRatio: null,
+  ;[
+    { kind: 'tall', width: 40, height: 20000, size: [32, 16384] },
+    { kind: 'tall', shortSide: 1, width: 1, height: 20000, size: [1, 16384] },
+    { kind: 'wide', shortSide: 1, width: 17000, height: 1, size: [16384, 1] },
+  ].forEach(({ kind, shortSide, width, height, size }) => {
+    test(`built ${format} preserves ${width} by ${height} edge pixels after automatic scaling`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const result = await page.evaluate(
+        async ({ format, kind, shortSide }) => {
+          const esmURL = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ esmURL)
+              : (
+                  window as typeof window & {
+                    htmlToImage: typeof import('../../src')
+                  }
+                ).htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkAutoScaleDimensions(api, kind, false, shortSide)
+        },
+        { format, kind, shortSide },
+      )
+      expect(result).toEqual({
+        size,
+        imageSize: size,
+        imageMatchesCanvas: true,
+        cssSize: [`${width}px`, `${height}px`],
+        pixels: [
+          [255, 0, 0, 255],
+          [0, 128, 0, 255],
+          [0, 0, 255, 255],
+        ],
+        sourceUnchanged: true,
+        svgUnchanged: true,
+        svgViewport: `0 0 ${width} ${height}`,
+        svgAspectRatio: null,
+      })
     })
   })
 })
@@ -2063,7 +2074,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }
       return results
     }, format)
-    expect(results).toHaveLength(24)
+    expect(results).toHaveLength(29)
     results.forEach((result) => {
       expect.soft(result.redRows, result.mode).toEqual(result.expectedRows)
       expect(result.sourceUnchanged).toBe(true)
@@ -2129,6 +2140,38 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} preserves the fractional video capture root`, async ({
+    page,
+  }) => {
+    await page.route(
+      /\/test\/browser\/video-root-size\.(webm|mp4)$/,
+      async (route) => {
+        const extension = route.request().url().split('.').pop()
+        await route.fulfill({
+          body: await readFile(`test/resources/video/flower.${extension}`),
+          contentType: `video/${extension}`,
+        })
+      },
+    )
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.evaluate(async (format) => {
+      const endpoint = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/video-root-size.mjs'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      await fixture.checkVideoRootSize(api, '/test/browser/video-root-size')
+    }, format)
+  })
+
   ;(['playback', 'preroll'] as const).forEach((group) => {
     test(`built ${format} captures visible video from srcObject (${group})`, async ({
       page,
@@ -2354,14 +2397,22 @@ const documentViewportCases = [
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  const cases = ['ltr', 'rtl'].flatMap((direction) =>
-    ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
-      { gutter, direction, verticalOverflow: false },
-      { gutter, direction, verticalOverflow: true },
-    ]),
-  )
-  cases.forEach(({ gutter, direction, verticalOverflow }) => {
-    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}`, async ({
+  const cases = [
+    ...['ltr', 'rtl'].flatMap((direction) =>
+      ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
+        { gutter, direction, verticalOverflow: false, bodyOverflow: false },
+        { gutter, direction, verticalOverflow: true, bodyOverflow: false },
+      ]),
+    ),
+    {
+      gutter: 'stable both-edges',
+      direction: 'ltr',
+      verticalOverflow: true,
+      bodyOverflow: true,
+    },
+  ]
+  cases.forEach(({ gutter, direction, verticalOverflow, bodyOverflow }) => {
+    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}${bodyOverflow ? ' from body' : ''}`, async ({
       page,
       browserName,
     }) => {
@@ -2374,15 +2425,23 @@ const documentViewportCases = [
       await page.goto('/test/browser/umd.html')
       await page.setViewportSize({ width: 240, height: 120 })
       const markup = await page.evaluate(
-        async ({ fixtureURL, gutter, direction, verticalOverflow }) => {
+        async ({
+          fixtureURL,
+          gutter,
+          direction,
+          verticalOverflow,
+          bodyOverflow,
+        }) => {
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           return fixture.topLevelViewportMarkup(
             gutter,
             verticalOverflow,
             direction,
+            false,
+            bodyOverflow,
           )
         },
-        { fixtureURL, gutter, direction, verticalOverflow },
+        { fixtureURL, gutter, direction, verticalOverflow, bodyOverflow },
       )
       await page.setContent(markup)
       if (format === 'UMD')

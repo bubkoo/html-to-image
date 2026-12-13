@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-13",
+  "base": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+  "before": "072bce7e643ad9ad614c6a24577557ee85abcffe",
+  "head": "2c97c67ed5d51e3414e604390a3daf1bfe3e4e1d",
+  "tree": "f5792ce75c5061ee9ea38c96f966f8517323ad68",
+  "pullRequest": "https://github.com/bubkoo/html-to-image/pull/671",
+  "buildSHA256": {
+    "umd": "b9a1a0f9c6e4781a0570995aa16a54aacc2345c87d41b8c669301a516c1f3d88",
+    "relativePaintEsm": "388c0eb0672726bd6894b3600710bef64f671be22da28e8db772ea3a7ea5bea6"
+  },
+  "externalSVG": {
+    "originalRequest": "https://github.com/bubkoo/html-to-image/pull/427",
+    "fixture": "test/browser/fixtures/svg-relative-paint.mjs",
+    "capture": "The public API runs in the parent page and receives the SVG node from a same-origin HTTP iframe with a different base URI. Both relative attribute and inline CSS inputs read independent native screenshots. An absolute file URL is the positive control.",
+    "sourceBaseOnly": "Using the source HTML base restores Chromium. Firefox and WebKit still paint the source red instead of the native green, each relative case differing in 800 channels.",
+    "fix": "Keep the original document base in the isolated style environment. A native capability probe distinguishes document-relative paint from file-relative paint. Rebase attributable static fill and stroke only when the file result is proven and the stylesheet evidence is complete.",
+    "beforeDifferentChannelsPerRelativeCase": {
+      "Chromium": 800,
+      "Firefox": 1200,
+      "WebKit": 1200
+    },
+    "afterDifferentChannelsPerCase": {
+      "Chromium": 0,
+      "Firefox": 0,
+      "WebKit": 0
+    },
+    "absoluteControlDifferentChannels": 0,
+    "strokeSupplement": {
+      "inputs": ["relative presentation attribute", "relative inline style"],
+      "beforeDifferentChannelsPerEngineAcrossBothInputs": 896,
+      "afterDifferentChannelsPerEngineAcrossBothInputs": 0,
+      "sameNativeImageBeforeAndAfterCapture": true,
+      "reportSHA256": "438d25ca6a05fac70da05bf0c03ae87e0205117db1810ffa7cdd60dd0ef97f32"
+    },
+    "builtGroups": 6,
+    "qualifiedScenesPerGroup": 3,
+    "diagnosticSHA256": "fb0dd2c36e6543c96cb775f2f28bb3d0490c6ab6302abe835f9dd651ba7bd119",
+    "sourceBaseOnlyPackageSHA256": "13bcc651a3e8e43eb204e0d7f27fa6b0eeaa45a4491b860c4bf9c134d0c5c3b9",
+    "open": "Firefox external SVG SMIL still needs a signal for the live instance paint. Real Safari verification requires a reachable HTTP fixture with distinct parent and source bases and the original external file responses."
+  },
+  "remoteFonts": {
+    "fixture": "test/browser/fixtures/font-remote-stylesheet.mjs",
+    "qualification": "The browser loads the font from a real cross-origin stylesheet that it cannot expose through CSSOM. The independent HTTP fixture serves the same-origin relative imports from the final response directories.",
+    "paths": [
+      "Plain entry.css imports import.css, which redirects to final/style.css containing ./font.ttf.",
+      "redirect.css redirects to landing/entry.css, whose relative nested.css redirects to final/style.css containing ./font.ttf."
+    ],
+    "before": {
+      "sourceNewCasesFailed": 6,
+      "sourceCancellationAndResolverControlsPassed": 9,
+      "builtCasesFailed": 12
+    },
+    "after": {
+      "sourceNewCasesPassed": 6,
+      "sourceCancellationAndResolverControlsPassed": 9,
+      "builtCasesPassed": 12,
+      "embeddedFilesPerCase": 1,
+      "warningsPerCase": 0
+    },
+    "realSafariGate": "A physical device must load the two HTTP origins and real redirects to qualify the native stylesheet and capture fetch paths.",
+    "sourceBaselineSHA256": "f7244d0ff1f827600caafc53ad43f6bb2f0ae8e7eefee424ca93d7a138a7cdf8",
+    "packageBaselineSHA256": "26a28f0423319dd7a6eeba241228fe7e505b92474ca15017265d2a56c9d9ea95"
+  },
+  "focusedAfter": {
+    "source": { "passed": 261, "failed": 0 },
+    "packages": { "passed": 18, "failed": 0 },
+    "sourceJSONSHA256": "de339e544f9579df147c3f965de7c8b3f695941ab6f13040d916f7cb1d121023",
+    "packageJSONSHA256": "22d63d58888a8a3f3384dbe5590e676c16984e915c6696496495c94251b9e65a"
+  },
+  "otherOriginalCases": {
+    "345": {
+      "testedHead": "072bce7",
+      "originalIssue": "https://github.com/bubkoo/html-to-image/issues/345",
+      "unhovered": "All 18 W3Schools cases preserve dimensions and the 55px scroll offset. The three Chromium rounded PNGs differ in 54 channels across 18 pixels; all other cases are exact.",
+      "hover": "The trusted pointer produces a solid thumb RGB value of 255/0/0 over the track and 179/0/0 over the thumb, in Chromium and WebKit. Hover chain, element hit, scroll position and the recorded computed style maps are identical across the two states. Exports retain the hover selector and use the same PNG bytes for both states.",
+      "hoverDifferentChannels": { "Chromium": 874, "WebKit": 844 },
+      "open": "Preserving the native hover paint needs a reliable scrollbar-part state signal. Chromium idle rounded rasterization is a separate 18-pixel difference.",
+      "originalReplaySHA256": "1974204f48e3abd13b24ecb8e0ac65dcfae16aa84ba71cd6fe49888d7494d1f8",
+      "hoverReplaySHA256": "7d81ef26283a11c3e9fd0e392e301ac43fd3deeea76b56e3c11d1607aa312a70"
+    },
+    "81": {
+      "testedHead": "072bce7",
+      "originalIssue": "https://github.com/bubkoo/html-to-image/issues/81",
+      "nativeAndCapturedButtonY": [196, 180],
+      "observedGapControl": "An explicit onClone wrapper margin from the measured 16px gap restores y196 while preserving the wrapper height. A fixed 180px control needs no correction. Changing the height to 200px in onClone yields y200; applying the old gap yields y216.",
+      "inlineNeighborControl": "Projecting the final inline-block to a block gives the same original single-button image. With two inline siblings it moves the second button by 22px.",
+      "open": "A production path needs reliable clone layout measurements or native inline flow data and must honor layout-affecting callbacks.",
+      "geometrySHA256": "f514504101fdb1ff95d4f30820f1cddac1cd2f60a0c47686c638a210aeb97210",
+      "structureSHA256": "1f8d39a5e53f716e9bc1a151d667e3a05476857a9f871e54e8374b50dee446db"
+    },
+    "451": {
+      "head": "2c97c67ed5d51e3414e604390a3daf1bfe3e4e1d",
+      "sourceSubtree": "8dbb51fa5042c8139fbe57f2e994bcddce2dd30a",
+      "surface": "Mac WebKit 27.2, DPR 1, output pixel ratio 1",
+      "frame": "Stable paused-after-play srcObject frame, 80x40 native video, 124x104 screenshot",
+      "samePixelsAsNativeVideo": [
+        "HTML img presenting the exact embedded natural-frame PNG",
+        "inline frozen SVG",
+        "native screenshot of the same SVG as img"
+      ],
+      "firstDivergentStage": "drawImage of the SVG img to a 2D canvas and readback",
+      "publicExportAndStandaloneReadbackDifferentBlueChannels": 120,
+      "xColumns": [61, 62],
+      "yInclusive": [22, 81],
+      "maxDelta": 28,
+      "frameReportSHA256": "7d6f578e30128d1669be68a719d6bf74a6af98d406dfb853d905ce16daef0377",
+      "layerReportSHA256": "bd981162b216dc38e190873315f6e5e91b91ceda477f7ed1c2bad9ab4938839e",
+      "videoFrameControl": {
+        "rgbaDifferentChannels": 0,
+        "opaquePixels": 12896,
+        "dimensions": [124, 104],
+        "closed": true,
+        "reportSHA256": "c221d66a394d8a706657e5dc8cb3b16463e5dc275bb5d6158da996a7eb4ca14b"
+      },
+      "strictBefore": {
+        "sourcePlaybackFailures": 1,
+        "esmAndUmdPlaybackFailures": 2,
+        "prerollControlsPassed": 3,
+        "sourceJSONSHA256": "20fca855a4733f6f18f214d11d0a137528a91c45d1bdcdd9542e52b715b2da6f",
+        "packageJSONSHA256": "22e64cc1f7d75ad321112e618468c14b2bc5863dd8df08905068aaebafef03f0"
+      },
+      "experimentalIntegration": {
+        "localBranch": "codex/webkit-live-video-readback-candidate",
+        "commit": "07647f6d9ffb41413c2dd5786eddc0466562204c",
+        "tree": "df9a6ea6ce174bd4f51ecb96169d47ef18955f23",
+        "umdSHA256": "6b3a0b0be3d70369c6cb03736966d36f24ab756ccb99886f66fdb81a98d8dafd",
+        "builtPlaybackAndScrollbarGroupsPassed": 18,
+        "sourceFailure": "A repeated Mac WebKit source test occasionally differs from the native paused-after-play rendering in 62 blue channels, all by 1.",
+        "directFailureWitness": {
+          "dimensions": [124, 104],
+          "origin": [0, 0],
+          "nativeBeforeVsAfterDifferentChannels": 0,
+          "videoFrameCopyToCalls": 1,
+          "nativeToReadbackBluePairs": { "15 to 16": 2, "240 to 239": 60 },
+          "sampledReadbackValuesMatchedExport": true,
+          "unmodifiedCaptureDiagnosticSHA256": "2060266bcaac2121af7fa41edbe631c5b2ed1450ae78c5a29f4b9be2973cbb98",
+          "copyToDiagnosticSHA256": "892a2a137db72f4f56316fb99a04deede4abb50e615d6316ca49c95d71175de9"
+        },
+        "packageAfterSHA256": "2fee60e31497bf19f5f6a127032c542946fde35656df00e1b222bce312f0423a",
+        "state": "local candidate, exact acceptance failed"
+      }
+    },
+    "571": {
+      "testedPhoneBuild": "a6b8f70",
+      "originalIssue": "https://github.com/bubkoo/html-to-image/issues/571",
+      "differentChannelsAtDpr3": 132239,
+      "maxDelta": 1,
+      "differentChannelsOnBlackOrWhitePlateaus": 61550,
+      "nextDiscriminant": "On real iPhone Safari, take native screenshots of the original CSS and a 1:1 physical display of the exported PNG at the same position. Compare both exact raw PNGs through the same display and readback path."
+    }
+  },
+  "realIPhoneUSBCountAtStart": 0,
+  "twoAxisOfflinePreparation": {
+    "state": "static-only",
+    "driverSHA256": "85ca917686201b6bdb37ac499b1baf71e5f76d4e78dec6d2a56dd8f2fa260003",
+    "originalFixtureSHA256": "26de79418f8e850196431924633c696401e2e92574ebc3c332da7dac97db9e55",
+    "dimensionsCSSPixels": [240, 120],
+    "imageDimensionsDPR3": [720, 360],
+    "expectedNativeOffset": [45, 55]
+  },
+  "localCoverage": {
+    "base": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+    "lcovSHA256": "191a31974736458c09424521717cbf62a5aba156e0901d4e0a4821fcca255a1f",
+    "completePatchLines": { "full": 1101, "total": 1248, "percent": 88.22115 },
+    "completeProjectLines": { "full": 4285, "total": 4946, "percent": 86.63567 }
+  },
+  "fullLocal": {
+    "command": "HTML_TO_IMAGE_SMOKE_PORT=5191 pnpm run test:browser",
+    "exitCode": 0,
+    "coverage": { "passed": 2563, "skipped": 61 },
+    "source": { "passed": 2444, "skipped": 61 },
+    "browserPackages": { "passed": 499, "skipped": 2 },
+    "installedPackage": ["ESM", "CJS", "UMD", "TypeScript 4.9", "current TypeScript"],
+    "logSHA256": "9d2732f5ee212893b23ad52fbf3679a45515d29902c956e63876cddbb20327b1"
+  },
+  "remote": {
+    "ci": "https://github.com/bubkoo/html-to-image/actions/runs/49082957432/job/150981895538",
+    "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/49082957496",
+    "codeQLState": "success",
+    "mergeRef": "87febd6b9b5159e2e34174ed17568b910ca5a516",
+    "mergeTree": "f5792ce75c5061ee9ea38c96f966f8517323ad68",
+    "state": "success",
+    "coverage": { "passed": 2562, "skipped": 62 },
+    "source": { "passed": 2443, "skipped": 62 },
+    "browserPackages": { "passed": 499, "skipped": 2 },
+    "codecov": {
+      "url": "https://app.codecov.io/gh/bubkoo/html-to-image/pull/671",
+      "upload": "success",
+      "patch": { "percent": 86.84, "target": 88.14, "state": "failure" },
+      "project": { "percent": 85.85, "target": 88.14, "state": "failure", "comparedTo": "befce38" }
+    }
+  }
+}

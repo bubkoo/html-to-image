@@ -1,0 +1,6 @@
+{"engine":"chromium","file":"e7f-umd.js","inkSpan":[40,80],"changedByCallback":true}
+{"engine":"chromium","file":"guarded-umd.js","inkSpan":[40,80],"changedByCallback":true}
+{"engine":"firefox","file":"e7f-umd.js","inkSpan":[40,80],"changedByCallback":true}
+{"engine":"firefox","file":"guarded-umd.js","inkSpan":[40,80],"changedByCallback":true}
+{"engine":"webkit","file":"e7f-umd.js","inkSpan":[40,80],"changedByCallback":true}
+{"engine":"webkit","file":"guarded-umd.js","inkSpan":[40,80],"changedByCallback":true}

@@ -1,0 +1,443 @@
+[
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.4",
+    "sameMarkup": true,
+    "initial": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.125px",
+          "60px"
+        ],
+        "drawWidth": 20
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          1280,
+          1280
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 64
+      }
+    ],
+    "immediate": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 20
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          1280,
+          1280
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 64
+      }
+    ],
+    "currentEntry": [
+      {
+        "seen": {
+          "chosenBytes": true,
+          "natural": [
+            20,
+            20
+          ],
+          "computedBox": [
+            "20.875px",
+            "60px"
+          ],
+          "drawWidth": 20
+        },
+        "hooks": [
+          "node",
+          "root"
+        ]
+      },
+      {
+        "seen": {
+          "chosenBytes": true,
+          "natural": [
+            1280,
+            1280
+          ],
+          "computedBox": [
+            "20.875px",
+            "60px"
+          ],
+          "drawWidth": 64
+        },
+        "hooks": [
+          "node",
+          "root"
+        ]
+      }
+    ],
+    "microtask": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 21
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 21
+      }
+    ],
+    "settled": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 21
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 21
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "sameMarkup": true,
+    "initial": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.1333px",
+          "60px"
+        ],
+        "drawWidth": 41
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.8833px",
+          "60px"
+        ],
+        "drawWidth": 41
+      }
+    ],
+    "immediate": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.8833px",
+          "60px"
+        ],
+        "drawWidth": 41
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.8833px",
+          "60px"
+        ],
+        "drawWidth": 41
+      }
+    ],
+    "currentEntry": [
+      {
+        "seen": {
+          "chosenBytes": true,
+          "natural": [
+            20,
+            20
+          ],
+          "computedBox": [
+            "20.8833px",
+            "60px"
+          ],
+          "drawWidth": 41
+        },
+        "hooks": [
+          "node",
+          "root"
+        ]
+      },
+      {
+        "seen": {
+          "chosenBytes": true,
+          "natural": [
+            21,
+            21
+          ],
+          "computedBox": [
+            "20.8833px",
+            "60px"
+          ],
+          "drawWidth": 41
+        },
+        "hooks": [
+          "node",
+          "root"
+        ]
+      }
+    ],
+    "microtask": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.8833px",
+          "60px"
+        ],
+        "drawWidth": 41
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.8833px",
+          "60px"
+        ],
+        "drawWidth": 41
+      }
+    ],
+    "settled": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.8833px",
+          "60px"
+        ],
+        "drawWidth": 41
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          21,
+          21
+        ],
+        "computedBox": [
+          "20.8833px",
+          "60px"
+        ],
+        "drawWidth": 41
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "sameMarkup": true,
+    "initial": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.125px",
+          "60px"
+        ],
+        "drawWidth": 20.125
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 20.875
+      }
+    ],
+    "immediate": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 20.125
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 20.875
+      }
+    ],
+    "currentEntry": [
+      {
+        "seen": {
+          "chosenBytes": true,
+          "natural": [
+            20,
+            20
+          ],
+          "computedBox": [
+            "20.875px",
+            "60px"
+          ],
+          "drawWidth": 20.125
+        },
+        "hooks": [
+          "node",
+          "root"
+        ]
+      },
+      {
+        "seen": {
+          "chosenBytes": true,
+          "natural": [
+            20,
+            20
+          ],
+          "computedBox": [
+            "20.875px",
+            "60px"
+          ],
+          "drawWidth": 20.875
+        },
+        "hooks": [
+          "node",
+          "root"
+        ]
+      }
+    ],
+    "microtask": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 20.875
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 20.875
+      }
+    ],
+    "settled": [
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 20.875
+      },
+      {
+        "chosenBytes": true,
+        "natural": [
+          20,
+          20
+        ],
+        "computedBox": [
+          "20.875px",
+          "60px"
+        ],
+        "drawWidth": 20.875
+      }
+    ]
+  }
+]
