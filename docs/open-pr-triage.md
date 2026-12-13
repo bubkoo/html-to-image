@@ -1,5 +1,20 @@
 # 开放 PR 处理台账
 
+## 2026-12-14 主线结果与待验收项
+
+原始 28 项的 GitHub 提交和状态已逐项核对。27 项开放，#398 已关闭，有界真机验收记录见台账。各项的原需求、当前处置和剩余验收归入[逐项索引](open-pr-triage.md#2026-11-11-剩余-28-项的当前处置索引)。[远端回读](evidence/old-pr-current-readback-after679.json)
+
+#673、#676、#677 和 #679 已合入。`89d1f68` 的主线 Linux 检查通过 2,733 项覆盖率、2,613 项源码和 639 项构建包，CodeQL 通过。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49129022332)
+
+| PR | 已有验证 | 剩余验收 |
+| --- | --- | --- |
+| [#672](https://github.com/bubkoo/html-to-image/pull/672) | `4560288` 的层叠、留白和遮罩已通过全量 Linux CI 与 CodeQL。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49117138607) | iPhone 上的 14 组留白、内阴影和遮罩。 |
+| [#674](https://github.com/bubkoo/html-to-image/pull/674) | `e99a717` 合并外部 SVG 静态继承与原有 inactive-set 填充。347 项定向源码和六项构建包通过，精确远端 CI 正在运行。[组合回执](evidence/pr427-674-combined-e99a.json) · [CI](https://github.com/bubkoo/html-to-image/actions/runs/49132088947) | iPhone 上的真实 HTTP、异基址继承及原生像素。事件驱动 SVG 另有失败。 |
+| [#675](https://github.com/bubkoo/html-to-image/pull/675) | `403cd73` 的窄轴缩放和小数视频根尺寸已通过 Linux CI、CodeQL 和 Codecov。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49125781578) | iPhone 上的两项窄轴以及真实 MP4 视频帧。 |
+| [#678](https://github.com/bubkoo/html-to-image/pull/678) | `2310e54` 的条件字体已通过 Linux CI 和 CodeQL。非必需的 Codecov 补丁比较未通过。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49125204694) | iPhone 上的原生像素、真实 HTTP 和条件导入。 |
+| [#680](https://github.com/bubkoo/html-to-image/pull/680) | `1c20db3` 的固定填充盒选图已通过 Linux CI、CodeQL 和 Codecov。同一源码用例由 33 失败变为 60 通过。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49127703495) | iPhone 离线和 HTTP/CORS。内在密度问题有独立对照。 |
+| [#669](https://github.com/bubkoo/html-to-image/pull/669) | 原 24 项源码变更中 15 项已进主线，5 项由 #672 覆盖，4 项由 #674 覆盖。[逐提交映射](evidence/pr669-source-mapping-e7.json) | 当前合并预演仍有 26 个冲突。Firefox 已有实例和 WebKit 事件驱动 SVG 的原生对照仍失败。 |
+
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 
 本轮按用户要求收拢 bubkoo 名下的 19 个 PR：#646、#649、#650、#651、#653、#654、#655、#656、#657、#658、#659、#660、#661、#662、#663、#664、#665、#666，以及过程中新增的 #668。依赖分支先合入各自父分支，再由 [#650](https://github.com/bubkoo/html-to-image/pull/650) 统一进入 master；独立的修复、工作流和依赖更新直接合入 master。#667 的学习笔记清理由用户此前合入，本轮所有分支继续保持 `.learnings` 不跟踪。
@@ -336,36 +351,36 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 
 | PR | 原需求 / 当前处置 | 主要证据 | 未覆盖或待定条件 |
 | --- | --- | --- | --- |
-| [#585](https://github.com/bubkoo/html-to-image/pull/585) | 克隆、资源、iOS、SVG、缓存、尺寸和性能整体提案，按独立缺陷处理。#637 的样式子集已过源码与真机门禁。 | [样式证据](evidence/svg-native-style-scope.json)、[变换资源](evidence/transformed-svg-resources.json) | 用户已选当前浏览器页面保真；受限 CSP、不可读规则、文件 CSS/字体、重定向与更广嵌套仍开放，不整体移植原提案。 |
-| [#581](https://github.com/bubkoo/html-to-image/pull/581) | SVG text 的 font-family 属性应选择并嵌入真实网络字体。核心等价，补齐真实字形验证。 | [svg-font-glyphs.test.ts](../test/browser-unit/svg-font-glyphs.test.ts) | 含直接 SVG 根入口；原中文字库字节、完整原应用及旧平台未整体复测；不移植附带工具链/参考图改动 |
-| [#577](https://github.com/bubkoo/html-to-image/pull/577) | repeating-linear-gradient 经样式序列化仍重复。核心等价。 | [svg-style.test.ts](../test/browser-unit/svg-style.test.ts) | 当前回归核对多个实际色块；不把原补丁 cssText 字符串断言当全部视觉证明 |
-| [#575](https://github.com/bubkoo/html-to-image/pull/575) | SVG 后代应获得计算后的 CSS 变量值。核心等价。 | [svg-style.test.ts](../test/browser-unit/svg-style.test.ts) | 原 Recharts/MUI sandbox 未整体验收；本次网页工具未能访问该链接，若需同项目验收需可导出源码/样式 |
+| [#585](https://github.com/bubkoo/html-to-image/pull/585) | 克隆、资源、iOS、SVG、缓存、尺寸和性能整体提案。V2 分别处理已证实的缺陷，SVG 按当前浏览器页面保真。 | [样式与真机](evidence/svg-native-style-scope.json)、[资源基址配对](evidence/native-scroll-fidelity-master-2ba/2c97c67-url-bases.json)、[SMIL 反例](evidence/remaining-integration-b004-regressions/smil-conclusion.md) | #671 已验证静态源文档基址和字体 CSS 双重重定向。Firefox 外部 SMIL 仍缺实际实例的动画填充信号，受限 CSP、不透明规则和未测外部 CSS／字体组合仍有边界。 |
+| [#581](https://github.com/bubkoo/html-to-image/pull/581) | SVG 文字应选择正确网络字体。草稿 #678 修复条件字体规则错误，Linux 全量和 CodeQL 已通过。 | [字形回归](../test/browser-unit/svg-font-glyphs.test.ts) · [DPR3 离线负控](evidence/pr581-2310e54-offline-glyph-diagnostic.json) | 真机 HTTP 和精确像素待验。桌面 DPR3 的三项原生比较仍差 2／6／2 个通道；原中文字库和完整应用未复验。 |
+| [#577](https://github.com/bubkoo/html-to-image/pull/577) | 重复渐变需要保持原生间距。当前 Chromium／Firefox 已核验原 CSS，WebKit 27.2 有独立 Canvas 绘制缺陷。 | [原 CSS 和绘制对照](evidence/pr577-repeating-gradient-original.json) | WebKit 桌面修复已随 #671 合入。真机恢复 256 灰阶，严格像素仍失败；历史 Firefox 146 与完整原应用未复跑。[真机对照](evidence/native-scroll-fidelity-master-2ba/iphone-ios-composited-20261213.json) |
+| [#575](https://github.com/bubkoo/html-to-image/pull/575) | SVG 后代应获得计算后的 CSS 变量值。[#500](https://github.com/bubkoo/html-to-image/issues/500) 两份原 Recharts 预览已复验，V2 主分支等价解决该配色问题。 | [原预览与 V2 对照](evidence/pr575-original-previews.json)、[三引擎回归](../test/browser-unit/svg-style.test.ts) | 对同一 `chartRef.current` 和原调用选项，实际 master `2ba87584` UMD 与 `6f6384d` ESM／UMD 的红蓝像素掩膜均与 1.11.11 正常原图一致，三份 V2 输出逐像素一致。原预览在 Chrome 158 验证，整图相对 1.11.11 仍有 7,957 个 RGBA 通道差异。 |
 | [#574](https://github.com/bubkoo/html-to-image/pull/574) | 更新旧 Rollup 3.x 锁文件依赖。已被现行工具链替代，不移植旧锁。 | [maintenance-dependency-review.json](evidence/maintenance-dependency-review.json) | 只证明该旧 bump 的目的与现行安装树；不代表完整依赖安全审计 |
 | [#568](https://github.com/bubkoo/html-to-image/pull/568) | srcdoc iframe 中的跨 realm 子元素不能被 instanceof 丢弃。核心等价；相关文档字体缺陷已由 #623 修复。 | [iframe-fonts.test.ts](../test/browser-unit/iframe-fonts.test.ts) | 不可读跨源 iframe、纯 JS FontFace 字节不在范围 |
-| [#560](https://github.com/bubkoo/html-to-image/pull/560) | SPA 不应被模块全局缓存无限持有图片/字体。使用 capture/renderer 生命周期替代全局 clearCache；#625 修复文档持有。 | [resource-policy.test.ts](../test/browser-unit/resource-policy.test.ts) | 不宣称浏览器 HTTP 缓存被清空、强制 GC 或原 20 MB SPA 内存压力已复现 |
+| [#560](https://github.com/bubkoo/html-to-image/pull/560) | SPA 卸载视图后释放图片和字体。#677 已合入，完成序列化后释放资源，dispose 后释放内部 SVG；20 MiB 图像加字体有配对内存证明。 | [修复与 CI](https://github.com/bubkoo/html-to-image/pull/677) · [资源回归](../test/browser-unit/resource-policy.test.ts) | 原应用的卸载流程、资产和可归属的浏览器内存仍缺失。设备 iframe 的 GC 行为仍按独立对照验收。 |
 | [#540](https://github.com/bubkoo/html-to-image/pull/540) | 旧锁中的 pbkdf2 3.1.2 升级。相关旧依赖已移除，不重新引入旧测试链。 | [maintenance-dependency-review.json](evidence/maintenance-dependency-review.json) | 不代表无关依赖不存在其他问题 |
-| [#533](https://github.com/bubkoo/html-to-image/pull/533) | 后台导出不应强制等待 requestAnimationFrame。已有路径不等待 RAF，不增加重复等待开关。 | [renderer.test.ts](../test/spec/renderer.test.ts) | 只证明库内路径；不保证浏览器或系统不暂停后台页面 |
+| [#533](https://github.com/bubkoo/html-to-image/pull/533) | 避免等待动画帧导致后台导出卡住。Chrome 158 的同窗口后台标签页中，旧版 1.11.13 等到切回，主线的 ESM 和 UMD 均在隐藏时生成正确 PNG。 | [原生标签页回执](evidence/pr533-native-tabs-89d.json) · [三引擎控帧对照](evidence/pr533-background-frames-e7.json) | 已观察到浏览器实际暂停动画回调；原 Windows 11 的 Chromium 126 和整个通知应用未复验。 |
 | [#511](https://github.com/bubkoo/html-to-image/pull/511) | 禁用字体字号缩小以保留字形和换行。#621 已移除全局取整/缩小，不新增 opt-out 开关。 | [font-metrics.test.ts](../test/browser-unit/font-metrics.test.ts) | 不外推全部原段落、字体、旧浏览器组合 |
-| [#504](https://github.com/bubkoo/html-to-image/pull/504) | 图片解码、SVG/HTML 图片处理、异步错误恢复。保留 V2 独立实现；#619 已补齐异步错误回调等待。 | [image-errors.test.ts](../test/browser-unit/image-errors.test.ts) | 不按整体重构已移植或所有原应用图片问题已解决处理 |
+| [#504](https://github.com/bubkoo/html-to-image/pull/504) | #619 修复异步错误回调等待。草稿 #680 让固定填充盒使用源页面选中的响应式资源，已通过三引擎和构建包的同输入回归。 | [原生选图](evidence/pr504-responsive-selection/fixed-fill-native-6c08092.json) · [密度负控](evidence/pr504-responsive-selection/fixed-fill-density-6c08092.json) | WebKit 的两张 sizes=auto 图在克隆回调中读数相同，实际内在宽度仍为 20.125／20.875px。准确密度下的手写 foreignObject 也有内部颜色差异，真机待验。[时序对照](evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json) · [采样对照](evidence/pr504-responsive-selection/shared-density-native-raster.json) |
 | [#499](https://github.com/bubkoo/html-to-image/pull/499) | 读取现代 SVG use href。核心等价，#627 补齐空 href 优先级等边界。 | [svg-use.test.ts](../test/browser-unit/svg-use.test.ts) | 复杂外部样式/重定向语义仍按独立 SVG 边界处理 |
 | [#498](https://github.com/bubkoo/html-to-image/pull/498) | Safari 图片初次绘制缺失，提出多次延时重绘。保留显式 stabilizationAttempts，拒绝按图片数写入共享重绘计数。 | [renderer.test.ts](../test/spec/renderer.test.ts) | 原应用的可运行 DOM、图像/字体字节、设备与复现步骤缺失；不宣称固定等待能解决全部 #461/#556/#569 |
 | [#482](https://github.com/bubkoo/html-to-image/pull/482) | 字体/图片嵌入出错后继续。不采用无条件吞错；保留诊断/占位与用户错误拒绝。 | [image-errors.test.ts](../test/browser-unit/image-errors.test.ts) | 资源解析器或用户回调失败必须可见；不把缺失内容当无条件成功 |
-| [#473](https://github.com/bubkoo/html-to-image/pull/473) | usePageCss、大页面输出分片与性能。原 head 已实测；#629 仅解决明确的复制开销，不整体移植。 | [pr473-historical-controls.json](evidence/pr473-historical-controls.json) | 页面 CSS 模式/新分页 API 未实现；原实现先解码整图且宽度被缩放，缺少大 DOM 样本及内存/尺寸目标 |
-| [#451](https://github.com/bubkoo/html-to-image/pull/451) | 视频原始比例与显示区域比例不同导致变形。#617 独立修复原始帧尺寸，真实 iPhone contain 对照通过。 | [video.test.ts](../test/browser-unit/video.test.ts) | 未复测全部 object-fit、流媒体/CORS、播放时序及高 DPR 成本 |
+| [#473](https://github.com/bubkoo/html-to-image/pull/473) | #629 已优化样式复制，#671 的自动缩放透明边已合入。#675 修复窄轴缩放，分片的历史输入已有专项对照。 | [历史执行](evidence/pr473-historical-controls.json) · [缩放和原型](evidence/native-scroll-fidelity-master-2ba/08f6480-large-raster-and-stable-gutter.json) · [渐变反例](evidence/pr473-gradient-tile-e7.json) | 页面样式模式、通用分片 API 和浏览器内部峰值仍需验收；精确渐变分片目前缺三引擎一致的区域采样。 |
+| [#451](https://github.com/bubkoo/html-to-image/pull/451) | 视频原始比例与显示区域比例不同导致变形。#617 独立修复原始帧尺寸，真实 iPhone contain 对照通过。 | [video.test.ts](../test/browser-unit/video.test.ts) | 未复测全部 object-fit、流媒体/CORS、播放时序及高 DPR 成本。等比右下裁片的补充控制中，Chromium／Firefox 为零差，WebKit 原生前后稳定且边界位置一致，保留 9560 个 RGB 通道相差 ±1 的严格失败。 单次因果对照显示，浏览器直接将同一帧读入 Canvas 时已经有完全相同的色差。直接裁片、PNG 往返和库导出三者逐像素一致。本例保留严格零差失败。[Canvas 对照](evidence/video-crop-canvas-step-c9.json) |
 | [#443](https://github.com/bubkoo/html-to-image/pull/443) | 不同 URL 需要不同 RequestInit。以 resources.resolve 替代第二套生成器 API。 | [resource-policy.test.ts](../test/browser-unit/resource-policy.test.ts) | 受控私有 Cookie 图片与公开图/字体双源已验证；原业务 URL/登录及完整 fixture 未取得，resolver 自行管理请求选项和 signal |
 | [#442](https://github.com/bubkoo/html-to-image/pull/442) | 图片与公开字体的凭据配置不同，并报告 iOS 空白。URL/kind resolver 覆盖混合凭据核心需求；原 iOS 故障保留条件。 | [resource-policy.test.ts](../test/browser-unit/resource-policy.test.ts) | 原私有资源 URL、CORS 响应、凭据和完整故障 fixture 未验；include 不是所有 iOS 请求的统一要求 |
 | [#430](https://github.com/bubkoo/html-to-image/pull/430) | 缓存进行中的请求避免短时间重复加载。核心等价；#622 另消除 WebKit 副本的额外原生请求。 | [resource-policy.test.ts](../test/browser-unit/resource-policy.test.ts) | 缓存限单次捕获，不承诺跨捕获响应永不变化 |
-| [#427](https://github.com/bubkoo/html-to-image/pull/427) | 外部 SVG use 的引用可以导出。基础与传递属性依赖已由 #627 覆盖；本候选补齐变换阶段。 | [svg-dependencies.test.ts](../test/browser-unit/svg-dependencies.test.ts) | 外部兄弟 CSS/字体及相对 paint 重定向的输出语义待定，不按任意 sprite 已完成 |
+| [#427](https://github.com/bubkoo/html-to-image/pull/427) | 导出外部 SVG use。#627 已覆盖基础引用、传递属性依赖及重定向，#671 修复父页面 API 捕获异基址 iframe 的静态绘制。#674 进一步修复继承的相对 fill/stroke，Firefox／WebKit 的 16 组原生差异归零。 | [外部依赖测试](../test/browser-unit/svg-dependencies.test.ts)、[异基址包回归](evidence/native-scroll-fidelity-master-2ba/2c97c67-url-bases.json) · [继承绘制](evidence/pr427-inherited-relative-paint-89d.json) | 两种相对地址和绝对地址对照在三引擎 ESM／UMD 全部零差，相关 HTTP 场景仍待真机。外部 SMIL 的当前实例画面仍有反例，范围见 #585。 |
 | [#409](https://github.com/bubkoo/html-to-image/pull/409) | CSS 尺寸、canvasWidth/Height、pixelRatio 输出一致。#618 修复零值/NaN；不采用重设 canvas 属性破坏 DPR 的旧补丁。 | [dimensions.test.ts](../test/browser-unit/dimensions.test.ts) | 原个人项目设备/完整 fixture 未复验；不是任意超大画布的保证 |
-| [#408](https://github.com/bubkoo/html-to-image/pull/408) | 保留可见滚动位置。#630/#631 已合入；#633 扩展二维 flex 与受支持块流 fixed/absolute，55 输入的三引擎全像素和构建包通过，待真机。 | [positioned-scroll.json](evidence/positioned-scroll.json) | 捕获树外 absolute 坐标、水平文本/inline/contents/float/sticky、auto 边距/部分伪元素、竖排及原生滚动条仍保留边界；#633 尚未合并 |
+| [#408](https://github.com/bubkoo/html-to-image/pull/408) | 保留可见滚动内容。#630、#631、#633 与 #676 已覆盖滚动和原始 Firefox 行内布局，#679 已恢复 Chromium 文档视口双侧留槽。 | [三引擎与构建包](evidence/positioned-scroll.json) · [Chromium 双侧](evidence/pr408-body-propagated-double-gutter-e7.json) · [WebKit 对照](evidence/pr408-webkit-double-gutter-e7.json) | WebKit 的 240×120 视口仍导出 220×112。两组按压的当前公开读数与导出相同，原生窗口的活动滑块差 4,260 通道。捕获时缺少原生滑块状态。[原生窗口对照](evidence/pr408-webkit-native-thumb-state-89d.json) |
 | [#407](https://github.com/bubkoo/html-to-image/pull/407) | 把额外 CSS 放进输出副本。使用 onClone 插入 style 的现有原语，不新增 extraStyleContent。 | [scrollbar-extension-probes.json](evidence/scrollbar-extension-probes.json) | 自定义 CSS 注入不等于源原生滚动条外观/位置已保留 |
 | [#401](https://github.com/bubkoo/html-to-image/pull/401) | 应调用并等待 decode，而不是覆盖方法。核心等价；保留可用图片 decode 拒绝不悬挂的边界。 | [renderer.test.ts](../test/spec/renderer.test.ts) | 图片可解码不等于所有 WebKit foreignObject 首绘问题已解决 |
 | [#400](https://github.com/bubkoo/html-to-image/pull/400) | 允许配置 fetch cache:no-cache。已有 fetchRequestInit.cache，不新增 cacheDisable。 | [resource-policy.test.ts](../test/browser-unit/resource-policy.test.ts) | 真实请求/重新验证指令已验；不强制假定默认 HTTP 缓存会命中 |
-| [#398](https://github.com/bubkoo/html-to-image/pull/398) | Blob PNG 在新标签页预览。README helper 与三引擎交互已验；保留单数 toBlob API。 | [blob-preview-browser-checks.json](evidence/blob-preview-browser-checks.json) | 真机 PNG 生成/读取通过；可信点击开启新标签及之后清理仍需一次物理点击 |
+| [#398](https://github.com/bubkoo/html-to-image/pull/398) | 通过现有 `toBlob` 生成可清理的 PNG 预览。三引擎与物理 iPhone 的可信点击、新标签及清理均有对照。 | [桌面交互](evidence/blob-preview-browser-checks.json)、[真机验收](evidence/ios-integrated-acceptance.json) | 真机证据对应 UMD `9c090fc2…`，包含可信打开、实际图片和撤销同一 URL。原 PR 已关闭且未合并。 |
 | [#393](https://github.com/bubkoo/html-to-image/pull/393) | 支持 SVG use href 属性。核心等价，现代/旧命名空间及优先级有回归。 | [svg-use.test.ts](../test/browser-unit/svg-use.test.ts) | 同 #499 的属性级结论，不扩大为全部外部 SVG 样式兼容 |
 | [#376](https://github.com/bubkoo/html-to-image/pull/376) | 允许额外伪元素，尤其非标准滚动条。不把通用伪元素列表等同于滚动条完成；继续原生外观验证。 | [scrollbar-extension-probes.json](evidence/scrollbar-extension-probes.json) | 按 #345 保留源轨道/滑块外观和位置的明确要求验证；非标准伪元素有引擎差异 |
 
-下文较早的分组/候选计数是历史记录；与本表冲突时，以本表链接的已验证范围和后续完成报告为准。外部 SVG 输出语义、原生滚动条保真及真机 Blob 链接物理点击仍保留明确待定条件，不因表中编号齐全就当作长期目标已完成。
+下文较早的分组/候选计数是历史记录；与本表冲突时，以本表链接的已验证范围和后续完成报告为准。外部 SVG 的当前实例、原生滚动条和真机缺口见各行及最新验收。#398 的有界真机交互和 #633 的合入证据见上表。
 
 ## 2026-11-11 fixed 滚动源页面对照（#408 / #345 / #594）
 

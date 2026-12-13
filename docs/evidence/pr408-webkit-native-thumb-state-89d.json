@@ -1,0 +1,484 @@
+{
+  "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+  "tree": "265bb9a5d64d337d3c2e9818e87821c6e045e972",
+  "umdSHA": "7a9fa2ca5200142514aa978d2d40f85bcbee930a31e9fe94378eb33feb848563",
+  "sourceControl": "Same own WebKit window; foreground verified by WindowServer; pointer press without movement in leading reserve versus trailing track, and released photographs; no source DOM or scroll offsets changed.",
+  "sourceViewportCSSPixels": [
+    240,
+    120
+  ],
+  "runtimeExportCSSPixels": [
+    220,
+    112
+  ],
+  "nativeWindowCropPhysicalPixels": [
+    480,
+    240
+  ],
+  "existingPageShotPixelDifferenceBothPressed": 0,
+  "actualWindowPixelDifferenceBothPressed": {
+    "channels": 4260,
+    "pixels": 1420,
+    "boundsInclusive": [
+      460,
+      0,
+      479,
+      70
+    ]
+  },
+  "ordinaryScrollerPositiveControl": true,
+  "queriedStateIdenticalApartFromTaskOwnedInputHistory": true,
+  "historicalPointerCoordinates": [
+    [
+      "pointerdown",
+      "HTML",
+      -5,
+      12
+    ],
+    [
+      "pointerdown",
+      "HTML",
+      225,
+      12
+    ]
+  ],
+  "nativeStateBoundary": "Pointer-coordinate history can distinguish presses in this fixture. Geometry, author style reads, DOM :active/:hover and current scroll offsets do not expose which native scrollbar part is painted active.",
+  "controls": {
+    "viewport-leading": {
+      "window": {
+        "first": {
+          "filename": "confirmed-viewport-leading-hover-window.png",
+          "sha256": "4297454bd25fd1e4ce6a4ec8e056dcf38e72957ddeab2c838c735108c5fc4e05",
+          "mtimeNs": 1797177727941976641,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1316,
+            "track": 2739
+          },
+          "pageSHA256": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+          "ownedForeground": true
+        },
+        "active": {
+          "filename": "confirmed-viewport-leading-pressed-window.png",
+          "sha256": "4297454bd25fd1e4ce6a4ec8e056dcf38e72957ddeab2c838c735108c5fc4e05",
+          "mtimeNs": 1797177728164943620,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1316,
+            "track": 2739
+          },
+          "pageSHA256": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+          "ownedForeground": true
+        },
+        "released": {
+          "filename": "confirmed-viewport-leading-released-window.png",
+          "sha256": "4297454bd25fd1e4ce6a4ec8e056dcf38e72957ddeab2c838c735108c5fc4e05",
+          "mtimeNs": 1797177728375015159,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1316,
+            "track": 2739
+          },
+          "pageSHA256": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+          "ownedForeground": true
+        }
+      },
+      "hoverVsPressedRaw": {
+        "channels": 0,
+        "pixels": 0,
+        "boundsInclusive": null
+      },
+      "hoverVsReleasedRaw": {
+        "channels": 0,
+        "pixels": 0,
+        "boundsInclusive": null
+      },
+      "leftOrRightNativeScrollBeforeAfterFirstProbe": [
+        0,
+        0
+      ],
+      "pressedPointerEvents": [
+        [
+          "pointerdown",
+          "HTML",
+          -5,
+          12
+        ],
+        [
+          "mousedown",
+          "HTML",
+          -5,
+          12
+        ]
+      ],
+      "hoverExport": {
+        "file": "confirmed-viewport-leading-hover-export.png",
+        "sha256": "327ac937e46a73b81248596b8076f8048f121eaea3652a7a33b615df9054910e"
+      },
+      "pressedExport": {
+        "file": "confirmed-viewport-leading-pressed-export.png",
+        "sha256": "327ac937e46a73b81248596b8076f8048f121eaea3652a7a33b615df9054910e"
+      }
+    },
+    "viewport-trailing": {
+      "window": {
+        "first": {
+          "filename": "confirmed-viewport-trailing-hover-window.png",
+          "sha256": "4297454bd25fd1e4ce6a4ec8e056dcf38e72957ddeab2c838c735108c5fc4e05",
+          "mtimeNs": 1797177728586423875,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1316,
+            "track": 2739
+          },
+          "pageSHA256": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+          "ownedForeground": true
+        },
+        "active": {
+          "filename": "confirmed-viewport-trailing-pressed-window.png",
+          "sha256": "a5056978d1575b128219f27ea98b03adeb29008c46f33705e6534302f7a8aa8a",
+          "mtimeNs": 1797177728800803282,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "active": 1252,
+            "track": 2739
+          },
+          "pageSHA256": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+          "ownedForeground": true
+        },
+        "released": {
+          "filename": "confirmed-viewport-trailing-released-window.png",
+          "sha256": "4297454bd25fd1e4ce6a4ec8e056dcf38e72957ddeab2c838c735108c5fc4e05",
+          "mtimeNs": 1797177728993892221,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1316,
+            "track": 2739
+          },
+          "pageSHA256": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+          "ownedForeground": true
+        }
+      },
+      "hoverVsPressedRaw": {
+        "channels": 4260,
+        "pixels": 1420,
+        "boundsInclusive": [
+          460,
+          0,
+          479,
+          70
+        ]
+      },
+      "hoverVsReleasedRaw": {
+        "channels": 0,
+        "pixels": 0,
+        "boundsInclusive": null
+      },
+      "leftOrRightNativeScrollBeforeAfterFirstProbe": [
+        0,
+        129
+      ],
+      "pressedPointerEvents": [
+        [
+          "pointerdown",
+          "HTML",
+          225,
+          12
+        ],
+        [
+          "mousedown",
+          "HTML",
+          225,
+          12
+        ]
+      ],
+      "hoverExport": {
+        "file": "confirmed-viewport-trailing-hover-export.png",
+        "sha256": "327ac937e46a73b81248596b8076f8048f121eaea3652a7a33b615df9054910e"
+      },
+      "pressedExport": {
+        "file": "confirmed-viewport-trailing-pressed-export.png",
+        "sha256": "327ac937e46a73b81248596b8076f8048f121eaea3652a7a33b615df9054910e"
+      }
+    },
+    "element-leading": {
+      "window": {
+        "first": {
+          "filename": "confirmed-element-leading-hover-window.png",
+          "sha256": "87abf20aad7dce6fce70c8a2b06aa1898e7d089e03ea4c13107ad47c29f6db94",
+          "mtimeNs": 1797177729846225349,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1476,
+            "track": 2872
+          },
+          "pageSHA256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4",
+          "ownedForeground": true
+        },
+        "active": {
+          "filename": "confirmed-element-leading-pressed-window.png",
+          "sha256": "87abf20aad7dce6fce70c8a2b06aa1898e7d089e03ea4c13107ad47c29f6db94",
+          "mtimeNs": 1797177730053658616,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1476,
+            "track": 2872
+          },
+          "pageSHA256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4",
+          "ownedForeground": true
+        },
+        "released": {
+          "filename": "confirmed-element-leading-released-window.png",
+          "sha256": "87abf20aad7dce6fce70c8a2b06aa1898e7d089e03ea4c13107ad47c29f6db94",
+          "mtimeNs": 1797177730231727429,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1476,
+            "track": 2872
+          },
+          "pageSHA256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4",
+          "ownedForeground": true
+        }
+      },
+      "hoverVsPressedRaw": {
+        "channels": 0,
+        "pixels": 0,
+        "boundsInclusive": null
+      },
+      "hoverVsReleasedRaw": {
+        "channels": 0,
+        "pixels": 0,
+        "boundsInclusive": null
+      },
+      "leftOrRightNativeScrollBeforeAfterFirstProbe": [
+        0,
+        0
+      ],
+      "pressedPointerEvents": [
+        [
+          "pointerdown",
+          "DIV",
+          5,
+          12
+        ],
+        [
+          "mousedown",
+          "DIV",
+          5,
+          12
+        ]
+      ],
+      "hoverExport": {
+        "file": "confirmed-element-leading-hover-export.png",
+        "sha256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4"
+      },
+      "pressedExport": {
+        "file": "confirmed-element-leading-pressed-export.png",
+        "sha256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4"
+      }
+    },
+    "element-trailing": {
+      "window": {
+        "first": {
+          "filename": "confirmed-element-trailing-hover-window.png",
+          "sha256": "87abf20aad7dce6fce70c8a2b06aa1898e7d089e03ea4c13107ad47c29f6db94",
+          "mtimeNs": 1797177730436250796,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1476,
+            "track": 2872
+          },
+          "pageSHA256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4",
+          "ownedForeground": true
+        },
+        "active": {
+          "filename": "confirmed-element-trailing-pressed-window.png",
+          "sha256": "6279e71d3dfd2cf4ba137bb28e5f1aea763a31f6ec49977cad153815b8b38be4",
+          "mtimeNs": 1797177730632802222,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "active": 1412,
+            "track": 2872
+          },
+          "pageSHA256": "3c7cb8cb3d807761e1faaa46dd7cb200e47f05e7f29a6bb59f6501facceaac35",
+          "ownedForeground": true
+        },
+        "released": {
+          "filename": "confirmed-element-trailing-released-window.png",
+          "sha256": "87abf20aad7dce6fce70c8a2b06aa1898e7d089e03ea4c13107ad47c29f6db94",
+          "mtimeNs": 1797177730860179862,
+          "windowPixels": [
+            480,
+            378
+          ],
+          "cropPhysical": [
+            0,
+            138,
+            480,
+            378
+          ],
+          "iccSHA256": "e16c9b4c3bf74e303d8ad74a7df44a29ce1753cdf0fa15686b97955e1e2bc711",
+          "colorCountsInTrailingTrackNearAuthoredSRGB": {
+            "thumb": 1476,
+            "track": 2872
+          },
+          "pageSHA256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4",
+          "ownedForeground": true
+        }
+      },
+      "hoverVsPressedRaw": {
+        "channels": 4740,
+        "pixels": 1580,
+        "boundsInclusive": [
+          460,
+          0,
+          479,
+          78
+        ]
+      },
+      "hoverVsReleasedRaw": {
+        "channels": 0,
+        "pixels": 0,
+        "boundsInclusive": null
+      },
+      "leftOrRightNativeScrollBeforeAfterFirstProbe": [
+        0,
+        114
+      ],
+      "pressedPointerEvents": [
+        [
+          "pointerdown",
+          "DIV",
+          235,
+          12
+        ],
+        [
+          "mousedown",
+          "DIV",
+          235,
+          12
+        ]
+      ],
+      "hoverExport": {
+        "file": "confirmed-element-trailing-hover-export.png",
+        "sha256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4"
+      },
+      "pressedExport": {
+        "file": "confirmed-element-trailing-pressed-export.png",
+        "sha256": "41464012231e0e95b4798c3dc700e2d0568895392670008154939b8dc2e3d8d4"
+      }
+    }
+  },
+  "firstRawSHA256": "ca98fc0df19c66ec3eef0d1ac684b2ce3810dc0813bc10afe4b86aeb7747075b",
+  "confirmedRawSHA256": "d58e5c9df61d990977a4742a2e95b4cf8a5f18afe37645d52da2a1c3cf7676d2"
+}
