@@ -23,6 +23,7 @@ import { resourceToDataURL } from './dataurl.js'
 import { getTask } from './task.js'
 import { embedSVGReferences, getSVGReference } from './svg-references.js'
 import { cloneScrollState } from './clone-scroll.js'
+import { normalizeDocumentViewport } from './document-viewport.js'
 import { cloneFragmentedBlockSize } from './clone-fragments.js'
 import { preserveNestedBlockSize } from './nested-block-size.js'
 import { normalizeRootLayout, type RootLayoutPlan } from './root-layout.js'
@@ -562,6 +563,9 @@ async function decorate<T extends HTMLElement>(
       selected,
       isRoot,
     )
+    if (isRoot && sourceStyle && !selected && !options.stylePropertiesForNode) {
+      normalizeDocumentViewport(nativeNode, clonedNode, sourceStyle, options)
+    }
     clonePseudoElements(nativeNode, clonedNode, selected, options)
     await cloneScrollbarStyles(nativeNode, clonedNode, options, selected)
     cloneInputValue(nativeNode, clonedNode)

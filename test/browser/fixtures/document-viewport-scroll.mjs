@@ -1,0 +1,177 @@
+let sequence = 0
+
+const width = 240
+const height = 120
+const background = 'rgb(221, 238, 136)'
+const scrollbar = `
+  ::-webkit-scrollbar { width: 10px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; }
+  ::-webkit-scrollbar-thumb { background: #888; }
+`
+const bodyContent = `
+  <main style="height:320px">
+    <div style="height:50px;background:blue"></div>
+    <div style="height:20px;background:green"></div>
+  </main>
+  <div style="position:fixed;top:7px;right:9px;width:17px;height:11px;background:orange"></div>
+`
+
+const row = `
+  <main style="width:450px;height:105px;display:flex">
+    <div style="width:58px;flex:none;background:blue"></div>
+    <div style="width:100px;flex:none;background:green"></div>
+    <div style="width:292px;flex:none;background:yellow"></div>
+  </main>
+`
+
+function compareContent(native, exported, contentWidth, contentHeight) {
+  let differentChannels = 0
+  for (let y = 0; y < contentHeight; y++) {
+    const start = y * width * 4
+    for (let i = start; i < start + contentWidth * 4; i++) {
+      if (native.data[i] !== exported.data[i]) differentChannels++
+    }
+  }
+  return differentChannels
+}
+
+function pixel(data, x, y) {
+  const start = (y * data.width + x) * 4
+  return Array.from(data.data.slice(start, start + 4))
+}
+
+async function captureStyles(renderer, node, options) {
+  const capture = await renderer.capture(node, options)
+  try {
+    const url = await capture.toSvg()
+    const svg = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+    const xml = new DOMParser().parseFromString(svg, 'image/svg+xml')
+    const root = xml.getElementsByTagName('foreignObject')[0].firstElementChild
+    const body = root.querySelector('body')
+    return {
+      size: [
+        Number(xml.documentElement.getAttribute('width')),
+        Number(xml.documentElement.getAttribute('height')),
+      ],
+      rootTag: root.localName,
+      overflowY: root.style.overflowY,
+      rootBackground: root.style.backgroundColor,
+      bodyBackground: body?.style.backgroundColor ?? null,
+    }
+  } finally {
+    capture.dispose()
+  }
+}
+
+export async function checkDocumentViewportScroll(api, readNative, kind) {
+  const frame = document.createElement('iframe')
+  frame.id = 'document-viewport-scroll-' + ++sequence
+  frame.style.cssText =
+    'position:fixed;left:0;top:0;width:240px;height:120px;border:0;display:block'
+  const loaded = new Promise((resolve) =>
+    frame.addEventListener('load', resolve, { once: true }),
+  )
+  const horizontal = kind === 'horizontal'
+  const bodyOverflow =
+    kind === 'body-hidden' ? 'overflow:hidden;height:80px' : ''
+  frame.srcdoc = `<!doctype html><meta charset="utf-8"><style>
+    body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow}}
+    ${scrollbar}
+  </style>${horizontal ? row : bodyContent}`
+  document.body.append(frame)
+  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  const dimensions = { width, height }
+  let capture
+  try {
+    await loaded
+    const view = frame.contentWindow
+    const doc = frame.contentDocument
+    const source = doc.documentElement
+    const requestedOffsets = horizontal ? [45, 0] : [0, 55]
+    view.scrollTo(...requestedOffsets)
+    await new Promise((resolve) =>
+      view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)),
+    )
+    const offsets = [view.scrollX, view.scrollY]
+    if (
+      view.innerWidth !== width ||
+      view.innerHeight !== height ||
+      doc.scrollingElement !== source ||
+      offsets.join() !== requestedOffsets.join()
+    ) {
+      throw Error('Viewport fixture does not have the required source geometry')
+    }
+    const outer = source.outerHTML
+    const native = await readNative(frame.id)
+    capture = await renderer.capture(source, dimensions)
+    const exported = await capture.toImageData()
+    if (
+      native.width !== width ||
+      native.height !== height ||
+      exported.width !== width ||
+      exported.height !== height
+    ) {
+      throw Error('Viewport fixture dimensions changed during capture')
+    }
+    const supportsLegacy = view.CSS.supports('selector(::-webkit-scrollbar)')
+    const expectedScrollbar =
+      supportsLegacy &&
+      (horizontal
+        ? source.clientHeight === height - 8
+        : kind === 'styled' && source.clientWidth === width - 10)
+    const track = horizontal ? [2, 115] : [235, 2]
+    const thumb = horizontal ? [55, 115] : [235, 55]
+    const result = {
+      offsets,
+      differentChannels: compareContent(
+        native,
+        exported,
+        source.clientWidth,
+        source.clientHeight,
+      ),
+      expectedScrollbar,
+      paintedTrack: expectedScrollbar ? pixel(exported, ...track) : null,
+      paintedThumb: expectedScrollbar ? pixel(exported, ...thumb) : null,
+      sourceUnchanged: false,
+    }
+    if (kind === 'styled') {
+      result.body = await captureStyles(renderer, doc.body, dimensions)
+      result.crop = await captureStyles(renderer, source, {
+        width: 180,
+        height: 90,
+      })
+      result.options = await captureStyles(renderer, source, {
+        ...dimensions,
+        style: { overflowY: 'hidden', backgroundColor: 'magenta' },
+      })
+      result.callback = await captureStyles(renderer, source, {
+        ...dimensions,
+        style: { overflowY: 'hidden', backgroundColor: 'magenta' },
+        onClone({ root }) {
+          root.style.overflowY = 'scroll'
+          root.style.backgroundColor = 'cyan'
+        },
+      })
+    }
+    result.sourceUnchanged =
+      outer === source.outerHTML &&
+      offsets.join() === [view.scrollX, view.scrollY].join()
+    return result
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    frame.remove()
+  }
+}
+
+export async function readViewportScreenshot(base64) {
+  const image = new Image()
+  image.src = 'data:image/png;base64,' + base64
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const context = canvas.getContext('2d')
+  context.drawImage(image, 0, 0)
+  return context.getImageData(0, 0, canvas.width, canvas.height)
+}

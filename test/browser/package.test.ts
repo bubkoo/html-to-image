@@ -1894,3 +1894,72 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 })
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;['styled', 'horizontal', 'body-hidden'].forEach((kind) => {
+    test(`built ${format} document viewport ${kind} preserves scroll position and paint`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readViewportNative', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const endpoint = '/es/index.js'
+          const fixtureURL =
+            '/test/browser/fixtures/document-viewport-scroll.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readViewportNative: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkDocumentViewportScroll(
+            api,
+            async (id: string) =>
+              fixture.readViewportScreenshot(
+                await browser.readViewportNative(id),
+              ),
+            kind,
+          )
+        },
+        { format, kind },
+      )
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.offsets).toEqual(kind === 'horizontal' ? [45, 0] : [0, 55])
+      expect(result.differentChannels).toBe(0)
+      if (result.expectedScrollbar) {
+        expect(result.paintedTrack).toEqual([241, 241, 241, 255])
+        expect(result.paintedThumb).toEqual([136, 136, 136, 255])
+      }
+      if (kind === 'styled') {
+        expect(result.body).toMatchObject({
+          rootTag: 'body',
+          overflowY: 'visible',
+        })
+        expect(result.crop).toMatchObject({
+          size: [180, 90],
+          overflowY: 'visible',
+        })
+        expect(result.options).toMatchObject({
+          overflowY: 'hidden',
+          rootBackground: 'magenta',
+          bodyBackground: 'rgb(221, 238, 136)',
+        })
+        expect(result.callback).toMatchObject({
+          overflowY: 'scroll',
+          rootBackground: 'cyan',
+          bodyBackground: 'rgb(221, 238, 136)',
+        })
+      }
+    })
+  })
+})
