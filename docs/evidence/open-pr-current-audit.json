@@ -164,8 +164,9 @@
         "test/browser-unit/svg-style.test.ts",
         "docs/evidence/native-scroll-fidelity-master-2ba/iphone-ios-composited-20261213.json"
       ],
-      "remainingBoundary": "真机受控画布恢复 256 灰阶，严格差异仍有 132239 个通道、最大 1。原生元素平移 1 CSS px 自身也产生微小颜色差异。Safari 26.5.2 的 DPR2 两组导出均保留条纹，历史 Firefox 146 原应用和此 Safari 的 DPR1 待验。",
+      "remainingBoundary": "真机受控画布恢复 256 灰阶，严格差异仍有 132239 个通道、最大 1。原生元素平移 1 CSS px 自身也产生微小颜色差异。Safari 26.5.2 的 DPR2 保留条纹。Firefox 146.0.1 的 DPR1 两组原 CSS 与原生截图逐字节一致。旧版 Safari 的 DPR1 待验，原 Vite/Linaria 应用缺源码和构建配置。",
       "installedSafariReplay": "docs/evidence/pr577-safari-2652-40deabb.json",
+      "historicalFirefoxReplay": "docs/evidence/pr577-firefox-146-2283c5f.json",
       "desktopSafari2652Replay": "已确认实装版本 26.5.2。实例关闭远程自动化，SafariDriver 无法建会话，旧版本验证仍待。"
     },
     {

@@ -1,0 +1,192 @@
+{
+  "master": "2283c5f68b0265c277da1d4ae5b8cb947cb00ae1",
+  "umdSHA256": "425cdbd45d3ffa091b5365d3b57f5d16870c1e2e99854a6d7ad0bf96273a0341",
+  "os": "26.5.2",
+  "firefox": {
+    "version": "146.0.1",
+    "platform": "mac",
+    "buildID": "20251217121356",
+    "dmg": "https://archive.mozilla.org/pub/firefox/releases/146.0.1/mac/en-US/Firefox%20146.0.1.dmg",
+    "dmgSHA512": "f5932a08e11ff3a7439a414735f84e2a52c36eee26bd45602d7662c5958e3fb9371051aedbe3047f9e088f819e3c2b2a1ce86459a55638946ec38e628fed9075",
+    "releaseManifestSignature": "[GNUPG:] VALIDSIG 09BEED63F3462A2DFFAB3B875ECB6497C1A20256 2025-12-17 1765997662 0 4 0 1 10 00 14F26682D0916CDD81E37B6D61B7B526D98F0353",
+    "macSigningTeam": "43AQ936H96",
+    "nativeScreenshot": "WebDriver BiDi browsingContext.captureScreenshot, PNG"
+  },
+  "scope": "Isolated Firefox profile and loopback-only fixtures. Public #571 has the CSS and images plus the Vite / React / Linaria environment description; the application source and build are not supplied. #577 external stylesheet and inline fixture dimensions were replayed.",
+  "rows": [
+    {
+      "id": 571,
+      "width": 240,
+      "height": 120,
+      "css": "background: repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px);",
+      "dpr": 1,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0",
+      "box": [
+        240,
+        120
+      ],
+      "unchanged": true,
+      "computedBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+      "legacyComputedCssText": "",
+      "inlineBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+      "inlineGradientDeclaration": "background: repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+      "pixels": {
+        "dimensions": [
+          240,
+          120
+        ],
+        "channels": 115200,
+        "differentChannels": 0,
+        "differentAlpha": 0,
+        "maxDifference": 0,
+        "sumDifference": 0,
+        "nativeStripes": {
+          "uniqueValues": 64,
+          "dark": 80,
+          "light": 82,
+          "midpointCrossings": 15
+        },
+        "exportedStripes": {
+          "uniqueValues": 64,
+          "dark": 80,
+          "light": 82,
+          "midpointCrossings": 15
+        }
+      },
+      "nativePngSHA256": "f0e1037424f84dbc35f6f9de18b8bb758638579b23749cfddcc4e281f175e222",
+      "exportPngSHA256": "f0e1037424f84dbc35f6f9de18b8bb758638579b23749cfddcc4e281f175e222",
+      "exportedSvgSHA256": "d884dd838813d8d8b29258c8d896425ecf3cc69682520fd43327655aa2d355f2"
+    },
+    {
+      "id": 577,
+      "width": 200,
+      "height": 80,
+      "css": "background-image: repeating-linear-gradient(to bottom, rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px);",
+      "dpr": 1,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0",
+      "box": [
+        200,
+        80
+      ],
+      "unchanged": true,
+      "computedBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+      "legacyComputedCssText": "",
+      "inlineBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+      "inlineGradientDeclaration": "background: repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+      "pixels": {
+        "dimensions": [
+          200,
+          80
+        ],
+        "channels": 64000,
+        "differentChannels": 0,
+        "differentAlpha": 0,
+        "maxDifference": 0,
+        "sumDifference": 0,
+        "nativeStripes": [
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ]
+        ],
+        "exportedStripes": [
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ],
+          [
+            255,
+            0,
+            0,
+            255
+          ],
+          [
+            0,
+            0,
+            255,
+            255
+          ]
+        ]
+      },
+      "nativePngSHA256": "90aa1077982e285881ee02d34cd50b7011ab3afcf0bb280ed27c06983075ca01",
+      "exportPngSHA256": "90aa1077982e285881ee02d34cd50b7011ab3afcf0bb280ed27c06983075ca01",
+      "exportedSvgSHA256": "76eeb27edf6423be5737cdd30c752bdfd528ab71808a8e8f4b5ef9eb5d4e6c35"
+    }
+  ]
+}
