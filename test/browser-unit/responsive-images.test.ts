@@ -44,6 +44,15 @@ test.each([
   'selected-error',
   'image-error-hook',
   'non-unit-density',
+  'width-none',
+  'width-scale-down',
+  'width-srcset-only',
+  'width-clone-sizes',
+  'width-clone-node-source',
+  'width-selected-error',
+  'width-image-error-hook',
+  'width-non-unit-density',
+  'width-ambiguous-url',
 ])('preserves intrinsic size and art direction: %s', async (mode) => {
   const { checkArtDirectedImage } = await import(
     /* @vite-ignore */ artDirectionURL

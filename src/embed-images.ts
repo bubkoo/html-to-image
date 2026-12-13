@@ -220,7 +220,38 @@ function responsiveInputs(
   ])
 }
 
-function hasOnlyUnitDensityCandidates(
+function matchesUnitDensityWidthCandidate(
+  candidate: HTMLImageElement | HTMLSourceElement,
+  srcset: string,
+  selected: string,
+) {
+  const size = /^[\t\n\f\r ]*([1-9]\d*)(?:\.0+)?px[\t\n\f\r ]*$/i.exec(
+    readDOMProperty(candidate, 'sizes'),
+  )?.[1]
+  if (!size || !Number.isSafeInteger(Number(size))) return undefined
+
+  // Consume complete URL and descriptor pairs. A data URL can contain commas.
+  const descriptor =
+    /^(\S+)[\t\n\f\r ]+([1-9]\d*)w[\t\n\f\r ]*(?:,[\t\n\f\r ]*|$)/
+  const baseURI = readDOMProperty(candidate, 'baseURI')
+  let matches = false
+  let rest = srcset
+  while (rest) {
+    const token = descriptor.exec(rest)
+    if (!token || token[1].startsWith(',') || token[1].endsWith(','))
+      return undefined
+    if (new URL(token[1], baseURI).href === selected) {
+      // currentSrc reports only the URL. Every occurrence of that URL must
+      // imply the same intrinsic size after it is embedded as an ordinary src.
+      if (token[2] !== size) return undefined
+      matches = true
+    }
+    rest = rest.slice(token[0].length)
+  }
+  return matches
+}
+
+function hasUnitDensitySelection(
   image: HTMLImageElement,
   sources: HTMLSourceElement[],
   selected: string,
@@ -230,18 +261,19 @@ function hasOnlyUnitDensityCandidates(
   const candidates = [image, ...sources]
   for (let index = 0; index < candidates.length; index += 1) {
     const candidate = candidates[index]
-    const srcset = readDOMProperty(candidate, 'srcset').trim()
+    const srcset = readDOMProperty(candidate, 'srcset').replace(
+      /^[\t\n\f\r ]+|[\t\n\f\r ]+$/g,
+      '',
+    )
     if (!srcset) continue
-    // A single URL may contain commas, as in a data URL. Lists, width
-    // descriptors and non-unit densities need intrinsic size information.
     const token = /^(\S+)(?:[\t\n\f\r ]+1(?:\.0+)?x)?$/.exec(srcset)
-    if (!token) return false
     try {
-      if (
-        new URL(token[1], readDOMProperty(candidate, 'baseURI')).href ===
-        selected
-      )
-        matches = true
+      const match = token
+        ? new URL(token[1], readDOMProperty(candidate, 'baseURI')).href ===
+          selected
+        : matchesUnitDensityWidthCandidate(candidate, srcset, selected)
+      if (match === undefined) return false
+      matches ||= match
     } catch {
       return false
     }
@@ -264,7 +296,7 @@ export function rememberResponsiveImage(
   responsiveImages.set(copy, {
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
-    unitDensity: hasOnlyUnitDensityCandidates(source, sources, url),
+    unitDensity: hasUnitDensitySelection(source, sources, url),
   })
 }
 

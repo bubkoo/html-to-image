@@ -10,6 +10,15 @@ export const artDirectedImageModes = [
   'selected-error',
   'image-error-hook',
   'non-unit-density',
+  'width-none',
+  'width-scale-down',
+  'width-srcset-only',
+  'width-clone-sizes',
+  'width-clone-node-source',
+  'width-selected-error',
+  'width-image-error-hook',
+  'width-non-unit-density',
+  'width-ambiguous-url',
 ]
 
 const size = 60
@@ -36,27 +45,42 @@ function swatch(name, density) {
 }
 
 export async function checkArtDirectedImage({ createRenderer }, mode) {
-  const density = mode === 'non-unit-density' ? 2 : 1
-  const descriptor = mode === 'scale-down' ? '' : ` ${density}x`
+  const widthBased = mode.startsWith('width-')
+  const behavior = widthBased ? mode.slice(6) : mode
+  const density = behavior === 'non-unit-density' ? 2 : 1
+  const ambiguous = behavior === 'ambiguous-url'
+  const srcsetOnly = behavior === 'srcset-only'
+  const scaleDown = behavior === 'scale-down'
+  const descriptor = widthBased
+    ? ` ${intrinsicSize * density}w`
+    : scaleDown
+      ? ''
+      : ` ${density}x`
   const fallback = swatch('red', 1)
-  const blue = swatch('blue', density)
+  const wide = swatch(ambiguous ? 'magenta' : 'blue', density)
   const narrow = swatch('lime', density)
   const authored = swatch('magenta', 1)
-  const resource = ['selected-resource', 'selected-error'].includes(mode)
-    ? await (await fetch(blue)).blob()
+  const resource = ['selected-resource', 'selected-error'].includes(behavior)
+    ? await (await fetch(wide)).blob()
     : undefined
-  const selected = resource ? URL.createObjectURL(resource) : blue
+  const selected = resource ? URL.createObjectURL(resource) : wide
   const root = document.createElement('div')
   root.style.cssText = `width:${size}px;height:${size}px;background:white`
   const picture = document.createElement('picture')
   const wideSource = document.createElement('source')
   wideSource.media = `(min-width: ${Math.floor(innerWidth / 2)}px)`
   wideSource.srcset = selected + descriptor
+  if (widthBased && (scaleDown || srcsetOnly))
+    wideSource.srcset = `${swatch('red', 0.5)} 10w, ${wideSource.srcset}`
   const narrowSource = document.createElement('source')
   narrowSource.media = '(max-width: 100px)'
-  narrowSource.srcset = narrow + descriptor
+  narrowSource.srcset = (ambiguous ? selected : narrow) + descriptor
+  if (widthBased) {
+    wideSource.sizes = `${intrinsicSize}px`
+    narrowSource.sizes = `${ambiguous ? intrinsicSize / 2 : intrinsicSize}px`
+  }
   const image = document.createElement('img')
-  image.style.cssText = `width:${size}px;height:${size}px;display:block;background:white;object-fit:${mode === 'scale-down' ? 'scale-down' : 'none'}`
+  image.style.cssText = `width:${size}px;height:${size}px;display:block;background:white;object-fit:${scaleDown ? 'scale-down' : 'none'}`
   const ready = new Promise((resolve, reject) => {
     image.onload = () => {
       if (image.currentSrc === selected) resolve()
@@ -64,11 +88,17 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
     image.onerror = () =>
       reject(new Error('Native art direction could not be loaded'))
   })
-  if (mode !== 'srcset-only') image.src = fallback
-  if (mode === 'lazy') image.loading = 'lazy'
-  picture.append(wideSource, narrowSource, image)
-  root.append(picture)
-  if (mode === 'image-error-hook') {
+  if (!srcsetOnly) image.src = fallback
+  if (behavior === 'lazy') image.loading = 'lazy'
+  if (widthBased && srcsetOnly) {
+    image.srcset = wideSource.srcset
+    image.sizes = wideSource.sizes
+    root.append(image)
+  } else {
+    picture.append(wideSource, narrowSource, image)
+    root.append(picture)
+  }
+  if (behavior === 'image-error-hook') {
     const broken = document.createElement('img')
     broken.src = 'data:image/png;base64,broken'
     root.append(broken)
@@ -81,24 +111,28 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
     source.media = 'all'
     source.srcset = authored
   }
+  const changesSizes = behavior === 'clone-sizes'
   const renderer = createRenderer({
     skipFonts: true,
     pixelRatio: 1,
     onClone:
-      mode === 'clone-source'
+      behavior === 'clone-source' || changesSizes
         ? async ({ root: copy }) => {
             await Promise.resolve()
-            change(copy.querySelector('source'))
+            if (changesSizes) {
+              changes += 1
+              copy.querySelector('source + source').sizes = '10px'
+            } else change(copy.querySelector('source'))
           }
         : undefined,
     onCloneNode:
-      mode === 'clone-node-source'
+      behavior === 'clone-node-source'
         ? (original, copy) => {
             if (original === wideSource) change(copy)
           }
         : undefined,
     onImageErrorHandler:
-      mode === 'image-error-hook'
+      behavior === 'image-error-hook'
         ? async function () {
             await Promise.resolve()
             change(this.parentElement.querySelector('source'))
@@ -109,7 +143,7 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
       resolve({ url }) {
         requests.push(url)
         if (!resource || url !== selected) return undefined
-        return mode === 'selected-error'
+        return behavior === 'selected-error'
           ? new Blob(['not an image'], { type: 'image/png' })
           : resource
       },
@@ -128,17 +162,19 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
       )
     const original = root.outerHTML
     const authoredChange =
-      mode.startsWith('clone-') || mode === 'image-error-hook'
+      behavior.startsWith('clone-') || behavior === 'image-error-hook'
     const unchanged = () =>
       root.outerHTML === original && image.currentSrc === selected
     const expectedRequests = resource ? [selected] : []
     let capture
     try {
       try {
-        capture = await renderer.capture(mode === 'image-root' ? image : root)
+        capture = await renderer.capture(
+          behavior === 'image-root' ? image : root,
+        )
       } catch (error) {
         if (
-          mode === 'selected-error' &&
+          behavior === 'selected-error' &&
           error.message === 'Image could not be loaded' &&
           requests.join('\n') === expectedRequests.join('\n') &&
           unchanged()
@@ -146,21 +182,23 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
           return true
         throw error
       }
-      if (mode === 'selected-error')
+      if (behavior === 'selected-error')
         throw new Error('Capture accepted an invalid selected art direction')
       const { width, height, data } = await capture.toImageData()
-      const expected = authoredChange
-        ? 'magenta'
-        : density === 1
-          ? 'blue'
-          : 'lime'
+      const expected =
+        changesSizes || density !== 1
+          ? 'lime'
+          : authoredChange || ambiguous
+            ? 'magenta'
+            : 'blue'
+      const edge = changesSizes || ambiguous ? 25 : 20
       if (
         width !== size ||
         height !== size ||
         !data.every((channel, index) => {
           const x = Math.floor(index / 4) % size
           const y = Math.floor(index / 4 / size)
-          if (x < 20 || x >= 40 || y < 20 || y >= 40)
+          if (x < edge || x >= size - edge || y < edge || y >= size - edge)
             return channel === colors.white[index % 4]
           const pixel =
             expected === 'blue' && x === 20 && y === 20
@@ -182,13 +220,18 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
         !copied ||
         copied.getAttribute('srcset') ||
         (!authoredChange &&
+          !ambiguous &&
           density === 1 &&
-          (copied.getAttribute('src') !== blue ||
+          (copied.getAttribute('src') !== wide ||
             Array.from(xml.querySelectorAll('source')).some((source) =>
               source.getAttribute('srcset'),
             ))) ||
         (authoredChange &&
-          xml.querySelector('source')?.getAttribute('srcset') !== authored)
+          !changesSizes &&
+          xml.querySelector('source')?.getAttribute('srcset') !== authored) ||
+        ((changesSizes || ambiguous) &&
+          xml.querySelector('source + source')?.getAttribute('sizes') !==
+            '10px')
       )
         throw new Error(
           'Serialized picture did not preserve the selected resource contract',
