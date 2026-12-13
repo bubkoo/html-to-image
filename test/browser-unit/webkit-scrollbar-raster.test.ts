@@ -1,7 +1,9 @@
 import { expect, test, vi } from 'vitest'
+import { server } from 'vitest/browser'
 import {
   isOpaqueScrollbarRaster,
   readScrollbarPixels,
+  supportsScrollbarReadback,
 } from '../../src/webkit-scrollbar-raster'
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10">
@@ -11,6 +13,9 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" view
 const dataUrl = (markup: string) =>
   'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup)
 const source = dataUrl(svg)
+const nonAppleWebKit =
+  server.browser === 'webkit' &&
+  !/^(Mac|iPhone|iPad|iPod)/.test(navigator.platform)
 
 async function svgImage() {
   const image = new Image()
@@ -20,7 +25,16 @@ async function svgImage() {
   return image
 }
 
-test.skipIf(typeof VideoFrame !== 'function').each([1, 2])(
+// WebKitGTK exposes VideoFrame but its SVG decoder can swap red and blue.
+// Capture never uses that decoder on non-Apple WebKit.
+test.skipIf(!nonAppleWebKit)(
+  'non-Apple WebKit keeps the ordinary scrollbar raster',
+  () => {
+    expect(supportsScrollbarReadback()).toBe(false)
+  },
+)
+
+test.skipIf(typeof VideoFrame !== 'function' || nonAppleWebKit).each([1, 2])(
   'opaque SVG readback preserves paint and closes the frame at %sx',
   async (scale) => {
     const image = await svgImage()
