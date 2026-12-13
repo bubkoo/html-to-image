@@ -100,7 +100,7 @@ export async function createCapture(
       // Retain the inert document across async resource work. WebKit can lose
       // a detached copy's document/base URL when only its nodes remain alive.
       const cloneDocument = readDOMProperty(root, 'ownerDocument')
-      applyStyle(root, viewport ? { ...options, width, height } : options)
+      applyStyle(root, options)
       task.stage('transform')
       const context = Object.freeze({ root, signal: task.context.signal })
       if (options.onClone) await options.onClone(context)

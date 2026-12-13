@@ -2301,7 +2301,10 @@ const documentViewportCases = [
   })
 
   const unoccupied = ['ltr', 'rtl'].flatMap((direction) =>
-    ['stable', 'stable both-edges'].map((gutter) => ({ direction, gutter })),
+    ['auto', 'stable', 'stable both-edges'].map((gutter) => ({
+      direction,
+      gutter,
+    })),
   )
   unoccupied.forEach(({ direction, gutter }) => {
     test(`built ${format} ${direction} viewport with unoccupied ${gutter} gutter`, async ({

@@ -11,6 +11,7 @@ import {
   readOptionalDocumentProperty,
 } from './document.js'
 import type { Options } from './types.js'
+import { applyStyle } from './apply-style.js'
 import { clonePseudoElements } from './clone-pseudos.js'
 import {
   createImage,
@@ -658,6 +659,13 @@ async function decorate<T extends HTMLElement>(
     if (sourceStyle)
       animationState?.observe(nativeNode, clonedNode, sourceStyle, selected)
     animationState?.sealBaseline(clonedNode)
+    // Default viewport dimensions belong to the copy that the hook edits.
+    // Explicit dimensions and style options still apply after per-node hooks.
+    if (viewport)
+      applyStyle(clonedNode, {
+        width: options.width == null ? viewport.width : undefined,
+        height: options.height == null ? viewport.height : undefined,
+      })
     options.onCloneNode?.(nativeNode, clonedNode)
   }
 

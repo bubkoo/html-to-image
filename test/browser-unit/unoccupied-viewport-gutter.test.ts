@@ -4,7 +4,10 @@ import * as api from '../../src'
 
 const fixtureURL = '/test/browser/fixtures/top-level-document-viewport.mjs'
 const cases = ['ltr', 'rtl'].flatMap((direction) =>
-  ['stable', 'stable both-edges'].map((gutter) => ({ direction, gutter })),
+  ['auto', 'stable', 'stable both-edges'].map((gutter) => ({
+    direction,
+    gutter,
+  })),
 )
 
 test.each(cases)(
