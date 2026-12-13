@@ -21,6 +21,7 @@ const geometry = [
   'border-left-width',
 ]
 const pixels = /^-?\d+(?:\.\d+)?px$/
+const radiusPixels = /^(?:\d+(?:\.\d+)?px\s*){1,2}$/
 const initial = (value: string, expected: string) =>
   !value || value === expected
 const responsive =
@@ -133,11 +134,11 @@ export function safeDensityRules(
   })
 }
 
-/** Synchronous final-snapshot qualification; no nodes leave the caller. */
-export function canScaleSnapshot(
+function hasStableRasterGeometry(
   root: HTMLElement,
   rulesSafe: boolean,
-  transparent = false,
+  transparent: boolean,
+  requireFractionalGeometry: boolean,
 ) {
   if (
     !rulesSafe ||
@@ -152,6 +153,7 @@ export function canScaleSnapshot(
   ] as HTMLElement[]
   if (nodes.length > 128) return false
   if (
+    requireFractionalGeometry &&
     !nodes.some((node) =>
       geometry.some((name) => {
         const text = node.style.getPropertyValue(name)
@@ -245,11 +247,7 @@ export function canScaleSnapshot(
           name.startsWith('--') ||
           (name.includes('radius') &&
             !/^(?:0(?:px|%)?\s*)*$/.test(value(name)) &&
-            !(
-              transparent &&
-              index > 0 &&
-              /^(?:\d+(?:\.\d+)?px\s*){1,2}$/.test(value(name))
-            )) ||
+            !(transparent && index > 0 && radiusPixels.test(value(name)))) ||
           responsive.test(value(name)) ||
           (!(
             /^corner-.*-shape$/.test(name) && value(name) === 'superellipse(1)'
@@ -321,5 +319,55 @@ export function canScaleSnapshot(
     )
       return false
   }
-  return fractionalGeometry
+  return !requireFractionalGeometry || fractionalGeometry
+}
+
+/** Synchronous final-snapshot qualification; no nodes leave the caller. */
+export function canScaleSnapshot(
+  root: HTMLElement,
+  rulesSafe: boolean,
+  transparent = false,
+) {
+  return hasStableRasterGeometry(root, rulesSafe, transparent, true)
+}
+
+export function hasRoundedSolidFills(root: HTMLElement) {
+  if (
+    root.childNodes.length !== root.children.length ||
+    root.children.length > 127
+  )
+    return false
+  // Only ordinary sRGB boxes participate. Readback can change compositing for
+  // image resources, filters or blending even when a corner is also rounded.
+  const fills = Array.from(root.children) as HTMLElement[]
+  return (
+    fills.every((node) => {
+      const style = node.style
+      const color = /^rgba?\([\d.,\s]+\)$/.test(style.backgroundColor)
+      return (
+        node.localName === 'div' &&
+        !node.childNodes.length &&
+        style.position === 'absolute' &&
+        initial(style.backgroundImage, 'none') &&
+        color &&
+        !/^rgba\([^)]*,\s*0(?:\.0+)?\)$/.test(style.backgroundColor)
+      )
+    }) &&
+    fills.some(({ style }) =>
+      [
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomRightRadius,
+        style.borderBottomLeftRadius,
+      ].some(
+        (radius) =>
+          radiusPixels.test(radius) &&
+          radius
+            .trim()
+            .split(/\s+/)
+            .every((value) => parseFloat(value) > 0),
+      ),
+    ) &&
+    hasStableRasterGeometry(root, true, true, false)
+  )
 }

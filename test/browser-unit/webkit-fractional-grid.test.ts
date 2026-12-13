@@ -71,7 +71,7 @@ test('source DPR lookup is synchronous, native-owner based and absent outside Sa
     expect(Reflect.get(form, 'ownerDocument')).toBe(input)
     const actualRatio = window.devicePixelRatio
     expect(sourceWebKitRatio(form)).toBe(
-      server.browser === 'webkit' && [2, 3].includes(actualRatio)
+      server.browser === 'webkit' && [1, 2, 3].includes(actualRatio)
         ? actualRatio
         : 0,
     )
@@ -83,7 +83,7 @@ test('source DPR lookup is synchronous, native-owner based and absent outside Sa
       },
     })
     expect(sourceWebKitRatio(form)).toBe(
-      server.browser === 'webkit' && [2, 3].includes(actualRatio)
+      server.browser === 'webkit' && [1, 2, 3].includes(actualRatio)
         ? actualRatio
         : 0,
     )
@@ -307,6 +307,68 @@ test('transparent fractional snapshots qualify only for guarded desktop WebKit d
     },
     Promise.resolve(),
   )
+})
+
+test('rounded solid readback accepts native desktop geometry and keeps complex snapshots on their original path', async () => {
+  const fixture = await import(/* @vite-ignore */ fixtureURL)
+  const desktop =
+    supportedSafari272() &&
+    navigator.platform.startsWith('Mac') &&
+    !CSS.supports('-webkit-touch-callout', 'none')
+  await [
+    'round-solid',
+    'round-alpha',
+    'round-multiple',
+    'round-square',
+    'round-filter',
+    'round-blend',
+    'round-p3',
+    'round-resource',
+  ].reduce(async (previous: Promise<void>, paint) => {
+    await previous
+    const { root, dispose } = fixture.createAlphaFractionalScene(paint)
+    const original = root.outerHTML
+    try {
+      await root.querySelector('img')?.decode()
+      const svg = await api.toSvg(root, { skipFonts: true })
+      const solid = ['round-solid', 'round-alpha', 'round-multiple'].includes(
+        paint,
+      )
+      ;[1, 2, 3].forEach((ratio) => {
+        const actual = prepareRasterSnapshot(
+          svg,
+          262,
+          214,
+          ratio,
+          262,
+          214,
+          ratio,
+        )
+        expect(!!actual.readFrequently, paint).toBe(
+          desktop && solid && ratio < 3,
+        )
+        expect(actual.opaque, paint).toBe(false)
+        expect(actual.source, paint).toBe(svg)
+        expect(actual.denseSource, paint).toBeUndefined()
+      })
+      expect(
+        prepareRasterSnapshot(svg, 262, 214, 1, 262, 214, 2).readFrequently,
+        paint,
+      ).toBeUndefined()
+      const supports = vi.spyOn(CSS, 'supports').mockReturnValue(true)
+      try {
+        expect(
+          prepareRasterSnapshot(svg, 262, 214, 1, 262, 214, 1).readFrequently,
+          paint,
+        ).toBeUndefined()
+      } finally {
+        supports.mockRestore()
+      }
+      expect(root.outerHTML, paint).toBe(original)
+    } finally {
+      dispose()
+    }
+  }, Promise.resolve())
 })
 
 test('one raster preparation stays lazy and reuses immutable source across retries', async () => {

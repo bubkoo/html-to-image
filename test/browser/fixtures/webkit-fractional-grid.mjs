@@ -183,14 +183,38 @@ export function createAlphaFractionalScene(paint) {
   const layer = document.createElement('div')
   layer.style.cssText =
     'position:absolute;left:19.5px;top:12px;width:226px;height:182px'
-  if (paint === 'integer') layer.style.left = '20px'
-  if (paint === 'blend') layer.style.mixBlendMode = 'multiply'
-  if (paint === 'solid') layer.style.backgroundColor = 'rgba(199,44,100,.5)'
-  else
-    layer.style.backgroundImage =
-      paint === 'translucent'
-        ? 'linear-gradient(42deg, transparent, rgba(13,71,219,.8) 40%, rgba(199,44,100,.5))'
-        : 'linear-gradient(42deg, white, rgb(13,71,219) 40%, rgb(199,44,100))'
+  if (paint.startsWith('round-')) {
+    layer.style.left = '20px'
+    layer.style.backgroundColor =
+      paint === 'round-alpha' ? 'rgba(199,44,100,.5)' : 'rgb(199,44,100)'
+    if (paint !== 'round-square') layer.style.borderRadius = '26px'
+    if (paint === 'round-filter') layer.style.filter = 'blur(1.5px)'
+    if (paint === 'round-blend') layer.style.mixBlendMode = 'multiply'
+    if (paint === 'round-p3')
+      layer.style.backgroundColor = 'color(display-p3 .92 .17 .43)'
+    if (paint === 'round-resource') {
+      const img = document.createElement('img')
+      img.src =
+        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="20" height="20"%3E%3Crect width="20" height="20" fill="blue"/%3E%3C/svg%3E'
+      layer.append(img)
+    }
+    if (paint === 'round-multiple') {
+      layer.style.width = '104px'
+      const second = layer.cloneNode()
+      second.style.backgroundColor = 'rgba(43,111,210,.7)'
+      second.style.left = '134px'
+      root.append(second)
+    }
+  } else {
+    if (paint === 'integer') layer.style.left = '20px'
+    if (paint === 'blend') layer.style.mixBlendMode = 'multiply'
+    if (paint === 'solid') layer.style.backgroundColor = 'rgba(199,44,100,.5)'
+    else
+      layer.style.backgroundImage =
+        paint === 'translucent'
+          ? 'linear-gradient(42deg, transparent, rgba(13,71,219,.8) 40%, rgba(199,44,100,.5))'
+          : 'linear-gradient(42deg, white, rgb(13,71,219) 40%, rgb(199,44,100))'
+  }
   root.append(layer)
   viewport.append(root)
   document.body.append(viewport)
@@ -206,8 +230,10 @@ async function readAlphaFractionalGrid(api, paint, readNative) {
   })
   const draw = CanvasRenderingContext2D.prototype.drawImage
   const sourceDraws = []
+  const readbackDraws = []
   let capture
   try {
+    await root.querySelector('img')?.decode()
     capture = await renderer.capture(root)
     const frozen = await capture.toSvg()
     const expected = await readNative(root.id)
@@ -217,8 +243,10 @@ async function readAlphaFractionalGrid(api, paint, readNative) {
         image instanceof HTMLImageElement &&
         image.src.startsWith('data:image/svg+xml') &&
         !decodeURIComponent(image.src).includes('data-hti-grid-probe')
-      )
+      ) {
         sourceDraws.push(image.src === frozen)
+        readbackDraws.push(!!this.getContextAttributes?.().willReadFrequently)
+      }
       return Reflect.apply(draw, this, args)
     }
     const actual = await capture.toImageData()
@@ -232,6 +260,7 @@ async function readAlphaFractionalGrid(api, paint, readNative) {
       paint,
       differentChannels,
       sourceDraws,
+      readbackDraws,
       sourceUnchanged: root.outerHTML === before,
       frozenUnchanged: (await capture.toSvg()) === frozen,
       corner: [...actual.data.slice(0, 4)],
@@ -244,8 +273,20 @@ async function readAlphaFractionalGrid(api, paint, readNative) {
   }
 }
 
-export function checkAlphaFractionalGridNative(api, readNative) {
-  return ['gradient', 'translucent', 'solid', 'integer', 'blend'].reduce(
+export function checkAlphaFractionalGridNative(api, readNative, dpr) {
+  const paints = [
+    'round-solid',
+    'round-alpha',
+    'round-multiple',
+    'round-square',
+    'round-filter',
+    'round-blend',
+    'round-p3',
+    'round-resource',
+  ]
+  if (dpr === 2)
+    paints.push('gradient', 'translucent', 'solid', 'integer', 'blend')
+  return paints.reduce(
     async (previous, paint) => [
       ...(await previous),
       await readAlphaFractionalGrid(api, paint, readNative),

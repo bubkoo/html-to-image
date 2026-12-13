@@ -3,7 +3,11 @@ import {
   normalizeInsetShadows,
   safeInsetShadowRules,
 } from './inset-shadow-snapshot.js'
-import { canScaleSnapshot, safeDensityRules } from './snapshot-density.js'
+import {
+  canScaleSnapshot,
+  hasRoundedSolidFills,
+  safeDensityRules,
+} from './snapshot-density.js'
 import { supportedSafari272 } from './webkit-fractional-grid.js'
 
 const htmlNS = 'http://www.w3.org/1999/xhtml'
@@ -232,7 +236,7 @@ function inspectOpaqueSnapshot(
     transparent: boolean,
   ) => void,
   checkDensity = false,
-  checkTransparentDensity = false,
+  checkTransparent = false,
 ) {
   if (!svg) return false
   let parserStyle: HTMLStyleElement | undefined
@@ -272,8 +276,7 @@ function inspectOpaqueSnapshot(
     const color = root.style.backgroundColor
     const opaqueBackground = opaqueColor(color)
     const transparent =
-      checkTransparentDensity &&
-      ['transparent', 'rgba(0, 0, 0, 0)'].includes(color)
+      checkTransparent && ['transparent', 'rgba(0, 0, 0, 0)'].includes(color)
     if (
       (!opaqueBackground && !transparent) ||
       !coversViewport(root, width, height)
@@ -373,30 +376,40 @@ export function prepareRasterSnapshot(
     [1, 2, 3].includes(pixelRatio) &&
     canvasWidth === width &&
     canvasHeight === height
+  const boundedNativeViewport =
+    width * nativeRatio <= 2048 &&
+    height * nativeRatio <= 2048 &&
+    width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const densityEligible =
     eligible &&
     [2, 3].includes(nativeRatio) &&
     (pixelRatio === 1 || pixelRatio === nativeRatio) &&
-    width * nativeRatio <= 2048 &&
-    height * nativeRatio <= 2048 &&
-    width * height * nativeRatio * nativeRatio <= 1024 * 1024
+    boundedNativeViewport
   const coverageEligible = integralViewport(width, height)
   // Desktop WebKit's default canvas can change the colors of ordinary linear
   // gradients in SVG images. Native DPR3 on iOS needs the default context for
   // repeating gradients.
   const safari = supportedSafari272()
+  const macSafari = safari && navigator.platform.startsWith('Mac')
   const safariGradient = safari && /linear-gradient\(/i.test(source)
+  const roundedCandidate =
+    macSafari &&
+    eligible &&
+    boundedNativeViewport &&
+    [1, 2].includes(nativeRatio) &&
+    pixelRatio === nativeRatio &&
+    /border-(?:top|bottom)-(?:left|right)-radius/i.test(source)
   const touchCallout =
     safari &&
-    (safariGradient || densityEligible) &&
+    (safariGradient || densityEligible || roundedCandidate) &&
     CSS.supports('-webkit-touch-callout', 'none')
   const desktopSafariGradient = safariGradient && !touchCallout
+  const roundedReadback = roundedCandidate && !touchCallout
   // Transparent edges match the native desktop DPR2 grid with a dense
   // viewport. DPR3 still has different sampling with this transform.
   const transparentDensity =
-    safari &&
+    macSafari &&
     !touchCallout &&
-    navigator.platform.startsWith('Mac') &&
     nativeRatio === 2 &&
     pixelRatio === nativeRatio &&
     densityEligible
@@ -408,7 +421,7 @@ export function prepareRasterSnapshot(
     coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
-  const readFrequently =
+  let readFrequently =
     !!svg &&
     gradientCandidate &&
     hasLinearGradientBackground(svg, desktopSafariGradient)
@@ -418,12 +431,21 @@ export function prepareRasterSnapshot(
     height,
     eligible
       ? (svg, root, rulesSafe, densityRulesSafe, transparent) => {
+          if (
+            transparent &&
+            roundedReadback &&
+            !readFrequently &&
+            !svg.querySelector('style') &&
+            hasRoundedSolidFills(root)
+          )
+            readFrequently = true
           if (!transparent && normalizeInsetShadows(svg, root, rulesSafe)) {
             normalizeRaster = true
             return
           }
           if (
             !densityEligible ||
+            (transparent && !transparentDensity) ||
             !canScaleSnapshot(root, densityRulesSafe, transparent)
           )
             return
@@ -441,7 +463,7 @@ export function prepareRasterSnapshot(
         }
       : undefined,
     densityEligible,
-    transparentDensity,
+    transparentDensity || roundedReadback,
   )
   if (
     svg &&

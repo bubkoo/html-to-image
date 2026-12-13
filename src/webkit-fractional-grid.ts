@@ -56,7 +56,7 @@ export function sourceWebKitRatio(node: CaptureNode) {
         : null
     const value =
       view && nativeRatioGetter ? Reflect.apply(nativeRatioGetter, view, []) : 0
-    return value === 2 || value === 3 ? value : 0
+    return value === 1 || value === 2 || value === 3 ? value : 0
   } catch {
     // Optional compatibility must not reject an otherwise valid capture.
     return 0

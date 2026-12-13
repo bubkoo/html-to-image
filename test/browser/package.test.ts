@@ -71,71 +71,91 @@ import { readFile } from 'node:fs/promises'
   })
 })
 
-test.describe('Desktop transparent fractional grid at DPR2', () => {
-  test.use({ deviceScaleFactor: 2 })
-  ;(['ESM', 'UMD'] as const).forEach((format) => {
-    test(`built ${format} transparent fractional grid preserves native pixels`, async ({
-      page,
-      browserName,
-    }) => {
-      const nativeDesktop =
-        browserName === 'webkit' && process.platform === 'darwin'
-      await page.goto('/test/browser/umd.html')
-      await page.locator('#capture').evaluate((node) => node.remove())
-      if (format === 'UMD')
-        await page.addScriptTag({ url: '/dist/html-to-image.js' })
-      await page.exposeFunction('readAlphaGridNative', async (id: string) =>
-        (
-          await page.locator('#' + id).screenshot({
-            scale: 'device',
-            omitBackground: nativeDesktop,
-          })
-        ).toString('base64'),
-      )
-      const rows = await page.evaluate(async (format) => {
-        const browser = window as typeof window & {
-          htmlToImage: typeof import('../../src')
-          readAlphaGridNative: (id: string) => Promise<string>
-        }
-        const endpoint = '/es/index.js'
-        const fixtureURL = '/test/browser/fixtures/webkit-fractional-grid.mjs'
-        const api =
-          format === 'ESM'
-            ? await import(/* @vite-ignore */ endpoint)
-            : browser.htmlToImage
-        const fixture = await import(/* @vite-ignore */ fixtureURL)
-        return fixture.checkAlphaFractionalGridNative(
-          api,
-          async (id: string) => {
-            const image = new Image()
-            image.src =
-              'data:image/png;base64,' + (await browser.readAlphaGridNative(id))
-            await image.decode()
-            const canvas = document.createElement('canvas')
-            canvas.width = image.naturalWidth
-            canvas.height = image.naturalHeight
-            const context = canvas.getContext('2d', {
-              willReadFrequently: true,
-            })!
-            context.drawImage(image, 0, 0)
-            return context.getImageData(0, 0, canvas.width, canvas.height)
+;[1, 2].forEach((dpr) => {
+  test.describe('Desktop transparent pixel grid at DPR' + dpr, () => {
+    test.use({ deviceScaleFactor: dpr })
+    ;(['ESM', 'UMD'] as const).forEach((format) => {
+      test(`built ${format} transparent pixel grid preserves native pixels`, async ({
+        page,
+        browserName,
+      }) => {
+        const nativeDesktop =
+          browserName === 'webkit' && process.platform === 'darwin'
+        await page.goto('/test/browser/umd.html')
+        await page.locator('#capture').evaluate((node) => node.remove())
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction('readAlphaGridNative', async (id: string) =>
+          (
+            await page.locator('#' + id).screenshot({
+              scale: 'device',
+              omitBackground: nativeDesktop,
+            })
+          ).toString('base64'),
+        )
+        const rows = await page.evaluate(
+          async ({ format, dpr }) => {
+            const browser = window as typeof window & {
+              htmlToImage: typeof import('../../src')
+              readAlphaGridNative: (id: string) => Promise<string>
+            }
+            const endpoint = '/es/index.js'
+            const fixtureURL =
+              '/test/browser/fixtures/webkit-fractional-grid.mjs'
+            const api =
+              format === 'ESM'
+                ? await import(/* @vite-ignore */ endpoint)
+                : browser.htmlToImage
+            const fixture = await import(/* @vite-ignore */ fixtureURL)
+            return fixture.checkAlphaFractionalGridNative(
+              api,
+              async (id: string) => {
+                const image = new Image()
+                image.src =
+                  'data:image/png;base64,' +
+                  (await browser.readAlphaGridNative(id))
+                await image.decode()
+                const canvas = document.createElement('canvas')
+                canvas.width = image.naturalWidth
+                canvas.height = image.naturalHeight
+                const context = canvas.getContext('2d', {
+                  willReadFrequently: true,
+                })!
+                context.drawImage(image, 0, 0)
+                return context.getImageData(0, 0, canvas.width, canvas.height)
+              },
+              dpr,
+            )
           },
+          { format, dpr },
         )
-      }, format)
-      for (let i = 0; i < rows.length; i += 1) {
-        const row = rows[i]
-        const eligible = ['gradient', 'translucent', 'solid'].includes(
-          row.paint,
-        )
-        if (nativeDesktop && row.paint !== 'blend')
-          expect(row.differentChannels, row.paint).toBe(0)
-        expect(row.sourceDraws, row.paint).toEqual([
-          !nativeDesktop || !eligible,
-        ])
-        expect(row.corner, row.paint).toEqual([0, 0, 0, 0])
-        expect(row.sourceUnchanged, row.paint).toBe(true)
-        expect(row.frozenUnchanged, row.paint).toBe(true)
-      }
+        for (let i = 0; i < rows.length; i += 1) {
+          const row = rows[i]
+          if (row.paint.startsWith('round-')) {
+            const readback =
+              nativeDesktop &&
+              ['round-solid', 'round-alpha', 'round-multiple'].includes(
+                row.paint,
+              )
+            if (readback || (nativeDesktop && row.paint === 'round-square'))
+              expect(row.differentChannels, row.paint).toBe(0)
+            expect(row.readbackDraws, row.paint).toEqual([readback])
+            expect(row.sourceDraws, row.paint).toEqual([true])
+          } else {
+            const dense = ['gradient', 'translucent', 'solid'].includes(
+              row.paint,
+            )
+            if (nativeDesktop && row.paint !== 'blend')
+              expect(row.differentChannels, row.paint).toBe(0)
+            expect(row.sourceDraws, row.paint).toEqual([
+              !nativeDesktop || !dense,
+            ])
+          }
+          expect(row.corner, row.paint).toEqual([0, 0, 0, 0])
+          expect(row.sourceUnchanged, row.paint).toBe(true)
+          expect(row.frozenUnchanged, row.paint).toBe(true)
+        }
+      })
     })
   })
 })
