@@ -1,0 +1,74 @@
+{
+  "baseline": "088b0a850a54e37ac98d708309620e5a4967df81",
+  "candidate": "cbec0b88ad90ff65996d7ea14137cf842166987e",
+  "baselineSourceTree": "47a60c4c80fcf278499fdd69779c03687f0e3579",
+  "candidateSourceTree": "a13c17474e2a87d7ccb4d76b1e913f9abeae39db",
+  "baselineUMD": "30915fb701f72540a7a72990cc0bdc6d56ddf085537cffa0146a7b0072c3e4f7",
+  "candidateUMD": "cf16897b69b6fe3ac034002120f2e463b1d6b2c9926fdb7bb9cfa622fe2336a8",
+  "fixtureSHA256": "592a1bd861e3ab18ed019446774f2c179a3d8ca4e9f2d20be3c0ab15a629085d",
+  "sameNativeScreenshotBytes": true,
+  "nativePositiveCases": [
+    {
+      "engine": "webkit",
+      "format": "SOURCE",
+      "variant": "fractional-root-origin",
+      "before": 254737,
+      "after": 0,
+      "nativeScreenshotSHA256": "5c8966728876796246ea0830d9b2d02301b867593ad9cdb2703efdae8a59017a"
+    },
+    {
+      "engine": "webkit",
+      "format": "SOURCE",
+      "variant": "fractional-root-contain",
+      "before": 222669,
+      "after": 0,
+      "nativeScreenshotSHA256": "25fc94f988f6ce2fad09f3144ce535cc85471aa2b51c9434e60838b73a4abeda"
+    },
+    {
+      "engine": "webkit",
+      "format": "ESM",
+      "variant": "fractional-root-origin",
+      "before": 254737,
+      "after": 0,
+      "nativeScreenshotSHA256": "5c8966728876796246ea0830d9b2d02301b867593ad9cdb2703efdae8a59017a"
+    },
+    {
+      "engine": "webkit",
+      "format": "ESM",
+      "variant": "fractional-root-contain",
+      "before": 222669,
+      "after": 0,
+      "nativeScreenshotSHA256": "25fc94f988f6ce2fad09f3144ce535cc85471aa2b51c9434e60838b73a4abeda"
+    },
+    {
+      "engine": "webkit",
+      "format": "UMD",
+      "variant": "fractional-root-origin",
+      "before": 254737,
+      "after": 0,
+      "nativeScreenshotSHA256": "5c8966728876796246ea0830d9b2d02301b867593ad9cdb2703efdae8a59017a"
+    },
+    {
+      "engine": "webkit",
+      "format": "UMD",
+      "variant": "fractional-root-contain",
+      "before": 222669,
+      "after": 0,
+      "nativeScreenshotSHA256": "25fc94f988f6ce2fad09f3144ce535cc85471aa2b51c9434e60838b73a4abeda"
+    }
+  ],
+  "unchangedControls": 102,
+  "sourceTestPassed": 163,
+  "sourceExistingSkipped": 5,
+  "packageTestPassed": 18,
+  "scope": "DPR2 desktop Mac WebKit 27.2, paused square-corner video. Fractional offsets of the root and video cancel so the video edges remain on absolute device pixels.",
+  "cause": "Rejecting fractional local video coordinates removed the existing native frame sampling path even when the actual absolute edges were device-aligned.",
+  "correction": "Keep the sampled native frame at 1:1 and reproduce the root layout phase in the private snapshot before the fixed-size integer crop.",
+  "remaining": "A video whose absolute edge lies between device pixels can still differ at its transparent edges or against an author background. Fractional round corners and media streams are separate.",
+  "rawReceiptSHA256": {
+    "paired": "73c2e0f8ab9c20437d09c84098b0644b92e04b05fc245f6f6bd619712bdf9724",
+    "before": "36f102ec106dcb64fd664e89325f23c13c94c4dfff29c627a5ca06877c1daa25",
+    "after": "befbccf1cc11d95f129688df3f4d6f6c54fe6ababeec639f4af3a611bc8d960f",
+    "nonAlignedGeometryProbe": "ccd7ce00ab3df5cb9711f908b789d268c869542ec6a674ad222866ab01146056"
+  }
+}

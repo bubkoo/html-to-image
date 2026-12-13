@@ -2,19 +2,23 @@
 
 ## 2026-12-14 主线与旧 Issue
 
-#672、#675、#678、#680 的修复随 `eb0caa7` 进入主线。四个验收构建在真实 iPhone 上共通过 33 项。#585/#427 的外部 SVG 仍有九项紫色回退差异，当前主线也能复现。#581 的条件 CSS 修复已合入，原自定义字体仍需原文件和样式。[PR 台账](open-pr-triage.md#2026-12-14-主线结果与待验收项) · [真机和合流记录](evidence/iphone-usb-master-20261214.json)
+#672、#675、#678、#680 的修复随 `eb0caa7` 进入主线。四个验收构建在真实 iPhone 上共通过 33 项。#585/#427 的外部 SVG 在先前的真机成对重放中仍有九项紫色回退差异。#581 的条件 CSS 修复已合入，原自定义字体仍需原文件和样式。[PR 台账](open-pr-triage.md#2026-12-14-主线结果与待验收项) · [真机和合流记录](evidence/iphone-usb-master-20261214.json)
+
+`088b0a8` 的四项离线用例已完成桌面预验。真实 iPhone Safari 仍待配对后复验。[配对回执](evidence/iphone-088b0a8-pairing-check.json)
 
 [#502](https://github.com/bubkoo/html-to-image/issues/502) 已在 Chrome 158 的原生后台标签页复现。1.11.13 在标签页恢复可见后才出图，当前构建的 ESM 和 UMD 在隐藏时均生成正确的 PNG。[原生后台回执](evidence/pr533-native-tabs-89d.json)
 
 ## 2026-12-14 原用例和桌面渲染复验
 
 - #427／#585 的静态外部 SVG 继承路径在 `bdd3533` 修复。异基址 iframe 的子元素沿用父元素已解析的相对 `fill`／`stroke`。12 项源码失败和 24 对构建包的原生像素差异归零，真机待复验。原 SVG 实例的回退绘制与动态 SMIL 继续跟踪。[HTTP 回执](evidence/pr427-inherited-paint-bd74405.json)
+- #674 的桌面 WebKit 原始点击用例也完成修复。原 `dependency-paint.click` 未启动动画，在可信点击和独立资产显式启动的对照中，源 HTTP 实例均保持原生绿色，导出由差 800 通道归零。语法有效的点击事件继续受动态状态限制。[点击解析对照](evidence/pr674-webkit-click-timing-088b0a8.json)
 - [#81](https://github.com/bubkoo/html-to-image/issues/81) 的原预览已取证。原页面在滚动 90px 时导出的第一行仍与顶部相同。冻结页在 Chromium 可信点击时的原生 PNG 与旧归档逐字节相同。主线 ESM／UMD 的纵向文本在 Chromium 零差，Firefox 和 WebKit 分别有 15、6 个通道差 1。Chromium 整图另有 72 个滚动条通道和 6,420 个按钮悬停通道的差异。两个相同外部 DOM 和 480 项计算样式的按钮，在仅一方受封闭 Shadow DOM 内作者样式影响时已有 1,500 个原生通道差异。原页只可纵向滚动。[回放与原生对照](evidence/pr81-original-scroll-preview.json)
 - [#473](https://github.com/bubkoo/html-to-image/pull/473) 的 `CanvasPattern` 在 Chromium 和 Firefox 的 32 个跨缝裁区零差。原 1024×18000 案例只输出 1024×500 时，Chromium 仍分配 **73,728,000 字节**的整图像素对象。WebKit 的 16 个裁区读回触发 `SecurityError`。通用分片仍需三引擎的精确、有界路径。[区域像素与分配](evidence/pr473-platform-regions-bd74405.json)
-- [#504](https://github.com/bubkoo/html-to-image/pull/504) 的固定 `contain`／`cover` 盒有 36 组选图对照。Mac WebKit 静态 `contain` 的私有栅格副本隔离位图缓存，并恢复完全可见图片的分数起点。两组起点在 DPR2／3 均与原生裁区逐通道一致。固定盒选图仍待 iPhone 验证。[选图和 HTTP](evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json) · [预热缓存](evidence/pr504-responsive-selection/webkit-bitmap-cache.json) · [分数起点](evidence/pr504-responsive-selection/webkit-fractional-origin.json)
-- [#451](https://github.com/bubkoo/html-to-image/pull/451) 的 Mac WebKit DPR2 方角视频有 5 组主场景和 27 组尺寸定位零差。macOS Firefox 157 的 DPR1／2／3 圆角、回调定位及近等比 `contain` 在源码、ESM／UMD 中共 27 组零差。公开 SVG 仍保存完整原帧和 CSS，Firefox 的像素网格观察无需等待动画帧。WebKit 分数圆角、四分之一像素起点及当前 iPhone 构建仍待验。[WebKit 回执](evidence/pr451-paused-native-video-dpr2.json) · [Firefox 回执](evidence/pr451-firefox-paused-frame.json) · [圆角与遮罩](evidence/native-raster-followup-5e81000.json)
+- [#504](https://github.com/bubkoo/html-to-image/pull/504) 的固定 `contain`／`cover` 盒有 36 组选图对照。Mac WebKit 的静态 `contain` 图片完整可见时，DPR2／3 页面滚动后的 8 组分数起点对照均与原生裁区一致。固定盒选图仍待 iPhone 验证。[选图和 HTTP](evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json) · [缓存](evidence/pr504-responsive-selection/webkit-bitmap-cache.json) · [根滚动](evidence/pr504-responsive-selection/webkit-scrolled-phase-088b0a8.json)
+- [#451](https://github.com/bubkoo/html-to-image/pull/451) 的 Mac WebKit DPR2 已覆盖根和视频偏移相消的方角暂停帧。两组 `cover`／`contain` 在源码、ESM 和 UMD 中共 6 项与原生逐像素一致。未对齐的绝对边缘、分数圆角、流媒体和当前 iPhone 构建仍有独立验收。[分数偏移回执](evidence/pr451-webkit-fractional-root-088b0a8.json) · [Firefox 回执](evidence/pr451-firefox-paused-frame.json)
 - Mac 桌面 WebKit 27.2 的透明根半像素修复限定 DPR2。无圆角的两组渐变从 **241,325**、**324,520** 通道差异归零，组合构建的圆角渐变在桌面 DPR1／2 四组也归零。模拟 DPR3 的残差与主线基线一致。普通实色圆角的 628／1,267 个通道差异也已在 Mac WebKit 的 DPR1／2 读回路径归零。半透明与多个实色盒通过，滤镜、混合、图片及其他未匹配的场景沿用现有路径。[私有栅格与整图原生对照](evidence/native-raster-followup-5e81000.json)
 - #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
+- #345／#408 的 Mac WebKit LTR 双侧经典滚动条按实际视口导出 240×120，可见内容在 DPR1／2 均通过原生对照。原生窗口边缘、活动滑块、单侧和 RTL 仍待等价处理。[视口和 WindowServer 对照](evidence/pr408-webkit-gutter-088b0a8.json)
 - macOS WebKit 27.2 的默认 Canvas 解码会改变普通线性渐变颜色。读回模式使 24 组对照中的 18 组色差归零，6 组纯色保持零差。首轮主线 CI 在 Linux WebKit 复现根节点 **3,120**、嵌套节点 **2,200** 通道差异，源码和 ESM／UMD 一致。两个桌面环境共用读回路径，回归仍要求零差。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
 - #571／#577 的两组原渐变已在 Safari 26.5.2 的 DPR2 普通页面回放，导出保留重复图案。Firefox 146.0.1 的 DPR1 复现原 CSS 时，两份导出 PNG 均与原生截图逐字节一致。Safari 26.5.2 的 DPR1 待验，原 Vite／Linaria 应用缺源码和构建配置。[旧版 Safari 回执](evidence/pr577-safari-2652-40deabb.json) · [Firefox 146 回执](evidence/pr577-firefox-146-2283c5f.json)
 - [#409](https://github.com/bubkoo/html-to-image/pull/409) 的固定尺寸需求已有等价调用。使用 Stackticon 合入时的 BlockLoading、StackGroup、转换函数和实际 CommonJS 补丁，三个引擎的两种视口合计 60 份 PNG 均符合尺寸预期。原 1.11.11 和 V2 默认按有效 DPR 输出，旧补丁和 V2 的 `pixelRatio: 1` 均为 **700×260**。两条固定尺寸路径各自跨 DPR 逐像素一致，路径间仍有颜色差异。原报告的截图高度仍缺当时的设备与输入。[应用合入记录](https://github.com/msdio/stackticon/pull/122) · [尺寸和像素指纹](evidence/native-rendering-followup-f504f7e.json)

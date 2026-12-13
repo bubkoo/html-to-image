@@ -1,0 +1,23 @@
+{
+  "head": "088b0a850a54e37ac98d708309620e5a4967df81",
+  "tree": "6dcf2f069c967f4dc9863b739071be863a02300f",
+  "umdSHA256": "30915fb701f72540a7a72990cc0bdc6d56ddf085537cffa0146a7b0072c3e4f7",
+  "attemptedAtUTC": "2026-12-13T20:59:39.627538+00:00",
+  "physicalDeviceRun": false,
+  "usbDeviceCount": 1,
+  "safariDriverOutcome": "device is not paired",
+  "devicePageCasesExecuted": 0,
+  "desktopPreflight": {
+    "cases": [
+      "sizes-auto-contain",
+      "sizes-auto-cover",
+      "density-none",
+      "rounded-video"
+    ],
+    "imageExact": 3,
+    "roundedVideoSampleDifferencesBefore": 8,
+    "roundedVideoSampleDifferencesAfter": 0,
+    "device": false
+  },
+  "rawLocalReceiptSHA256": "f9432eaf2fc8c492ede702608b01f4e20cd55f536d4c688a7e99d1e9baeebb0a"
+}

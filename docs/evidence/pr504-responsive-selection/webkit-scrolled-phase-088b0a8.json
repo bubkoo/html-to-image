@@ -1,0 +1,332 @@
+{
+  "scope": "Desktop WebKit 27.2, fully visible fixed contain bitmaps after whole-device-pixel viewport scrolling. Both fixed and ordinary document placement are covered.",
+  "before": "30915fb701f72540a7a72990cc0bdc6d56ddf085537cffa0146a7b0072c3e4f7",
+  "testedCandidate": "9d4c3725cd4196f0b160f771477cb7a4eb07e742bb4b1435fda9b59564ab9b49",
+  "cause": "The capture discarded the physical origin whenever the page had any scroll, even when adding the scroll offset cannot change the subpixel remainder.",
+  "remaining": "Partially visible images and independent clipping ancestors follow the existing path. This is separate from auto sizing with unknown intrinsic density.",
+  "sameNativeScreenshotCases": [
+    {
+      "dpr": 2,
+      "rootOverflowMode": "normal",
+      "actualScroll": [
+        17,
+        137
+      ],
+      "nativeScreenshotSHA256": "eea9287503462f4180847875f9784a351229908282907fad330217ebd6a209a2",
+      "cases": [
+        {
+          "case": "viewport-fixed",
+          "sourceBox": [
+            14.25,
+            54.25,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            104,
+            94
+          ],
+          "nativeRGBA": "40d345c141fce487042ef2140a0d302974cbc665e2194e104f1dd7ce933375b4",
+          "priorDifferentChannels": 17032,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "document-placement",
+          "sourceBox": [
+            92.125,
+            54.21875,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            104,
+            94
+          ],
+          "nativeRGBA": "83b10754b8b12e7032717839aebd132f2ce410d60523727251449b937c8e8761",
+          "priorDifferentChannels": 16993,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "integer",
+          "sourceBox": [
+            170,
+            54,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            104,
+            94
+          ],
+          "nativeRGBA": "bba6cfb1faf94a297983e634d8664e9e4079175a6febf233f6b4684432382b09",
+          "priorDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "viewport-clipped",
+          "sourceBox": [
+            14.25,
+            -1.25,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            104,
+            94
+          ],
+          "visibleScreenshotCrop": [
+            29,
+            0,
+            104,
+            92
+          ],
+          "outputUnchanged": true
+        }
+      ]
+    },
+    {
+      "dpr": 2,
+      "rootOverflowMode": "explicit-root-overflow",
+      "actualScroll": [
+        19,
+        238
+      ],
+      "nativeScreenshotSHA256": "eea9287503462f4180847875f9784a351229908282907fad330217ebd6a209a2",
+      "cases": [
+        {
+          "case": "viewport-fixed",
+          "sourceBox": [
+            14.25,
+            54.25,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            104,
+            94
+          ],
+          "nativeRGBA": "40d345c141fce487042ef2140a0d302974cbc665e2194e104f1dd7ce933375b4",
+          "priorDifferentChannels": 17032,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "document-placement",
+          "sourceBox": [
+            92.125,
+            54.21875,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            104,
+            94
+          ],
+          "nativeRGBA": "83b10754b8b12e7032717839aebd132f2ce410d60523727251449b937c8e8761",
+          "priorDifferentChannels": 16993,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "integer",
+          "sourceBox": [
+            170,
+            54,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            104,
+            94
+          ],
+          "nativeRGBA": "bba6cfb1faf94a297983e634d8664e9e4079175a6febf233f6b4684432382b09",
+          "priorDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "viewport-clipped",
+          "sourceBox": [
+            14.25,
+            -1.25,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            104,
+            94
+          ],
+          "visibleScreenshotCrop": [
+            29,
+            0,
+            104,
+            92
+          ],
+          "outputUnchanged": true
+        }
+      ]
+    },
+    {
+      "dpr": 3,
+      "rootOverflowMode": "normal",
+      "actualScroll": [
+        17,
+        137
+      ],
+      "nativeScreenshotSHA256": "b4e21f2cc28ced100d9497d21fcd19c34bc33e498d9e214eff54d12a7d20e5a7",
+      "cases": [
+        {
+          "case": "viewport-fixed",
+          "sourceBox": [
+            14.25,
+            54.25,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            156,
+            141
+          ],
+          "nativeRGBA": "d2aa9a3580e3e7801e484a86c8382e880c2f1892ccee10c7b3ea1d1fa850202e",
+          "priorDifferentChannels": 39498,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "document-placement",
+          "sourceBox": [
+            92.125,
+            54.21875,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            156,
+            141
+          ],
+          "nativeRGBA": "d2aa9a3580e3e7801e484a86c8382e880c2f1892ccee10c7b3ea1d1fa850202e",
+          "priorDifferentChannels": 39498,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "integer",
+          "sourceBox": [
+            170,
+            54,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            156,
+            141
+          ],
+          "nativeRGBA": "4d2b278b33141575508a6e1ef49d7dcf6cde1f67093b225b5929f3b1457f1e2a",
+          "priorDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "viewport-clipped",
+          "sourceBox": [
+            14.25,
+            -1.25,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            156,
+            141
+          ],
+          "visibleScreenshotCrop": [
+            43,
+            0,
+            156,
+            137
+          ],
+          "outputUnchanged": true
+        }
+      ]
+    },
+    {
+      "dpr": 3,
+      "rootOverflowMode": "explicit-root-overflow",
+      "actualScroll": [
+        19,
+        238
+      ],
+      "nativeScreenshotSHA256": "b4e21f2cc28ced100d9497d21fcd19c34bc33e498d9e214eff54d12a7d20e5a7",
+      "cases": [
+        {
+          "case": "viewport-fixed",
+          "sourceBox": [
+            14.25,
+            54.25,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            156,
+            141
+          ],
+          "nativeRGBA": "d2aa9a3580e3e7801e484a86c8382e880c2f1892ccee10c7b3ea1d1fa850202e",
+          "priorDifferentChannels": 39498,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "document-placement",
+          "sourceBox": [
+            92.125,
+            54.21875,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            156,
+            141
+          ],
+          "nativeRGBA": "d2aa9a3580e3e7801e484a86c8382e880c2f1892ccee10c7b3ea1d1fa850202e",
+          "priorDifferentChannels": 39498,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "integer",
+          "sourceBox": [
+            170,
+            54,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            156,
+            141
+          ],
+          "nativeRGBA": "4d2b278b33141575508a6e1ef49d7dcf6cde1f67093b225b5929f3b1457f1e2a",
+          "priorDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "case": "viewport-clipped",
+          "sourceBox": [
+            14.25,
+            -1.25,
+            52,
+            47
+          ],
+          "deviceOutput": [
+            156,
+            141
+          ],
+          "visibleScreenshotCrop": [
+            43,
+            0,
+            156,
+            137
+          ],
+          "outputUnchanged": true
+        }
+      ]
+    }
+  ],
+  "isolatedSourcePassed": 69,
+  "isolatedPackagePassed": 24,
+  "isolatedBaselinePackageFailures": 4,
+  "rawReceiptSHA256": {
+    "before": "d32df6f65fab62e7b9a271f5808123d4d980cca87eaeb9eed3a89b7752308175",
+    "after": "a132432c8ff753aadd1780a012e160ca7aad50409a621e196ab0502d21693ba3"
+  }
+}

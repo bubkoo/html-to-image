@@ -28,9 +28,10 @@
         "docs/evidence/scrollbar-stylesheet-resources.json",
         "docs/evidence/pr427-inherited-relative-paint-89d.json",
         "docs/evidence/pr427-674-combined-e99a.json",
-        "docs/evidence/pr427-inherited-paint-bd74405.json"
+        "docs/evidence/pr427-inherited-paint-bd74405.json",
+        "docs/evidence/pr674-webkit-click-timing-088b0a8.json"
       ],
-      "remainingBoundary": "静态样式表填充与已确认的静态相对 fill/stroke 继承已合入。仍需原 HTTP use 实例的实际绘制状态及静态继承的当前构建真机复验。图像模式、独立同源 iframe 和 CSS 宿主覆盖的桌面反例见证据。",
+      "remainingBoundary": "静态相对 fill/stroke 继承和桌面 WebKit 已核实的无效点击时序均有修复。仍需读取有效事件和 Firefox 历史状态的原实例动画值，以及真机 HTTP use 的紫色回退绘制。当前 iPhone 复验停在设备配对。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -303,9 +304,10 @@
         "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json",
         "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json",
         "docs/evidence/pr504-responsive-selection/webkit-bitmap-cache.json",
-        "docs/evidence/pr504-responsive-selection/webkit-fractional-origin.json"
+        "docs/evidence/pr504-responsive-selection/webkit-fractional-origin.json",
+        "docs/evidence/pr504-responsive-selection/webkit-scrolled-phase-088b0a8.json"
       ],
-      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存和完全可见根图的分数起点。负坐标、滚动裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。",
+      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -384,9 +386,10 @@
         "docs/evidence/ios-video-aspect-b9f2dfd.json",
         "docs/evidence/video-empty-frame.json",
         "docs/evidence/pr451-paused-native-video-dpr2.json",
-        "docs/evidence/pr451-firefox-paused-frame.json"
+        "docs/evidence/pr451-firefox-paused-frame.json",
+        "docs/evidence/pr451-webkit-fractional-root-088b0a8.json"
       ],
-      "remainingBoundary": "整数圆角和纵排逻辑角待当前构建真机。Mac WebKit DPR2 的对齐方角暂停视频通过 5 组原生与 27 组定位对照。macOS Firefox 157 前台同设备网格的圆角、回调定位与近等比含留白暂停视频，在 DPR1/2/3 三入口共 27 组逐像素一致。WebKit 分数圆角、四分之一像素起点与流媒体仍待验。",
+      "remainingBoundary": "Mac WebKit DPR2 的方角暂停视频现已覆盖根与视频分数偏移相消的场景。macOS Firefox 157 前台同设备网格的圆角、回调定位与近等比含留白暂停视频已对照。未对齐的 WebKit 视频边缘、分数圆角合成、流媒体和当前真机仍待验。",
       "desktopNativeVideoRaster": {
         "head": "edb3a2203a6620ce84a32a598cae39a1499b23b8",
         "base": "d1a533429913aa8a18ee23dc690ec43f1625b0c1",
@@ -462,7 +465,7 @@
         "docs/evidence/pr427-674-combined-e99a.json",
         "docs/evidence/pr427-inherited-paint-bd74405.json"
       ],
-      "remainingBoundary": "跟随当前浏览器页面外观。静态继承的 HTTP 原生对照已经通过三引擎，当前构建待真机复验。仍需确认原实例的实际回退、动态绘制和剩余作用域边界。",
+      "remainingBoundary": "跟随当前浏览器页面外观。静态继承的 HTTP 原生对照已经通过三引擎，桌面 WebKit 的无效点击时序已对应原生绘制。有效事件、原实例回退和当前构建真机仍待验。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -612,7 +615,8 @@
         "physicalDevice": "deferred, not performed"
       },
       "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
-      "originalPreviewEvidence": "docs/evidence/pr81-original-scroll-preview.json"
+      "originalPreviewEvidence": "docs/evidence/pr81-original-scroll-preview.json",
+      "webkitDocumentGutterEvidence": "docs/evidence/pr408-webkit-gutter-088b0a8.json"
     },
     {
       "number": 407,
@@ -949,7 +953,7 @@
         585,
         427
       ],
-      "condition": "当前浏览器页面保真。需在实例样式、源地址与 CSP 保持时读到原 HTTP use 的实际 paint。",
+      "condition": "当前浏览器页面保真。桌面 WebKit 已处理核实无效的点击表达式。有效事件和真机紫色回退仍需原 HTTP use 的实际绘制状态。",
       "evidence": [
         "docs/evidence/svg-styles-native-matrix.json",
         "docs/evidence/svg-redirect-native-matrix.json"
@@ -958,7 +962,9 @@
       "decision": "current-browser live-page output",
       "decisionEvidence": "docs/evidence/svg-native-page-contract.json",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
-      "staticInheritance": "docs/evidence/pr427-inherited-paint-bd74405.json"
+      "staticInheritance": "docs/evidence/pr427-inherited-paint-bd74405.json",
+      "desktopClickTiming": "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
+      "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -974,7 +980,8 @@
       "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。活页面中的主文档探测可改变作者样式、使滚动从 91px 归零，需保留源状态的信号。",
       "evidence": [
         "docs/evidence/scrollbar-extension-probes.json",
-        "docs/evidence/pr81-original-scroll-preview.json"
+        "docs/evidence/pr81-original-scroll-preview.json",
+        "docs/evidence/pr408-webkit-gutter-088b0a8.json"
       ],
       "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
@@ -1664,7 +1671,7 @@
       "remaining": "physical iPhone Safari replay and HTTP/CORS"
     }
   ],
-  "currentMaintainerDrafts": [
+  "maintainerDraftsBeforeDesktopSVGIntegration": [
     {
       "pr": 674,
       "head": "e99a717952fab523d7ec857f32af78ebd724fca7",
@@ -1673,6 +1680,26 @@
       "remaining": "The physical iPhone fallback and WebKit event-driven SVG paint still differ from their native originals. The draft has test fixture merge conflicts against current master."
     }
   ],
+  "desktopBatchBasedOn088b0a8": {
+    "runtimeHead": "d15d6a184bc34e03976531cc847a5869ae8805bd",
+    "sourceTree": "d5f0d08d8cfc5046949c16e6d279216ca542f8f9",
+    "includesDraftHead": "e99a717952fab523d7ec857f32af78ebd724fca7",
+    "localVerification": {
+      "command": "pnpm run test:browser",
+      "exitCode": 0,
+      "umdSha256": "ebc0f5685e770701ee4adef286716b4d6ecb7d9834e23473fb9a3ddbef14eefd",
+      "coverage": {"passed": 3080, "skipped": 121},
+      "sourceBrowsers": {"passed": 2961, "skipped": 121},
+      "packageBrowsers": {"passed": 831, "skipped": 54}
+    },
+    "scopedFixes": [
+      "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
+      "docs/evidence/pr408-webkit-gutter-088b0a8.json",
+      "docs/evidence/pr504-responsive-selection/webkit-scrolled-phase-088b0a8.json",
+      "docs/evidence/pr451-webkit-fractional-root-088b0a8.json"
+    ],
+    "physicalReadback": "docs/evidence/iphone-088b0a8-pairing-check.json"
+  },
   "archiveBranchCleanup": {
     "masterAtDeletion": "40deabb264c5668025c7a3038d546b95288a1608",
     "retiredHead": "e842e84cf68493f39dcb76f0a879d02d174b3edb",

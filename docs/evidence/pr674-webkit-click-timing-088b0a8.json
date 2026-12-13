@@ -1,0 +1,525 @@
+{
+  "prs": [
+    427,
+    585,
+    674
+  ],
+  "scope": "Qualified desktop WebKit external SVG paint. Includes the original inactive sibling-set cases and one unresolved dashed event-base declaration. Valid event timing retains the existing dynamic guard.",
+  "baseline": {
+    "head": "088b0a850a54e37ac98d708309620e5a4967df81",
+    "umdSHA256": "30915fb701f72540a7a72990cc0bdc6d56ddf085537cffa0146a7b0072c3e4f7"
+  },
+  "draftHead": "e99a717952fab523d7ec857f32af78ebd724fca7",
+  "testedLocalMerge": "4adf9a2c1df52496ce3caf85416611a41222d516",
+  "testedCandidate": {
+    "head": "a21cf6944ed79868e75d2dc2e10f7e2e86f20d1d",
+    "umdSHA256": "16414c8c5f091a91beef0ad5fbf8720ac8c6a47cf3a4d2d9078cf617d08be675"
+  },
+  "parser": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "observations": [
+        {
+          "gesture": "trusted",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": true,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        },
+        {
+          "gesture": "synthetic",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": true,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        },
+        {
+          "gesture": "stepped-clock",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": true,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "observations": [
+        {
+          "gesture": "trusted",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": false,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        },
+        {
+          "gesture": "synthetic",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": false,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        },
+        {
+          "gesture": "stepped-clock",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": false,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "observations": [
+        {
+          "gesture": "trusted",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": true,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        },
+        {
+          "gesture": "synthetic",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": true,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        },
+        {
+          "gesture": "stepped-clock",
+          "starts": {
+            "hyphenated-id": false,
+            "explicit-offset": true,
+            "plain-id": true,
+            "implicit-target": true
+          }
+        }
+      ]
+    }
+  ],
+  "parserReference": "https://github.com/WebKit/WebKit/blob/main/Source/WebCore/svg/animation/SVGSMILElement.cpp#L369",
+  "sourcePaint": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "sourceStages": [
+        {
+          "stage": "before",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "ae5ade1dc5fc1202d9f11913a17027661f610265985d7c56e01aeb5caed23060",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-consumer",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "ae5ade1dc5fc1202d9f11913a17027661f610265985d7c56e01aeb5caed23060",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-exposed-rect-use",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "ae5ade1dc5fc1202d9f11913a17027661f610265985d7c56e01aeb5caed23060",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-local-control",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "ae5ade1dc5fc1202d9f11913a17027661f610265985d7c56e01aeb5caed23060",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "started-in-asset-document",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "ae5ade1dc5fc1202d9f11913a17027661f610265985d7c56e01aeb5caed23060",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "imperative-start-in-asset-document",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "ae5ade1dc5fc1202d9f11913a17027661f610265985d7c56e01aeb5caed23060",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        }
+      ],
+      "standaloneDependency": {
+        "before": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "after": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "separateDocument": true,
+        "imperativeStart": [
+          0,
+          0,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "sourceStages": [
+        {
+          "stage": "before",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "4413f9bd69d7769de8e64e0faa72c722cc5750695f806e91ab2cdb4eda909395",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-consumer",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "4413f9bd69d7769de8e64e0faa72c722cc5750695f806e91ab2cdb4eda909395",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-exposed-rect-use",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "4413f9bd69d7769de8e64e0faa72c722cc5750695f806e91ab2cdb4eda909395",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-local-control",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "4413f9bd69d7769de8e64e0faa72c722cc5750695f806e91ab2cdb4eda909395",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "started-in-asset-document",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "4413f9bd69d7769de8e64e0faa72c722cc5750695f806e91ab2cdb4eda909395",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "imperative-start-in-asset-document",
+          "nativeCenter": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "4413f9bd69d7769de8e64e0faa72c722cc5750695f806e91ab2cdb4eda909395",
+          "baselineDifferentChannels": 0,
+          "candidateDifferentChannels": 0
+        }
+      ],
+      "standaloneDependency": {
+        "before": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "after": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "separateDocument": true,
+        "imperativeStart": [
+          0,
+          0,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "sourceStages": [
+        {
+          "stage": "before",
+          "nativeCenter": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "91ac37c17b1d83a4e9dc4c155a238c83320c7ac5392562c6f0dd22c7ecf76291",
+          "baselineDifferentChannels": 800,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-consumer",
+          "nativeCenter": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "91ac37c17b1d83a4e9dc4c155a238c83320c7ac5392562c6f0dd22c7ecf76291",
+          "baselineDifferentChannels": 800,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-exposed-rect-use",
+          "nativeCenter": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "91ac37c17b1d83a4e9dc4c155a238c83320c7ac5392562c6f0dd22c7ecf76291",
+          "baselineDifferentChannels": 800,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "clicked-local-control",
+          "nativeCenter": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "91ac37c17b1d83a4e9dc4c155a238c83320c7ac5392562c6f0dd22c7ecf76291",
+          "baselineDifferentChannels": 800,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "started-in-asset-document",
+          "nativeCenter": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "91ac37c17b1d83a4e9dc4c155a238c83320c7ac5392562c6f0dd22c7ecf76291",
+          "baselineDifferentChannels": 800,
+          "candidateDifferentChannels": 0
+        },
+        {
+          "stage": "imperative-start-in-asset-document",
+          "nativeCenter": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "nativeScreenshotSHA256": "91ac37c17b1d83a4e9dc4c155a238c83320c7ac5392562c6f0dd22c7ecf76291",
+          "baselineDifferentChannels": 800,
+          "candidateDifferentChannels": 0
+        }
+      ],
+      "standaloneDependency": {
+        "before": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "after": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "separateDocument": true,
+        "imperativeStart": [
+          0,
+          0,
+          255,
+          255
+        ]
+      }
+    }
+  ],
+  "isolatedChecks": {
+    "sameWorkingTreeBaselineCancellationAndLifetimePassed": 18,
+    "candidateSourcePassed": 204,
+    "candidateThreeEngineBuiltPackagePassed": 6,
+    "validEventDifferentChannels": 800
+  },
+  "earlierCandidateResult": "Two WebKit cancellation GC assertions failed in the first implementation. The final implementation avoids introducing an await for ineligible SVGs and passed the same-working-tree comparison.",
+  "remaining": [
+    "Active event or per-instance animated fill is not observable with the available live paint signals.",
+    "The still unresolved SVG HTTP purple fallback on the physical iPhone remains separate."
+  ],
+  "rawReceiptSHA256": {
+    "baselineDraftComparison": "9b5d7898963b9eca19fb76c3178aa013fb43b9f705d7167810653b8e8542031b",
+    "qualifiedComparison": "8324c3f09bcff6ca14e0811e97908c7323dbe0c767e9b386edcd9336ea6a02c8",
+    "timingParser": "b1bc5f38320c652f1ac9ea58f3f46fa607fc589a8e7fd490d10e2710d689be3f",
+    "validEventControl": "9baf82f8a372f34d81ecc289db5ed3273a90f3850c55831836492c2a2536667b"
+  },
+  "validExplicitOffsetControl": [
+    {
+      "engine": "chromium",
+      "nativeConsumerUnchangedThroughGestures": true,
+      "localTrustedClickPositiveControl": true,
+      "standaloneDependency": {
+        "before": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "separateDocument": true,
+        "imperativeStart": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      "candidateDifferentChannels": [
+        0
+      ]
+    },
+    {
+      "engine": "firefox",
+      "nativeConsumerUnchangedThroughGestures": true,
+      "localTrustedClickPositiveControl": true,
+      "standaloneDependency": {
+        "before": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "after": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "separateDocument": true,
+        "imperativeStart": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      "candidateDifferentChannels": [
+        0
+      ]
+    },
+    {
+      "engine": "webkit",
+      "nativeConsumerUnchangedThroughGestures": true,
+      "localTrustedClickPositiveControl": true,
+      "standaloneDependency": {
+        "before": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "after": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "separateDocument": true,
+        "imperativeStart": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      "candidateDifferentChannels": [
+        800
+      ]
+    }
+  ]
+}

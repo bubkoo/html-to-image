@@ -1,0 +1,535 @@
+{
+  "issues": [
+    345,
+    81
+  ],
+  "prs": [
+    376,
+    407,
+    408
+  ],
+  "scope": {
+    "repaired": "Mac WebKit 27.2, top-level horizontal LTR, stable both-edges with both scrollbar axes occupied, an unzoomed viewport at zero visual offset, ordinary author clone geometry.",
+    "source": "No introduced source iframe. Compared original author DOM, selector-sensitive mutation records, scroll position, root/client/visual geometry, screenshot pixels, visible markers and frozen output before and after capture.",
+    "screenshot": "Playwright WebKit page PNG and a separately owner-filtered WindowServer PNG are kept distinct. The latter crops the physical viewport and samples its center pixels per CSS pixel. The native window includes scrollbar parts that the page PNG omits. The content-only raw RGBA gate excludes those tracks.",
+    "remaining": "The ordinary idle composited scrollbar and rounded OS window edge differ from the export at up to the recorded per-channel deltas. Older 4260 active thumb channel witness was kept as a separate boundary, with no pointer interaction in this replay. Single-sided WebKit gutters, RTL and a lone horizontal reservation continue on their prior paths."
+  },
+  "before": {
+    "head": "088b0a850a54e37ac98d708309620e5a4967df81",
+    "umdSHA256": "30915fb701f72540a7a72990cc0bdc6d56ddf085537cffa0146a7b0072c3e4f7"
+  },
+  "testedCandidate": {
+    "head": "bbc97c539557b667da56e840231e80bb790b4045",
+    "tree": "67e13ef480d2b68be598f50c9b5aaa342eaf62e3",
+    "umdSHA256": "d18e23d5093781613eaf49d072ce620e02f2455115b9deb892ec65927c320024",
+    "esmDocumentViewportSHA256": "084c028d05dab21789ba9c9d99ee00072e29227ee8d6ff36e3e69bd4038f7bd3"
+  },
+  "rawWindowPairsCSSDPR1": [
+    {
+      "variant": "old-window",
+      "direction": "ltr",
+      "sourceScroll": [
+        0,
+        0
+      ],
+      "nativeViewport": [
+        240,
+        120
+      ],
+      "sourceClient": [
+        220,
+        112,
+        0,
+        0
+      ],
+      "exportBefore": [
+        220,
+        112
+      ],
+      "exportAfter": [
+        240,
+        120
+      ],
+      "pageContentDifferenceAfter": 0,
+      "windowOverlapAfter": {
+        "dimensions": [
+          240,
+          120
+        ],
+        "shiftX": 0,
+        "difference": 23867,
+        "alpha": 163,
+        "over4": 3991,
+        "max": 255
+      },
+      "nativeWindowTrackPixels": 1538,
+      "nativePageTrackPixels": 0,
+      "beforeScreenshotSHA256": {
+        "fixture": "2cfc137f5de4f8dea3c22318c233985d9f377bef72a70689b472cfed4ab25e12",
+        "page": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+        "opaquePage": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+        "export": "327ac937e46a73b81248596b8076f8048f121eaea3652a7a33b615df9054910e",
+        "svg": "7b3811f830fbde0f6da4d414ed6a06825e25f2da311076a911376af4f72968f5",
+        "window": "00375a936ef9781b7982e6221101b2a6339e26e3bfb961ab9544071ca3797774"
+      },
+      "afterScreenshotSHA256": {
+        "fixture": "2cfc137f5de4f8dea3c22318c233985d9f377bef72a70689b472cfed4ab25e12",
+        "page": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+        "opaquePage": "fdb68e6c597c79d6db190a27d2d380e0dfa0dbe45594b06e532e003f976f6e3c",
+        "export": "ac5b779ce139f2067f1aff0f3d9ecb0061c4de69ca95f7e10635ad22b440662b",
+        "svg": "afa8252315e860cfd3c56f5fd3089990503ba01e53238c9db9c2b08d8bd7ade7",
+        "window": "00375a936ef9781b7982e6221101b2a6339e26e3bfb961ab9544071ca3797774"
+      }
+    },
+    {
+      "variant": "both",
+      "direction": "ltr",
+      "sourceScroll": [
+        45,
+        55
+      ],
+      "nativeViewport": [
+        240,
+        120
+      ],
+      "sourceClient": [
+        220,
+        112,
+        0,
+        0
+      ],
+      "exportBefore": [
+        220,
+        112
+      ],
+      "exportAfter": [
+        240,
+        120
+      ],
+      "pageContentDifferenceAfter": 0,
+      "windowOverlapAfter": {
+        "dimensions": [
+          240,
+          120
+        ],
+        "shiftX": 0,
+        "difference": 15265,
+        "alpha": 163,
+        "over4": 2277,
+        "max": 255
+      },
+      "nativeWindowTrackPixels": 1512,
+      "nativePageTrackPixels": 0,
+      "beforeScreenshotSHA256": {
+        "fixture": "5cfdc01cca8a2f2f0ba3be89c3ba956664ff8a67668ca6f7f08266cfe6da5c61",
+        "page": "729474165efe8c0b3c5c2c49c8bc0e65c1e8e317ceb0b0ea580c686eefbbf683",
+        "opaquePage": "729474165efe8c0b3c5c2c49c8bc0e65c1e8e317ceb0b0ea580c686eefbbf683",
+        "export": "0329a8fa6d7b4f37e85af87bb5d23c5984f6b8a749d46e69d92a2cccc4b1da2d",
+        "svg": "81fcf7a83f0e3d9609b67bd0d14e524f7cbb047151ce29df1781e507cc04c07f",
+        "window": "e20bd413b961c54f8304d56ac372b9ea02f7c756d31ce4cbc6465e189832e959"
+      },
+      "afterScreenshotSHA256": {
+        "fixture": "5cfdc01cca8a2f2f0ba3be89c3ba956664ff8a67668ca6f7f08266cfe6da5c61",
+        "page": "729474165efe8c0b3c5c2c49c8bc0e65c1e8e317ceb0b0ea580c686eefbbf683",
+        "opaquePage": "729474165efe8c0b3c5c2c49c8bc0e65c1e8e317ceb0b0ea580c686eefbbf683",
+        "export": "9d43471c93bdbcbf9db90b0643fd6b3e7af3bcf321209d5cfbced311fc16aad3",
+        "svg": "8473d8fcadfa1bb3aa688d62b9e4bb12e28a79005fba68abb5342b448dc0ba5b",
+        "window": "e20bd413b961c54f8304d56ac372b9ea02f7c756d31ce4cbc6465e189832e959"
+      }
+    },
+    {
+      "variant": "both",
+      "direction": "rtl",
+      "sourceScroll": [
+        -45,
+        55
+      ],
+      "nativeViewport": [
+        240,
+        120
+      ],
+      "sourceClient": [
+        220,
+        112,
+        0,
+        0
+      ],
+      "exportBefore": [
+        220,
+        112
+      ],
+      "exportAfter": [
+        220,
+        112
+      ],
+      "pageContentDifferenceAfter": 14070,
+      "windowOverlapAfter": {
+        "dimensions": [
+          220,
+          112
+        ],
+        "shiftX": 0,
+        "difference": 24648,
+        "alpha": 8,
+        "over4": 20285,
+        "max": 255
+      },
+      "nativeWindowTrackPixels": 1520,
+      "nativePageTrackPixels": 0,
+      "beforeScreenshotSHA256": {
+        "fixture": "d1a72dbfc286c2e374376c8db243f9aff2aa268b40696c1351e438fd2104aff5",
+        "page": "ac76925e5845eee0273b861044ac7f62a039733a8d1ee03a2315d46f83b20bb0",
+        "opaquePage": "ac76925e5845eee0273b861044ac7f62a039733a8d1ee03a2315d46f83b20bb0",
+        "export": "9b4a41b60c822bb1cc4107186aaf4120c325b7fca2a073eba919f3045e614d1b",
+        "svg": "b3913435d288bc939af5395271d77e6c300aa32eb6a60ab24b427b8fd2513321",
+        "window": "4370eb11f14f342d601f03a086165a6b761777578dedb38dd744c8f13dd11ee6"
+      },
+      "afterScreenshotSHA256": {
+        "fixture": "d1a72dbfc286c2e374376c8db243f9aff2aa268b40696c1351e438fd2104aff5",
+        "page": "ac76925e5845eee0273b861044ac7f62a039733a8d1ee03a2315d46f83b20bb0",
+        "opaquePage": "ac76925e5845eee0273b861044ac7f62a039733a8d1ee03a2315d46f83b20bb0",
+        "export": "9b4a41b60c822bb1cc4107186aaf4120c325b7fca2a073eba919f3045e614d1b",
+        "svg": "76817b095ec200b5fb09a56f8e7165ae554bf6fc6330d05d8facb209ff561066",
+        "window": "4370eb11f14f342d601f03a086165a6b761777578dedb38dd744c8f13dd11ee6"
+      }
+    },
+    {
+      "variant": "single20",
+      "direction": "ltr",
+      "sourceScroll": [
+        45,
+        55
+      ],
+      "nativeViewport": [
+        240,
+        120
+      ],
+      "sourceClient": [
+        220,
+        112,
+        0,
+        0
+      ],
+      "exportBefore": [
+        220,
+        112
+      ],
+      "exportAfter": [
+        220,
+        112
+      ],
+      "pageContentDifferenceAfter": 16605,
+      "windowOverlapAfter": {
+        "dimensions": [
+          220,
+          112
+        ],
+        "shiftX": 0,
+        "difference": 24226,
+        "alpha": 8,
+        "over4": 17226,
+        "max": 255
+      },
+      "nativeWindowTrackPixels": 2180,
+      "nativePageTrackPixels": 0,
+      "beforeScreenshotSHA256": {
+        "fixture": "b778c6fe22830be7be723a1cc0bf241e3a11bc459b8f3c23c2b6ba6e33705a57",
+        "page": "567d7d51a86e2f9276f105ea73e81985ebeb5dbfa248061aea654ddbe265e8e7",
+        "opaquePage": "567d7d51a86e2f9276f105ea73e81985ebeb5dbfa248061aea654ddbe265e8e7",
+        "export": "afc58ed0eab6995bf3aeb84655396a4118f7f88ad68c906df562af6f30d79ea2",
+        "svg": "1385151aa45c79cd0788c538041b83176bbe429df5f8b643d7cbcdf3b2b03cd7",
+        "window": "f08dde7a4e4461546fdb1b347453577ebdb296f4c84bdaef79b755933984eda0"
+      },
+      "afterScreenshotSHA256": {
+        "fixture": "b778c6fe22830be7be723a1cc0bf241e3a11bc459b8f3c23c2b6ba6e33705a57",
+        "page": "567d7d51a86e2f9276f105ea73e81985ebeb5dbfa248061aea654ddbe265e8e7",
+        "opaquePage": "567d7d51a86e2f9276f105ea73e81985ebeb5dbfa248061aea654ddbe265e8e7",
+        "export": "afc58ed0eab6995bf3aeb84655396a4118f7f88ad68c906df562af6f30d79ea2",
+        "svg": "4bbabb8f2d83390c0fbb44e2c6f67d1c169cedb6f453890ee92d670d33405b13",
+        "window": "f08dde7a4e4461546fdb1b347453577ebdb296f4c84bdaef79b755933984eda0"
+      }
+    },
+    {
+      "variant": "single20",
+      "direction": "rtl",
+      "sourceScroll": [
+        -45,
+        55
+      ],
+      "nativeViewport": [
+        240,
+        120
+      ],
+      "sourceClient": [
+        220,
+        112,
+        0,
+        0
+      ],
+      "exportBefore": [
+        220,
+        112
+      ],
+      "exportAfter": [
+        220,
+        112
+      ],
+      "pageContentDifferenceAfter": 16515,
+      "windowOverlapAfter": {
+        "dimensions": [
+          220,
+          112
+        ],
+        "shiftX": 0,
+        "difference": 29593,
+        "alpha": 8,
+        "over4": 28049,
+        "max": 255
+      },
+      "nativeWindowTrackPixels": 2188,
+      "nativePageTrackPixels": 0,
+      "beforeScreenshotSHA256": {
+        "fixture": "242150eaa4016d67c2abfa242e37d916ae37d26dccd35e3b041ebb341b7a4160",
+        "page": "f053d6d021f07aaa3fdca004bff8243f12b17a8c810ab5ac982772eb278b00cb",
+        "opaquePage": "f053d6d021f07aaa3fdca004bff8243f12b17a8c810ab5ac982772eb278b00cb",
+        "export": "0da359dd058c4115eb1722c4244a57d62e47912823e0c2681b3528a364273a5d",
+        "svg": "434d280be2bf0ab315acb0e5c338974ae09bfd561e4e2b2caa4e21bf214aae82",
+        "window": "10124e8b45a96948e69ac2cb673d1511fc918bb5ef3ae71493930dd9505fd785"
+      },
+      "afterScreenshotSHA256": {
+        "fixture": "242150eaa4016d67c2abfa242e37d916ae37d26dccd35e3b041ebb341b7a4160",
+        "page": "f053d6d021f07aaa3fdca004bff8243f12b17a8c810ab5ac982772eb278b00cb",
+        "opaquePage": "f053d6d021f07aaa3fdca004bff8243f12b17a8c810ab5ac982772eb278b00cb",
+        "export": "0da359dd058c4115eb1722c4244a57d62e47912823e0c2681b3528a364273a5d",
+        "svg": "8caec8808368f4eb318b351537bbe40a11bcd33ff14709f7e64a886ca14453c1",
+        "window": "10124e8b45a96948e69ac2cb673d1511fc918bb5ef3ae71493930dd9505fd785"
+      }
+    },
+    {
+      "variant": "auto",
+      "direction": "ltr",
+      "sourceScroll": [
+        45,
+        55
+      ],
+      "nativeViewport": [
+        240,
+        120
+      ],
+      "sourceClient": [
+        230,
+        112,
+        0,
+        0
+      ],
+      "exportBefore": [
+        240,
+        120
+      ],
+      "exportAfter": [
+        240,
+        120
+      ],
+      "pageContentDifferenceAfter": 0,
+      "windowOverlapAfter": {
+        "dimensions": [
+          240,
+          120
+        ],
+        "shiftX": 0,
+        "difference": 13097,
+        "alpha": 163,
+        "over4": 2325,
+        "max": 255
+      },
+      "nativeWindowTrackPixels": 1472,
+      "nativePageTrackPixels": 0,
+      "beforeScreenshotSHA256": {
+        "fixture": "772e814c246438684a6e74a19a4295e6e30cea250fea1640a7e70696c93966d4",
+        "page": "aa15b9494ea830f2e79d191b3ebbc6d4b4ec5892998113b30133ca7ee8f1e670",
+        "opaquePage": "aa15b9494ea830f2e79d191b3ebbc6d4b4ec5892998113b30133ca7ee8f1e670",
+        "export": "8d3fd1cad64ed90af0192e3e5c6a6ff9d678399ad31af82bd8e42ff55651dea3",
+        "svg": "c31616c01197145797f4019da21a109b8206dff7894b62766e112e8f4e262aa2",
+        "window": "b8b804cd40fb02699f3d79c68d921b940a0d29e22daf596c36f0bd8273350885"
+      },
+      "afterScreenshotSHA256": {
+        "fixture": "772e814c246438684a6e74a19a4295e6e30cea250fea1640a7e70696c93966d4",
+        "page": "aa15b9494ea830f2e79d191b3ebbc6d4b4ec5892998113b30133ca7ee8f1e670",
+        "opaquePage": "aa15b9494ea830f2e79d191b3ebbc6d4b4ec5892998113b30133ca7ee8f1e670",
+        "export": "8d3fd1cad64ed90af0192e3e5c6a6ff9d678399ad31af82bd8e42ff55651dea3",
+        "svg": "86f1956c6af57a4ed07ee2602ba33db4381bbd0a0f06866b62abcde886a64832",
+        "window": "b8b804cd40fb02699f3d79c68d921b940a0d29e22daf596c36f0bd8273350885"
+      }
+    },
+    {
+      "variant": "unoccupied",
+      "direction": "ltr",
+      "sourceScroll": [
+        45,
+        55
+      ],
+      "nativeViewport": [
+        240,
+        120
+      ],
+      "sourceClient": [
+        240,
+        120,
+        0,
+        0
+      ],
+      "exportBefore": [
+        240,
+        120
+      ],
+      "exportAfter": [
+        240,
+        120
+      ],
+      "pageContentDifferenceAfter": 0,
+      "windowOverlapAfter": {
+        "dimensions": [
+          240,
+          120
+        ],
+        "shiftX": 0,
+        "difference": 8853,
+        "alpha": 163,
+        "over4": 1234,
+        "max": 255
+      },
+      "nativeWindowTrackPixels": 0,
+      "nativePageTrackPixels": 0,
+      "beforeScreenshotSHA256": {
+        "fixture": "4cd4169fa19a115b20bb87fa790d666dc65e7a717b28f0454cc16f7db111e8c6",
+        "page": "0c7ce5ed5b262cc1476b8aad10a7d89a67b7afc2439809d0d444c6db1cedcd6a",
+        "opaquePage": "0c7ce5ed5b262cc1476b8aad10a7d89a67b7afc2439809d0d444c6db1cedcd6a",
+        "export": "0c7ce5ed5b262cc1476b8aad10a7d89a67b7afc2439809d0d444c6db1cedcd6a",
+        "svg": "7733a7dae3005dbc7310ae1b72cf4772455d192394fd3cf2f4fbd09ac1a8964a",
+        "window": "578e643cd856db65d36ae651bc1752bf7dc3733633ac9aa1e18df21d159b1a18"
+      },
+      "afterScreenshotSHA256": {
+        "fixture": "4cd4169fa19a115b20bb87fa790d666dc65e7a717b28f0454cc16f7db111e8c6",
+        "page": "0c7ce5ed5b262cc1476b8aad10a7d89a67b7afc2439809d0d444c6db1cedcd6a",
+        "opaquePage": "0c7ce5ed5b262cc1476b8aad10a7d89a67b7afc2439809d0d444c6db1cedcd6a",
+        "export": "0c7ce5ed5b262cc1476b8aad10a7d89a67b7afc2439809d0d444c6db1cedcd6a",
+        "svg": "a11a25d1697daec490257f4b05715dc34eaf3008cd7d881987a86e2b3606f9f7",
+        "window": "578e643cd856db65d36ae651bc1752bf7dc3733633ac9aa1e18df21d159b1a18"
+      }
+    }
+  ],
+  "dpr2NativeContentPairs": {
+    "version": "27.2",
+    "umdSHA256": "d18e23d5093781613eaf49d072ce620e02f2455115b9deb892ec65927c320024",
+    "rows": [
+      {
+        "bodyOverflow": false,
+        "dpr": 2,
+        "position": [
+          0,
+          0
+        ],
+        "client": [
+          220,
+          112
+        ],
+        "unchanged": true,
+        "native": [
+          480,
+          240
+        ],
+        "export": [
+          480,
+          240
+        ],
+        "different": 0
+      },
+      {
+        "bodyOverflow": false,
+        "dpr": 2,
+        "position": [
+          45,
+          55
+        ],
+        "client": [
+          220,
+          112
+        ],
+        "unchanged": true,
+        "native": [
+          480,
+          240
+        ],
+        "export": [
+          480,
+          240
+        ],
+        "different": 0
+      },
+      {
+        "bodyOverflow": false,
+        "dpr": 2,
+        "position": [
+          237,
+          222
+        ],
+        "client": [
+          220,
+          112
+        ],
+        "unchanged": true,
+        "native": [
+          480,
+          240
+        ],
+        "export": [
+          480,
+          240
+        ],
+        "different": 0
+      },
+      {
+        "bodyOverflow": true,
+        "dpr": 2,
+        "position": [
+          45,
+          55
+        ],
+        "client": [
+          220,
+          112
+        ],
+        "unchanged": true,
+        "native": [
+          480,
+          240
+        ],
+        "export": [
+          480,
+          240
+        ],
+        "different": 0
+      }
+    ]
+  },
+  "checks": {
+    "webkitBefore": "3 failed because export was 220×112 where 240×120 was required",
+    "threeEngineSourceAfter": {
+      "passed": 141,
+      "skipped": 39
+    },
+    "threeEngineBuiltAfter": {
+      "passed": 126,
+      "skipped": 48,
+      "newWebKitEsm": 2,
+      "newWebKitUmd": 2
+    },
+    "static": [
+      "eslint selected files",
+      "browser test tsc",
+      "ESM/CJS/UMD build",
+      "git diff --check"
+    ]
+  },
+  "rawSummarySHA256": "f5d5bede0081ee281d0d0f003f6f5bb371b189c83a239e4db4d6b49e10ab883e"
+}
