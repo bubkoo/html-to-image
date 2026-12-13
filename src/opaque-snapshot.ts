@@ -10,6 +10,7 @@ import {
   safeDensityRules,
 } from './snapshot-density.js'
 import { supportedSafari272 } from './webkit-fractional-grid.js'
+import { matchVideoRaster, type VideoRaster } from './webkit-video-raster.js'
 
 const htmlNS = 'http://www.w3.org/1999/xhtml'
 const svgNS = 'http://www.w3.org/2000/svg'
@@ -271,9 +272,11 @@ function inspectOpaqueSnapshot(
     rulesSafe: boolean,
     densityRulesSafe: boolean,
     transparent: boolean,
+    videoFrame: HTMLImageElement | undefined,
   ) => void,
   checkDensity = false,
   checkTransparent = false,
+  videoRaster?: VideoRaster,
 ) {
   if (!svg) return false
   let parserStyle: HTMLStyleElement | undefined
@@ -290,16 +293,19 @@ function inspectOpaqueSnapshot(
       !coversViewport(root, width, height)
     )
       return false
+    const videoFrame = videoRaster && matchVideoRaster(root, videoRaster)
     if (
       root.querySelector(
-        'img,canvas,video,audio,iframe,object,embed,link,script',
+        'canvas,video,audio,iframe,object,embed,link,script',
       ) ||
+      (!videoFrame && root.querySelector('img')) ||
       Array.from(root.querySelectorAll('*')).some(
         (node) => node.namespaceURI !== htmlNS,
       )
     )
       return false
     const styles = Array.from(svg.querySelectorAll('style'))
+    if (videoFrame && styles.length) return false
     const parserDocument = document.implementation.createHTMLDocument()
     parserStyle = parserDocument.createElement('style')
     parserDocument.head.append(parserStyle)
@@ -336,12 +342,14 @@ function inspectOpaqueSnapshot(
           rulesSafe,
           densityRulesSafe,
           transparent,
+          videoFrame,
         )
       } catch {
         // Optional private normalization cannot weaken the coverage proof.
       }
     }
-    return validStyles && opaqueBackground
+    // If the dense probe fails, an image keeps its ordinary canvas context.
+    return validStyles && opaqueBackground && !videoFrame
   } catch {
     return false
   } finally {
@@ -371,6 +379,7 @@ export function prepareRasterSnapshot(
   nativeRatio = 0,
   fillScaledViewport = false,
   videoViewport?: { width: number; height: number },
+  videoRaster?: VideoRaster,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
@@ -379,17 +388,26 @@ export function prepareRasterSnapshot(
   const serialize = (svg: Element) =>
     source.slice(0, source.indexOf(',') + 1) +
     encodeURIComponent(new XMLSerializer().serializeToString(svg))
+  const sameDimensions = canvasWidth === width && canvasHeight === height
   const eligible =
     source.length <= 1_000_000 &&
     [1, 2, 3].includes(pixelRatio) &&
-    canvasWidth === width &&
-    canvasHeight === height
+    sameDimensions
+  // The dense video viewport decodes the compact frame, not the original
+  // full-resolution PNG. Bound what the private decoder will receive.
+  const videoEligible =
+    !!videoRaster &&
+    sameDimensions &&
+    source.length -
+      videoRaster.source.length +
+      encodeURIComponent(videoRaster.bitmap).length <=
+      1_000_000
   const boundedNativeViewport =
     width * nativeRatio <= 2048 &&
     height * nativeRatio <= 2048 &&
     width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const densityEligible =
-    eligible &&
+    (eligible || videoEligible) &&
     [2, 3].includes(nativeRatio) &&
     (pixelRatio === 1 || pixelRatio === nativeRatio) &&
     boundedNativeViewport
@@ -449,8 +467,9 @@ export function prepareRasterSnapshot(
     coverageEligible ? svg : undefined,
     width,
     height,
-    eligible
-      ? (svg, root, rulesSafe, densityRulesSafe, transparent) => {
+    eligible || videoEligible
+      ? (svg, root, rulesSafe, densityRulesSafe, transparent, videoFrame) => {
+          if (!eligible && !videoFrame) return
           if (
             transparent &&
             roundedReadback &&
@@ -459,16 +478,25 @@ export function prepareRasterSnapshot(
             hasRoundedSolidFills(root)
           )
             readFrequently = true
-          if (!transparent && normalizeInsetShadows(svg, root, rulesSafe)) {
+          if (
+            !videoFrame &&
+            !transparent &&
+            normalizeInsetShadows(svg, root, rulesSafe)
+          ) {
             normalizeRaster = true
             return
           }
           if (
             !densityEligible ||
             (transparent && !transparentDensity) ||
-            !canScaleSnapshot(root, densityRulesSafe, transparent)
+            !canScaleSnapshot(root, densityRulesSafe, transparent, videoFrame)
           )
             return
+          if (videoFrame && videoRaster) {
+            videoFrame.setAttribute('src', videoRaster.bitmap)
+            videoFrame.style.setProperty('object-fit', 'fill')
+            videoFrame.style.setProperty('object-position', '50% 50%')
+          }
           denseSource = scaleViewport(
             svg,
             svg.querySelector('foreignObject')!,
@@ -478,11 +506,13 @@ export function prepareRasterSnapshot(
       : undefined,
     densityEligible,
     transparentDensity || roundedReadback,
+    transparentDensity && videoEligible ? videoRaster : undefined,
   )
   if (
     svg &&
     coverageEligible &&
     !denseSource &&
+    eligible &&
     densityEligible &&
     pixelRatio === nativeRatio &&
     macSafari &&

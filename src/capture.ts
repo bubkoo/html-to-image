@@ -11,6 +11,11 @@ import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
 import { prepareRasterSnapshot } from './opaque-snapshot.js'
+import {
+  selectVideoRaster,
+  takeVideoRaster,
+  type VideoRaster,
+} from './webkit-video-raster.js'
 import { sourceWebKitRatio, useWebKitGrid } from './webkit-fractional-grid.js'
 import {
   readScrollbarPixels,
@@ -95,6 +100,7 @@ export async function createCapture(
       }
 
       task.stage('clone')
+      selectVideoRaster(source, options, width, height, nativeRatio, pixelRatio)
       rootLayout = html ? prepareRootLayout(source, viewport) : undefined
       const root = (await cloneNode(
         source,
@@ -167,6 +173,7 @@ export async function createCapture(
             ? undefined
             : dimensions.legacyVideoViewport,
           insetScrollbarShadow: styles.insetScrollbarShadow,
+          videoRaster: takeVideoRaster(options),
         },
         options,
         task,
@@ -178,6 +185,7 @@ export async function createCapture(
     release()
     throw error
   } finally {
+    takeVideoRaster(options)
     disposeMarginCascade(rootLayout?.cascade)
     disposeContentVisibility(rootLayout?.visibility)
   }
@@ -193,6 +201,7 @@ interface Snapshot {
   readonly nativeRatio: number
   readonly legacyVideoViewport?: { width: number; height: number }
   readonly insetScrollbarShadow: boolean
+  readonly videoRaster?: VideoRaster
 }
 
 function fromSnapshot(
@@ -213,6 +222,7 @@ function fromSnapshot(
     insetScrollbarShadow,
   } = snapshot
   let svg: string | null = snapshot.svg
+  let videoRaster = snapshot.videoRaster
   // The snapshot retains serialized content, never the live source tree.
   let raster: Promise<HTMLCanvasElement> | undefined
   let disposed = false
@@ -273,7 +283,9 @@ function fromSnapshot(
           nativeRatio,
           fillScaledViewport,
           videoViewport,
+          autoScaled ? undefined : videoRaster,
         )
+        videoRaster = undefined
         const rasterSource =
           prepared.denseSource && (await useWebKitGrid(nativeRatio)) === true
             ? prepared.denseSource
@@ -426,6 +438,7 @@ function fromSnapshot(
       if (disposed) return
       disposed = true
       svg = null
+      videoRaster = undefined
       raster = undefined
       task.dispose()
       release()

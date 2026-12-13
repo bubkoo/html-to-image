@@ -139,13 +139,14 @@ function hasStableRasterGeometry(
   rulesSafe: boolean,
   transparent: boolean,
   requireFractionalGeometry: boolean,
+  videoFrame?: HTMLImageElement,
 ) {
   const rootImage = root.localName === 'img'
   if (
     !rulesSafe ||
     (!rootImage &&
       root.style.position !== 'absolute' &&
-      !(transparent && root.style.position === 'relative'))
+      !((transparent || videoFrame) && root.style.position === 'relative'))
   )
     return false
   let fractionalGeometry = false
@@ -178,6 +179,7 @@ function hasStableRasterGeometry(
       Array.from(style).includes('all') ||
       responsive.test(node.getAttribute('style') || '') ||
       (!image &&
+        node !== videoFrame &&
         ![
           'div',
           'span',
@@ -252,7 +254,12 @@ function hasStableRasterGeometry(
           name.startsWith('--') ||
           (name.includes('radius') &&
             !/^(?:0(?:px|%)?\s*)*$/.test(value(name)) &&
-            !(transparent && index > 0 && radiusPixels.test(value(name)))) ||
+            !(
+              transparent &&
+              node !== videoFrame &&
+              index > 0 &&
+              radiusPixels.test(value(name))
+            )) ||
           responsive.test(value(name)) ||
           (!(
             /^corner-.*-shape$/.test(name) && value(name) === 'superellipse(1)'
@@ -332,8 +339,9 @@ export function canScaleSnapshot(
   root: HTMLElement,
   rulesSafe: boolean,
   transparent = false,
+  videoFrame?: HTMLImageElement,
 ) {
-  return hasStableRasterGeometry(root, rulesSafe, transparent, true)
+  return hasStableRasterGeometry(root, rulesSafe, transparent, true, videoFrame)
 }
 
 function isStillBitmap(source: string) {

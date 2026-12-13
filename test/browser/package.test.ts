@@ -71,6 +71,83 @@ import { readFile } from 'node:fs/promises'
   })
 })
 
+test.describe('Video raster at native DPR2', () => {
+  test.use({ deviceScaleFactor: 2 })
+  ;(['ESM', 'UMD'] as const).forEach((format) => {
+    test(`built ${format} preserves native video sampling without rewriting SVG`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.route(
+        /\/test\/browser\/video-raster\.(webm|mp4)$/,
+        async (route) => {
+          const extension = route.request().url().split('.').pop()
+          await route.fulfill({
+            body: await readFile(`test/resources/video/flower.${extension}`),
+            contentType: `video/${extension}`,
+          })
+        },
+      )
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const nativeDesktop =
+        browserName === 'webkit' && process.platform === 'darwin'
+      await page.exposeFunction('readNativeVideoGrid', async (id: string) =>
+        (
+          await page
+            .locator('#' + id)
+            .screenshot({ scale: 'device', omitBackground: nativeDesktop })
+        ).toString('base64'),
+      )
+      const rows = await page.evaluate(async (format) => {
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+          readNativeVideoGrid: (id: string) => Promise<string>
+        }
+        const endpoint = '/es/index.js'
+        const api =
+          format === 'ESM'
+            ? await import(/* @vite-ignore */ endpoint)
+            : browser.htmlToImage
+        const fixtureURL = '/test/browser/fixtures/video-raster-grid.mjs'
+        const { checkVideoRasterGrid } = await import(
+          /* @vite-ignore */ fixtureURL
+        )
+        return checkVideoRasterGrid(
+          api,
+          '/test/browser/video-raster',
+          browser.readNativeVideoGrid,
+        )
+      }, format)
+      const nativeModes = [
+        'horizontal-cover',
+        'vertical-cover',
+        'contain',
+        'fill',
+        'transparent',
+      ]
+      for (let index = 0; index < rows.length; index += 1) {
+        const row = rows[index]
+        expect(row, row.name).toMatchObject({
+          unchanged: true,
+          unchangedMedia: true,
+          fullFrame: true,
+        })
+        expect(row.publicGeometry, row.name).toEqual([
+          '0 0 240 170',
+          row.name === 'vertical-cover' ? '93.5px' : '131.5px',
+          row.name === 'custom-position' ? '20% 25%' : '83% 19%',
+        ])
+        if (nativeDesktop && nativeModes.includes(row.name)) {
+          expect(row.nativeReplayDifference, row.name).toBeGreaterThan(0)
+          expect(row.nativeDifference, row.name).toBe(0)
+        } else expect(row.replayDifference, row.name).toBe(0)
+      }
+    })
+  })
+})
+
 ;[1, 2].forEach((dpr) => {
   test.describe('Desktop transparent pixel grid at DPR' + dpr, () => {
     test.use({ deviceScaleFactor: dpr })

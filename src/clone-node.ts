@@ -23,6 +23,7 @@ import { getMimeType } from './mimes.js'
 import { resourceToDataURL } from './dataurl.js'
 import { rememberResponsiveImage } from './embed-images.js'
 import { getTask } from './task.js'
+import { freezeVideoRaster } from './webkit-video-raster.js'
 import { embedSVGReferences, getSVGReference } from './svg-references.js'
 import { cloneScrollState } from './clone-scroll.js'
 import { normalizeDocumentViewport } from './document-viewport.js'
@@ -101,6 +102,7 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
       readDOMProperty(canvas, 'height'),
     )
     const dataURL = readDOMMethod(canvas, 'toDataURL')()
+    freezeVideoRaster(video, options, dataURL)
     return createImage(dataURL, options)
   }
 
