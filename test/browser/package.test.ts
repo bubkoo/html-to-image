@@ -2855,12 +2855,20 @@ const documentViewportCases = [
         { gutter, direction, verticalOverflow: true, bodyOverflow: false },
       ]),
     ),
-    ...['ltr', 'rtl'].map((direction) => ({
-      gutter: 'stable both-edges',
-      direction,
-      verticalOverflow: true,
-      bodyOverflow: true,
-    })),
+    ...['ltr', 'rtl'].flatMap((direction) => [
+      {
+        gutter: 'stable both-edges',
+        direction,
+        verticalOverflow: true,
+        bodyOverflow: true,
+      },
+      {
+        gutter: 'stable',
+        direction,
+        verticalOverflow: false,
+        bodyOverflow: true,
+      },
+    ]),
     ...['ltr', 'rtl'].flatMap((direction) =>
       ['stable', 'stable both-edges'].flatMap((gutter) =>
         [false, true].map((oppositeBodyDirection) => ({
@@ -2889,10 +2897,16 @@ const documentViewportCases = [
     }) => {
       const webKitGutter =
         browserName === 'webkit' &&
-        (gutter === 'stable' || gutter === 'stable both-edges') &&
-        verticalOverflow
+        (gutter === 'stable' ||
+          (verticalOverflow
+            ? gutter === 'stable both-edges'
+            : gutter === 'auto'))
+      const chromiumGutter =
+        browserName === 'chromium' &&
+        horizontalOverflow &&
+        (verticalOverflow || !bodyOverflow)
       test.skip(
-        !webKitGutter && (browserName !== 'chromium' || !horizontalOverflow),
+        !webKitGutter && !chromiumGutter,
         'Top-level scrollbar geometry',
       )
       const fixtureURL =
@@ -2957,7 +2971,10 @@ const documentViewportCases = [
       const png = (
         await page.screenshot({ scale: 'css', omitBackground: webKitGutter })
       ).toString('base64')
-      const contentLeft = gutter === 'stable' && direction === 'ltr' ? 0 : 10
+      const contentLeft =
+        !verticalOverflow || (gutter === 'stable' && direction === 'ltr')
+          ? 0
+          : 10
       const result = await page.evaluate(
         async ({ fixtureURL, format, png, contentOnly }) => {
           const endpoint = '/es/index.js'

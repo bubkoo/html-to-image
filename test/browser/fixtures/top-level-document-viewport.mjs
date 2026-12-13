@@ -21,6 +21,11 @@ export function topLevelViewportMarkup(
   const contentWidth = horizontalOverflow ? 450 : 184
   const contentHeight = verticalOverflow ? 320 : 75
   const markerTop = verticalOverflow ? 103 : 40
+  // Keep the horizontal fixture overflowing in the root's inline direction.
+  const mainOffset =
+    oppositeBodyDirection && horizontalOverflow && !verticalOverflow
+      ? `left:${direction === 'rtl' ? -224 : 224}px;`
+      : ''
   return `<!doctype html><html dir="${direction}"><meta charset="utf-8"><style>
     html { overflow: ${bodyOverflow ? 'visible' : 'auto'}; scrollbar-gutter: ${gutter}; ${hideScrollbars ? 'scrollbar-width: none;' : ''} }
     body { margin: 7px; background: #ddee88; ${bodyDirection}${bodyOverflow ? 'overflow: auto;' : ''} }
@@ -30,7 +35,7 @@ export function topLevelViewportMarkup(
     ::-webkit-scrollbar-thumb { background: #888; }
     ::-webkit-scrollbar-corner { background: #94469f; }
   </style>
-  <main style="width:${contentWidth}px;height:${contentHeight}px;position:relative;background:#3a60a3">
+  <main style="width:${contentWidth}px;height:${contentHeight}px;position:relative;${mainOffset}background:#3a60a3">
     <div style="position:absolute;top:25px;width:${contentWidth}px;height:18px;background:#087a58"></div>
     <div style="position:absolute;top:0;${direction === 'rtl' ? 'right' : 'left'}:93px;width:20px;height:100%;background:#ccc300"></div>
     <div style="position:absolute;left:4px;bottom:7px;width:20px;height:8px;background:#ff00bb"></div>
@@ -46,11 +51,12 @@ export async function scrollTopLevelViewport(
   verticalOverflow,
   atInlineEnd = false,
   horizontalOverflow = true,
+  horizontalOffset,
 ) {
   const root = view.document.documentElement
   const rtl = root.dir === 'rtl'
   const offsetX = atInlineEnd ? (rtl ? 0 : 100000) : rtl ? -45 : 45
-  const scrollX = horizontalOverflow ? offsetX : 0
+  const scrollX = horizontalOverflow ? (horizontalOffset ?? offsetX) : 0
   const scrollY = verticalOverflow ? (atInlineEnd ? 100000 : 55) : 0
   view.scrollTo(scrollX, scrollY)
   await new Promise((resolve) =>
@@ -61,7 +67,8 @@ export async function scrollTopLevelViewport(
     view.innerWidth !== viewportSize.width ||
     view.innerHeight !== viewportSize.height ||
     (!horizontalOverflow && root.scrollWidth !== root.clientWidth) ||
-    (!atInlineEnd && (view.scrollX !== scrollX || view.scrollY !== scrollY))
+    ((!atInlineEnd || horizontalOffset != null) &&
+      (view.scrollX !== scrollX || view.scrollY !== scrollY))
   ) {
     throw new Error(
       'Expected the fixture to occupy and scroll a top-level viewport',
@@ -163,25 +170,32 @@ export async function checkUnoccupiedViewport(
       false,
       direction === 'ltr' ? [58, 96, 163, 255] : undefined,
     )
-    const svg = await api.toSvg(source, {
-      onCloneNode(node, clone) {
-        if (node !== source) return
-        clone.style.setProperty('width', '173px', 'important')
-        clone.style.setProperty('height', '91px', 'important')
-      },
-    })
-    const copy = new DOMParser()
-      .parseFromString(
-        decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
-        'image/svg+xml',
-      )
-      .querySelector('html')
-    return {
-      ...result,
-      callbackSize: [copy.style.width, copy.style.height],
-      callbackPriority: copy.style.getPropertyPriority('width'),
-    }
+    const { callbackSize, callbackPriority } = await checkViewportCloneOverride(
+      api,
+      source,
+    )
+    return { ...result, callbackSize, callbackPriority }
   } finally {
     frame.remove()
+  }
+}
+
+export async function checkViewportCloneOverride(api, source) {
+  const svg = await api.toSvg(source, {
+    onCloneNode(node, clone) {
+      if (node !== source) return
+      clone.style.setProperty('width', '173px', 'important')
+      clone.style.setProperty('height', '91px', 'important')
+    },
+  })
+  const image = new DOMParser().parseFromString(
+    decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+    'image/svg+xml',
+  ).documentElement
+  const copy = image.querySelector('html')
+  return {
+    callbackSize: [copy.style.width, copy.style.height],
+    callbackPriority: copy.style.getPropertyPriority('width'),
+    viewport: [image.getAttribute('width'), image.getAttribute('height')],
   }
 }

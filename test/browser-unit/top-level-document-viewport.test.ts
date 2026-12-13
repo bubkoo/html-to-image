@@ -97,8 +97,8 @@ test
       supportedSafari272(),
   )
   .each(
-    ['ltr', 'rtl'].flatMap((direction) =>
-      ['stable', 'stable both-edges'].flatMap((gutter) => [
+    ['ltr', 'rtl'].flatMap((direction) => [
+      ...['stable', 'stable both-edges'].flatMap((gutter) => [
         ...[
           { atInlineEnd: false, bodyOverflow: false },
           { atInlineEnd: true, bodyOverflow: false },
@@ -106,6 +106,7 @@ test
         ].map((scroll) => ({
           direction,
           gutter,
+          verticalOverflow: true,
           horizontalOverflow: true,
           oppositeBodyDirection: false,
           ...scroll,
@@ -114,6 +115,7 @@ test
           [false, true].map((oppositeBodyDirection) => ({
             direction,
             gutter,
+            verticalOverflow: true,
             horizontalOverflow: false,
             atInlineEnd: false,
             bodyOverflow,
@@ -121,14 +123,31 @@ test
           })),
         ),
       ]),
-    ),
+      ...[
+        {},
+        { atInlineEnd: true },
+        { bodyOverflow: true },
+        { gutter: 'auto' },
+        { oppositeBodyDirection: true },
+      ].map((variant) => ({
+        direction,
+        gutter: 'stable',
+        verticalOverflow: false,
+        horizontalOverflow: true,
+        atInlineEnd: false,
+        bodyOverflow: false,
+        oppositeBodyDirection: false,
+        ...variant,
+      })),
+    ]),
   )(
-  'WebKit top-level $direction with $gutter gutter, end $atInlineEnd, body overflow $bodyOverflow, horizontal overflow $horizontalOverflow and opposite body direction $oppositeBodyDirection',
+  'WebKit top-level $direction with $gutter gutter, end $atInlineEnd, body overflow $bodyOverflow, vertical overflow $verticalOverflow, horizontal overflow $horizontalOverflow and opposite body direction $oppositeBodyDirection',
   async ({
     direction,
     gutter,
     atInlineEnd,
     bodyOverflow,
+    verticalOverflow,
     horizontalOverflow,
     oppositeBodyDirection,
   }) => {
@@ -142,7 +161,7 @@ test
       popup.document.write(
         fixture.topLevelViewportMarkup(
           gutter,
-          true,
+          verticalOverflow,
           direction,
           false,
           bodyOverflow,
@@ -151,30 +170,46 @@ test
         ),
       )
       popup.document.close()
+      const root = popup.document.documentElement
+      const horizontalOffset =
+        !verticalOverflow && atInlineEnd
+          ? (direction === 'rtl' ? -1 : 1) *
+            (root.scrollWidth - root.clientWidth)
+          : undefined
       await fixture.scrollTopLevelViewport(
         popup,
-        true,
+        verticalOverflow,
         atInlineEnd,
         horizontalOverflow,
+        horizontalOffset,
       )
       const single = gutter === 'stable'
-      expect(popup.document.documentElement.clientWidth).toBe(
-        single ? 230 : 220,
+      expect(root.clientWidth).toBe(
+        !verticalOverflow ? 240 : single ? 230 : 220,
       )
-      expect(popup.document.documentElement.clientHeight).toBe(
-        horizontalOverflow ? 112 : 120,
-      )
+      expect(root.clientHeight).toBe(horizontalOverflow ? 112 : 120)
+      if (!verticalOverflow) {
+        expect(root.scrollWidth).toBe(457)
+        expect(root.scrollHeight).toBe(112)
+        if (single && !oppositeBodyDirection && !bodyOverflow && !atInlineEnd)
+          expect(await fixture.checkViewportCloneOverride(api, root)).toEqual({
+            callbackSize: ['173px', '91px'],
+            callbackPriority: 'important',
+            viewport: ['240', '112'],
+          })
+      }
+      const mixedHorizontal = !verticalOverflow && oppositeBodyDirection
       const png = await commands.topLevelViewport(name)
       expect(
         await fixture.compareTopLevelViewport(
           api,
           popup,
           png,
-          single && direction === 'ltr' ? 0 : 10,
+          !verticalOverflow || (single && direction === 'ltr') ? 0 : 10,
         ),
       ).toEqual({
-        size: [240, 120],
-        differentChannels: 0,
+        size: [240, mixedHorizontal ? 112 : 120],
+        differentChannels: mixedHorizontal ? null : 0,
         sourceUnchanged: true,
       })
     } finally {

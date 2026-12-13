@@ -146,17 +146,23 @@ export function prepareDocumentViewport(
   // direction, including when the body has a different direction.
   const noHorizontalRange =
     height === clientHeight && scrollWidth === clientWidth && scrollX === 0
+  const noVerticalRange =
+    width === clientWidth && scrollHeight === clientHeight && scrollY === 0
+  const sameDirectionWithHorizontalScrollbar =
+    height > clientHeight &&
+    scrollWidth > clientWidth &&
+    bodyValue('direction') === direction
   const macWebKitClassicViewport =
     topLevel &&
     stable &&
     initialLeft === 0 &&
     contentWidth === clientWidth &&
-    width > clientWidth &&
-    scrollHeight > clientHeight &&
-    (noHorizontalRange ||
-      (bodyValue('direction') === direction &&
-        height > clientHeight &&
-        scrollWidth > clientWidth)) &&
+    ((width > clientWidth &&
+      scrollHeight > clientHeight &&
+      (noHorizontalRange || sameDirectionWithHorizontalScrollbar)) ||
+      (gutter === 'stable' &&
+        noVerticalRange &&
+        sameDirectionWithHorizontalScrollbar)) &&
     visualViewport &&
     readDOMProperty(visualViewport, 'scale') === 1 &&
     readDOMProperty(visualViewport, 'offsetLeft') === 0 &&
