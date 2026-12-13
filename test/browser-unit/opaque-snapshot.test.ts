@@ -15,6 +15,7 @@ const modes = [
   'callback-important-rule',
   'callback-variable',
   'callback-clip',
+  'callback-legacy-clip',
   'callback-zoom',
   'callback-image',
 ] as const
@@ -180,6 +181,8 @@ test.each(modes)(
         root.style.backgroundColor = 'var(--author-background)'
       }
       if (mode === 'callback-clip') root.style.clipPath = 'inset(8px)'
+      if (mode === 'callback-legacy-clip')
+        root.style.clip = 'rect(8px, 24px, 24px, 8px)'
       if (mode === 'callback-zoom') root.style.zoom = '2'
       if (mode === 'callback-image') {
         const image = root.ownerDocument.createElement('img')
@@ -285,6 +288,19 @@ test.each(modes)(
         }
         expect(Array.from(actual.data)).toEqual(Array.from(expectedRGBA))
       } else expect(differentChannels).toBe(0)
+      if (mode === 'callback-legacy-clip') {
+        const expectedAlpha = Uint8ClampedArray.from(
+          { length: 40 * 40 },
+          (_, index) => {
+            const x = index % 40,
+              y = Math.floor(index / 40)
+            return x >= 8 && x < 24 && y >= 8 && y < 24 ? 255 : 0
+          },
+        )
+        expect(actual.data.filter((_, index) => index % 4 === 3)).toEqual(
+          expectedAlpha,
+        )
+      }
       const alpha = (x: number, y: number) => actual.data[4 * (y * 40 + x) + 3]
       if (
         [

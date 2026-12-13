@@ -9,7 +9,13 @@ const png = (image) => {
   canvas.getContext('2d').putImageData(image, 0, 0)
   return canvas.toDataURL().split(',')[1]
 }
-export async function checkSVGResponseURLs(api, cacheBust, readNative, record) {
+export async function checkSVGResponseURLs(
+  api,
+  cacheBust,
+  readNative,
+  record,
+  aliasFirst = false,
+) {
   const policy = await readNativeSVGFixturePolicy()
   const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (value) =>
     value.toString(16).padStart(2, '0'),
@@ -26,7 +32,10 @@ export async function checkSVGResponseURLs(api, cacheBust, readNative, record) {
   root.id = 'svg-response-' + id
   root.style.cssText = 'display:flex;width:100px;height:20px;background:white'
   const uses = []
-  ;['assets/sprite.svg', 'entry.svg', 'chain.svg'].forEach((path) => {
+  const paths = aliasFirst
+    ? ['entry.svg', 'assets/sprite.svg', 'chain.svg']
+    : ['assets/sprite.svg', 'entry.svg', 'chain.svg']
+  paths.forEach((path) => {
     const svg = document.createElementNS(ns, 'svg'),
       use = document.createElementNS(ns, 'use')
     svg.setAttribute('width', '20')
@@ -96,7 +105,7 @@ export async function checkSVGResponseURLs(api, cacheBust, readNative, record) {
       : null
     const actualDifferentChannels = difference(expected, actual)
     await record?.({
-      kind: 'svg-response-urls-' + cacheBust,
+      kind: 'svg-response-urls-' + (aliasFirst ? 'alias-first' : cacheBust),
       policy,
       requests,
       sourceUnchanged,
@@ -122,7 +131,14 @@ export async function checkSVGResponseURLs(api, cacheBust, readNative, record) {
           actualDifferentChannels +
           ' channels',
       )
-    return { sourceUnchanged, fullPixelMatch: true, requests }
+    return {
+      sourceUnchanged,
+      fullPixelMatch: true,
+      requests,
+      requestedImages: requests
+        .filter((request) => request.kind === 'image')
+        .map((request) => new URL(request.url).pathname.slice(base.length)),
+    }
   } finally {
     capture?.dispose()
     renderer.dispose()

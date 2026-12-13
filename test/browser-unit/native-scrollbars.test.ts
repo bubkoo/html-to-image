@@ -8,6 +8,7 @@ const cases = [
   'legacy-scrolled',
   'legacy-orientation-zero',
   'legacy-orientation-scrolled',
+  'legacy-quoted-orientation-scrolled',
   'legacy-track-piece-zero',
   'legacy-track-piece-scrolled',
   'legacy-cascade-scrolled',

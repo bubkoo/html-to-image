@@ -4,6 +4,7 @@ export const nativeScrollbarCases = [
   'legacy-scrolled',
   'legacy-orientation-zero',
   'legacy-orientation-scrolled',
+  'legacy-quoted-orientation-scrolled',
   'legacy-track-piece-zero',
   'legacy-track-piece-scrolled',
   'legacy-cascade-scrolled',
@@ -24,12 +25,22 @@ export async function checkNativeScrollbars(api, kind, readNative) {
     'position:absolute;left:0;top:0;width:100px;height:100px;overflow:hidden;background:white'
   const panel = document.createElement('div')
   panel.id = root.id + '-panel'
+  const quoted = kind === 'legacy-quoted-orientation-scrolled'
+  if (quoted) {
+    panel.id += ',quoted'
+    panel.setAttribute('data-theme', 'light, contrast')
+  }
   panel.style.cssText =
     'width:100px;height:100px;overflow:scroll;background:green'
   const sheet = document.createElement('style')
-  sheet.textContent = `#${panel.id}::-webkit-scrollbar{width:10px;height:10px;background:red}#${panel.id}::-webkit-scrollbar-track{background:red}#${panel.id}::-webkit-scrollbar-thumb{background:black;border-radius:0}#${panel.id}::-webkit-scrollbar-corner{background:blue}`
-  if (kind.includes('orientation'))
-    sheet.textContent += `#${panel.id}::-webkit-scrollbar-thumb:horizontal{background:yellow}#${panel.id}::-webkit-scrollbar-thumb:vertical{background:black}`
+  const id = '#' + CSS.escape(panel.id)
+  sheet.textContent = `${id}::-webkit-scrollbar{width:10px;height:10px;background:red}${id}::-webkit-scrollbar-track{background:red}${id}::-webkit-scrollbar-thumb{background:black;border-radius:0}${id}::-webkit-scrollbar-corner{background:blue}`
+  if (kind.includes('orientation')) {
+    const horizontal = quoted
+      ? `#${root.id}-absent,${id}[data-theme="light, contrast"]`
+      : id
+    sheet.textContent += `${horizontal}::-webkit-scrollbar-thumb:horizontal{background:yellow}${id}::-webkit-scrollbar-thumb:vertical{background:black}`
+  }
   if (kind.includes('track-piece'))
     sheet.textContent += `#${panel.id}::-webkit-scrollbar-track-piece:start{background:cyan}#${panel.id}::-webkit-scrollbar-track-piece:end{background:red}`
   panel.className = 'native-scrollbar-low'
@@ -56,12 +67,13 @@ export async function checkNativeScrollbars(api, kind, readNative) {
       offsets = [panel.scrollLeft, panel.scrollTop]
     const native = readNative ? await readNative(root.id) : undefined
     const count = (data) => {
-      const colors = { red: 0, black: 0, blue: 0 }
+      const colors = { red: 0, black: 0, blue: 0, yellow: 0 }
       for (let n = 0; n < data.length; n += 4) {
         const pixel = Array.from(data.slice(n, n + 4)).join()
         if (pixel === '255,0,0,255') colors.red++
         if (pixel === '0,0,0,255') colors.black++
         if (pixel === '0,0,255,255') colors.blue++
+        if (pixel === '255,255,0,255') colors.yellow++
       }
       return colors
     }
@@ -73,6 +85,10 @@ export async function checkNativeScrollbars(api, kind, readNative) {
     )
       throw new Error(
         `${kind}: native scrollbar control is not red/black: ${JSON.stringify(nativeColors)}`,
+      )
+    if (quoted && nativeColors && !nativeColors.yellow)
+      throw new Error(
+        'The quoted selector did not paint a native horizontal thumb',
       )
     const capture = await renderer.capture(root)
     try {
