@@ -15,6 +15,8 @@ const documentViewportCases = [
   'root-hidden',
   'root-clip',
   'root-mixed',
+  'independent-body',
+  'independent-body-absolute',
 ]
 
 test.each(documentViewportCases)(
@@ -30,15 +32,28 @@ test.each(documentViewportCases)(
       kind,
     )
     expect(result.sourceUnchanged).toBe(true)
+    const independentBody = kind.startsWith('independent-body')
     expect(result.offsets).toEqual([
-      kind === 'horizontal' || kind === 'both-axes' || kind.startsWith('root-')
+      kind === 'horizontal' ||
+      kind === 'both-axes' ||
+      kind.startsWith('root-') ||
+      independentBody
         ? 45
         : 0,
       kind === 'horizontal' ? 0 : 55,
     ])
-    expect(result.differentChannels, JSON.stringify(result.nativeCorner)).toBe(
-      0,
-    )
+    if (independentBody) expect(result.bodyOffsets).toEqual([35, 24])
+    expect(
+      result.differentChannels,
+      JSON.stringify(result.absoluteMarker || result.nativeCorner),
+    ).toBe(0)
+    if (kind === 'independent-body-absolute') {
+      expect(result.absoluteMarker).toEqual({
+        position: [138, 48],
+        native: [235, 39, 204, 255],
+        exported: [235, 39, 204, 255],
+      })
+    }
     expect(result.implicitSizes).toEqual(
       Array.from({ length: 3 }, () => ({
         size: [240, 120],

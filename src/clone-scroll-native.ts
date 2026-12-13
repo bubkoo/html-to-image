@@ -4,6 +4,7 @@ import {
   readDOMProperty,
   readOptionalDOMProperty,
 } from './dom.js'
+import { readDocumentProperty } from './document.js'
 import type { CaptureTask } from './task.js'
 import { uuid } from './util.js'
 
@@ -357,11 +358,12 @@ export function cloneNativeScroll(
   const descendants = copyDOMCollection(
     readDOMMethod(clone, 'querySelectorAll')('*'),
   ) as HTMLElement[]
+  const position = readDOMProperty(style, 'position')
+  const transform = readDOMProperty(style, 'transform')
+  const hasOwnPositioning =
+    (position && position !== 'static') || (transform && transform !== 'none')
   const containsPositionedBox =
-    (readDOMProperty(style, 'position') &&
-      readDOMProperty(style, 'position') !== 'static') ||
-    (readDOMProperty(style, 'transform') &&
-      readDOMProperty(style, 'transform') !== 'none') ||
+    hasOwnPositioning ||
     descendants.some(
       (child) =>
         readOptionalDOMProperty(
@@ -369,11 +371,8 @@ export function cloneNativeScroll(
           'offsetParent',
         ) === original,
     )
-  const view =
-    readDOMProperty(
-      readDOMProperty(original, 'ownerDocument'),
-      'defaultView',
-    ) || window
+  const owner = readDOMProperty(original, 'ownerDocument')
+  const view = readDocumentProperty(owner, 'defaultView') || window
   const before = readDOMMethod(view, 'getComputedStyle')(original, '::before')
   const after = containsPositionedBox
     ? readDOMMethod(view, 'getComputedStyle')(original, '::after')
@@ -515,7 +514,27 @@ export function cloneNativeScroll(
   const originX = xFromEnd ? -gutterRight : gutterLeft
   const originY = yFromEnd ? -gutterBottom : gutterTop
   let declarations: string
-  if (containsPositionedBox) {
+  if (
+    pseudo === 'before' &&
+    !hasOwnPositioning &&
+    horizontal &&
+    !xFromEnd &&
+    x >= 0 &&
+    y >= 0 &&
+    ['block', 'flow-root'].includes(readDOMProperty(style, 'display')) &&
+    original === readDocumentProperty(owner, 'body') &&
+    readDocumentProperty(owner, 'scrollingElement') ===
+      readDocumentProperty(owner, 'documentElement')
+  ) {
+    // The body's offsetParent fallback does not make it a containing block.
+    // A zero-size in-flow target moves with the body's own scrollport without
+    // giving the outer viewport another floating snap area.
+    const left = number('padding-left') + originX - x
+    const top = number('padding-top') + originY - y
+    const right = readDOMProperty(original, 'clientWidth') - left
+    const bottom = readDOMProperty(original, 'clientHeight') - top
+    declarations = `position:relative!important;display:block!important;float:none!important;width:0!important;height:0!important;margin:0!important;scroll-margin-left:${left}px!important;scroll-margin-right:${right}px!important;scroll-margin-top:${top}px!important;scroll-margin-bottom:${bottom}px!important;`
+  } else if (containsPositionedBox) {
     // An absolute target is safe only inside a source containing block. Its
     // percentage dimensions describe the native scrollport without adding a
     // flex/grid item or rounding a fractional CSS viewport to clientHeight.

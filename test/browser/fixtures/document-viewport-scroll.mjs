@@ -97,13 +97,16 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     frame.addEventListener('load', resolve, { once: true }),
   )
   const horizontal = kind === 'horizontal'
-  const rootOverflow = {
-    'root-auto': 'auto',
-    'root-scroll': 'scroll',
-    'root-hidden': 'hidden',
-    'root-clip': 'clip',
-    'root-mixed': 'hidden scroll',
-  }[kind]
+  const independentBody = kind.startsWith('independent-body')
+  const bodyAbsolute = kind === 'independent-body-absolute'
+  const rootOverflow =
+    {
+      'root-auto': 'auto',
+      'root-scroll': 'scroll',
+      'root-hidden': 'hidden',
+      'root-clip': 'clip',
+      'root-mixed': 'hidden scroll',
+    }[kind] ?? (independentBody ? 'auto' : undefined)
   const bothAxes = kind === 'both-axes' || rootOverflow !== undefined
   const bodyClip = kind === 'body-clip'
   const frameBackdrop = [37, 29, 61, 255]
@@ -117,9 +120,11 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     ${rootOverflow ? `html{overflow:${rootOverflow}}` : ''}
     ${bodyOverflow ? 'html{overflow:visible!important}' : ''}
     body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow ? `overflow:${bodyOverflow}!important;height:80px` : ''}}
+    ${independentBody ? 'html,body{scrollbar-width:none}body{overflow:auto;width:310px;height:206px}' : ''}
     ${bothAxes ? '::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-corner{background:#94469f}' : ''}
     ${scrollbar}
-  </style>${bothAxes ? grid : horizontal ? row : bodyContent}`
+  </style>${bothAxes ? grid : horizontal ? row : bodyContent}
+  ${bodyAbsolute ? '<div id="viewport-absolute" style="position:absolute;left:183px;top:103px;width:11px;height:9px;z-index:2;background:#eb27cc"></div>' : ''}`
   document.body.append(frame)
   const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
   const dimensions = { width, height }
@@ -133,6 +138,8 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
       horizontal || bothAxes ? 45 : 0,
       horizontal ? 0 : 55,
     ]
+    const bodyOffsets = () => [doc.body.scrollLeft, doc.body.scrollTop]
+    if (independentBody) doc.body.scrollTo(35, 24)
     view.scrollTo(...requestedOffsets)
     await new Promise((resolve) =>
       view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)),
@@ -146,7 +153,23 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     ) {
       throw Error('Viewport fixture does not have the required source geometry')
     }
+    if (
+      independentBody &&
+      (bodyOffsets().join() !== '35,24' ||
+        source.clientWidth !== width ||
+        source.clientHeight !== height ||
+        doc.body.clientWidth !== 310 ||
+        doc.body.clientHeight !== 206)
+    ) {
+      throw Error(
+        'The body and viewport must scroll independently with scrollbars hidden',
+      )
+    }
     const outer = source.outerHTML
+    const scroll = bodyOffsets()
+    const absolute = doc
+      .getElementById('viewport-absolute')
+      ?.getBoundingClientRect()
     const native = await readNative(frame.id)
     capture = await renderer.capture(source, dimensions)
     const exported = await capture.toImageData()
@@ -191,11 +214,13 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     const compareHeight = nativeGutterPixels ? height : clientHeight
     // The viewport background is the body's solid color. In the horizontal
     // fixture the blue first column still covers the corner after scrolling.
-    const corner = bothAxes
-      ? [58, 96, 163, 255]
-      : horizontal
-        ? [0, 0, 255, 255]
-        : [221, 238, 136, 255]
+    const corner = independentBody
+      ? [8, 122, 88, 255]
+      : bothAxes
+        ? [58, 96, 163, 255]
+        : horizontal
+          ? [0, 0, 255, 255]
+          : [221, 238, 136, 255]
     const track = horizontal ? [2, 115] : [235, 2]
     const thumb = horizontal ? [55, 115] : [235, 55]
     const scrollbarPixels = (image) => ({
@@ -211,6 +236,14 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     })
     const result = {
       offsets,
+      bodyOffsets: independentBody ? scroll : undefined,
+      absoluteMarker: absolute
+        ? {
+            position: [absolute.x, absolute.y],
+            native: pixel(native, 143, 52),
+            exported: pixel(exported, 143, 52),
+          }
+        : undefined,
       differentChannels: compareContent(
         native,
         exported,
@@ -289,7 +322,8 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     }
     result.sourceUnchanged =
       outer === source.outerHTML &&
-      offsets.join() === [view.scrollX, view.scrollY].join()
+      offsets.join() === [view.scrollX, view.scrollY].join() &&
+      (!independentBody || scroll.join() === bodyOffsets().join())
     return result
   } finally {
     capture?.dispose()

@@ -25,6 +25,7 @@ export interface DocumentViewport {
   overflowX: string
   overflowY: string
   bodyNeedsReset: boolean
+  anchorAbsoluteDescendants: boolean
   backgroundColor?: string
 }
 
@@ -130,6 +131,13 @@ export function prepareDocumentViewport(
     overflowX: viewportOverflow(overflowFromBody ? bodyX : rootX),
     overflowY: viewportOverflow(overflowFromBody ? bodyY : rootY),
     bodyNeedsReset,
+    anchorAbsoluteDescendants:
+      (readDOMProperty(view, 'scrollX') !== 0 ||
+        readDOMProperty(view, 'scrollY') !== 0) &&
+      rootValue('position') === 'static' &&
+      ['top', 'right', 'bottom', 'left'].every(
+        (name) => rootValue(name) === 'auto',
+      ),
     backgroundColor: useBodyColor ? bodyColor : undefined,
   }
 }

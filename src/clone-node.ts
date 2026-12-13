@@ -563,9 +563,8 @@ async function decorate<T extends HTMLElement>(
       selected,
       isRoot,
     )
-    if (isRoot && rootLayout?.documentViewport) {
-      normalizeDocumentViewport(clonedNode, rootLayout.documentViewport)
-    }
+    const viewport = isRoot ? rootLayout?.documentViewport : undefined
+    if (viewport) normalizeDocumentViewport(clonedNode, viewport)
     clonePseudoElements(nativeNode, clonedNode, selected, options)
     await cloneScrollbarStyles(nativeNode, clonedNode, options, selected)
     cloneInputValue(nativeNode, clonedNode)
@@ -620,6 +619,15 @@ async function decorate<T extends HTMLElement>(
     if (sourceStyle)
       restoreScrollbarBox(nativeNode, clonedNode, sourceStyle, selected)
     freezeScrollbarPresence(nativeNode, clonedNode, sourceStyle)
+    if (viewport?.anchorAbsoluteDescendants) {
+      // The original initial containing block scrolls with the document.
+      // Place it inside this synthetic scrollport after its snap target exists.
+      readDOMMethod(readDOMProperty(clonedNode, 'style'), 'setProperty')(
+        'position',
+        'relative',
+        'important',
+      )
+    }
     if (rootLayout) {
       normalizeRootLayout(rootLayout, nativeNode, clonedNode, isRoot)
       if (!isRoot && sourceStyle && !selected) {
