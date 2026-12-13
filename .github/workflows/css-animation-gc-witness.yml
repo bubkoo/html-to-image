@@ -2,6 +2,14 @@ name: CSS animation GC reference witness (diagnostic)
 
 on:
   workflow_dispatch:
+    inputs:
+      source_scope:
+        description: Production source to diagnose
+        type: choice
+        default: historical
+        options:
+          - historical
+          - current
 
 permissions:
   contents: read
@@ -12,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      WITNESS_SOURCE_SCOPE: ${{ inputs.source_scope }}
       WITNESS_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       WITNESS_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.witness-browsers-onehost
