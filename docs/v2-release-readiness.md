@@ -69,7 +69,7 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 ## 版本身份
 
 - 当前 npm `latest`：`html-to-image@1.11.13`；发布源码由 `v1.11.13` 标记，提交为 `995728147e4459a58188af51b5fcc3f8a7010207`。
-- 原 `master`：`e842e84cf68493f39dcb76f0a879d02d174b3edb`，比 npm 发布源码多 26 个提交（主要是贡献者/文档更新）；已原样保存在远端归档分支 `archive/v1.11.13`。该分支名按当时 npm 最新版本命名，指向的是发布后的原 `master`，与发布源码标签 `v1.11.13` 的提交不同。
+- 原 `master` 比 npm 发布源码多 26 个提交，主要是贡献者和文档更新。V2 切换保留了这些提交，原分支末端可从现行 `master` 历史追溯。[切换前的 master](https://github.com/bubkoo/html-to-image/commit/e842e84cf68493f39dcb76f0a879d02d174b3edb)
 - V2 源分支：`codex/v2-capture-architecture`，已通过 [PR #600](https://github.com/bubkoo/html-to-image/pull/600) 以 rebase 方式合并。合并后 `master` 为 `874bcac7956cad76735ec529294bc926d00a1ec0`，文件树与已验收的 PR head `ba99c76` 完全一致；`BREAKING CHANGE` 提交信息保留。
 
 ## 必须通过的条件
@@ -91,7 +91,7 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 ## 切换和发布顺序
 
 1. 已完成：最终候选通过，PR #600 解除草稿并采用 rebase 合并；`BREAKING CHANGE` 信息保留。手动发布工作流会用输入的预期版本阻止版本不符的发布。
-2. 已完成：合并到 `master`，归档分支仍指向 `e842e84`，新 `master` 的文件树与已验收的 V2 相同，npm `latest` 仍是 1.11.13。
+2. 已完成。V2 合入 `master` 后，文件树与已验收版本相同，当时 npm `latest` 仍为 1.11.13。
 3. 单独决定 npm 发布时，在 `master` 手动运行 Release 工作流并输入预期版本；工作流重测同一 SHA、试算版本并核对 npm 前一版本，然后才发布。发布后核对 npm tarball、GitHub tag 和实际安装消费。
 
 在 npm 实际发布前，不要声称 Issue 已在 npm 版本修复。
