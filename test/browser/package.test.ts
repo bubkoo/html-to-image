@@ -104,34 +104,23 @@ test.describe('Desktop transparent fractional grid at DPR2', () => {
             ? await import(/* @vite-ignore */ endpoint)
             : browser.htmlToImage
         const fixture = await import(/* @vite-ignore */ fixtureURL)
-        const rows = []
-        await ['gradient', 'translucent', 'solid', 'integer', 'blend'].reduce(
-          async (previous: Promise<void>, paint) => {
-            await previous
-            const outcome = await fixture.checkAlphaFractionalGridNative(
-              api,
-              paint,
-              async (id: string) => {
-                const image = new Image()
-                image.src =
-                  'data:image/png;base64,' +
-                  (await browser.readAlphaGridNative(id))
-                await image.decode()
-                const canvas = document.createElement('canvas')
-                canvas.width = image.naturalWidth
-                canvas.height = image.naturalHeight
-                const context = canvas.getContext('2d', {
-                  willReadFrequently: true,
-                })!
-                context.drawImage(image, 0, 0)
-                return context.getImageData(0, 0, canvas.width, canvas.height)
-              },
-            )
-            rows.push({ paint, ...outcome })
+        return fixture.checkAlphaFractionalGridNative(
+          api,
+          async (id: string) => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' + (await browser.readAlphaGridNative(id))
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.naturalWidth
+            canvas.height = image.naturalHeight
+            const context = canvas.getContext('2d', {
+              willReadFrequently: true,
+            })!
+            context.drawImage(image, 0, 0)
+            return context.getImageData(0, 0, canvas.width, canvas.height)
           },
-          Promise.resolve(),
         )
-        return rows
       }, format)
       for (let i = 0; i < rows.length; i += 1) {
         const row = rows[i]

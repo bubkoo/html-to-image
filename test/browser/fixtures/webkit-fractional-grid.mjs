@@ -197,7 +197,7 @@ export function createAlphaFractionalScene(paint) {
   return { root, dispose: () => viewport.remove() }
 }
 
-export async function checkAlphaFractionalGridNative(api, paint, readNative) {
+async function readAlphaFractionalGrid(api, paint, readNative) {
   const { root, dispose } = createAlphaFractionalScene(paint)
   const before = root.outerHTML
   const renderer = api.createRenderer({
@@ -229,6 +229,7 @@ export async function checkAlphaFractionalGridNative(api, paint, readNative) {
       0,
     )
     return {
+      paint,
       differentChannels,
       sourceDraws,
       sourceUnchanged: root.outerHTML === before,
@@ -241,4 +242,14 @@ export async function checkAlphaFractionalGridNative(api, paint, readNative) {
     renderer.dispose()
     dispose()
   }
+}
+
+export function checkAlphaFractionalGridNative(api, readNative) {
+  return ['gradient', 'translucent', 'solid', 'integer', 'blend'].reduce(
+    async (previous, paint) => [
+      ...(await previous),
+      await readAlphaFractionalGrid(api, paint, readNative),
+    ],
+    Promise.resolve([]),
+  )
 }
