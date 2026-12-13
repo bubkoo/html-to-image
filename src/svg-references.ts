@@ -26,6 +26,7 @@ import {
   snapshotSVGPageStyles,
   type SVGStylePolicy,
 } from './svg-style-scope.js'
+import { detectStylesheetPaint } from './svg-stylesheet-paint.js'
 
 export const svgNamespace = 'http://www.w3.org/2000/svg'
 const xlinkNamespace = 'http://www.w3.org/1999/xlink'
@@ -145,6 +146,7 @@ class SVGReferenceState {
   ids = new Set<string>()
   definitions?: SVGDefsElement
   stylePolicy?: Promise<SVGStylePolicy | undefined>
+  stylesheetPaintPolicy?: Promise<boolean | undefined>
   styledScopes = new Map<string, Scope>()
   fragmentRoots = new WeakMap<Node, number>()
   activeUses = new Map<string, Element>()
@@ -232,6 +234,7 @@ class SVGReferenceState {
     this.targetDocument = undefined
     this.definitions = undefined
     this.stylePolicy = undefined
+    this.stylesheetPaintPolicy = undefined
     this.pageStyles = undefined
     return this.cleanupFailure
   }
@@ -380,18 +383,6 @@ async function runSVGReferences(state: SVGReferenceState) {
           )
         },
         true,
-        (error) => {
-          state.check()
-          loader.warn(
-            Object.freeze({
-              code: 'resource-error',
-              resource: 'external-svg-stylesheet-paint-probe',
-              message:
-                'Native SVG stylesheet paint could not be measured; retaining existing URLs: ' +
-                (error instanceof Error ? error.message : String(error)),
-            }),
-          )
-        },
       )
       .catch((error) => {
         state.check()
@@ -409,6 +400,43 @@ async function runSVGReferences(state: SVGReferenceState) {
         return undefined
       })
     return state.stylePolicy
+  }
+  const nativeStylesheetPaintPolicy = () => {
+    state.check()
+    state.stylesheetPaintPolicy ||= (async () => {
+      // The stylesheet measurement frame has already locked its resources.
+      // Give the synthetic paint controls their own short-lived document.
+      const probe = createSVGStyleEnvironment(
+        readDOMProperty(state.source, 'ownerDocument'),
+        task?.context.signal,
+        false,
+      )
+      try {
+        const document = state.afterAwait(await probe.getDocument(true))
+        return state.afterAwait(
+          await detectStylesheetPaint(
+            document,
+            () => state.check(),
+            task?.context.signal,
+          ),
+        )
+      } finally {
+        probe.dispose()
+      }
+    })().catch((error) => {
+      state.check()
+      loader.warn(
+        Object.freeze({
+          code: 'resource-error',
+          resource: 'external-svg-stylesheet-paint-probe',
+          message:
+            'Native SVG stylesheet paint could not be measured; retaining existing URLs: ' +
+            (error instanceof Error ? error.message : String(error)),
+        }),
+      )
+      return undefined
+    })
+    return state.stylesheetPaintPolicy
   }
   const withoutHash = (value: string) => {
     state.check()
@@ -680,6 +708,7 @@ async function runSVGReferences(state: SVGReferenceState) {
           },
           (node) => baseFor(node, scope),
           scope.url,
+          nativeStylesheetPaintPolicy,
         ),
       )
     }

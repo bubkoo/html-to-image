@@ -15,7 +15,6 @@ import {
   relativePaintRules,
 } from './svg-relative-paint.js'
 import {
-  detectStylesheetPaint,
   freezeStylesheetPaint,
   stylesheetPaintRules,
   type StylesheetPaintRules,
@@ -34,7 +33,6 @@ export interface SVGStylePolicy extends SVGImportPolicy {
   whole: boolean
   fragment?: 'file' | 'page'
   relativePaint?: 'file' | 'page'
-  stylesheetCrossDocumentPaint?: boolean
 }
 
 type SVGPageStyleSnapshot = (() => string) & { readonly complete: boolean }
@@ -262,7 +260,6 @@ export async function detectSVGStylePolicy(
   reportFragmentError?: (error: unknown) => void,
   reportRelativePaintError?: (error: unknown) => void,
   measureRelativePaint = false,
-  reportStylesheetPaintError?: (error: unknown) => void,
 ): Promise<SVGStylePolicy> {
   const widths: number[] = []
   for (let index = 0; index < 4; index++) {
@@ -362,25 +359,12 @@ export async function detectSVGStylePolicy(
       reportRelativePaintError?.(error)
     }
   }
-  let stylesheetCrossDocumentPaint: boolean | undefined
-  if (measureRelativePaint && widths[0] === 1 && widths[1] !== 1) {
-    try {
-      stylesheetCrossDocumentPaint = await detectStylesheetPaint(
-        document,
-        check,
-      )
-    } catch (error) {
-      check()
-      reportStylesheetPaintError?.(error)
-    }
-  }
   return {
     file: widths[0] === 1,
     page: widths[1] === 1,
     whole: widths[3] === 21,
     fragment,
     relativePaint,
-    stylesheetCrossDocumentPaint,
     ...imports,
   }
 }
@@ -489,6 +473,7 @@ async function detectSVGImportPolicy(
 export function createSVGStyleEnvironment(
   source: Document,
   signal?: AbortSignal,
+  copyLoadedFonts = true,
 ) {
   // Set the trusted source base before CSP forbids later bases. The frame stays
   // in the library page without retaining or modifying the source document.
@@ -509,12 +494,13 @@ export function createSVGStyleEnvironment(
       'innerHeight',
     ) || 768
   const fonts: FontFace[] = []
-  readOptionalDOMMethod(
-    readDocumentProperty(source, 'fonts'),
-    'forEach',
-  )?.((font) => {
-    if (readDOMProperty(font, 'status') === 'loaded') fonts.push(font)
-  })
+  if (copyLoadedFonts)
+    readOptionalDOMMethod(
+      readDocumentProperty(source, 'fonts'),
+      'forEach',
+    )?.((font) => {
+      if (readDOMProperty(font, 'status') === 'loaded') fonts.push(font)
+    })
   let frame: HTMLIFrameElement | undefined
   let pending: Promise<Document> | undefined
   let cancel: (() => void) | undefined
@@ -555,7 +541,6 @@ export function createSVGStyleEnvironment(
       reportFragmentError?: (error: unknown) => void,
       reportRelativePaintError?: (error: unknown) => void,
       measureRelativePaint = false,
-      reportStylesheetPaintError?: (error: unknown) => void,
     ): Promise<SVGStylePolicy> {
       const document = await this.getDocument(true)
       try {
@@ -566,7 +551,6 @@ export function createSVGStyleEnvironment(
           reportFragmentError,
           reportRelativePaintError,
           measureRelativePaint,
-          reportStylesheetPaintError,
         )
       } finally {
         lockResources(document)
@@ -708,7 +692,8 @@ export async function freezeSVGFragmentStyles(
   reportFontError: (error: unknown) => void,
   prepareFileStyle: (text: string) => Promise<SVGFileStyleSnapshot>,
   fileBase: (node: Element) => string,
-  fileURL?: string,
+  fileURL: string | undefined,
+  measureStylesheetPaint: () => Promise<boolean | undefined>,
 ) {
   const view = (readDocumentProperty(document, 'defaultView') ||
     window) as Window & typeof globalThis
@@ -796,9 +781,7 @@ export async function freezeSVGFragmentStyles(
           .join('\n')
     // Identify flat file CSS before preparing imports and cascade layers.
     const canFreezeStylesheetPaint =
-      !policy.page &&
-      policy.stylesheetCrossDocumentPaint === false &&
-      !css.includes('@')
+      fileURL != null && !policy.page && css.includes('!') && !css.includes('@')
     let complete = pageStyles.complete
     if (!policy.page) {
       const prepared = await prepareFileStyle(css)
@@ -826,7 +809,8 @@ export async function freezeSVGFragmentStyles(
     }
     if (canFreezeStylesheetPaint && complete) {
       const rules = stylesheetPaintRules(sheet)
-      if (!rules.unknown) stylesheetRules = rules
+      if (!rules.unknown && rules.rules.some((rule) => rule.fill))
+        stylesheetRules = rules
     }
     const removeFontFaces = (parent: CSSStyleSheet | CSSGroupingRule) => {
       for (
@@ -942,12 +926,14 @@ export async function freezeSVGFragmentStyles(
         ...copyDOMCollection(readDOMMethod(fragment, 'querySelectorAll')('*')),
       ]
     }
+    const stylesheetFills: CSSStyleDeclaration[] = []
     sources.forEach((source, index) => {
       const style = readDOMMethod(view, 'getComputedStyle')(source)
       const target = targets[index] as HTMLElement
+      const targetStyle = readDOMProperty(target, 'style')
+      const originalNode = originals[index]
       copyDOMCollection(style).forEach((name) => {
         let value = readDOMMethod(style, 'getPropertyValue')(name)
-        const originalNode = originals[index]
         if (
           (name === 'fill' || name === 'stroke') &&
           !animated &&
@@ -963,23 +949,28 @@ export async function freezeSVGFragmentStyles(
               () => fileBase(originalNode),
               paintRules,
             )
-          if (name === 'fill' && stylesheetRules && fileURL)
-            value = freezeStylesheetPaint(
+          if (
+            name === 'fill' &&
+            stylesheetRules &&
+            fileURL &&
+            freezeStylesheetPaint(
               value,
               source,
               originalNode,
               name,
               fileURL,
               stylesheetRules,
-            )
+            ) !== value
+          )
+            stylesheetFills.push(targetStyle)
         }
-        readDOMMethod(readDOMProperty(target, 'style'), 'setProperty')(
-          name,
-          value,
-          'important',
-        )
+        readDOMMethod(targetStyle, 'setProperty')(name, value, 'important')
       })
     })
+    if (stylesheetFills.length && (await measureStylesheetPaint()) === false)
+      stylesheetFills.forEach((style) =>
+        readDOMMethod(style, 'setProperty')('fill', 'none', 'important'),
+      )
     neutralizeStyles(copy)
   } finally {
     readDOMMethod(container, 'remove')()

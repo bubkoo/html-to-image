@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest'
+import { server } from 'vitest/browser'
+import { createRenderer } from '../../src'
 import {
   detectStylesheetPaint,
   freezeStylesheetPaint,
@@ -129,3 +131,136 @@ test('cancellation releases both probe Blob URLs and all attached nodes', async 
     environment.dispose()
   }
 })
+
+function observeStylesheetPaint(onProbe: (root: SVGSVGElement) => void) {
+  const observers: MutationObserver[] = []
+  const loaded = (event: Event) => {
+    const frame = event.target
+    if (!(frame instanceof HTMLIFrameElement)) return
+    const owner = frame.contentDocument
+    if (!owner?.querySelector('meta[data-svg-style-policy]')) return
+    const observer = new MutationObserver((records) => {
+      records.forEach(({ addedNodes }) => {
+        addedNodes.forEach((node) => {
+          const probe = node as SVGSVGElement
+          if (
+            probe.localName === 'svg' &&
+            probe.querySelectorAll('use[pointer-events="visiblePainted"]')
+              .length === 6
+          )
+            onProbe(probe)
+        })
+      })
+    })
+    observer.observe(owner.documentElement, { childList: true })
+    observers.push(observer)
+  }
+  document.addEventListener('load', loaded, true)
+  return () => {
+    document.removeEventListener('load', loaded, true)
+    observers.forEach((observer) => observer.disconnect())
+  }
+}
+
+const paintFixture = '/test/browser/fixtures/svg-relative-paint/assets/'
+const crossDocument = paintFixture + 'cross-document-override.svg#'
+
+function externalUses(...hrefs: string[]) {
+  const root = document.createElement('div')
+  root.style.cssText = `display:flex;width:${hrefs.length * 20}px;height:20px`
+  root.innerHTML = hrefs
+    .map((href) => `<svg width="20" height="20"><use href="${href}"/></svg>`)
+    .join('')
+  document.body.append(root)
+  return root
+}
+
+test.runIf(server.browser === 'chromium')(
+  'ordinary painted external SVG uses skip stylesheet paint measurement',
+  async () => {
+    const root = externalUses(
+      '/test/browser/fixtures/svg-styles/plain.svg#icon',
+    )
+    const source = root.outerHTML
+    let probes = 0
+    const stop = observeStylesheetPaint(() => {
+      probes++
+    })
+    const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+    try {
+      await expect
+        .poll(() => root.querySelector('use')!.getBBox().width)
+        .toBe(20)
+      const image = await renderer.toImageData(root)
+      expect(Array.from(image.data.slice(0, 4))).toEqual([0, 128, 0, 255])
+      expect(probes).toBe(0)
+      expect(root.outerHTML).toBe(source)
+    } finally {
+      renderer.dispose()
+      stop()
+      root.remove()
+    }
+  },
+)
+
+test.runIf(server.browser === 'chromium').each(['complete', 'abort'])(
+  'a shared stylesheet paint probe releases its frame and Blob URLs on %s',
+  async (mode) => {
+    const root = externalUses(
+      crossDocument + 'cross-document-attribute-override',
+      crossDocument + 'cross-document-inline-override',
+    )
+    const source = root.outerHTML
+    const existing = Array.from(document.querySelectorAll('iframe'))
+    const controller = new AbortController()
+    const reason = new DOMException(
+      'stop the optional paint probe',
+      'AbortError',
+    )
+    const urls: string[][] = []
+    const revoked: string[] = []
+    const revoke = URL.revokeObjectURL
+    URL.revokeObjectURL = (url) => {
+      revoked.push(url)
+      revoke.call(URL, url)
+    }
+    const stop = observeStylesheetPaint((probe) => {
+      urls.push([
+        ...new Set(
+          Array.from(
+            probe.querySelectorAll('use'),
+            (use) => use.getAttribute('href')!.split('#')[0],
+          ),
+        ),
+      ])
+      if (mode === 'abort') controller.abort(reason)
+    })
+    const renderer = createRenderer({
+      skipFonts: true,
+      signal: controller.signal,
+    })
+    try {
+      await expect
+        .poll(() =>
+          Array.from(
+            root.querySelectorAll('use'),
+            (use) => use.getBBox().width,
+          ),
+        )
+        .toEqual([20, 20])
+      const capture = renderer.toSvg(root)
+      if (mode === 'abort') await expect(capture).rejects.toBe(reason)
+      else await expect(capture).resolves.toContain('svg')
+      expect(urls).toHaveLength(1)
+      expect(urls[0]).toHaveLength(2)
+      urls[0].forEach((url) => expect(revoked).toContain(url))
+      expect(Array.from(document.querySelectorAll('iframe'))).toEqual(existing)
+      expect(root.outerHTML).toBe(source)
+    } finally {
+      renderer.dispose()
+      stop()
+      URL.revokeObjectURL = revoke
+      root.remove()
+    }
+  },
+)

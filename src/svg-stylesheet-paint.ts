@@ -147,6 +147,7 @@ export function freezeStylesheetPaint(
 export async function detectStylesheetPaint(
   document: Document,
   check: () => void,
+  signal?: AbortSignal,
 ): Promise<boolean | undefined> {
   const tile = 6
   const columns = 3
@@ -162,7 +163,20 @@ export async function detectStylesheetPaint(
   const root = readDocumentMethod(document, 'createElementNS')(ns, 'svg')
   const uses: { use: SVGUseElement; x: number; y: number }[] = []
   let sourceURL: string | undefined, targetURL: string | undefined
+  const release = () => {
+    uses
+      .splice(0)
+      .forEach(({ use }) => readDOMMethod(use, 'removeAttribute')('href'))
+    readDOMMethod(root, 'remove')()
+    const urls = [sourceURL, targetURL]
+    sourceURL = targetURL = undefined
+    urls.forEach((url) => {
+      if (url) URL.revokeObjectURL(url)
+    })
+  }
   try {
+    if (signal?.aborted) throw signal.reason
+    signal?.addEventListener('abort', release, { once: true })
     const local = uuid(),
       target = uuid(),
       missing = uuid()
@@ -232,6 +246,7 @@ export async function detectStylesheetPaint(
     let previous: string | undefined
     while (Date.now() < deadline) {
       check()
+      if (signal?.aborted) throw signal.reason
       const widths = uses.map(({ use }) =>
         readDOMProperty(readDOMMethod(use, 'getBBox')(), 'width'),
       )
@@ -259,11 +274,10 @@ export async function detectStylesheetPaint(
       await new Promise<void>((resolve) => setTimeout(resolve, 0))
     }
     check()
+    if (signal?.aborted) throw signal.reason
     return undefined
   } finally {
-    uses.forEach(({ use }) => readDOMMethod(use, 'removeAttribute')('href'))
-    readDOMMethod(root, 'remove')()
-    if (sourceURL) URL.revokeObjectURL(sourceURL)
-    if (targetURL) URL.revokeObjectURL(targetURL)
+    signal?.removeEventListener('abort', release)
+    release()
   }
 }
