@@ -1,0 +1,497 @@
+{
+  "head": "eae49c40ad071c1eb69ee26fc1c8a4d1606f108d",
+  "sourceTree": "5004165ce74128b1d0c72aff9645f88f197a6393",
+  "umdSHA256": "1e86b932ee488fca7c9b50eed11328432559bda46fdd8ed086b067c0f6612fbd",
+  "versions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "scope": "The visible native picture source is a single selected data URI x candidate. Captures target the same img. Compare the unmodified eae49c4 UMD PNG, isolated serialized SVG variants, and native before/after screenshots. All assets are data URLs.",
+  "pullRequest": 504,
+  "sourceUnchangedEveryCase": true,
+  "rows": [
+    {
+      "engine": "chromium",
+      "dpr": 1,
+      "density": "2x",
+      "fit": "none",
+      "nativeSHA256": "7231794a6d5228733164739ea2416d95e36c7304e33e76c4980cd0b7015c30c9",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 400
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 400,
+          "differentChannels": 801,
+          "red": 400,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 400
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 400
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 400
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "dpr": 1,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeSHA256": "2daf61e7716dd478efcdfbbbfd6f8bd88bfaa5ac3d2b9eaa5d20f56f98fb4ec9",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 1591
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 1591,
+          "differentChannels": 3183,
+          "red": 400,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 1591
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 1591
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 1591
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "dpr": 2,
+      "density": "2x",
+      "fit": "none",
+      "nativeSHA256": "f5be78b549642f6f5d3a6b38adee6395cbadef701804311ddceef568148d4b96",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 1600
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 1600,
+          "differentChannels": 3208,
+          "red": 1600,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 1600
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 1600
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 1600
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "dpr": 2,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeSHA256": "1b8a7d469627fe9b636149583b9a0c0c3aba6d2221f47bf28e4debd7b52e238f",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 6364
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 6364,
+          "differentChannels": 12737,
+          "red": 1600,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 6364
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 6364
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 6364
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "dpr": 1,
+      "density": "2x",
+      "fit": "none",
+      "nativeSHA256": "dc94bbf1f6dc85b0c61f3337f76c45782d465158ecdaad33ad0b2f954a9c8eeb",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 400
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 400,
+          "differentChannels": 801,
+          "red": 400,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 1,
+          "differentChannels": 1,
+          "red": 0,
+          "blue": 400
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 1200,
+          "differentChannels": 2399,
+          "red": 0,
+          "blue": 1599
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 400,
+          "differentChannels": 801,
+          "red": 400,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "dpr": 1,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeSHA256": "ee5c65bf1c1c4110d2df8e039b2788b725848e881bec117da0b3bee1606066d3",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 672
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 672,
+          "differentChannels": 1345,
+          "red": 400,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 1,
+          "differentChannels": 1,
+          "red": 0,
+          "blue": 672
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 920,
+          "differentChannels": 1839,
+          "red": 0,
+          "blue": 1591
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 672,
+          "differentChannels": 1345,
+          "red": 400,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "dpr": 2,
+      "density": "2x",
+      "fit": "none",
+      "nativeSHA256": "a8b711ac44e95ed60ed59c153a23316bc45005b39d550e81ef22bb869086a29b",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 1599
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 1639,
+          "differentChannels": 3284,
+          "red": 1600,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 1599
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 4798,
+          "differentChannels": 9595,
+          "red": 0,
+          "blue": 6396
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 1639,
+          "differentChannels": 3284,
+          "red": 1600,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "dpr": 2,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeSHA256": "b0471d10136ced52c9c4c42ceb64f9bc7e6bf9d395f853324ad647f205cb8fd3",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 2900
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 2900,
+          "differentChannels": 5809,
+          "red": 1600,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 2900
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 3468,
+          "differentChannels": 6932,
+          "red": 0,
+          "blue": 6364
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 2900,
+          "differentChannels": 5809,
+          "red": 1600,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "dpr": 1,
+      "density": "2x",
+      "fit": "none",
+      "nativeSHA256": "7e35a630994155cd6a0d11e8b37752fc10406df66bd5d48412bb1e70aceb4f1d",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 400
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 400,
+          "differentChannels": 801,
+          "red": 400,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 1,
+          "differentChannels": 1,
+          "red": 0,
+          "blue": 400
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 1200,
+          "differentChannels": 2399,
+          "red": 0,
+          "blue": 1599
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 400,
+          "differentChannels": 801,
+          "red": 400,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "dpr": 1,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeSHA256": "7900a50e09ef34dc7bf8042e0520adb245a9ad783c9f8f85cad1ae200c3042b6",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 672
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 672,
+          "differentChannels": 1345,
+          "red": 400,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 1,
+          "differentChannels": 1,
+          "red": 0,
+          "blue": 672
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 920,
+          "differentChannels": 1839,
+          "red": 0,
+          "blue": 1591
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 672,
+          "differentChannels": 1345,
+          "red": 400,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "dpr": 2,
+      "density": "2x",
+      "fit": "none",
+      "nativeSHA256": "bbc30affaecfde304883b0ee8c59a9766fb6f5fecc3bc7b927075542835ec846",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 1599
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 1639,
+          "differentChannels": 3284,
+          "red": 1600,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 80,
+          "differentChannels": 159,
+          "red": 0,
+          "blue": 1600
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 4798,
+          "differentChannels": 9595,
+          "red": 0,
+          "blue": 6396
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 1639,
+          "differentChannels": 3284,
+          "red": 1600,
+          "blue": 0
+        },
+        "denseSrcsetOnly": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "red": 0,
+          "blue": 1599
+        },
+        "denseSameSrcAndSrcset": {
+          "differentPixels": 4798,
+          "differentChannels": 9595,
+          "red": 0,
+          "blue": 6396
+        },
+        "denseRedFallbackAndSrcset": {
+          "differentPixels": 1639,
+          "differentChannels": 3284,
+          "red": 1600,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "dpr": 2,
+      "density": "1.5x",
+      "fit": "scale-down",
+      "nativeSHA256": "11ba17a33956e2a931796aab233c629fecd53fd8c3285f30443018519c306965",
+      "nativeColorCounts": {
+        "red": 0,
+        "blue": 2900
+      },
+      "byVariant": {
+        "baseline": {
+          "differentPixels": 2900,
+          "differentChannels": 5809,
+          "red": 1600,
+          "blue": 0
+        },
+        "srcsetOnly": {
+          "differentPixels": 216,
+          "differentChannels": 428,
+          "red": 0,
+          "blue": 2688
+        },
+        "sameSrcAndSrcset": {
+          "differentPixels": 3468,
+          "differentChannels": 6932,
+          "red": 0,
+          "blue": 6364
+        },
+        "redFallbackAndSrcset": {
+          "differentPixels": 2900,
+          "differentChannels": 5809,
+          "red": 1600,
+          "blue": 0
+        },
+        "denseSrcsetOnly": {
+          "differentPixels": 3,
+          "differentChannels": 3,
+          "red": 0,
+          "blue": 2900
+        },
+        "denseSameSrcAndSrcset": {
+          "differentPixels": 3468,
+          "differentChannels": 6932,
+          "red": 0,
+          "blue": 6364
+        },
+        "denseRedFallbackAndSrcset": {
+          "differentPixels": 2900,
+          "differentChannels": 5809,
+          "red": 1600,
+          "blue": 0
+        }
+      }
+    }
+  ],
+  "finding": "A normal src competing with the same qualified srcset can still select an implicit 1x candidate in Firefox and WebKit. A srcset-only snapshot matches some native cases, while the measured subpixel cases still require the engine's original sampling behavior.",
+  "rawReceiptSHA256": "315175fd8b3b27bdc726db2057968c408c1dd826b473e4f182bfc034a33a6cb8"
+}

@@ -1742,6 +1742,7 @@
     "nativeCasesPerEngine": 15,
     "captureHookEvidence": "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json",
     "samplingReceipt": "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json",
+    "embeddedDescriptorReceipt": "docs/evidence/pr504-embedded-descriptor-eae49c4.json",
     "macContainedImage": {
       "integratedHead": "44e631b4ed176c42b7b455101599fa15d8c0ee61",
       "evidence": "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json"
@@ -1790,7 +1791,13 @@
     "candidate": "11c99dabbcfcefff512cef07c89f249f153ae783",
     "integratedRuntime": "a708226710ff7af9daeaeed7c300c354cfc61375",
     "integratedSourceTree": "5004165ce74128b1d0c72aff9645f88f197a6393",
-    "evidence": "docs/evidence/pr427-webkit-isolated-click-ce4abb9.json"
+    "evidence": "docs/evidence/pr427-webkit-isolated-click-ce4abb9.json",
+    "firefoxInstanceHistory": "docs/evidence/pr427-firefox-instance-history-eae49c4.json"
+  },
+  "desktopVerticalGutterFollowup": {
+    "runtimeHead": "b774b04de9ee4d7904d0fc4fa2ce2cc619b2c8ba",
+    "sourceTree": "739723170b853f4b537131ff17ede4e3c918b786",
+    "evidence": "docs/evidence/pr408-webkit-vertical-gutter-eae49c4.json"
   },
   "latestPhysicalReadback": "docs/evidence/iphone-ce4abb9-device-readback.json",
   "latestWebKitViewportThumbBoundary": {

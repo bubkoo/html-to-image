@@ -1,0 +1,196 @@
+{
+  "pullRequests": [
+    585,
+    427
+  ],
+  "fixtureBase": "ce4abb95aec3c6946481bc37a4e8f4f70055f886",
+  "engine": "Firefox 157.0",
+  "scope": "Actual browser rendering of same-origin SVG use instances. No application source is changed; the controlled fixture temporarily selects a missing fragment and restores the previous href.",
+  "publicReadingsSameAfterRestore": {
+    "bounds": [
+      0,
+      0,
+      20,
+      20
+    ],
+    "fill": "rgb(0, 0, 0)",
+    "stroke": "none",
+    "visiblePaintedHit": true,
+    "exposedShadowRoot": false
+  },
+  "sourceMarkupEqualForIdenticalInstancesAndAfterRestore": true,
+  "trials": {
+    "0s": [
+      {
+        "firstInstanceRGBA": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "laterIdenticalInstanceRGBA": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "missingFragmentRGBA": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "sameHrefRestoredRGBA": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "firstInstanceRGBA": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "laterIdenticalInstanceRGBA": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "missingFragmentRGBA": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "sameHrefRestoredRGBA": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "firstInstanceRGBA": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "laterIdenticalInstanceRGBA": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "missingFragmentRGBA": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "sameHrefRestoredRGBA": [
+          255,
+          0,
+          0,
+          255
+        ]
+      }
+    ],
+    "250ms": [
+      {
+        "firstInstanceRGBA": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "laterIdenticalInstanceRGBA": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "missingFragmentRGBA": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "sameHrefRestoredRGBA": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "firstInstanceRGBA": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "laterIdenticalInstanceRGBA": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "missingFragmentRGBA": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "sameHrefRestoredRGBA": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "firstInstanceRGBA": [
+          0,
+          128,
+          0,
+          255
+        ],
+        "laterIdenticalInstanceRGBA": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "missingFragmentRGBA": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "sameHrefRestoredRGBA": [
+          255,
+          0,
+          0,
+          255
+        ]
+      }
+    ]
+  },
+  "rawReceiptSHA256": "d8132e8cf6b80c4fb4fe44fb9c8cab9fd1419dad6c72eb51824705be528182f7",
+  "engineImplementation": "https://searchfox.org/firefox-main/source/dom/svg/SVGElement.cpp#1222",
+  "finding": "Early and later native instances can retain different colors even when the observable markup and style measurements agree. The 250ms control distinguishes instance creation history from a permanently inactive animation. The production capture still lacks a native instance paint signal for this case.",
+  "greenEarlyRedLaterTrials": {
+    "0s": 1,
+    "250ms": 3
+  },
+  "originalTimingNativePNG": {
+    "before-source-change": "472439d69a72beb81c04f7f774930aaeeed5c04b1e24580f79ccf93ef41a01da",
+    "missing-fragment-control": "6c93ba7298071bc7ff43aa0ef226eb1486a0ea36a48490715921383ba8cb2a72",
+    "same-href-restored": "00f5d466a553e777a5ad865be6b740439e2d6957c50026b3bd1ab33673178887"
+  }
+}

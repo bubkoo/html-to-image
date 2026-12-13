@@ -1,0 +1,330 @@
+{
+  "issues": [
+    345,
+    81
+  ],
+  "prs": [
+    376,
+    408
+  ],
+  "scope": "Mac WebKit 27.2 at top level, horizontal writing, matching html and body directions, single stable gutter with classic vertical reservation and no horizontal scroll range, ordinary clone geometry.",
+  "engine": "27.2",
+  "baseline": {
+    "head": "eae49c40ad071c1eb69ee26fc1c8a4d1606f108d",
+    "umdSHA256": "1e86b932ee488fca7c9b50eed11328432559bda46fdd8ed086b067c0f6612fbd",
+    "rawReportSHA256": "1a9aa02cf46b60894cef868dfe399c1100f64708bd215a6b25c8b10011675503"
+  },
+  "candidate": {
+    "head": "b774b04de9ee4d7904d0fc4fa2ce2cc619b2c8ba",
+    "sourceTree": "739723170b853f4b537131ff17ede4e3c918b786",
+    "umdSHA256": "73bed9bba8c76ce1d4d7f7bdbcdbd4dca5697de8d90e41414aba788c8235dd46",
+    "rawReportSHA256": "c7bcba3ae6f2b7acef5babae844a86262fed5e93cc5f285a50a3a4f066734f32"
+  },
+  "measurements": {
+    "innerSize": [
+      240,
+      120
+    ],
+    "clientSize": [
+      230,
+      120
+    ],
+    "scrollExtent": [
+      230,
+      334
+    ],
+    "reportedRootOriginAndClientBorders": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "baselineExportSize": [
+      230,
+      120
+    ],
+    "candidateExportSize": [
+      240,
+      120
+    ],
+    "nativeIdentity": "Every native screenshot matched before and after capture and between builds. Source DOM, scroll positions and rectangles were stable and no source mutation was observed.",
+    "repairedVisibleContent": [
+      {
+        "case": "single-vertical",
+        "direction": "ltr",
+        "scroll": [
+          0,
+          55
+        ],
+        "rootBox": [
+          0,
+          -55,
+          230,
+          334
+        ],
+        "contentLeft": 0,
+        "originalContentDifferentChannels": 22012,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "c22a10957c1e90cf63a9cacd7cf54e44eec57398af577bcf62dff53cfd94ad69"
+      },
+      {
+        "case": "single-vertical",
+        "direction": "rtl",
+        "scroll": [
+          0,
+          55
+        ],
+        "rootBox": [
+          0,
+          -55,
+          230,
+          334
+        ],
+        "contentLeft": 10,
+        "originalContentDifferentChannels": 22012,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "f85a10cbf6fa9c775fcf93898b209818e06d78750ad52ef588f5f03c83072297"
+      },
+      {
+        "case": "single-vertical-top",
+        "direction": "ltr",
+        "scroll": [
+          0,
+          0
+        ],
+        "rootBox": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "contentLeft": 0,
+        "originalContentDifferentChannels": 12768,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "ca3449ab14e73b25142c74f7ff29f2f0ad299ce71be673be76869b7d6a2c20a6"
+      },
+      {
+        "case": "single-vertical-top",
+        "direction": "rtl",
+        "scroll": [
+          0,
+          0
+        ],
+        "rootBox": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "contentLeft": 10,
+        "originalContentDifferentChannels": 12768,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "eb53fe98d5bd24bc6f69af7365de4441de20c5e8e068b563f5f28bade300f1ed"
+      },
+      {
+        "case": "single-vertical-body",
+        "direction": "ltr",
+        "scroll": [
+          0,
+          55
+        ],
+        "rootBox": [
+          0,
+          -55,
+          230,
+          334
+        ],
+        "contentLeft": 0,
+        "originalContentDifferentChannels": 22012,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "c22a10957c1e90cf63a9cacd7cf54e44eec57398af577bcf62dff53cfd94ad69"
+      },
+      {
+        "case": "single-vertical-body",
+        "direction": "rtl",
+        "scroll": [
+          0,
+          55
+        ],
+        "rootBox": [
+          0,
+          -55,
+          230,
+          334
+        ],
+        "contentLeft": 10,
+        "originalContentDifferentChannels": 22012,
+        "candidateContentDifferentChannels": 0,
+        "nativePNGSHA256": "f85a10cbf6fa9c775fcf93898b209818e06d78750ad52ef588f5f03c83072297"
+      }
+    ],
+    "byteIdenticalControls": [
+      {
+        "case": "single-horizontal",
+        "direction": "ltr",
+        "clientSize": [
+          240,
+          112
+        ],
+        "scrollExtent": [
+          457,
+          112
+        ],
+        "scroll": [
+          45,
+          0
+        ],
+        "exportSize": [
+          240,
+          112
+        ],
+        "contentDifferentChannels": 44415,
+        "sharedOutputPNGSHA256": "182bd1c4dfcf1cf645d6b1dfdc2cb3005fd01c0ac392e257bb11a6d3eb3f9be4"
+      },
+      {
+        "case": "single-horizontal",
+        "direction": "rtl",
+        "clientSize": [
+          240,
+          112
+        ],
+        "scrollExtent": [
+          457,
+          112
+        ],
+        "scroll": [
+          -45,
+          0
+        ],
+        "exportSize": [
+          240,
+          112
+        ],
+        "contentDifferentChannels": 48210,
+        "sharedOutputPNGSHA256": "028c74de240e6e95d743c045063582eab5619fa95b334de3c0d9dae82de4b4c5"
+      },
+      {
+        "case": "single-no-x",
+        "direction": "ltr",
+        "clientSize": [
+          230,
+          120
+        ],
+        "scrollExtent": [
+          457,
+          334
+        ],
+        "scroll": [
+          45,
+          55
+        ],
+        "exportSize": [
+          230,
+          120
+        ],
+        "contentDifferentChannels": 18168,
+        "sharedOutputPNGSHA256": "d54a56c73a60ce93cbdebd6be617b44c1948eda29807950d167815c90e583db4"
+      },
+      {
+        "case": "single-no-x",
+        "direction": "rtl",
+        "clientSize": [
+          230,
+          120
+        ],
+        "scrollExtent": [
+          457,
+          334
+        ],
+        "scroll": [
+          -45,
+          55
+        ],
+        "exportSize": [
+          230,
+          120
+        ],
+        "contentDifferentChannels": 18168,
+        "sharedOutputPNGSHA256": "97dab5ed6d11e1ae7c21fa9f53481e00c42a22994495e6d2fc3ef94fd3107d7e"
+      },
+      {
+        "case": "single20",
+        "direction": "ltr",
+        "clientSize": [
+          220,
+          112
+        ],
+        "scrollExtent": [
+          457,
+          334
+        ],
+        "scroll": [
+          45,
+          55
+        ],
+        "exportSize": [
+          240,
+          120
+        ],
+        "contentDifferentChannels": 0,
+        "sharedOutputPNGSHA256": "35d86a3cf89646cb41ca50ff8b0efc32eaaa886e7303bf2c0a08700f386b0651"
+      },
+      {
+        "case": "single20",
+        "direction": "rtl",
+        "clientSize": [
+          220,
+          112
+        ],
+        "scrollExtent": [
+          457,
+          334
+        ],
+        "scroll": [
+          -45,
+          55
+        ],
+        "exportSize": [
+          240,
+          120
+        ],
+        "contentDifferentChannels": 0,
+        "sharedOutputPNGSHA256": "c9d6dd53a51f3a528a38ff4809f343b9ef7d59a2c7f25b614533e24b12e93078"
+      }
+    ],
+    "explicitCloneOverrides": [
+      {
+        "direction": "ltr",
+        "callbackSize": [
+          "173px",
+          "91px"
+        ],
+        "sharedOutputPNGSHA256": "27f36db0a8ed700e4c99d389207307736ddcf532cbf23270645276808a7bff5e"
+      },
+      {
+        "direction": "rtl",
+        "callbackSize": [
+          "173px",
+          "91px"
+        ],
+        "sharedOutputPNGSHA256": "c192d8970e7a940ba56b8f7e6129037b498af353cfa237fc28e2c25ecb50dc3f"
+      }
+    ]
+  },
+  "checks": {
+    "baselineSourceFailed": 4,
+    "baselinePackageFailed": 4,
+    "failureAssertion": "The exported viewport was 230×120 instead of 240×120.",
+    "sourcePassed": 264,
+    "sourceSkipped": 117,
+    "packagePassed": 188,
+    "packageSkipped": 52,
+    "static": [
+      "affected-file eslint",
+      "browser test TypeScript",
+      "ESM/CJS/UMD build",
+      "git diff --check"
+    ]
+  },
+  "remaining": "Horizontal-only and hidden-horizontal with a horizontal scroll range remain on their existing paths. The comparisons cover visible content and omit native scrollbar tracks."
+}
