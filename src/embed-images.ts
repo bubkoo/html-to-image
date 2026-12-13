@@ -240,14 +240,14 @@ export function rememberResponsiveImage(
 
 const pixelSize = /^\d+(?:\.\d+)?px$/
 
-function hasFixedFillBox(image: HTMLImageElement) {
+function hasFixedImageBox(image: HTMLImageElement) {
   const value = readDOMMethod(
     readDOMProperty(image, 'style'),
     'getPropertyValue',
   )
   const animation = value('animation-name')
   if (
-    value('object-fit') !== 'fill' ||
+    !['fill', 'contain', 'cover'].includes(value('object-fit')) ||
     value('all') ||
     (animation && animation !== 'none') ||
     ['width', 'height'].some((name) => !pixelSize.test(value(name))) ||
@@ -271,8 +271,10 @@ function hasFixedFillBox(image: HTMLImageElement) {
     return false
   }
 
-  // In ordinary flow, the copied pixel width and height determine the box.
-  // Other layouts can still use intrinsic sizes to distribute space.
+  // In ordinary flow, the copied pixel dimensions determine the box.
+  // Contain and cover fit the selected bitmap by its aspect ratio, which
+  // survives the switch to a single embedded image. None and scale-down
+  // can use the density-corrected intrinsic dimensions.
   let parent = readDOMProperty(image, 'parentElement')
   while (parent) {
     const style = readDOMProperty(parent, 'style')
@@ -295,7 +297,7 @@ function selectedImage(
   const { root } = context
   // An asynchronous recovery callback can restyle sibling images after their
   // resources were embedded, including changing object-fit.
-  if (!root || options.onImageErrorHandler || !hasFixedFillBox(image)) return
+  if (!root || options.onImageErrorHandler || !hasFixedImageBox(image)) return
   // The copy is inert. A stylesheet in the snapshot can override the copied
   // box or object-fit when the browser paints the SVG.
   context.hasStylesheets ??= Boolean(

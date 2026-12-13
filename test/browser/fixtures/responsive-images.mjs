@@ -5,6 +5,8 @@ export const responsiveImageModes = [
   'srcset-only',
   'sizes',
   'sizes-auto',
+  'sizes-auto-contain',
+  'sizes-auto-cover',
   'picture',
   'picture-image-root',
   'picture-fallback',
@@ -31,26 +33,30 @@ const pixels = {
   white: [255, 255, 255, 255],
 }
 
-function makeColor(color, size) {
+function makeColor(color, width, height = width) {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
+  canvas.width = width
+  canvas.height = height
   const context = canvas.getContext('2d')
   context.fillStyle = color
-  context.fillRect(0, 0, size, size)
+  context.fillRect(0, 0, width, height)
   return canvas.toDataURL()
 }
 
 export async function checkResponsiveImage({ createRenderer }, mode) {
   const preserveDensity =
     mode.startsWith('density-') || mode.startsWith('clone-')
+  const autoSizes = mode.startsWith('sizes-auto')
+  const fit = mode.startsWith('sizes-auto-') ? mode.slice(11) : ''
   const size = preserveDensity ? 60 : 20
   const root = document.createElement('div')
   root.style.cssText = `width:${size}px;height:${size}px`
   const image = document.createElement('img')
   image.style.cssText = `width:${size}px;height:${size}px;display:block;background:white`
   if (mode.startsWith('density-')) image.style.objectFit = mode.slice(8)
+  if (fit) image.style.objectFit = fit
   const red = preserveDensity ? makeColor('blue', 20) : makeColor('red', 4)
-  const blue = makeColor('blue', preserveDensity ? 40 : 16)
+  const blue = makeColor('blue', preserveDensity ? 40 : 16, fit ? 8 : undefined)
   const lime = makeColor('lime', 16)
   const urls = new Map()
   if (mode.startsWith('selected-')) {
@@ -94,8 +100,8 @@ export async function checkResponsiveImage({ createRenderer }, mode) {
   } else {
     if (mode.startsWith('sizes')) {
       image.srcset = `${red} 4w, ${blue} 16w`
-      image.sizes = mode === 'sizes-auto' ? 'auto, 20px' : '8px'
-      if (mode === 'sizes-auto') image.loading = 'lazy'
+      image.sizes = autoSizes ? 'auto, 20px' : '8px'
+      if (autoSizes) image.loading = 'lazy'
     } else image.srcset = `${selected} 1x`
     root.append(image)
   }
@@ -214,7 +220,8 @@ export async function checkResponsiveImage({ createRenderer }, mode) {
           const x = Math.floor(index / 4) % size
           const y = Math.floor(index / (4 * size))
           const outside =
-            preserveDensity && (x < 20 || x >= 40 || y < 20 || y >= 40)
+            (preserveDensity && (x < 20 || x >= 40 || y < 20 || y >= 40)) ||
+            (fit === 'contain' && (y < 5 || y >= 15))
           return channel === (outside ? pixels.white : expected)[index % 4]
         })
       ) {

@@ -8,6 +8,8 @@ test.each([
   'srcset-only',
   'sizes',
   'sizes-auto',
+  'sizes-auto-contain',
+  'sizes-auto-cover',
   'picture',
   'picture-image-root',
   'picture-fallback',
