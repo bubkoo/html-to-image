@@ -36,3 +36,20 @@ cases.forEach((kind) => {
     expect(result.fontEmbedded).toBe(true)
   })
 })
+
+test.each([
+  'plain',
+  'active-media',
+  'inactive-media',
+  'inactive-supports',
+  'inactive-sheet-media',
+  'inactive-cloned-style-media',
+])('SVG font-family keeps source context in %s', async (mode) => {
+  const fixtureURL = '/test/browser/fixtures/svg-conditional-font-faces.mjs'
+  const { checkConditionalSVGFontFace } = await import(
+    /* @vite-ignore */ fixtureURL
+  )
+  await checkConditionalSVGFontFace(api, mode, (id: string) =>
+    commands.screenshotScrollSource('#' + id),
+  )
+})

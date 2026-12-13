@@ -424,6 +424,47 @@ cases.forEach((name) => {
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} keeps the source's conditional SVG font faces`, async ({
+    page,
+  }) => {
+    const alternateRequests: string[] = []
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (url.searchParams.get('face') === 'alternate')
+        alternateRequests.push(url.searchParams.get('conditional') || '')
+    })
+    await page.exposeFunction('__conditionalFontPNG', async (id: string) =>
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.evaluate(async (format) => {
+      const scope = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        __conditionalFontPNG: (id: string) => Promise<string>
+      }
+      const endpoint = '/es/index.js'
+      const api = format === 'UMD' ? scope.htmlToImage : await import(endpoint)
+      const fixtureURL = '/test/browser/fixtures/svg-conditional-font-faces.mjs'
+      const fixture = await import(fixtureURL)
+      const modes: string[] = fixture.conditionalSVGFontModes
+      for (let i = 0; i < modes.length; i += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        await fixture.checkConditionalSVGFontFace(
+          api,
+          modes[i],
+          scope.__conditionalFontPNG,
+        )
+      }
+    }, format)
+    expect([...new Set(alternateRequests)]).toEqual(['active-media'])
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
   ;(['scroll', 'scrollbars', 'style-resources'] as const).forEach((group) => {
     test(`built ${format}: native ${group} matches actual source pixels`, async ({
       page,

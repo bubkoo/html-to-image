@@ -199,10 +199,36 @@ async function collectFontRules(
   extra: FontStyle[],
 ) {
   const ownerDocument = readDOMProperty(node, 'ownerDocument')
+  const view = readDocumentProperty(ownerDocument, 'defaultView') as
+    (Window & typeof globalThis) | null
   const loader = getResourceLoader(options)
   const rules: FontRule[] = []
   const visited = new Set<CSSStyleSheet>()
   const fetched = new Set<string>()
+
+  // Match the source window, which can be a different viewport from the copy.
+  // Preserve collection when there is no browser context to evaluate a rule.
+  const matchesMedia = (media: MediaList | string | null | undefined) => {
+    if (!view || !media) return true
+    try {
+      const query =
+        typeof media === 'string' ? media : readDOMProperty(media, 'mediaText')
+      return (
+        !query ||
+        readDOMProperty(readDOMMethod(view, 'matchMedia')(query), 'matches')
+      )
+    } catch {
+      return true
+    }
+  }
+  const supportsCondition = (condition: string | null | undefined) => {
+    if (!view || !condition) return true
+    try {
+      return readDOMMethod(readDOMProperty(view, 'CSS'), 'supports')(condition)
+    } catch {
+      return true
+    }
+  }
 
   const report = (url: string, error: unknown) => {
     getTask(options)?.check()
@@ -225,7 +251,8 @@ async function collectFontRules(
     for (let i = 0; i < readDOMProperty(items, 'length'); i += 1) {
       getTask(options)?.check()
       const rule = readDOMProperty(items, i)
-      if (readDOMProperty(rule, 'type') === CSSRule.FONT_FACE_RULE) {
+      const type = readDOMProperty(rule, 'type')
+      if (type === CSSRule.FONT_FACE_RULE) {
         const style = readDOMProperty(rule as CSSFontFaceRule, 'style')
         if (readDOMMethod(style, 'getPropertyValue')('src')) {
           rules.push({
@@ -236,8 +263,13 @@ async function collectFontRules(
             baseURL,
           })
         }
-      } else if (readDOMProperty(rule, 'type') === CSSRule.IMPORT_RULE) {
+      } else if (type === CSSRule.IMPORT_RULE) {
         const imported = rule as CSSImportRule
+        if (
+          !matchesMedia(readDOMProperty(imported, 'media')) ||
+          !supportsCondition(readDOMProperty(imported, 'supportsText'))
+        )
+          continue
         if (readDOMProperty(imported, 'styleSheet')) {
           // eslint-disable-next-line no-await-in-loop
           await visitSheet(readDOMProperty(imported, 'styleSheet')!, baseURL)
@@ -248,6 +280,15 @@ async function collectFontRules(
           )
         }
       } else if (hasDOMProperty('cssRules', rule)) {
+        if (
+          (type === CSSRule.MEDIA_RULE &&
+            !matchesMedia(readDOMProperty(rule as CSSMediaRule, 'media'))) ||
+          (type === CSSRule.SUPPORTS_RULE &&
+            !supportsCondition(
+              readDOMProperty(rule as CSSSupportsRule, 'conditionText'),
+            ))
+        )
+          continue
         // Grouping rules include @media, @supports and @layer.
         // eslint-disable-next-line no-await-in-loop
         await visitRules(
@@ -290,7 +331,8 @@ async function collectFontRules(
     sheet: CSSStyleSheet,
     baseURL: string,
   ): Promise<void> => {
-    if (visited.has(sheet)) return
+    if (visited.has(sheet) || !matchesMedia(readDOMProperty(sheet, 'media')))
+      return
     visited.add(sheet)
     const base = readDOMProperty(sheet, 'href') || baseURL
     let items: CSSRuleList
@@ -337,7 +379,11 @@ async function collectFontRules(
     )
   }
   collectShadowSheets(node)
-  extra.forEach(({ sheet, baseURL }) => sheets.set(sheet, baseURL))
+  extra.forEach(({ node, sheet, baseURL }) => {
+    // Constructable copies do not retain the original style element's media.
+    if (matchesMedia(readDOMMethod(node, 'getAttribute')('media')))
+      sheets.set(sheet, baseURL)
+  })
   const collected = Array.from(sheets)
   for (let i = 0; i < collected.length; i += 1) {
     const [sheet, baseURL] = collected[i]
