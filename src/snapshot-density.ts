@@ -140,9 +140,11 @@ function hasStableRasterGeometry(
   transparent: boolean,
   requireFractionalGeometry: boolean,
 ) {
+  const rootImage = root.localName === 'img'
   if (
     !rulesSafe ||
-    (root.style.position !== 'absolute' &&
+    (!rootImage &&
+      root.style.position !== 'absolute' &&
       !(transparent && root.style.position === 'relative'))
   )
     return false
@@ -164,6 +166,7 @@ function hasStableRasterGeometry(
     return false
   for (let index = 0; index < nodes.length; index += 1) {
     const node = nodes[index]
+    const image = rootImage && index === 0
     const style = node.style
     const value = (name: string) => style.getPropertyValue(name)
     const background = value('background-image')
@@ -174,17 +177,18 @@ function hasStableRasterGeometry(
     if (
       Array.from(style).includes('all') ||
       responsive.test(node.getAttribute('style') || '') ||
-      ![
-        'div',
-        'span',
-        'p',
-        'section',
-        'article',
-        'main',
-        'aside',
-        'header',
-        'footer',
-      ].includes(node.localName) ||
+      (!image &&
+        ![
+          'div',
+          'span',
+          'p',
+          'section',
+          'article',
+          'main',
+          'aside',
+          'header',
+          'footer',
+        ].includes(node.localName)) ||
       !['block', 'inline-block'].includes(value('display')) ||
       !['static', 'relative', 'absolute'].includes(value('position')) ||
       !pixels.test(value('width')) ||
@@ -206,7 +210,8 @@ function hasStableRasterGeometry(
       !initial(value('anchor-name'), 'none') ||
       !initial(value('position-area'), 'none') ||
       !initial(value('will-change'), 'auto') ||
-      !initial(value('contain'), 'none') ||
+      (!initial(value('contain'), 'none') &&
+        !(image && value('contain') === 'size')) ||
       !initial(value('container-type'), 'normal') ||
       !initial(value('transform-style'), 'flat') ||
       !initial(value('visibility'), 'visible') ||
@@ -329,6 +334,25 @@ export function canScaleSnapshot(
   transparent = false,
 ) {
   return hasStableRasterGeometry(root, rulesSafe, transparent, true)
+}
+
+export function canScaleEmbeddedImage(root: HTMLElement) {
+  const style = root.style
+  const position = style.objectPosition.trim().split(/\s+/)
+  return (
+    root.localName === 'img' &&
+    !root.childNodes.length &&
+    !root.getAttribute('srcset') &&
+    /^data:image\/(?:png|jpeg);base64,/i.test(root.getAttribute('src') || '') &&
+    style.position === 'static' &&
+    style.objectFit === 'contain' &&
+    position.length === 2 &&
+    position.every((part) => /^-?\d+(?:\.\d+)?(?:%|px)$/.test(part)) &&
+    initial(style.getPropertyValue('object-view-box'), 'none') &&
+    initial(style.imageRendering, 'auto') &&
+    initial(style.outlineStyle, 'none') &&
+    hasStableRasterGeometry(root, true, false, false)
+  )
 }
 
 export function hasRoundedSolidFills(root: HTMLElement) {

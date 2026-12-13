@@ -1390,6 +1390,57 @@ test('built UMD preserves fractional font size and text line metrics', async ({
   })
 })
 
+;[2, 3].forEach((ratio) => {
+  test.describe(`Responsive contained bitmap at DPR${ratio}`, () => {
+    test.use({ deviceScaleFactor: ratio })
+    ;(['ESM', 'UMD'] as const).forEach((format) => {
+      test(`built ${format} contained responsive image preserves the native grid`, async ({
+        page,
+        browserName,
+      }) => {
+        await page.goto('/test/browser/umd.html')
+        await page.locator('#capture').evaluate((node) => node.remove())
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction('readResponsiveNative', async (id: string) =>
+          (
+            await page.locator('#' + id).screenshot({ scale: 'device' })
+          ).toString('base64'),
+        )
+        const result = await page.evaluate(
+          async ({ format, ratio }) => {
+            const browser = window as typeof window & {
+              htmlToImage: typeof import('../../src')
+              readResponsiveNative: (id: string) => Promise<string>
+            }
+            const endpoint = '/es/index.js'
+            const fixtureURL = '/test/browser/fixtures/responsive-fit-grid.mjs'
+            const api =
+              format === 'ESM'
+                ? await import(/* @vite-ignore */ endpoint)
+                : browser.htmlToImage
+            const fixture = await import(/* @vite-ignore */ fixtureURL)
+            return fixture.checkResponsiveFitGrid(
+              api,
+              ratio,
+              browser.readResponsiveNative,
+            )
+          },
+          { format, ratio },
+        )
+        expect(result.selected).toBe(true)
+        expect(result.sourceUnchanged).toBe(true)
+        expect(result.frozenUnchanged).toBe(true)
+        const desktop =
+          browserName === 'webkit' && process.platform === 'darwin'
+        if (desktop || browserName !== 'webkit')
+          expect(result.differentChannels).toBe(0)
+        expect(result.sourceIsPublic).toBe(!desktop)
+      })
+    })
+  })
+})
+
 const resourceCases = [
   {
     name: 'relative clone resources and callback errors',

@@ -4,6 +4,7 @@ import {
   safeInsetShadowRules,
 } from './inset-shadow-snapshot.js'
 import {
+  canScaleEmbeddedImage,
   canScaleSnapshot,
   hasRoundedSolidFills,
   safeDensityRules,
@@ -70,6 +71,7 @@ function coversViewport(root: HTMLElement, width: number, height: number) {
   // its opaque background below the viewport, despite zero root margins.
   // Only independent formatting contexts prevent that descendant movement.
   const isolated =
+    root.localName === 'img' ||
     position === 'absolute' ||
     value('display') === 'flow-root' ||
     ['overflow-x', 'overflow-y'].every((name) =>
@@ -223,6 +225,41 @@ const hasDefaultViewport = (svg: Element, width: number, height: number) =>
   svg.getAttribute('viewBox') === `0 0 ${width} ${height}` &&
   onlyAttributes(svg, ['width', 'height', 'viewBox'])
 
+function viewportContents(svg: Element, width: number, height: number) {
+  if (!hasDefaultViewport(svg, width, height)) return
+  const children = Array.from(svg.children)
+  const foreign = children.find((node) => node.localName === 'foreignObject')
+  const root = foreign?.firstElementChild as HTMLElement | undefined
+  if (
+    children.some(
+      (child) =>
+        child !== foreign &&
+        (child.namespaceURI !== svgNS || child.localName !== 'style'),
+    ) ||
+    !foreign ||
+    foreign.namespaceURI !== svgNS ||
+    foreign.getAttribute('width') !== '100%' ||
+    foreign.getAttribute('height') !== '100%' ||
+    foreign.getAttribute('x') !== '0' ||
+    foreign.getAttribute('y') !== '0' ||
+    !onlyAttributes(foreign, [
+      'width',
+      'height',
+      'x',
+      'y',
+      'externalResourcesRequired',
+    ]) ||
+    foreign.children.length !== 1 ||
+    !root ||
+    root.namespaceURI !== htmlNS ||
+    root.hasAttribute('hidden') ||
+    root.hasAttribute('popover') ||
+    (root.hasAttribute('dir') && root.getAttribute('dir') !== 'ltr')
+  )
+    return
+  return { foreign, root }
+}
+
 /** Prove coverage from the final serialized snapshot; never from the source. */
 function inspectOpaqueSnapshot(
   svg: Element | undefined,
@@ -241,38 +278,9 @@ function inspectOpaqueSnapshot(
   if (!svg) return false
   let parserStyle: HTMLStyleElement | undefined
   try {
-    const children = Array.from(svg.children)
-    const foreign = children.find((node) => node.localName === 'foreignObject')
-    const root = foreign?.firstElementChild as HTMLElement | undefined
-    if (
-      !hasDefaultViewport(svg, width, height) ||
-      children.some(
-        (child) =>
-          child !== foreign &&
-          (child.namespaceURI !== svgNS || child.localName !== 'style'),
-      ) ||
-      !foreign ||
-      foreign.namespaceURI !== svgNS ||
-      foreign.getAttribute('width') !== '100%' ||
-      foreign.getAttribute('height') !== '100%' ||
-      foreign.getAttribute('x') !== '0' ||
-      foreign.getAttribute('y') !== '0' ||
-      !onlyAttributes(foreign, [
-        'width',
-        'height',
-        'x',
-        'y',
-        'externalResourcesRequired',
-      ]) ||
-      foreign.children.length !== 1 ||
-      !root ||
-      root.namespaceURI !== htmlNS ||
-      root.localName !== 'div' ||
-      root.hasAttribute('hidden') ||
-      root.hasAttribute('popover') ||
-      (root.hasAttribute('dir') && root.getAttribute('dir') !== 'ltr')
-    )
-      return false
+    const contents = viewportContents(svg, width, height)
+    if (!contents || contents.root.localName !== 'div') return false
+    const { root, foreign } = contents
     const color = root.style.backgroundColor
     const opaqueBackground = opaqueColor(color)
     const transparent =
@@ -421,6 +429,18 @@ export function prepareRasterSnapshot(
     coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
+  const scaleViewport = (svg: Element, foreign: Element, root: HTMLElement) => {
+    const rasterWidth = width * nativeRatio
+    const rasterHeight = height * nativeRatio
+    svg.setAttribute('width', String(rasterWidth))
+    svg.setAttribute('height', String(rasterHeight))
+    svg.setAttribute('viewBox', `0 0 ${rasterWidth} ${rasterHeight}`)
+    svg.setAttribute('preserveAspectRatio', 'none')
+    foreign.setAttribute('width', String(rasterWidth))
+    foreign.setAttribute('height', String(rasterHeight))
+    root.style.setProperty('zoom', String(nativeRatio))
+    return serialize(svg)
+  }
   let readFrequently =
     !!svg &&
     gradientCandidate &&
@@ -449,22 +469,41 @@ export function prepareRasterSnapshot(
             !canScaleSnapshot(root, densityRulesSafe, transparent)
           )
             return
-          const foreign = svg.querySelector('foreignObject')!
-          const rasterWidth = width * nativeRatio
-          const rasterHeight = height * nativeRatio
-          svg.setAttribute('width', String(rasterWidth))
-          svg.setAttribute('height', String(rasterHeight))
-          svg.setAttribute('viewBox', `0 0 ${rasterWidth} ${rasterHeight}`)
-          svg.setAttribute('preserveAspectRatio', 'none')
-          foreign.setAttribute('width', String(rasterWidth))
-          foreign.setAttribute('height', String(rasterHeight))
-          root.style.setProperty('zoom', String(nativeRatio))
-          denseSource = serialize(svg)
+          denseSource = scaleViewport(
+            svg,
+            svg.querySelector('foreignObject')!,
+            root,
+          )
         }
       : undefined,
     densityEligible,
     transparentDensity || roundedReadback,
   )
+  if (
+    svg &&
+    coverageEligible &&
+    !denseSource &&
+    densityEligible &&
+    pixelRatio === nativeRatio &&
+    macSafari &&
+    !touchCallout &&
+    !fillScaledViewport &&
+    !videoViewport &&
+    svg.children.length === 1
+  ) {
+    const contents = viewportContents(svg, width, height)
+    if (
+      contents &&
+      canScaleEmbeddedImage(contents.root) &&
+      opaqueColor(contents.root.style.backgroundColor) &&
+      coversViewport(contents.root, width, height)
+    ) {
+      // A contained bitmap can have a fractional painted box even when its
+      // element dimensions are integral. Decode on the device grid so the
+      // decoder snaps those edges before any Canvas resampling.
+      denseSource = scaleViewport(svg, contents.foreign, contents.root)
+    }
+  }
   if (
     svg &&
     (fillScaledViewport || videoViewport) &&

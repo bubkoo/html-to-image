@@ -309,6 +309,75 @@ test('transparent fractional snapshots qualify only for guarded desktop WebKit d
   )
 })
 
+test('only stable contained bitmaps use the desktop device grid at native output size', async () => {
+  const url = '/test/browser/fixtures/responsive-fit-grid.mjs'
+  const { createContainedCandidate } = await import(/* @vite-ignore */ url)
+  const desktop =
+    supportedSafari272() &&
+    navigator.platform.startsWith('Mac') &&
+    !CSS.supports('-webkit-touch-callout', 'none')
+  const { host, image, selected, dispose } = await createContainedCandidate()
+  const original = image.outerHTML
+  const prepare = (svg: string, ratio: number, native = ratio) =>
+    prepareRasterSnapshot(svg, 52, 47, ratio, 52, 47, native)
+  try {
+    const frozen = await api.toSvg(image, { skipFonts: true })
+    ;[2, 3].forEach((ratio) => {
+      const actual = prepare(frozen, ratio)
+      expect(actual.source).toBe(frozen)
+      expect(actual.opaque).toBe(false)
+      expect(Boolean(actual.denseSource)).toBe(desktop)
+      if (actual.denseSource) {
+        const xml = decodeURIComponent(actual.denseSource.split(',')[1])
+        const doc = new DOMParser().parseFromString(xml, 'image/svg+xml')
+        expect(doc.documentElement.getAttribute('width')).toBe(
+          String(52 * ratio),
+        )
+        expect(doc.documentElement.getAttribute('height')).toBe(
+          String(47 * ratio),
+        )
+        const scaled = doc.querySelector('img')!
+        expect(scaled.style.zoom).toBe(String(ratio))
+        expect(scaled.getAttribute('src')).toBe(selected)
+      }
+    })
+    expect(prepare(frozen, 1, 2).denseSource).toBeUndefined()
+    const nested = await api.toSvg(host, { skipFonts: true })
+    expect(prepare(nested, 2).denseSource).toBeUndefined()
+    const rejects = [
+      'object-fit:cover',
+      'object-fit:none',
+      'filter:brightness(0.5)',
+      'background-color:transparent',
+      'overflow:auto',
+      'opacity:.5',
+      'object-position:calc(50% + 1px) 61%',
+    ]
+    const xml = decodeURIComponent(frozen.split(',')[1])
+    rejects.forEach((style) => {
+      const doc = new DOMParser().parseFromString(xml, 'image/svg+xml')
+      const copy = doc.querySelector('img')!
+      copy.style.cssText += ';' + style
+      const variant = encodeURIComponent(
+        new XMLSerializer().serializeToString(doc.documentElement),
+      )
+      const url = frozen.slice(0, frozen.indexOf(',') + 1) + variant
+      expect(prepare(url, 2).denseSource, style).toBeUndefined()
+    })
+    const touch = vi.spyOn(CSS, 'supports').mockReturnValue(true)
+    try {
+      expect(prepare(frozen, 2).denseSource).toBeUndefined()
+      expect(prepare(frozen, 3).denseSource).toBeUndefined()
+    } finally {
+      touch.mockRestore()
+    }
+    expect(image.outerHTML).toBe(original)
+    expect(image.currentSrc).toBe(selected)
+  } finally {
+    dispose()
+  }
+})
+
 test('rounded solid readback accepts native desktop geometry and keeps complex snapshots on their original path', async () => {
   const fixture = await import(/* @vite-ignore */ fixtureURL)
   const desktop =
