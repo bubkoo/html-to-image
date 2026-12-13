@@ -3,6 +3,17 @@ const prefix = '/test/browser/fixtures/svg-relative-paint/'
 const red = [255, 0, 0, 255],
   green = [0, 128, 0, 255],
   white = [255, 255, 255, 255]
+const cascadeCases = [
+  'attribute-override',
+  'inline-override',
+  'inline-important',
+]
+export const relativePaintCases = [
+  'attribute-relative',
+  'inline-relative',
+  'absolute-self',
+  ...cascadeCases,
+]
 const equal = (a, b) => a.every((value, i) => value === b[i])
 const center = (image, tile) =>
   Array.from(
@@ -23,9 +34,17 @@ function scene(ids) {
   const root = document.createElement('div')
   root.id = 'relative-paint-' + crypto.randomUUID()
   root.style.cssText = `display:flex;width:${20 * ids.length}px;height:20px;margin:0;padding:0;background:white`
+  if (cascadeCases.includes(ids[0])) {
+    const style = document.createElement('style')
+    style.textContent = `rect[id^="override-"]{fill:url(${prefix}assets/override-sprite.svg#paint)!important}`
+    root.append(style)
+  }
   const uses = ids.map((id, i) => {
     const svg = document.createElementNS(ns, 'svg'),
       use = document.createElementNS(ns, 'use')
+    const asset = cascadeCases.includes(id)
+      ? 'override-sprite.svg'
+      : 'sprite.svg'
     svg.setAttribute('width', '20')
     svg.setAttribute('height', '20')
     svg.style.flex = 'none'
@@ -35,7 +54,7 @@ function scene(ids) {
       prefix +
         (id === 'page-flat'
           ? 'sprite.svg#flat'
-          : 'assets/sprite.svg#' + (id === 'file-flat' ? 'flat' : id)),
+          : `assets/${asset}#${id === 'file-flat' ? 'flat' : id}`),
     )
     use.setAttribute('width', '20')
     use.setAttribute('height', '20')
@@ -132,9 +151,7 @@ function measurementTrace() {
   }
 }
 export async function checkRelativePaintBase(api, kind, readNative) {
-  if (
-    !['attribute-relative', 'inline-relative', 'absolute-self'].includes(kind)
-  )
+  if (!relativePaintCases.includes(kind))
     throw new Error('Unknown relative paint control')
   const { root, uses } = scene([kind, 'page-flat', 'file-flat']),
     trace = measurementTrace(),

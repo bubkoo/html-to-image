@@ -15,9 +15,12 @@ const documentViewportCases = [
   'root-hidden',
   'root-clip',
   'root-mixed',
+  'root-rtl',
+  'root-rtl-scrollbars',
   'independent-body',
   'independent-body-absolute',
   'independent-body-padded',
+  'independent-body-scrollbars',
 ]
 
 test.each(documentViewportCases)(
@@ -35,12 +38,14 @@ test.each(documentViewportCases)(
     expect(result.sourceUnchanged).toBe(true)
     const independentBody = kind.startsWith('independent-body')
     expect(result.offsets).toEqual([
-      kind === 'horizontal' ||
-      kind === 'both-axes' ||
-      kind.startsWith('root-') ||
-      independentBody
-        ? 45
-        : 0,
+      kind.startsWith('root-rtl')
+        ? -45
+        : kind === 'horizontal' ||
+            kind === 'both-axes' ||
+            kind.startsWith('root-') ||
+            independentBody
+          ? 45
+          : 0,
       kind === 'horizontal' ? 0 : 55,
     ])
     if (independentBody) expect(result.bodyOffsets).toEqual([35, 24])
@@ -48,6 +53,10 @@ test.each(documentViewportCases)(
       result.differentChannels,
       JSON.stringify(result.absoluteMarker || result.nativeCorner),
     ).toBe(0)
+    if (kind === 'independent-body-scrollbars') {
+      expect(result.viewportScrollWidth[1]).toBe(result.viewportScrollWidth[0])
+      expect(result.bodyMarginCallback).toBe('19px')
+    }
     if (kind === 'independent-body-absolute') {
       expect(result.absoluteMarker).toEqual({
         position: [138, 48],

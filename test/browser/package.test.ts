@@ -1402,22 +1402,18 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         context.drawImage(image, 0, 0)
         return context.getImageData(0, 0, canvas.width, canvas.height)
       }
-      const attribute = await fixture.checkParentSVGPaintBase(
-        api,
-        'attribute-relative',
-        readNative,
-      )
-      const inline = await fixture.checkParentSVGPaintBase(
-        api,
-        'inline-relative',
-        readNative,
-      )
-      const absolute = await fixture.checkParentSVGPaintBase(
-        api,
-        'absolute-self',
-        readNative,
-      )
-      return [attribute, inline, absolute].map(
+      const results = []
+      const kinds = fixture.relativePaintCases
+      for (let i = 0; i < kinds.length; i += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        const result = await fixture.checkParentSVGPaintBase(
+          api,
+          kinds[i],
+          readNative,
+        )
+        results.push(result)
+      }
+      return results.map(
         ({
           kind,
           nativeColor,
@@ -2048,9 +2044,12 @@ const documentViewportCases = [
   'root-hidden',
   'root-clip',
   'root-mixed',
+  'root-rtl',
+  'root-rtl-scrollbars',
   'independent-body',
   'independent-body-absolute',
   'independent-body-padded',
+  'independent-body-scrollbars',
 ]
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
@@ -2095,12 +2094,14 @@ const documentViewportCases = [
       expect(result.sourceUnchanged).toBe(true)
       const independentBody = kind.startsWith('independent-body')
       expect(result.offsets).toEqual([
-        kind === 'horizontal' ||
-        kind === 'both-axes' ||
-        kind.startsWith('root-') ||
-        independentBody
-          ? 45
-          : 0,
+        kind.startsWith('root-rtl')
+          ? -45
+          : kind === 'horizontal' ||
+              kind === 'both-axes' ||
+              kind.startsWith('root-') ||
+              independentBody
+            ? 45
+            : 0,
         kind === 'horizontal' ? 0 : 55,
       ])
       if (independentBody) expect(result.bodyOffsets).toEqual([35, 24])
@@ -2108,6 +2109,12 @@ const documentViewportCases = [
         result.differentChannels,
         JSON.stringify(result.absoluteMarker || result.nativeCorner),
       ).toBe(0)
+      if (kind === 'independent-body-scrollbars') {
+        expect(result.viewportScrollWidth[1]).toBe(
+          result.viewportScrollWidth[0],
+        )
+        expect(result.bodyMarginCallback).toBe('19px')
+      }
       if (kind === 'independent-body-absolute') {
         expect(result.absoluteMarker).toEqual({
           position: [138, 48],

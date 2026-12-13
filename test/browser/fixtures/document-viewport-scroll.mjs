@@ -32,11 +32,19 @@ const grid = `
   <div style="position:fixed;bottom:9px;right:7px;width:17px;height:11px;background:#c23a04"></div>
 `
 
-function compareContent(native, exported, contentWidth, contentHeight, corner) {
+function compareContent(
+  native,
+  exported,
+  contentWidth,
+  contentHeight,
+  corner,
+  contentStart,
+) {
   // The Linux WebKit 27.2 viewport screenshot can darken its first pixel.
   // Ignore that native screenshot correction only when the exported pixel is
   // exactly the authored opaque color and the native bytes match its mask.
   const maskedNativeCorner =
+    contentStart === 0 &&
     navigator.platform.startsWith('Linux') &&
     /Version\/27\.2\s+Safari\//.test(navigator.userAgent) &&
     corner.every(
@@ -47,7 +55,7 @@ function compareContent(native, exported, contentWidth, contentHeight, corner) {
     )
   let differentChannels = 0
   for (let y = 0; y < contentHeight; y++) {
-    const row = y * width * 4
+    const row = (y * width + contentStart) * 4
     const start = y === 0 && maskedNativeCorner ? row + 4 : row
     for (let i = start; i < row + contentWidth * 4; i++) {
       if (native.data[i] !== exported.data[i]) differentChannels++
@@ -59,6 +67,20 @@ function compareContent(native, exported, contentWidth, contentHeight, corner) {
 function pixel(data, x, y) {
   const start = (y * data.width + x) * 4
   return Array.from(data.data.slice(start, start + 4))
+}
+
+async function readViewportScrollWidth(capture) {
+  const url = await capture.toSvg()
+  const markup = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+  const xml = new DOMParser().parseFromString(markup, 'image/svg+xml')
+  const svg = document.importNode(xml.documentElement, true)
+  svg.style.cssText = 'position:fixed;left:-10000px;top:0'
+  document.body.append(svg)
+  try {
+    return svg.querySelector('foreignObject').firstElementChild.scrollWidth
+  } finally {
+    svg.remove()
+  }
 }
 
 async function captureStyles(renderer, node, options) {
@@ -80,6 +102,7 @@ async function captureStyles(renderer, node, options) {
       overflowPriority: root.style.getPropertyPriority('overflow-y'),
       bodyOverflowX: body?.style.overflowX ?? null,
       bodyOverflowY: body?.style.overflowY ?? null,
+      bodyMarginRight: body?.style.marginRight ?? null,
       rootBackground: root.style.backgroundColor,
       bodyBackground: body?.style.backgroundColor ?? null,
     }
@@ -97,9 +120,11 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     frame.addEventListener('load', resolve, { once: true }),
   )
   const horizontal = kind === 'horizontal'
+  const rtl = kind.startsWith('root-rtl')
   const independentBody = kind.startsWith('independent-body')
   const bodyAbsolute = kind === 'independent-body-absolute'
   const bodyPadded = kind === 'independent-body-padded'
+  const bodyScrollbars = kind === 'independent-body-scrollbars'
   const rootOverflow =
     {
       'root-auto': 'auto',
@@ -108,7 +133,10 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
       'root-clip': 'clip',
       'root-mixed': 'hidden scroll',
     }[kind] ?? (independentBody ? 'auto' : undefined)
-  const bothAxes = kind === 'both-axes' || rootOverflow !== undefined
+  const bothAxes = kind === 'both-axes' || rtl || rootOverflow !== undefined
+  const twoAxisContent = rtl
+    ? grid.replace('top:0;left:93px', 'top:0;right:93px')
+    : grid
   const bodyClip = kind === 'body-clip'
   const frameBackdrop = [37, 29, 61, 255]
   if (bothAxes) frame.style.backgroundColor = 'rgb(37, 29, 61)'
@@ -119,13 +147,17 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
       : ''
   frame.srcdoc = `<!doctype html><meta charset="utf-8"><style>
     ${rootOverflow ? `html{overflow:${rootOverflow}}` : ''}
+    ${rtl ? `html{direction:rtl;${kind === 'root-rtl' ? 'scrollbar-width:none' : ''}}` : ''}
     ${bodyOverflow ? 'html{overflow:visible!important}' : ''}
     body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow ? `overflow:${bodyOverflow}!important;height:80px` : ''}}
-    ${independentBody ? 'html,body{scrollbar-width:none}body{overflow:auto;width:310px;height:206px}' : ''}
+    ${independentBody ? 'body{overflow:auto;width:310px;height:206px}' : ''}
+    ${independentBody && !bodyScrollbars ? 'html,body{scrollbar-width:none}' : ''}
+    ${bodyScrollbars ? 'body{margin-inline-end:7px!important}' : ''}
     ${bodyPadded ? 'body{padding:6px 9px 4px 5px;border:3px solid #224477}' : ''}
     ${bothAxes ? '::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-corner{background:#94469f}' : ''}
     ${scrollbar}
-  </style>${bothAxes ? grid : horizontal ? row : bodyContent}
+  </style>${bothAxes ? twoAxisContent : horizontal ? row : bodyContent}
+  ${rtl ? '<div style="position:fixed;bottom:9px;left:7px;width:17px;height:11px;background:#046add"></div><div style="position:absolute;left:83px;top:103px;width:11px;height:9px;z-index:2;background:#eb27cc"></div>' : ''}
   ${bodyAbsolute ? '<div id="viewport-absolute" style="position:absolute;left:183px;top:103px;width:11px;height:9px;z-index:2;background:#eb27cc"></div>' : ''}`
   document.body.append(frame)
   const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
@@ -137,7 +169,7 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     const doc = frame.contentDocument
     const source = doc.documentElement
     const requestedOffsets = [
-      horizontal || bothAxes ? 45 : 0,
+      rtl ? -45 : horizontal || bothAxes ? 45 : 0,
       horizontal ? 0 : 55,
     ]
     const bodyOffsets = () => [doc.body.scrollLeft, doc.body.scrollTop]
@@ -158,14 +190,13 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     if (
       independentBody &&
       (bodyOffsets().join() !== '35,24' ||
-        source.clientWidth !== width ||
-        source.clientHeight !== height ||
-        doc.body.clientWidth !== (bodyPadded ? 324 : 310) ||
-        doc.body.clientHeight !== (bodyPadded ? 216 : 206))
+        (!bodyScrollbars &&
+          (source.clientWidth !== width ||
+            source.clientHeight !== height ||
+            doc.body.clientWidth !== (bodyPadded ? 324 : 310) ||
+            doc.body.clientHeight !== (bodyPadded ? 216 : 206))))
     ) {
-      throw Error(
-        'The body and viewport must scroll independently with scrollbars hidden',
-      )
+      throw Error('The body and viewport must scroll independently')
     }
     const outer = source.outerHTML
     const scroll = bodyOffsets()
@@ -196,10 +227,13 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     // Some WebKit screenshot paths expose the enclosing frame's backdrop in
     // place of viewport scrollbar layers. Compare the whole frame whenever a
     // gutter contains real paint.
+    const inset = rtl ? width - clientWidth : 0
     let nativeGutterPixels = 0
     if (bothAxes) {
       for (let y = 0; y < height; y++) {
-        for (let x = y < clientHeight ? clientWidth : 0; x < width; x++) {
+        const start = y < clientHeight && !rtl ? clientWidth : 0
+        const end = y < clientHeight && rtl ? inset : width
+        for (let x = start; x < end; x++) {
           const rgba = (y * width + x) * 4
           if (
             native.data[rgba + 3] !== 0 &&
@@ -212,6 +246,7 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
         }
       }
     }
+    const compareStart = nativeGutterPixels ? 0 : inset
     const compareWidth = nativeGutterPixels ? width : clientWidth
     const compareHeight = nativeGutterPixels ? height : clientHeight
     // The viewport background is the body's solid color. In the horizontal
@@ -224,18 +259,19 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
           : horizontal
             ? [0, 0, 255, 255]
             : [221, 238, 136, 255]
-    const track = horizontal ? [2, 115] : [235, 2]
-    const thumb = horizontal ? [55, 115] : [235, 55]
+    const gutterX = rtl ? 5 : 235
+    const track = horizontal ? [2, 115] : [gutterX, 2]
+    const thumb = horizontal ? [55, 115] : [gutterX, 55]
     const scrollbarPixels = (image) => ({
       paintedTrack: expectedScrollbar ? pixel(image, ...track) : null,
       paintedThumb: expectedScrollbar ? pixel(image, ...thumb) : null,
       paintedHorizontalTrack: expectedHorizontalScrollbar
-        ? pixel(image, 2, 115)
+        ? pixel(image, rtl ? 237 : 2, 115)
         : null,
       paintedHorizontalThumb: expectedHorizontalScrollbar
-        ? pixel(image, 65, 115)
+        ? pixel(image, rtl ? 145 : 65, 115)
         : null,
-      paintedCorner: expectedCorner ? pixel(image, 235, 115) : null,
+      paintedCorner: expectedCorner ? pixel(image, gutterX, 115) : null,
     })
     const result = {
       offsets,
@@ -253,12 +289,13 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
         compareWidth,
         compareHeight,
         corner,
+        compareStart,
       ),
       expectedScrollbar,
       expectedHorizontalScrollbar,
       expectedCorner,
       nativeGutterPixels,
-      nativeCorner: bothAxes ? pixel(native, 235, 115) : null,
+      nativeCorner: bothAxes ? pixel(native, gutterX, 115) : null,
       ...scrollbarPixels(exported),
       sourceUnchanged: false,
     }
@@ -276,12 +313,33 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
         return {
           size: [image.width, image.height],
           differentChannels: matchesSize
-            ? compareContent(native, image, compareWidth, compareHeight, corner)
+            ? compareContent(
+                native,
+                image,
+                compareWidth,
+                compareHeight,
+                corner,
+                compareStart,
+              )
             : null,
           ...(matchesSize ? scrollbarPixels(image) : {}),
         }
       }),
     )
+    if (bodyScrollbars) {
+      result.viewportScrollWidth = [
+        source.scrollWidth,
+        await readViewportScrollWidth(capture),
+      ]
+      result.bodyMarginCallback = (
+        await captureStyles(renderer, source, {
+          ...dimensions,
+          onCloneNode(original, copy) {
+            if (original === doc.body) copy.style.marginRight = '19px'
+          },
+        })
+      ).bodyMarginRight
+    }
     if (kind === 'styled') {
       result.body = await captureStyles(renderer, doc.body, dimensions)
       result.bodySize = [doc.body.clientWidth, doc.body.clientHeight]

@@ -88,7 +88,14 @@ test.each(['removed', 'kept', 'local', 'renamed', 'collision'])(
   },
 )
 
-test.each(['attribute-relative', 'inline-relative', 'absolute-self'])(
+test.each([
+  'attribute-relative',
+  'inline-relative',
+  'absolute-self',
+  'attribute-override',
+  'inline-override',
+  'inline-important',
+])(
   'parent API preserves HTTP source document paint base for %s',
   async (kind) => {
     const fixtureURL = '/test/browser/fixtures/svg-relative-paint.mjs'

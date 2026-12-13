@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs><pattern id="paint" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="red"/></pattern></defs>
+  <style>rect[id^="override-"]{fill:url(/test/browser/fixtures/svg-relative-paint/assets/override-sprite.svg#paint)!important}</style>
+  <symbol id="attribute-override" viewBox="0 0 20 20"><rect id="override-attribute" width="20" height="20" fill="url(assets/override-sprite.svg#paint) purple"/></symbol>
+  <symbol id="inline-override" viewBox="0 0 20 20"><rect id="override-inline" width="20" height="20" style="fill:url(assets/override-sprite.svg#paint) purple"/></symbol>
+  <symbol id="inline-important" viewBox="0 0 20 20"><rect id="override-important" width="20" height="20" style="fill:url(assets/override-sprite.svg#paint) purple!important"/></symbol>
+</svg>

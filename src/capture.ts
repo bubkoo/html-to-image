@@ -3,7 +3,10 @@ import { readDocumentMethod } from './document.js'
 import type { Capture, CaptureNode, EncodingOptions, Options } from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
 import { applyStyle } from './apply-style.js'
-import { prepareDocumentViewport } from './document-viewport.js'
+import {
+  prepareDocumentViewport,
+  wrapDocumentViewport,
+} from './document-viewport.js'
 import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
@@ -135,7 +138,7 @@ export async function createCapture(
       return fromSnapshot(
         {
           svg: await nodeToDataURL(
-            root,
+            wrapDocumentViewport(root, viewport),
             width,
             height,
             cloneDocument,
