@@ -138,51 +138,20 @@ export function getPixelRatio() {
 // @see https://developer.mozilla.org/en-US/docs/Web/HTML/Element/canvas#maximum_canvas_size
 const canvasDimensionLimit = 16384
 
+function scaleShortCanvasAxis(size: number, longSide: number) {
+  // Canvas dimensions truncate fractions. Keep nonempty axes drawable.
+  return size === 0 ? 0 : Math.max(1, size * (canvasDimensionLimit / longSide))
+}
+
 export function checkCanvasDimensions(canvas: HTMLCanvasElement) {
-  if (
-    readDOMProperty(canvas, 'width') > canvasDimensionLimit ||
-    readDOMProperty(canvas, 'height') > canvasDimensionLimit
-  ) {
-    if (
-      readDOMProperty(canvas, 'width') > canvasDimensionLimit &&
-      readDOMProperty(canvas, 'height') > canvasDimensionLimit
-    ) {
-      if (
-        readDOMProperty(canvas, 'width') > readDOMProperty(canvas, 'height')
-      ) {
-        writeDOMProperty(
-          canvas,
-          'height',
-          readDOMProperty(canvas, 'height') *
-            (canvasDimensionLimit / readDOMProperty(canvas, 'width')),
-        )
-        writeDOMProperty(canvas, 'width', canvasDimensionLimit)
-      } else {
-        writeDOMProperty(
-          canvas,
-          'width',
-          readDOMProperty(canvas, 'width') *
-            (canvasDimensionLimit / readDOMProperty(canvas, 'height')),
-        )
-        writeDOMProperty(canvas, 'height', canvasDimensionLimit)
-      }
-    } else if (readDOMProperty(canvas, 'width') > canvasDimensionLimit) {
-      writeDOMProperty(
-        canvas,
-        'height',
-        readDOMProperty(canvas, 'height') *
-          (canvasDimensionLimit / readDOMProperty(canvas, 'width')),
-      )
-      writeDOMProperty(canvas, 'width', canvasDimensionLimit)
-    } else {
-      writeDOMProperty(
-        canvas,
-        'width',
-        readDOMProperty(canvas, 'width') *
-          (canvasDimensionLimit / readDOMProperty(canvas, 'height')),
-      )
-      writeDOMProperty(canvas, 'height', canvasDimensionLimit)
-    }
+  const width = readDOMProperty(canvas, 'width')
+  const height = readDOMProperty(canvas, 'height')
+  if (width > canvasDimensionLimit && width > height) {
+    writeDOMProperty(canvas, 'height', scaleShortCanvasAxis(height, width))
+    writeDOMProperty(canvas, 'width', canvasDimensionLimit)
+  } else if (height > canvasDimensionLimit) {
+    writeDOMProperty(canvas, 'width', scaleShortCanvasAxis(width, height))
+    writeDOMProperty(canvas, 'height', canvasDimensionLimit)
   }
 }
 

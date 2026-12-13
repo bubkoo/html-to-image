@@ -701,38 +701,49 @@ test('built UMD validates explicit dimensions and preserves the scaled pixel buf
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  test(`built ${format} preserves large-image edge pixels after automatic scaling`, async ({
-    page,
-  }) => {
-    await page.goto('/test/browser/umd.html')
-    if (format === 'UMD')
-      await page.addScriptTag({ url: '/dist/html-to-image.js' })
-    const result = await page.evaluate(async (format) => {
-      const esmURL = '/es/index.js'
-      const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
-      const api =
-        format === 'ESM'
-          ? await import(/* @vite-ignore */ esmURL)
-          : (
-              window as typeof window & {
-                htmlToImage: typeof import('../../src')
-              }
-            ).htmlToImage
-      const fixture = await import(/* @vite-ignore */ fixtureURL)
-      return fixture.checkAutoScaleDimensions(api, 'tall', false)
-    }, format)
-    expect(result).toEqual({
-      size: [32, 16384],
-      cssSize: ['40px', '20000px'],
-      pixels: [
-        [255, 0, 0, 255],
-        [0, 128, 0, 255],
-        [0, 0, 255, 255],
-      ],
-      sourceUnchanged: true,
-      svgUnchanged: true,
-      svgViewport: '0 0 40 20000',
-      svgAspectRatio: null,
+  ;[
+    { kind: 'tall', width: 40, height: 20000, size: [32, 16384] },
+    { kind: 'tall', shortSide: 1, width: 1, height: 20000, size: [1, 16384] },
+    { kind: 'wide', shortSide: 1, width: 17000, height: 1, size: [16384, 1] },
+  ].forEach(({ kind, shortSide, width, height, size }) => {
+    test(`built ${format} preserves ${width} by ${height} edge pixels after automatic scaling`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const result = await page.evaluate(
+        async ({ format, kind, shortSide }) => {
+          const esmURL = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ esmURL)
+              : (
+                  window as typeof window & {
+                    htmlToImage: typeof import('../../src')
+                  }
+                ).htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkAutoScaleDimensions(api, kind, false, shortSide)
+        },
+        { format, kind, shortSide },
+      )
+      expect(result).toEqual({
+        size,
+        imageSize: size,
+        imageMatchesCanvas: true,
+        cssSize: [`${width}px`, `${height}px`],
+        pixels: [
+          [255, 0, 0, 255],
+          [0, 128, 0, 255],
+          [0, 0, 255, 255],
+        ],
+        sourceUnchanged: true,
+        svgUnchanged: true,
+        svgViewport: `0 0 ${width} ${height}`,
+        svgAspectRatio: null,
+      })
     })
   })
 })

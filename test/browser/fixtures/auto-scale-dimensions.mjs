@@ -1,12 +1,25 @@
-export async function checkAutoScaleDimensions(api, kind, skipAutoScale) {
+export async function checkAutoScaleDimensions(
+  api,
+  kind,
+  skipAutoScale,
+  shortSide,
+) {
   const wide = kind === 'wide'
-  const width = wide ? 17000 : 40
-  const height = wide ? 20 : 20000
+  const width = wide ? 17000 : (shortSide ?? 40)
+  const height = wide ? (shortSide ?? 20) : 20000
   const node = document.createElement('div')
   node.style.cssText = `position:relative;width:${width}px;height:${height}px;background:${kind === 'transparent' ? 'transparent' : 'green'}`
-  if (!wide) {
-    node.innerHTML =
-      '<div style="position:absolute;top:0;width:40px;height:20px;background:red"></div><div style="position:absolute;bottom:0;width:40px;height:20px;background:blue"></div>'
+  if (!wide || shortSide !== undefined) {
+    const start = wide ? 'left' : 'top'
+    const end = wide ? 'right' : 'bottom'
+    ;[
+      [start, 'red'],
+      [end, 'blue'],
+    ].forEach(([edge, color]) => {
+      const marker = document.createElement('div')
+      marker.style.cssText = `position:absolute;${edge}:0;width:${wide ? 20 : width}px;height:${wide ? height : 20}px;background:${color}`
+      node.append(marker)
+    })
   }
   document.body.append(node)
   const before = node.outerHTML
@@ -15,6 +28,7 @@ export async function checkAutoScaleDimensions(api, kind, skipAutoScale) {
     const capture = await renderer.capture(node, { skipAutoScale })
     const svgURL = await capture.toSvg()
     const canvas = await capture.toCanvas()
+    const image = await capture.toImageData()
     const context = canvas.getContext('2d')
     const size = [canvas.width, canvas.height]
     const center = size.map((value) => Math.floor(value / 2))
@@ -24,12 +38,20 @@ export async function checkAutoScaleDimensions(api, kind, skipAutoScale) {
     const pixels = coords.map(([x, y]) =>
       Array.from(context.getImageData(x, y, 1, 1).data),
     )
+    const imageMatchesCanvas = coords.every(([x, y], index) => {
+      const offset = (y * image.width + x) * 4
+      return pixels[index].every(
+        (channel, component) => channel === image.data[offset + component],
+      )
+    })
     const svg = new DOMParser().parseFromString(
       decodeURIComponent(svgURL.slice(svgURL.indexOf(',') + 1)),
       'image/svg+xml',
     ).documentElement
     return {
       size,
+      imageSize: [image.width, image.height],
+      imageMatchesCanvas,
       cssSize: [canvas.style.width, canvas.style.height],
       pixels,
       sourceUnchanged: node.outerHTML === before,
