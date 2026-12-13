@@ -1,5 +1,6 @@
+import { readDOMMethod, readDOMProperty } from './dom.js'
+import { elementProperty, nodeProperty, nodeRoot } from './style-parent.js'
 import type { CaptureNode } from './types.js'
-import { nodeProperty } from './style-parent.js'
 
 // Capture the library realm's platform accessor, never a source Window's
 // potentially overridden property. Applying it to a same-origin source view
@@ -61,6 +62,94 @@ export function sourceWebKitRatio(node: CaptureNode) {
     // Optional compatibility must not reject an otherwise valid capture.
     return 0
   }
+}
+
+export interface EmbeddedImagePhase {
+  x: number
+  y: number
+}
+
+/** Capture the device-pixel origin of a fully visible, untransformed bitmap. */
+export function sourceWebKitImagePhase(
+  image: HTMLElement,
+  width: number,
+  height: number,
+  ratio: number,
+): EmbeddedImagePhase | undefined {
+  try {
+    if (
+      (ratio !== 2 && ratio !== 3) ||
+      ![width, height].every((size) => size > 0 && Number.isInteger(size)) ||
+      elementProperty(image, 'localName') !== 'img' ||
+      !navigator.platform.startsWith('Mac') ||
+      CSS.supports('-webkit-touch-callout', 'none') ||
+      nodeRoot(image) !== document ||
+      window !== window.top ||
+      window.scrollX !== 0 ||
+      window.scrollY !== 0
+    )
+      return
+
+    const viewport = window.visualViewport
+    if (
+      !viewport ||
+      viewport.scale !== 1 ||
+      viewport.offsetLeft !== 0 ||
+      viewport.offsetTop !== 0
+    )
+      return
+
+    const rect = Reflect.apply(
+      readDOMProperty(Element.prototype, 'getBoundingClientRect'),
+      image,
+      [],
+    ) as DOMRect
+    if (
+      rect.width !== width ||
+      rect.height !== height ||
+      rect.left < 0 ||
+      rect.top < 0 ||
+      rect.right > viewport.width ||
+      rect.bottom > viewport.height ||
+      // WebKit positions an untransformed element in 1/64 CSS-pixel units.
+      ![rect.left, rect.top].every((coordinate) =>
+        Number.isInteger(coordinate * 64),
+      )
+    )
+      return
+    const x = (rect.left * ratio) % 1
+    const y = (rect.top * ratio) % 1
+    if (x === 0 && y === 0) return
+
+    const getStyle = readDOMMethod(window, 'getComputedStyle')
+    let ancestor: Element | null = image
+    while (ancestor) {
+      const style = getStyle(ancestor)
+      const value = readDOMMethod(style, 'getPropertyValue')
+      if (
+        elementProperty(ancestor, 'assignedSlot') ||
+        elementProperty(ancestor, 'namespaceURI') !==
+          'http://www.w3.org/1999/xhtml' ||
+        [
+          'transform',
+          'translate',
+          'scale',
+          'rotate',
+          'perspective',
+          'offset-path',
+        ].some((name) => !['', 'none'].includes(value(name))) ||
+        !['', '1', 'normal'].includes(value('zoom')) ||
+        value('overflow-x') !== 'visible' ||
+        value('overflow-y') !== 'visible'
+      )
+        return
+      ancestor = nodeProperty(ancestor, 'parentElement')
+    }
+    return { x, y }
+  } catch {
+    // Geometry observation is optional for a capture.
+  }
+  return undefined
 }
 
 // Module state belongs to the library realm, never the captured source realm.

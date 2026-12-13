@@ -343,6 +343,33 @@ test('only stable contained bitmaps use the desktop device grid at native output
         )
       }
     })
+    const phase = { x: 0.25, y: 0.4375 }
+    const phased = prepareRasterSnapshot(
+      frozen,
+      52,
+      47,
+      2,
+      52,
+      47,
+      2,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      phase,
+    )
+    expect(phased.source).toBe(frozen)
+    expect(phased.denseCrop).toEqual(desktop ? { x: 0, y: 0 } : undefined)
+    if (phased.denseSource) {
+      const shifted = new DOMParser().parseFromString(
+        decodeURIComponent(phased.denseSource.split(',')[1]),
+        'image/svg+xml',
+      )
+      expect(shifted.documentElement.getAttribute('viewBox')).toBe('0 0 106 96')
+      const image = shifted.querySelector('img')!
+      expect(image.style.marginLeft).toBe('0.125px')
+      expect(image.style.marginTop).toBe('0.21875px')
+    }
     expect(prepare(frozen, 1, 2).denseSource).toBeUndefined()
     const nested = await api.toSvg(host, { skipFonts: true })
     expect(prepare(nested, 2).denseSource).toBeUndefined()
@@ -382,6 +409,22 @@ test('only stable contained bitmaps use the desktop device grid at native output
       encodeURIComponent(new XMLSerializer().serializeToString(animated))
     expect(prepare(animatedURL, 2).denseSource).toBeUndefined()
     expect(prepare(animatedURL, 3).denseSource).toBeUndefined()
+    const phasedAnimated = prepareRasterSnapshot(
+      animatedURL,
+      52,
+      47,
+      2,
+      52,
+      47,
+      2,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      phase,
+    )
+    expect(phasedAnimated.denseSource).toBeUndefined()
+    expect(phasedAnimated.denseCrop).toBeUndefined()
     const touch = vi.spyOn(CSS, 'supports').mockReturnValue(true)
     try {
       expect(prepare(frozen, 2).denseSource).toBeUndefined()

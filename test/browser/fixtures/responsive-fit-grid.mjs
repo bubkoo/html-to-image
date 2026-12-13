@@ -62,11 +62,21 @@ function translucentTexture() {
   return canvas.toDataURL()
 }
 
-export async function checkWarmedResponsiveFitGrid(api, ratio) {
-  const { image, selected, dispose } =
+export async function checkWarmedResponsiveFitGrid(
+  api,
+  ratio,
+  { left = 0, top = 0, preservePhase = true, onClone } = {},
+) {
+  const { host, image, selected, dispose } =
     await createContainedCandidate(translucentTexture())
-  const original = image.outerHTML
-  const renderer = api.createRenderer({ pixelRatio: ratio, skipFonts: true })
+  host.style.left = `${left}px`
+  host.style.top = `${top}px`
+  const original = host.outerHTML
+  const renderer = api.createRenderer({
+    pixelRatio: ratio,
+    skipFonts: true,
+    onClone,
+  })
   let capture
   try {
     const canvas = document.createElement('canvas')
@@ -75,9 +85,19 @@ export async function checkWarmedResponsiveFitGrid(api, ratio) {
     const expected = canvas.getContext('2d', { willReadFrequently: true })
     expected.fillStyle = 'white'
     expected.fillRect(0, 0, canvas.width, canvas.height)
-    // These are the native WebKit device-pixel bounds of the contained image.
-    const [y, drawnHeight] = ratio === 2 ? [25, 53] : [38, 79]
-    expected.drawImage(image, 0, y, canvas.width, drawnHeight)
+    // Snap the original box and contained image edges independently.
+    const sourceTop = preservePhase ? image.getBoundingClientRect().top : 0
+    const imageHeight = (width * 49) / 97
+    const imageTop = sourceTop + (height - imageHeight) * 0.61
+    const snappedTop = Math.round(imageTop * ratio)
+    const snappedBottom = Math.round((imageTop + imageHeight) * ratio)
+    expected.drawImage(
+      image,
+      0,
+      snappedTop - Math.round(sourceTop * ratio),
+      canvas.width,
+      snappedBottom - snappedTop,
+    )
     const native = expected.getImageData(0, 0, canvas.width, canvas.height)
 
     capture = await renderer.capture(image)
@@ -101,7 +121,7 @@ export async function checkWarmedResponsiveFitGrid(api, ratio) {
         0,
       ),
       sourceUnchanged:
-        original === image.outerHTML && image.currentSrc === selected,
+        original === host.outerHTML && image.currentSrc === selected,
       frozenUnchanged: (await capture.toSvg()) === frozen,
     }
   } finally {

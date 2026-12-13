@@ -20,7 +20,12 @@ import {
   takeVideoRaster,
   type VideoRaster,
 } from './webkit-video-raster.js'
-import { sourceWebKitRatio, useWebKitGrid } from './webkit-fractional-grid.js'
+import {
+  sourceWebKitImagePhase,
+  sourceWebKitRatio,
+  useWebKitGrid,
+  type EmbeddedImagePhase,
+} from './webkit-fractional-grid.js'
 import {
   readScrollbarPixels,
   isOpaqueScrollbarRaster,
@@ -105,6 +110,16 @@ export async function createCapture(
       }
 
       task.stage('clone')
+      const embeddedImagePhase =
+        pixelRatio === nativeRatio &&
+        canvasWidth === width &&
+        canvasHeight === height &&
+        !options.onClone &&
+        !options.onCloneNode &&
+        !options.plugins?.length &&
+        !Object.keys(options.style || {}).length
+          ? sourceWebKitImagePhase(source, width, height, nativeRatio)
+          : undefined
       selectVideoRaster(source, options, width, height, nativeRatio, pixelRatio)
       if (html && !viewport && canvasWidth === width && canvasHeight === height)
         firefoxVideo = observeFirefoxVideo(
@@ -185,6 +200,7 @@ export async function createCapture(
           canvasHeight,
           pixelRatio,
           nativeRatio,
+          embeddedImagePhase,
           legacyVideoViewport: preserveInsetOrder
             ? undefined
             : dimensions.legacyVideoViewport,
@@ -217,6 +233,7 @@ interface Snapshot {
   readonly canvasHeight: number
   readonly pixelRatio: number
   readonly nativeRatio: number
+  readonly embeddedImagePhase?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
   readonly insetScrollbarShadow: boolean
   readonly videoRaster?: VideoRaster
@@ -237,6 +254,7 @@ function fromSnapshot(
     canvasHeight,
     pixelRatio,
     nativeRatio,
+    embeddedImagePhase,
     legacyVideoViewport,
     insetScrollbarShadow,
   } = snapshot
@@ -305,6 +323,7 @@ function fromSnapshot(
           videoViewport,
           autoScaled ? undefined : videoRaster,
           autoScaled ? undefined : firefoxVideoFrame,
+          autoScaled ? undefined : embeddedImagePhase,
         )
         videoRaster = undefined
         firefoxVideoFrame = undefined
@@ -312,6 +331,8 @@ function fromSnapshot(
           prepared.denseSource && (await useWebKitGrid(nativeRatio)) === true
             ? prepared.denseSource
             : prepared.source
+        const denseCrop =
+          rasterSource === prepared.denseSource ? prepared.denseCrop : undefined
         const useScrollbarReadback =
           insetScrollbarShadow &&
           supportsScrollbarReadback() &&
@@ -372,13 +393,17 @@ function fromSnapshot(
             )
           }
           const viewport = autoScaled ? undefined : prepared.videoViewport
-          ctx.drawImage(
-            image,
-            0,
-            0,
-            viewport ? viewport.width * pixelRatio : outputWidth,
-            viewport ? viewport.height * pixelRatio : outputHeight,
-          )
+          if (denseCrop) {
+            ctx.drawImage(image, -denseCrop.x, -denseCrop.y)
+          } else {
+            ctx.drawImage(
+              image,
+              0,
+              0,
+              viewport ? viewport.width * pixelRatio : outputWidth,
+              viewport ? viewport.height * pixelRatio : outputHeight,
+            )
+          }
           if (
             useScrollbarReadback &&
             (prepared.opaque || isOpaqueScrollbarRaster(ctx))

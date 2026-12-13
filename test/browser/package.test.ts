@@ -1555,9 +1555,25 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               ratio,
               browser.readResponsiveNative,
             )
-            const warmed = desktop
-              ? await fixture.checkWarmedResponsiveFitGrid(api, ratio)
-              : undefined
+            const warmed = []
+            if (desktop) {
+              const placements = [
+                { left: 0, top: 0 },
+                { left: 0.25, top: 0.25 },
+                { left: 0.125, top: 0.21875 },
+                { left: -0.25, top: 0.25, preservePhase: false },
+                { left: 0.25, top: 0.25, preservePhase: false, onClone() {} },
+              ]
+              for (let index = 0; index < placements.length; index += 1) {
+                // eslint-disable-next-line no-await-in-loop
+                const sampled = await fixture.checkWarmedResponsiveFitGrid(
+                  api,
+                  ratio,
+                  placements[index],
+                )
+                warmed.push(sampled)
+              }
+            }
             return { solid, warmed }
           },
           { desktop, format, ratio },
@@ -1568,12 +1584,14 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         if (desktop || browserName !== 'webkit')
           expect(result.solid.differentChannels).toBe(0)
         expect(result.solid.sourceIsPublic).toBe(!desktop)
-        if (desktop)
-          expect(result.warmed).toEqual({
+        expect(result.warmed).toHaveLength(desktop ? 5 : 0)
+        result.warmed.forEach((warmed, index) => {
+          expect(warmed, `placement ${index}`).toEqual({
             differentChannels: 0,
             sourceUnchanged: true,
             frozenUnchanged: true,
           })
+        })
       })
     })
   })

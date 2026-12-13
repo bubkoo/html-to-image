@@ -10,7 +10,10 @@ import {
   hasRoundedSolidFills,
   safeDensityRules,
 } from './snapshot-density.js'
-import { supportedSafari272 } from './webkit-fractional-grid.js'
+import {
+  supportedSafari272,
+  type EmbeddedImagePhase,
+} from './webkit-fractional-grid.js'
 import { matchVideoRaster, type VideoRaster } from './webkit-video-raster.js'
 import {
   firefoxVideoDestination,
@@ -425,9 +428,11 @@ export function prepareRasterSnapshot(
   videoViewport?: { width: number; height: number },
   videoRaster?: VideoRaster,
   firefoxVideoFrame?: FirefoxVideoFrame,
+  embeddedImagePhase?: EmbeddedImagePhase,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
+  let denseCrop: EmbeddedImagePhase | undefined
   let appliedVideoViewport: typeof videoViewport
   let normalizeRaster = false
   const serialize = (svg: Element) =>
@@ -447,10 +452,11 @@ export function prepareRasterSnapshot(
       videoRaster.source.length +
       encodeURIComponent(videoRaster.bitmap).length <=
       1_000_000
-  const boundedNativeViewport =
-    width * nativeRatio <= 2048 &&
-    height * nativeRatio <= 2048 &&
-    width * height * nativeRatio * nativeRatio <= 1024 * 1024
+  const nativeWidth = width * nativeRatio
+  const nativeHeight = height * nativeRatio
+  const fitsNativeViewport = (w: number, h: number) =>
+    w <= 2048 && h <= 2048 && w * h <= 1024 * 1024
+  const boundedNativeViewport = fitsNativeViewport(nativeWidth, nativeHeight)
   const densityEligible =
     (eligible || videoEligible) &&
     [2, 3].includes(nativeRatio) &&
@@ -492,15 +498,24 @@ export function prepareRasterSnapshot(
     coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
-  const scaleViewport = (svg: Element, foreign: Element, root: HTMLElement) => {
-    const rasterWidth = width * nativeRatio
-    const rasterHeight = height * nativeRatio
+  const scaleViewport = (
+    svg: Element,
+    foreign: Element,
+    root: HTMLElement,
+    phase?: EmbeddedImagePhase,
+  ) => {
+    const rasterWidth = nativeWidth + (phase?.x ? 2 : 0)
+    const rasterHeight = nativeHeight + (phase?.y ? 2 : 0)
     svg.setAttribute('width', String(rasterWidth))
     svg.setAttribute('height', String(rasterHeight))
     svg.setAttribute('viewBox', `0 0 ${rasterWidth} ${rasterHeight}`)
     svg.setAttribute('preserveAspectRatio', 'none')
     foreign.setAttribute('width', String(rasterWidth))
     foreign.setAttribute('height', String(rasterHeight))
+    if (phase) {
+      root.style.setProperty('margin-left', `${phase.x / nativeRatio}px`)
+      root.style.setProperty('margin-top', `${phase.y / nativeRatio}px`)
+    }
     root.style.setProperty('zoom', String(nativeRatio))
     return serialize(svg)
   }
@@ -583,7 +598,18 @@ export function prepareRasterSnapshot(
         'src',
         bitmapSource.replace(/;base64,/i, ';hti-device-grid=1;base64,'),
       )
-      denseSource = scaleViewport(svg, contents.foreign, contents.root)
+      const phase =
+        embeddedImagePhase &&
+        fitsNativeViewport(
+          nativeWidth + (embeddedImagePhase.x ? 2 : 0),
+          nativeHeight + (embeddedImagePhase.y ? 2 : 0),
+        )
+          ? embeddedImagePhase
+          : undefined
+      // Position the image during layout so WebKit snaps it at the source
+      // phase, then crop the private viewport back to the public bitmap size.
+      if (phase) denseCrop = { x: Math.round(phase.x), y: Math.round(phase.y) }
+      denseSource = scaleViewport(svg, contents.foreign, contents.root, phase)
     }
   }
   if (
@@ -643,5 +669,6 @@ export function prepareRasterSnapshot(
     ...(appliedVideoViewport ? { videoViewport: appliedVideoViewport } : {}),
     ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
+    ...(denseCrop ? { denseCrop } : {}),
   }
 }
