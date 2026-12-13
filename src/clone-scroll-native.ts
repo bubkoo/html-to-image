@@ -106,7 +106,9 @@ function existingSnapTarget(
   }
   const sourceStyle = computed(original)
   if (
-    !['block', 'flow-root'].includes(value(sourceStyle, 'display')) ||
+    !['block', 'flow-root', 'flex', 'inline-flex'].includes(
+      value(sourceStyle, 'display'),
+    ) ||
     value(sourceStyle, 'writing-mode') !== 'horizontal-tb' ||
     value(sourceStyle, 'direction') !== 'ltr' ||
     value(sourceStyle, 'content-visibility') !== 'visible' ||

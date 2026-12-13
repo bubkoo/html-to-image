@@ -9,6 +9,8 @@ const moduleURL = '/test/browser/fixtures/native-scroll-existing-target.mjs'
   'both-zero',
   'both-scrolled',
   'both-inline',
+  'both-flex-positioned',
+  'both-inline-flex-positioned',
   'both-style-identity',
   'both-sibling-font',
 ].forEach((kind) => {
@@ -42,6 +44,8 @@ const moduleURL = '/test/browser/fixtures/native-scroll-existing-target.mjs'
     expect(result.sourceUnchanged).toBe(true)
     expect(result.nativeColors.orange).toBe(25)
     expect(result.nativeColors.purple).toBe(kind === 'single-scrolled' ? 0 : 25)
+    if (kind.endsWith('-flex-positioned'))
+      expect(result.nativeColors.cyan).toBe(64)
     expect(result.differentChannels).toBe(0)
     expect(result.barStripDifferentChannels).toBe(0)
     expect(result.captureColors).toEqual(result.nativeColors)
