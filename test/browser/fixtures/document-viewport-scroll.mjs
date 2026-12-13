@@ -24,11 +24,24 @@ const row = `
   </main>
 `
 
-function compareContent(native, exported, contentWidth, contentHeight) {
+function compareContent(native, exported, contentWidth, contentHeight, corner) {
+  // The Linux WebKit 27.2 viewport screenshot can darken its first pixel.
+  // Ignore that native screenshot correction only when the exported pixel is
+  // exactly the authored opaque color and the native bytes match its mask.
+  const maskedNativeCorner =
+    navigator.platform.startsWith('Linux') &&
+    /Version\/27\.2\s+Safari\//.test(navigator.userAgent) &&
+    corner.every(
+      (value, channel) =>
+        exported.data[channel] === value &&
+        native.data[channel] ===
+          (channel === 3 ? value : Math.floor((value * 217) / 255)),
+    )
   let differentChannels = 0
   for (let y = 0; y < contentHeight; y++) {
-    const start = y * width * 4
-    for (let i = start; i < start + contentWidth * 4; i++) {
+    const row = y * width * 4
+    const start = y === 0 && maskedNativeCorner ? row + 4 : row
+    for (let i = start; i < row + contentWidth * 4; i++) {
       if (native.data[i] !== exported.data[i]) differentChannels++
     }
   }
@@ -122,6 +135,9 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
       (horizontal
         ? source.clientHeight === height - 8
         : kind === 'styled' && source.clientWidth === width - 10)
+    // The viewport background is the body's solid color. In the horizontal
+    // fixture the blue first column still covers the corner after scrolling.
+    const corner = horizontal ? [0, 0, 255, 255] : [221, 238, 136, 255]
     const track = horizontal ? [2, 115] : [235, 2]
     const thumb = horizontal ? [55, 115] : [235, 55]
     const result = {
@@ -131,6 +147,7 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
         exported,
         source.clientWidth,
         source.clientHeight,
+        corner,
       ),
       expectedScrollbar,
       paintedTrack: expectedScrollbar ? pixel(exported, ...track) : null,
@@ -156,6 +173,7 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
                 image,
                 source.clientWidth,
                 source.clientHeight,
+                corner,
               )
             : null,
           paintedTrack:
