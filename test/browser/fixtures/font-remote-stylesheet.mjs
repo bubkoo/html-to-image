@@ -66,7 +66,8 @@ export async function checkRemoteFontStylesheet(api, entry) {
         if (event.type === 'warning') warnings.push(event.diagnostic.resource)
       },
     })
-    const imported = entry === 'entry.css' ? 'import.css' : 'landing/nested.css'
+    const imported =
+      entry === 'redirect.css' ? 'landing/nested.css' : 'import.css'
     const expectedStylesheets = [entry, imported].map(
       (path) => new URL(path, base).href,
     )
@@ -75,10 +76,13 @@ export async function checkRemoteFontStylesheet(api, entry) {
         stylesheets.every((url, index) => url === expectedStylesheets[index]),
       `Remote stylesheets: expected ${JSON.stringify(expectedStylesheets)}, got ${JSON.stringify(stylesheets)}`,
     )
-    const expected = new URL('final/font.ttf', base).href
+    const fonts = ['final/font.ttf']
+    if (entry === 'conditional.css') fonts.push('final/local.ttf')
+    const expected = fonts.map((path) => new URL(path, base).href)
     assert(
-      requested.length === 1 && requested[0] === expected,
-      `Remote font URL: expected ${expected}, got ${JSON.stringify(requested)}`,
+      requested.length === expected.length &&
+        requested.every((url, index) => url === expected[index]),
+      `Remote font order: expected ${JSON.stringify(expected)}, got ${JSON.stringify(requested)}`,
     )
     assert(warnings.length === 0, `Font warnings: ${JSON.stringify(warnings)}`)
     const fontEmbedded = decodeURIComponent(svg).includes(

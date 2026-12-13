@@ -15,6 +15,7 @@ import type { Options } from './types.js'
 import { getResourceLoader } from './dataurl.js'
 import { embedResources } from './embed-resources.js'
 import { getTask } from './task.js'
+import { createInertStyleParser } from './svg-style-imports.js'
 import { isInstanceOfElement, uuid } from './util.js'
 
 interface FontRule {
@@ -205,6 +206,7 @@ async function collectFontRules(
   const rules: FontRule[] = []
   const visited = new Set<CSSStyleSheet>()
   const fetched = new Set<string>()
+  let parseStyle: ReturnType<typeof createInertStyleParser> | undefined
 
   // Match the source window, which can be a different viewport from the copy.
   // Preserve collection when there is no browser context to evaluate a rule.
@@ -247,6 +249,7 @@ async function collectFontRules(
   const visitRules = async (
     items: CSSRuleList,
     baseURL: string,
+    inert = false,
   ): Promise<void> => {
     for (let i = 0; i < readDOMProperty(items, 'length'); i += 1) {
       getTask(options)?.check()
@@ -270,9 +273,11 @@ async function collectFontRules(
           !supportsCondition(readDOMProperty(imported, 'supportsText'))
         )
           continue
-        if (readDOMProperty(imported, 'styleSheet')) {
+        // Some engines expose an empty placeholder sheet for inert imports.
+        const sheet = !inert && readDOMProperty(imported, 'styleSheet')
+        if (sheet) {
           // eslint-disable-next-line no-await-in-loop
-          await visitSheet(readDOMProperty(imported, 'styleSheet')!, baseURL)
+          await visitSheet(sheet, baseURL)
         } else {
           // eslint-disable-next-line no-await-in-loop
           await visitRemote(
@@ -294,6 +299,7 @@ async function collectFontRules(
         await visitRules(
           readDOMProperty(rule as CSSGroupingRule, 'cssRules'),
           baseURL,
+          inert,
         )
       }
     }
@@ -306,21 +312,15 @@ async function collectFontRules(
       const css = await (await loader.load(url, 'stylesheet')).text()
       getTask(options)?.check()
       const responseURL = loader.responseURL(url, 'stylesheet')
-      // Constructed sheets are detached: never insert rules into the live page.
-      const sheet = new CSSStyleSheet()
-      const imports: string[] = []
-      const text = css.replace(
-        /@import\s+(?:url\(\s*(['"]?)(.*?)\1\s*\)|(['"])(.*?)\3)[^;]*;/gi,
-        (match, quote, path, stringQuote, stringPath) => {
-          imports.push(new URL(path || stringPath, responseURL).href)
-          return ''
-        },
-      )
-      readDOMMethod(sheet, 'replaceSync')(text)
-      await visitRules(readDOMProperty(sheet, 'cssRules'), responseURL)
-      for (let i = 0; i < imports.length; i += 1) {
-        // eslint-disable-next-line no-await-in-loop
-        await visitRemote(imports[i])
+      parseStyle ||= createInertStyleParser(ownerDocument)
+      const style = parseStyle(css)
+      try {
+        const sheet = readDOMProperty(style, 'sheet')
+        if (!sheet)
+          throw new Error('Stylesheet parser did not create a CSS sheet')
+        await visitRules(readDOMProperty(sheet, 'cssRules'), responseURL, true)
+      } finally {
+        readDOMMethod(style, 'remove')()
       }
     } catch (error) {
       report(url, error)

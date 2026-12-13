@@ -210,6 +210,21 @@ export async function decodeCSS(
   return { text: encoding.decode(bytes), encoding: encoding.encoding }
 }
 
+export function createInertStyleParser(document: Document) {
+  // A detached document provides CSSOM without loading the imports. A
+  // constructed sheet would discard @import before it could be inspected.
+  const parserDocument = readDOMMethod(
+    readDocumentProperty(document, 'implementation'),
+    'createHTMLDocument',
+  )()
+  return (css: string) => {
+    const style = readDOMMethod(parserDocument, 'createElement')('style')
+    writeDOMProperty(style, 'textContent', css)
+    readDOMMethod(readDocumentProperty(parserDocument, 'head'), 'append')(style)
+    return style
+  }
+}
+
 export async function prepareSVGFileStyle(
   text: string,
   document: Document,
@@ -218,24 +233,9 @@ export async function prepareSVGFileStyle(
   check: () => Promise<void>,
   report: (url: string, error: unknown) => void,
 ) {
-  // An inert parser retains imports without activating their resources. A
-  // constructed sheet would remove @import before it could be inspected.
-  const parserDocument = readDOMMethod(
-    readDocumentProperty(document, 'implementation'),
-    'createHTMLDocument',
-  )()
+  const parse = createInertStyleParser(document)
   const view = readDocumentProperty(document, 'defaultView') || window
   const active = new Set<string>()
-  const parse = (css: string) => {
-    const style = Reflect.apply(
-      readDocumentProperty(parserDocument, 'createElement'),
-      parserDocument,
-      ['style'],
-    ) as HTMLStyleElement
-    writeDOMProperty(style, 'textContent', css)
-    readDOMMethod(readDocumentProperty(parserDocument, 'head'), 'append')(style)
-    return style
-  }
   const resolveURLs = (css: string, base: string) =>
     rewriteSVGStyleURLs(css, (value) => {
       if (value.startsWith('#')) return undefined

@@ -77,7 +77,23 @@ export function resourcePolicyServer(root) {
       session.requests.push({ action, path: route })
       response.setHeader('Access-Control-Allow-Origin', '*')
       response.setHeader('Cache-Control', 'no-store')
-      if (route === 'entry.css' || route === 'landing/entry.css') {
+      if (route === 'conditional.css') {
+        response.writeHead(200, { 'Content-Type': 'text/css' })
+        response.end(
+          '@import "./inactive-media.css" (max-width: 1px);' +
+            '@import "./inactive-supports.css" supports(not-a-property: yes);' +
+            '@import "./import.css" supports(display: grid) (min-width: 100px);' +
+            `@font-face{font-family:RedirectMetrics_${id.replace(/-/g, '')};src:url("./final/local.ttf");size-adjust:100%}`,
+        )
+      } else if (
+        route === 'inactive-media.css' ||
+        route === 'inactive-supports.css'
+      ) {
+        response.writeHead(200, { 'Content-Type': 'text/css' })
+        response.end(
+          `@font-face{font-family:RedirectMetrics_${id.replace(/-/g, '')};src:url("./final/local.ttf");size-adjust:25%}`,
+        )
+      } else if (route === 'entry.css' || route === 'landing/entry.css') {
         const nested = route === 'entry.css' ? 'import.css' : 'nested.css'
         response.writeHead(200, { 'Content-Type': 'text/css' })
         response.end(`@import url("./${nested}");`)
@@ -98,7 +114,7 @@ export function resourcePolicyServer(root) {
         response.end(
           `@font-face{font-family:RedirectMetrics_${id.replace(/-/g, '')};src:url("./font.ttf") format("truetype")}`,
         )
-      } else if (route === 'final/font.ttf') {
+      } else if (route === 'final/font.ttf' || route === 'final/local.ttf') {
         response.writeHead(200, { 'Content-Type': 'font/ttf' })
         response.end(
           await readFile(

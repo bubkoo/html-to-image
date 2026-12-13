@@ -1224,8 +1224,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  ;['entry.css', 'redirect.css'].forEach((entry) => {
-    test(`built ${format}: remote font CSS uses each redirect response URL: ${entry}`, async ({
+  ;['entry.css', 'redirect.css', 'conditional.css'].forEach((entry) => {
+    test(`built ${format}: remote font CSS keeps import conditions, order and response URLs: ${entry}`, async ({
       page,
     }) => {
       await page.goto('/test/browser/umd.html')
@@ -1249,7 +1249,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         { format, entry },
       )
       expect(result).toEqual({
-        fonts: 1,
+        fonts: entry === 'conditional.css' ? 2 : 1,
         warnings: 0,
         fontEmbedded: true,
         sourceUnchanged: true,

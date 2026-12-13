@@ -10,12 +10,12 @@ async function withRemoteFont(
   await fixture.withRemoteFont(run)
 }
 
-test.each(['entry.css', 'redirect.css'])(
-  'remote font CSS resolves nested resources from each response URL: %s',
+test.each(['entry.css', 'redirect.css', 'conditional.css'])(
+  'remote font CSS keeps import conditions, order and response URLs: %s',
   async (entry) => {
     const fixture = await import(/* @vite-ignore */ fixtureURL)
     expect(await fixture.checkRemoteFontStylesheet(api, entry)).toEqual({
-      fonts: 1,
+      fonts: entry === 'conditional.css' ? 2 : 1,
       warnings: 0,
       fontEmbedded: true,
       sourceUnchanged: true,
