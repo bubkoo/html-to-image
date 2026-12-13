@@ -15,6 +15,14 @@
 | [#674](https://github.com/bubkoo/html-to-image/pull/674) | 草稿 | 桌面严格回归通过。真实 iPhone 上主线和候选都把源紫色回退导成红色，九项各差 7,200 通道。需要能识别原 SVG 实例实际绘制的信号。Firefox 实例历史和 WebKit 事件驱动 SVG 仍有独立失败。 |
 | [#669](https://github.com/bubkoo/html-to-image/pull/669) | 由主线与窄范围 PR 接续 | 原 24 项源码变更中 20 项已由主线覆盖，另外四项由 #674 接续。原分支与真机证据保留提交身份。[逐提交映射](evidence/pr669-source-mapping-e7.json) |
 
+## 2026-12-14 原用例和桌面渲染复验
+
+- #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
+- 复验同时发现桌面 Safari 27.2 的普通线性渐变在默认 Canvas 解码中偏色。读回模式使原样 24 组对照中的 18 组失配全部归零，6 组纯色保持零差。源码和 ESM／UMD 的三引擎回归通过。普通渐变调整限桌面 Safari 27.2，既有 iPhone 和重复渐变条件沿用原路径。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
+- [#409](https://github.com/bubkoo/html-to-image/pull/409) 已重放实际 Stackticon 的 `Loading` 捕获入口和 `Stacks` 组件。DPR 1／2／3 的来源尺寸均为 **700×260 CSS px**。原 1.11.11 与当前主线按 DPR 输出 **700×260／1400×520／2100×780**。旧补丁始终输出 **700×260**。用 V2 的 `pixelRatio:1` 在 DPR 2／3 取得与 V2 的 DPR1 完全同像素的 PNG。使用的是确定性的七个图标，原报告的设备和图标输入仍缺，原生整图的独立差异保留。[尺寸、像素和输入指纹](evidence/native-rendering-followup-f504f7e.json)
+- #674 的九个 HTTP 原始用例做了三引擎成对验证。把引用搬到图像模式会丢失原生绘制，独立同源 SVG 文档的变化也无法改写原实例。iPhone 的紫色回退仍需实际绘制信号。[实例归属证据](evidence/native-rendering-followup-f504f7e.json)
+- 当前主线 Firefox 的原动画与 SVG 源文档回收断言通过，三组组合动画的原生对照在 ESM／UMD 均零差。WebKit 的独立六对原生与库侧 iframe 都在三次 GC 后存活。#672 真机结果覆盖留白、阴影与遮罩。[当前基线与回收证据](evidence/native-rendering-followup-f504f7e.json)
+
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 
 本轮按用户要求收拢 bubkoo 名下的 19 个 PR：#646、#649、#650、#651、#653、#654、#655、#656、#657、#658、#659、#660、#661、#662、#663、#664、#665、#666，以及过程中新增的 #668。依赖分支先合入各自父分支，再由 [#650](https://github.com/bubkoo/html-to-image/pull/650) 统一进入 master；独立的修复、工作流和依赖更新直接合入 master。#667 的学习笔记清理由用户此前合入，本轮所有分支继续保持 `.learnings` 不跟踪。
@@ -371,7 +379,7 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 | [#442](https://github.com/bubkoo/html-to-image/pull/442) | 图片与公开字体的凭据配置不同，并报告 iOS 空白。URL/kind resolver 覆盖混合凭据核心需求；原 iOS 故障保留条件。 | [resource-policy.test.ts](../test/browser-unit/resource-policy.test.ts) | 原私有资源 URL、CORS 响应、凭据和完整故障 fixture 未验；include 不是所有 iOS 请求的统一要求 |
 | [#430](https://github.com/bubkoo/html-to-image/pull/430) | 缓存进行中的请求避免短时间重复加载。核心等价；#622 另消除 WebKit 副本的额外原生请求。 | [resource-policy.test.ts](../test/browser-unit/resource-policy.test.ts) | 缓存限单次捕获，不承诺跨捕获响应永不变化 |
 | [#427](https://github.com/bubkoo/html-to-image/pull/427) | 导出外部 SVG use。#627 已覆盖基础引用、传递属性依赖及重定向，#671 修复父页面 API 捕获异基址 iframe 的静态绘制。#674 进一步修复继承的相对 fill/stroke，Firefox／WebKit 的 16 组原生差异归零。 | [外部依赖测试](../test/browser-unit/svg-dependencies.test.ts)、[异基址包回归](evidence/native-scroll-fidelity-master-2ba/2c97c67-url-bases.json) · [继承绘制](evidence/pr427-inherited-relative-paint-89d.json) | 两种相对地址和绝对地址对照在三引擎 ESM／UMD 全部零差，相关 HTTP 场景仍待真机。外部 SMIL 的当前实例画面仍有反例，范围见 #585。 |
-| [#409](https://github.com/bubkoo/html-to-image/pull/409) | CSS 尺寸、canvasWidth/Height、pixelRatio 输出一致。#618 修复零值/NaN；不采用重设 canvas 属性破坏 DPR 的旧补丁。 | [dimensions.test.ts](../test/browser-unit/dimensions.test.ts) | 原个人项目设备/完整 fixture 未复验；不是任意超大画布的保证 |
+| [#409](https://github.com/bubkoo/html-to-image/pull/409) | CSS 尺寸、canvasWidth/Height、pixelRatio 输出一致。#618 修复零值/NaN；不采用重设 canvas 属性破坏 DPR 的旧补丁。 | [dimensions.test.ts](../test/browser-unit/dimensions.test.ts) | 已重放公开原应用入口。固定 700×260 的当代等价调用为 `pixelRatio:1`。旧截图逻辑高度仍缺原环境输入。 |
 | [#408](https://github.com/bubkoo/html-to-image/pull/408) | 保留可见滚动内容。#630、#631、#633 与 #676 已覆盖滚动和原始 Firefox 行内布局，#679 已恢复 Chromium 文档视口双侧留槽。 | [三引擎与构建包](evidence/positioned-scroll.json) · [Chromium 双侧](evidence/pr408-body-propagated-double-gutter-e7.json) · [WebKit 对照](evidence/pr408-webkit-double-gutter-e7.json) | WebKit 的 240×120 视口仍导出 220×112。两组按压的当前公开读数与导出相同，原生窗口的活动滑块差 4,260 通道。捕获时缺少原生滑块状态。[原生窗口对照](evidence/pr408-webkit-native-thumb-state-89d.json) |
 | [#407](https://github.com/bubkoo/html-to-image/pull/407) | 把额外 CSS 放进输出副本。使用 onClone 插入 style 的现有原语，不新增 extraStyleContent。 | [scrollbar-extension-probes.json](evidence/scrollbar-extension-probes.json) | 自定义 CSS 注入不等于源原生滚动条外观/位置已保留 |
 | [#401](https://github.com/bubkoo/html-to-image/pull/401) | 应调用并等待 decode，而不是覆盖方法。核心等价；保留可用图片 decode 拒绝不悬挂的边界。 | [renderer.test.ts](../test/spec/renderer.test.ts) | 图片可解码不等于所有 WebKit foreignObject 首绘问题已解决 |

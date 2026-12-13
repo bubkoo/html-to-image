@@ -29,7 +29,7 @@
         "docs/evidence/pr427-inherited-relative-paint-89d.json",
         "docs/evidence/pr427-674-combined-e99a.json"
       ],
-      "remainingBoundary": "The tested flat important cross-document stylesheet fill was merged in #673. Current-instance Firefox SMIL still needs native frame data or a public signal. Wider style/resource scopes, restricted CSP, and related real-device behavior remain scoped by the evidence.",
+      "remainingBoundary": "已合并静态样式表填充子集。仍需原 HTTP use 实例的实际绘制状态。图像模式、独立同源 iframe 和 CSS 宿主覆盖的最新桌面反例见证据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -133,7 +133,8 @@
         "cancelReasonIdentityCases": 14,
         "remainingPaintProvenanceBoundaryUnchanged": true,
         "notCompleteOriginalScope": true
-      }
+      },
+      "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
     },
     {
       "number": 581,
@@ -464,12 +465,13 @@
       "reviewedHead": "9673188ab391df9f8a3db207ba855a2fd06a1cbe",
       "observedState": "open",
       "requirement": "CSS 尺寸、canvasWidth/Height、pixelRatio 输出一致",
-      "disposition": "#618 修复零值/NaN；不采用重设 canvas 属性破坏 DPR 的旧补丁",
+      "disposition": "原应用样式和 ref 入口已复验。默认按有效像素比输出保持原版行为。指定 pixelRatio:1 在同一用例实现固定 700×260，且与主线 DPR1 全 RGBA 一致。#618 已修复显式零和 NaN。",
       "evidence": [
         "test/browser-unit/dimensions.test.ts",
         "docs/evidence/ios-safari-dimensions-8103b7b.json"
       ],
-      "remainingBoundary": "原个人项目设备/完整 fixture 未复验；不是任意超大画布的保证"
+      "remainingBoundary": "测试使用公开原应用源码及确定性图标输入。原报告的不同逻辑高度需要当时选择、设备与浏览器尺寸实测。主线与白底原生整图仍差 632／4,327／10,786 个通道。",
+      "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
     },
     {
       "number": 408,
@@ -491,7 +493,7 @@
         "docs/evidence/pr408-webkit-native-thumb-state-89d.json",
         "docs/evidence/pr408-webkit-native-thumb-package-89d.json"
       ],
-      "remainingBoundary": "The merged #676 change restores the original Firefox inline position and the two supported margin callbacks. The closed-slot external wrapper gap and remaining native scrollbar appearances and positions are tracked separately.",
+      "remainingBoundary": "#671/#676/#679 的已验收滚动范围保留。Chromium 原生圆角与视口偏好仍存在逐像素差异。新读回仅修复桌面 Safari 页面内容渐变。",
       "relatedIssues": [
         81,
         345
@@ -586,7 +588,8 @@
         },
         "status": "incomplete; Linux Chromium glyph and Mac WebKit pixel gates remain; no merge",
         "physicalDevice": "deferred, not performed"
-      }
+      },
+      "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
     },
     {
       "number": 407,
@@ -923,14 +926,15 @@
         585,
         427
       ],
-      "condition": "用户已于2026-11-15明确选择当前浏览器页面保真；不再等待重复选择。限定绘制资源、受限CSP、原生合成器及原完整应用边界仍按各自证据开放。",
+      "condition": "当前浏览器页面保真。需在实例样式、源地址与 CSP 保持时读到原 HTTP use 的实际 paint。",
       "evidence": [
         "docs/evidence/svg-styles-native-matrix.json",
         "docs/evidence/svg-redirect-native-matrix.json"
       ],
       "notProven": "既有有界子集及统一文件样式原型不构成全部原页面保真验收。",
       "decision": "current-browser live-page output",
-      "decisionEvidence": "docs/evidence/svg-native-page-contract.json"
+      "decisionEvidence": "docs/evidence/svg-native-page-contract.json",
+      "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -943,17 +947,17 @@
         345,
         81
       ],
-      "condition": "#345 explicitly requires native track/thumb appearance and position; no scope choice is needed. #81 requires child paragraph scrollTop/scrollLeft.",
+      "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。活页面中的主文档探测可改变作者样式、使滚动从 91px 归零，需保留源状态的信号。",
       "evidence": [
         "docs/evidence/scrollbar-extension-probes.json"
       ],
-      "notProven": "Style injection/hiding is not full fidelity; original #81 sandbox API HTTP403 and preview HTTP400."
+      "notProven": "Style injection/hiding is not full fidelity; original #81 sandbox API HTTP403 and preview HTTP400.",
+      "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
     },
     {
-      "kind": "newly-discovered-root-capture-origin",
-      "discoveredDuring": "offline Blob preview preparation",
-      "condition": "Real root margin and first-child collapse shift capture origin;39native controls valid/33exports differ; safe XML coordinate measurement not integrated. Existing same-frame Blob navigation leaks real HTTP in2engines; retainedHTMLDocument changes type-selector semantics.",
-      "evidence": "docs/evidence/root-capture-origin-boundaries.json"
+      "kind": "css-animation-lifecycle-rechecked",
+      "condition": "当前主线 Firefox 的严格配对未复现历史保留链差异。若再出现，需准确当前 head、同条件的原生通过／库路径失败及保留链证据。",
+      "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
     }
   ],
   "candidateExpansion": {
@@ -1492,36 +1496,31 @@
       "evidence": "docs/evidence/ios-integrated-acceptance.json",
       "newSourcePRAction": false,
       "limits": "Exact integrated UMD and default160x80 PNG only; not old contributor PR merged, full device suite, native pixel fidelity or device GC."
+    },
+    {
+      "kind": "root-capture-origin-pr672",
+      "state": "Confirmed for the merged cascade and mask treatment and tested margin callbacks",
+      "evidence": "docs/evidence/iphone-usb-master-20261214.json"
     }
   ],
   "latestActualMaster": {
-    "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
-    "tree": "265bb9a5d64d337d3c2e9818e87821c6e045e972",
-    "parent": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
-    "integrationPR": 679,
-    "verifiedPRHead": "183249b7cc846d9eca54e35e9ae7cd99a9bdabb6",
-    "verifiedCICheckout": "94ab35007200d7a6520c7ccc502111fba579e1f0",
-    "evidence": "docs/evidence/pr408-body-propagated-double-gutter-e7.json",
-    "pushCI": "https://github.com/bubkoo/html-to-image/actions/runs/49129022332",
+    "head": "f504f7ee4bc019be7f37a6e06af52982bf551b3f",
+    "tree": "f064457a4ff328765e39d1722a5abf551ea5f6b7",
+    "pushCI": "https://github.com/bubkoo/html-to-image/actions/runs/49138110341",
     "pushCIStatus": "success",
-    "pushCodeQL": "https://github.com/bubkoo/html-to-image/actions/runs/49129022436",
+    "pushCodeQL": "https://github.com/bubkoo/html-to-image/actions/runs/49138110344",
     "pushCodeQLStatus": "success",
     "pushCIResult": {
-      "job": 151127474167,
-      "checkout": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
-      "coverage": {
-        "passed": 2733,
-        "skipped": 98
-      },
-      "source": {
-        "passed": 2613,
-        "skipped": 99
-      },
-      "package": {
-        "passed": 639,
-        "skipped": 54
-      },
-      "logSHA256": "e906a1e8bb84c3aa5389fafb85cdb34bff7db973e58be797d12db0829cd07c3b"
+      "url": "https://github.com/bubkoo/html-to-image/actions/runs/49138110341/job/151156480227",
+      "coveragePassed": 2990,
+      "browserSourcePassed": 2871,
+      "builtPackagePassed": 766,
+      "coverageSkips": 115,
+      "sourceSkips": 115,
+      "firefoxCSSAnimationWeakRefTestsPerStage": 2,
+      "firefoxSVGStyleOriginWeakRefTestsPerStage": 4,
+      "webkitCSSAnimationWeakRefSkippedPerStage": 2,
+      "webkitSVGStyleOriginGCAssertionsRun": false
     }
   },
   "latestCandidateMergeTreePreviews": {
@@ -1682,5 +1681,40 @@
       674
     ],
     "supersededIntegration": 669
+  },
+  "previousActualMasterBeforeDirectPhysicalIntegration": {
+    "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+    "tree": "265bb9a5d64d337d3c2e9818e87821c6e045e972",
+    "parent": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+    "integrationPR": 679,
+    "verifiedPRHead": "183249b7cc846d9eca54e35e9ae7cd99a9bdabb6",
+    "verifiedCICheckout": "94ab35007200d7a6520c7ccc502111fba579e1f0",
+    "evidence": "docs/evidence/pr408-body-propagated-double-gutter-e7.json",
+    "pushCI": "https://github.com/bubkoo/html-to-image/actions/runs/49129022332",
+    "pushCIStatus": "success",
+    "pushCodeQL": "https://github.com/bubkoo/html-to-image/actions/runs/49129022436",
+    "pushCodeQLStatus": "success",
+    "pushCIResult": {
+      "job": 151127474167,
+      "checkout": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+      "coverage": {
+        "passed": 2733,
+        "skipped": 98
+      },
+      "source": {
+        "passed": 2613,
+        "skipped": 99
+      },
+      "package": {
+        "passed": 639,
+        "skipped": 54
+      },
+      "logSHA256": "e906a1e8bb84c3aa5389fafb85cdb34bff7db973e58be797d12db0829cd07c3b"
+    }
+  },
+  "latestRecheckedNativeRendering": {
+    "masterBaseline": "f504f7ee4bc019be7f37a6e06af52982bf551b3f",
+    "desktopGradientPatch": "d6c35a429a3daef2abc9f7d0c6a650411fad7e98",
+    "evidence": "docs/evidence/native-rendering-followup-f504f7e.json"
   }
 }

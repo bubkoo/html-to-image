@@ -6,6 +6,14 @@
 
 [#502](https://github.com/bubkoo/html-to-image/issues/502) 已在 Chrome 158 的原生后台标签页复现。1.11.13 在标签页恢复可见后才出图，当前构建的 ESM 和 UMD 在隐藏时均生成正确的 PNG。[原生后台回执](evidence/pr533-native-tabs-89d.json)
 
+## 2026-12-14 原用例和桌面渲染复验
+
+- #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
+- 复验同时发现桌面 Safari 27.2 的普通线性渐变在默认 Canvas 解码中偏色。读回模式使原样 24 组对照中的 18 组失配全部归零，6 组纯色保持零差。源码和 ESM／UMD 的三引擎回归通过。普通渐变调整限桌面 Safari 27.2，既有 iPhone 和重复渐变条件沿用原路径。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
+- [#409](https://github.com/bubkoo/html-to-image/pull/409) 已重放实际 Stackticon 的 `Loading` 捕获入口和 `Stacks` 组件。DPR 1／2／3 的来源尺寸均为 **700×260 CSS px**。原 1.11.11 与当前主线按 DPR 输出 **700×260／1400×520／2100×780**。旧补丁始终输出 **700×260**。用 V2 的 `pixelRatio:1` 在 DPR 2／3 取得与 V2 的 DPR1 完全同像素的 PNG。使用的是确定性的七个图标，原报告的设备和图标输入仍缺，原生整图的独立差异保留。[尺寸、像素和输入指纹](evidence/native-rendering-followup-f504f7e.json)
+- #674 的九个 HTTP 原始用例做了三引擎成对验证。把引用搬到图像模式会丢失原生绘制，独立同源 SVG 文档的变化也无法改写原实例。iPhone 的紫色回退仍需实际绘制信号。[实例归属证据](evidence/native-rendering-followup-f504f7e.json)
+- 当前主线 Firefox 的原动画与 SVG 源文档回收断言通过，三组组合动画的原生对照在 ESM／UMD 均零差。WebKit 的独立六对原生与库侧 iframe 都在三次 GC 后存活。#672 真机结果覆盖留白、阴影与遮罩。[当前基线与回收证据](evidence/native-rendering-followup-f504f7e.json)
+
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 
 本轮按用户要求收拢 bubkoo 名下的 19 个 PR：#646、#649、#650、#651、#653、#654、#655、#656、#657、#658、#659、#660、#661、#662、#663、#664、#665、#666，以及过程中新增的 #668。依赖分支先合入各自父分支，再由 [#650](https://github.com/bubkoo/html-to-image/pull/650) 统一进入 master；独立的修复、工作流和依赖更新直接合入 master。#667 的学习笔记清理由用户此前合入，本轮所有分支继续保持 `.learnings` 不跟踪。
@@ -356,7 +364,7 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 | [PR #442](https://github.com/bubkoo/html-to-image/pull/442) / [Issue #361](https://github.com/bubkoo/html-to-image/issues/361) | 字体与图片可能需要不同凭据，原帖还报告 iOS 空白。 | 上述 URL/kind resolver 支持受控混合凭据；不把 include/cacheBust 当通用 iOS 修复。 | **部分覆盖**：受控混合凭据 fixture 可验证；原应用 URL/CORS/完整 fixture 缺失，全部空白问题仍未证明解决。 |
 | 资源复核中新发现的 iframe 错误吞掉问题 | 同源 iframe body 克隆位于宽 catch 内，用户回调错误触发静默回退。 | 仅捕获访问不可读文档的错误，递归克隆和回调失败原样传播。 | **已合入 #622**：三引擎修复前均吞掉 callback Error，修复后核对同一 Error 对象；源 URL 保持不变。 |
 | [PR #511](https://github.com/bubkoo/html-to-image/pull/511) / [Issue #415](https://github.com/bubkoo/html-to-image/issues/415) | 计算字号被 `floor(...) - 0.1` 改写，小数字号显著缩小，文本换行和字形位置偏离源页面；历史 #270 曾用此法绕过 #132 的末词换行。 | 已随 #621 合入 master，保留源计算字号，不增加字号缩小开关，不改写源字距设置。 | **已合入 #621，真实 iPhone 16/16**：三引擎修复前各 5 项失败；修复后验证 20.75px 的默认/全局/逐节点选择、第二行红色像素、13.75px 字形位置、不同字距/字号/像素比、源不变及 #132 的 flex 结构。构建 ESM/UMD 使用本仓库原创 1.1 KB 字体做相同像素验证。原帖完整段落和旧平台未提供可运行 fixture，不能按全部环境已解决关闭。 |
-| [PR #409](https://github.com/bubkoo/html-to-image/pull/409) 尺寸核对 | 原补丁把画布像素属性设回 CSS 尺寸，覆盖 `pixelRatio`。核对 V2 时发现独立边界缺陷：`width`/`height` 的 `||` 回退吞掉显式 `0` 和 `NaN`。 | 本分支只对未指定尺寸使用源尺寸，克隆样式保留显式零值；保留已有有限非负尺寸校验和零尺寸 SVG/栅格化语义。 | **修复候选**：三引擎在修复前各 4 项失败，修复后源码验证零尺寸 SVG、副本样式、栅格化拒绝、NaN 在克隆前拒绝及源尺寸不变；另验证 1×/2× CSS/像素尺寸、实际 UMD 的 2× 末端像素。ESM 冒烟页新增同组验收。原关联项目缺精确设备信息，不把独立边界修复等同于复现其全部故障。 |
+| [PR #409](https://github.com/bubkoo/html-to-image/pull/409) 尺寸核对 | 原补丁把画布像素属性设回 CSS 尺寸，覆盖 `pixelRatio`。核对 V2 时发现独立边界缺陷：`width`/`height` 的 `||` 回退吞掉显式 `0` 和 `NaN`。 | 本分支只对未指定尺寸使用源尺寸，克隆样式保留显式零值；保留已有有限非负尺寸校验和零尺寸 SVG/栅格化语义。 | **修复候选**：三引擎在修复前各 4 项失败，修复后源码验证零尺寸 SVG、副本样式、栅格化拒绝、NaN 在克隆前拒绝及源尺寸不变；另验证 1×/2× CSS/像素尺寸、实际 UMD 的 2× 末端像素。ESM 冒烟页新增同组验收。原关联应用已在确定性输入下重放，当前 API 可保持固定 PNG 尺寸。原截图的不同逻辑高度和整图残差继续跟踪。[回执](evidence/native-rendering-followup-f504f7e.json) |
 | [PR #408](https://github.com/bubkoo/html-to-image/pull/408) / [Issue #345](https://github.com/bubkoo/html-to-image/issues/345) | PR 尝试平移子节点并隐藏滚动条；Issue 同时要求自定义滚动条的颜色和宽度。 | V2 的可见滚动视口已有下方 #594 的限定覆盖；未实现滚动条外观的独立复制。 | **部分覆盖**：隐藏滚动条不能等同于保留外观；混合直接文本、行内及复杂定位仍有边界，#345 不按完整修复处理。 |
 | [Issue #562](https://github.com/bubkoo/html-to-image/issues/562) | 发布的 ESM 文件保留无扩展名相对导入，浏览器原生模块和 Node ESM 无法解析。 | 源码内部使用 `.js` 导入，生成 `es/package.json`，设置 ESM/CJS 条件导出。 | **本地覆盖**：`test:package` 将实际压缩包装进临时项目，验证 ESM、CJS、UMD、类型与文件清单；`test/browser/package.test.ts` 在 Chromium、Firefox、WebKit 加载构建后的 ESM 和 UMD，并核对输出像素。正式发布后的消费场景仍待验证。 |
 | [Issue #553](https://github.com/bubkoo/html-to-image/issues/553) | `toPixelData` 按 CSS 尺寸读取像素，高设备像素比时裁掉画布右侧和底部。 | 从实际画布宽高读取完整像素缓冲区；旧入口复用同一实现。 | **本地覆盖**：`renderer.test.ts` 的非 1 像素比尺寸、缓冲区长度和末端像素断言。原帖的 Mapbox/Firefox 场景未复测。 |

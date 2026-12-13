@@ -1,0 +1,567 @@
+{
+  "reviewedMaster": "f504f7ee4bc019be7f37a6e06af52982bf551b3f",
+  "reviewedMasterTree": "f064457a4ff328765e39d1722a5abf551ea5f6b7",
+  "verifiedRepair": {
+    "commit": "d6c35a429a3daef2abc9f7d0c6a650411fad7e98",
+    "desktopEngine": "27.2",
+    "baseUMDSHA256": "96f87afe1cc49b4443f1171b8ccabe70a994861d246d928d25afac392620d9cc",
+    "candidateUMDSHA256": "3f171df708d57825529786aca2ca441aae16bddfc8f98b0ade177dd877c9ccc5",
+    "cases": 24,
+    "nativeComparisons": [
+      {
+        "geometry": "scroll",
+        "paint": "hard",
+        "dpr": 1,
+        "beforeDifferingRGBAChannels": 21193,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "soft",
+        "dpr": 1,
+        "beforeDifferingRGBAChannels": 35676,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "translucent",
+        "dpr": 1,
+        "beforeDifferingRGBAChannels": 54527,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "solid",
+        "dpr": 1,
+        "beforeDifferingRGBAChannels": 0,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "hard",
+        "dpr": 1,
+        "beforeDifferingRGBAChannels": 19716,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "soft",
+        "dpr": 1,
+        "beforeDifferingRGBAChannels": 45058,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "translucent",
+        "dpr": 1,
+        "beforeDifferingRGBAChannels": 58866,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "solid",
+        "dpr": 1,
+        "beforeDifferingRGBAChannels": 0,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "hard",
+        "dpr": 2,
+        "beforeDifferingRGBAChannels": 84387,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "soft",
+        "dpr": 2,
+        "beforeDifferingRGBAChannels": 135902,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "translucent",
+        "dpr": 2,
+        "beforeDifferingRGBAChannels": 216306,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "solid",
+        "dpr": 2,
+        "beforeDifferingRGBAChannels": 0,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "hard",
+        "dpr": 2,
+        "beforeDifferingRGBAChannels": 78420,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "soft",
+        "dpr": 2,
+        "beforeDifferingRGBAChannels": 151827,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "translucent",
+        "dpr": 2,
+        "beforeDifferingRGBAChannels": 225792,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "solid",
+        "dpr": 2,
+        "beforeDifferingRGBAChannels": 0,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "hard",
+        "dpr": 3,
+        "beforeDifferingRGBAChannels": 190102,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "soft",
+        "dpr": 3,
+        "beforeDifferingRGBAChannels": 299838,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "translucent",
+        "dpr": 3,
+        "beforeDifferingRGBAChannels": 486540,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "scroll",
+        "paint": "solid",
+        "dpr": 3,
+        "beforeDifferingRGBAChannels": 0,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "hard",
+        "dpr": 3,
+        "beforeDifferingRGBAChannels": 176614,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "soft",
+        "dpr": 3,
+        "beforeDifferingRGBAChannels": 327353,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "translucent",
+        "dpr": 3,
+        "beforeDifferingRGBAChannels": 501227,
+        "afterDifferingRGBAChannels": 0
+      },
+      {
+        "geometry": "clip",
+        "paint": "solid",
+        "dpr": 3,
+        "beforeDifferingRGBAChannels": 0,
+        "afterDifferingRGBAChannels": 0
+      }
+    ],
+    "pairedSource": {
+      "beforePassed": 13,
+      "beforeFailed": 2,
+      "afterPassed": 15
+    },
+    "pairedPackage": {
+      "beforePassed": 26,
+      "beforeFailed": 4,
+      "afterPassed": 30
+    },
+    "evidenceSHA256": {
+      "before": "a46a50719bec998e93e3cae6f6235850808681d0e364633269d81ce9d2ee53b8",
+      "after": "4517503bc8f7e4dd26bd2a31864f3207930d4cdcbd0ebc70ffd16bbd77d04f34"
+    },
+    "platform": "Ordinary linear-gradient readback is selected on tested desktop Safari 27.2. Mobile and repeating-gradient routing retain the existing conditions."
+  },
+  "scrollbarBoundaries": {
+    "originalIssue": "https://github.com/bubkoo/html-to-image/issues/345",
+    "chromiumRoundedDifferingRGBAChannels": 54,
+    "chromiumViewportDifferingRGBAChannelsByPreference": {
+      "author": 5400,
+      "default": 5400
+    },
+    "viewportEvidenceSHA256": "3cfbbd9530003e61ac10a6aa2d40555eabc61c29ae6b0b5ede5a91d565a49822",
+    "nativeProbe": {
+      "rows": [
+        {
+          "placement": "detached",
+          "preferDefault": false,
+          "widthMeasurements": null,
+          "scrollYBefore": 91,
+          "scrollYAfter": 91
+        },
+        {
+          "placement": "headAbsolute",
+          "preferDefault": false,
+          "widthMeasurements": [
+            [
+              0,
+              0,
+              "auto"
+            ],
+            [
+              0,
+              0,
+              "23px"
+            ]
+          ],
+          "scrollYBefore": 91,
+          "scrollYAfter": 0
+        },
+        {
+          "placement": "bodyVisible",
+          "preferDefault": false,
+          "widthMeasurements": [
+            [
+              15,
+              15,
+              "auto"
+            ],
+            [
+              23,
+              29,
+              "23px"
+            ]
+          ],
+          "scrollYBefore": 91,
+          "scrollYAfter": 0
+        },
+        {
+          "placement": "rootShadow",
+          "preferDefault": false,
+          "widthMeasurements": [
+            [
+              15,
+              15,
+              "auto"
+            ],
+            [
+              23,
+              29,
+              "23px"
+            ]
+          ],
+          "scrollYBefore": 91,
+          "scrollYAfter": 0
+        },
+        {
+          "placement": "detached",
+          "preferDefault": true,
+          "widthMeasurements": null,
+          "scrollYBefore": 91,
+          "scrollYAfter": 91
+        },
+        {
+          "placement": "headAbsolute",
+          "preferDefault": true,
+          "widthMeasurements": [
+            [
+              0,
+              0,
+              "auto"
+            ],
+            [
+              0,
+              0,
+              "23px"
+            ]
+          ],
+          "scrollYBefore": 91,
+          "scrollYAfter": 0
+        },
+        {
+          "placement": "bodyVisible",
+          "preferDefault": true,
+          "widthMeasurements": [
+            [
+              15,
+              15,
+              "auto"
+            ],
+            [
+              15,
+              15,
+              "23px"
+            ]
+          ],
+          "scrollYBefore": 91,
+          "scrollYAfter": 0
+        },
+        {
+          "placement": "rootShadow",
+          "preferDefault": true,
+          "widthMeasurements": [
+            [
+              15,
+              15,
+              "auto"
+            ],
+            [
+              15,
+              15,
+              "23px"
+            ]
+          ],
+          "scrollYBefore": 91,
+          "scrollYAfter": 0
+        }
+      ],
+      "receiptSHA256": "ccca62c686e89e1a7ef34c6987cccce04da020f0e520d59cec259e0ec53bad87"
+    },
+    "remainingEvidence": "The current source viewport scrollbar style preference needs a live layout signal that preserves source state. The Chromium rounded SVG decoder still differs around the scrollbar corners."
+  },
+  "pr409Sizing": {
+    "prHead": "9673188ab391df9f8a3db207ba855a2fd06a1cbe",
+    "originalApplicationIssue": "https://github.com/msdio/stackticon/issues/64",
+    "appCommit": "d594c93a7d0362fda6cd09a7bdb9d1f0a3d8612b",
+    "authorCaptureOptions": {
+      "cacheBust": true
+    },
+    "browserVersion": "156.0.8078.4",
+    "cssDimensions": [
+      700,
+      260
+    ],
+    "selectedIcons": [
+      "React",
+      "Firebase",
+      "Typescript",
+      "Github",
+      "Javascript",
+      "Nodedotjs",
+      "Npm"
+    ],
+    "originalSourceHashes": {
+      "original/public/index.html": "26d8a7e356c1c5249e18f6b7817e94ff4835eeec18af8f29e409924c0846bc50",
+      "original/src/App.tsx": "6cf39674e836edea77e57d3d34293abea7d730f023d62334211836095d86678c",
+      "original/src/components/loading/Loading.tsx": "2bbae358c38f8635edf25044901612f1e6bb4b9f21634d978c51585d7a1ccb14",
+      "original/src/components/stack/Stack.tsx": "48410026effe9a456cf45f846b5679aec841400e86e074bdbe65fa33324c48ba",
+      "original/src/components/stacks/Stacks.tsx": "8aba96257fb0afdb6c25436b3068e41e4388b02c3f51c8195fa74d8bc95c7fbf",
+      "original/src/constants/custom-icons.json": "a2d3635a28295d7d84d91d696121f3cc17a911beb3df221577ca212c258f8ca0",
+      "original/src/index.tsx": "c82e1a1e9111df760c9986b2add8753b13d705bcf60436781a8d59482077e4e2",
+      "original/src/mock/stacks.ts": "4bb3fff3d0b4a3810a3bfe8aac269c54c38095f1ca089adfbce4a8f43e2cba04",
+      "original/src/styles/theme.ts": "85b193a5d4acffafc0311e9c846594b8c22be4716a49f29a83699eb42fa96569",
+      "original/src/utils/customIconObjects.ts": "5f897087f552dfbbeb6f8ad760df35d0ed28e485dc11643376cc2078c9f700cb",
+      "original/src/utils/imageConverter.ts": "b88484dcce4cc2bd67cebf17dae60269a497b73e79b0abaca35049cf0f779ca3",
+      "original/src/utils/simpleIconInfo.ts": "451985f46a6e412ea4d8f16bb1fbd8f02cabd5658010c51e029009eaa6683abc",
+      "original/yarn.lock": "f5256be7d2aeb6e70bdb7d4387543ec3893ecd2552c9a5b3a29a9cbcc304597f"
+    },
+    "rows": [
+      {
+        "dpr": 1,
+        "pngSizes": {
+          "v1.11.11": [
+            700,
+            260
+          ],
+          "oldPatch": [
+            700,
+            260
+          ],
+          "f504": [
+            700,
+            260
+          ]
+        },
+        "leftBorderPhysicalPixels": {
+          "native": 1,
+          "old": 1,
+          "patched": 1,
+          "main": 1
+        },
+        "masterWhiteCompositeDifferingRGBAChannels": 632,
+        "nativeBeforeAfterDifferentChannels": 0
+      },
+      {
+        "dpr": 2,
+        "pngSizes": {
+          "v1.11.11": [
+            1400,
+            520
+          ],
+          "oldPatch": [
+            700,
+            260
+          ],
+          "f504": [
+            1400,
+            520
+          ]
+        },
+        "leftBorderPhysicalPixels": {
+          "native": 2,
+          "old": 2,
+          "patched": 1,
+          "main": 2
+        },
+        "masterWhiteCompositeDifferingRGBAChannels": 4327,
+        "nativeBeforeAfterDifferentChannels": 0
+      },
+      {
+        "dpr": 3,
+        "pngSizes": {
+          "v1.11.11": [
+            2100,
+            780
+          ],
+          "oldPatch": [
+            700,
+            260
+          ],
+          "f504": [
+            2100,
+            780
+          ]
+        },
+        "leftBorderPhysicalPixels": {
+          "native": 3,
+          "old": 3,
+          "patched": 1,
+          "main": 3
+        },
+        "masterWhiteCompositeDifferingRGBAChannels": 10786,
+        "nativeBeforeAfterDifferentChannels": 0
+      }
+    ],
+    "followup": [
+      {
+        "dpr": 2,
+        "mainRatio1VsMainDPR1": {
+          "differentChannels": 0,
+          "maxDifference": 0,
+          "dimensions": [
+            700,
+            260
+          ]
+        },
+        "exactPR409VsOldDPR1": {
+          "differentChannels": 0,
+          "maxDifference": 0,
+          "dimensions": [
+            700,
+            260
+          ]
+        },
+        "nativeSameAsFirstRun": {
+          "differentChannels": 0,
+          "maxDifference": 0,
+          "dimensions": [
+            1400,
+            520
+          ]
+        }
+      },
+      {
+        "dpr": 3,
+        "mainRatio1VsMainDPR1": {
+          "differentChannels": 0,
+          "maxDifference": 0,
+          "dimensions": [
+            700,
+            260
+          ]
+        },
+        "exactPR409VsOldDPR1": {
+          "differentChannels": 0,
+          "maxDifference": 0,
+          "dimensions": [
+            700,
+            260
+          ]
+        },
+        "nativeSameAsFirstRun": {
+          "differentChannels": 0,
+          "maxDifference": 0,
+          "dimensions": [
+            2100,
+            780
+          ]
+        }
+      }
+    ],
+    "limits": "Original Stacks/Stack/theme/imageConverter source unchanged; extracted Loading capture wrapper excludes unrelated animated UI and Firebase upload. Same seven actual simple-icons choices are new deterministic app input, not a claim to reproduce original reported selected list. Native twin uses same original component under visible fixed ancestor; every computed property and local descendant rect must match the original clipped target before pixel comparison.",
+    "unknownOriginalInputs": [
+      "original user icon selection",
+      "device display and browser settings behind the original height difference"
+    ],
+    "receiptSHA256": "3e2e2868535da069035d3f042f27c24e4cc10815db3cf9088355d6ddcb8828e3",
+    "followupSHA256": "e28b2c341e180b81a2e7b149ecb4af386ad6fe25125d50b6c18f831129571d42"
+  },
+  "externalSVG": {
+    "currentRepairPR": 674,
+    "originalTestCommit": "e99a717952fab523d7ec857f32af78ebd724fca7",
+    "desktopHTTPPairs": 27,
+    "nativeFallbackDifferencesStillReproducedOnPriorIPhone": 9,
+    "sameOriginIndependentFrameChangesSourceInstance": false,
+    "imageSubstitutesMatchSource": false,
+    "desktopRasterReceiptSHA256": "a383d577a225c19b7eba3a32a84554aec75b56a33d04f1c9fbed0458588b49cc",
+    "desktopOwnershipReceiptSHA256": "f96546fab696bd49d0e2760f49d368df8916a30b699403e9bd2e8354e26cd75d",
+    "sourceInstanceSignal": "Read the actual live HTTP reference paint from the same instance and its original style/CSP scope.",
+    "additionalRestrictedImagePolicyControls": 3
+  },
+  "animationLifecycle": {
+    "head": "f504f7ee4bc019be7f37a6e06af52982bf551b3f",
+    "ci": {
+      "url": "https://github.com/bubkoo/html-to-image/actions/runs/49138110341/job/151156480227",
+      "coveragePassed": 2990,
+      "browserSourcePassed": 2871,
+      "builtPackagePassed": 766,
+      "coverageSkips": 115,
+      "sourceSkips": 115,
+      "firefoxCSSAnimationWeakRefTestsPerStage": 2,
+      "firefoxSVGStyleOriginWeakRefTestsPerStage": 4,
+      "webkitCSSAnimationWeakRefSkippedPerStage": 2,
+      "webkitSVGStyleOriginGCAssertionsRun": false
+    },
+    "local": {
+      "sourcePassed": 120,
+      "existingSkips": 3,
+      "packagePassed": 9,
+      "independentCombinationControls": 18,
+      "independentCombinationComparisons": 18,
+      "maximumRgbaChannelDifference": 0
+    },
+    "nativePairedFrameThreeGCs": {
+      "chromium": {
+        "pairs": 6,
+        "nativeCollected": true,
+        "libraryCollected": true,
+        "engineVersion": "156.0.8078.4"
+      },
+      "firefox": {
+        "pairs": 6,
+        "nativeCollected": true,
+        "libraryCollected": true,
+        "engineVersion": "157.0"
+      },
+      "webkit": {
+        "pairs": 6,
+        "nativeCollected": false,
+        "libraryCollected": false,
+        "engineVersion": "27.2"
+      }
+    },
+    "missingIfFirefoxDifferentialRecurs": "A present-master, same-host Firefox native-pass/held-fail replay and actual retained owner chain are missing.",
+    "receiptSHA256": "88d1e1031056f3a2942ceb2c5d6b52fb3c2f49f6028e6dc1096f0e782ae4c0dc"
+  }
+}
