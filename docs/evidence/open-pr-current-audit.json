@@ -1678,7 +1678,12 @@
     "retiredHead": "e842e84cf68493f39dcb76f0a879d02d174b3edb",
     "retiredBranch": "archive/v1.11.13",
     "masterIncludesRetiredHead": true,
-    "remoteHeadsAfterDeletion": ["master", "codex/svg-native-paint-combined"]
+    "remoteHeadsAfterDeletion": ["master", "codex/svg-native-paint-combined"],
+    "staleLocalTrackingRefsPruned": 63,
+    "uniqueTipsArchivedLocallyBeforePrune": [
+      "0b677d591b33c4a92d854095e6935bba0db34ce3",
+      "1915a310863471b5dcb750b5196e61bf9a5fbe73"
+    ]
   },
   "latestUmbrellaSourceMapping": {
     "file": "docs/evidence/pr669-source-mapping-e7.json",

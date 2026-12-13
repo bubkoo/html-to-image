@@ -18,6 +18,12 @@
     "sameOutputAPNGControls": 4,
     "sameOutputOtherControls": 54
   },
+  "integratedLocalChecks": {
+    "coveragePassed": 3044,
+    "sourcePassed": 2925,
+    "builtPackagePassed": 827,
+    "lintBuildBrowserTypesAndInstalledTarball": "success"
+  },
   "sameNativeScreenshots": [
     {
       "dpr": 2,
