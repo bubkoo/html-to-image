@@ -32,19 +32,11 @@ const grid = `
   <div style="position:fixed;bottom:9px;right:7px;width:17px;height:11px;background:#c23a04"></div>
 `
 
-function compareContent(
-  native,
-  exported,
-  contentWidth,
-  contentHeight,
-  corner,
-  contentStart,
-) {
+export function isNativeViewportCornerMasked(native, exported, corner) {
   // The Linux WebKit 27.2 viewport screenshot can darken its first pixel.
   // Ignore that native screenshot correction only when the exported pixel is
   // exactly the authored opaque color and the native bytes match its mask.
-  const maskedNativeCorner =
-    contentStart === 0 &&
+  return (
     navigator.platform.startsWith('Linux') &&
     /Version\/27\.2\s+Safari\//.test(navigator.userAgent) &&
     corner.every(
@@ -53,6 +45,19 @@ function compareContent(
         native.data[channel] ===
           (channel === 3 ? value : Math.floor((value * 217) / 255)),
     )
+  )
+}
+
+function compareContent(
+  native,
+  exported,
+  contentWidth,
+  contentHeight,
+  corner,
+  contentStart,
+) {
+  const maskedNativeCorner =
+    contentStart === 0 && isNativeViewportCornerMasked(native, exported, corner)
   let differentChannels = 0
   for (let y = 0; y < contentHeight; y++) {
     const row = (y * width + contentStart) * 4

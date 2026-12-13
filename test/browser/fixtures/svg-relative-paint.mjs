@@ -2,7 +2,8 @@ const ns = 'http://www.w3.org/2000/svg'
 const prefix = '/test/browser/fixtures/svg-relative-paint/'
 const red = [255, 0, 0, 255],
   green = [0, 128, 0, 255],
-  white = [255, 255, 255, 255]
+  white = [255, 255, 255, 255],
+  inlineFallback = [128, 0, 128, 255]
 const cascadeCases = [
   'attribute-override',
   'inline-override',
@@ -168,9 +169,23 @@ export async function checkRelativePaintBase(api, kind, readNative) {
   })
   let capture
   try {
-    const bboxSamples = await ready(uses),
-      native = await readNative(root.id),
-      color = center(native, 0)
+    const bboxSamples = await ready(uses)
+    const deadline = performance.now() + 3000
+    let native = await readNative(root.id)
+    // A loaded <use> can expose its geometry while the external paint server
+    // is still pending. The inline declaration supplies this exact fallback.
+    while (
+      kind === 'inline-important' &&
+      equal(center(native, 0), inlineFallback) &&
+      performance.now() < deadline
+    ) {
+      palette(native, [inlineFallback, red, green])
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      // eslint-disable-next-line no-await-in-loop
+      native = await readNative(root.id)
+    }
+    const color = center(native, 0)
     if (!equal(color, red) && !equal(color, green))
       throw new Error('Native paint is neither page-red nor file-green')
     if (kind === 'absolute-self' && !equal(color, green))

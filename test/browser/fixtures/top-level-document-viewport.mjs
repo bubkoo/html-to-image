@@ -1,4 +1,7 @@
-import { readViewportScreenshot } from './document-viewport-scroll.mjs'
+import {
+  isNativeViewportCornerMasked,
+  readViewportScreenshot,
+} from './document-viewport-scroll.mjs'
 
 export const viewportSize = { width: 240, height: 120 }
 let frameSequence = 0
@@ -60,6 +63,7 @@ export async function compareTopLevelViewport(
   view,
   png,
   contentOnly = false,
+  expectedCorner,
 ) {
   const source = view.document.documentElement
   const markup = source.outerHTML
@@ -77,9 +81,14 @@ export async function compareTopLevelViewport(
       const left = contentOnly ? documentBox.left + view.scrollX : 0
       const right = contentOnly ? left + documentBox.width : size[0]
       const bottom = contentOnly ? source.clientHeight : size[1]
+      const maskedNativeCorner =
+        expectedCorner &&
+        left === 0 &&
+        isNativeViewportCornerMasked(native, exported, expectedCorner)
       for (let y = 0; y < bottom; y += 1)
         for (
-          let i = (y * size[0] + left) * 4;
+          let i =
+            (y * size[0] + left) * 4 + (y === 0 && maskedNativeCorner ? 4 : 0);
           i < (y * size[0] + right) * 4;
           i += 1
         )
@@ -131,7 +140,13 @@ export async function checkUnoccupiedViewport(
       throw Error('Expected a scrolled viewport with no scrollbar reservation')
     }
     const png = await readNative(frame.id)
-    const result = await compareTopLevelViewport(api, view, png)
+    const result = await compareTopLevelViewport(
+      api,
+      view,
+      png,
+      false,
+      direction === 'ltr' ? [58, 96, 163, 255] : undefined,
+    )
     const svg = await api.toSvg(source, {
       onCloneNode(node, clone) {
         if (node !== source) return
