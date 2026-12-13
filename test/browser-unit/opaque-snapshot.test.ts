@@ -44,6 +44,25 @@ async function raster(source: string, size: number) {
   return context.getImageData(0, 0, size, size)
 }
 
+test.each([
+  'viewBox="1 1 38 38"',
+  'viewBox="0 0 40 40" preserveAspectRatio="xMinYMin slice"',
+])('a private scaled raster preserves the authored %s', (viewport) => {
+  const input = serializedBox()
+  const comma = input.indexOf(',') + 1
+  const source =
+    input.slice(0, comma) +
+    encodeURIComponent(
+      decodeURIComponent(input.slice(comma)).replace(
+        'viewBox="0 0 40 40"',
+        viewport,
+      ),
+    )
+  expect(prepareRasterSnapshot(source, 40, 40, 1, 40, 40, 0, true).source).toBe(
+    source,
+  )
+})
+
 test('a qualified dense snapshot preserves physical geometry and the original serialization', async () => {
   const source = serializedBox()
   const prepared = prepareRasterSnapshot(source, 40, 40, 1, 40, 40, 2)

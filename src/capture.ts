@@ -201,6 +201,22 @@ function fromSnapshot(
         if (!width || !height || !canvasWidth || !canvasHeight) {
           throw new Error('Cannot rasterize a zero-sized capture')
         }
+        // Resolve the bitmap size before decoding the private image. Canvas
+        // dimensions are integers, so clamping one axis can change the ratio.
+        let canvas = readDocumentMethod(document, 'createElement')('canvas')
+        writeDOMProperty(canvas, 'width', canvasWidth * pixelRatio)
+        writeDOMProperty(canvas, 'height', canvasHeight * pixelRatio)
+        const inputWidth = readDOMProperty(canvas, 'width')
+        const inputHeight = readDOMProperty(canvas, 'height')
+        if (!options.skipAutoScale) checkCanvasDimensions(canvas)
+        const outputWidth = readDOMProperty(canvas, 'width')
+        const outputHeight = readDOMProperty(canvas, 'height')
+        const fillScaledViewport =
+          (outputWidth !== inputWidth || outputHeight !== inputHeight) &&
+          outputWidth > 0 &&
+          outputHeight > 0 &&
+          canvasWidth * height === canvasHeight * width &&
+          outputWidth * height !== outputHeight * width
         const prepared = prepareRasterSnapshot(
           source,
           width,
@@ -209,6 +225,7 @@ function fromSnapshot(
           canvasWidth,
           canvasHeight,
           snapshot.nativeRatio,
+          fillScaledViewport,
         )
         const rasterSource =
           prepared.denseSource &&
@@ -228,7 +245,6 @@ function fromSnapshot(
           height * pixelRatio <= 2048 &&
           width * height * pixelRatio * pixelRatio <= 1024 * 1024
         task.check()
-        let canvas: HTMLCanvasElement | undefined
         const attempts = options.stabilizationAttempts ?? 1
         for (let attempt = 0; attempt < attempts; attempt += 1) {
           // Re-rasterize the same serialized SVG. Re-cloning would capture a
@@ -245,12 +261,11 @@ function fromSnapshot(
           // eslint-disable-next-line no-await-in-loop
           const image = await createImage(renderSource, options)
           task.check()
-          // Use the library's document so a snapshot cannot keep a captured
-          // iframe and its live source tree alive through this render closure.
-          canvas = readDocumentMethod(document, 'createElement')('canvas')
-          writeDOMProperty(canvas, 'width', canvasWidth * pixelRatio)
-          writeDOMProperty(canvas, 'height', canvasHeight * pixelRatio)
-          if (!options.skipAutoScale) checkCanvasDimensions(canvas)
+          if (attempt) {
+            canvas = readDocumentMethod(document, 'createElement')('canvas')
+            writeDOMProperty(canvas, 'width', outputWidth)
+            writeDOMProperty(canvas, 'height', outputHeight)
+          }
           writeDOMProperty(
             readDOMProperty(canvas, 'style'),
             'width',
@@ -275,8 +290,6 @@ function fromSnapshot(
               readDOMProperty(canvas, 'height'),
             )
           }
-          const outputWidth = readDOMProperty(canvas, 'width')
-          const outputHeight = readDOMProperty(canvas, 'height')
           ctx.drawImage(image, 0, 0, outputWidth, outputHeight)
           if (
             useScrollbarReadback &&
@@ -294,7 +307,7 @@ function fromSnapshot(
             if (pixels) ctx.putImageData(pixels, 0, 0)
           }
         }
-        return canvas!
+        return canvas
       })()
     }
     return raster

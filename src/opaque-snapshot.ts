@@ -215,6 +215,14 @@ function integralViewport(width: number, height: number) {
   )
 }
 
+const hasDefaultViewport = (svg: Element, width: number, height: number) =>
+  svg.namespaceURI === svgNS &&
+  svg.localName === 'svg' &&
+  svg.getAttribute('width') === `${width}` &&
+  svg.getAttribute('height') === `${height}` &&
+  svg.getAttribute('viewBox') === `0 0 ${width} ${height}` &&
+  onlyAttributes(svg, ['width', 'height', 'viewBox'])
+
 /** Prove coverage from the final serialized snapshot; never from the source. */
 function inspectOpaqueSnapshot(
   svg: Element | undefined,
@@ -235,12 +243,7 @@ function inspectOpaqueSnapshot(
     const foreign = children.find((node) => node.localName === 'foreignObject')
     const root = foreign?.firstElementChild as HTMLElement | undefined
     if (
-      svg.namespaceURI !== svgNS ||
-      svg.localName !== 'svg' ||
-      svg.getAttribute('width') !== `${width}` ||
-      svg.getAttribute('height') !== `${height}` ||
-      svg.getAttribute('viewBox') !== `0 0 ${width} ${height}` ||
-      !onlyAttributes(svg, ['width', 'height', 'viewBox']) ||
+      !hasDefaultViewport(svg, width, height) ||
       children.some(
         (child) =>
           child !== foreign &&
@@ -342,9 +345,14 @@ export function prepareRasterSnapshot(
   canvasWidth: number,
   canvasHeight: number,
   nativeRatio = 0,
+  fillScaledViewport = false,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
+  let normalizeRaster = false
+  const serialize = (svg: Element) =>
+    source.slice(0, source.indexOf(',') + 1) +
+    encodeURIComponent(new XMLSerializer().serializeToString(svg))
   const eligible =
     source.length <= 1_000_000 &&
     [1, 2, 3].includes(pixelRatio) &&
@@ -369,7 +377,9 @@ export function prepareRasterSnapshot(
       CSS.supports('-webkit-touch-callout', 'none')
     )
   const svg =
-    coverageEligible || gradientCandidate ? parseSnapshot(source) : undefined
+    coverageEligible || gradientCandidate || fillScaledViewport
+      ? parseSnapshot(source)
+      : undefined
   const readFrequently =
     !!svg && gradientCandidate && hasRepeatingBackground(svg)
   const opaque = inspectOpaqueSnapshot(
@@ -379,9 +389,7 @@ export function prepareRasterSnapshot(
     eligible
       ? (svg, root, rulesSafe, densityRulesSafe) => {
           if (normalizeInsetShadows(svg, root, rulesSafe)) {
-            rasterSource =
-              source.slice(0, source.indexOf(',') + 1) +
-              encodeURIComponent(new XMLSerializer().serializeToString(svg))
+            normalizeRaster = true
             return
           }
           if (!densityEligible || !canScaleSnapshot(root, densityRulesSafe))
@@ -396,13 +404,24 @@ export function prepareRasterSnapshot(
           foreign.setAttribute('width', String(rasterWidth))
           foreign.setAttribute('height', String(rasterHeight))
           root.style.setProperty('zoom', String(nativeRatio))
-          denseSource =
-            source.slice(0, source.indexOf(',') + 1) +
-            encodeURIComponent(new XMLSerializer().serializeToString(svg))
+          denseSource = serialize(svg)
         }
       : undefined,
     densityEligible,
   )
+  if (svg && fillScaledViewport && hasDefaultViewport(svg, width, height)) {
+    // Some engines reapply SVG's default meet alignment when drawing to the
+    // rounded bitmap. Fill that bitmap while keeping the original viewBox.
+    svg.setAttribute('preserveAspectRatio', 'none')
+    normalizeRaster = true
+  }
+  if (svg && normalizeRaster) {
+    try {
+      rasterSource = serialize(svg)
+    } catch {
+      // Keep the saved SVG if private raster preparation fails.
+    }
+  }
   return {
     source: rasterSource,
     opaque,
