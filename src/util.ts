@@ -60,36 +60,56 @@ export function getStyleProperties(
       )
 }
 
-function px(node: HTMLElement, styleProperty: string) {
-  const win =
-    readDocumentProperty(
-      readDOMProperty(node, 'ownerDocument'),
-      'defaultView',
-    ) || window
-  const val = readDOMMethod(
-    readDOMMethod(win, 'getComputedStyle')(node),
-    'getPropertyValue',
-  )(styleProperty)
-  return val ? parseFloat(val.replace('px', '')) : 0
-}
+function getNodeDimension(
+  node: HTMLElement,
+  style: CSSStyleDeclaration,
+  dimension: 'width' | 'height',
+  measureGutter: boolean,
+) {
+  const value = readDOMMethod(style, 'getPropertyValue')
+  const width = dimension === 'width'
+  const border = (name: string) => parseFloat(value(name) || '0')
+  const start = border(width ? 'border-left-width' : 'border-top-width')
+  const end = border(width ? 'border-right-width' : 'border-bottom-width')
+  const client = readDOMProperty(node, width ? 'clientWidth' : 'clientHeight')
+  const clientBox = client + start + end
+  if (!measureGutter) return clientBox
 
-function getNodeWidth(node: HTMLElement) {
-  const leftBorder = px(node, 'border-left-width')
-  const rightBorder = px(node, 'border-right-width')
-  return readDOMProperty(node, 'clientWidth') + leftBorder + rightBorder
-}
-
-function getNodeHeight(node: HTMLElement) {
-  const topBorder = px(node, 'border-top-width')
-  const bottomBorder = px(node, 'border-bottom-width')
-  return readDOMProperty(node, 'clientHeight') + topBorder + bottomBorder
+  const overflow = value(width ? 'overflow-y' : 'overflow-x')
+  if (
+    overflow !== 'auto' &&
+    overflow !== 'scroll' &&
+    !(overflow === 'hidden' && value('scrollbar-gutter').includes('stable'))
+  ) {
+    return clientBox
+  }
+  const offset = readDOMProperty(node, width ? 'offsetWidth' : 'offsetHeight')
+  // clientWidth/clientHeight omit reserved scrollbar space. Include the outer
+  // border box only when the difference exceeds fractional border rounding.
+  return offset - client > Math.ceil(start + end) ? offset : clientBox
 }
 
 export function getImageSize(targetNode: HTMLElement, options: Options = {}) {
-  const width = options.width ?? getNodeWidth(targetNode)
-  const height = options.height ?? getNodeHeight(targetNode)
+  const { width, height } = options
+  if (width != null && height != null) return { width, height }
 
-  return { width, height }
+  const owner = readDOMProperty(targetNode, 'ownerDocument')
+  const view = readDocumentProperty(owner, 'defaultView') || window
+  const style = readDOMMethod(view, 'getComputedStyle')(targetNode)
+  // The HTML element and body may report viewport dimensions as client sizes.
+  // Inline boxes also have offset bounds without a corresponding client box.
+  const measureGutter =
+    readDOMProperty(targetNode, 'namespaceURI') ===
+      'http://www.w3.org/1999/xhtml' &&
+    targetNode !== readDocumentProperty(owner, 'documentElement') &&
+    targetNode !== readDocumentProperty(owner, 'body') &&
+    readDOMMethod(style, 'getPropertyValue')('display') !== 'inline'
+
+  return {
+    width: width ?? getNodeDimension(targetNode, style, 'width', measureGutter),
+    height:
+      height ?? getNodeDimension(targetNode, style, 'height', measureGutter),
+  }
 }
 
 export function getPixelRatio() {

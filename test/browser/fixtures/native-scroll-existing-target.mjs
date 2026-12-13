@@ -118,28 +118,14 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
       )
     }
     const sourcePseudos = { before: pseudo('before'), after: pseudo('after') }
-    const nativeBorderBox = await readNative(captureRoot.id)
-    // Capturing the scroller itself follows getImageSize's existing client
-    // viewport contract. The original wrapper cases still compare all 100x100
-    // pixels, including the reserved native scrollbar strips.
-    const width = kind === 'both-sibling-font' ? panel.clientWidth : 100
-    const height = kind === 'both-sibling-font' ? panel.clientHeight : 100
-    let native = nativeBorderBox
-    if (width !== 100 || height !== 100) {
-      const pixels = new Uint8ClampedArray(width * height * 4)
-      for (let row = 0; row < height; row += 1)
-        pixels.set(
-          nativeBorderBox.data.subarray(row * 400, row * 400 + width * 4),
-          row * width * 4,
-        )
-      native = new ImageData(pixels, width, height)
-    }
+    const native = await readNative(captureRoot.id)
+    const { width, height } = native
     const sourceAfterNative = root.outerHTML
     capture = await renderer.capture(captureRoot)
     const actual = await capture.toImageData()
     if (
-      nativeBorderBox.width !== 100 ||
-      nativeBorderBox.height !== 100 ||
+      width !== 100 ||
+      height !== 100 ||
       actual.width !== width ||
       actual.height !== height
     )
@@ -193,12 +179,9 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
       captureColors: count(actual.data),
       client: [panel.clientWidth, panel.clientHeight],
       offsets,
-      nativeBorderBox: [nativeBorderBox.width, nativeBorderBox.height],
-      comparedViewport: [width, height],
-      comparisonScope:
-        kind === 'both-sibling-font'
-          ? 'API client viewport; reserved outer scrollbar strip excluded'
-          : 'complete source border box',
+      nativeBorderBox: [width, height],
+      comparedViewport: [actual.width, actual.height],
+      comparisonScope: 'complete source border box',
       offsetsAfter: [panel.scrollLeft, panel.scrollTop],
       sourcePseudos,
       competitorClassCount: clonedCompetitor
