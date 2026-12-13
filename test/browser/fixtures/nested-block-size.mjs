@@ -1,0 +1,86 @@
+export const nestedBlockSizeModes = [
+  'auto',
+  'nested-auto',
+  'fixed-inline',
+  'fixed-logical',
+  'fixed-stylesheet',
+  'flow-root',
+  'selected-height',
+  'clone-height',
+]
+
+export async function checkNestedBlockSize({ toCanvas }, mode) {
+  const fixture = document.createElement('div')
+  fixture.style.cssText = 'width:80px;height:150px;display:flow-root'
+  fixture.innerHTML = `
+      <div id="wrapper">
+        ${mode === 'nested-auto' ? '<div>' : ''}
+        <p style="overflow:auto; width:65px;height:70px;margin:0 0 16px">
+          <span style="display:block;height:160px"></span>
+        </p>
+        ${mode === 'nested-auto' ? '</div>' : ''}
+      </div>
+      <div id="indicator" style="width:80px;height:12px;background:#f00000"></div>
+    `
+  const wrapper = fixture.querySelector('#wrapper')
+  const indicator = fixture.querySelector('#indicator')
+  const styles = document.createElement('style')
+  if (mode === 'fixed-inline') wrapper.style.height = '70px'
+  if (mode === 'fixed-logical') wrapper.style.blockSize = '70px'
+  if (mode === 'fixed-stylesheet')
+    styles.textContent = '#wrapper { block-size: 70px }'
+  if (mode === 'flow-root') wrapper.style.display = 'flow-root'
+  document.head.append(styles)
+  document.body.append(fixture)
+  try {
+    const paragraph = wrapper.querySelector('p')
+    paragraph.scrollTop = 35
+    const markup = fixture.outerHTML
+    const sourceTop =
+      indicator.getBoundingClientRect().top -
+      fixture.getBoundingClientRect().top
+    const canvas = await toCanvas(fixture, {
+      pixelRatio: 1,
+      backgroundColor: '#fff',
+      ...(mode === 'selected-height'
+        ? {
+            stylePropertiesForNode: (element) =>
+              element === wrapper ? ['height'] : undefined,
+          }
+        : {}),
+      ...(mode === 'clone-height'
+        ? {
+            onClone: ({ root }) => {
+              root.querySelector('#wrapper').style.height = '100px'
+            },
+          }
+        : {}),
+    })
+    // Sample inside the solid following block and exclude scrollbar and text paint.
+    const samples = canvas
+      .getContext('2d')
+      .getImageData(40, 0, 1, canvas.height).data
+    const redRows = Array.from({ length: canvas.height }, (_, y) => y).filter(
+      (y) =>
+        samples[4 * y] === 240 &&
+        samples[4 * y + 1] === 0 &&
+        samples[4 * y + 2] === 0 &&
+        samples[4 * y + 3] === 255,
+    )
+    const wanted =
+      mode === 'clone-height'
+        ? 100
+        : mode === 'selected-height'
+          ? 70
+          : sourceTop
+    return {
+      redRows,
+      expectedRows: Array.from({ length: 12 }, (_, y) => wanted + y),
+      sourceUnchanged: fixture.outerHTML === markup,
+      sourceOffset: paragraph.scrollTop,
+    }
+  } finally {
+    fixture.remove()
+    styles.remove()
+  }
+}

@@ -24,6 +24,7 @@ import { getTask } from './task.js'
 import { embedSVGReferences, getSVGReference } from './svg-references.js'
 import { cloneScrollState } from './clone-scroll.js'
 import { cloneFragmentedBlockSize } from './clone-fragments.js'
+import { preserveNestedBlockSize } from './nested-block-size.js'
 import { normalizeRootLayout, type RootLayoutPlan } from './root-layout.js'
 import { getStyleParent } from './style-parent.js'
 import { bindContentVisibility } from './content-visibility.js'
@@ -609,6 +610,14 @@ async function decorate<T extends HTMLElement>(
     freezeScrollbarPresence(nativeNode, clonedNode, sourceStyle)
     if (rootLayout) {
       normalizeRootLayout(rootLayout, nativeNode, clonedNode, isRoot)
+      if (!isRoot && sourceStyle && !selected) {
+        preserveNestedBlockSize(
+          rootLayout.nestedBlockSize,
+          nativeNode,
+          clonedNode,
+          sourceStyle,
+        )
+      }
       bindContentVisibility(
         rootLayout.visibility,
         nativeNode,

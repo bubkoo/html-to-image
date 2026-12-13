@@ -1743,3 +1743,52 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 })
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} preserves nested auto sizing with a collapsed margin`, async ({
+    page,
+  }) => {
+    const requests: string[] = []
+    page.on('request', (request) => requests.push(request.url()))
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const results = await page.evaluate(async (format) => {
+      const endpoint = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/nested-block-size.mjs'
+      const { checkNestedBlockSize, nestedBlockSizeModes } = await import(
+        /* @vite-ignore */ fixtureURL
+      )
+      const bridge = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : bridge.htmlToImage
+      const results = []
+      for (let i = 0; i < nestedBlockSizeModes.length; i += 1) {
+        const mode = nestedBlockSizeModes[i]
+        // Each mode mounts the same DOM IDs, so their captures must be serial.
+        // eslint-disable-next-line no-await-in-loop
+        const result = await checkNestedBlockSize(api, mode)
+        results.push({ mode, ...result })
+      }
+      return results
+    }, format)
+    expect(results).toHaveLength(8)
+    results.forEach((result) => {
+      expect.soft(result.redRows, result.mode).toEqual(result.expectedRows)
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.sourceOffset).toBe(35)
+    })
+    const endpoint =
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+    expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+      true,
+    )
+    expect(
+      requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+    ).toBe(false)
+  })
+})

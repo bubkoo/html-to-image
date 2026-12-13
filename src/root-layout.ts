@@ -1,5 +1,6 @@
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
+import type { NestedBlockSizePlan } from './nested-block-size.js'
 import {
   prepareContentVisibility,
   type ContentVisibilityPlan,
@@ -35,6 +36,7 @@ interface Facts {
 export interface RootLayoutPlan {
   readonly margins: WeakMap<Element, { top?: boolean; bottom?: boolean }>
   readonly independentRoot: boolean
+  readonly nestedBlockSize: NestedBlockSizePlan
   readonly cascade?: MarginCascadePlan
   readonly visibility?: ContentVisibilityPlan
 }
@@ -218,6 +220,10 @@ export function prepareRootLayout(source: HTMLElement): RootLayoutPlan {
   return {
     margins,
     independentRoot: root.item && root.block,
+    nestedBlockSize: {
+      ends: new WeakMap(),
+      sizingSelectors: new WeakMap(),
+    },
     cascade,
     visibility: prepareContentVisibility(source),
   }
