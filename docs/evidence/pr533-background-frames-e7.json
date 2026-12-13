@@ -1,0 +1,701 @@
+{
+  "checkedAt": "2026-12-13T15:19:23.059Z",
+  "issue": "https://github.com/bubkoo/html-to-image/issues/502",
+  "replayScope": "Original 50x50 blue text node and five-second trigger. Modules loaded from local package bytes. Frame callbacks alone held in the controlled experiments.",
+  "originalPublishedPackage": {
+    "version": "1.11.13",
+    "sha256": "7c18169e02bb9160e9b6fdf3b8399f8b7f588ccb46be67f6c0c23028f91973d9"
+  },
+  "master": {
+    "head": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+    "tree": "f1d98bfcd7b2e3cec04fe83c2c79dfcf43d81600",
+    "buildTree": "f1d98bfcd7b2e3cec04fe83c2c79dfcf43d81600",
+    "umdSHA256": "2436d936de751b309088111f3414b8a8982840bfb4e0450c808110726aafd86f",
+    "esmEntrySHA256": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8"
+  },
+  "engineResults": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "cases": [
+        {
+          "variant": "old-esm",
+          "paused": {
+            "started": {
+              "at": 5037.699999999255,
+              "state": "visible"
+            },
+            "ready": null,
+            "error": null,
+            "rafCalls": 1,
+            "visibility": [
+              {
+                "at": 35.09999999962747,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5037.699999999255,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 6070.299999999814,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 1,
+            "visibility": [
+              {
+                "at": 35.09999999962747,
+                "state": "visible"
+              }
+            ]
+          }
+        },
+        {
+          "variant": "master-esm",
+          "paused": {
+            "started": {
+              "at": 5050.600000000559,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5063.300000000745,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 49.40000000037253,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5050.600000000559,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5063.300000000745,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 49.40000000037253,
+                "state": "visible"
+              }
+            ]
+          }
+        },
+        {
+          "variant": "master-umd",
+          "paused": {
+            "started": {
+              "at": 5041.0999999996275,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5056.0999999996275,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 38.59999999962747,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5041.0999999996275,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5056.0999999996275,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 38.59999999962747,
+                "state": "visible"
+              }
+            ]
+          }
+        }
+      ],
+      "nativeTabSwitch": {
+        "started": {
+          "at": 5026,
+          "state": "visible"
+        },
+        "ready": {
+          "at": 5033.299999999814,
+          "state": "visible",
+          "isPng": true,
+          "size": [
+            50,
+            50
+          ],
+          "corner": [
+            0,
+            0,
+            255,
+            255
+          ]
+        },
+        "error": null,
+        "rafCalls": 0,
+        "visibility": [
+          {
+            "at": 24.100000000558794,
+            "state": "visible"
+          }
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "cases": [
+        {
+          "variant": "old-esm",
+          "paused": {
+            "started": {
+              "at": 5317,
+              "state": "visible"
+            },
+            "ready": null,
+            "error": null,
+            "rafCalls": 1,
+            "visibility": [
+              {
+                "at": 307,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5317,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 6336,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 1,
+            "visibility": [
+              {
+                "at": 307,
+                "state": "visible"
+              }
+            ]
+          }
+        },
+        {
+          "variant": "master-esm",
+          "paused": {
+            "started": {
+              "at": 5221,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5229,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 219,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5221,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5229,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 219,
+                "state": "visible"
+              }
+            ]
+          }
+        },
+        {
+          "variant": "master-umd",
+          "paused": {
+            "started": {
+              "at": 5098,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5105,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 94,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5098,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5105,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 94,
+                "state": "visible"
+              }
+            ]
+          }
+        }
+      ],
+      "nativeTabSwitch": null
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "cases": [
+        {
+          "variant": "old-esm",
+          "paused": {
+            "started": {
+              "at": 5030,
+              "state": "visible"
+            },
+            "ready": null,
+            "error": null,
+            "rafCalls": 1,
+            "visibility": [
+              {
+                "at": 28,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5030,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 6053,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 1,
+            "visibility": [
+              {
+                "at": 28,
+                "state": "visible"
+              }
+            ]
+          }
+        },
+        {
+          "variant": "master-esm",
+          "paused": {
+            "started": {
+              "at": 5045,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5065,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 43,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5045,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5065,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 43,
+                "state": "visible"
+              }
+            ]
+          }
+        },
+        {
+          "variant": "master-umd",
+          "paused": {
+            "started": {
+              "at": 5029,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5053,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 27,
+                "state": "visible"
+              }
+            ]
+          },
+          "resumed": {
+            "started": {
+              "at": 5029,
+              "state": "visible"
+            },
+            "ready": {
+              "at": 5053,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 27,
+                "state": "visible"
+              }
+            ]
+          }
+        }
+      ],
+      "nativeTabSwitch": null
+    }
+  ],
+  "fullChromiumHeadlessNativeTabSwitch": {
+    "version": "158.0.8127.108",
+    "results": [
+      {
+        "variant": "old-esm",
+        "inactive": {
+          "started": {
+            "at": 5023.9000000003725,
+            "state": "visible"
+          },
+          "ready": {
+            "at": 5059.299999999814,
+            "state": "visible",
+            "isPng": true,
+            "size": [
+              50,
+              50
+            ],
+            "corner": [
+              0,
+              0,
+              255,
+              255
+            ]
+          },
+          "error": null,
+          "rafCalls": 0,
+          "visibility": [
+            {
+              "at": 20.799999999813735,
+              "state": "visible"
+            }
+          ]
+        },
+        "restored": {
+          "started": {
+            "at": 5023.9000000003725,
+            "state": "visible"
+          },
+          "ready": {
+            "at": 5059.299999999814,
+            "state": "visible",
+            "isPng": true,
+            "size": [
+              50,
+              50
+            ],
+            "corner": [
+              0,
+              0,
+              255,
+              255
+            ]
+          },
+          "error": null,
+          "rafCalls": 0,
+          "visibility": [
+            {
+              "at": 20.799999999813735,
+              "state": "visible"
+            }
+          ]
+        }
+      },
+      {
+        "variant": "master-esm",
+        "inactive": {
+          "started": {
+            "at": 5022.700000000186,
+            "state": "visible"
+          },
+          "ready": {
+            "at": 5064.4000000003725,
+            "state": "visible",
+            "isPng": true,
+            "size": [
+              50,
+              50
+            ],
+            "corner": [
+              0,
+              0,
+              255,
+              255
+            ]
+          },
+          "error": null,
+          "rafCalls": 0,
+          "visibility": [
+            {
+              "at": 21.799999999813735,
+              "state": "visible"
+            }
+          ]
+        },
+        "restored": {
+          "started": {
+            "at": 5022.700000000186,
+            "state": "visible"
+          },
+          "ready": {
+            "at": 5064.4000000003725,
+            "state": "visible",
+            "isPng": true,
+            "size": [
+              50,
+              50
+            ],
+            "corner": [
+              0,
+              0,
+              255,
+              255
+            ]
+          },
+          "error": null,
+          "rafCalls": 0,
+          "visibility": [
+            {
+              "at": 21.799999999813735,
+              "state": "visible"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

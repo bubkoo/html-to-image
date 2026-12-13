@@ -1,0 +1,1311 @@
+{
+  "baseline": {
+    "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+    "tree": "265bb9a5d64d337d3c2e9818e87821c6e045e972",
+    "bundleSHA256": "7a9fa2ca5200142514aa978d2d40f85bcbee930a31e9fe94378eb33feb848563"
+  },
+  "candidate": {
+    "head": "2e225a9c2999a7df9579983ee4ce30a83a9fcc07",
+    "tree": "15a8791de5751b5cb9836c2ad80e19493cfb2f0b",
+    "bundleSHA256": "f301bd014b7afa945b19905082f5f7fce2bb7ae358e0756ccec90901ac7ff11d"
+  },
+  "independentNativeHTTP": {
+    "originalPayloadSHA256": "ad38e2ce0b08d7c6b36e8c923efee7bc5c66dcbb8f193b1c1464c88e62b1672e",
+    "cases": {
+      "chromium": {
+        "version": "156.0.8078.4",
+        "fixed": 0,
+        "controls": 13,
+        "channelsBefore": 0,
+        "channelsAfter": 0,
+        "rows": {
+          "direct": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "1e0d2b35d3664d45395d79666d60df9d3f6fb159a57b0767f0e1e4b6eed6e07c",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "attribute-inherited": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "1e0d2b35d3664d45395d79666d60df9d3f6fb159a57b0767f0e1e4b6eed6e07c",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "inline-nested": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "1e0d2b35d3664d45395d79666d60df9d3f6fb159a57b0767f0e1e4b6eed6e07c",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "symbol-inherited": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "1e0d2b35d3664d45395d79666d60df9d3f6fb159a57b0767f0e1e4b6eed6e07c",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "same-measured-explicit-override": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "1e0d2b35d3664d45395d79666d60df9d3f6fb159a57b0767f0e1e4b6eed6e07c",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "sibling-css-override": {
+            "native": {
+              "0,0,255,255": 400
+            },
+            "nativeImageSHA256": "996039d24dd4f3676d5774b690208de8b7e3a3423a67adcbe099005a53be9471",
+            "before": {
+              "0,0,255,255": 400
+            },
+            "after": {
+              "0,0,255,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/styled.svg",
+                "image"
+              ],
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/styled.svg",
+                "image"
+              ],
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "solid-override": {
+            "native": {
+              "0,0,255,255": 400
+            },
+            "nativeImageSHA256": "996039d24dd4f3676d5774b690208de8b7e3a3423a67adcbe099005a53be9471",
+            "before": {
+              "0,0,255,255": 400
+            },
+            "after": {
+              "0,0,255,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "stroke-inherited": {
+            "native": {
+              "255,0,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "nativeImageSHA256": "0b53b8d43819f363f33067760d46e0f9584b527538741360800dec2c6451377b",
+            "before": {
+              "255,0,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "after": {
+              "255,0,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "explicit-inherit": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "1e0d2b35d3664d45395d79666d60df9d3f6fb159a57b0767f0e1e4b6eed6e07c",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "absolute-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "980e8cbd271fc1f0354f099ee2c7dd6f5846d864b0b19971d5763af99d59d2d3",
+            "before": {
+              "0,128,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "redirect-inherited": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "1e0d2b35d3664d45395d79666d60df9d3f6fb159a57b0767f0e1e4b6eed6e07c",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/entry.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/entry.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "host-inherited": {
+            "native": {
+              "0,0,255,255": 400
+            },
+            "nativeImageSHA256": "996039d24dd4f3676d5774b690208de8b7e3a3423a67adcbe099005a53be9471",
+            "before": {
+              "0,0,255,255": 400
+            },
+            "after": {
+              "0,0,255,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "split-inheritance": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "1e0d2b35d3664d45395d79666d60df9d3f6fb159a57b0767f0e1e4b6eed6e07c",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          }
+        }
+      },
+      "firefox": {
+        "version": "157.0",
+        "fixed": 8,
+        "controls": 5,
+        "channelsBefore": 5712,
+        "channelsAfter": 0,
+        "rows": {
+          "direct": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3",
+            "before": {
+              "0,128,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "attribute-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "inline-nested": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "symbol-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "same-measured-explicit-override": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "42ef6222489c8819cb50103703eddbb026b8e912149d8b145a170b1aaa5660d8",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "sibling-css-override": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/styled.svg",
+                "image"
+              ],
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/styled.svg",
+                "image"
+              ],
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "solid-override": {
+            "native": {
+              "0,0,255,255": 400
+            },
+            "nativeImageSHA256": "bbaa582abae076ab817c2a707a01f0997b4f730f72cd6e78cc35c08a0417d9ae",
+            "before": {
+              "0,0,255,255": 400
+            },
+            "after": {
+              "0,0,255,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "stroke-inherited": {
+            "native": {
+              "0,128,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "nativeImageSHA256": "2f758c968d96b894b5a85efc06327a73067b56b9141d5d991c5d1cdc45967b23",
+            "before": {
+              "255,0,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "after": {
+              "0,128,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "diffBefore": 512,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "explicit-inherit": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "absolute-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3",
+            "before": {
+              "0,128,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "redirect-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/entry.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/entry.svg",
+                "image"
+              ]
+            ]
+          },
+          "host-inherited": {
+            "native": {
+              "0,0,255,255": 400
+            },
+            "nativeImageSHA256": "bbaa582abae076ab817c2a707a01f0997b4f730f72cd6e78cc35c08a0417d9ae",
+            "before": {
+              "0,0,255,255": 400
+            },
+            "after": {
+              "0,0,255,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "split-inheritance": {
+            "native": {
+              "0,128,0,255": 200,
+              "255,0,0,255": 200
+            },
+            "nativeImageSHA256": "c0c7a07ec19dd803310b7ba2911e4db7516432adb75edca3e82c4b09ab2b4103",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 200,
+              "255,0,0,255": 200
+            },
+            "diffBefore": 400,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          }
+        }
+      },
+      "webkit": {
+        "version": "27.2",
+        "fixed": 8,
+        "controls": 5,
+        "channelsBefore": 5712,
+        "channelsAfter": 0,
+        "rows": {
+          "direct": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308",
+            "before": {
+              "0,128,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "attribute-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "inline-nested": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "symbol-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "same-measured-explicit-override": {
+            "native": {
+              "255,0,0,255": 400
+            },
+            "nativeImageSHA256": "3e5306e15dcde03c7f80f0ecab6c903fba260041dc8ff9c4223aa6f588ec396b",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "255,0,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "sibling-css-override": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/styled.svg",
+                "image"
+              ],
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/styled.svg",
+                "image"
+              ],
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "solid-override": {
+            "native": {
+              "0,0,255,255": 400
+            },
+            "nativeImageSHA256": "e82b4d4c283705374aff371b5080c240e479bbc78853549f6b4e2ebbc57dee16",
+            "before": {
+              "0,0,255,255": 400
+            },
+            "after": {
+              "0,0,255,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "stroke-inherited": {
+            "native": {
+              "0,128,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "nativeImageSHA256": "e73daed3d56a59a57f6cb0116c8fe7160cc9104051a629b78ed3294926e56114",
+            "before": {
+              "255,0,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "after": {
+              "0,128,0,255": 256,
+              "255,255,255,255": 144
+            },
+            "diffBefore": 512,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "explicit-inherit": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "absolute-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308",
+            "before": {
+              "0,128,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "redirect-inherited": {
+            "native": {
+              "0,128,0,255": 400
+            },
+            "nativeImageSHA256": "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 400
+            },
+            "diffBefore": 800,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/entry.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/entry.svg",
+                "image"
+              ]
+            ]
+          },
+          "host-inherited": {
+            "native": {
+              "0,0,255,255": 400
+            },
+            "nativeImageSHA256": "e82b4d4c283705374aff371b5080c240e479bbc78853549f6b4e2ebbc57dee16",
+            "before": {
+              "0,0,255,255": 400
+            },
+            "after": {
+              "0,0,255,255": 400
+            },
+            "diffBefore": 0,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ]
+            ]
+          },
+          "split-inheritance": {
+            "native": {
+              "0,128,0,255": 200,
+              "255,0,0,255": 200
+            },
+            "nativeImageSHA256": "d23f4b4ed0292a42f4dcf168c6b51b09f0360f7b2a5bf9e8fb610ebe61641345",
+            "before": {
+              "255,0,0,255": 400
+            },
+            "after": {
+              "0,128,0,255": 200,
+              "255,0,0,255": 200
+            },
+            "diffBefore": 400,
+            "diffAfter": 0,
+            "requestsBefore": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ],
+            "requestsAfter": [
+              [
+                "/assets/sprite.svg",
+                "image"
+              ],
+              [
+                "/page/sprite.svg",
+                "image"
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "tracked": {
+    "nodeVersion": "v24.11.0",
+    "before": {
+      "sourcePassed": 39,
+      "sourceFailed": 12,
+      "packagePassed": 2,
+      "packageFailed": 4
+    },
+    "afterSameSelection": {
+      "sourcePassed": 51,
+      "packagePassed": 6
+    },
+    "afterRelated": {
+      "sourcePassed": 228,
+      "sourceSkipped": 6,
+      "packagePassed": 12
+    }
+  },
+  "pr674": {
+    "exactHead": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
+    "scopeGuard": "Both changes affect freezeSVGFragmentStyles. The production hunk merges textually; the active/inactive animation policy must be retained.",
+    "fixtureConflictCount": 5,
+    "details": "pr674-merge-screen.json"
+  },
+  "evidenceFilesSHA256": {
+    "native-before.json": "1af038ac5bd3d58591eb7d71c79b10e2a70a8da6bccd0980a85fab176b70e198",
+    "native-after.json": "2182cac46e7868237b30b30b024fd67fb0f346b7d04611df4ad85f6088aad7d3",
+    "native-inherited.cjs": "ad05fbc051514f19db8a9d90e93e235eab58635e7be97034125a07a545b0eb12",
+    "baseline-source.log": "da2b949ed87a87dd6deffe87509028eb29e0c91f4e156aa67720bb263af78935",
+    "baseline-package.log": "304acf6b27965777d18ec8a127dc536e05f5921f05be34ffde7474ed81dff804",
+    "candidate-source.log": "e6b9335099744ab84a1fd2fb6b35b7833fea95859ee76a0d9f44ff55e0518d2e",
+    "candidate-package.log": "6d36e6d528e0ea1f30d7afeaa2b4e6aba26e7d2a594ef20fc88af5332096e8a3",
+    "candidate-node24-source.log": "a291a7585620c89c2633815109851ce5e35ecf7490247f16bb0b338c79406e5f",
+    "candidate-node24-package.log": "9622cc6f2074b536f8c759b26776395eb71639805e38e3d859af591d300a2fc7",
+    "node24.log": "2bd3183c269da2dbbc4bff7660dd06fccd60bcbb5d36ba1f6e22d0c3bb85fa84",
+    "node24-lint.log": "26cb2a3ce0256269b5a47f8d8eb41c41771a54489d0e3c2bf3f73a45d455efe7",
+    "node24-types.log": "087ea4fea7f3e34fe1bd1aca31115735d1247f2425d769047a45fca172aeddd6",
+    "candidate-node24-build.log": "46cd4914ca473e016fbdcda4c406ed579e0d61c3249fdba07244ae8fb6dfdda7",
+    "pr674-merge-screen.json": "caf4242ebf35dbb88f52b85d4aa51cf5e7d5497d4dd9ea978dfe8b92a82b979c"
+  }
+}

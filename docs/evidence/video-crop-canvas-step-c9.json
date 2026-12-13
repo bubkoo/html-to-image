@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "head": "c9f58b772e3ca82858fa856505cc3a5ca21776a8",
+  "sourceTree": "c1c9b32fd254a3c78c196e9b2685a22a892f2a8b",
+  "videoModuleSHA256": "fe8c30ac7ccf2d6659b1e6256876c0f9e41da23effaf5463a5f5078f3f9d4dee",
+  "originalAssets": {
+    "test/resources/video/flower.mp4": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+    "test/resources/video/flower.webm": "c6f8a348953395598a9a73b9bab1676436410797bce9f398f4be1531d6e76dda"
+  },
+  "trackedInputs": {
+    "count": 409,
+    "beforeAfterBytesIdentical": true
+  },
+  "scenario": {
+    "engine": "webkit",
+    "viewport": [
+      240,
+      160
+    ],
+    "intrinsicVideo": [
+      960,
+      540
+    ],
+    "crop": [
+      720,
+      380,
+      240,
+      160
+    ],
+    "objectFit": "none",
+    "objectPosition": "100% 100%",
+    "invocations": 1
+  },
+  "strictVerdict": {
+    "passed": 0,
+    "failed": 1,
+    "expectedDifferentChannels": 0,
+    "actualDifferentChannels": 9560
+  },
+  "evidence": {
+    "engine": "webkit",
+    "comparisons": {
+      "nativeBeforeToAfter": {
+        "differentChannels": 0,
+        "differentPixels": 0,
+        "maxDifference": 0,
+        "histograms": [
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          }
+        ]
+      },
+      "nativeToPublicExport": {
+        "differentChannels": 9560,
+        "differentPixels": 8701,
+        "maxDifference": 1,
+        "histograms": [
+          {
+            "0": 35032,
+            "1": 555,
+            "-1": 2813
+          },
+          {
+            "0": 35892,
+            "1": 702,
+            "-1": 1806
+          },
+          {
+            "0": 34716,
+            "1": 996,
+            "-1": 2688
+          },
+          {
+            "0": 38400
+          }
+        ]
+      },
+      "nativeToDirectVideoCanvas": {
+        "differentChannels": 9560,
+        "differentPixels": 8701,
+        "maxDifference": 1,
+        "histograms": [
+          {
+            "0": 35032,
+            "1": 555,
+            "-1": 2813
+          },
+          {
+            "0": 35892,
+            "1": 702,
+            "-1": 1806
+          },
+          {
+            "0": 34716,
+            "1": 996,
+            "-1": 2688
+          },
+          {
+            "0": 38400
+          }
+        ]
+      },
+      "nativeToDirectPNGDecodedCanvas": {
+        "differentChannels": 9560,
+        "differentPixels": 8701,
+        "maxDifference": 1,
+        "histograms": [
+          {
+            "0": 35032,
+            "1": 555,
+            "-1": 2813
+          },
+          {
+            "0": 35892,
+            "1": 702,
+            "-1": 1806
+          },
+          {
+            "0": 34716,
+            "1": 996,
+            "-1": 2688
+          },
+          {
+            "0": 38400
+          }
+        ]
+      },
+      "directVideoCanvasToPublicExport": {
+        "differentChannels": 0,
+        "differentPixels": 0,
+        "maxDifference": 0,
+        "histograms": [
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          }
+        ]
+      },
+      "directVideoCanvasToPNGDecodedCanvas": {
+        "differentChannels": 0,
+        "differentPixels": 0,
+        "maxDifference": 0,
+        "histograms": [
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          }
+        ]
+      },
+      "directPNGDecodedCanvasToPublicExport": {
+        "differentChannels": 0,
+        "differentPixels": 0,
+        "maxDifference": 0,
+        "histograms": [
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          },
+          {
+            "0": 38400
+          }
+        ]
+      }
+    },
+    "rgbaHashes": {
+      "nativeBefore": "9c66d3b82f8a25ce67e13818bd00f0ea63b1dff9afa367bd8f9a8d8dc172cefe",
+      "nativeAfter": "9c66d3b82f8a25ce67e13818bd00f0ea63b1dff9afa367bd8f9a8d8dc172cefe",
+      "publicExport": "00f41d7ebd4edd19e59b140261bbdc7e7bdb620131953bc22388196636fd328b",
+      "directVideoCanvas": "00f41d7ebd4edd19e59b140261bbdc7e7bdb620131953bc22388196636fd328b",
+      "directPNGDecodedCanvas": "00f41d7ebd4edd19e59b140261bbdc7e7bdb620131953bc22388196636fd328b"
+    },
+    "sourceUnchanged": true,
+    "nativeUniqueColors": 14339
+  },
+  "originalArtifactsSHA256": {
+    "run.log": "4b04188729d7c20a925116a3d0d2fdbd8137fb2e4c68322a5577d0e0b1a1889c",
+    "result.json": "f6e84811f84599010ba551f7242a3f5ed9ce422a1fa93b619aae361cda0f9d27",
+    "video-crop-canvas-private.test.ts": "c9acc61a043c0555f4fd81536db0fec7c04eaac3adb82f97c2c79308c8cf798f",
+    "inputs-before.json": "cf246061dd52d8df97bf50e78dbf60cfa36751f12c310e3a005bc33db3fb54ab",
+    "inputs-after.json": "cf246061dd52d8df97bf50e78dbf60cfa36751f12c310e3a005bc33db3fb54ab"
+  },
+  "disposition": "The native-page to direct Canvas comparison already contains the same RGB differences as the public export. The direct Canvas crop, one PNG round-trip and public export agree strictly. The browser-internal cause of the RGB difference and other scenes remain outside this evidence."
+}

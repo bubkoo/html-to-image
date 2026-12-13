@@ -1,0 +1,33 @@
+{
+  "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+  "tree": "265bb9a5d64d337d3c2e9818e87821c6e045e972",
+  "umdSHA": "7a9fa2ca5200142514aa978d2d40f85bcbee930a31e9fe94378eb33feb848563",
+  "fixtureSHA": "de6ccdd0809ec52989595887fe0288de317b9432bfb87daaf656ee6bc0700d0b",
+  "sourceBundleSHA": "2366c2a509c343be0f6c9d2b1c76f04a4339c4356278e0e5afb0e4fbea8fd5c6",
+  "matches": {
+    "source": {
+      "size": [
+        220,
+        112
+      ],
+      "sourceUnchanged": true,
+      "pngSHA256": "327ac937e46a73b81248596b8076f8048f121eaea3652a7a33b615df9054910e"
+    },
+    "esm": {
+      "size": [
+        220,
+        112
+      ],
+      "sourceUnchanged": true,
+      "pngSHA256": "327ac937e46a73b81248596b8076f8048f121eaea3652a7a33b615df9054910e"
+    },
+    "umd": {
+      "size": [
+        220,
+        112
+      ],
+      "sourceUnchanged": true,
+      "pngSHA256": "327ac937e46a73b81248596b8076f8048f121eaea3652a7a33b615df9054910e"
+    }
+  }
+}

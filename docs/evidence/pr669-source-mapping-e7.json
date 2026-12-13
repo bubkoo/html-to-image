@@ -1,0 +1,435 @@
+{
+  "pullRequest": 669,
+  "original": {
+    "head": "c9f58b772e3ca82858fa856505cc3a5ca21776a8",
+    "commonBase": "de790574b64b3dd2195655e9e1e9d6735c2135f5",
+    "statusAtAudit": "open draft",
+    "commits": 48,
+    "productionCommits": 24,
+    "productionSelector": "git rev-list --reverse --no-merges e7f9393..c9f58b7 -- src",
+    "reportedMergeConflictPaths": 26,
+    "historicalIPhoneEvidence": "docs/evidence/ios-shadow-final-c9f58b7.json"
+  },
+  "master": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+  "masterIntegration": {
+    "historicalStagingHead": "427b55dfc0b4a5a1b182478b1b278d1c1b830fd8",
+    "squashed": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+    "staticStyleFill": "e89cb66929349a2c63e48266e239616b205a52d4"
+  },
+  "splitHeads": {
+    "672": "45602882936f7df11efd3da8c298d60f79568f6a",
+    "674": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
+    "675": "403cd73bf367616e4b1864bf610b0b557b68fb32",
+    "678": "2310e542b512cca169083137a8a0f9160cdd115a"
+  },
+  "summary": {
+    "master": 15,
+    "672": 5,
+    "674": 4,
+    "independentlyReproducedUniquePortable669Fixes": []
+  },
+  "rows": [
+    {
+      "original": "0d803de5b02effa081f9db496460ed55a298777c",
+      "subject": "fix: snapshot external named layer establishment context",
+      "target": "#672",
+      "targetHead": "45602882936f7df11efd3da8c298d60f79568f6a",
+      "successor": "231b0f0ab5f0b906a95ec74c89ab95544ce65745",
+      "match": "exact file patch",
+      "evidence": [
+        "docs/evidence/cascade-mask-master-4f2ec6d.json",
+        "test/browser-unit/root-layer-context.test.ts"
+      ],
+      "finding": "External named-layer context matches both the path-scoped add patch and the final source blob.",
+      "patchId": {
+        "scope": "src/root-layer-context.ts",
+        "stable": "26e4f679f5faeb5521215de017620ea9342df285"
+      },
+      "equalFinalBlob": {
+        "path": "src/root-layer-context.ts",
+        "sha": "1f16e98863fb5d7eaf4dd71a521ba0fe4dfee89c"
+      }
+    },
+    {
+      "original": "6dabd2421e849acac3110f6abbbbe8f4e16f9814",
+      "subject": "fix: preserve root margin intent across cascade layers",
+      "target": "#672",
+      "targetHead": "45602882936f7df11efd3da8c298d60f79568f6a",
+      "successor": "231b0f0ab5f0b906a95ec74c89ab95544ce65745",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/cascade-mask-master-4f2ec6d.json",
+        "test/browser-unit/root-layout.test.ts"
+      ],
+      "finding": "The paired layered-margin controls remove the authored 24px when only color changes and retain the explicit 16px callback margin. The split handles per-side shorthand values."
+    },
+    {
+      "original": "596820db17a6e5c70627d3092aa33a7b772bd786",
+      "subject": "fix: select opaque surfaces only for covered snapshots",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "22a119baeef373b6ebbc03e673a7c6c400b74fc6",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/427b55d-native-reference-checks.json",
+        "test/browser-unit/opaque-snapshot.test.ts"
+      ],
+      "finding": "Opaque rasterization is gated by proven snapshot coverage.",
+      "patchId": {
+        "scope": "src",
+        "stable": "a51fe3ab38a43bbfc1246231da3265c15d807b77"
+      }
+    },
+    {
+      "original": "021622425474f1d11b39331b1f626d65d5280c1b",
+      "subject": "fix: keep snapshot coverage classification lazy",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "25cc8d35a910579b3210c78266cd49789b71c016",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/427b55d-native-reference-checks.json",
+        "test/browser-unit/opaque-snapshot.test.ts"
+      ],
+      "finding": "The coverage decision remains lazy in the raster path.",
+      "patchId": {
+        "scope": "src",
+        "stable": "7b6dfb52df205e3fd8788b7cd207773a3ba82228"
+      }
+    },
+    {
+      "original": "781f80fbeadd14de3bc4c7dda215527ab4536b92",
+      "subject": "fix: preserve native relative SVG paint origins",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "2c97c67ed5d51e3414e604390a3daf1bfe3e4e1d",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/2c97c67-url-bases.json"
+      ],
+      "finding": "Native file/page policy and attributable relative static fill and stroke are covered by the same-source geometry and independent native pixel controls."
+    },
+    {
+      "original": "9ef9048c732d5bd4e73ed51653afb97d98e237bf",
+      "subject": "fix: preserve mask border while embedding image resources",
+      "target": "#672",
+      "targetHead": "45602882936f7df11efd3da8c298d60f79568f6a",
+      "successor": "7fc2f7f64fc2269b17941a81c5e35c9d37655907",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/cascade-mask-master-4f2ec6d.json",
+        "test/browser-unit/mask-image-resources.test.ts"
+      ],
+      "finding": "The mask-image and mask-border resource cases preserve alpha and the authored border; aac6a16 additionally handles pending shorthands."
+    },
+    {
+      "original": "4538201a3fd881054d6884817f69a3a33f0014ea",
+      "subject": "fix: retain mask border through private animation copies",
+      "target": "#672",
+      "targetHead": "45602882936f7df11efd3da8c298d60f79568f6a",
+      "successor": "7fc2f7f64fc2269b17941a81c5e35c9d37655907",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/cascade-mask-master-4f2ec6d.json",
+        "test/browser-unit/mask-image-resources.test.ts"
+      ],
+      "finding": "The private animation literal uses the mask serializer with raw style text, preserving separately serialized inset order."
+    },
+    {
+      "original": "d4c2df626b55779630763a79350a0d283466906c",
+      "subject": "fix: prevent anchoring from moving frozen scroll offsets",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "14f7b13fd4c61923e4851f3ace33e8bc5e19b11d",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/427b55d-native-reference-checks.json",
+        "test/browser-unit/native-scroll-anchoring.test.ts"
+      ],
+      "finding": "Private scroll rules suppress anchoring and preserve the original snap-target position.",
+      "patchId": {
+        "scope": "src",
+        "stable": "7e2f4ed411fde2803a07587cb08a837407a36d50"
+      }
+    },
+    {
+      "original": "1bc8caee6a2e55c74008c7e29e97eecec04a3cdc",
+      "subject": "fix: preserve opaque glyph compositing on pixel export",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "80e9bb4f4a34f20a3d4059d8d45536369d091851",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/427b55d-native-reference-checks.json",
+        "test/browser-unit/opaque-snapshot.test.ts"
+      ],
+      "finding": "Covered opaque snapshots use the compositing path verified by the native glyph controls.",
+      "patchId": {
+        "scope": "src",
+        "stable": "c8586cc97d1b950c5f2d771a7799f87f20f4e8fc"
+      }
+    },
+    {
+      "original": "78960fae07b97ca3422b70c2d4fa69131fb30ad9",
+      "subject": "fix: require isolated root formatting for opaque snapshots",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "e592edaf63cfcc7cc4ef45fb0f0608aa8f5be04a",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/427b55d-native-reference-checks.json",
+        "test/browser-unit/opaque-snapshot.test.ts"
+      ],
+      "finding": "The opaque proof still requires an isolated root formatting context.",
+      "patchId": {
+        "scope": "src",
+        "stable": "19be752ecbb57126b7403f52edeb1f3205ebc47a"
+      }
+    },
+    {
+      "original": "515dc6ef37cd9588634ca6b19e325134c5dc9718",
+      "subject": "fix: preserve native cross-document SVG stylesheet fill",
+      "target": "master #673",
+      "targetHead": "e89cb66929349a2c63e48266e239616b205a52d4",
+      "successor": "e89cb66929349a2c63e48266e239616b205a52d4",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/static-svg-stylesheet-paint-4f2ec6d.json"
+      ],
+      "finding": "Qualified cross-document static stylesheet fill removes 800 RGBA channel differences in Chromium; unqualified stylesheet cases retain the fallback."
+    },
+    {
+      "original": "6c2c3640f8c4a3618e48643a121fc6156f236483",
+      "subject": "fix: preserve bounded inset shadows in raster snapshots",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "8a010dcbe52179c12cd6cce60906f17b92cbfc5f",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/427b55d-native-reference-checks.json",
+        "docs/evidence/ios-shadow-final-c9f58b7.json"
+      ],
+      "finding": "The bounded inset-shadow normalization has the same patch and final implementation file. The historical phone control is retained as version-specific evidence.",
+      "patchId": {
+        "scope": "src",
+        "stable": "041dfbb61e6187b817d49aacea12173b43bf2499"
+      },
+      "equalFinalBlob": {
+        "path": "src/inset-shadow-snapshot.ts",
+        "sha": "8511b8cbef67bb55d5fe27f473653e42b81a8548"
+      }
+    },
+    {
+      "original": "649e2529347b4ce8a29386465c7ade3af0104ca6",
+      "subject": "refactor: share private snapshot validation for inset shadows",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "543fd348bf9126137f2fe9ff2230c2b3fd8f00ef",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/427b55d-native-reference-checks.json",
+        "docs/evidence/ios-shadow-final-c9f58b7.json"
+      ],
+      "finding": "Shared private coverage validation for inset shadows was ported as the same source patch.",
+      "patchId": {
+        "scope": "src",
+        "stable": "f8c4ff4136b27d529d77d10f74cea982f4622877"
+      }
+    },
+    {
+      "original": "e2a9cf4ab9879a10c4fae9d2806158d95bde61f0",
+      "subject": "fix: preserve relative SVG fill around inactive external sets",
+      "target": "#674",
+      "targetHead": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
+      "successor": "5ddf0aa03591eeda658554edbf260c0a25d8edec",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/safari-inactive-svg-set-4f2ec6d.json"
+      ],
+      "finding": "The external sibling set must qualify and be observed inactive before rebasing the direct relative fill; the split uses a separate on-demand probe."
+    },
+    {
+      "original": "590081d84aea6fefec5b521a97d8b97b4f2769e5",
+      "subject": "fix: retain SVG animation guards for foreign descendants",
+      "target": "#674",
+      "targetHead": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
+      "successor": "5ddf0aa03591eeda658554edbf260c0a25d8edec",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/safari-inactive-svg-set-4f2ec6d.json"
+      ],
+      "finding": "Animation and namespace guards remain fail-closed for foreign descendants and unsupported dependency contents."
+    },
+    {
+      "original": "e7ddf39db364367baf72285baf9f368112328ab4",
+      "subject": "fix: preserve Safari fractional background grid in raster exports",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "b2d6d70509d21ac61802b5090d8e2ed1cbecdf0d",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/427b55d-native-reference-checks.json",
+        "docs/evidence/webkit-fractional-grid-20261213.json"
+      ],
+      "finding": "The Safari 27.2 fractional background grid eligibility and density transform were ported as the same patch; current master renames the shared Safari release guard.",
+      "patchId": {
+        "scope": "src",
+        "stable": "7909d1007bc31bd66c1f8ac5f21942e85525d35c"
+      },
+      "equalFinalBlob": {
+        "path": "src/snapshot-density.ts",
+        "sha": "b045688cc5079d9217fcc0dd5b212b65c280e370"
+      }
+    },
+    {
+      "original": "19308256dc47e36be3115abadd8593b86f8797a3",
+      "subject": "fix: preserve Safari constant SVG paint dependencies",
+      "target": "#674",
+      "targetHead": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
+      "successor": "5ddf0aa03591eeda658554edbf260c0a25d8edec",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/safari-inactive-svg-set-4f2ec6d.json",
+        "docs/evidence/svg-constant-paint-dependency-20261213.json"
+      ],
+      "finding": "The qualified implicit-parent constant fill dependency is preserved without rewriting the set or its authored timeline."
+    },
+    {
+      "original": "b68c4678250de57f49e2452da91b4ff4184d1d66",
+      "subject": "fix: preserve dormant Safari SVG paint dependencies",
+      "target": "#674",
+      "targetHead": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
+      "successor": "5ddf0aa03591eeda658554edbf260c0a25d8edec",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/safari-inactive-svg-set-4f2ec6d.json",
+        "docs/evidence/svg-indefinite-paint-dependency-20261213.json"
+      ],
+      "finding": "The qualified dormant begin=indefinite dependency passes the native WebKit control; the event-driven case remains outside the allowlist."
+    },
+    {
+      "original": "89ba32767569e1d3433f5b19b33b7f8a1a4ec230",
+      "subject": "fix: copy DOM collections without foreign iterators",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "25daa4685dc82eda5c9e588e76b4ee3160b9224d",
+      "match": "behavioral port with exact helper blob",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/gc-port-paired.json",
+        "docs/evidence/native-scroll-fidelity-master-2ba/gc-port-remote.json"
+      ],
+      "finding": "Length/index DOM collection copying preserves the iframe iterator negative control. Other source diffs reflect components delivered on separate branches; the helper blob matches.",
+      "equalFinalBlob": {
+        "path": "src/dom.ts",
+        "sha": "e5705f60bb05e16637a85418d40b88e752f3ac6e"
+      }
+    },
+    {
+      "original": "f9d4d8cd9e31deb0ea11acccbc4766b1b98392ae",
+      "subject": "fix(svg): preserve source base in isolated style measurement",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "2c97c67ed5d51e3414e604390a3daf1bfe3e4e1d",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/2c97c67-url-bases.json",
+        "docs/evidence/remaining-integration-ca9-regressions/svg-source-base-receipt.json"
+      ],
+      "finding": "The isolated measurement uses the source document base when a parent API captures a same-origin iframe with a different base URI."
+    },
+    {
+      "original": "f6b2c029769dd6e9c1681559ed7a781160c82d33",
+      "subject": "fix: resolve remote font CSS against response URL",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "2c97c67ed5d51e3414e604390a3daf1bfe3e4e1d",
+      "match": "behavioral port with exact module blob",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/2c97c67-url-bases.json",
+        "docs/evidence/remaining-integration-ca9-regressions/font-response-url-receipt.json"
+      ],
+      "finding": "The actual response URL supplies each nested stylesheet and font base. The final embed-webfonts.ts blob is identical before the later #678 conditional-font extension.",
+      "equalFinalBlob": {
+        "path": "src/embed-webfonts.ts",
+        "sha": "35cc14e825e7638b05c85f783714eb39bbca8fed"
+      }
+    },
+    {
+      "original": "a0f0bde5c69b955cca2cc240b35bf0c263aa6a3f",
+      "subject": "fix: release SVG reference state after capture",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "243988034b0437c10f5b8625b996d26615a95cc1",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/native-scroll-fidelity-master-2ba/2439880-svg-lifetime.json",
+        "docs/evidence/remaining-integration-ca9-regressions/svg-state-release-receipt.json"
+      ],
+      "finding": "Cleanup retires the SVG invocation, rejects late callbacks, and clears held source references. The port retains the 15 success/error/cancellation controls and 32-run Firefox observations."
+    },
+    {
+      "original": "b004e9ca695cf833a5d424ee3b57ed86de532c9c",
+      "subject": "fix: normalize static nested root margins",
+      "target": "#672",
+      "targetHead": "45602882936f7df11efd3da8c298d60f79568f6a",
+      "successor": "231b0f0ab5f0b906a95ec74c89ab95544ce65745",
+      "match": "behavioral port",
+      "evidence": [
+        "docs/evidence/cascade-mask-master-4f2ec6d.json",
+        "docs/evidence/remaining-integration-b004-regressions/nested-margin-receipt.json"
+      ],
+      "finding": "Static nested root margins preserve selector ownership and callback scope. The split expands native margin longhands rather than carrying the older parser unchanged."
+    },
+    {
+      "original": "d5163072f7e2e662c17f57a4b4ee6080b08ad16d",
+      "subject": "fix: preserve native scrolling with an existing inline block",
+      "target": "master #671",
+      "targetHead": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+      "successor": "a13f69032937018c0de04a19b5c612ae2d0453f6",
+      "match": "exact source patch",
+      "evidence": [
+        "docs/evidence/native-inline-scroll-target/master-port-receipt.json",
+        "docs/evidence/native-inline-scroll-target/receipt.json"
+      ],
+      "finding": "The same authored inline-block positioning target is reused; the paired three-engine source and ESM/UMD controls retain the native output.",
+      "patchId": {
+        "scope": "src",
+        "stable": "13db0b5a712550cc13d190df7e732d224bad0441"
+      }
+    }
+  ],
+  "additionalSplitScope": {
+    "675": {
+      "scope": "Skinny bitmap limits and fractional/scaled video root geometry are newer independent fixes.",
+      "evidence": [
+        "docs/evidence/pr451-473-scaled-video-403cd73.json"
+      ]
+    },
+    "678": {
+      "scope": "Conditional @font-face eligibility and conditional remote imports extend the already-ported redirect base handling.",
+      "evidence": [
+        "docs/evidence/pr581-linux-lcd-glyph-oracle.json",
+        "docs/evidence/pr581-remote-font-import-3dab0da.json"
+      ]
+    }
+  },
+  "remainingBoundaries": {
+    "webkitEventDrivenExternalPaint": {
+      "observedRGBAChannels": 800,
+      "historical669Supports": false,
+      "split674Supports": false,
+      "condition": "The unchanged native fixture uses event-driven paint. Both policy implementations authorize only qualified zero-time or dormant patterns and retain the legacy fallback here.",
+      "evidence": [
+        "docs/evidence/safari-inactive-svg-set-4f2ec6d.json"
+      ]
+    },
+    "firefoxExistingExternalSVGInstance": {
+      "observedRGBAChannels": 800,
+      "condition": "Native early-created use is blue while automatic capture is red. The late instance and an explicitly supplied current frame are valid controls. Automatic export lacks readable current-frame pixels or a reliable equivalent signal.",
+      "evidence": [
+        "docs/evidence/svg-existing-instance-raster-20261213.json",
+        "docs/evidence/remaining-integration-b004-regressions/smil-conclusion.md"
+      ]
+    }
+  }
+}

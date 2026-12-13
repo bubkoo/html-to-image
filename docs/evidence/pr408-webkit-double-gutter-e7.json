@@ -1,0 +1,1651 @@
+{
+  "baseline": {
+    "head": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+    "tree": "f1d98bfcd7b2e3cec04fe83c2c79dfcf43d81600",
+    "umdSHA": "2436d936de751b309088111f3414b8a8982840bfb4e0450c808110726aafd86f",
+    "priorSHA": "6f856c8a4eb24de37aab488d62cb52eb718d098229e5251855000874c67620ab"
+  },
+  "profiles": [
+    "default",
+    "always-process",
+    "scrolling-process",
+    "headful-default",
+    "headful-always"
+  ],
+  "controls": [
+    {
+      "profile": "default",
+      "direction": "ltr",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          -45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          -38,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -38,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            38,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            37,
+            "main"
+          ],
+          [
+            37,
+            49,
+            "absolute"
+          ],
+          [
+            49,
+            54,
+            "main"
+          ],
+          [
+            54,
+            75,
+            "vertical"
+          ],
+          [
+            75,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          0,
+          220,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          48,
+          48,
+          58,
+          56,
+          99
+        ],
+        [
+          38,
+          48,
+          48,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 19081,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 20241,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "default",
+      "direction": "rtl",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          52,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -192,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            128,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          -45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            127,
+            "main"
+          ],
+          [
+            127,
+            139,
+            "absolute"
+          ],
+          [
+            139,
+            144,
+            "main"
+          ],
+          [
+            144,
+            165,
+            "vertical"
+          ],
+          [
+            165,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          20,
+          240,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          138,
+          48,
+          148,
+          56,
+          99
+        ],
+        [
+          148,
+          48,
+          158,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 22663,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 14070,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "always-process",
+      "direction": "ltr",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          -45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          -38,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -38,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            38,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            37,
+            "main"
+          ],
+          [
+            37,
+            49,
+            "absolute"
+          ],
+          [
+            49,
+            54,
+            "main"
+          ],
+          [
+            54,
+            75,
+            "vertical"
+          ],
+          [
+            75,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          0,
+          220,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          48,
+          48,
+          58,
+          56,
+          99
+        ],
+        [
+          38,
+          48,
+          48,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 19081,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 20241,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "always-process",
+      "direction": "rtl",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          52,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -192,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            128,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          -45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            127,
+            "main"
+          ],
+          [
+            127,
+            139,
+            "absolute"
+          ],
+          [
+            139,
+            144,
+            "main"
+          ],
+          [
+            144,
+            165,
+            "vertical"
+          ],
+          [
+            165,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          20,
+          240,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          138,
+          48,
+          148,
+          56,
+          99
+        ],
+        [
+          148,
+          48,
+          158,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 22663,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 14070,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "scrolling-process",
+      "direction": "ltr",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          -45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          -38,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -38,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            38,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            37,
+            "main"
+          ],
+          [
+            37,
+            49,
+            "absolute"
+          ],
+          [
+            49,
+            54,
+            "main"
+          ],
+          [
+            54,
+            75,
+            "vertical"
+          ],
+          [
+            75,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          0,
+          220,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          48,
+          48,
+          58,
+          56,
+          99
+        ],
+        [
+          38,
+          48,
+          48,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 19081,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 20241,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "scrolling-process",
+      "direction": "rtl",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          52,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -192,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            128,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          -45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            127,
+            "main"
+          ],
+          [
+            127,
+            139,
+            "absolute"
+          ],
+          [
+            139,
+            144,
+            "main"
+          ],
+          [
+            144,
+            165,
+            "vertical"
+          ],
+          [
+            165,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          20,
+          240,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          138,
+          48,
+          148,
+          56,
+          99
+        ],
+        [
+          148,
+          48,
+          158,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 22663,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 14070,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "headful-default",
+      "direction": "ltr",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          -45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          -38,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -38,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            38,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            37,
+            "main"
+          ],
+          [
+            37,
+            49,
+            "absolute"
+          ],
+          [
+            49,
+            54,
+            "main"
+          ],
+          [
+            54,
+            75,
+            "vertical"
+          ],
+          [
+            75,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          0,
+          220,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          48,
+          48,
+          58,
+          56,
+          99
+        ],
+        [
+          38,
+          48,
+          48,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 19081,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 20241,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "headful-default",
+      "direction": "rtl",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          52,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -192,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            128,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          -45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            127,
+            "main"
+          ],
+          [
+            127,
+            139,
+            "absolute"
+          ],
+          [
+            139,
+            144,
+            "main"
+          ],
+          [
+            144,
+            165,
+            "vertical"
+          ],
+          [
+            165,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          20,
+          240,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          138,
+          48,
+          148,
+          56,
+          99
+        ],
+        [
+          148,
+          48,
+          158,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 22663,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 14070,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "headful-always",
+      "direction": "ltr",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          -45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          -38,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -38,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            38,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            37,
+            "main"
+          ],
+          [
+            37,
+            49,
+            "absolute"
+          ],
+          [
+            49,
+            54,
+            "main"
+          ],
+          [
+            54,
+            75,
+            "vertical"
+          ],
+          [
+            75,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          0,
+          220,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          48,
+          48,
+          58,
+          56,
+          99
+        ],
+        [
+          38,
+          48,
+          48,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 19081,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 20241,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    },
+    {
+      "profile": "headful-always",
+      "direction": "rtl",
+      "sameNumericPublicReadback": {
+        "inner": [
+          240,
+          120
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "visual": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "root": [
+          45,
+          -55,
+          220,
+          334
+        ],
+        "body": [
+          52,
+          -48,
+          206,
+          320
+        ],
+        "main": [
+          -192,
+          -48,
+          450,
+          320
+        ],
+        "markers": {
+          "leftFixed": [
+            7,
+            92,
+            17,
+            11
+          ],
+          "rightFixed": [
+            196,
+            92,
+            17,
+            11
+          ],
+          "topFixed": [
+            7,
+            7,
+            6,
+            5
+          ],
+          "absolute": [
+            128,
+            48,
+            11,
+            9
+          ]
+        },
+        "scroll": [
+          -45,
+          55
+        ],
+        "scrollSize": [
+          457,
+          334
+        ],
+        "hitLine": [
+          [
+            0,
+            127,
+            "main"
+          ],
+          [
+            127,
+            139,
+            "absolute"
+          ],
+          [
+            139,
+            144,
+            "main"
+          ],
+          [
+            144,
+            165,
+            "vertical"
+          ],
+          [
+            165,
+            220,
+            "main"
+          ],
+          [
+            220,
+            240,
+            null
+          ]
+        ]
+      },
+      "gutterTokens": [
+        "stable both-edges",
+        "stable"
+      ],
+      "declaredLegacyWidths": [
+        "10px",
+        "20px"
+      ],
+      "nativePaintedFixedViewport": [
+        [
+          10,
+          230,
+          112
+        ],
+        [
+          20,
+          240,
+          112
+        ]
+      ],
+      "nativePaintedAbsoluteMarker": [
+        [
+          138,
+          48,
+          148,
+          56,
+          99
+        ],
+        [
+          148,
+          48,
+          158,
+          56,
+          99
+        ]
+      ],
+      "bothNativeBitmap": [
+        240,
+        120
+      ],
+      "bothE7ExportBitmap": [
+        220,
+        112
+      ],
+      "bothE7NativeTopLeftOverlapDifferentChannels": 22663,
+      "bothE7NativeWholeImageDifferentChannelsAfterPlacingExportAtObservedX10": 14070,
+      "bothE7ExportAbsoluteMarker": [
+        83,
+        103,
+        93,
+        111,
+        99
+      ],
+      "bothNativePaletteTrackThumbSeen": false
+    }
+  ],
+  "sameBothTokenAnd20pxGapDifferentPaint": {
+    "case": "authored root width with scrollbar-width:none versus measured occupied viewport",
+    "clientWidth": [
+      220,
+      240
+    ],
+    "nativeLeft": [
+      10,
+      0
+    ]
+  },
+  "olderPrivateClipPrototype": {
+    "head": "8e9d555832c6f93324cfa2e566c4b311fb82ee67",
+    "sha256": "7c4826fa5bbac10b7bc4e59127f4587981f62b536c76dd360044c7d10440592e",
+    "knownEmptyGutterControls": [
+      {
+        "placement": "top",
+        "differentChannels": 0
+      },
+      {
+        "placement": "iframe",
+        "differentChannels": 0
+      }
+    ]
+  },
+  "bounds": {
+    "observedGeometry": "With native width occupancy and resolved stable both-edges, the 20px difference corresponded to a 10px visual inset in all qualified controls. The single-sided token determined a different origin even with otherwise equal numeric DOM/visual geometry.",
+    "remainingPixelEvidence": "No selected run exposed a colored native track or thumb in either the transparent or opaque screenshot. Process arguments produced no measured variation. The public geometry does not verify that a clipped gutter omits no visible compositor-painted scrollbar pixels in an occupied, visibly painted WebKit viewport.",
+    "matchingControlNeeded": "A visible classic WebKit viewport scrollbar with the same measured both-edge geometry, captured at known offsets in the native screenshot and paired to the frozen export."
+  },
+  "rawEvidenceSHA256": {
+    "webkit-gutter-identifiability.json": "0dfa9e092f5d3af23b077159ec1d76b7c1bc1d1dea397366c8ea9c53a32cbca2",
+    "webkit-gutter-identifiability-headful.json": "3f01e0e95e5c6c824f4960342d8de80c361cd0c5e06c0e78a4d65ec4bdd0ae1f"
+  }
+}

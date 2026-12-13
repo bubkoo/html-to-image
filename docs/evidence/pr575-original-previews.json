@@ -1,0 +1,390 @@
+{
+  "originalGoodURL": "https://tq79dv.csb.app/",
+  "originalBadURL": "https://vq6ml5.csb.app/",
+  "runtimeHead": "6f6384d8478370c478f4962c08419060b8e71ac2",
+  "runtimeSource": "1c7ef87637044aa80c1a1a798b3b4ec9cb85665f",
+  "originalExport": {
+    "target": "chartRef.current (DIV exactly wrapping .recharts-responsive-container)",
+    "options": {
+      "cacheBust": true
+    }
+  },
+  "liveReplay": {
+    "source": {
+      "dimensions": [
+        1264,
+        300
+      ],
+      "dpr": 1,
+      "fills": [
+        [
+          "var(--blue-color)",
+          "rgb(0, 0, 255)"
+        ],
+        [
+          "var(--blue-color)",
+          "rgb(0, 0, 255)"
+        ],
+        [
+          "var(--blue-color)",
+          "rgb(0, 0, 255)"
+        ],
+        [
+          "var(--blue-color)",
+          "rgb(0, 0, 255)"
+        ],
+        [
+          "var(--blue-color)",
+          "rgb(0, 0, 255)"
+        ],
+        [
+          "var(--blue-color)",
+          "rgb(0, 0, 255)"
+        ],
+        [
+          "var(--blue-color)",
+          "rgb(0, 0, 255)"
+        ],
+        [
+          "var(--red-color)",
+          "rgb(255, 0, 0)"
+        ],
+        [
+          "var(--red-color)",
+          "rgb(255, 0, 0)"
+        ],
+        [
+          "var(--red-color)",
+          "rgb(255, 0, 0)"
+        ],
+        [
+          "var(--red-color)",
+          "rgb(255, 0, 0)"
+        ],
+        [
+          "var(--red-color)",
+          "rgb(255, 0, 0)"
+        ],
+        [
+          "var(--red-color)",
+          "rgb(255, 0, 0)"
+        ],
+        [
+          "var(--red-color)",
+          "rgb(255, 0, 0)"
+        ]
+      ]
+    },
+    "sourceUnchanged": true,
+    "routed": [
+      "es/index.js",
+      "es/renderer.js",
+      "es/capture.js",
+      "es/embed-webfonts.js",
+      "es/task.js",
+      "es/dom.js",
+      "es/document.js",
+      "es/dataurl.js",
+      "es/embed-resources.js",
+      "es/util.js",
+      "es/clone-node.js",
+      "es/apply-style.js",
+      "es/embed-images.js",
+      "es/opaque-snapshot.js",
+      "es/webkit-fractional-grid.js",
+      "es/root-layout.js",
+      "es/root-margin-cascade.js",
+      "es/style-parent.js",
+      "es/content-visibility.js",
+      "es/css-animation-snapshots.js",
+      "es/resource-loader.js",
+      "es/mimes.js",
+      "es/svg-references.js",
+      "es/clone-pseudos.js",
+      "es/clone-scroll.js",
+      "es/clone-fragments.js",
+      "es/inline-style-priority.js",
+      "es/clone-scrollbars.js",
+      "es/inset-shadow-snapshot.js",
+      "es/snapshot-density.js",
+      "es/svg-style-imports.js",
+      "es/svg-style-scope.js",
+      "es/clone-scroll-native.js",
+      "es/css-nesting.js",
+      "dist/html-to-image.js"
+    ],
+    "blocked": []
+  },
+  "images": {
+    "originalGood": {
+      "dimensions": [
+        1264,
+        300
+      ],
+      "sha256": "fa59e46ce230f0bf37ace96c42e952f3123aefe70f188d8f1d94dae0f8118eba",
+      "colors": {
+        "red": 48732,
+        "blue": 31434
+      },
+      "path": ".playwright-cli/testChart-1.png"
+    },
+    "originalBad": {
+      "dimensions": [
+        1264,
+        300
+      ],
+      "sha256": "fab4d50e2b631ca5359bea54b1e8afe0a959cd9fe5a7c2f9c23c908b24312196",
+      "colors": {
+        "red": 0,
+        "blue": 0
+      },
+      "path": ".playwright-cli/testChart.png"
+    },
+    "nativeBefore": {
+      "dimensions": [
+        1264,
+        300
+      ],
+      "sha256": "ee22cecb4d84b8286c89e1d19a2ff1831b8d76da305b98bff6f1db6713c7b09c",
+      "colors": {
+        "red": 48732,
+        "blue": 31434
+      },
+      "path": "vq6ml5-source-before.png"
+    },
+    "nativeAfter": {
+      "dimensions": [
+        1264,
+        300
+      ],
+      "sha256": "ee22cecb4d84b8286c89e1d19a2ff1831b8d76da305b98bff6f1db6713c7b09c",
+      "colors": {
+        "red": 48732,
+        "blue": 31434
+      },
+      "path": "vq6ml5-source-after.png"
+    },
+    "v2ESM": {
+      "dimensions": [
+        1264,
+        300
+      ],
+      "sha256": "da1193355a95bd4cc50a747396c17ad45a3765b51b1cb867dfc0b51f79bf2e04",
+      "colors": {
+        "red": 48732,
+        "blue": 31434
+      },
+      "path": "vq6ml5-v2-esm.png"
+    },
+    "v2UMD": {
+      "dimensions": [
+        1264,
+        300
+      ],
+      "sha256": "da1193355a95bd4cc50a747396c17ad45a3765b51b1cb867dfc0b51f79bf2e04",
+      "colors": {
+        "red": 48732,
+        "blue": 31434
+      },
+      "path": "vq6ml5-v2-umd.png"
+    }
+  },
+  "pairs": {
+    "nativeBefore__nativeAfter": {
+      "red": 0,
+      "blue": 0,
+      "rgbaDifferentChannels": 0
+    },
+    "originalGood__originalBad": {
+      "red": 48732,
+      "blue": 31434,
+      "rgbaDifferentChannels": 83469
+    },
+    "originalGood__v2ESM": {
+      "red": 0,
+      "blue": 0,
+      "rgbaDifferentChannels": 7957
+    },
+    "originalGood__v2UMD": {
+      "red": 0,
+      "blue": 0,
+      "rgbaDifferentChannels": 7957
+    },
+    "v2ESM__v2UMD": {
+      "red": 0,
+      "blue": 0,
+      "rgbaDifferentChannels": 0
+    },
+    "nativeBefore__v2ESM": {
+      "red": 0,
+      "blue": 0,
+      "rgbaDifferentChannels": 1189731
+    },
+    "nativeBefore__v2UMD": {
+      "red": 0,
+      "blue": 0,
+      "rgbaDifferentChannels": 1189731
+    }
+  },
+  "actualMaster": {
+    "head": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+    "gitTree": "9b76d538cc1671418513a47514fbccad19ce1108",
+    "umdSHA256": "0341120d0820eb3455a5dad00cd4a7c7f309d25320c0fa6f410666844bb69a8a",
+    "masterPNGSHA256": "da1193355a95bd4cc50a747396c17ad45a3765b51b1cb867dfc0b51f79bf2e04",
+    "png": "vq6ml5-master-2ba-umd.png",
+    "rejectedUnsettledFirstAttempt": {
+      "reason": "Original chart state changed",
+      "nativeRed": 42594,
+      "nativeBlue": 27342
+    },
+    "originalReplay": {
+      "sourceUnchanged": true,
+      "source": {
+        "targetCount": 1,
+        "dimensions": [
+          1264,
+          300
+        ],
+        "dpr": 1,
+        "series": [
+          [
+            "var(--blue-color)",
+            "rgb(0, 0, 255)"
+          ],
+          [
+            "var(--blue-color)",
+            "rgb(0, 0, 255)"
+          ],
+          [
+            "var(--blue-color)",
+            "rgb(0, 0, 255)"
+          ],
+          [
+            "var(--blue-color)",
+            "rgb(0, 0, 255)"
+          ],
+          [
+            "var(--blue-color)",
+            "rgb(0, 0, 255)"
+          ],
+          [
+            "var(--blue-color)",
+            "rgb(0, 0, 255)"
+          ],
+          [
+            "var(--blue-color)",
+            "rgb(0, 0, 255)"
+          ],
+          [
+            "var(--red-color)",
+            "rgb(255, 0, 0)"
+          ],
+          [
+            "var(--red-color)",
+            "rgb(255, 0, 0)"
+          ],
+          [
+            "var(--red-color)",
+            "rgb(255, 0, 0)"
+          ],
+          [
+            "var(--red-color)",
+            "rgb(255, 0, 0)"
+          ],
+          [
+            "var(--red-color)",
+            "rgb(255, 0, 0)"
+          ],
+          [
+            "var(--red-color)",
+            "rgb(255, 0, 0)"
+          ],
+          [
+            "var(--red-color)",
+            "rgb(255, 0, 0)"
+          ]
+        ]
+      },
+      "blocked": []
+    },
+    "pairs": {
+      "legacyGoodVsMaster": {
+        "red": 0,
+        "blue": 0,
+        "rgbaDifferentChannels": 7957
+      },
+      "masterVsCandidate": {
+        "red": 0,
+        "blue": 0,
+        "rgbaDifferentChannels": 0
+      },
+      "masterNativeBeforeAfter": {
+        "red": 0,
+        "blue": 0,
+        "rgbaDifferentChannels": 0
+      },
+      "nativeBeforeAcrossSessions": {
+        "red": 0,
+        "blue": 0,
+        "rgbaDifferentChannels": 0
+      }
+    }
+  },
+  "previewVersions": {
+    "tq79dv": {
+      "version": "1.11.11",
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "resource": "https://prod-packager-packages.codesandbox.io/v2/packages/html-to-image/1.11.11.json",
+      "logSha256": "a00fb8460eefd552eadc4dccf540a545838938c6e56174303cd148b113ea9bf7"
+    },
+    "vq6ml5": {
+      "version": "1.11.13",
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "resource": "https://prod-packager-packages.codesandbox.io/v2/packages/html-to-image/1.11.13.json",
+      "logSha256": "21dd7dac5d68786285b7b7109e1bc1ad73399e12db661a5515349c5e8c91f12a"
+    }
+  },
+  "sourceChecks": {
+    "editorAndSourceApiHttpStatus": 403,
+    "preview": "Both authored sites rendered the real chart in isolated Chrome after the normal site prompt and the original Export chart buttons produced the PNGs. V2 capture of the same chartRef did not change the chart DOM or pixels.",
+    "scope": "Issue #500 red/blue SVG variable fills; whole PNG RGBA has remaining deltas and is not the issue acceptance oracle. Original Chrome 133 device was not replayed. Existing repository three-engine SVG variable regression is separate."
+  },
+  "artifacts": "Original screenshots and PNGs are retained locally under output/playwright/pr575-original-previews in the validation checkout.",
+  "candidateUMDSHA256": "40df36a91065127beb0cecd25cfd7351142a449fe3e2f2582fbf2e8c4d6d74cd",
+  "candidateESMFiles": {
+    "es/apply-style.js": "13191d189820e317dc2a822e4b02e0f93b5db1040116179c1b6f1ba6444b51cb",
+    "es/capture.js": "555f3fb2f5533df2ab1036a4997cc67ccb900aa382e7e2814d51c433d39719b4",
+    "es/clone-fragments.js": "a3ae1dd58c79601ea0e3bb7e5947bba83d74c7ad75a7b3f4dd6377c69e22e2b3",
+    "es/clone-node.js": "9d6c68226d6e782bce919918a1c13e95d56f8b57e75263c533ae516d113ddd52",
+    "es/clone-pseudos.js": "ddc4acbfdf2095aa978f16fd564a88b13d8be953c1c854cecb5ad29b19f59374",
+    "es/clone-scroll-native.js": "7b821115cf267bf303359d280fc4752143d2f3a0de3a5916df24779611bb1579",
+    "es/clone-scroll.js": "f0d075c211411a2e99c6f00e9a6c8a755fa8b6fd313a69e1bbcff4eff4e856e1",
+    "es/clone-scrollbars.js": "3419cf55a988fcae4e8c5d956e9a8a0e23fb235aab479acf148417b1ec1b0ed1",
+    "es/content-visibility.js": "43326a5f560004c2747f160a805deddf988e6ff2e946064be6c4796834141f42",
+    "es/css-animation-snapshots.js": "8badb6bdf6e05ad21f33ec64d872d5a2b10f6c324d2ebc2c7b147dd4ee7deef4",
+    "es/css-nesting.js": "1c3c936ac02c5d9746272f5170e8f44ed579eab159af3d60a225507e809c41bf",
+    "es/dataurl.js": "4bf48b34633a09acd2b71de71f3cc4cea6fa7247ca72cfc4ac103e2b9f5100ac",
+    "es/document.js": "72a420971b2b50fbad0c016c8b8bff4975758505e0d9109017565eb62fa2ab24",
+    "es/dom.js": "2a40072db19d3a609c43f954a49e833ec1148838b69345b255baecedf6f5617d",
+    "es/embed-images.js": "94e902b5a62bec6ab11931a22c93d567d6ce4e137cc4ccac66f9ef1fc6ea0a34",
+    "es/embed-resources.js": "b0200b9ec8ed5c1f845845ab7080610050c15d97a2a2a5bafb5adbfd425f54c9",
+    "es/embed-webfonts.js": "09b2d7d2f33ddcda383034989dd56fe7701d2cbd80669d115b38843a028e9aa1",
+    "es/index.js": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8",
+    "es/inline-style-priority.js": "b20275ddf8ec3c63ec83fbe1982d62feb8eb9326d70b562c41ec2c41323a479e",
+    "es/inset-shadow-snapshot.js": "43dd128c0183d7492043e56e5121a431da80e811e5b7ee5c51f75768e7ebadd3",
+    "es/mimes.js": "8d6a4a9d628422ff83c661444a27ab7f72de9f2cecc23a330be2289ff2198659",
+    "es/opaque-snapshot.js": "b48beb40ae51d706858ad60c6565afea353fbbbac2a338749413e807cd42ce75",
+    "es/renderer.js": "f30f09fcf7374979e8274b8cef3fb5df1c0ba2cdfd093dd687a7d66758d607b5",
+    "es/resource-loader.js": "c1fcf8f5cda5f99399216677789d348156551bec1e73e68185759aae9450a862",
+    "es/root-layout.js": "1a32a20aef347d60be6a12adde271e35fce7694e5383cac7d05e6ef7102c9c0a",
+    "es/root-margin-cascade.js": "1e1f31d94b24583df3dffee686fce2de9b5f1bbc43ea21bcde30eecae8da5b44",
+    "es/snapshot-density.js": "1d23a95fe52e9fe4980513e21d64d5da54f6b07dce1a205e64f638b15fde37a5",
+    "es/style-parent.js": "3588a9bf938f30d471f1efcb01e59a487c610d100c77816a76686d09be44a3e0",
+    "es/svg-references.js": "f4dd30cf11a181c0aecbea9f94526420f14f71f754fa29f508ded40ed322a509",
+    "es/svg-style-imports.js": "0110d58eba01c303005da85296ca2b45ffa251eab12f76df7b06717d1931c6f4",
+    "es/svg-style-scope.js": "a98ed4e91d2ec813b079c59b99f33db7b4d358a24068d540a41269b6dded3484",
+    "es/task.js": "69fe53ba690aa102efd266a8ef22dbf4187b3887888756ccd0376d535ba63ed2",
+    "es/util.js": "359b4cb8d51f44f2b6442ad3caa2098ddddcb7dfa96d145581ca8448a55eb937",
+    "es/webkit-fractional-grid.js": "78b7ff89583a28a695c22455da065b1fcc28da4712d1e8a2c6aaf6858f977ae8"
+  }
+}
