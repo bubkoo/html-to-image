@@ -99,7 +99,6 @@ function observedEndMargin(
         value(followingStyle, 'writing-mode') !== 'horizontal-tb' ||
         value(followingStyle, 'float') !== 'none' ||
         value(followingStyle, 'clear') !== 'none' ||
-        number(followingStyle, 'margin-top') !== 0 ||
         elementProperty(following, 'namespaceURI') !==
           'http://www.w3.org/1999/xhtml' ||
         elementProperty(following, 'firstElementChild') ||
@@ -109,9 +108,17 @@ function observedEndMargin(
         metric(following, 'offsetHeight') === 0
       )
         return false
+      const followingMargin = number(followingStyle, 'margin-top')
+      if (!Number.isInteger(followingMargin)) return false
+      // Adjoining margins combine the largest positive and most negative
+      // margins. A dominant following margin alone cannot prove collapse.
+      const gap =
+        Math.max(0, margin, followingMargin) +
+        Math.min(0, margin, followingMargin)
       return (
+        Math.abs(gap - followingMargin) > 3 &&
         metric(following, 'offsetParent') === offsetParent &&
-        metric(following, 'offsetTop') - bottom === margin
+        metric(following, 'offsetTop') - bottom === gap
       )
     }
     if (

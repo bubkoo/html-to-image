@@ -3,6 +3,11 @@ export const nestedBlockSizeModes = [
   'nested-auto',
   'closed-slot-fixed',
   'negative-end',
+  'following-margin',
+  'following-margin-negative-end',
+  'following-margin-fixed',
+  'following-margin-dominant-fixed',
+  'intervening-boxless',
   'inline-auto',
   'stylesheet-auto',
   'mixed-fixed-important',
@@ -33,6 +38,22 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
   }
   const wrapper = fixture.querySelector('#wrapper')
   const indicator = fixture.querySelector('#indicator')
+  if (mode.startsWith('following-margin')) indicator.style.marginTop = '11px'
+  if (mode === 'following-margin-fixed') wrapper.style.height = '70px'
+  if (mode === 'following-margin-dominant-fixed') {
+    wrapper.style.height = '70px'
+    indicator.style.marginTop = '24px'
+  }
+  if (mode === 'intervening-boxless') {
+    wrapper.insertAdjacentHTML(
+      'beforeend',
+      '<span style="position:absolute;visibility:hidden">out of flow</span><span style="display:none">hidden</span>',
+    )
+    wrapper.insertAdjacentHTML(
+      'afterend',
+      '<span style="position:fixed;visibility:hidden">out of flow</span><span style="display:none">hidden</span>',
+    )
+  }
   const styles = document.createElement('style')
   if (mode === 'inline-auto')
     wrapper.style.setProperty('height', 'auto', 'important')
@@ -50,7 +71,7 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
   document.body.append(fixture)
   try {
     const paragraph = wrapper.querySelector('p')
-    if (mode === 'negative-end') paragraph.style.marginBottom = '-16px'
+    if (mode.endsWith('negative-end')) paragraph.style.marginBottom = '-16px'
     paragraph.scrollTop = 35
     const markup = fixture.outerHTML
     const sourceTop =
@@ -63,6 +84,13 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
         ? {
             stylePropertiesForNode: (element) =>
               element === wrapper ? ['height'] : undefined,
+          }
+        : {}),
+      ...(mode === 'following-margin-dominant-fixed'
+        ? {
+            onClone: ({ root }) => {
+              root.querySelector('#indicator').style.marginTop = '0'
+            },
           }
         : {}),
       ...(mode === 'clone-height'
@@ -87,7 +115,7 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
     const wanted =
       mode === 'clone-height'
         ? 100
-        : mode === 'selected-height'
+        : ['selected-height', 'following-margin-dominant-fixed'].includes(mode)
           ? 70
           : sourceTop
     return {
