@@ -17,6 +17,7 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- [#81](https://github.com/bubkoo/html-to-image/issues/81) 的原预览已取证。原页面在滚动 90px 时导出的第一行仍与顶部相同。冻结页在 Chromium 可信点击时的原生 PNG 与旧归档逐字节相同。主线 ESM／UMD 的纵向文本在 Chromium 零差，Firefox 和 WebKit 分别有 15、6 个通道差 1。Chromium 整图另有 72 个滚动条通道和 6,420 个按钮悬停通道的差异。两个相同外部 DOM 和 480 项计算样式的按钮，在仅一方受封闭 Shadow DOM 内作者样式影响时已有 1,500 个原生通道差异。原页只可纵向滚动。[回放与原生对照](evidence/pr81-original-scroll-preview.json)
 - #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。Chrome 158 的 HTML-in-Canvas 要求源节点位于目标 Canvas 内，另建的可绘制副本仍有三组各差 72 通道。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
 - macOS WebKit 27.2 的默认 Canvas 解码会改变普通线性渐变颜色。读回模式使 24 组对照中的 18 组色差归零，6 组纯色保持零差。首轮主线 CI 在 Linux WebKit 复现根节点 **3,120**、嵌套节点 **2,200** 通道差异，源码和 ESM／UMD 一致。两个桌面环境共用读回路径，回归仍要求零差。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
 - [#409](https://github.com/bubkoo/html-to-image/pull/409) 的固定尺寸需求已有等价调用。使用 Stackticon 合入时的 BlockLoading、StackGroup、转换函数和实际 CommonJS 补丁，三个引擎的两种视口合计 60 份 PNG 均符合尺寸预期。原 1.11.11 和 V2 默认按有效 DPR 输出，旧补丁和 V2 的 `pixelRatio: 1` 均为 **700×260**。两条固定尺寸路径各自跨 DPR 逐像素一致，路径间仍有颜色差异。原报告的截图高度仍缺当时的设备与输入。[应用合入记录](https://github.com/msdio/stackticon/pull/122) · [尺寸和像素指纹](evidence/native-rendering-followup-f504f7e.json)
@@ -623,4 +624,4 @@ GitHub 重新核对的 28 个旧 PR 均仍开放，head 与已读版本一致，
 
 #398 自动 USB 页面可生成 96×60 PNG，但退出自动化后，手动 Safari 无法访问 USB 和同一 Wi-Fi 地址。可信点击、新标签和清理仍待网络可达后验收，未用合成点击替代。
 
-原需求复核：#408 关联 [#81](https://github.com/bubkoo/html-to-image/issues/81) 与 [#345](https://github.com/bubkoo/html-to-image/issues/345)。#81 的关闭来自 stale 机器人，不等于修复；其原 sandbox API 为 HTTP403、预览为 HTTP400。#345 已明确要求颜色、尺寸、轨道/滑块外观和位置，撤回此前要求用户缩减范围的选择。现有部分布局修复不等于两个 Issue 整体解决。
+原需求复核：#408 关联 [#81](https://github.com/bubkoo/html-to-image/issues/81) 与 [#345](https://github.com/bubkoo/html-to-image/issues/345)。#81 的关闭来自 stale 机器人，不等于修复；当时访问原 sandbox API 为 HTTP403、预览为 HTTP400。随后取得的原页与逐像素回放见[最新记录](evidence/pr81-original-scroll-preview.json)。#345 已明确要求颜色、尺寸、轨道/滑块外观和位置，撤回此前要求用户缩减范围的选择。现有部分布局修复不等于两个 Issue 整体解决。

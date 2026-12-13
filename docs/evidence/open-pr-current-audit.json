@@ -481,7 +481,7 @@
       "reviewedHead": "a6e135583d82028a26e717221bf9ccb8888a8f99",
       "observedState": "open",
       "requirement": "原关联 #81 要求同时保留 scrollTop/scrollLeft 的内容；#345 要求滚动条尺寸、颜色、轨道/滑块外观和位置。#81 被 stale 机器人关闭不等于修复。",
-      "disposition": "部分布局已随 #630/#633 合入；另有滚动条占位被重复扣除的独立尺寸候选，本地完整检查通过，远端/真机待验。",
+      "disposition": "#630/#633/#671/#676/#679 已合入各自滚动和布局范围。原 #81 在主线三个引擎重放，Chromium 原应用的纵向文本逐像素一致，Firefox/WebKit 分别有 15/6 个通道 ±1。",
       "evidence": [
         "test/browser-unit/mixed-scroll.test.ts",
         "test/browser-unit/fixed-scroll.test.ts",
@@ -494,7 +494,7 @@
         "docs/evidence/pr408-webkit-native-thumb-state-89d.json",
         "docs/evidence/pr408-webkit-native-thumb-package-89d.json"
       ],
-      "remainingBoundary": "#671/#676/#679 的已验收滚动范围保留。Chromium 原生圆角与视口偏好仍存在逐像素差异。新读回仅修复桌面 Safari 页面内容渐变。",
+      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。",
       "relatedIssues": [
         81,
         345
@@ -590,7 +590,8 @@
         "status": "incomplete; Linux Chromium glyph and Mac WebKit pixel gates remain; no merge",
         "physicalDevice": "deferred, not performed"
       },
-      "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
+      "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
+      "originalPreviewEvidence": "docs/evidence/pr81-original-scroll-preview.json"
     },
     {
       "number": 407,
@@ -950,9 +951,10 @@
       ],
       "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。活页面中的主文档探测可改变作者样式、使滚动从 91px 归零，需保留源状态的信号。",
       "evidence": [
-        "docs/evidence/scrollbar-extension-probes.json"
+        "docs/evidence/scrollbar-extension-probes.json",
+        "docs/evidence/pr81-original-scroll-preview.json"
       ],
-      "notProven": "Style injection/hiding is not full fidelity; original #81 sandbox API HTTP403 and preview HTTP400.",
+      "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
     },
     {
@@ -1008,7 +1010,8 @@
       "closureKind": "60-day inactivity bot, not a verified fix",
       "requirement": "Child overflow:auto paragraph retains scrollTop/scrollLeft",
       "originalSandbox": "https://codesandbox.io/s/html-to-image-demo-x78vk?file=/src/App.js",
-      "fixtureStatus": "API HTTP403; actual preview browser HTTP400."
+      "fixtureStatus": "原预览已成功取证，冻结 HTML 的 Chromium 可信点击原生 PNG 与原归档逐字节相同。原输入只有纵向滚动。",
+      "currentEvidence": "docs/evidence/pr81-original-scroll-preview.json"
     },
     "345": {
       "url": "https://github.com/bubkoo/html-to-image/issues/345",

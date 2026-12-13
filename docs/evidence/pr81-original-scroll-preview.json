@@ -1,0 +1,400 @@
+{
+  "issue": "https://github.com/bubkoo/html-to-image/issues/81",
+  "relatedPR": "https://github.com/bubkoo/html-to-image/pull/408",
+  "testedMaster": "5e810005af33b9d3ead37235018ea6f1ce079ba8",
+  "testedTree": "4c6e33eb2760829e5585efd337d327460ae71755",
+  "builtUMDSHA256": "141d3fe582861b7a98ce811e5e1e623c3700ad64c36cb9505c4b69ff44acc926",
+  "sourceArchive": {
+    "editor": "https://codesandbox.io/s/html-to-image-demo-x78vk?file=/src/App.js",
+    "preview": "https://x78vk.csb.app/",
+    "recordedOfflineCopySHA256": "24c17f680c11bf44fd0d3ee9f9460aabdd4917269624ee3119258160a08f0a05",
+    "capturedMarkup": "<!doctype html><html><head><meta charset=\"utf-8\"><style>.App{font-family:sans-serif;text-align:center}</style></head><body><div id=\"root\"><div class=\"App\"><div><p style=\"overflow: auto; width: 250px; height: 180px;\">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p></div><button>Get Screenshot</button></div></div></body></html>",
+    "standardScrollbarNativeClickPNGSHA256": "86670e6a120491f71d383e54509ccf8f9b67be609cbb99dcf6a335d623ac5eb7",
+    "matchesCurrentChromiumNativeClickPNG": true,
+    "scope": "Frozen root markup and browser settings recovered from the author preview. The original paragraph scrolls vertically.",
+    "authorExportBeforeV2": {
+      "capturedScrollOffsetCSSPixels": [
+        0,
+        90
+      ],
+      "sourceUnchanged": true,
+      "archivedAuthorPNGSHA256": "369b9da6e7b8c9c9917127eda21b424295a007c0cfe3b181dc53f6372d2cea41",
+      "firstVisibleLine": {
+        "originalExport": "Lorem ipsum dolor sit amet,",
+        "nativeTop": "Lorem ipsum dolor sit amet,",
+        "nativeScrolled90": "nostrud exercitation ullamco"
+      },
+      "comparisonScope": "Recognized text distinguishes the initial paragraph from the observed scroll position. Line wrapping differs, so the historic PNG is not a pixel reference.",
+      "nativeControlReceiptSHA256": "7d913f704e3e8a3c8072ffa900cad915d53b75805a53e44d6e1c2c719e5e8b9e",
+      "paragraphTextRecognitionSHA256": "c58b341d9036dc09360415a4b97feab147b18dd3b1b52d3dd675e737b51dc093"
+    }
+  },
+  "method": "Original button action calls toPng(root) with default options. A trusted click replayed the handler on the frozen page for built ESM and UMD. Native PNGs and export PNGs were compared over white, preserving source markup and offsets. An empty reserved scrollbar region is reported as null.",
+  "browserResults": [
+    {
+      "name": "chromium",
+      "version": "158.0.8127.108",
+      "sourceGeometry": {
+        "root": [
+          8,
+          16,
+          1264,
+          217
+        ],
+        "p": [
+          8,
+          16,
+          250,
+          180
+        ],
+        "button": [
+          585.6875,
+          212,
+          108.625,
+          21
+        ],
+        "client": [
+          235,
+          180
+        ],
+        "scroll": [
+          0,
+          90
+        ],
+        "extent": [
+          235,
+          270
+        ],
+        "flags": [
+          false,
+          false,
+          false
+        ]
+      },
+      "clickedFlags": [
+        true,
+        false,
+        true
+      ],
+      "trustedClick": true,
+      "outputRGBAEqualBetweenESMAndUMD": true,
+      "neutralNativeDifference": {
+        "text": {
+          "differentChannels": 0,
+          "maxChannelDelta": 0
+        },
+        "scrollbar": {
+          "differentChannels": 72,
+          "maxChannelDelta": 7
+        },
+        "remainingUI": {
+          "differentChannels": 1500,
+          "maxChannelDelta": 155
+        },
+        "full": {
+          "differentChannels": 1572,
+          "maxChannelDelta": 155
+        }
+      },
+      "clickedNativeDifference": {
+        "text": {
+          "differentChannels": 0,
+          "maxChannelDelta": 0
+        },
+        "scrollbar": {
+          "differentChannels": 72,
+          "maxChannelDelta": 7
+        },
+        "remainingUI": {
+          "differentChannels": 6420,
+          "maxChannelDelta": 145
+        },
+        "full": {
+          "differentChannels": 6492,
+          "maxChannelDelta": 145
+        }
+      },
+      "nativeDifferenceBetweenClickAndNeutral": {
+        "text": {
+          "differentChannels": 0,
+          "maxChannelDelta": 0
+        },
+        "scrollbar": {
+          "differentChannels": 0,
+          "maxChannelDelta": 0
+        },
+        "remainingUI": {
+          "differentChannels": 6420,
+          "maxChannelDelta": 39
+        },
+        "full": {
+          "differentChannels": 6420,
+          "maxChannelDelta": 39
+        }
+      },
+      "nativePNGHashes": [
+        "6da40b0d2fd7fe0036d2c90f91ae245855becfcbfe9ec7af5ed484bafaee3c8b",
+        "86670e6a120491f71d383e54509ccf8f9b67be609cbb99dcf6a335d623ac5eb7"
+      ],
+      "serializedSVGHashes": [
+        "5f0b2d6ed6a37501170fc7bd246480f7ea6589c2e59bd6204defef8341870fec",
+        "392ad9d1909d7ae35d2caf7eb976ecfdf6eb04e8bd632d4b1601a05cf0c7734d"
+      ],
+      "capturedRootHTMLSHA256": "b179632126313f4f366143826e5db407f0150220189b04fd8eca9bd4121944f1"
+    },
+    {
+      "name": "firefox",
+      "version": "157.0",
+      "sourceGeometry": {
+        "root": [
+          8,
+          16,
+          1264,
+          218
+        ],
+        "p": [
+          8,
+          16,
+          250,
+          180
+        ],
+        "button": [
+          585.8499755859375,
+          212,
+          108.29998779296875,
+          22
+        ],
+        "client": [
+          250,
+          180
+        ],
+        "scroll": [
+          0,
+          75
+        ],
+        "extent": [
+          250,
+          255
+        ],
+        "flags": [
+          false,
+          false,
+          false
+        ]
+      },
+      "clickedFlags": [
+        true,
+        false,
+        true
+      ],
+      "trustedClick": true,
+      "outputRGBAEqualBetweenESMAndUMD": true,
+      "neutralNativeDifference": {
+        "text": {
+          "differentChannels": 15,
+          "maxChannelDelta": 1
+        },
+        "scrollbar": null,
+        "remainingUI": {
+          "differentChannels": 1170,
+          "maxChannelDelta": 160
+        },
+        "full": {
+          "differentChannels": 1185,
+          "maxChannelDelta": 160
+        }
+      },
+      "clickedNativeDifference": {
+        "text": {
+          "differentChannels": 15,
+          "maxChannelDelta": 1
+        },
+        "scrollbar": null,
+        "remainingUI": {
+          "differentChannels": 1170,
+          "maxChannelDelta": 187
+        },
+        "full": {
+          "differentChannels": 1185,
+          "maxChannelDelta": 187
+        }
+      },
+      "nativeDifferenceBetweenClickAndNeutral": {
+        "text": {
+          "differentChannels": 0,
+          "maxChannelDelta": 0
+        },
+        "scrollbar": null,
+        "remainingUI": {
+          "differentChannels": 6756,
+          "maxChannelDelta": 41
+        },
+        "full": {
+          "differentChannels": 6756,
+          "maxChannelDelta": 41
+        }
+      },
+      "nativePNGHashes": [
+        "008a9cec2ca60e501a9aed3d57c833aa0df25b630c5c3f49d3f5889104924062",
+        "d41f5a43057f4e107af0a7c66a7645f8f3bf6194f2abaf789bfd5eff615795a6"
+      ],
+      "serializedSVGHashes": [
+        "e0d2a22f0cadfa24a731fd1c30437105ad9831553641b4c2e0b11586e432e36f",
+        "fd09385a82a325a9d6b2dde6b0d9006887c68d9b9caa51b6fd7b5100308ae9f0"
+      ],
+      "capturedRootHTMLSHA256": "b179632126313f4f366143826e5db407f0150220189b04fd8eca9bd4121944f1"
+    },
+    {
+      "name": "webkit",
+      "version": "27.2",
+      "sourceGeometry": {
+        "root": [
+          8,
+          16,
+          1264,
+          215.65625
+        ],
+        "p": [
+          8,
+          16,
+          250,
+          180
+        ],
+        "button": [
+          591.296875,
+          213.65625,
+          97.40625,
+          18
+        ],
+        "client": [
+          250,
+          180
+        ],
+        "scroll": [
+          0,
+          90
+        ],
+        "extent": [
+          250,
+          270
+        ],
+        "flags": [
+          false,
+          false,
+          false
+        ]
+      },
+      "clickedFlags": [
+        true,
+        false,
+        false
+      ],
+      "trustedClick": true,
+      "outputRGBAEqualBetweenESMAndUMD": true,
+      "neutralNativeDifference": {
+        "text": {
+          "differentChannels": 6,
+          "maxChannelDelta": 1
+        },
+        "scrollbar": null,
+        "remainingUI": {
+          "differentChannels": 4644,
+          "maxChannelDelta": 147
+        },
+        "full": {
+          "differentChannels": 4650,
+          "maxChannelDelta": 147
+        }
+      },
+      "clickedNativeDifference": {
+        "text": {
+          "differentChannels": 6,
+          "maxChannelDelta": 1
+        },
+        "scrollbar": null,
+        "remainingUI": {
+          "differentChannels": 4644,
+          "maxChannelDelta": 147
+        },
+        "full": {
+          "differentChannels": 4650,
+          "maxChannelDelta": 147
+        }
+      },
+      "nativeDifferenceBetweenClickAndNeutral": {
+        "text": {
+          "differentChannels": 0,
+          "maxChannelDelta": 0
+        },
+        "scrollbar": null,
+        "remainingUI": {
+          "differentChannels": 0,
+          "maxChannelDelta": 0
+        },
+        "full": {
+          "differentChannels": 0,
+          "maxChannelDelta": 0
+        }
+      },
+      "nativePNGHashes": [
+        "be2eea8e6c45339e7e6e1eba5b0674e3a140cfd5aac9cdc1eed5339f44cebbfd",
+        "be2eea8e6c45339e7e6e1eba5b0674e3a140cfd5aac9cdc1eed5339f44cebbfd"
+      ],
+      "serializedSVGHashes": [
+        "591417b73c35e32beb18fc42e4f91565f651c699bba4621355299b3c7bb4385d",
+        "6deeb53ad3e9ccabbaf253623975b9182a474387eb7ba81a80e3dff637496e38"
+      ],
+      "capturedRootHTMLSHA256": "b179632126313f4f366143826e5db407f0150220189b04fd8eca9bd4121944f1"
+    }
+  ],
+  "buttonThemeOriginControl": {
+    "browser": "158.0.8127.108",
+    "sourceScope": "Both pages fulfilled locally in a disposable Chromium browser; only the second page enables a closed shadow slot with a same-value author background.",
+    "reportedBackground": [
+      "rgb(239, 239, 239)",
+      "rgb(239, 239, 239)"
+    ],
+    "computedStylePropertyCount": 480,
+    "computedValuesDiffer": [],
+    "publicStyleSheetsAppearIdentical": true,
+    "sameCapturedHTML": true,
+    "nativeTargetsDiffer": {
+      "channels": 1500,
+      "max": 155
+    },
+    "variants": {
+      "control": {
+        "shadowVisible": false,
+        "slotVisible": false,
+        "lightRootIsDocument": true,
+        "originalComparedToNative": {
+          "channels": 1500,
+          "max": 155
+        },
+        "restoredComparedToNative": {
+          "channels": 0,
+          "max": 0
+        }
+      },
+      "injected": {
+        "shadowVisible": false,
+        "slotVisible": false,
+        "lightRootIsDocument": true,
+        "originalComparedToNative": {
+          "channels": 0,
+          "max": 0
+        },
+        "restoredComparedToNative": {
+          "channels": 1500,
+          "max": 155
+        }
+      }
+    },
+    "receiptSHA256": "ff8503e8338eeab6c40b2e9e423f00afa260c8c9db1908b4dde48e9d05ed8fbd"
+  },
+  "evidenceFingerprints": {
+    "chromiumReplaySHA256": "5937e641dafb2bb6bdb8cd2c127d7ee247463f5ad9cea52fdab7caaf703d1552",
+    "firefoxAndWebKitReplaySHA256": "3ce61b1d4c9235731e3a486578e7121226fc79f8631262a105237bfa59d784ef",
+    "replayScriptSHA256": "141837f098e6218e59959fcae975b7a131500142a653699385933c9a02657020"
+  }
+}
