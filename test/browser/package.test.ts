@@ -1314,7 +1314,18 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'loser-winner',
     'inline16',
     'style-text16',
+    'layer',
+    'layer-order-important',
+    'layer-order-normal',
+    'layer-unlayered-important',
+    'layer-anonymous-important',
+    'layer-nested-important',
+    'layer-new-rule16',
+    'layer-unwrap',
+    'layer-document-order',
+    'late-layer',
     'shorthand-sides',
+    'layered-shorthand-sides',
     'non-target-insert',
   ].forEach((kind) => {
     test(`built ${format} root margin cascade: ${kind}`, async ({
@@ -1346,11 +1357,14 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
               ? await import(/* @vite-ignore */ esmURL)
               : browser.htmlToImage
           if (!api) throw new Error('Built root-margin API missing')
-          if (kind === 'shorthand-sides') {
+          if (kind.endsWith('shorthand-sides')) {
             const shorthandURL =
               '/test/browser/fixtures/root-margin-shorthand.mjs'
             const shorthand = await import(/* @vite-ignore */ shorthandURL)
-            return shorthand.checkRootMarginShorthand(api)
+            return shorthand.checkRootMarginShorthand(
+              api,
+              kind === 'layered-shorthand-sides',
+            )
           }
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           const readNative = async (id: string) => {
@@ -1374,7 +1388,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       )
       expect(result.sourceUnchanged).toBe(true)
       expect(result.differentChannels).toBe(0)
-      if (kind === 'shorthand-sides') {
+      if (kind.endsWith('shorthand-sides')) {
         expect(result, JSON.stringify(result.rows)).toMatchObject({
           rawStyleAtHook: true,
           nativeMarginsMatch: true,
@@ -2348,6 +2362,80 @@ const documentViewportCases = [
         callbackSize: ['173px', '91px'],
         callbackPriority: 'important',
       })
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;(['core', 'review'] as const).forEach((group) => {
+    const contract =
+      group === 'core'
+        ? 'color callbacks, explicit alpha and untouched descendants'
+        : 'parent guards and callback rollback'
+    test(`built ${format} nested margins preserve ${contract}`, async ({
+      page,
+    }, testInfo) => {
+      const requests: string[] = []
+      page.on('request', (request) => requests.push(request.url()))
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('__nestedMarginNativePNG', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const rows = await page.evaluate(
+        async ({ entry, group }) => {
+          const fixtureURL =
+              '/test/browser/fixtures/root-margin-nesting-contracts.mjs',
+            entryURL = '/es/index.js'
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          const api =
+            entry === 'ESM'
+              ? await import(/* @vite-ignore */ entryURL)
+              : (window as any).htmlToImage
+          const cases = fixture.rootMarginNestingCases.filter(
+            (item: { review?: boolean }) =>
+              !!item.review === (group === 'review'),
+          )
+          const results = []
+          for (let index = 0; index < cases.length; index++) {
+            results.push(
+              // eslint-disable-next-line no-await-in-loop
+              await fixture.checkRootMarginNesting(
+                api,
+                cases[index].kind,
+                (window as any).__nestedMarginNativePNG,
+              ),
+            )
+          }
+          return results
+        },
+        { entry: format, group },
+      )
+      await testInfo.attach('nested-margin-contracts.json', {
+        body: Buffer.from(JSON.stringify({ format, rows, requests })),
+        contentType: 'application/json',
+      })
+      expect(rows).toHaveLength(group === 'core' ? 13 : 2)
+      rows.forEach((row) => {
+        expect(row.differentChannels, row.kind).toBe(0)
+        expect(row.alphaDifferentPixels, row.kind).toBe(0)
+        expect(row.sourceUnchanged, row.kind).toBe(true)
+        expect(row.legacyStylesRetained, row.kind).toBe(true)
+        expect(row.privateInstalled, row.kind).toBe(
+          !row.kind.startsWith('unknown-'),
+        )
+      })
+      const endpoint =
+        format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+      expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+        true,
+      )
+      expect(
+        requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+      ).toBe(false)
     })
   })
 })
