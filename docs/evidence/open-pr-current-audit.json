@@ -182,9 +182,10 @@
       "evidence": [
         "test/browser-unit/svg-style.test.ts",
         "test/browser-unit/css-variables.test.ts",
-        "docs/evidence/pr575-original-previews.json"
+        "docs/evidence/pr575-original-previews.json",
+        "docs/evidence/pr575-raster-120f602.json"
       ],
-      "remainingBoundary": "独立透明原生截图比较仍有 240 通道差。当前 PNG 以原位置显示后 122 通道差，非透明像素位置一致。差异未归因为 CSS 变量。原 CSS 变量复验为 Chromium，通用机制另有三引擎测试。"
+      "remainingBoundary": "原样例的全部 14 个 CSS 变量替换为等价字面色后，原生和 V2 各自逐像素一致。透明截图的 240 个通道差按阶段定位为实时 foreignObject 的 16 个刻度通道和 Canvas 读回的 224 个通道。同一 SVG 的独立图像阶段与实时阶段逐通道一致。原预览复验为 Chrome 158，通用机制另有三引擎测试。"
     },
     {
       "number": 574,
@@ -523,9 +524,10 @@
         "docs/evidence/pr408-webkit-native-thumb-state-89d.json",
         "docs/evidence/pr408-webkit-native-thumb-package-89d.json",
         "docs/evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json",
-        "docs/evidence/pr345-chromium-rounded-d5fc4a0.json"
+        "docs/evidence/pr345-chromium-rounded-d5fc4a0.json",
+        "docs/evidence/pr408-webkit-horizontal-only-viewport-272b310.json"
       ],
-      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。Mac WebKit 无横向滚动范围的单侧和双侧留槽已通过，横轴独占和可横向滚动的反向布局待验。Chromium 圆角在 SVG 图像绘制阶段已有 54 个 RGB 通道差异，原生活动滑块仍缺绘制信号。",
+      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。Mac WebKit 无横向滚动范围的单侧和双侧留槽已通过，同方向且仅横轴占用的单侧留槽也通过。存在横向滚动范围的反向布局待验。Chromium 圆角在 SVG 图像绘制阶段已有 54 个 RGB 通道差异，原生活动滑块仍缺绘制信号。",
       "relatedIssues": [
         81,
         345
@@ -992,7 +994,8 @@
         "docs/evidence/pr408-webkit-gutter-088b0a8.json",
         "docs/evidence/pr408-webkit-single-gutter-ce4abb9.json",
         "docs/evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json",
-        "docs/evidence/pr345-chromium-rounded-d5fc4a0.json"
+        "docs/evidence/pr345-chromium-rounded-d5fc4a0.json",
+        "docs/evidence/pr408-webkit-horizontal-only-viewport-272b310.json"
       ],
       "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
@@ -1966,5 +1969,11 @@
     "imageDifferentRGBChannels": 54,
     "liveSVGDocumentDifferentRGBChannels": 0,
     "evidence": "docs/evidence/pr345-chromium-rounded-d5fc4a0.json"
+  },
+  "desktopHorizontalOnlyGutterFollowup": {
+    "sourceCommit": "c2e08066dd7200eda660e017140effaf72717ce8",
+    "sourceTree": "5aa4c203974fa3d3b000230d6eafc2d3ff8e53e7",
+    "nativeMacWebKitZeroDifferenceCases": 6,
+    "evidence": "docs/evidence/pr408-webkit-horizontal-only-viewport-272b310.json"
   }
 }

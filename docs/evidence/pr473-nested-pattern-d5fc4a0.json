@@ -965,5 +965,58 @@
     "18000-nested-pattern-software-trace-summary.json": "84b79c31634732a189b924ebe64c46667eeac677acab30563492dc0a2b5a7ad8"
   },
   "fractionalAndCompositedControl": "pr473-physical-tiles-272b310.json",
-  "boundary": "The full-size SVG pattern reads without a security error and is exact across 36 small regions, but differs on the giant flat-band case. Region-sized patterns retain region-sized tracked buffers on Chromium flat bands. A 64-pixel padded origin is exact on every tested Chromium phase case and WebKit still differs. A general region path still requires exact complex pixels within a bounded intermediate on all three engines."
+  "boundary": "The full-size SVG pattern reads without a security error and is exact across 36 small regions, but differs on the giant flat-band case. Region-sized patterns retain region-sized tracked buffers on Chromium flat bands. A 64-pixel padded origin is exact on every tested Chromium phase case and WebKit still differs. A general region path still requires exact complex pixels within a bounded intermediate on all three engines.",
+  "historicalWidthAndSeam": {
+    "sourceCSS": [
+      40,
+      20000
+    ],
+    "dpr": 1,
+    "sourceYPositions": [
+      16384,
+      16383
+    ],
+    "reference": "Full-width vertical strips from the unchanged full SVG 2D readback. The same seam as the original toCanvasList split at 16,384px and a one-pixel-earlier control.",
+    "fixtures": {
+      "vector": "40\u00d720000 SVG with a rounded gradient rect starting at (2.5, 16345), size 35\u00d7125 and radius 8.",
+      "gradient": "40\u00d720000 clipped relative HTML root with the same rounded box, background linear-gradient(110deg,#fd7930,rgba(57,35,192,.35) 46%,#239f56).",
+      "composited": "The gradient with inset and outer shadow, overlapping rotated 27\u00d741 semi-transparent box and 11px system sans-serif text."
+    },
+    "readback": [
+      ["chromium", "vector", 16384, 3074, [4422, 0, 3074], [0, 0, 3074], [4422, 0, 3074], [4422, 0, 3074]],
+      ["chromium", "vector", 16383, 3110, [539, 0, 3110], [0, 0, 3110], [539, 0, 3110], [539, 0, 3110]],
+      ["chromium", "gradient", 16384, 2994, [2234, 0, 2994], [0, 0, 2994], [2234, 0, 2994], [2234, 0, 2994]],
+      ["chromium", "gradient", 16383, 3029, [4547, 0, 3029], [0, 0, 3029], [4547, 0, 3029], [4547, 0, 3029]],
+      ["chromium", "composited", 16384, 3814, [1915, 31, 3814], [3852, 533, 3814], [5079, 556, 3814], [5079, 556, 3814]],
+      ["chromium", "composited", 16383, 3854, [3747, 29, 3854], [3919, 545, 3854], [6351, 567, 3854], [6351, 567, 3854]],
+      ["firefox", "vector", 16384, 3072, [12288, 3072, 0], [0, 0, 3072], [0, 0, 3072], [0, 0, 3072]],
+      ["firefox", "vector", 16383, 3108, [0, 0, 3108], [0, 0, 3108], [0, 0, 3108], [0, 0, 3108]],
+      ["firefox", "gradient", 16384, 2979, [11916, 2979, 0], [0, 0, 2979], [0, 0, 2979], [0, 0, 2979]],
+      ["firefox", "gradient", 16383, 3014, [0, 0, 3014], [0, 0, 3014], [0, 0, 3014], [0, 0, 3014]],
+      ["firefox", "composited", 16384, 3734, [14815, 3734, 0], [0, 0, 3734], [0, 0, 3734], [0, 0, 3734]],
+      ["firefox", "composited", 16383, 3774, [0, 0, 3774], [0, 0, 3774], [0, 0, 3774], [0, 0, 3774]],
+      ["webkit", "vector", 16384, 3074, [4941, 1034, 3074], [0, 0, 3074], [4941, 1034, 3074], [4941, 1034, 3074]],
+      ["webkit", "vector", 16383, 3110, [4742, 988, 3110], [0, 0, 3110], [4742, 988, 3110], [4742, 988, 3110]],
+      ["webkit", "gradient", 16384, 2994, [5036, 1048, 2994], [0, 0, 2994], [5036, 1048, 2994], [5036, 1048, 2994]],
+      ["webkit", "gradient", 16383, 3029, [4881, 990, 3029], [0, 0, 3029], [4881, 990, 3029], [4881, 990, 3029]],
+      ["webkit", "composited", 16384, 3585, [4029, 843, 3585], [4939, 1348, 3699], [8140, 2003, 3699], [8140, 2003, 3699]],
+      ["webkit", "composited", 16383, 3625, [3891, 794, 3625], [4974, 1359, 3739], [8039, 1985, 3739], [8039, 1985, 3739]]
+    ],
+    "modeFields": [
+      "differentRGBAChannels",
+      "differentAlphaChannels",
+      "nontransparentPixels"
+    ],
+    "rawReceiptSHA256": "bf8408ae3394beab84bbab7c19025565fcba967715432b08a28f4666614d32bd",
+    "columns": [
+      "engine",
+      "fixture",
+      "sourceY",
+      "expectedNontransparentPixels",
+      "image",
+      "fullPattern",
+      "smallPattern",
+      "viewportPattern"
+    ]
+  }
 }

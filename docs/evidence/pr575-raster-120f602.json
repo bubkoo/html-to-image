@@ -1,0 +1,493 @@
+{
+  "sourceCommit": "120f602932c28f30a99985cf1cdedc45620eacc8",
+  "browser": "158.0.8127.108",
+  "origin": "https://tq79dv.csb.app",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "chartBounds": {
+    "x": 8,
+    "y": 8,
+    "width": 1264,
+    "height": 300
+  },
+  "bundleSha256": "943079a7eccc77b89667996070709fb2eae8db9445d1eba531fdacaa14c74e55",
+  "svgSha256": "d4123005b93ccf9181b6fe5c67144ddfd479bf00568faccf05f9ff351064d74e",
+  "test": "Exact RGBA on the settled transparent original chart at DPR 1, original capture cacheBust=true",
+  "historicalControlName": "The former nativePNGImg probe displayed V2 PNG as an img and then took a browser screenshot. This replay adds a true native PNG decode and screenshot, which is RGBA-identical to the native baseline.",
+  "bars": {
+    "computedColorCounts": {
+      "rgb(0, 0, 255)": 7,
+      "rgb(255, 0, 0)": 7
+    },
+    "recordedPathAndFillEqual": true,
+    "variableToLiteralCount": 14
+  },
+  "sourceMutationRecords": 0,
+  "sourceMarkupUnchanged": true,
+  "comparisons": {
+    "native__v2": {
+      "pixels": 126,
+      "channels": 240,
+      "channelsPerRgba": [
+        51,
+        52,
+        53,
+        84
+      ],
+      "maximumChannelDelta": 15,
+      "differentPremultipliedRgbChannels": 77,
+      "differentNontransparentPositions": 0
+    },
+    "native__native-png-img": {
+      "pixels": 0,
+      "channels": 0,
+      "channelsPerRgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maximumChannelDelta": 0,
+      "differentPremultipliedRgbChannels": 0,
+      "differentNontransparentPositions": 0
+    },
+    "native__export-png-img": {
+      "pixels": 86,
+      "channels": 122,
+      "channelsPerRgba": [
+        12,
+        12,
+        14,
+        84
+      ],
+      "maximumChannelDelta": 15,
+      "differentPremultipliedRgbChannels": 77,
+      "differentNontransparentPositions": 0
+    },
+    "v2__export-png-img": {
+      "pixels": 40,
+      "channels": 118,
+      "channelsPerRgba": [
+        39,
+        40,
+        39,
+        0
+      ],
+      "maximumChannelDelta": 1,
+      "differentPremultipliedRgbChannels": 0,
+      "differentNontransparentPositions": 0
+    },
+    "native__frozen-live": {
+      "pixels": 4,
+      "channels": 16,
+      "channelsPerRgba": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "maximumChannelDelta": 9,
+      "differentPremultipliedRgbChannels": 12,
+      "differentNontransparentPositions": 0
+    },
+    "frozen-live__frozen-img": {
+      "pixels": 0,
+      "channels": 0,
+      "channelsPerRgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maximumChannelDelta": 0,
+      "differentPremultipliedRgbChannels": 0,
+      "differentNontransparentPositions": 0
+    },
+    "frozen-img__frozen-img-canvas": {
+      "pixels": 122,
+      "channels": 224,
+      "channelsPerRgba": [
+        47,
+        48,
+        49,
+        80
+      ],
+      "maximumChannelDelta": 15,
+      "differentPremultipliedRgbChannels": 65,
+      "differentNontransparentPositions": 0
+    },
+    "v2__frozen-img-canvas": {
+      "pixels": 0,
+      "channels": 0,
+      "channelsPerRgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maximumChannelDelta": 0,
+      "differentPremultipliedRgbChannels": 0,
+      "differentNontransparentPositions": 0
+    },
+    "native__replayed-native-var": {
+      "pixels": 0,
+      "channels": 0,
+      "channelsPerRgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maximumChannelDelta": 0,
+      "differentPremultipliedRgbChannels": 0,
+      "differentNontransparentPositions": 0
+    },
+    "v2__replayed-v2-var": {
+      "pixels": 0,
+      "channels": 0,
+      "channelsPerRgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maximumChannelDelta": 0,
+      "differentPremultipliedRgbChannels": 0,
+      "differentNontransparentPositions": 0
+    },
+    "replayed-native-var__replayed-native-literal": {
+      "pixels": 0,
+      "channels": 0,
+      "channelsPerRgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maximumChannelDelta": 0,
+      "differentPremultipliedRgbChannels": 0,
+      "differentNontransparentPositions": 0
+    },
+    "replayed-v2-var__replayed-v2-literal": {
+      "pixels": 0,
+      "channels": 0,
+      "channelsPerRgba": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maximumChannelDelta": 0,
+      "differentPremultipliedRgbChannels": 0,
+      "differentNontransparentPositions": 0
+    },
+    "native__author-live-foreign-object": {
+      "pixels": 8,
+      "channels": 29,
+      "channelsPerRgba": [
+        7,
+        7,
+        7,
+        8
+      ],
+      "maximumChannelDelta": 18,
+      "differentPremultipliedRgbChannels": 24,
+      "differentNontransparentPositions": 0
+    },
+    "author-live-foreign-object__frozen-live": {
+      "pixels": 4,
+      "channels": 13,
+      "channelsPerRgba": [
+        3,
+        3,
+        3,
+        4
+      ],
+      "maximumChannelDelta": 18,
+      "differentPremultipliedRgbChannels": 12,
+      "differentNontransparentPositions": 0
+    }
+  },
+  "nonOverlappingGroupsOf240": {
+    "nativeVsV2PngAsImage": 122,
+    "v2VsV2PngAsImage": 118
+  },
+  "directRenderingStages": {
+    "nativeToLiveFrozenSvg": 16,
+    "liveFrozenSvgToSameSvgImage": 0,
+    "sameSvgImageToCanvas": 224
+  },
+  "authorMarkupControl": "Without clone logic, moving the original chart into a live foreignObject reproduces all four changed Page C tick pixels. Its four further changed pixels are recorded in the comparison, not attributed to the V2 output. The tick's authored coordinates, measured bounds, transformation, and computed stroke styles are identical in the original, wrapped original, and frozen clone.",
+  "remainingNativeVsLiveSvgPixels": [
+    {
+      "xy": [
+        492,
+        267
+      ],
+      "native": [
+        102,
+        102,
+        102,
+        155
+      ],
+      "frozenLive": [
+        103,
+        103,
+        103,
+        164
+      ],
+      "unchangedAuthorMarkupInForeignObject": [
+        103,
+        103,
+        103,
+        164
+      ]
+    },
+    {
+      "xy": [
+        492,
+        268
+      ],
+      "native": [
+        102,
+        102,
+        102,
+        155
+      ],
+      "frozenLive": [
+        103,
+        103,
+        103,
+        164
+      ],
+      "unchangedAuthorMarkupInForeignObject": [
+        103,
+        103,
+        103,
+        164
+      ]
+    },
+    {
+      "xy": [
+        492,
+        269
+      ],
+      "native": [
+        102,
+        102,
+        102,
+        155
+      ],
+      "frozenLive": [
+        103,
+        103,
+        103,
+        164
+      ],
+      "unchangedAuthorMarkupInForeignObject": [
+        103,
+        103,
+        103,
+        164
+      ]
+    },
+    {
+      "xy": [
+        492,
+        270
+      ],
+      "native": [
+        102,
+        102,
+        102,
+        155
+      ],
+      "frozenLive": [
+        103,
+        103,
+        103,
+        146
+      ],
+      "unchangedAuthorMarkupInForeignObject": [
+        103,
+        103,
+        103,
+        146
+      ]
+    }
+  ],
+  "tick": {
+    "author": {
+      "attrs": {
+        "x1": "492.14285714285717",
+        "x2": "492.14285714285717",
+        "y1": "271",
+        "y2": "265",
+        "transform": null,
+        "shape-rendering": null,
+        "stroke": "#666",
+        "fill": "none"
+      },
+      "style": {
+        "stroke": "rgb(102, 102, 102)",
+        "fill": "none",
+        "stroke-width": "1px",
+        "stroke-opacity": "1",
+        "shape-rendering": "auto",
+        "stroke-linejoin": "miter",
+        "stroke-linecap": "butt",
+        "stroke-dasharray": "none",
+        "stroke-dashoffset": "0px",
+        "transform": "none",
+        "filter": "none",
+        "clip-path": "none",
+        "opacity": "1",
+        "vector-effect": "none",
+        "color-interpolation": "srgb",
+        "paint-order": "normal",
+        "visibility": "visible"
+      },
+      "screenBox": [
+        500.1428527832031,
+        273,
+        0,
+        6
+      ],
+      "screenMatrix": [
+        1,
+        0,
+        0,
+        1,
+        8,
+        8
+      ],
+      "geometryBox": [
+        492.1428527832031,
+        265,
+        0,
+        6
+      ]
+    },
+    "authorInsideForeignObject": {
+      "attrs": {
+        "x1": "492.14285714285717",
+        "x2": "492.14285714285717",
+        "y1": "271",
+        "y2": "265",
+        "transform": null,
+        "shape-rendering": null,
+        "stroke": "#666",
+        "fill": "none"
+      },
+      "style": {
+        "stroke": "rgb(102, 102, 102)",
+        "fill": "none",
+        "stroke-width": "1px",
+        "stroke-opacity": "1",
+        "shape-rendering": "auto",
+        "stroke-linejoin": "miter",
+        "stroke-linecap": "butt",
+        "stroke-dasharray": "none",
+        "stroke-dashoffset": "0px",
+        "transform": "none",
+        "filter": "none",
+        "clip-path": "none",
+        "opacity": "1",
+        "vector-effect": "none",
+        "color-interpolation": "srgb",
+        "paint-order": "normal",
+        "visibility": "visible"
+      },
+      "screenBox": [
+        500.1428527832031,
+        273,
+        0,
+        6
+      ],
+      "screenMatrix": [
+        1,
+        0,
+        0,
+        1,
+        8,
+        8
+      ],
+      "geometryBox": [
+        492.1428527832031,
+        265,
+        0,
+        6
+      ]
+    },
+    "frozen": {
+      "attrs": {
+        "x1": "492.14285714285717",
+        "x2": "492.14285714285717",
+        "y1": "271",
+        "y2": "265",
+        "transform": null,
+        "shape-rendering": null,
+        "stroke": "#666",
+        "fill": "none"
+      },
+      "style": {
+        "stroke": "rgb(102, 102, 102)",
+        "fill": "none",
+        "stroke-width": "1px",
+        "stroke-opacity": "1",
+        "shape-rendering": "auto",
+        "stroke-linejoin": "miter",
+        "stroke-linecap": "butt",
+        "stroke-dasharray": "none",
+        "stroke-dashoffset": "0px",
+        "transform": "none",
+        "filter": "none",
+        "clip-path": "none",
+        "opacity": "1",
+        "vector-effect": "none",
+        "color-interpolation": "srgb",
+        "paint-order": "normal",
+        "visibility": "visible"
+      },
+      "screenBox": [
+        500.1428527832031,
+        273,
+        0,
+        6
+      ],
+      "screenMatrix": [
+        1,
+        0,
+        0,
+        1,
+        8,
+        8
+      ],
+      "geometryBox": [
+        492.1428527832031,
+        265,
+        0,
+        6
+      ]
+    }
+  },
+  "artifactSha256": {
+    "native.png": "f8a1cf2d4cb90e543f30acc60ff6d83ffe8abe3ed55b8d432e78bfa3cec8b035",
+    "v2.png": "da1193355a95bd4cc50a747396c17ad45a3765b51b1cb867dfc0b51f79bf2e04",
+    "native-png-img.png": "f8a1cf2d4cb90e543f30acc60ff6d83ffe8abe3ed55b8d432e78bfa3cec8b035",
+    "export-png-img.png": "d88d3bf7206e91b7695edcee5fd55d0c29fdddedd358a0155bc3d9987fc9ef5e",
+    "frozen-live.png": "5c7b0b7b7cc4531db6bf3d951ae2472ce36edb60352b566c5b4a1b72b0d1d488",
+    "frozen-img.png": "5c7b0b7b7cc4531db6bf3d951ae2472ce36edb60352b566c5b4a1b72b0d1d488",
+    "frozen-img-canvas.png": "da1193355a95bd4cc50a747396c17ad45a3765b51b1cb867dfc0b51f79bf2e04",
+    "replayed-native-var.png": "f8a1cf2d4cb90e543f30acc60ff6d83ffe8abe3ed55b8d432e78bfa3cec8b035",
+    "replayed-native-literal.png": "f8a1cf2d4cb90e543f30acc60ff6d83ffe8abe3ed55b8d432e78bfa3cec8b035",
+    "replayed-v2-var.png": "da1193355a95bd4cc50a747396c17ad45a3765b51b1cb867dfc0b51f79bf2e04",
+    "replayed-v2-literal.png": "da1193355a95bd4cc50a747396c17ad45a3765b51b1cb867dfc0b51f79bf2e04",
+    "author-live-foreign-object.png": "958a0a75072e169af041337b4914a52b805ff6dcb2e10f1a83662fa68f8fdb27",
+    "probe-meta.json": "66479d9b33459bb6a63351d4aa282996c2bb703d677d37311c976a20c45a5977",
+    "probe.cjs": "eb72a9844cc6b9335f444178b9fe6a013dcb5f5d7936404b9a975142fdf80afd",
+    "receipt.py": "01c466929de2b616434230fd979ac32845e2cee132fba3ea8370cdecda43da45"
+  }
+}

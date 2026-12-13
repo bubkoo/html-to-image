@@ -10,9 +10,11 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
-- #408／#345 的 Mac WebKit 留槽在无横向滚动范围时按根元素方向恢复原生几何。16 组单侧和双侧原生对照逐通道一致，覆盖根与正文方向相反及正文溢出传播。横轴独占、存在横向滚动范围的反向布局和原生滑块仍有独立验收。[滚动视口回执](evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json)
+- #408／#345 的 Mac WebKit 留槽在无横向滚动范围时按根元素方向恢复原生几何。16 组单侧和双侧原生对照逐通道一致，覆盖根与正文方向相反及正文溢出传播。存在横向滚动范围的反向布局和原生滑块仍有独立验收。[滚动视口回执](evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json)
+- #408 的 Mac WebKit 同向文档在单侧 `stable` 且仅横向滚动时恢复 240×120。六组原生内容逐通道一致，并保留根与正文溢出传播及原有作者几何。[横轴回执](evidence/pr408-webkit-horizontal-only-viewport-272b310.json)
+- [#500](https://github.com/bubkoo/html-to-image/issues/500) 的原 Recharts 图表在 V2 保留 CSS 变量计算色。原样例的 14 个变量换成等价字面色时，原生和 V2 分别保持逐通道一致。透明截图剩余的 16 个刻度通道可直接由 `foreignObject` 复现，另 224 个通道出现于 Canvas 读回。[绘制阶段对照](evidence/pr575-raster-120f602.json)
 - #345 的 Chromium 圆角在独立 SVG 文档中逐通道一致，作为 SVG 图像时已差 54 个 RGB 通道。画布后端和分层合成对照保留了差异，需要与实时滚动条等价的图像绘制路径。[Chromium 对照](evidence/pr345-chromium-rounded-d5fc4a0.json)
-- #473 的裁区大小 SVG 图案在 Chromium 纯色带上把图案缓存限制在裁区附近。64 物理像素对齐恢复 Chromium 两种偏移起点的渐变对照，WebKit 仍有差异。裁区缩放试验保留了跨缝字形和透明 PNG 的反例，通用分片仍缺三引擎的精确、有界路径。[分配与像素](evidence/pr473-nested-pattern-d5fc4a0.json) · [跨缝对照](evidence/pr473-physical-tiles-272b310.json)
+- #473 的裁区大小 SVG 图案在 Chromium 纯色带上把图案缓存限制在裁区附近。64 物理像素对齐恢复 Chromium 两种偏移起点的渐变对照，WebKit 仍有差异。在历史 40×20000 的 16,384px 切缝，Chromium 和 WebKit 的带阴影裁区图案仍有像素差，通用分片仍缺三引擎的精确、有界路径。[分配与像素](evidence/pr473-nested-pattern-d5fc4a0.json) · [跨缝对照](evidence/pr473-physical-tiles-272b310.json)
 - #504 单图采样在 Mac WebKit DPR1／2 已有零差对照。放回完整 SVG 树后，DPR2 双图叠放仍差 7,855 通道，Firefox 多色纹理仍有偏差。固有尺寸路径需要同时保留原采样、合成和回调选图。[密度与合成回执](evidence/pr504-sampling-d5fc4a0.json)
 
 - #504 的 12 组嵌入密度复验表明，保留普通 `src` 会使 Firefox 与 WebKit 选择隐含 1x。只保留已选的 `srcset` 时，Chromium 四组和 Firefox DPR2 两组逐像素一致。WebKit DPR2 的 1.5x 在物理网格对齐后仍差 3 个通道，尚缺通用的原采样路径。[嵌入密度对照](evidence/pr504-embedded-descriptor-eae49c4.json)
@@ -25,7 +27,7 @@
 - [#451](https://github.com/bubkoo/html-to-image/pull/451) 的 Mac WebKit DPR2 已覆盖根和视频偏移相消的方角暂停帧。两组 `cover`／`contain` 在源码、ESM 和 UMD 中共 6 项与原生逐像素一致。未对齐的绝对边缘仍差 488／130 个合成 RGB 通道。颜色量化完整区间内，第二个分数位置也有 15 个像素无法用同一覆盖率解释。分数圆角、流媒体和当前 iPhone 构建仍有独立验收。[分数偏移回执](evidence/pr451-webkit-fractional-root-088b0a8.json) · [边缘合成对照](evidence/pr451-webkit-edge-compositing-ce4abb9.json) · [Firefox 回执](evidence/pr451-firefox-paused-frame.json)
 - Mac 桌面 WebKit 27.2 的透明根半像素修复限定 DPR2。无圆角的两组渐变从 **241,325**、**324,520** 通道差异归零，组合构建的圆角渐变在桌面 DPR1／2 四组也归零。模拟 DPR3 的残差与主线基线一致。普通实色圆角的 628／1,267 个通道差异也已在 Mac WebKit 的 DPR1／2 读回路径归零。半透明与多个实色盒通过，滤镜、混合、图片及其他未匹配的场景沿用现有路径。[私有栅格与整图原生对照](evidence/native-raster-followup-5e81000.json)
 - #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
-- #345／#408 的 Mac WebKit 双侧经典滚动条按实际视口导出 240×120。LTR 内容在 DPR1／2 通过原生对照，根与正文方向一致的 RTL 四组内容差异也归零。双轴均占用的单侧留槽十组可见内容与原生一致。仅纵向滚动条占用时，LTR／RTL 六组也恢复 240×120 并通过原生对照。原生窗口边缘、活动滑块、横轴独占和存在横向滚动范围的反向布局仍待等价处理。[LTR 内容与窗口对照](evidence/pr408-webkit-gutter-088b0a8.json) · [RTL 原生像素对照](evidence/pr408-webkit-rtl-gutter-8d6eb19.json) · [单侧留槽回执](evidence/pr408-webkit-single-gutter-ce4abb9.json) · [仅纵轴回执](evidence/pr408-webkit-vertical-gutter-eae49c4.json)
+- #345／#408 的 Mac WebKit 双侧经典滚动条按实际视口导出 240×120。LTR 内容在 DPR1／2 通过原生对照，根与正文方向一致的 RTL 四组内容差异也归零。双轴均占用的单侧留槽十组可见内容与原生一致。仅纵向滚动条占用时，LTR／RTL 六组也恢复 240×120 并通过原生对照。原生窗口边缘、活动滑块和存在横向滚动范围的反向布局仍待等价处理。[LTR 内容与窗口对照](evidence/pr408-webkit-gutter-088b0a8.json) · [RTL 原生像素对照](evidence/pr408-webkit-rtl-gutter-8d6eb19.json) · [单侧留槽回执](evidence/pr408-webkit-single-gutter-ce4abb9.json) · [仅纵轴回执](evidence/pr408-webkit-vertical-gutter-eae49c4.json)
 - macOS WebKit 27.2 的默认 Canvas 解码会改变普通线性渐变颜色。读回模式使 24 组对照中的 18 组色差归零，6 组纯色保持零差。首轮主线 CI 在 Linux WebKit 复现根节点 **3,120**、嵌套节点 **2,200** 通道差异，源码和 ESM／UMD 一致。两个桌面环境共用读回路径，回归仍要求零差。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
 - #571／#577 的两组原渐变已在 Safari 26.5.2 的 DPR2 普通页面回放，导出保留重复图案。Firefox 146.0.1 的 DPR1 复现原 CSS 时，两份导出 PNG 均与原生截图逐字节一致。Safari 26.5.2 的 DPR1 待验，原 Vite／Linaria 应用缺源码和构建配置。[旧版 Safari 回执](evidence/pr577-safari-2652-40deabb.json) · [Firefox 146 回执](evidence/pr577-firefox-146-2283c5f.json)
 - [#409](https://github.com/bubkoo/html-to-image/pull/409) 的固定尺寸需求已有等价调用。使用 Stackticon 合入时的 BlockLoading、StackGroup、转换函数和实际 CommonJS 补丁，三个引擎的两种视口合计 60 份 PNG 均符合尺寸预期。原 1.11.11 和 V2 默认按有效 DPR 输出，旧补丁和 V2 的 `pixelRatio: 1` 均为 **700×260**。两条固定尺寸路径各自跨 DPR 逐像素一致，路径间仍有颜色差异。原报告的截图高度仍缺当时的设备与输入。[应用合入记录](https://github.com/msdio/stackticon/pull/122) · [尺寸和像素指纹](evidence/native-rendering-followup-f504f7e.json)
