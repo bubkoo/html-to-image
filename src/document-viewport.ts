@@ -19,13 +19,20 @@ function viewportOverflow(value: string) {
   return value === 'visible' ? 'auto' : value === 'clip' ? 'hidden' : value
 }
 
-export function normalizeDocumentViewport(
+export interface DocumentViewport {
+  width: number
+  height: number
+  overflowX: string
+  overflowY: string
+  bodyNeedsReset: boolean
+  backgroundColor?: string
+}
+
+export function prepareDocumentViewport(
   source: HTMLElement,
-  copy: HTMLElement,
-  sourceStyle: CSSStyleDeclaration,
   options: Options,
-) {
-  if (options.width == null || options.height == null) return
+): DocumentViewport | undefined {
+  if (options.includeStyleProperties || options.stylePropertiesForNode) return
 
   const owner = readDOMProperty(source, 'ownerDocument')
   if (
@@ -38,23 +45,24 @@ export function normalizeDocumentViewport(
 
   const view = readDocumentProperty(owner, 'defaultView')
   const body = readDocumentProperty(owner, 'body')
-  const clonedBody = readDOMMethod(copy, 'querySelector')('body')
+  if (!view || !body || readDOMProperty(body, 'parentElement') !== source) {
+    return
+  }
+
+  const width = readDOMProperty(view, 'innerWidth')
+  const height = readDOMProperty(view, 'innerHeight')
   if (
-    !view ||
-    options.width !== readDOMProperty(view, 'innerWidth') ||
-    options.height !== readDOMProperty(view, 'innerHeight') ||
-    !body ||
-    readDOMProperty(body, 'parentElement') !== source ||
-    !clonedBody ||
-    readDOMProperty(clonedBody, 'parentElement') !== copy
+    (options.width != null && options.width !== width) ||
+    (options.height != null && options.height !== height)
   ) {
     return
   }
 
-  const rootValue = readDOMMethod(sourceStyle, 'getPropertyValue')
-  const bodyValue = readDOMMethod(
-    readDOMMethod(view, 'getComputedStyle')(body),
-    'getPropertyValue',
+  const computed = readDOMMethod(view, 'getComputedStyle')
+  const rootValue = readDOMMethod(computed(source), 'getPropertyValue')
+  const bodyValue = readDOMMethod(computed(body), 'getPropertyValue')
+  const untransformed = ['transform', 'translate', 'rotate', 'scale'].every(
+    (name) => ['', 'none'].includes(rootValue(name)),
   )
   if (
     rootValue('overflow-x') !== 'visible' ||
@@ -68,6 +76,10 @@ export function normalizeDocumentViewport(
     rootValue('scrollbar-gutter').includes('stable') ||
     rootValue('background-image') !== 'none' ||
     bodyValue('background-image') !== 'none' ||
+    !untransformed ||
+    !['', 'normal', '1'].includes(rootValue('zoom')) ||
+    Math.round(parseFloat(rootValue('width'))) !==
+      readDOMProperty(source, 'clientWidth') ||
     ['margin', 'padding', 'border-width', 'border-radius'].some(
       (name) => rootValue(name) !== '0px',
     )
@@ -78,11 +90,13 @@ export function normalizeDocumentViewport(
   // A document scrollport and a standalone scrolling box disagree on the
   // position of the second scrollbar in some engines. Keep two-axis documents
   // on their existing path until the two gutters can be represented faithfully.
+  const scrollHeight = readDOMProperty(source, 'scrollHeight')
+  const scrollsVertically =
+    scrollHeight > readDOMProperty(source, 'clientHeight')
   if (
     readDOMProperty(source, 'scrollWidth') >
       readDOMProperty(source, 'clientWidth') &&
-    readDOMProperty(source, 'scrollHeight') >
-      readDOMProperty(source, 'clientHeight')
+    scrollsVertically
   ) {
     return
   }
@@ -92,39 +106,65 @@ export function normalizeDocumentViewport(
   const bodyX = bodyValue('overflow-x')
   const bodyY = bodyValue('overflow-y')
   const bodyNeedsReset = bodyX !== 'visible' || bodyY !== 'visible'
-  // A body onCloneNode hook has already run when the root is decorated.
-  if (bodyNeedsReset && options.onCloneNode) return
-
-  const rootStyle = readDOMProperty(copy, 'style')
-  const bodyStyle = readDOMProperty(clonedBody, 'style')
-  setOverflow(rootStyle, viewportOverflow(bodyX), viewportOverflow(bodyY))
-  if (bodyNeedsReset) {
-    setOverflow(bodyStyle, 'visible', 'visible')
-  }
-
-  // A transparent HTML root propagates a solid body background to the canvas.
-  // Preserve an explicitly styled or transformed clone's body background.
+  // A shorter HTML box can have overflowing content without representing an
+  // ordinary viewport-sized source. Replacing its height would change layout.
   if (
-    rootValue('background-color') !== 'rgba(0, 0, 0, 0)' ||
-    bodyValue('background-color') === 'rgba(0, 0, 0, 0)' ||
-    options.backgroundColor ||
-    options.onClone ||
-    options.onCloneNode ||
-    options.plugins?.some(({ transformClone }) => transformClone) ||
-    Object.keys(options.style || {}).some((name) =>
-      name.startsWith('background'),
-    )
+    !bodyNeedsReset &&
+    scrollsVertically &&
+    Math.round(parseFloat(rootValue('height'))) < scrollHeight
   ) {
     return
   }
-  readDOMMethod(rootStyle, 'setProperty')(
-    'background-color',
-    bodyValue('background-color'),
-    'important',
-  )
-  readDOMMethod(bodyStyle, 'setProperty')(
-    'background-color',
-    'transparent',
-    'important',
-  )
+  // A body onCloneNode hook has already run when the root is decorated.
+  if (bodyNeedsReset && options.onCloneNode) return
+
+  // A transparent HTML root propagates a solid body background to the canvas.
+  // Preserve an explicitly styled or transformed clone's body background.
+  const bodyColor = bodyValue('background-color')
+  const useBodyColor =
+    rootValue('background-color') === 'rgba(0, 0, 0, 0)' &&
+    bodyColor !== 'rgba(0, 0, 0, 0)' &&
+    !options.backgroundColor &&
+    !options.onClone &&
+    !options.onCloneNode &&
+    !options.plugins?.some(({ transformClone }) => transformClone) &&
+    !Object.keys(options.style || {}).some((name) =>
+      name.startsWith('background'),
+    )
+
+  return {
+    width,
+    height,
+    overflowX: viewportOverflow(bodyX),
+    overflowY: viewportOverflow(bodyY),
+    bodyNeedsReset,
+    backgroundColor: useBodyColor ? bodyColor : undefined,
+  }
+}
+
+export function normalizeDocumentViewport(
+  copy: HTMLElement,
+  viewport: DocumentViewport,
+) {
+  const body = readDOMMethod(copy, 'querySelector')('body')
+  if (!body || readDOMProperty(body, 'parentElement') !== copy) return
+
+  const rootStyle = readDOMProperty(copy, 'style')
+  const bodyStyle = readDOMProperty(body, 'style')
+  setOverflow(rootStyle, viewport.overflowX, viewport.overflowY)
+  if (viewport.bodyNeedsReset) {
+    setOverflow(bodyStyle, 'visible', 'visible')
+  }
+  if (viewport.backgroundColor) {
+    readDOMMethod(rootStyle, 'setProperty')(
+      'background-color',
+      viewport.backgroundColor,
+      'important',
+    )
+    readDOMMethod(bodyStyle, 'setProperty')(
+      'background-color',
+      'transparent',
+      'important',
+    )
+  }
 }

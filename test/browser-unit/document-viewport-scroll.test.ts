@@ -19,6 +19,14 @@ test.each(['styled', 'horizontal', 'body-hidden'])(
     expect(result.sourceUnchanged).toBe(true)
     expect(result.offsets).toEqual(kind === 'horizontal' ? [45, 0] : [0, 55])
     expect(result.differentChannels).toBe(0)
+    expect(result.implicitSizes).toEqual(
+      Array.from({ length: 3 }, () => ({
+        size: [240, 120],
+        differentChannels: 0,
+        paintedTrack: result.paintedTrack,
+        paintedThumb: result.paintedThumb,
+      })),
+    )
     if (result.expectedScrollbar) {
       expect(result.paintedTrack).toEqual([241, 241, 241, 255])
       expect(result.paintedThumb).toEqual([136, 136, 136, 255])
@@ -26,6 +34,15 @@ test.each(['styled', 'horizontal', 'body-hidden'])(
     if (kind === 'styled') {
       expect(result.body).toMatchObject({
         rootTag: 'body',
+        overflowY: 'visible',
+      })
+      expect(result.bodyDefault).toMatchObject({
+        size: result.bodySize,
+        rootTag: 'body',
+        overflowY: 'visible',
+      })
+      expect(result.partialCrop).toMatchObject({
+        size: result.partialCropSize,
         overflowY: 'visible',
       })
       expect(result.crop).toMatchObject({

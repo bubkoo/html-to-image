@@ -563,8 +563,8 @@ async function decorate<T extends HTMLElement>(
       selected,
       isRoot,
     )
-    if (isRoot && sourceStyle && !selected && !options.stylePropertiesForNode) {
-      normalizeDocumentViewport(nativeNode, clonedNode, sourceStyle, options)
+    if (isRoot && rootLayout?.documentViewport) {
+      normalizeDocumentViewport(clonedNode, rootLayout.documentViewport)
     }
     clonePseudoElements(nativeNode, clonedNode, selected, options)
     await cloneScrollbarStyles(nativeNode, clonedNode, options, selected)

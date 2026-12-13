@@ -1,6 +1,7 @@
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type { NestedBlockSizePlan } from './nested-block-size.js'
+import type { DocumentViewport } from './document-viewport.js'
 import {
   prepareContentVisibility,
   type ContentVisibilityPlan,
@@ -37,6 +38,7 @@ export interface RootLayoutPlan {
   readonly margins: WeakMap<Element, { top?: boolean; bottom?: boolean }>
   readonly independentRoot: boolean
   readonly nestedBlockSize: NestedBlockSizePlan
+  readonly documentViewport?: DocumentViewport
   readonly cascade?: MarginCascadePlan
   readonly visibility?: ContentVisibilityPlan
 }
@@ -48,7 +50,10 @@ export interface RootLayoutPlan {
  * copied inline root margin baseline is reset before user transforms. Retained
  * author important rules may still win; this does not override their cascade.
  */
-export function prepareRootLayout(source: HTMLElement): RootLayoutPlan {
+export function prepareRootLayout(
+  source: HTMLElement,
+  documentViewport?: DocumentViewport,
+): RootLayoutPlan {
   const margins = new WeakMap<Element, { top?: boolean; bottom?: boolean }>()
   const targets = new Map<
     Element,
@@ -219,6 +224,7 @@ export function prepareRootLayout(source: HTMLElement): RootLayoutPlan {
   targets.clear()
   return {
     margins,
+    documentViewport,
     independentRoot: root.item && root.block,
     nestedBlockSize: {
       ends: new WeakMap(),

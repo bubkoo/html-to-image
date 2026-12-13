@@ -137,12 +137,44 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
       paintedThumb: expectedScrollbar ? pixel(exported, ...thumb) : null,
       sourceUnchanged: false,
     }
+    // Omit both dimensions and each axis in turn at the public entry point.
+    // Each rendition should use the same full viewport as the explicit size.
+    result.implicitSizes = await Promise.all(
+      [{}, { width }, { height }].map(async (size) => {
+        const url = await api.toPng(source, {
+          ...size,
+          pixelRatio: 1,
+          skipFonts: true,
+        })
+        const image = await readViewportImage(url)
+        const matchesSize = image.width === width && image.height === height
+        return {
+          size: [image.width, image.height],
+          differentChannels: matchesSize
+            ? compareContent(
+                native,
+                image,
+                source.clientWidth,
+                source.clientHeight,
+              )
+            : null,
+          paintedTrack:
+            matchesSize && expectedScrollbar ? pixel(image, ...track) : null,
+          paintedThumb:
+            matchesSize && expectedScrollbar ? pixel(image, ...thumb) : null,
+        }
+      }),
+    )
     if (kind === 'styled') {
       result.body = await captureStyles(renderer, doc.body, dimensions)
+      result.bodySize = [doc.body.clientWidth, doc.body.clientHeight]
+      result.bodyDefault = await captureStyles(renderer, doc.body, {})
       result.crop = await captureStyles(renderer, source, {
         width: 180,
         height: 90,
       })
+      result.partialCrop = await captureStyles(renderer, source, { width: 180 })
+      result.partialCropSize = [180, source.clientHeight]
       result.options = await captureStyles(renderer, source, {
         ...dimensions,
         style: { overflowY: 'hidden', backgroundColor: 'magenta' },
@@ -174,9 +206,13 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
   }
 }
 
-export async function readViewportScreenshot(base64) {
+export function readViewportScreenshot(base64) {
+  return readViewportImage('data:image/png;base64,' + base64)
+}
+
+async function readViewportImage(url) {
   const image = new Image()
-  image.src = 'data:image/png;base64,' + base64
+  image.src = url
   await image.decode()
   const canvas = document.createElement('canvas')
   canvas.width = image.naturalWidth

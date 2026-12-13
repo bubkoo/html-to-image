@@ -3,6 +3,7 @@ import { readDocumentMethod } from './document.js'
 import type { Capture, CaptureNode, EncodingOptions, Options } from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
 import { applyStyle } from './apply-style.js'
+import { prepareDocumentViewport } from './document-viewport.js'
 import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
@@ -54,7 +55,14 @@ export async function createCapture(
   let rootLayout: RootLayoutPlan | undefined
   try {
     return await task.run(async () => {
-      const { width, height } = getImageSize(node as HTMLElement, options)
+      const source = node as HTMLElement
+      const html =
+        elementProperty(source, 'namespaceURI') ===
+        'http://www.w3.org/1999/xhtml'
+      const viewport = html
+        ? prepareDocumentViewport(source, options)
+        : undefined
+      const { width, height } = viewport ?? getImageSize(source, options)
       const pixelRatio = options.pixelRatio ?? getPixelRatio()
       const nativeRatio = sourceWebKitRatio(node)
       const canvasWidth = options.canvasWidth ?? width
@@ -72,13 +80,9 @@ export async function createCapture(
       }
 
       task.stage('clone')
-      rootLayout =
-        elementProperty(node as Element, 'namespaceURI') ===
-        'http://www.w3.org/1999/xhtml'
-          ? prepareRootLayout(node as HTMLElement)
-          : undefined
+      rootLayout = html ? prepareRootLayout(source, viewport) : undefined
       const root = (await cloneNode(
-        node as HTMLElement,
+        source,
         options,
         true,
         false,
@@ -88,7 +92,7 @@ export async function createCapture(
       // Retain the inert document across async resource work. WebKit can lose
       // a detached copy's document/base URL when only its nodes remain alive.
       const cloneDocument = readDOMProperty(root, 'ownerDocument')
-      applyStyle(root, options)
+      applyStyle(root, viewport ? { ...options, width, height } : options)
       task.stage('transform')
       const context = Object.freeze({ root, signal: task.context.signal })
       if (options.onClone) await options.onClone(context)
