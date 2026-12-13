@@ -12,6 +12,7 @@
 
 - #408／#345 的 Mac WebKit 留槽在无横向滚动范围时按根元素方向恢复原生几何。16 组单侧和双侧原生对照逐通道一致，覆盖根与正文方向相反及正文溢出传播。存在横向滚动范围的反向布局和原生滑块仍有独立验收。[滚动视口回执](evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json)
 - #408 的 Mac WebKit 同向文档在单侧 `stable` 且仅横向滚动时恢复 240×120。六组原生内容逐通道一致，并保留根与正文溢出传播及原有作者几何。[横轴回执](evidence/pr408-webkit-horizontal-only-viewport-272b310.json)
+- #408 的 Mac WebKit `stable both-edges` 在仅横轴滚动且两侧实际无留槽时，也按普通视口恢复 240×120。六组同向原生对照可见内容逐通道一致。原来真正占双侧留槽的用例和作者尺寸覆盖均通过对照。混向与原生滑块仍待验。[双侧设定的横轴回执](evidence/pr408-webkit-double-horizontal-c2e0806.json)
 - [#500](https://github.com/bubkoo/html-to-image/issues/500) 的原 Recharts 图表在 V2 保留 CSS 变量计算色。原样例的 14 个变量换成等价字面色时，原生和 V2 分别保持逐通道一致。透明截图剩余的 16 个刻度通道可直接由 `foreignObject` 复现，另 224 个通道出现于 Canvas 读回。[绘制阶段对照](evidence/pr575-raster-120f602.json)
 - #345 的 Chromium 圆角在独立 SVG 文档中逐通道一致，作为 SVG 图像时已差 54 个 RGB 通道。画布后端和分层合成对照保留了差异，需要与实时滚动条等价的图像绘制路径。[Chromium 对照](evidence/pr345-chromium-rounded-d5fc4a0.json)
 - #473 的裁区大小 SVG 图案在 Chromium 纯色带上把图案缓存限制在裁区附近。64 物理像素对齐恢复 Chromium 两种偏移起点的渐变对照，WebKit 仍有差异。在历史 40×20000 的 16,384px 切缝，Chromium 和 WebKit 的带阴影裁区图案仍有像素差，通用分片仍缺三引擎的精确、有界路径。[分配与像素](evidence/pr473-nested-pattern-d5fc4a0.json) · [跨缝对照](evidence/pr473-physical-tiles-272b310.json)
