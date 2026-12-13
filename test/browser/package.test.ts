@@ -1903,9 +1903,10 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  ;['styled', 'horizontal', 'body-hidden'].forEach((kind) => {
+  ;['styled', 'horizontal', 'body-hidden', 'both-axes'].forEach((kind) => {
     test(`built ${format} document viewport ${kind} preserves scroll position and paint`, async ({
       page,
+      browserName,
     }) => {
       await page.goto('/test/browser/umd.html')
       if (format === 'UMD')
@@ -1941,7 +1942,10 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         { format, kind },
       )
       expect(result.sourceUnchanged).toBe(true)
-      expect(result.offsets).toEqual(kind === 'horizontal' ? [45, 0] : [0, 55])
+      expect(result.offsets).toEqual([
+        kind === 'horizontal' || kind === 'both-axes' ? 45 : 0,
+        kind === 'horizontal' ? 0 : 55,
+      ])
       expect(result.differentChannels).toBe(0)
       expect(result.implicitSizes).toEqual(
         Array.from({ length: 3 }, () => ({
@@ -1949,11 +1953,23 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           differentChannels: 0,
           paintedTrack: result.paintedTrack,
           paintedThumb: result.paintedThumb,
+          paintedHorizontalTrack: result.paintedHorizontalTrack,
+          paintedHorizontalThumb: result.paintedHorizontalThumb,
+          paintedCorner: result.paintedCorner,
         })),
       )
       if (result.expectedScrollbar) {
         expect(result.paintedTrack).toEqual([241, 241, 241, 255])
         expect(result.paintedThumb).toEqual([136, 136, 136, 255])
+      }
+      if (result.expectedHorizontalScrollbar) {
+        expect(result.paintedHorizontalTrack).toEqual([241, 241, 241, 255])
+        expect(result.paintedHorizontalThumb).toEqual([136, 136, 136, 255])
+      }
+      if (result.expectedCorner) {
+        expect(result.paintedCorner).toEqual([148, 70, 159, 255])
+        if (browserName === 'chromium')
+          expect(result.nativeGutterPixels).toBeGreaterThan(0)
       }
       if (kind === 'styled') {
         expect(result.body).toMatchObject({
@@ -1984,6 +2000,11 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           overflowPriority: '',
           rootBackground: 'cyan',
           bodyBackground: 'rgb(221, 238, 136)',
+        })
+        expect(result.plugin).toMatchObject({
+          size: [240, 120],
+          rootBackground: 'rgba(0, 0, 0, 0)',
+          bodyBackground: 'magenta',
         })
       } else if (kind === 'body-hidden') {
         expect(result.bodyCallback.bodyOverflowY).toBe('scroll')

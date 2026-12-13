@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
-import { commands } from 'vitest/browser'
+import { commands, server } from 'vitest/browser'
 import * as api from '../../src'
 
 const moduleURL = '/test/browser/fixtures/document-viewport-scroll.mjs'
 
-test.each(['styled', 'horizontal', 'body-hidden'])(
+test.each(['styled', 'horizontal', 'body-hidden', 'both-axes'])(
   'document viewport %s preserves scroll position and paint',
   async (kind) => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
@@ -17,19 +17,36 @@ test.each(['styled', 'horizontal', 'body-hidden'])(
       kind,
     )
     expect(result.sourceUnchanged).toBe(true)
-    expect(result.offsets).toEqual(kind === 'horizontal' ? [45, 0] : [0, 55])
-    expect(result.differentChannels).toBe(0)
+    expect(result.offsets).toEqual([
+      kind === 'horizontal' || kind === 'both-axes' ? 45 : 0,
+      kind === 'horizontal' ? 0 : 55,
+    ])
+    expect(result.differentChannels, JSON.stringify(result.nativeCorner)).toBe(
+      0,
+    )
     expect(result.implicitSizes).toEqual(
       Array.from({ length: 3 }, () => ({
         size: [240, 120],
         differentChannels: 0,
         paintedTrack: result.paintedTrack,
         paintedThumb: result.paintedThumb,
+        paintedHorizontalTrack: result.paintedHorizontalTrack,
+        paintedHorizontalThumb: result.paintedHorizontalThumb,
+        paintedCorner: result.paintedCorner,
       })),
     )
     if (result.expectedScrollbar) {
       expect(result.paintedTrack).toEqual([241, 241, 241, 255])
       expect(result.paintedThumb).toEqual([136, 136, 136, 255])
+    }
+    if (result.expectedHorizontalScrollbar) {
+      expect(result.paintedHorizontalTrack).toEqual([241, 241, 241, 255])
+      expect(result.paintedHorizontalThumb).toEqual([136, 136, 136, 255])
+    }
+    if (result.expectedCorner) {
+      expect(result.paintedCorner).toEqual([148, 70, 159, 255])
+      if (server.browser === 'chromium')
+        expect(result.nativeGutterPixels).toBeGreaterThan(0)
     }
     if (kind === 'styled') {
       expect(result.body).toMatchObject({
@@ -60,6 +77,11 @@ test.each(['styled', 'horizontal', 'body-hidden'])(
         overflowPriority: '',
         rootBackground: 'cyan',
         bodyBackground: 'rgb(221, 238, 136)',
+      })
+      expect(result.plugin).toMatchObject({
+        size: [240, 120],
+        rootBackground: 'rgba(0, 0, 0, 0)',
+        bodyBackground: 'magenta',
       })
     } else if (kind === 'body-hidden') {
       expect(result.bodyCallback.bodyOverflowY).toBe('scroll')

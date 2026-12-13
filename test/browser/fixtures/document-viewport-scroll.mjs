@@ -24,6 +24,14 @@ const row = `
   </main>
 `
 
+const grid = `
+  <main style="width:450px;height:320px;position:relative;background:#3a60a3">
+    <div style="position:absolute;top:68px;left:0;width:450px;height:35px;background:#087a58"></div>
+    <div style="position:absolute;top:0;left:93px;width:20px;height:320px;background:#ccc300"></div>
+  </main>
+  <div style="position:fixed;bottom:9px;right:7px;width:17px;height:11px;background:#c23a04"></div>
+`
+
 function compareContent(native, exported, contentWidth, contentHeight, corner) {
   // The Linux WebKit 27.2 viewport screenshot can darken its first pixel.
   // Ignore that native screenshot correction only when the exported pixel is
@@ -87,13 +95,17 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     frame.addEventListener('load', resolve, { once: true }),
   )
   const horizontal = kind === 'horizontal'
+  const bothAxes = kind === 'both-axes'
+  const frameBackdrop = [37, 29, 61, 255]
+  if (bothAxes) frame.style.backgroundColor = 'rgb(37, 29, 61)'
   const bodyOverflow =
     kind === 'body-hidden' ? 'overflow:hidden!important;height:80px' : ''
   frame.srcdoc = `<!doctype html><meta charset="utf-8"><style>
     ${bodyOverflow ? 'html{overflow:visible!important}' : ''}
     body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow}}
+    ${bothAxes ? '::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-corner{background:#94469f}' : ''}
     ${scrollbar}
-  </style>${horizontal ? row : bodyContent}`
+  </style>${bothAxes ? grid : horizontal ? row : bodyContent}`
   document.body.append(frame)
   const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
   const dimensions = { width, height }
@@ -103,7 +115,10 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     const view = frame.contentWindow
     const doc = frame.contentDocument
     const source = doc.documentElement
-    const requestedOffsets = horizontal ? [45, 0] : [0, 55]
+    const requestedOffsets = [
+      horizontal || bothAxes ? 45 : 0,
+      horizontal ? 0 : 55,
+    ]
     view.scrollTo(...requestedOffsets)
     await new Promise((resolve) =>
       view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)),
@@ -129,29 +144,72 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
     ) {
       throw Error('Viewport fixture dimensions changed during capture')
     }
+    const { clientWidth, clientHeight } = source
     const supportsLegacy = view.CSS.supports('selector(::-webkit-scrollbar)')
     const expectedScrollbar =
       supportsLegacy &&
       (horizontal
-        ? source.clientHeight === height - 8
-        : kind === 'styled' && source.clientWidth === width - 10)
+        ? clientHeight === height - 8
+        : (kind === 'styled' || bothAxes) && clientWidth === width - 10)
+    const expectedHorizontalScrollbar =
+      bothAxes && supportsLegacy && clientHeight === height - 8
+    const expectedCorner = expectedHorizontalScrollbar && expectedScrollbar
+    // Some WebKit screenshot paths expose the enclosing frame's backdrop in
+    // place of viewport scrollbar layers. Compare the whole frame whenever a
+    // gutter contains real paint.
+    let nativeGutterPixels = 0
+    if (bothAxes) {
+      for (let y = 0; y < height; y++) {
+        for (let x = y < clientHeight ? clientWidth : 0; x < width; x++) {
+          const rgba = (y * width + x) * 4
+          if (
+            native.data[rgba + 3] !== 0 &&
+            frameBackdrop.some(
+              (value, index) => native.data[rgba + index] !== value,
+            )
+          ) {
+            nativeGutterPixels++
+          }
+        }
+      }
+    }
+    const compareWidth = nativeGutterPixels ? width : clientWidth
+    const compareHeight = nativeGutterPixels ? height : clientHeight
     // The viewport background is the body's solid color. In the horizontal
     // fixture the blue first column still covers the corner after scrolling.
-    const corner = horizontal ? [0, 0, 255, 255] : [221, 238, 136, 255]
+    const corner = bothAxes
+      ? [58, 96, 163, 255]
+      : horizontal
+        ? [0, 0, 255, 255]
+        : [221, 238, 136, 255]
     const track = horizontal ? [2, 115] : [235, 2]
     const thumb = horizontal ? [55, 115] : [235, 55]
+    const scrollbarPixels = (image) => ({
+      paintedTrack: expectedScrollbar ? pixel(image, ...track) : null,
+      paintedThumb: expectedScrollbar ? pixel(image, ...thumb) : null,
+      paintedHorizontalTrack: expectedHorizontalScrollbar
+        ? pixel(image, 2, 115)
+        : null,
+      paintedHorizontalThumb: expectedHorizontalScrollbar
+        ? pixel(image, 65, 115)
+        : null,
+      paintedCorner: expectedCorner ? pixel(image, 235, 115) : null,
+    })
     const result = {
       offsets,
       differentChannels: compareContent(
         native,
         exported,
-        source.clientWidth,
-        source.clientHeight,
+        compareWidth,
+        compareHeight,
         corner,
       ),
       expectedScrollbar,
-      paintedTrack: expectedScrollbar ? pixel(exported, ...track) : null,
-      paintedThumb: expectedScrollbar ? pixel(exported, ...thumb) : null,
+      expectedHorizontalScrollbar,
+      expectedCorner,
+      nativeGutterPixels,
+      nativeCorner: bothAxes ? pixel(native, 235, 115) : null,
+      ...scrollbarPixels(exported),
       sourceUnchanged: false,
     }
     // Omit both dimensions and each axis in turn at the public entry point.
@@ -168,18 +226,9 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
         return {
           size: [image.width, image.height],
           differentChannels: matchesSize
-            ? compareContent(
-                native,
-                image,
-                source.clientWidth,
-                source.clientHeight,
-                corner,
-              )
+            ? compareContent(native, image, compareWidth, compareHeight, corner)
             : null,
-          paintedTrack:
-            matchesSize && expectedScrollbar ? pixel(image, ...track) : null,
-          paintedThumb:
-            matchesSize && expectedScrollbar ? pixel(image, ...thumb) : null,
+          ...(matchesSize ? scrollbarPixels(image) : {}),
         }
       }),
     )
@@ -204,6 +253,16 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
           root.style.overflowY = 'scroll'
           root.style.backgroundColor = 'cyan'
         },
+      })
+      result.plugin = await captureStyles(renderer, source, {
+        plugins: [
+          {
+            name: 'replace-body-background',
+            transformClone({ root }) {
+              root.querySelector('body').style.backgroundColor = 'magenta'
+            },
+          },
+        ],
       })
     } else if (kind === 'body-hidden') {
       result.bodyCallback = await captureStyles(renderer, source, {

@@ -87,19 +87,9 @@ export function prepareDocumentViewport(
     return
   }
 
-  // A document scrollport and a standalone scrolling box disagree on the
-  // position of the second scrollbar in some engines. Keep two-axis documents
-  // on their existing path until the two gutters can be represented faithfully.
   const scrollHeight = readDOMProperty(source, 'scrollHeight')
   const scrollsVertically =
     scrollHeight > readDOMProperty(source, 'clientHeight')
-  if (
-    readDOMProperty(source, 'scrollWidth') >
-      readDOMProperty(source, 'clientWidth') &&
-    scrollsVertically
-  ) {
-    return
-  }
 
   // Browsers propagate the body's overflow to a visible document root. The
   // cloned HTML is inside an SVG and has no viewport to receive those values.
