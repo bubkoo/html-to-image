@@ -19,7 +19,8 @@ const referenceSourceHead = sourceScope === 'current' ? head : original
 const parents = [
   ...git('cat-file', '-p', 'HEAD').matchAll(/^parent ([0-9a-f]{40})$/gm),
 ].map((match) => match[1])
-if (process.env.GITHUB_SHA) assert.equal(head, process.env.GITHUB_SHA)
+if (sourceScope === 'current' || process.env.GITHUB_SHA)
+  assert.equal(head, process.env.GITHUB_SHA)
 if (process.env.GITHUB_EVENT_NAME === 'pull_request') {
   assert.equal(
     process.env.WITNESS_BASE_SHA,

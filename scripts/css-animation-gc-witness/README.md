@@ -22,4 +22,4 @@ Snapshots and Debugger wrappers/DevTools registration can alter the graph. This 
 
 The workflow restores the exact original archive in an `always()` step and uploads the restoration receipt alongside the original test exit code/log. If a worker is forcibly lost, neither that step nor an in-process `finally` can promise completion; this is why the cache is job-owned. Standard `ci.yml` and all production sources are unchanged.
 
-The identity recorder accepts only the historical `b4d8e74568791e76045f9f0542d3abd0bd2444c9` production source. A dispatch against newer master source is rejected before the experiment. Updating this identity would be a new experiment; historical results do not validate the integrated master.
+The default `source_scope=historical` requires the production tree at `b4d8e74568791e76045f9f0542d3abd0bd2444c9`. Select `source_scope=current` when dispatching a separate experiment on master. The recorder requires the exact workflow SHA in current mode and verifies the tracked source bytes before and after the experiment. Each receipt names its scope and reference commit.
