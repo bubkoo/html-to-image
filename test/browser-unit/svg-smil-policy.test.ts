@@ -4,6 +4,7 @@ import {
   detectExternalConstantFillSet,
   hasExternalConstantFillSet,
   safeConstantFillDependency,
+  svgIgnoresDashedClickTiming,
 } from '../../src/svg-smil-policy'
 import {
   createSVGStyleEnvironment,
@@ -79,10 +80,12 @@ test('the dedicated trusted probe preserves its script-disabled sandbox', async 
     environment = createSVGStyleEnvironment(document)
   try {
     const target = await environment.getDocument(true)
-    if (isMeasuredSafari())
+    if (isMeasuredSafari()) {
       expect(
         typeof (await detectExternalConstantFillSet(target, () => {})),
       ).toBe('boolean')
+      expect(svgIgnoresDashedClickTiming(target)).toBe(true)
+    }
     expect(
       (target.defaultView!.frameElement as HTMLIFrameElement).getAttribute(
         'sandbox',
@@ -241,26 +244,12 @@ test('qualified implicit-parent constant pattern sets remain unchanged while unk
   const doc = parse(xml),
     before = doc.documentElement.outerHTML
   expect(safeConstantFillDependency(doc, 'paint')).toBe(false)
-  expect(
-    safeConstantFillDependency(
-      doc,
-      'paint',
-      isMeasuredSafari('Unknown', 'Unknown'),
-    ),
-  ).toBe(false)
-  expect(safeConstantFillDependency(doc, 'paint', true)).toBe(true)
+  expect(safeConstantFillDependency(doc, 'paint', 'constant')).toBe(true)
   expect(doc.documentElement.outerHTML).toBe(before)
   const dormant = parse(xml.replace('begin="0s"', 'begin="indefinite"'))
   const dormantBefore = dormant.documentElement.outerHTML
   expect(safeConstantFillDependency(dormant, 'paint')).toBe(false)
-  expect(safeConstantFillDependency(dormant, 'paint', true)).toBe(true)
-  expect(
-    safeConstantFillDependency(
-      dormant,
-      'paint',
-      isMeasuredSafari('Unknown', 'Unknown'),
-    ),
-  ).toBe(false)
+  expect(safeConstantFillDependency(dormant, 'paint', 'constant')).toBe(true)
   expect(dormant.documentElement.outerHTML).toBe(dormantBefore)
   const unknown = [
     xml.replace('begin="0s"', 'begin="1s"'),
@@ -289,7 +278,33 @@ test('qualified implicit-parent constant pattern sets remain unchanged while unk
   unknown.forEach((value) => {
     const input = parse(value),
       literal = input.documentElement.outerHTML
-    expect(safeConstantFillDependency(input, 'paint', true), value).toBe(false)
+    expect(safeConstantFillDependency(input, 'paint', 'constant'), value).toBe(false)
     expect(input.documentElement.outerHTML).toBe(literal)
   })
+})
+
+test('the observed parser permits an unresolved self click only when the dependency is isolated', () => {
+  const xml =
+    '<svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paint" width="1" height="1"><rect id="target-a" width="1" height="1" fill="green"><set attributeName="fill" to="blue" begin="target-a.click"/></rect></pattern></defs></svg>'
+  const doc = parse(xml)
+  const before = doc.documentElement.outerHTML
+  expect(safeConstantFillDependency(doc, 'paint', 'constant')).toBe(false)
+  expect(safeConstantFillDependency(doc, 'paint', 'ignores-dashed-click')).toBe(true)
+  expect(doc.documentElement.outerHTML).toBe(before)
+
+  const controls = [
+    xml.replace('target-a.click', 'target-a.click+0s'),
+    xml.replace('target-a.click', 'other-target.click'),
+    xml.replace('target-a.click', 'target-a.click;0s'),
+    xml.replace('target-a.click', 'target-a.click-0s'),
+    xml.replace('target-a.click', 'click'),
+    xml.replace('</defs>', '<rect id="target-a"/></defs>'),
+    xml.replace('<set ', '<set id="starts-manually" '),
+  ]
+  controls.forEach((input) =>
+    expect(
+      safeConstantFillDependency(parse(input), 'paint', 'ignores-dashed-click'),
+      input,
+    ).toBe(false),
+  )
 })

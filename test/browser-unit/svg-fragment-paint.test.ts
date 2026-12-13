@@ -114,6 +114,7 @@ test.each([
         'external-smil-dependency',
         'external-smil-dependency-timed',
         'external-smil-dependency-event',
+        'external-smil-dependency-valid-event',
       ]
     : []),
 ])(
@@ -138,7 +139,7 @@ test.each([
       },
     )
     expect(result.sourceUnchanged).toBe(true)
-    if (kind === fixture.eventPaintCase)
+    if (kind === fixture.validEventPaintCase)
       expect(result.differentChannels).toBe(800)
     else expect(result.differentChannels).toBe(0)
   },

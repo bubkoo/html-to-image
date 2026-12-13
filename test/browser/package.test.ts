@@ -1875,7 +1875,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
     rows.forEach((row) => {
       expect(row.sourceUnchanged).toBe(true)
-      if (row.kind === 'external-smil-dependency-event')
+      if (row.kind === 'external-smil-dependency-valid-event')
         expect(row.differentChannels).toBe(800)
       else expect(row.differentChannels).toBe(0)
     })

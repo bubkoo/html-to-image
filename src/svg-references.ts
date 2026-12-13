@@ -31,6 +31,8 @@ import {
   detectExternalConstantFillSet,
   hasExternalConstantFillSet,
   safeConstantFillDependency,
+  svgIgnoresDashedClickTiming,
+  type SVGPatternSetPolicy,
 } from './svg-smil-policy.js'
 import { supportedSafari272 } from './webkit-fractional-grid.js'
 
@@ -153,7 +155,7 @@ class SVGReferenceState {
   definitions?: SVGDefsElement
   stylePolicy?: Promise<SVGStylePolicy | undefined>
   stylesheetPaintPolicy?: Promise<boolean | undefined>
-  externalSetPaint?: Promise<boolean | undefined>
+  externalSetPaint?: Promise<SVGPatternSetPolicy | undefined>
   styledScopes = new Map<string, Scope>()
   fragmentRoots = new WeakMap<Node, number>()
   activeUses = new Map<string, Element>()
@@ -601,13 +603,17 @@ async function runSVGReferences(state: SVGReferenceState) {
       )
       try {
         const measure = state.afterAwait(await probe.getDocument(true))
-        return state.afterAwait(
+        const appliesExternalSet = state.afterAwait(
           await detectExternalConstantFillSet(
             measure,
             () => state.check(),
             task?.context.signal,
           ),
         )
+        if (appliesExternalSet) return undefined
+        return svgIgnoresDashedClickTiming(measure)
+          ? 'ignores-dashed-click'
+          : 'constant'
       } finally {
         probe.dispose()
       }
@@ -627,17 +633,17 @@ async function runSVGReferences(state: SVGReferenceState) {
     return state.externalSetPaint
   }
 
+  const mayUseInactiveFill = (original: Element, scope: Scope) =>
+    scope.external &&
+    scope.stylePolicy?.relativePaint === 'file' &&
+    supportedSafari272() &&
+    !CSS.supports('-webkit-touch-callout', 'none') &&
+    hasExternalConstantFillSet(original, state.scopeRoot(scope))
+
   const inactiveFillDependenciesSafe = async (
     original: Element,
     scope: Scope,
   ) => {
-    const root = state.scopeRoot(scope)
-    if (
-      !scope.external ||
-      scope.stylePolicy?.relativePaint !== 'file' ||
-      !hasExternalConstantFillSet(original, root)
-    )
-      return false
     const dependencies = new Map<string, Set<string>>()
     const nodes = [
       original,
@@ -673,10 +679,8 @@ async function runSVGReferences(state: SVGReferenceState) {
       })
     })
     if (!valid || dependencies.size === 0) return false
-    if (state.afterAwait(await nativeExternalSetPaint()) !== false) return false
-    // The probe measures a set attached to the external symbol. An implicit
-    // set in a separate pattern resource has only been verified in Safari 27.2.
-    const allowPatternSet = supportedSafari272()
+    const patternSets = state.afterAwait(await nativeExternalSetPaint())
+    if (!patternSets) return false
     const qualified = state.afterAwait(
       await Promise.all(
         Array.from(dependencies, async ([url, ids]) => {
@@ -698,7 +702,7 @@ async function runSVGReferences(state: SVGReferenceState) {
                 safeConstantFillDependency(
                   paint as Document | Element,
                   id,
-                  allowPatternSet,
+                  patternSets,
                 )
               )
             })
@@ -839,7 +843,9 @@ async function runSVGReferences(state: SVGReferenceState) {
           (node) => baseFor(node, scope),
           scope.url,
           nativeStylesheetPaintPolicy,
-          state.afterAwait(await inactiveFillDependenciesSafe(original, scope)),
+          mayUseInactiveFill(original, scope)
+            ? state.afterAwait(await inactiveFillDependenciesSafe(original, scope))
+            : false,
         ),
       )
     }

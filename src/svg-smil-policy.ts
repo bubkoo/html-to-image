@@ -10,6 +10,9 @@ import { uuid } from './util.js'
 const namespace = 'http://www.w3.org/2000/svg'
 const animations =
   'animate,animateColor,animateTransform,animateMotion,set,discard,mpath'
+const dashedSelfClick = /^[A-Za-z_][\w]*-[\w-]+\.click$/
+
+export type SVGPatternSetPolicy = 'constant' | 'ignores-dashed-click'
 
 // Only this authored sibling set has a matching native capability probe.
 export function hasExternalConstantFillSet(
@@ -75,7 +78,7 @@ export function hasExternalConstantFillSet(
 export function safeConstantFillDependency(
   root: Document | Element,
   id: string,
-  allowImplicitConstantSet = false,
+  patternSets?: SVGPatternSetPolicy,
 ): boolean {
   if (
     readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE &&
@@ -129,9 +132,12 @@ export function safeConstantFillDependency(
           if (readDOMProperty(attribute, 'namespaceURI')) return true
           if (key === 'id') return !/^[A-Za-z_][\w.-]*$/.test(value)
           if (key === 'attributeName') return value !== 'fill'
-          // No ID/href/script/event/sync target can start an indefinite set
-          // in this self-contained resource. Keep its declaration untouched.
-          if (key === 'begin') return value !== '0s' && value !== 'indefinite'
+          if (key === 'begin')
+            return (
+              value !== '0s' &&
+              value !== 'indefinite' &&
+              !(patternSets === 'ignores-dashed-click' && dashedSelfClick.test(value))
+            )
           if (key === 'fill' || key === 'to')
             return !['red', 'green', 'blue', 'black', 'white'].includes(value)
           if (key === 'patternUnits' || key === 'patternContentUnits')
@@ -156,19 +162,86 @@ export function safeConstantFillDependency(
     (element) => readDOMProperty(element, 'localName') === 'set',
   )
   if (!sets.length) return true
-  if (!allowImplicitConstantSet || sets.length !== 1) return false
+  if (!patternSets || sets.length !== 1) return false
   const set = sets[0],
     parent = readDOMProperty(set, 'parentElement')
-  return (
-    !!parent &&
-    readDOMProperty(parent, 'localName') === 'rect' &&
-    readDOMProperty(parent, 'parentElement') === targets[0] &&
-    readDOMProperty(readDOMProperty(set, 'childNodes'), 'length') === 0 &&
+  if (
+    !parent ||
+    readDOMProperty(parent, 'localName') !== 'rect' ||
+    readDOMProperty(parent, 'parentElement') !== targets[0] ||
+    readDOMProperty(readDOMProperty(set, 'childNodes'), 'length') !== 0 ||
     copyDOMCollection(readDOMProperty(set, 'attributes'))
       .map((attribute) => readDOMProperty(attribute, 'name'))
       .sort()
-      .join(',') === 'attributeName,begin,to'
+      .join(',') !== 'attributeName,begin,to'
   )
+    return false
+  const begin = readDOMMethod(set, 'getAttribute')('begin') || ''
+  if (!dashedSelfClick.test(begin)) return true
+  const eventTarget = begin.slice(0, -'.click'.length)
+  return (
+    readDOMMethod(parent, 'getAttribute')('id') === eventTarget &&
+    elements.filter((element) => readDOMMethod(element, 'getAttribute')('id') === eventTarget).length === 1
+  )
+}
+
+/** Compare the same event-base syntax with and without an explicit offset. */
+export function svgIgnoresDashedClickTiming(document: Document): boolean {
+  const view = readDocumentProperty(document, 'defaultView')
+  if (!view) return false
+  const create = readDocumentMethod(document, 'createElementNS')
+  const svg = create(namespace, 'svg')
+  const target = (suffix: string, offset: string) => {
+    const id = 'timing-' + uuid() + '-' + suffix
+    const rect = create(namespace, 'rect')
+    const animation = create(namespace, 'set') as SVGAnimationElement
+    const setRect = readDOMMethod(rect, 'setAttribute')
+    setRect('id', id)
+    setRect('width', '2')
+    setRect('height', '2')
+    setRect('fill', 'green')
+    const setTiming = readDOMMethod(animation, 'setAttribute')
+    setTiming('attributeName', 'fill')
+    setTiming('to', 'blue')
+    setTiming('begin', id + '.click' + offset)
+    setTiming('dur', '10s')
+    readDOMMethod(rect, 'append')(animation)
+    return { rect, animation }
+  }
+  const dashed = target('plain', '')
+  const control = target('offset', '+0s')
+  const color = (rect: Element) =>
+    readDOMMethod(readDOMMethod(view, 'getComputedStyle')(rect), 'getPropertyValue')('fill')
+  readDOMMethod(svg, 'append')(dashed.rect, control.rect)
+  try {
+    readDOMMethod(readDocumentProperty(document, 'documentElement'), 'append')(svg)
+    readDOMMethod(svg, 'pauseAnimations')()
+    readDOMMethod(svg, 'setCurrentTime')(1)
+    if (
+      color(dashed.rect) !== 'rgb(0, 128, 0)' ||
+      color(control.rect) !== 'rgb(0, 128, 0)'
+    )
+      return false
+    readDOMMethod(dashed.rect, 'dispatchEvent')(new MouseEvent('click', { bubbles: true }))
+    readDOMMethod(control.rect, 'dispatchEvent')(new MouseEvent('click', { bubbles: true }))
+    readDOMMethod(svg, 'setCurrentTime')(2)
+    if (
+      color(dashed.rect) !== 'rgb(0, 128, 0)' ||
+      color(control.rect) !== 'rgb(0, 0, 255)' ||
+      readDOMMethod(control.animation, 'getStartTime')() !== 1
+    )
+      return false
+    try {
+      readDOMMethod(dashed.animation, 'getStartTime')()
+      return false
+    } catch (error) {
+      return (error as DOMException).name === 'InvalidStateError'
+    }
+  } catch {
+    return false
+  } finally {
+    readDOMMethod(svg, 'remove')()
+  }
 }
 
 // Use a dedicated trusted measurement document. It receives synthetic SVG only.
