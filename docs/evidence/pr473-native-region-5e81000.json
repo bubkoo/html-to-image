@@ -1,0 +1,373 @@
+{
+  "pr": "https://github.com/bubkoo/html-to-image/pull/473",
+  "testedMaster": "5e810005af33b9d3ead37235018ea6f1ce079ba8",
+  "testedTree": "4c6e33eb2760829e5585efd337d327460ae71755",
+  "builtUMDSHA256": "141d3fe582861b7a98ce811e5e1e623c3700ad64c36cb9505c4b69ff44acc926",
+  "browsers": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "historicalPR": {
+    "head": "0b677d591b33c4a92d854095e6935bba0db34ce3",
+    "bundleSHA256": "b46d9912948b3870c9d8a16263a9cdc4c87f2a49d1e827511dd857472117946b",
+    "contentCSSPixels": [
+      1024,
+      18000
+    ],
+    "allThreeEnginePageSizes": [
+      [
+        1024,
+        16384
+      ],
+      [
+        1024,
+        1616
+      ]
+    ],
+    "bothDrawCallsDecodeWholeSVG": true,
+    "allEngineFrameBoundaryColorControlsPassed": true
+  },
+  "sameFullSVGColdRegionSampling": {
+    "reference": "Each cold candidate decodes a unique same-size SVG URL before preparing the whole-image reference. Region result dimensions do not establish the size of the internal surface.",
+    "sourceSize": [
+      262,
+      214
+    ],
+    "outputRegionSize": [
+      131,
+      107
+    ],
+    "allSourceRectangleAndDestinationClipResultsEqual": true,
+    "engineResults": {
+      "chromium": [
+        {
+          "fixture": "opaque-css",
+          "pixelRatio": 1,
+          "cropDifferentChannelsAcrossFourRegions": 37888
+        },
+        {
+          "fixture": "opaque-css",
+          "pixelRatio": 2,
+          "cropDifferentChannelsAcrossFourRegions": 37920
+        },
+        {
+          "fixture": "translucent-css",
+          "pixelRatio": 1,
+          "cropDifferentChannelsAcrossFourRegions": 37957
+        },
+        {
+          "fixture": "translucent-css",
+          "pixelRatio": 2,
+          "cropDifferentChannelsAcrossFourRegions": 37921
+        }
+      ],
+      "firefox": [
+        {
+          "fixture": "opaque-css",
+          "pixelRatio": 1,
+          "cropDifferentChannelsAcrossFourRegions": 0
+        },
+        {
+          "fixture": "opaque-css",
+          "pixelRatio": 2,
+          "cropDifferentChannelsAcrossFourRegions": 0
+        },
+        {
+          "fixture": "translucent-css",
+          "pixelRatio": 1,
+          "cropDifferentChannelsAcrossFourRegions": 0
+        },
+        {
+          "fixture": "translucent-css",
+          "pixelRatio": 2,
+          "cropDifferentChannelsAcrossFourRegions": 0
+        }
+      ],
+      "webkit": [
+        {
+          "fixture": "opaque-css",
+          "pixelRatio": 1,
+          "cropDifferentChannelsAcrossFourRegions": 36359
+        },
+        {
+          "fixture": "opaque-css",
+          "pixelRatio": 2,
+          "cropDifferentChannelsAcrossFourRegions": 122801
+        },
+        {
+          "fixture": "translucent-css",
+          "pixelRatio": 1,
+          "cropDifferentChannelsAcrossFourRegions": 55122
+        },
+        {
+          "fixture": "translucent-css",
+          "pixelRatio": 2,
+          "cropDifferentChannelsAcrossFourRegions": 188111
+        }
+      ]
+    }
+  },
+  "flatContentRSSComparison": {
+    "engineAndBrowserDifferenceScope": "Fresh browser per run. Sum of ps RSS of confirmed Node descendants, sampled about every 35 ms plus the ps call. Subtract median after capture/clone preparation for region controls and before old toCanvasList for the legacy run. Shared pages may be counted twice, brief peaks can be missed, and processes outside the descendant tree are not measured.",
+    "sourceCSSPixels": [
+      1024,
+      18000
+    ],
+    "sourceNodes": 900,
+    "regionOriginCSSPixels": [
+      0,
+      17476
+    ],
+    "comparisons": {
+      "chromium": {
+        "fullSVGDraws": [
+          [
+            1024,
+            18000
+          ],
+          [
+            1024,
+            18000
+          ]
+        ],
+        "boundedSVGDraws": [
+          [
+            1024,
+            500
+          ],
+          [
+            1024,
+            500
+          ]
+        ],
+        "comparedRegionPixels": [
+          1024,
+          500
+        ],
+        "differingChannelsAllRegionRuns": 0,
+        "full-svg-cropObservedDeltaMiB": [
+          47.03,
+          65.4
+        ],
+        "bounded-svgObservedDeltaMiB": [
+          94.8,
+          68.78
+        ]
+      },
+      "firefox": {
+        "fullSVGDraws": [
+          [
+            1024,
+            18000
+          ],
+          [
+            1024,
+            18000
+          ]
+        ],
+        "boundedSVGDraws": [
+          [
+            1024,
+            500
+          ],
+          [
+            1024,
+            500
+          ]
+        ],
+        "comparedRegionPixels": [
+          1024,
+          500
+        ],
+        "differingChannelsAllRegionRuns": 0,
+        "full-svg-cropObservedDeltaMiB": [
+          132.9,
+          133.48
+        ],
+        "bounded-svgObservedDeltaMiB": [
+          129.09,
+          130.23
+        ]
+      },
+      "webkit": {
+        "fullSVGDraws": [
+          [
+            1024,
+            18000
+          ],
+          [
+            1024,
+            18000
+          ]
+        ],
+        "boundedSVGDraws": [
+          [
+            1024,
+            500
+          ],
+          [
+            1024,
+            500
+          ]
+        ],
+        "comparedRegionPixels": [
+          1024,
+          500
+        ],
+        "differingChannelsAllRegionRuns": 0,
+        "memoryScope": "The WebContent XPC processes were absent from the observed process trees."
+      }
+    }
+  },
+  "desktopWebKitNativeDOMFactors": {
+    "reference": "Exact stable native WebKit screenshot against production and in-probe SVG-only variants. Manual variants do not change library output.",
+    "reproductions": [
+      {
+        "fixture": "opaque-css",
+        "ratio": 1,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 2460,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": null,
+        "bothControlsDifferences": null
+      },
+      {
+        "fixture": "translucent-css",
+        "ratio": 1,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 2542,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": null,
+        "bothControlsDifferences": null
+      },
+      {
+        "fixture": "solid-round",
+        "ratio": 1,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 2552,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": null,
+        "bothControlsDifferences": null
+      },
+      {
+        "fixture": "solid-round-fractional",
+        "ratio": 1,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 2552,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": null,
+        "bothControlsDifferences": null
+      },
+      {
+        "fixture": "solid-square-fractional",
+        "ratio": 1,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 0,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": null,
+        "bothControlsDifferences": null
+      },
+      {
+        "fixture": "opaque-square",
+        "ratio": 1,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 0,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": null,
+        "bothControlsDifferences": null
+      },
+      {
+        "fixture": "opaque-square-fractional",
+        "ratio": 1,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 0,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": null,
+        "bothControlsDifferences": null
+      },
+      {
+        "fixture": "translucent-square-fractional",
+        "ratio": 1,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 0,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": null,
+        "bothControlsDifferences": null
+      },
+      {
+        "fixture": "opaque-css",
+        "ratio": 2,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 246808,
+        "physicalRadiusLonghandControlDifferences": 238817,
+        "privateDensityControlDifferences": 9486,
+        "bothControlsDifferences": 0
+      },
+      {
+        "fixture": "translucent-css",
+        "ratio": 2,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 328591,
+        "physicalRadiusLonghandControlDifferences": 320641,
+        "privateDensityControlDifferences": 9598,
+        "bothControlsDifferences": 0
+      },
+      {
+        "fixture": "solid-round",
+        "ratio": 2,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 9778,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": 9778,
+        "bothControlsDifferences": 0
+      },
+      {
+        "fixture": "solid-round-fractional",
+        "ratio": 2,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 11962,
+        "physicalRadiusLonghandControlDifferences": 4061,
+        "privateDensityControlDifferences": 9778,
+        "bothControlsDifferences": 0
+      },
+      {
+        "fixture": "solid-square-fractional",
+        "ratio": 2,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 2912,
+        "physicalRadiusLonghandControlDifferences": 2912,
+        "privateDensityControlDifferences": 0,
+        "bothControlsDifferences": 0
+      },
+      {
+        "fixture": "opaque-square",
+        "ratio": 2,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 0,
+        "physicalRadiusLonghandControlDifferences": 0,
+        "privateDensityControlDifferences": 0,
+        "bothControlsDifferences": 0
+      },
+      {
+        "fixture": "opaque-square-fractional",
+        "ratio": 2,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 241325,
+        "physicalRadiusLonghandControlDifferences": 241325,
+        "privateDensityControlDifferences": 0,
+        "bothControlsDifferences": 0
+      },
+      {
+        "fixture": "translucent-square-fractional",
+        "ratio": 2,
+        "nativeScreenshotRepeatDifferences": 0,
+        "masterDifferences": 324520,
+        "physicalRadiusLonghandControlDifferences": 324520,
+        "privateDensityControlDifferences": 0,
+        "bothControlsDifferences": 0
+      }
+    ]
+  },
+  "sourceReceiptSHA256": "329fbda86318b1c8fbeb703cd9a4a883ae95d17234703223a4da907625b353a5"
+}

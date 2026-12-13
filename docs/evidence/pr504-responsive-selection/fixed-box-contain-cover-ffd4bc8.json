@@ -1,0 +1,158 @@
+{
+  "head": "ffd4bc8c78c13b0cc9a1b51d6dedcf76255a0125",
+  "tree": "a4cf53dfa936a05a234a180f39055721fb5f8442",
+  "base": "5e810005af33b9d3ead37235018ea6f1ce079ba8",
+  "candidateUMDSHA256": "582a8440a724624dd1a5d3b971b785255ce2a51437b69a58e4f6ce4946f20de2",
+  "baselineUMDSHA256": "141d3fe582861b7a98ce811e5e1e623c3700ad64c36cb9505c4b69ff44acc926",
+  "sourceSelectedModes": {
+    "beforePassed": 60,
+    "beforeFailed": 6,
+    "candidatePassed": 66
+  },
+  "buildSelectedModes": {
+    "engineFormatPairsBeforeFailed": 6,
+    "engineFormatPairsCandidatePassed": 6,
+    "modesPerPair": 22
+  },
+  "rawDesktopCasesByEngine": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "cases": 12,
+      "oldCandidateSelected": 0,
+      "newCandidateSelected": 12,
+      "newNativeExact": 12,
+      "eagerNativeControlExact": 12,
+      "newLoopbackHTTPCORSPositiveAndDeniedTests": 4,
+      "unchangedCaptureGuardPairs": 8,
+      "rasterDifferences": []
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "cases": 12,
+      "oldCandidateSelected": 0,
+      "newCandidateSelected": 12,
+      "newNativeExact": 10,
+      "eagerNativeControlExact": 12,
+      "newLoopbackHTTPCORSPositiveAndDeniedTests": 4,
+      "unchangedCaptureGuardPairs": 8,
+      "rasterDifferences": [
+        {
+          "fit": "contain",
+          "textured": true,
+          "dpr": 1,
+          "distinctPixels": 1352,
+          "distinctChannels": 4010,
+          "maxDelta": 108
+        },
+        {
+          "fit": "cover",
+          "textured": true,
+          "dpr": 1,
+          "distinctPixels": 2444,
+          "distinctChannels": 7195,
+          "maxDelta": 75
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "cases": 12,
+      "oldCandidateSelected": 0,
+      "newCandidateSelected": 12,
+      "newNativeExact": 4,
+      "eagerNativeControlExact": 12,
+      "newLoopbackHTTPCORSPositiveAndDeniedTests": 4,
+      "unchangedCaptureGuardPairs": 8,
+      "rasterDifferences": [
+        {
+          "fit": "contain",
+          "textured": true,
+          "dpr": 1,
+          "distinctPixels": 1352,
+          "distinctChannels": 3983,
+          "maxDelta": 112
+        },
+        {
+          "fit": "cover",
+          "textured": true,
+          "dpr": 1,
+          "distinctPixels": 2439,
+          "distinctChannels": 6599,
+          "maxDelta": 32
+        },
+        {
+          "fit": "contain",
+          "textured": false,
+          "dpr": 2,
+          "distinctPixels": 104,
+          "distinctChannels": 208,
+          "maxDelta": 255
+        },
+        {
+          "fit": "contain",
+          "textured": true,
+          "dpr": 2,
+          "distinctPixels": 5506,
+          "distinctChannels": 18031,
+          "maxDelta": 211
+        },
+        {
+          "fit": "cover",
+          "textured": true,
+          "dpr": 2,
+          "distinctPixels": 9776,
+          "distinctChannels": 32381,
+          "maxDelta": 139
+        },
+        {
+          "fit": "contain",
+          "textured": false,
+          "dpr": 3,
+          "distinctPixels": 156,
+          "distinctChannels": 312,
+          "maxDelta": 255
+        },
+        {
+          "fit": "contain",
+          "textured": true,
+          "dpr": 3,
+          "distinctPixels": 12314,
+          "distinctChannels": 39973,
+          "maxDelta": 212
+        },
+        {
+          "fit": "cover",
+          "textured": true,
+          "dpr": 3,
+          "distinctPixels": 21996,
+          "distinctChannels": 71941,
+          "maxDelta": 107
+        }
+      ]
+    }
+  ],
+  "desktopWebKitDPR3PhonePreflight": {
+    "webkit": "27.2",
+    "cases": 3,
+    "candidateExact": 3,
+    "baselineExpectedFailures": 2,
+    "baselineNegativeExact": 1,
+    "receiptSHA256": "a42efcb8e88faea2a8269cd320d0e032c656df4ea5f5327ab502a23eac830002",
+    "runnerSHA256": "ca2380df78e9e602a06ac12cd1741b229df209d38815c150f37c0f3992847dcb"
+  },
+  "physicalDeviceRun": false,
+  "evidenceSHA256": {
+    "object-fit-before.json": "ff74d41ffbc5d500daf70ab4af3de150d456891dc7ea745ae9b87135d7f38231",
+    "object-fit-receipt.json": "6496ea3c3f26d579fa3f7708577a1b407110d84b0024816b89821b6cb3db6b85",
+    "scope-controls-receipt.json": "d36de1739502ae23f6d08ea95b7911c30d576d05744f8cafeb11880f507f359d",
+    "device/desktop-preflight.json": "a42efcb8e88faea2a8269cd320d0e032c656df4ea5f5327ab502a23eac830002",
+    "device/manifest.json": "d1c84e86b063b67d6852a0ea6b22c9c24ef3d9a6e20687c0204a3d1bf092e72b"
+  },
+  "scope": "Fixed copied boxes in ordinary flow. Native responsive candidate selection for contain and cover. Source markup, callbacks, resource fetch policy, density-sensitive modes and non-fixed copied layouts are checked separately.",
+  "scopeControlsSHA256": "d36de1739502ae23f6d08ea95b7911c30d576d05744f8cafeb11880f507f359d",
+  "sourceReceiptSHA256": "bca440698ee9cd96ff9826e7abc05e14554d49c8597990086c5e79f1dc5f91b0",
+  "remainingCoverage": "范围为普通流固定盒的候选选择。半透明纹理与 WebKit 分数落点仍有栅格差异，固有尺寸敏感的模式继续用既有路径。桌面 DPR3 为手机回归预演。"
+}

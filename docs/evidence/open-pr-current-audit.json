@@ -298,7 +298,8 @@
         "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json",
         "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json"
       ],
-      "remainingBoundary": "#680 的真实 iPhone 四项离线和两项 HTTP/CORS 验证通过。WebKit 的 sizes=auto 在克隆回调中仍有同公开读数、不同内在宽度的反例。准确密度的手写 foreignObject 仍复现内部颜色采样差异。"
+      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。ffd4bc8 验证普通流固定 contain/cover 盒的选图缺口。36 组均嵌入当前候选，26 组整图零差。自动盒、固有密度敏感模式、半透明纹理和 WebKit 分数落点仍有独立边界。",
+      "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
       "number": 499,
@@ -351,13 +352,14 @@
       "reviewedHead": "0b677d591b33c4a92d854095e6935bba0db34ce3",
       "observedState": "open",
       "requirement": "usePageCss、大页面输出分片与性能",
-      "disposition": "原 head 已实测；#629 仅解决明确的复制开销，不整体移植",
+      "disposition": "原 head 在三个引擎重放 1024×18000 的真实节点。返回两页，两个 drawImage 都从完整解码的 SVG 裁取。#629 的样式复制优化与 #675 的单画布窄轴修复已合入。",
       "evidence": [
         "docs/evidence/pr473-historical-controls.json",
         "docs/evidence/style-copy-performance.json",
         "docs/evidence/pr473-gradient-tile-e7.json"
       ],
-      "remainingBoundary": "The #675 candidate preserves positive axes in the single-canvas scaling path. Page CSS mode, tile output API and peak browser memory on large DOM remain separate."
+      "remainingBoundary": "同一 SVG 的冷裁切在 Firefox 四组为零差，Chromium/WebKit 仍有差异。平面内容 RSS 采样缺 WebKit 进程覆盖，不能推出浏览器峰值上界。页面 CSS 模式与通用分片仍需分别验收。",
+      "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json"
     },
     {
       "number": 451,
