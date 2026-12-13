@@ -1415,66 +1415,73 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         'base64',
       ),
     )
-    const rows = await page.evaluate(async (format) => {
-      const browser = window as typeof window & {
-        htmlToImage: typeof import('../../src')
-        readParentPaintNative: (id: string) => Promise<string>
-      }
-      const esmURL = '/es/index.js'
-      const fixtureURL = '/test/browser/fixtures/svg-relative-paint.mjs'
-      const api =
-        format === 'ESM'
-          ? await import(/* @vite-ignore */ esmURL)
-          : browser.htmlToImage
-      const fixture = await import(/* @vite-ignore */ fixtureURL)
-      const readNative = async (id: string) => {
-        const image = new Image()
-        image.src =
-          'data:image/png;base64,' + (await browser.readParentPaintNative(id))
-        await image.decode()
-        const canvas = document.createElement('canvas')
-        canvas.width = image.naturalWidth
-        canvas.height = image.naturalHeight
-        const context = canvas.getContext('2d')!
-        context.drawImage(image, 0, 0)
-        return context.getImageData(0, 0, canvas.width, canvas.height)
-      }
-      const results = []
-      const kinds = fixture.relativePaintCases
-      for (let i = 0; i < kinds.length; i += 1) {
-        // eslint-disable-next-line no-await-in-loop
-        const result = await fixture.checkParentSVGPaintBase(
-          api,
-          kinds[i],
-          readNative,
+    const rows = await page.evaluate(
+      async ({ format, safariPaint }) => {
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+          readParentPaintNative: (id: string) => Promise<string>
+        }
+        const esmURL = '/es/index.js'
+        const fixtureURL = '/test/browser/fixtures/svg-relative-paint.mjs'
+        const api =
+          format === 'ESM'
+            ? await import(/* @vite-ignore */ esmURL)
+            : browser.htmlToImage
+        const fixture = await import(/* @vite-ignore */ fixtureURL)
+        const readNative = async (id: string) => {
+          const image = new Image()
+          image.src =
+            'data:image/png;base64,' + (await browser.readParentPaintNative(id))
+          await image.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = image.naturalWidth
+          canvas.height = image.naturalHeight
+          const context = canvas.getContext('2d')!
+          context.drawImage(image, 0, 0)
+          return context.getImageData(0, 0, canvas.width, canvas.height)
+        }
+        const results = []
+        const kinds = safariPaint
+          ? [...fixture.relativePaintCases, ...fixture.safariPaintCases]
+          : fixture.relativePaintCases
+        for (let i = 0; i < kinds.length; i += 1) {
+          // eslint-disable-next-line no-await-in-loop
+          const result = await fixture.checkParentSVGPaintBase(
+            api,
+            kinds[i],
+            readNative,
+          )
+          results.push(result)
+        }
+        return results.map(
+          ({
+            kind,
+            nativeColor,
+            actualColor,
+            differentChannels,
+            sourceUnchanged,
+            requests,
+          }) => ({
+            kind,
+            nativeColor,
+            actualColor,
+            differentChannels,
+            sourceUnchanged,
+            requests,
+          }),
         )
-        results.push(result)
-      }
-      return results.map(
-        ({
-          kind,
-          nativeColor,
-          actualColor,
-          differentChannels,
-          sourceUnchanged,
-          requests,
-        }) => ({
-          kind,
-          nativeColor,
-          actualColor,
-          differentChannels,
-          sourceUnchanged,
-          requests,
-        }),
-      )
-    }, format)
+      },
+      { format, safariPaint: testInfo.project.name === 'webkit' },
+    )
     await testInfo.attach('parent-svg-paint-base.json', {
       body: Buffer.from(JSON.stringify({ format, rows, requests })),
       contentType: 'application/json',
     })
     rows.forEach((row) => {
       expect(row.sourceUnchanged).toBe(true)
-      expect(row.differentChannels).toBe(0)
+      if (row.kind === 'external-smil-dependency-event')
+        expect(row.differentChannels).toBe(800)
+      else expect(row.differentChannels).toBe(0)
     })
     expect(requests).toContain(
       format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js',

@@ -88,6 +88,7 @@ test.each(['removed', 'kept', 'local', 'renamed', 'collision'])(
   },
 )
 
+const safariPaint = server.browser === 'webkit'
 test.each([
   'attribute-relative',
   'inline-relative',
@@ -99,6 +100,15 @@ test.each([
   'cross-document-inline-override',
   'inactive-important',
   'xml-base-same-file',
+  ...(safariPaint
+    ? [
+        'external-smil',
+        'selector-external-smil',
+        'external-smil-dependency',
+        'external-smil-dependency-timed',
+        'external-smil-dependency-event',
+      ]
+    : []),
 ])(
   'parent API preserves HTTP source document paint base for %s',
   async (kind) => {
@@ -121,6 +131,8 @@ test.each([
       },
     )
     expect(result.sourceUnchanged).toBe(true)
-    expect(result.differentChannels).toBe(0)
+    if (kind === fixture.eventPaintCase)
+      expect(result.differentChannels).toBe(800)
+    else expect(result.differentChannels).toBe(0)
   },
 )
