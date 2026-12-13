@@ -336,6 +336,35 @@ export function canScaleSnapshot(
   return hasStableRasterGeometry(root, rulesSafe, transparent, true)
 }
 
+function isStillBitmap(source: string) {
+  const mime = /^data:image\/(png|jpeg);base64,/i.exec(source)
+  if (!mime) return false
+  const encoded = source.slice(mime[0].length)
+  try {
+    if (mime[1].toLowerCase() === 'jpeg')
+      return atob(encoded.slice(0, 4)) === '\xff\xd8\xff'
+
+    const bytes = atob(encoded)
+    if (!bytes.startsWith('\x89PNG\r\n\x1a\n')) return false
+    // APNG's animation control chunk precedes the first image data chunk.
+    // Keep animated resources on their original decode path.
+    for (let offset = 8; offset + 12 <= bytes.length;) {
+      const size =
+        bytes.charCodeAt(offset) * 0x1000000 +
+        bytes.charCodeAt(offset + 1) * 0x10000 +
+        bytes.charCodeAt(offset + 2) * 0x100 +
+        bytes.charCodeAt(offset + 3)
+      const type = bytes.slice(offset + 4, offset + 8)
+      offset += 12 + size
+      if (offset > bytes.length || type === 'acTL') return false
+      if (type === 'IDAT') return true
+    }
+  } catch {
+    // Malformed data retains the original decode path.
+  }
+  return false
+}
+
 export function canScaleEmbeddedImage(root: HTMLElement) {
   const style = root.style
   const position = style.objectPosition.trim().split(/\s+/)
@@ -343,7 +372,6 @@ export function canScaleEmbeddedImage(root: HTMLElement) {
     root.localName === 'img' &&
     !root.childNodes.length &&
     !root.getAttribute('srcset') &&
-    /^data:image\/(?:png|jpeg);base64,/i.test(root.getAttribute('src') || '') &&
     style.position === 'static' &&
     style.objectFit === 'contain' &&
     position.length === 2 &&
@@ -351,7 +379,8 @@ export function canScaleEmbeddedImage(root: HTMLElement) {
     initial(style.getPropertyValue('object-view-box'), 'none') &&
     initial(style.imageRendering, 'auto') &&
     initial(style.outlineStyle, 'none') &&
-    hasStableRasterGeometry(root, true, false, false)
+    hasStableRasterGeometry(root, true, false, false) &&
+    isStillBitmap(root.getAttribute('src') || '')
   )
 }
 

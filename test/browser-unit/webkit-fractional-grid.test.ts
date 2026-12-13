@@ -364,6 +364,22 @@ test('only stable contained bitmaps use the desktop device grid at native output
       const url = frozen.slice(0, frozen.indexOf(',') + 1) + variant
       expect(prepare(url, 2).denseSource, style).toBeUndefined()
     })
+    const animated = new DOMParser().parseFromString(xml, 'image/svg+xml')
+    animated
+      .querySelector('img')!
+      .setAttribute(
+        'src',
+        'data:image/png;base64,' +
+          'iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAACGFjVEwAAAACAAAAAPONk3' +
+          'AAAAAaZmNUTAAAAAAAAAAEAAAAAgAAAAAAAAAABdwD6AAA7PNWaAAAABRJREFUeJxjZGD4' +
+          '/58BCTAhc0BsAD0pAgLKChdQAAAAGmZjVEwAAAABAAAABAAAAAIAAAAAAAAAAAXcA+gAAHe' +
+          'AvLwAAAAYZmRBVAAAAAJ4nGNkaGD4z4AEmJA5IDYALkgBgzw7tvoAAAAASUVORK5CYII=',
+      )
+    const animatedURL =
+      frozen.slice(0, frozen.indexOf(',') + 1) +
+      encodeURIComponent(new XMLSerializer().serializeToString(animated))
+    expect(prepare(animatedURL, 2).denseSource).toBeUndefined()
+    expect(prepare(animatedURL, 3).denseSource).toBeUndefined()
     const touch = vi.spyOn(CSS, 'supports').mockReturnValue(true)
     try {
       expect(prepare(frozen, 2).denseSource).toBeUndefined()
