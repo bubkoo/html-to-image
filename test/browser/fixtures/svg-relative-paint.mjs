@@ -2,7 +2,19 @@ const ns = 'http://www.w3.org/2000/svg'
 const prefix = '/test/browser/fixtures/svg-relative-paint/'
 const red = [255, 0, 0, 255],
   green = [0, 128, 0, 255],
-  white = [255, 255, 255, 255]
+  white = [255, 255, 255, 255],
+  inlineFallback = [128, 0, 128, 255]
+const cascadeCases = [
+  'attribute-override',
+  'inline-override',
+  'inline-important',
+]
+export const relativePaintCases = [
+  'attribute-relative',
+  'inline-relative',
+  'absolute-self',
+  ...cascadeCases,
+]
 const equal = (a, b) => a.every((value, i) => value === b[i])
 const center = (image, tile) =>
   Array.from(
@@ -23,9 +35,17 @@ function scene(ids) {
   const root = document.createElement('div')
   root.id = 'relative-paint-' + crypto.randomUUID()
   root.style.cssText = `display:flex;width:${20 * ids.length}px;height:20px;margin:0;padding:0;background:white`
+  if (cascadeCases.includes(ids[0])) {
+    const style = document.createElement('style')
+    style.textContent = `rect[id^="override-"]{fill:url(${prefix}assets/override-sprite.svg#paint)!important}`
+    root.append(style)
+  }
   const uses = ids.map((id, i) => {
     const svg = document.createElementNS(ns, 'svg'),
       use = document.createElementNS(ns, 'use')
+    const asset = cascadeCases.includes(id)
+      ? 'override-sprite.svg'
+      : 'sprite.svg'
     svg.setAttribute('width', '20')
     svg.setAttribute('height', '20')
     svg.style.flex = 'none'
@@ -35,7 +55,7 @@ function scene(ids) {
       prefix +
         (id === 'page-flat'
           ? 'sprite.svg#flat'
-          : 'assets/sprite.svg#' + (id === 'file-flat' ? 'flat' : id)),
+          : `assets/${asset}#${id === 'file-flat' ? 'flat' : id}`),
     )
     use.setAttribute('width', '20')
     use.setAttribute('height', '20')
@@ -132,9 +152,7 @@ function measurementTrace() {
   }
 }
 export async function checkRelativePaintBase(api, kind, readNative) {
-  if (
-    !['attribute-relative', 'inline-relative', 'absolute-self'].includes(kind)
-  )
+  if (!relativePaintCases.includes(kind))
     throw new Error('Unknown relative paint control')
   const { root, uses } = scene([kind, 'page-flat', 'file-flat']),
     trace = measurementTrace(),
@@ -151,9 +169,23 @@ export async function checkRelativePaintBase(api, kind, readNative) {
   })
   let capture
   try {
-    const bboxSamples = await ready(uses),
-      native = await readNative(root.id),
-      color = center(native, 0)
+    const bboxSamples = await ready(uses)
+    const deadline = performance.now() + 3000
+    let native = await readNative(root.id)
+    // A loaded <use> can expose its geometry while the external paint server
+    // is still pending. The inline declaration supplies this exact fallback.
+    while (
+      kind === 'inline-important' &&
+      equal(center(native, 0), inlineFallback) &&
+      performance.now() < deadline
+    ) {
+      palette(native, [inlineFallback, red, green])
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      // eslint-disable-next-line no-await-in-loop
+      native = await readNative(root.id)
+    }
+    const color = center(native, 0)
     if (!equal(color, red) && !equal(color, green))
       throw new Error('Native paint is neither page-red nor file-green')
     if (kind === 'absolute-self' && !equal(color, green))
@@ -183,6 +215,51 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     root.remove()
   }
 }
+
+export async function checkParentSVGPaintBase(api, kind, readNative) {
+  const wrapper = document.createElement('div')
+  wrapper.id = 'relative-paint-source-' + crypto.randomUUID()
+  wrapper.style.cssText =
+    'width:60px;height:20px;overflow:hidden;border:0;margin:0;padding:0'
+  const frame = document.createElement('iframe')
+  frame.style.cssText =
+    'display:block;width:60px;height:80px;border:0;margin:0;padding:0'
+  const loaded = new Promise((resolve) => {
+    frame.onload = resolve
+  })
+  frame.src = prefix + 'page.html'
+  wrapper.append(frame)
+  document.body.append(wrapper)
+  try {
+    await loaded
+    const view = frame.contentWindow
+    const sourceBase = view.document.baseURI
+    if (
+      sourceBase !== frame.src ||
+      sourceBase === document.baseURI ||
+      !(api.createRenderer instanceof Function) ||
+      api.createRenderer instanceof view.Function
+    ) {
+      throw new Error('Expected a parent API and a different-base HTTP source')
+    }
+    const fixture = await view.Function(
+      'return import("/test/browser/fixtures/svg-relative-paint.mjs")',
+    )()
+    return await fixture.checkRelativePaintBase(api, kind, (id) => {
+      const { x, y, width, height } = view.document
+        .getElementById(id)
+        .getBoundingClientRect()
+      if (x !== 0 || y !== 0 || width !== 60 || height !== 20) {
+        throw new Error('The HTTP source must fill its screenshot wrapper')
+      }
+      return readNative(wrapper.id)
+    })
+  } finally {
+    frame.onload = null
+    wrapper.remove()
+  }
+}
+
 export async function probeRelativePaintBase(readNative) {
   const { root, uses } = scene([
     'attribute-relative',

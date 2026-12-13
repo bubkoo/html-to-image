@@ -1,4 +1,9 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 
 type Pseudo = '::before' | '::after' | null
@@ -346,7 +351,7 @@ function path(root: Element, target: Element): number[] {
     const parent = get<Element | null>(Node.prototype, 'parentElement', current)
     if (!parent) return reject()
     result.unshift(
-      Array.from(
+      copyDOMCollection(
         get<HTMLCollection>(Element.prototype, 'children', parent)!,
       ).indexOf(current),
     )
@@ -414,7 +419,7 @@ function literalCopy(svg: SVGElement, privateNonce: string): SVGElement {
     const prefix = get<string | null>(Element.prototype, 'prefix', element)
     const attributes: Attribute[] = []
     const list = get<NamedNodeMap>(Element.prototype, 'attributes', element)!
-    Array.from(list).forEach((attr) => {
+    copyDOMCollection(list).forEach((attr) => {
       const localName = get<string>(Attr.prototype, 'localName', attr)!
       const attrPrefix = get<string | null>(Attr.prototype, 'prefix', attr)
       if (localName === 'is' && !attrPrefix) return reject()
@@ -691,12 +696,12 @@ export class CSSAnimationSnapshots {
     // First production domain excludes an existing private layout layer; do not
     // reorder legacy scroll rules or attempt to interpret their all resets.
     if (
-      Array.from(readDOMProperty(svg, 'children')).some(
+      copyDOMCollection(readDOMProperty(svg, 'children')).some(
         (n) => readDOMProperty(n, 'localName') === 'style',
       )
     )
       return reject()
-    const fo = Array.from(readDOMProperty(svg, 'children')).find(
+    const fo = copyDOMCollection(readDOMProperty(svg, 'children')).find(
       (n) => readDOMProperty(n, 'localName') === 'foreignObject',
     )
     const root = fo && readDOMProperty(fo, 'firstElementChild')
@@ -730,7 +735,7 @@ export class CSSAnimationSnapshots {
     }
     const mirrored: string[] = [],
       seen = new Set<Element>()
-    const finalSheets = Array.from(
+    const finalSheets = copyDOMCollection(
       readDOMMethod(root, 'querySelectorAll')('style,link'),
     )
     finalSheets.forEach((copy) => {
@@ -835,7 +840,7 @@ export class CSSAnimationSnapshots {
     // No original clone writes occur before or after the literal copy.
     const copy = literalCopy(svg, nonce)
     const doc = get<Document>(Node.prototype, 'ownerDocument', copy)!
-    const copyFO = Array.from(readDOMProperty(copy, 'children')).find(
+    const copyFO = copyDOMCollection(readDOMProperty(copy, 'children')).find(
       (n) => readDOMProperty(n, 'localName') === 'foreignObject',
     )!
     const copiedTarget = at(

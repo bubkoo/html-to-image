@@ -168,6 +168,20 @@ cascadeCases.forEach((kind) => {
   })
 })
 
+test('physical root margin shorthands match longhands for every side and callback', async () => {
+  const shorthandURL = '/test/browser/fixtures/root-margin-shorthand.mjs'
+  const fixture = await import(/* @vite-ignore */ shorthandURL)
+  const result = await fixture.checkRootMarginShorthand(api)
+  expect(result, JSON.stringify(result.rows)).toMatchObject({
+    sourceUnchanged: true,
+    rawStyleAtHook: true,
+    nativeMarginsMatch: true,
+    dimensionsMatch: true,
+    differentChannels: 0,
+    alphaDifferentPixels: 0,
+  })
+})
+
 ;['baseline', 'physical-clear', 'logical-clear'].forEach((mode) => {
   test(`selected inline end priorities preserve the native source border-box snapshot: ${mode}`, async () => {
     const fixture = await import(/* @vite-ignore */ moduleURL)

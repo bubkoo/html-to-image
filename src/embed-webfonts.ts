@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
@@ -97,7 +98,7 @@ function collectFontScopes(node: Element, source: Element, options: Options) {
     )
   }
   const visitStyleRules = (scope: FontScope, rules: CSSRuleList) => {
-    Array.from(rules).forEach((rule) => {
+    copyDOMCollection(rules).forEach((rule) => {
       if (readDOMProperty(rule, 'type') === CSSRule.STYLE_RULE) {
         addUsed(
           scope,
@@ -166,11 +167,11 @@ function collectFontScopes(node: Element, source: Element, options: Options) {
       })
       visitStyleRules(scope, readDOMProperty(sheet, 'cssRules'))
     }
-    Array.from(readDOMProperty(element, 'children')).forEach((child) =>
+    copyDOMCollection(readDOMProperty(element, 'children')).forEach((child) =>
       visit(child, original),
     )
     if (readDOMProperty(element, 'shadowRoot')) {
-      Array.from(
+      copyDOMCollection(
         readDOMProperty(readDOMProperty(element, 'shadowRoot')!, 'children'),
       ).forEach((child) => visit(child, original))
     }
@@ -263,18 +264,19 @@ async function collectFontRules(
     try {
       const css = await (await loader.load(url, 'stylesheet')).text()
       getTask(options)?.check()
+      const responseURL = loader.responseURL(url, 'stylesheet')
       // Constructed sheets are detached: never insert rules into the live page.
       const sheet = new CSSStyleSheet()
       const imports: string[] = []
       const text = css.replace(
         /@import\s+(?:url\(\s*(['"]?)(.*?)\1\s*\)|(['"])(.*?)\3)[^;]*;/gi,
         (match, quote, path, stringQuote, stringPath) => {
-          imports.push(new URL(path || stringPath, url).href)
+          imports.push(new URL(path || stringPath, responseURL).href)
           return ''
         },
       )
       readDOMMethod(sheet, 'replaceSync')(text)
-      await visitRules(readDOMProperty(sheet, 'cssRules'), url)
+      await visitRules(readDOMProperty(sheet, 'cssRules'), responseURL)
       for (let i = 0; i < imports.length; i += 1) {
         // eslint-disable-next-line no-await-in-loop
         await visitRemote(imports[i])
@@ -306,19 +308,19 @@ async function collectFontRules(
   const sheets = new Map<CSSStyleSheet, string>()
   const addSheet = (sheet: CSSStyleSheet) =>
     sheets.set(sheet, readDocumentProperty(ownerDocument, 'baseURI'))
-  Array.from(readDocumentProperty(ownerDocument, 'styleSheets')).forEach(
+  copyDOMCollection(readDocumentProperty(ownerDocument, 'styleSheets')).forEach(
     addSheet,
   )
-  Array.from(
+  copyDOMCollection(
     readDocumentProperty(ownerDocument, 'adoptedStyleSheets') || [],
   ).forEach(addSheet)
   // Shadow roots are flattened by the cloner; their rules belong to this document.
   const collectShadowSheets = (element: Element) => {
     const shadow = readDOMProperty(element, 'shadowRoot')
     if (shadow) {
-      Array.from(readDOMProperty(shadow, 'adoptedStyleSheets') || []).forEach(
-        addSheet,
-      )
+      copyDOMCollection(
+        readDOMProperty(shadow, 'adoptedStyleSheets') || [],
+      ).forEach(addSheet)
       readDOMMethod(
         readDOMMethod(shadow, 'querySelectorAll')('style,link'),
         'forEach',
@@ -326,11 +328,11 @@ async function collectFontRules(
         const sheet = readDOMProperty(element as HTMLStyleElement, 'sheet')
         if (sheet) addSheet(sheet)
       })
-      Array.from(readDOMProperty(shadow, 'children')).forEach(
+      copyDOMCollection(readDOMProperty(shadow, 'children')).forEach(
         collectShadowSheets,
       )
     }
-    Array.from(readDOMProperty(element, 'children')).forEach(
+    copyDOMCollection(readDOMProperty(element, 'children')).forEach(
       collectShadowSheets,
     )
   }
@@ -383,7 +385,7 @@ async function prepareFontCSS(
               'style',
             )
             // Firefox exposes read-only face descriptors; construct a new rule.
-            const rest = Array.from(descriptors)
+            const rest = copyDOMCollection(descriptors)
               .filter((property) => property !== 'font-family')
               .map(
                 (property) =>
@@ -451,7 +453,7 @@ function applyFontScopes(scopes: FontScope[]) {
         writeDOMProperty(
           node,
           'textContent',
-          Array.from(readDOMProperty(sheet, 'cssRules'))
+          copyDOMCollection(readDOMProperty(sheet, 'cssRules'))
             .map((rule) => readDOMProperty(rule, 'cssText'))
             .join('\n'),
         )
@@ -464,7 +466,7 @@ function declaredFontFamilies(cssText: string) {
   readDOMMethod(sheet, 'replaceSync')(cssText)
   const names = new Set<string>()
   const visit = (rules: CSSRuleList) => {
-    Array.from(rules).forEach((rule) => {
+    copyDOMCollection(rules).forEach((rule) => {
       if (readDOMProperty(rule, 'type') === CSSRule.FONT_FACE_RULE) {
         names.add(
           normalizeFontFamily(

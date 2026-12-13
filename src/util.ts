@@ -1,4 +1,9 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import type { Options } from './types.js'
 import { getTask } from './task.js'
@@ -37,14 +42,7 @@ export function delay<T>(ms: number) {
 }
 
 export function toArray<T>(arrayLike: any): T[] {
-  const arr: T[] = []
-
-  // CSS declarations and DOM collections reach this boundary through `any`.
-  for (let i = 0, l = readDOMProperty(arrayLike, 'length'); i < l; i++) {
-    arr.push(readDOMProperty(arrayLike, i))
-  }
-
-  return arr
+  return copyDOMCollection<T>(arrayLike)
 }
 
 export function getStyleProperties(
@@ -62,36 +60,56 @@ export function getStyleProperties(
       )
 }
 
-function px(node: HTMLElement, styleProperty: string) {
-  const win =
-    readDocumentProperty(
-      readDOMProperty(node, 'ownerDocument'),
-      'defaultView',
-    ) || window
-  const val = readDOMMethod(
-    readDOMMethod(win, 'getComputedStyle')(node),
-    'getPropertyValue',
-  )(styleProperty)
-  return val ? parseFloat(val.replace('px', '')) : 0
-}
+function getNodeDimension(
+  node: HTMLElement,
+  style: CSSStyleDeclaration,
+  dimension: 'width' | 'height',
+  measureGutter: boolean,
+) {
+  const value = readDOMMethod(style, 'getPropertyValue')
+  const width = dimension === 'width'
+  const border = (name: string) => parseFloat(value(name) || '0')
+  const start = border(width ? 'border-left-width' : 'border-top-width')
+  const end = border(width ? 'border-right-width' : 'border-bottom-width')
+  const client = readDOMProperty(node, width ? 'clientWidth' : 'clientHeight')
+  const clientBox = client + start + end
+  if (!measureGutter) return clientBox
 
-function getNodeWidth(node: HTMLElement) {
-  const leftBorder = px(node, 'border-left-width')
-  const rightBorder = px(node, 'border-right-width')
-  return readDOMProperty(node, 'clientWidth') + leftBorder + rightBorder
-}
-
-function getNodeHeight(node: HTMLElement) {
-  const topBorder = px(node, 'border-top-width')
-  const bottomBorder = px(node, 'border-bottom-width')
-  return readDOMProperty(node, 'clientHeight') + topBorder + bottomBorder
+  const overflow = value(width ? 'overflow-y' : 'overflow-x')
+  if (
+    overflow !== 'auto' &&
+    overflow !== 'scroll' &&
+    !(overflow === 'hidden' && value('scrollbar-gutter').includes('stable'))
+  ) {
+    return clientBox
+  }
+  const offset = readDOMProperty(node, width ? 'offsetWidth' : 'offsetHeight')
+  // clientWidth/clientHeight omit reserved scrollbar space. Include the outer
+  // border box only when the difference exceeds fractional border rounding.
+  return offset - client > Math.ceil(start + end) ? offset : clientBox
 }
 
 export function getImageSize(targetNode: HTMLElement, options: Options = {}) {
-  const width = options.width ?? getNodeWidth(targetNode)
-  const height = options.height ?? getNodeHeight(targetNode)
+  const { width, height } = options
+  if (width != null && height != null) return { width, height }
 
-  return { width, height }
+  const owner = readDOMProperty(targetNode, 'ownerDocument')
+  const view = readDocumentProperty(owner, 'defaultView') || window
+  const style = readDOMMethod(view, 'getComputedStyle')(targetNode)
+  // The HTML element and body may report viewport dimensions as client sizes.
+  // Inline boxes also have offset bounds without a corresponding client box.
+  const measureGutter =
+    readDOMProperty(targetNode, 'namespaceURI') ===
+      'http://www.w3.org/1999/xhtml' &&
+    targetNode !== readDocumentProperty(owner, 'documentElement') &&
+    targetNode !== readDocumentProperty(owner, 'body') &&
+    readDOMMethod(style, 'getPropertyValue')('display') !== 'inline'
+
+  return {
+    width: width ?? getNodeDimension(targetNode, style, 'width', measureGutter),
+    height:
+      height ?? getNodeDimension(targetNode, style, 'height', measureGutter),
+  }
 }
 
 export function getPixelRatio() {
@@ -285,6 +303,55 @@ export async function svgToDataURL(
     .then((html) => `data:image/svg+xml;charset=utf-8,${html}`)
 }
 
+function preserveInlineInsetOrder(svg: SVGElement) {
+  const inset =
+    /^(?:top|right|bottom|left|inset(?:-(?:block|inline)(?:-(?:start|end))?)?)$/
+  const owner = readDOMProperty(svg, 'ownerDocument')
+  const probe = readDocumentMethod(owner, 'createElementNS')(
+    'http://www.w3.org/1999/xhtml',
+    'div',
+  ).style
+  const nodes = readDOMMethod(svg, 'querySelectorAll')('[style*="inset-" i]')
+  copyDOMCollection(nodes).forEach((node) => {
+    const element = node as HTMLElement | SVGElement
+    const style = readDOMProperty(element, 'style')
+    if (!style) return
+    const getValue = readDOMMethod(style, 'getPropertyValue')
+    if (
+      getValue('inset') === 'auto' &&
+      getValue('inset-block') === 'auto' &&
+      getValue('inset-inline') === 'auto'
+    )
+      return
+    const properties = copyDOMCollection(style)
+    const insets = properties.filter((name) => inset.test(name))
+    if (
+      !insets.some((name) => name.startsWith('inset-')) ||
+      !insets.some((name) => !name.startsWith('inset-'))
+    )
+      return
+    const text = readDOMMethod(element, 'getAttribute')('style') || ''
+    probe.cssText = text
+    const replay = copyDOMCollection(probe).filter((name) => inset.test(name))
+    if (insets.join() === replay.join()) return
+
+    // CSSOM shorthand compression can move a physical inset before its
+    // logical alias when the style attribute is reparsed. Retain CSSOM's
+    // effective declaration order without dropping either declaration.
+    const reset = properties.includes('all')
+    const declarations = (reset ? properties : insets)
+      .map((name) => {
+        const priority = readDOMMethod(style, 'getPropertyPriority')(name)
+        return `${CSS.escape(name)}:${getValue(name)}${priority ? ' !important' : ''};`
+      })
+      .join('')
+    readDOMMethod(element, 'setAttribute')(
+      'style',
+      reset ? declarations : `${text};${declarations}`,
+    )
+  })
+}
+
 export async function nodeToDataURL(
   node: HTMLElement,
   width: number,
@@ -292,6 +359,7 @@ export async function nodeToDataURL(
   ownerDocument: Document = readDOMProperty(node, 'ownerDocument'),
   clonedStyles = '',
   transform?: (svg: SVGElement) => SVGElement | undefined,
+  preserveInsetOrder = false,
 ): Promise<string> {
   const xmlns = 'http://www.w3.org/2000/svg'
   const svg = readDocumentMethod(ownerDocument, 'createElementNS')(xmlns, 'svg')
@@ -329,7 +397,16 @@ export async function nodeToDataURL(
   }
   readDOMMethod(svg, 'appendChild')(foreignObject)
   readDOMMethod(foreignObject, 'appendChild')(node)
-  return svgToDataURL(svg, transform)
+  return svgToDataURL(
+    svg,
+    preserveInsetOrder
+      ? (input) => {
+          const snapshot = transform?.(input) || input
+          preserveInlineInsetOrder(snapshot)
+          return snapshot
+        }
+      : transform,
+  )
 }
 
 export const isInstanceOfElement = <

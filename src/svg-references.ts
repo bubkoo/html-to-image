@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
@@ -74,7 +75,7 @@ const definitionLinks = new Set([
 ])
 
 interface Scope {
-  root: Document | DocumentFragment | Element
+  root?: Document | DocumentFragment | Element
   url: string
   external: boolean
   ids?: Map<string, Element>
@@ -82,6 +83,158 @@ interface Scope {
   stylePolicy?: SVGStylePolicy
   custom?: boolean
   fragmentScope?: Scope
+}
+
+interface SVGReferenceInput {
+  source?: Element
+  root?: Element
+  options?: Options
+  cloneLocal?: (node: Element) => Promise<Element | null>
+}
+interface SVGPaintInput {
+  original?: Element
+  scope?: Scope
+}
+
+// A cached private callback may outlive this operation. It owns this disposable
+// state, rather than keeping the source/clone trees in its lexical environment.
+class SVGReferenceState {
+  private input?: SVGReferenceInput
+  private closed = false
+  private reason: unknown
+  private cleanupFailure?: { error: unknown }
+  private signal?: AbortSignal
+  private scopesOwned = new Set<Scope>()
+  private held = new Set<SVGPaintInput>()
+  private readonly abort = () => this.dispose({ error: this.signal?.reason })
+
+  constructor(input: Required<SVGReferenceInput>) {
+    this.input = input
+  }
+
+  check() {
+    if (this.closed) throw this.reason
+  }
+  private active() {
+    this.check()
+    return this.input!
+  }
+  get source() {
+    return this.active().source!
+  }
+  get root() {
+    return this.active().root!
+  }
+  get options() {
+    return this.active().options!
+  }
+  get cloneLocal() {
+    return this.active().cloneLocal!
+  }
+
+  targetDocument?: Document
+  pageStyles?: ReturnType<typeof snapshotSVGPageStyles>
+  styleEnvironment?: ReturnType<typeof createSVGStyleEnvironment>
+  scopes = new Map<Node, Scope>()
+  external = new Map<string, Promise<Scope>>()
+  copies = new Map<Element, Element>()
+  origins = new WeakMap<Element, { source: Element; scope: Scope }>()
+  aliases = new Map<Element, string>()
+  visited = new WeakSet<Element>()
+  primary = new WeakSet<Element>()
+  ids = new Set<string>()
+  definitions?: SVGDefsElement
+  stylePolicy?: Promise<SVGStylePolicy | undefined>
+  styledScopes = new Map<string, Scope>()
+  fragmentRoots = new WeakMap<Node, number>()
+  activeUses = new Map<string, Element>()
+  sourceScope?: Scope
+
+  watch(signal?: AbortSignal) {
+    this.signal = signal
+    if (signal?.aborted) this.abort()
+    else signal?.addEventListener('abort', this.abort, { once: true })
+    this.check()
+  }
+  afterAwait<T>(value: T): T {
+    this.check()
+    return value
+  }
+  ownScope(scope: Scope) {
+    this.check()
+    this.scopesOwned.add(scope)
+    return scope
+  }
+  scopeRoot(scope: Scope) {
+    this.check()
+    if (!scope.root) throw new Error('Missing active SVG scope root')
+    return scope.root
+  }
+  hold(input: SVGPaintInput) {
+    this.check()
+    this.held.add(input)
+    return input
+  }
+  read(input: SVGPaintInput): Required<SVGPaintInput> {
+    this.check()
+    if (!input.original || !input.scope)
+      throw new Error('SVG reference callback finished')
+    return input as Required<SVGPaintInput>
+  }
+  release(input: SVGPaintInput) {
+    input.original = undefined
+    input.scope = undefined
+    this.held.delete(input)
+  }
+  dispose(failure?: { error: unknown }) {
+    if (this.closed) return this.cleanupFailure
+    this.closed = true
+    this.reason = failure
+      ? failure.error
+      : new DOMException('SVG reference operation finished', 'AbortError')
+    this.signal?.removeEventListener('abort', this.abort)
+    this.signal = undefined
+    try {
+      this.styleEnvironment?.dispose()
+    } catch (error) {
+      this.cleanupFailure = { error }
+    }
+    this.styleEnvironment = undefined
+    if (this.input) {
+      this.input.source = undefined
+      this.input.root = undefined
+      this.input.options = undefined
+      this.input.cloneLocal = undefined
+    }
+    this.input = undefined
+    this.held.forEach((input) => this.release(input))
+    this.held.clear()
+    this.scopesOwned.forEach((scope) => {
+      scope.root = undefined
+      scope.ids?.clear()
+      scope.ids = undefined
+      scope.styleHost = undefined
+      scope.fragmentScope = undefined
+    })
+    this.scopesOwned.clear()
+    this.scopes.clear()
+    this.external.clear()
+    this.copies.clear()
+    this.aliases.clear()
+    this.ids.clear()
+    this.styledScopes.clear()
+    this.activeUses.clear()
+    this.origins = new WeakMap()
+    this.visited = new WeakSet()
+    this.primary = new WeakSet()
+    this.fragmentRoots = new WeakMap()
+    this.sourceScope = undefined
+    this.targetDocument = undefined
+    this.definitions = undefined
+    this.stylePolicy = undefined
+    this.pageStyles = undefined
+    return this.cleanupFailure
+  }
 }
 
 export async function embedSVGReferences(
@@ -96,21 +249,41 @@ export async function embedSVGReferences(
     !readDOMMethod(root, 'querySelector')('svg,[style*="url("]')
   )
     return
-  const task = getTask(options)
-  const loader = getResourceLoader(options)
+  const state = new SVGReferenceState({ source, root, options, cloneLocal })
+  let failure: { error: unknown } | undefined
+  let cleanup: { error: unknown } | undefined
+  try {
+    await runSVGReferences(state)
+  } catch (error) {
+    failure = { error }
+    throw error
+  } finally {
+    cleanup = state.dispose(failure)
+  }
+  if (cleanup) throw cleanup.error
+}
+
+async function runSVGReferences(state: SVGReferenceState) {
+  const task = getTask(state.options)
+  const loader = getResourceLoader(state.options)
   const loadedFontFamilies: string[] = []
   readOptionalDOMMethod(
-    readDocumentProperty(readDOMProperty(source, 'ownerDocument'), 'fonts'),
+    readDocumentProperty(
+      readDOMProperty(state.source, 'ownerDocument'),
+      'fonts',
+    ),
     'forEach',
   )?.((font) => {
+    state.check()
     if (readDOMProperty(font, 'status') === 'loaded')
       loadedFontFamilies.push(readDOMProperty(font, 'family'))
   })
-  const targetDocument = readDOMProperty(root, 'ownerDocument')
-  const pageStyles = snapshotSVGPageStyles(
-    readDOMProperty(source, 'ownerDocument'),
-    (resource, error) =>
-      loader.warn(
+  state.targetDocument = readDOMProperty(state.root, 'ownerDocument')
+  state.pageStyles = snapshotSVGPageStyles(
+    readDOMProperty(state.source, 'ownerDocument'),
+    (resource, error) => {
+      state.check()
+      return loader.warn(
         Object.freeze({
           code: 'resource-error',
           resource,
@@ -118,35 +291,27 @@ export async function embedSVGReferences(
             'Unable to read native page CSS for an external SVG: ' +
             (error instanceof Error ? error.message : String(error)),
         }),
-      ),
+      )
+    },
   )
-  const styleEnvironment = createSVGStyleEnvironment(
-    readDOMProperty(source, 'ownerDocument'),
+  state.styleEnvironment = createSVGStyleEnvironment(
+    readDOMProperty(state.source, 'ownerDocument'),
     task?.context.signal,
   )
-  const scopes = new Map<Node, Scope>()
-  const external = new Map<string, Promise<Scope>>()
-  const copies = new Map<Element, Element>()
-  const origins = new WeakMap<Element, { source: Element; scope: Scope }>()
-  const aliases = new Map<Element, string>()
-  const visited = new WeakSet<Element>()
-  const primary = new WeakSet<Element>()
-  const ids = new Set<string>()
-  let definitions: SVGDefsElement | undefined
-  let stylePolicy: Promise<SVGStylePolicy | undefined> | undefined
-  const styledScopes = new Map<string, Scope>()
-  const fragmentRoots = new WeakMap<Node, number>()
+  state.watch(task?.context.signal)
   let fragmentSequence = 0
   const fragmentKey = (scope: Scope | undefined) => {
+    state.check()
     if (!scope) return 0
-    let key = fragmentRoots.get(scope.root)
+    let key = state.fragmentRoots.get(state.scopeRoot(scope))
     if (!key) {
       key = ++fragmentSequence
-      fragmentRoots.set(scope.root, key)
+      state.fragmentRoots.set(state.scopeRoot(scope), key)
     }
     return key
   }
   const nativeInstance = (instance: Element, value: string) => {
+    state.check()
     const original = task?.getCloneSource(instance)
     if (
       !original ||
@@ -170,12 +335,16 @@ export async function embedSVGReferences(
       return false
     }
   }
-  const activeUses = new Map<string, Element>()
   const nativeStylePolicy = () => {
-    stylePolicy ||= styleEnvironment
-      .measurePolicy(
-        () => task?.check(),
+    state.check()
+    state.stylePolicy ||= state
+      .styleEnvironment!.measurePolicy(
+        () => {
+          state.check()
+          return task?.check()
+        },
         (error) => {
+          state.check()
           loader.warn(
             Object.freeze({
               code: 'resource-error',
@@ -187,6 +356,7 @@ export async function embedSVGReferences(
           )
         },
         (error) => {
+          state.check()
           loader.warn(
             Object.freeze({
               code: 'resource-error',
@@ -197,8 +367,22 @@ export async function embedSVGReferences(
             }),
           )
         },
+        (error) => {
+          state.check()
+          loader.warn(
+            Object.freeze({
+              code: 'resource-error',
+              resource: 'external-svg-relative-paint-base-probe',
+              message:
+                'Native SVG relative paint base could not be measured; retaining existing URLs: ' +
+                (error instanceof Error ? error.message : String(error)),
+            }),
+          )
+        },
+        true,
       )
       .catch((error) => {
+        state.check()
         task?.check()
         // An unavailable optional probe must not discard a valid SVG resource.
         loader.warn(
@@ -212,40 +396,46 @@ export async function embedSVGReferences(
         )
         return undefined
       })
-    return stylePolicy
+    return state.stylePolicy
   }
-
   const withoutHash = (value: string) => {
+    state.check()
     const url = new URL(value)
     url.hash = ''
     return url.href
   }
   const localScope = (node: Element): Scope => {
+    state.check()
     const document = readDOMProperty(node, 'ownerDocument')
     const tree = readDOMMethod(node, 'getRootNode')()
     const root = hasDOMProperty('querySelectorAll', tree)
       ? (tree as Document | DocumentFragment | Element)
       : document
-    let scope = scopes.get(root)
+    let scope = state.scopes.get(root)
     if (!scope) {
       scope = {
         root,
         url: withoutHash(readDocumentProperty(document, 'URL')),
         external: false,
       }
-      scopes.set(root, scope)
+      state.scopes.set(root, state.ownScope(scope))
     }
     return scope
   }
   const find = (scope: Scope, id: string) => {
+    state.check()
     if (!scope.ids) {
       scope.ids = new Map()
-      const nodes = Array.from(
-        readDocumentMethod(scope.root, 'querySelectorAll')('[id]'),
+      const nodes = copyDOMCollection(
+        readDocumentMethod(state.scopeRoot(scope), 'querySelectorAll')('[id]'),
       )
-      if (readDocumentProperty(scope.root, 'nodeType') === Node.ELEMENT_NODE)
-        nodes.unshift(scope.root as Element)
+      if (
+        readDocumentProperty(state.scopeRoot(scope), 'nodeType') ===
+        Node.ELEMENT_NODE
+      )
+        nodes.unshift(state.scopeRoot(scope) as Element)
       nodes.forEach((node) => {
+        state.check()
         if (
           readDOMProperty(node, 'id') &&
           !scope.ids!.has(readDOMProperty(node, 'id'))
@@ -255,25 +445,27 @@ export async function embedSVGReferences(
     }
     return scope.ids.get(id)
   }
-  const sourceScope = localScope(source)
-  ;[root, ...Array.from(readDOMMethod(root, 'querySelectorAll')('*'))].forEach(
-    (node) => {
-      primary.add(node)
-      if (readDOMProperty(node, 'id')) ids.add(readDOMProperty(node, 'id'))
-      const original = task?.getCloneSource(node)
-      if (original) {
-        copies.set(original, node)
-        origins.set(node, { source: original, scope: localScope(original) })
-      }
-    },
-  )
-
+  state.sourceScope = localScope(state.source)
+  ;[
+    state.root,
+    ...copyDOMCollection(readDOMMethod(state.root, 'querySelectorAll')('*')),
+  ].forEach((node) => {
+    state.check()
+    state.primary.add(node)
+    if (readDOMProperty(node, 'id')) state.ids.add(readDOMProperty(node, 'id'))
+    const original = task?.getCloneSource(node)
+    if (original) {
+      state.copies.set(original, node)
+      state.origins.set(node, { source: original, scope: localScope(original) })
+    }
+  })
   const append = (node: Element) => {
-    if (!definitions) {
-      const holder = readDocumentMethod(targetDocument, 'createElementNS')(
-        svgNamespace,
-        'svg',
-      )
+    state.check()
+    if (!state.definitions) {
+      const holder = readDocumentMethod(
+        state.targetDocument!,
+        'createElementNS',
+      )(svgNamespace, 'svg')
       readDOMMethod(holder, 'setAttribute')('width', '0')
       readDOMMethod(holder, 'setAttribute')('height', '0')
       writeDOMProperty(
@@ -281,22 +473,24 @@ export async function embedSVGReferences(
         'cssText',
         'position:absolute;overflow:hidden',
       )
-      definitions = readDocumentMethod(targetDocument, 'createElementNS')(
-        svgNamespace,
-        'defs',
-      )
-      readDOMMethod(holder, 'append')(definitions)
-      readDOMMethod(root, 'append')(holder)
+      state.definitions = readDocumentMethod(
+        state.targetDocument!,
+        'createElementNS',
+      )(svgNamespace, 'defs')
+      readDOMMethod(holder, 'append')(state.definitions)
+      readDOMMethod(state.root, 'append')(holder)
     }
-    readDOMMethod(definitions, 'append')(node)
+    readDOMMethod(state.definitions, 'append')(node)
   }
   const privateId = () => {
+    state.check()
     let id = uuid()
-    while (ids.has(id)) id = uuid()
-    ids.add(id)
+    while (state.ids.has(id)) id = uuid()
+    state.ids.add(id)
     return id
   }
   const baseFor = (node: Element, scope: Scope) => {
+    state.check()
     if (!scope.external) return readDOMProperty(node, 'baseURI')
     const ancestors: Element[] = []
     for (
@@ -306,6 +500,7 @@ export async function embedSVGReferences(
     )
       ancestors.unshift(current)
     return ancestors.reduce((base, current) => {
+      state.check()
       const value = readDOMMethod(current, 'getAttributeNS')(
         xmlNamespace,
         'base',
@@ -314,13 +509,17 @@ export async function embedSVGReferences(
     }, scope.url)
   }
   const loadScope = (url: string) => {
-    let pending = external.get(url)
+    state.check()
+    let pending = state.external.get(url)
     if (!pending) {
       pending = (async () => {
-        const blob = await loader.load(url, 'image', getMimeType(url))
+        state.check()
+        const blob = state.afterAwait(
+          await loader.load(url, 'image', getMimeType(url)),
+        )
         const finalURL = loader.responseURL(url, 'image', getMimeType(url))
         const document = new DOMParser().parseFromString(
-          await blob.text(),
+          state.afterAwait(await blob.text()),
           'image/svg+xml',
         )
         if (
@@ -331,15 +530,16 @@ export async function embedSVGReferences(
           ) !== svgNamespace
         )
           throw new Error(`Invalid SVG resource: ${url}`)
-        if (!external.has(finalURL)) external.set(finalURL, pending!)
-        return {
+        if (!state.external.has(finalURL))
+          state.external.set(finalURL, pending!)
+        return state.ownScope({
           root: document,
           url: finalURL,
           external: true,
           custom: loader.isCustomResponse(url, 'image', getMimeType(url)),
-        }
+        })
       })()
-      external.set(url, pending)
+      state.external.set(url, pending)
     }
     return pending
   }
@@ -348,141 +548,167 @@ export async function embedSVGReferences(
     original: Element,
     scope: Scope,
   ): Promise<string | undefined> => {
-    const previous = aliases.get(original)
+    state.check()
+    const previous = state.aliases.get(original)
     if (previous) return previous
     if (task?.isExcludedSource(original)) {
       const missing = privateId()
-      aliases.set(original, missing)
+      state.aliases.set(original, missing)
       return missing
     }
-    const existing = copies.get(original)
+    const existing = state.copies.get(original)
     if (existing) {
       // Referenced SVG targets from flattened source trees need a private
       // identity. Preserve unrelated IDs and explicit clone-time ID changes.
       const id =
         readDOMProperty(existing, 'id') &&
-        (scope.root === sourceScope.root ||
+        (state.scopeRoot(scope) === state.scopeRoot(state.sourceScope!) ||
           readDOMProperty(existing, 'id') !== readDOMProperty(original, 'id'))
           ? readDOMProperty(existing, 'id')
           : privateId()
       writeDOMProperty(existing, 'id', id)
-      aliases.set(original, id)
-      await visit(existing, scope)
+      state.aliases.set(original, id)
+      state.afterAwait(await visit(existing, scope))
       return id
     }
     const id =
-      !scope.external && !ids.has(readDOMProperty(original, 'id'))
+      !scope.external && !state.ids.has(readDOMProperty(original, 'id'))
         ? readDOMProperty(original, 'id')
         : privateId()
-    ids.add(id)
+    state.ids.add(id)
     // Reserve the identity before following edges, so cycles cannot recurse.
-    aliases.set(original, id)
+    state.aliases.set(original, id)
     const copy = scope.external
-      ? readDocumentMethod(targetDocument, 'importNode')(original, true)
-      : await cloneLocal(original)
+      ? readDocumentMethod(state.targetDocument!, 'importNode')(original, true)
+      : state.afterAwait(await (0, state.cloneLocal)(original))
     if (!copy) return undefined
     if (scope.styleHost && scope.stylePolicy) {
-      await freezeSVGFragmentStyles(
-        original,
-        copy,
-        scope.root,
-        scope.styleHost,
-        await styleEnvironment.getDocument(),
-        scope.stylePolicy,
-        (text, style) =>
-          rewriteSVGStyleURLs(text, (value) => {
-            if (value.startsWith('#')) return undefined
-            try {
-              return new URL(value, baseFor(style, scope)).href
-            } catch {
-              // Keep invalid URLs and their native CSS fallback values intact.
-              return undefined
-            }
-          }),
-        pageStyles,
-        (families) =>
-          options.fontEmbedCSS != null
-            ? Promise.resolve(options.fontEmbedCSS)
-            : options.skipFonts
-              ? Promise.resolve('')
-              : getSVGStyleFontCSS(
-                  families,
-                  loadedFontFamilies,
-                  source,
-                  options,
-                ),
-        (error) => {
-          task?.check()
-          loader.warn(
-            Object.freeze({
-              code: 'resource-error',
-              resource: 'external-svg-font-metrics',
-              message:
-                'Unable to load a source font for SVG measurement: ' +
-                (error instanceof Error ? error.message : String(error)),
-            }),
-          )
-        },
-        async (text) =>
-          prepareSVGFileStyle(
-            text,
-            await styleEnvironment.getDocument(),
-            scope.stylePolicy!,
-            (url) => loader.load(url, 'stylesheet', 'text/css'),
-            async () => {
-              task?.check()
-              await task?.maybeYieldClone()
-            },
-            (url, error) => {
-              task?.check()
-              if (error instanceof ResourceResolverError) throw error
-              loader.warn(
-                Object.freeze({
-                  code: 'resource-error',
-                  resource: url,
-                  message:
-                    error instanceof Error ? error.message : String(error),
-                }),
-              )
-            },
-          ),
+      state.afterAwait(
+        await freezeSVGFragmentStyles(
+          original,
+          copy,
+          state.scopeRoot(scope),
+          scope.styleHost,
+          state.afterAwait(await state.styleEnvironment!.getDocument()),
+          scope.stylePolicy,
+          (text, style) => {
+            state.check()
+            return rewriteSVGStyleURLs(text, (value) => {
+              state.check()
+              if (value.startsWith('#')) return undefined
+              try {
+                return new URL(value, baseFor(style, scope)).href
+              } catch {
+                // Keep invalid URLs and their native CSS fallback values intact.
+                return undefined
+              }
+            })
+          },
+          state.pageStyles!,
+          (families) => {
+            state.check()
+            return state.options.fontEmbedCSS != null
+              ? Promise.resolve(state.options.fontEmbedCSS)
+              : state.options.skipFonts
+                ? Promise.resolve('')
+                : getSVGStyleFontCSS(
+                    families,
+                    loadedFontFamilies,
+                    state.source,
+                    state.options,
+                  )
+          },
+          (error) => {
+            state.check()
+            task?.check()
+            loader.warn(
+              Object.freeze({
+                code: 'resource-error',
+                resource: 'external-svg-font-metrics',
+                message:
+                  'Unable to load a source font for SVG measurement: ' +
+                  (error instanceof Error ? error.message : String(error)),
+              }),
+            )
+          },
+          async (text) => {
+            state.check()
+            let complete = true
+            const prepared = state.afterAwait(
+              await prepareSVGFileStyle(
+                text,
+                state.afterAwait(await state.styleEnvironment!.getDocument()),
+                scope.stylePolicy!,
+                (url) => {
+                  state.check()
+                  return loader.load(url, 'stylesheet', 'text/css')
+                },
+                async () => {
+                  state.check()
+                  task?.check()
+                  state.afterAwait(await task?.maybeYieldClone())
+                },
+                (url, error) => {
+                  state.check()
+                  complete = false
+                  task?.check()
+                  if (error instanceof ResourceResolverError) throw error
+                  loader.warn(
+                    Object.freeze({
+                      code: 'resource-error',
+                      resource: url,
+                      message:
+                        error instanceof Error ? error.message : String(error),
+                    }),
+                  )
+                },
+              ),
+            )
+            return { text: prepared, complete }
+          },
+          (node) => baseFor(node, scope),
+        ),
       )
     }
     readDOMMethod(copy, 'setAttribute')('id', id)
     const register = (native: Element, node: Element) => {
-      const old = copies.get(native)
-      if (old && !primary.has(old)) {
+      state.check()
+      const old = state.copies.get(native)
+      if (old && !state.primary.has(old)) {
         readDOMMethod(node, 'replaceWith')(old)
         return
       }
-      origins.set(node, { source: native, scope })
-      if (!old) copies.set(native, node)
+      state.origins.set(node, { source: native, scope })
+      if (!old) state.copies.set(native, node)
       if (readDOMProperty(native, 'id') && node !== copy) {
         const alias =
-          old && primary.has(old)
+          old && state.primary.has(old)
             ? privateId()
-            : aliases.get(native) ||
-              (scope.external || ids.has(readDOMProperty(native, 'id'))
+            : state.aliases.get(native) ||
+              (scope.external || state.ids.has(readDOMProperty(native, 'id'))
                 ? privateId()
                 : readDOMProperty(native, 'id'))
-        ids.add(alias)
-        if (!old || !primary.has(old)) aliases.set(native, alias)
+        state.ids.add(alias)
+        if (!old || !state.primary.has(old)) state.aliases.set(native, alias)
         readDOMMethod(node, 'setAttribute')('id', alias)
       }
       if (scope.external) {
-        Array.from(readDOMProperty(native, 'children')).forEach(
-          (child, index) =>
-            register(
+        copyDOMCollection(readDOMProperty(native, 'children')).forEach(
+          (child, index) => {
+            state.check()
+            return register(
               child,
               readDOMProperty(readDOMProperty(node, 'children'), index),
-            ),
+            )
+          },
         )
       }
     }
     register(original, copy)
     if (!scope.external) {
-      Array.from(readDOMMethod(copy, 'querySelectorAll')('*')).forEach(
+      copyDOMCollection(readDOMMethod(copy, 'querySelectorAll')('*')).forEach(
         (node) => {
+          state.check()
           const native = task?.getCloneSource(node)
           if (native && readDOMMethod(copy, 'contains')(node))
             register(native, node)
@@ -490,10 +716,9 @@ export async function embedSVGReferences(
       )
     }
     append(copy)
-    await visit(copy, scope)
+    state.afterAwait(await visit(copy, scope))
     return id
   }
-
   const reference = async (
     value: string,
     original: Element,
@@ -501,6 +726,7 @@ export async function embedSVGReferences(
     wholeDocument = false,
     instance?: Element,
   ) => {
+    state.check()
     if (!value.trim()) return value
     let target: URL
     let id: string
@@ -515,25 +741,25 @@ export async function embedSVGReferences(
     target.hash = ''
     const local = value.startsWith('#') || target.href === scope.url
     const edgeKey = JSON.stringify([target.href, id])
-    const active = instance && activeUses.get(edgeKey)
+    const active = instance && state.activeUses.get(edgeKey)
     if (active) {
-      const alias = aliases.get(active)
+      const alias = state.aliases.get(active)
       if (alias) return `#${encodeURIComponent(alias)}`
     }
     let owner: Scope
     let definition: Element | undefined
     try {
       if (instance && wholeDocument && !id && !local) {
-        const policy = await nativeStylePolicy()
+        const policy = state.afterAwait(await nativeStylePolicy())
         if (policy && !policy.whole) return ''
       }
       owner = local
         ? scope
-        : target.href === sourceScope.url
-          ? sourceScope
-          : await loadScope(target.href)
+        : target.href === state.sourceScope!.url
+          ? state.sourceScope!
+          : state.afterAwait(await loadScope(target.href))
       if (owner.external && instance && owner !== scope) {
-        const policy = await nativeStylePolicy()
+        const policy = state.afterAwait(await nativeStylePolicy())
         if (policy) {
           const fragmentScope = scope.external
             ? scope.fragmentScope
@@ -545,12 +771,12 @@ export async function embedSVGReferences(
             svgStyleContextKey(instance),
             fragmentKey(fragmentScope),
           ])
-          let styled = styledScopes.get(key)
+          let styled = state.styledScopes.get(key)
           if (!styled) {
             styled = {
               ...owner,
               root: readDocumentMethod(
-                owner.root,
+                state.scopeRoot(owner),
                 'cloneNode',
               )(true) as Document,
               ids: undefined,
@@ -558,17 +784,22 @@ export async function embedSVGReferences(
               stylePolicy: policy,
               fragmentScope,
             }
-            styledScopes.set(key, styled)
+            state.styledScopes.set(key, state.ownScope(styled))
           }
           owner = styled
         }
       }
       definition = id
         ? find(owner, id)
-        : readDocumentProperty(owner.root, 'nodeType') === Node.DOCUMENT_NODE
-          ? readDocumentProperty(owner.root as Document, 'documentElement')
-          : readDocumentProperty(owner.root, 'nodeType') === Node.ELEMENT_NODE
-            ? (owner.root as Element)
+        : readDocumentProperty(state.scopeRoot(owner), 'nodeType') ===
+            Node.DOCUMENT_NODE
+          ? readDocumentProperty(
+              state.scopeRoot(owner) as Document,
+              'documentElement',
+            )
+          : readDocumentProperty(state.scopeRoot(owner), 'nodeType') ===
+              Node.ELEMENT_NODE
+            ? (state.scopeRoot(owner) as Element)
             : undefined
       if (
         !definition ||
@@ -578,6 +809,7 @@ export async function embedSVGReferences(
       if (!definition && owner.external)
         throw new Error(`SVG symbol not found: ${target.href}#${id}`)
     } catch (error) {
+      state.check()
       task?.check()
       if (error instanceof ResourceResolverError) throw error
       loader.warn(
@@ -594,58 +826,83 @@ export async function embedSVGReferences(
       return value
     }
     // Context-specific copies still share a reserved identity on a cyclic path.
-    if (instance) activeUses.set(edgeKey, definition)
+    if (instance) state.activeUses.set(edgeKey, definition)
     try {
-      const alias = await copyDefinition(definition, owner)
+      const alias = state.afterAwait(await copyDefinition(definition, owner))
       return alias ? `#${encodeURIComponent(alias)}` : value
     } finally {
-      if (instance) activeUses.delete(edgeKey)
+      if (instance) state.activeUses.delete(edgeKey)
     }
   }
-  const paintValue = async (
+  function paintValue(
     value: string,
     original: Element,
     scope: Scope,
     property: string,
-  ) => {
-    return rewriteSVGStyleURLsAsync(value, async (url) => {
-      let resolved = url
-      if (property.startsWith('background') || property === 'cursor') {
-        if (scope.external)
-          resolved = new URL(resolved, baseFor(original, scope)).href
-      } else {
-        resolved = await reference(
-          resolved,
-          original,
-          scope.external &&
-            scope.stylePolicy?.fragment === 'page' &&
-            resolved.startsWith('#')
-            ? scope.fragmentScope || scope
-            : scope,
-        )
-      }
-      return resolved === url ? undefined : resolved
-    })
+  ) {
+    state.check()
+    return paintScope(value, state.hold({ original, scope }), property)
+  }
+  async function paintScope(
+    value: string,
+    paint: SVGPaintInput,
+    property: string,
+  ) {
+    state.check()
+    try {
+      return state.afterAwait(
+        await rewriteSVGStyleURLsAsync(value, async (url) => {
+          state.check()
+          let resolved = url
+          if (property.startsWith('background') || property === 'cursor') {
+            if (state.read(paint).scope.external)
+              resolved = new URL(
+                resolved,
+                baseFor(state.read(paint).original, state.read(paint).scope),
+              ).href
+          } else {
+            resolved = state.afterAwait(
+              await reference(
+                resolved,
+                state.read(paint).original,
+                state.read(paint).scope.external &&
+                  state.read(paint).scope.stylePolicy?.fragment === 'page' &&
+                  resolved.startsWith('#')
+                  ? state.read(paint).scope.fragmentScope ||
+                      state.read(paint).scope
+                  : state.read(paint).scope,
+              ),
+            )
+          }
+          return resolved === url ? undefined : resolved
+        }),
+      )
+    } finally {
+      state.release(paint)
+    }
   }
   async function visit(node: Element, fallback: Scope): Promise<void> {
-    if (visited.has(node)) return
-    visited.add(node)
+    state.check()
+    if (state.visited.has(node)) return
+    state.visited.add(node)
     task?.check()
-    await task?.maybeYieldClone()
-    const origin = origins.get(node)
-    const original = origin?.source || source
+    state.afterAwait(await task?.maybeYieldClone())
+    const origin = state.origins.get(node)
+    const original = origin?.source || state.source
     const scope = origin?.scope || fallback
     if (readDOMProperty(node, 'namespaceURI') === svgNamespace) {
       const href = getSVGReference(node)
       if (href && definitionLinks.has(readDOMProperty(node, 'localName')))
         setSVGReference(
           node,
-          await reference(
-            href,
-            original,
-            scope,
-            readDOMProperty(node, 'localName') === 'use',
-            readDOMProperty(node, 'localName') === 'use' ? node : undefined,
+          state.afterAwait(
+            await reference(
+              href,
+              original,
+              scope,
+              readDOMProperty(node, 'localName') === 'use',
+              readDOMProperty(node, 'localName') === 'use' ? node : undefined,
+            ),
           ),
         )
       else if (
@@ -654,19 +911,21 @@ export async function embedSVGReferences(
         ['image', 'feImage'].includes(readDOMProperty(node, 'localName'))
       )
         setSVGReference(node, new URL(href, baseFor(original, scope)).href)
-      const attributes = Array.from(readDOMProperty(node, 'attributes'))
+      const attributes = copyDOMCollection(readDOMProperty(node, 'attributes'))
       for (let index = 0; index < attributes.length; index += 1) {
         const attribute = attributes[index]
         if (paintPropertySet.has(readDOMProperty(attribute, 'localName'))) {
           writeDOMProperty(
             attribute,
             'value',
-            // eslint-disable-next-line no-await-in-loop
-            await paintValue(
-              readDOMProperty(attribute, 'value'),
-              original,
-              scope,
-              readDOMProperty(attribute, 'localName'),
+            state.afterAwait(
+              // eslint-disable-next-line no-await-in-loop
+              await paintValue(
+                readDOMProperty(attribute, 'value'),
+                original,
+                scope,
+                readDOMProperty(attribute, 'localName'),
+              ),
             ),
           )
         }
@@ -679,12 +938,14 @@ export async function embedSVGReferences(
         if (
           readDOMMethod(style, 'getPropertyValue')(property).includes('url(')
         ) {
-          // eslint-disable-next-line no-await-in-loop
-          const value = await paintValue(
-            readDOMMethod(style, 'getPropertyValue')(property),
-            original,
-            scope,
-            property,
+          const value = state.afterAwait(
+            // eslint-disable-next-line no-await-in-loop
+            await paintValue(
+              readDOMMethod(style, 'getPropertyValue')(property),
+              original,
+              scope,
+              property,
+            ),
           )
           readDOMMethod(style, 'setProperty')(
             property,
@@ -694,15 +955,11 @@ export async function embedSVGReferences(
         }
       }
     }
-    const children = Array.from(readDOMProperty(node, 'children'))
+    const children = copyDOMCollection(readDOMProperty(node, 'children'))
     for (let index = 0; index < children.length; index += 1) {
       // eslint-disable-next-line no-await-in-loop
-      await visit(children[index], scope)
+      state.afterAwait(await visit(children[index], scope))
     }
   }
-  try {
-    await visit(root, sourceScope)
-  } finally {
-    styleEnvironment.dispose()
-  }
+  state.afterAwait(await visit(state.root, state.sourceScope!))
 }

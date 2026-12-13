@@ -1,4 +1,7 @@
+import { splitCssList } from './css-list.js'
+import { supportsScrollbarReadback } from './webkit-scrollbar-raster.js'
 import {
+  copyDOMCollection,
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
@@ -24,6 +27,91 @@ const parts = [
   'scrollbar-corner',
   'resizer',
 ]
+
+function isUnpaintedCompositedScrollbar(
+  source: HTMLElement,
+  style: CSSStyleDeclaration,
+  view: Window,
+  isDocumentViewport: boolean,
+) {
+  const document = readDOMProperty(source, 'ownerDocument')
+  const body = readDOMProperty(document, 'body')
+  if (
+    !body ||
+    source === body ||
+    readDOMMethod(source, 'getRootNode')() !== document ||
+    readDOMProperty(style, 'visibility') !== 'visible' ||
+    readDOMProperty(style, 'resize') !== 'none'
+  )
+    return false
+  if (!isDocumentViewport) {
+    for (
+      let element: Element | null = source;
+      element !== body;
+      element = readDOMProperty(element, 'parentElement')
+    ) {
+      if (
+        !element ||
+        readDOMProperty(element, 'namespaceURI') !==
+          'http://www.w3.org/1999/xhtml' ||
+        readDOMProperty(element, 'assignedSlot') ||
+        readDOMProperty(element, 'shadowRoot')
+      )
+        return false
+    }
+  }
+  if (readDOMProperty(body, 'shadowRoot')) return false
+
+  const border = (name: string) =>
+    parseFloat(readDOMMethod(style, 'getPropertyValue')(name))
+  const occupied = (axis: 'Width' | 'Height', start: string, end: string) => {
+    // The root box can extend to its content height while its client box
+    // measures the viewport. Compare the viewport dimensions on this path.
+    if (isDocumentViewport)
+      return (
+        readDOMProperty(view, `inner${axis}`) !==
+        readDOMProperty(source, `client${axis}`)
+      )
+    const borders = [border(start), border(end)]
+    return (
+      !borders.every(Number.isInteger) ||
+      readDOMProperty(source, `offset${axis}`) -
+        readDOMProperty(source, `client${axis}`) !==
+        borders[0] + borders[1]
+    )
+  }
+  if (
+    !readDOMProperty(source, 'clientWidth') ||
+    !readDOMProperty(source, 'clientHeight') ||
+    occupied('Width', 'border-left-width', 'border-right-width') ||
+    occupied('Height', 'border-top-width', 'border-bottom-width')
+  )
+    return false
+
+  const pseudo = readDOMMethod(view, 'getComputedStyle')(
+    source,
+    '::-webkit-scrollbar',
+  )
+  const wouldReserve = (
+    size: 'width' | 'height',
+    overflow: 'overflowX' | 'overflowY',
+    axis: 'Width' | 'Height',
+  ) => {
+    const length = readDOMProperty(pseudo, size)
+    return (
+      length.endsWith('px') &&
+      parseFloat(length) >= 1 &&
+      ['auto', 'scroll'].includes(readDOMProperty(style, overflow)) &&
+      readDOMProperty(source, `scroll${axis}`) >
+        readDOMProperty(source, `client${axis}`)
+    )
+  }
+  return (
+    readDOMProperty(pseudo, 'display') !== 'none' &&
+    (wouldReserve('width', 'overflowY', 'Height') ||
+      wouldReserve('height', 'overflowX', 'Width'))
+  )
+}
 
 export function freezeScrollbarPresence(
   source: HTMLElement,
@@ -77,6 +165,7 @@ export async function cloneScrollbarStyles(
   clone: HTMLElement,
   options: Options,
   selected?: readonly string[],
+  isDocumentViewport = false,
 ) {
   const style = readDOMProperty(clone, 'style')
   if (
@@ -93,13 +182,8 @@ export async function cloneScrollbarStyles(
   const view =
     readDOMProperty(readDOMProperty(source, 'ownerDocument'), 'defaultView') ||
     window
-  if (
-    !readDOMMethod(
-      readDOMProperty(view, 'CSS'),
-      'supports',
-    )('selector(::-webkit-scrollbar)')
-  )
-    return
+  const supports = readDOMMethod(readDOMProperty(view, 'CSS'), 'supports')
+  if (!supports('selector(::-webkit-scrollbar)')) return
   // Non-auto standard properties override the legacy pseudo family. Their
   // values are already frozen by the normal element style copy.
   if (
@@ -109,6 +193,21 @@ export async function cloneScrollbarStyles(
       readDOMProperty(style, 'scrollbarColor') !== 'auto')
   )
     return
+  // iOS paints ordinary composited scrollbars outside WebCore. SVG
+  // foreignObject cannot use that path and would add the authored gutter.
+  if (
+    !selected &&
+    !options.onClone &&
+    !options.onCloneNode &&
+    !options.plugins?.some((plugin) => plugin.transformClone) &&
+    !Object.keys(options.style || {}).length &&
+    supports('-webkit-touch-callout', 'none') &&
+    supports('scrollbar-width', 'none') &&
+    isUnpaintedCompositedScrollbar(source, style, view, isDocumentViewport)
+  ) {
+    writeDOMProperty(style, 'scrollbarWidth', 'none')
+    return
+  }
   const rules: string[] = []
   const id = uuid()
   const cache = scrollbarCache(options)
@@ -178,8 +277,27 @@ export async function cloneScrollbarStyles(
   if (!rules.length) return
   readDOMMethod(readDOMProperty(clone, 'classList'), 'add')(id)
   const task = getTask(options)
-  if (task) task.addClonedStyle(rules.join('\n'), `.${id}`)
-  else {
+  if (task) {
+    let insetScrollbarShadow = false
+    if (
+      supportsScrollbarReadback() &&
+      (!selected || selected.includes('box-shadow'))
+    ) {
+      try {
+        const computed = readDOMMethod(view, 'getComputedStyle')
+        const track = computed(source, '::-webkit-scrollbar-track')
+        insetScrollbarShadow =
+          /\binset\b/.test(readDOMProperty(track, 'boxShadow')) &&
+          readDOMProperty(
+            computed(source, '::-webkit-scrollbar'),
+            'display',
+          ) !== 'none'
+      } catch {
+        // Keep the ordinary raster when the effective track paint is unknown.
+      }
+    }
+    task.addClonedStyle(rules.join('\n'), `.${id}`, insetScrollbarShadow)
+  } else {
     const sheet = readDOMMethod(
       readDOMProperty(clone, 'ownerDocument'),
       'createElement',
@@ -187,6 +305,7 @@ export async function cloneScrollbarStyles(
     writeDOMProperty(sheet, 'textContent', rules.join('\n'))
     readDOMMethod(clone, 'append')(sheet)
   }
+  return id
 }
 
 interface StyleDeclarationSnapshot {
@@ -337,7 +456,7 @@ function takeRulesSnapshot(
   active: Set<CSSStyleSheet>,
   live: boolean,
 ): RuleSnapshot[] {
-  return Array.from(rules).map((rule): RuleSnapshot => {
+  return copyDOMCollection(rules).map((rule): RuleSnapshot => {
     const type = readDOMProperty(rule, 'type')
     // CSSStyleRule also exposes cssRules for nesting. Its declarations must
     // not be mistaken for an empty grouping rule.
@@ -417,7 +536,7 @@ function takeRulesSnapshot(
 }
 
 function takeDeclarations(style: CSSStyleDeclaration) {
-  return Array.from(style, (name) => ({
+  return copyDOMCollection(style).map((name) => ({
     name,
     value: readDOMMethod(style, 'getPropertyValue')(name),
     priority: readDOMMethod(style, 'getPropertyPriority')(name),
@@ -550,11 +669,13 @@ async function scrollbarRules(
   const document = readDOMProperty(source, 'ownerDocument')
   const sheets =
     root === document
-      ? Array.from(readDOMProperty(document, 'styleSheets'))
-      : Array.from(readDOMMethod(root, 'querySelectorAll')('style,link'))
+      ? copyDOMCollection(readDOMProperty(document, 'styleSheets'))
+      : copyDOMCollection(readDOMMethod(root, 'querySelectorAll')('style,link'))
           .map((node) => readDOMProperty(node as HTMLStyleElement, 'sheet'))
           .filter((sheet): sheet is CSSStyleSheet => !!sheet)
-  sheets.push(...Array.from(readDOMProperty(root, 'adoptedStyleSheets') || []))
+  sheets.push(
+    ...copyDOMCollection(readDOMProperty(root, 'adoptedStyleSheets') || []),
+  )
   const base = readDOMProperty(source, 'baseURI')
   const encoding = readDOMProperty(document, 'characterSet')
   // Snapshot native CSSOM before awaiting a foreign resolver. The cached
@@ -589,7 +710,7 @@ async function scrollbarRules(
     readDOMMethod(readDOMProperty(view, 'CSS'), 'supports')(condition) ||
     readDOMMethod(readDOMProperty(view, 'CSS'), 'supports')(`(${condition})`)
   const selectorsFor = (text: string) =>
-    splitSelectors(text).flatMap((selector) => {
+    splitCssList(text).flatMap((selector) => {
       const marker = scrollbarMarker(selector)
       if (!marker) return []
       let prefix = selector.slice(0, marker.offset) || '*'
@@ -841,39 +962,4 @@ function scrollbarMarker(selector: string) {
     if (part) return { offset, part }
   }
   return undefined
-}
-
-function splitSelectors(text: string) {
-  const result: string[] = []
-  let start = 0,
-    depth = 0,
-    quote = '',
-    escaped = false
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i]
-    if (escaped) {
-      escaped = false
-      continue
-    }
-    if (char === String.fromCharCode(92)) {
-      escaped = true
-      continue
-    }
-    if (quote) {
-      if (char === quote) quote = ''
-      continue
-    }
-    if (char === '"' || char === "'") {
-      quote = char
-      continue
-    }
-    if (char === '(' || char === '[') depth++
-    if (char === ')' || char === ']') depth--
-    if (char === ',' && !depth) {
-      result.push(text.slice(start, i))
-      start = i + 1
-    }
-  }
-  result.push(text.slice(start))
-  return result.map((selector) => selector.trim())
 }

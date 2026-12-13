@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMMethod,
@@ -10,6 +11,7 @@ import {
   readOptionalDocumentProperty,
 } from './document.js'
 import type { Options } from './types.js'
+import { applyStyle } from './apply-style.js'
 import { clonePseudoElements } from './clone-pseudos.js'
 import {
   createImage,
@@ -22,7 +24,9 @@ import { resourceToDataURL } from './dataurl.js'
 import { getTask } from './task.js'
 import { embedSVGReferences, getSVGReference } from './svg-references.js'
 import { cloneScrollState } from './clone-scroll.js'
+import { normalizeDocumentViewport } from './document-viewport.js'
 import { cloneFragmentedBlockSize } from './clone-fragments.js'
+import { preserveNestedBlockSize } from './nested-block-size.js'
 import { normalizeRootLayout, type RootLayoutPlan } from './root-layout.js'
 import { getStyleParent } from './style-parent.js'
 import { bindContentVisibility } from './content-visibility.js'
@@ -65,16 +69,25 @@ async function cloneCanvasElement(canvas: HTMLCanvasElement, options: Options) {
 }
 
 async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
-  if (
-    !readDOMProperty(video, 'poster') &&
-    readDOMProperty(video, 'readyState') ===
-      readDOMProperty(video, 'HAVE_NOTHING')
-  ) {
+  const poster = readDOMProperty(video, 'poster')
+  const ready = readDOMProperty(video, 'readyState')
+  if (!poster && ready === readDOMProperty(video, 'HAVE_NOTHING')) {
     // No media image exists yet; preserve the styled, transparent replaced box.
     const empty = readDocumentMethod(document, 'createElement')('canvas')
     return createImage(readDOMMethod(empty, 'toDataURL')(), options)
   }
-  if (readDOMProperty(video, 'currentSrc')) {
+  // A MediaStream can have a decoded frame while currentSrc is empty.
+  // Prior playback distinguishes a paused visible frame from the preroll poster.
+  if (
+    readDOMProperty(video, 'currentSrc') ||
+    (readDOMProperty(video, 'srcObject') &&
+      ready >= readDOMProperty(video, 'HAVE_CURRENT_DATA') &&
+      readDOMProperty(video, 'videoWidth') > 0 &&
+      readDOMProperty(video, 'videoHeight') > 0 &&
+      (!poster ||
+        !readDOMProperty(video, 'paused') ||
+        readDOMProperty(readDOMProperty(video, 'played'), 'length') > 0))
+  ) {
     const canvas = readDocumentMethod(document, 'createElement')('canvas')
     const ctx = readDOMMethod(canvas, 'getContext')('2d')
     writeDOMProperty(canvas, 'width', readDOMProperty(video, 'videoWidth'))
@@ -90,7 +103,6 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
     return createImage(dataURL, options)
   }
 
-  const poster = readDOMProperty(video, 'poster')
   const contentType = getMimeType(poster)
   const dataURL = await resourceToDataURL(poster, contentType, options)
   return createImage(dataURL, options)
@@ -282,7 +294,7 @@ function cloneCSSStyle<T extends HTMLElement>(
         readDOMProperty(sourceStyle, 'transformOrigin'),
       )
       if (priority)
-        Array.from(targetStyle).forEach((name) =>
+        copyDOMCollection(targetStyle).forEach((name) =>
           recordCopiedInlineStyle(
             priority,
             name,
@@ -552,8 +564,18 @@ async function decorate<T extends HTMLElement>(
       selected,
       isRoot,
     )
+    const viewport = isRoot ? rootLayout?.documentViewport : undefined
+    if (viewport) normalizeDocumentViewport(clonedNode, viewport)
     clonePseudoElements(nativeNode, clonedNode, selected, options)
-    await cloneScrollbarStyles(nativeNode, clonedNode, options, selected)
+    const scrollbarClass = await cloneScrollbarStyles(
+      nativeNode,
+      clonedNode,
+      options,
+      selected,
+      viewport !== undefined,
+    )
+    if (viewport?.trailingScrollbar)
+      viewport.trailingScrollbar.scrollbarClass = scrollbarClass
     cloneInputValue(nativeNode, clonedNode)
     cloneOptionSelection(nativeNode, clonedNode)
     cloneClipPathReferences(nativeNode, clonedNode)
@@ -600,14 +622,31 @@ async function decorate<T extends HTMLElement>(
           'translate(0px, 0px)',
         )
       }
-    } else {
+    } else if (!viewport?.trailingScrollbar) {
       cloneScrollState(nativeNode, clonedNode, options)
     }
     if (sourceStyle)
       restoreScrollbarBox(nativeNode, clonedNode, sourceStyle, selected)
     freezeScrollbarPresence(nativeNode, clonedNode, sourceStyle)
+    if (viewport?.anchorAbsoluteDescendants) {
+      // The original initial containing block scrolls with the document.
+      // Place it inside this synthetic scrollport after its snap target exists.
+      readDOMMethod(readDOMProperty(clonedNode, 'style'), 'setProperty')(
+        'position',
+        'relative',
+        'important',
+      )
+    }
     if (rootLayout) {
       normalizeRootLayout(rootLayout, nativeNode, clonedNode, isRoot)
+      if (!isRoot && sourceStyle && !selected) {
+        preserveNestedBlockSize(
+          rootLayout.nestedBlockSize,
+          nativeNode,
+          clonedNode,
+          sourceStyle,
+        )
+      }
       bindContentVisibility(
         rootLayout.visibility,
         nativeNode,
@@ -620,6 +659,13 @@ async function decorate<T extends HTMLElement>(
     if (sourceStyle)
       animationState?.observe(nativeNode, clonedNode, sourceStyle, selected)
     animationState?.sealBaseline(clonedNode)
+    // Default viewport dimensions belong to the copy that the hook edits.
+    // Explicit dimensions and style options still apply after per-node hooks.
+    if (viewport)
+      applyStyle(clonedNode, {
+        width: options.width == null ? viewport.width : undefined,
+        height: options.height == null ? viewport.height : undefined,
+      })
     options.onCloneNode?.(nativeNode, clonedNode)
   }
 

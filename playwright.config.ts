@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { chromiumLaunchOptions } from './test/browser/chromium-launch-options.mjs'
 
 const port = Number(process.env.HTML_TO_IMAGE_SMOKE_PORT || 4173)
 const baseURL = `http://127.0.0.1:${port}`
@@ -19,10 +20,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        launchOptions: {
-          ignoreDefaultArgs: ['--hide-scrollbars'],
-          args: ['--disable-features=OverlayScrollbar,FluentOverlayScrollbar'],
-        },
+        launchOptions: chromiumLaunchOptions,
       },
     },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },

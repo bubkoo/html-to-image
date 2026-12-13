@@ -2,9 +2,13 @@ import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import * as api from '../../src'
 const moduleURL = '/test/browser/fixtures/svg-response-urls.mjs'
-test.each([false, true])(
-  'SVG file CSS uses final response bases with cacheBust=%s',
-  async (cacheBust) => {
+test.each([
+  { cacheBust: false, aliasFirst: false },
+  { cacheBust: true, aliasFirst: false },
+  { cacheBust: false, aliasFirst: true },
+])(
+  'SVG file CSS uses final response bases with cacheBust=$cacheBust and aliasFirst=$aliasFirst',
+  async ({ cacheBust, aliasFirst }) => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
     const result = await fixture.checkSVGResponseURLs(
       api,
@@ -26,8 +30,11 @@ test.each([false, true])(
         commands.recordScrollbarBoxEvidence(
           JSON.stringify({ ...record, engine: server.browser }),
         ),
+      aliasFirst,
     )
     expect(result.fullPixelMatch).toBe(true)
     expect(result.sourceUnchanged).toBe(true)
+    if (aliasFirst)
+      expect(result.requestedImages).toEqual(['entry.svg', 'chain.svg'])
   },
 )

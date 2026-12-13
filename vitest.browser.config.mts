@@ -12,6 +12,7 @@ import { scrollbarStyleResourcesServer } from './test/browser/fixtures/scrollbar
 import { captureGCFailureHeap } from './test/browser/gc-failure.mjs'
 import { getGCRunnerFrame } from './test/browser/gc-frame.mjs'
 import { recordFirefoxGCWitness } from './test/browser/firefox-gc-witness.mjs'
+import { chromiumLaunchOptions } from './test/browser/chromium-launch-options.mjs'
 
 const names = ['chromium', 'firefox', 'webkit'] as const
 const selected = process.env.TEST_BROWSER
@@ -60,6 +61,7 @@ export default defineConfig({
         scrollbarStyleResources.attach(server)
         // A real second origin avoids relying on localhost/127 dual-stack aliases.
         const cssOrigin = createServer(async (request, response) => {
+          if (await resourcePolicy(request, response)) return
           const pathname = new URL(request.url || '/', 'http://localhost')
             .pathname
           if (pathname !== '/test/browser/fixtures/svg-styles/unrelated.css') {
@@ -278,6 +280,41 @@ export default defineConfig({
             ) + '\n',
           )
         },
+        async topLevelViewport({ page }, name: string, resize = false) {
+          const context = page.context()
+          const matches = (candidate: typeof page) =>
+            candidate
+              .evaluate((expected) => window.name === expected, name)
+              .catch(() => false)
+          const find = async () => {
+            const windows = context.pages()
+            const found = await Promise.all(windows.map(matches))
+            return windows[found.indexOf(true)]
+          }
+          const target =
+            (await find()) ??
+            (await context
+              .waitForEvent('page', { predicate: matches, timeout: 1000 })
+              .catch(find))
+          if (!target || target === page)
+            throw new Error('Top-level viewport fixture not found')
+          if (resize) {
+            await target.setViewportSize({ width: 240, height: 120 })
+            return ''
+          }
+          // Capture the visual viewport, even when the RTL document's
+          // scrollable extent extends behind its left edge.
+          const session = await context.newCDPSession(target)
+          try {
+            const shot = await session.send('Page.captureScreenshot', {
+              format: 'png',
+              captureBeyondViewport: false,
+            })
+            return shot.data
+          } finally {
+            await session.detach()
+          }
+        },
         async screenshotScrollSource({ iframe }, selector: string) {
           const png = await iframe
             .locator(selector)
@@ -328,14 +365,7 @@ export default defineConfig({
           : {}),
         provider: playwright({
           launchOptions:
-            browser === 'chromium'
-              ? {
-                  ignoreDefaultArgs: ['--hide-scrollbars'],
-                  args: [
-                    '--disable-features=OverlayScrollbar,FluentOverlayScrollbar',
-                  ],
-                }
-              : undefined,
+            browser === 'chromium' ? chromiumLaunchOptions : undefined,
         }),
       })),
     },

@@ -12,6 +12,16 @@ export function readDOMProperty<T, K extends keyof T>(target: T, key: K): T[K] {
   return Reflect.get(new Proxy(object as object, handler), key, target) as T[K]
 }
 
+// DOM collections can expose an iterator from their source realm. Indexing
+// copies their contents without letting Array.from cache that foreign iterator.
+export function copyDOMCollection<T>(arrayLike: ArrayLike<T>): T[] {
+  const arr: T[] = []
+  for (let i = 0, l = readDOMProperty(arrayLike, 'length'); i < l; i++) {
+    arr.push(readDOMProperty(arrayLike, i))
+  }
+  return arr
+}
+
 // Resolve the method before evaluating arguments, then retain its receiver.
 // Forwarding the original method type preserves DOM overloads.
 export function readDOMMethod<

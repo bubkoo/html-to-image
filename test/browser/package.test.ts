@@ -2,11 +2,135 @@ import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
+;(
+  [
+    { dpr: 2, ratio: 1 },
+    { dpr: 3, ratio: 3 },
+  ] as const
+).forEach(({ dpr, ratio }) => {
+  test.describe(`Safari fractional grid DPR${dpr}`, () => {
+    test.use({ deviceScaleFactor: dpr })
+    ;(['ESM', 'UMD'] as const).forEach((format) => {
+      test(`built ${format} fractional grid preserves native pixels and source`, async ({
+        page,
+        browserName,
+      }) => {
+        await page.goto('/test/browser/umd.html')
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction('readGridNative', async (id: string) =>
+          (
+            await page
+              .locator('#' + id)
+              .screenshot({ scale: ratio === 1 ? 'css' : 'device' })
+          ).toString('base64'),
+        )
+        const result = await page.evaluate(
+          async ({ format, ratio }) => {
+            const browser = window as typeof window & {
+              htmlToImage: typeof import('../../src')
+              readGridNative: (id: string) => Promise<string>
+            }
+            const endpoint = '/es/index.js',
+              fixtureURL = '/test/browser/fixtures/webkit-fractional-grid.mjs'
+            const api =
+              format === 'ESM'
+                ? await import(/* @vite-ignore */ endpoint)
+                : browser.htmlToImage
+            const fixture = await import(/* @vite-ignore */ fixtureURL)
+            return fixture.checkFractionalGridNative(
+              api,
+              ratio,
+              async (id: string) => {
+                const image = new Image()
+                image.src =
+                  'data:image/png;base64,' + (await browser.readGridNative(id))
+                await image.decode()
+                const canvas = document.createElement('canvas')
+                canvas.width = image.naturalWidth
+                canvas.height = image.naturalHeight
+                const context = canvas.getContext('2d')!
+                context.drawImage(image, 0, 0)
+                return context.getImageData(0, 0, canvas.width, canvas.height)
+              },
+            )
+          },
+          { format, ratio },
+        )
+        expect(result.differentChannels).toBe(0)
+        expect(result.sourceDraws).toBe(1)
+        expect(result.sourceUnchanged).toBe(true)
+        expect(result.offsetsUnchanged).toBe(true)
+        expect(result.frozenUnchanged).toBe(true)
+        if (browserName !== 'webkit') {
+          expect(result.sourceIsPublic).toBe(true)
+          expect(result.probeDraws).toBe(0)
+        }
+      })
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} native font scroll freezes its first image offset`, async ({
+    page,
+  }) => {
+    const requests: string[] = []
+    page.on('request', (request) => requests.push(request.url()))
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('readScrollAnchorNative', async (id: string) => {
+      const png = await page.locator('#' + id).screenshot({ scale: 'css' })
+      return png.toString('base64')
+    })
+    const result = await page.evaluate(async (format) => {
+      const endpoint = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/native-scroll-anchoring.mjs'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        readScrollAnchorNative: (id: string) => Promise<string>
+      }
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.checkNativeScrollAnchoring(api, async (id: string) => {
+        const image = new Image()
+        image.src =
+          'data:image/png;base64,' + (await browser.readScrollAnchorNative(id))
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+        const context = canvas.getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return context.getImageData(0, 0, canvas.width, canvas.height)
+      })
+    }, format)
+    expect(result.sourceUnchanged).toBe(true)
+    expect(result.sourceOffset).toEqual([40, 47])
+    expect(result.capturedPositions).toEqual(result.nativePositions)
+    const endpoint =
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+    expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+      true,
+    )
+    expect(
+      requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+    ).toBe(false)
+  })
+})
+
 ;(['ESM', 'UMD'] as const).forEach((format) => {
   ;[
     'single-scrolled',
     'both-zero',
     'both-scrolled',
+    'both-inline',
+    'both-flex-positioned',
+    'both-inline-flex-positioned',
     'both-style-identity',
     'both-sibling-font',
   ].forEach((kind) => {
@@ -75,6 +199,8 @@ import { readFile } from 'node:fs/promises'
       expect(result.nativeColors.purple).toBe(
         kind === 'single-scrolled' ? 0 : 25,
       )
+      if (kind.endsWith('-flex-positioned'))
+        expect(result.nativeColors.cyan).toBe(64)
       expect(result.differentChannels).toBe(0)
       expect(result.barStripDifferentChannels).toBe(0)
       expect(result.captureColors).toEqual(result.nativeColors)
@@ -574,6 +700,43 @@ test('built UMD validates explicit dimensions and preserves the scaled pixel buf
   )
 })
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} preserves large-image edge pixels after automatic scaling`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (format) => {
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.checkAutoScaleDimensions(api, 'tall', false)
+    }, format)
+    expect(result).toEqual({
+      size: [32, 16384],
+      cssSize: ['40px', '20000px'],
+      pixels: [
+        [255, 0, 0, 255],
+        [0, 128, 0, 255],
+        [0, 0, 255, 255],
+      ],
+      sourceUnchanged: true,
+      svgUnchanged: true,
+      svgViewport: '0 0 40 20000',
+      svgAspectRatio: null,
+    })
+  })
+})
+
 test('built UMD keeps a fixed child above scrolled content', async ({
   page,
 }) => {
@@ -1019,6 +1182,41 @@ test('built UMD preserves fractional font size and text line metrics', async ({
   )
 })
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;['entry.css', 'redirect.css'].forEach((entry) => {
+    test(`built ${format}: remote font CSS uses each redirect response URL: ${entry}`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const result = await page.evaluate(
+        async ({ format, entry }) => {
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/font-remote-stylesheet.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : (
+                  window as typeof window & {
+                    htmlToImage: typeof import('../../src')
+                  }
+                ).htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkRemoteFontStylesheet(api, entry)
+        },
+        { format, entry },
+      )
+      expect(result).toEqual({
+        fonts: 1,
+        warnings: 0,
+        fontEmbedded: true,
+        sourceUnchanged: true,
+      })
+    })
+  })
+})
+
 const resourceCases = [
   {
     name: 'relative clone resources and callback errors',
@@ -1116,6 +1314,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'loser-winner',
     'inline16',
     'style-text16',
+    'shorthand-sides',
     'non-target-insert',
   ].forEach((kind) => {
     test(`built ${format} root margin cascade: ${kind}`, async ({
@@ -1147,6 +1346,12 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
               ? await import(/* @vite-ignore */ esmURL)
               : browser.htmlToImage
           if (!api) throw new Error('Built root-margin API missing')
+          if (kind === 'shorthand-sides') {
+            const shorthandURL =
+              '/test/browser/fixtures/root-margin-shorthand.mjs'
+            const shorthand = await import(/* @vite-ignore */ shorthandURL)
+            return shorthand.checkRootMarginShorthand(api)
+          }
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           const readNative = async (id: string) => {
             const image = new Image()
@@ -1169,6 +1374,13 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       )
       expect(result.sourceUnchanged).toBe(true)
       expect(result.differentChannels).toBe(0)
+      if (kind === 'shorthand-sides') {
+        expect(result, JSON.stringify(result.rows)).toMatchObject({
+          rawStyleAtHook: true,
+          nativeMarginsMatch: true,
+          dimensionsMatch: true,
+        })
+      }
       if (!kind.startsWith('important-'))
         expect(result.alphaDifferentPixels).toBe(0)
       const endpoint =
@@ -1188,6 +1400,88 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format} parent API preserves the source SVG paint base`, async ({
+    page,
+  }, testInfo) => {
+    const requests: string[] = []
+    page.on('request', (request) =>
+      requests.push(new URL(request.url()).pathname),
+    )
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('readParentPaintNative', async (id: string) =>
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    const rows = await page.evaluate(async (format) => {
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        readParentPaintNative: (id: string) => Promise<string>
+      }
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/svg-relative-paint.mjs'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      const readNative = async (id: string) => {
+        const image = new Image()
+        image.src =
+          'data:image/png;base64,' + (await browser.readParentPaintNative(id))
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+        const context = canvas.getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return context.getImageData(0, 0, canvas.width, canvas.height)
+      }
+      const results = []
+      const kinds = fixture.relativePaintCases
+      for (let i = 0; i < kinds.length; i += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        const result = await fixture.checkParentSVGPaintBase(
+          api,
+          kinds[i],
+          readNative,
+        )
+        results.push(result)
+      }
+      return results.map(
+        ({
+          kind,
+          nativeColor,
+          actualColor,
+          differentChannels,
+          sourceUnchanged,
+          requests,
+        }) => ({
+          kind,
+          nativeColor,
+          actualColor,
+          differentChannels,
+          sourceUnchanged,
+          requests,
+        }),
+      )
+    }, format)
+    await testInfo.attach('parent-svg-paint-base.json', {
+      body: Buffer.from(JSON.stringify({ format, rows, requests })),
+      contentType: 'application/json',
+    })
+    rows.forEach((row) => {
+      expect(row.sourceUnchanged).toBe(true)
+      expect(row.differentChannels).toBe(0)
+    })
+    expect(requests).toContain(
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js',
+    )
+    expect(requests.some((path) => path.startsWith('/src/'))).toBe(false)
+  })
+
   test(`built ${format}: SVG paint URL tokens preserve native pixels and query identities`, async ({
     page,
   }, testInfo) => {
@@ -1407,5 +1701,653 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         sourceStylesRetained: true,
       }),
     )
+  })
+})
+
+;[1, 3].forEach((pixelRatio) => {
+  test.describe(`private inset bands DPR${pixelRatio}`, () => {
+    test.use({ deviceScaleFactor: pixelRatio })
+    ;(['ESM', 'UMD'] as const).forEach((format) => {
+      test(`built ${format} inset-shadow solid bands at DPR${pixelRatio}`, async ({
+        page,
+      }, testInfo) => {
+        const requests: string[] = []
+        page.on('request', (request) => requests.push(request.url()))
+        await page.goto('/test/browser/umd.html')
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction('readInsetNative', async (id: string) =>
+          (
+            await page.locator('#' + id).screenshot({ scale: 'device' })
+          ).toString('base64'),
+        )
+        const result = await page.evaluate(
+          async ({ format, pixelRatio }) => {
+            const endpoint = '/es/index.js'
+            const fixtureURL =
+              '/test/browser/fixtures/inset-shadow-snapshot.mjs'
+            const bridge = window as typeof window & {
+              htmlToImage: typeof import('../../src')
+              readInsetNative: (id: string) => Promise<string>
+            }
+            const api =
+              format === 'ESM'
+                ? await import(/* @vite-ignore */ endpoint)
+                : bridge.htmlToImage
+            const fixture = await import(/* @vite-ignore */ fixtureURL)
+            const readNative = async (id: string) => {
+              const image = new Image()
+              image.src =
+                'data:image/png;base64,' + (await bridge.readInsetNative(id))
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = image.naturalWidth
+              canvas.height = image.naturalHeight
+              const context = canvas.getContext('2d')!
+              context.drawImage(image, 0, 0)
+              return context.getImageData(0, 0, canvas.width, canvas.height)
+            }
+            const rows = [],
+              fallbacks = []
+            const cases = [
+              'native-padding-shadow',
+              'overlap-auto',
+              'overlap-positive',
+              'signed-order',
+              'retry',
+            ]
+            for (let index = 0; index < cases.length; index += 1) {
+              // eslint-disable-next-line no-await-in-loop
+              const row = await fixture.checkInsetShadowSnapshot(
+                api,
+                cases[index],
+                readNative,
+                pixelRatio,
+              )
+              rows.push(row)
+            }
+            const unsupported = [
+              'fractional-ratio',
+              'larger-integer-ratio',
+              'nonuniform',
+            ]
+            for (let index = 0; index < unsupported.length; index += 1) {
+              // eslint-disable-next-line no-await-in-loop
+              const fallback = await fixture.checkUnsupportedInsetRasterSource(
+                api,
+                unsupported[index],
+              )
+              fallbacks.push(fallback)
+            }
+            return { rows, fallbacks }
+          },
+          { format, pixelRatio },
+        )
+        expect(result.rows).toHaveLength(5)
+        result.rows.forEach((row) => {
+          expect(row.differentChannels).toBe(0)
+          expect(row.dimensions).toEqual(row.nativeDimensions)
+          expect(row.dimensions).toEqual([40 * pixelRatio, 40 * pixelRatio])
+          expect(row.pixelRatio).toBe(pixelRatio)
+          expect(row.devicePixelRatio).toBe(pixelRatio)
+          expect(
+            row.sourceUnchanged &&
+              row.publicSVGUnchanged &&
+              row.publicRetainsShadow,
+          ).toBe(true)
+          expect(row.privateRemovesShadow || row.privateSourceUnchanged).toBe(
+            true,
+          )
+          expect(row.originalChildrenUnchanged && row.secondReadUsesCache).toBe(
+            true,
+          )
+          expect(row.imageDraws).toBe(row.attempts)
+          expect(row.imageLoads).toBe(row.attempts)
+        })
+        result.fallbacks.forEach((row) =>
+          expect(
+            row.sourceUnchanged &&
+              row.publicSVGUnchanged &&
+              row.privateSourceUnchanged,
+          ).toBe(true),
+        )
+        expect(
+          requests.some(
+            (url) =>
+              new URL(url).pathname ===
+              (format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'),
+          ),
+        ).toBe(true)
+        expect(
+          requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+        ).toBe(false)
+        await testInfo.attach('inset-shadow-native-results.json', {
+          body: Buffer.from(JSON.stringify({ format, pixelRatio, ...result })),
+          contentType: 'application/json',
+        })
+      })
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} nested iframe shadow font ignores an adopted stylesheet iterator`, async ({
+    page,
+  }, testInfo) => {
+    const requests: string[] = []
+    page.on('request', (request) => requests.push(request.url()))
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (format) => {
+      const fixtureURL = '/test/browser/fixtures/iframe-fonts.mjs'
+      const { checkNestedIframeShadowFont } = await import(
+        /* @vite-ignore */ fixtureURL
+      )
+      const esmURL = '/es/index.js'
+      const scope = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : scope.htmlToImage
+      return checkNestedIframeShadowFont(api)
+    }, format)
+    expect(result).toEqual({
+      fontEmbedded: true,
+      iteratorCalls: 0,
+      dimensions: [20, 20],
+      leftPixel: '255,255,255,255',
+      rightPixel: '0,0,255,255',
+      sourceUnchanged: true,
+    })
+    const endpoint =
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+    expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+      true,
+    )
+    expect(
+      requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+    ).toBe(false)
+    await testInfo.attach('nested-iframe-shadow-font.json', {
+      body: Buffer.from(JSON.stringify({ format, result, requests })),
+      contentType: 'application/json',
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;['physical', 'logical-then-physical', 'with-reset'].forEach((mode) => {
+    test(`built ${format} preserves cloned inset order: ${mode}`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const result = await page.evaluate(
+        async ({ format, mode }) => {
+          const fixtureURL = '/test/browser/fixtures/inset-serialization.mjs'
+          const { checkInsetSerialization } = await import(
+            /* @vite-ignore */ fixtureURL
+          )
+          const esmURL = '/es/index.js'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ esmURL)
+              : browser.htmlToImage
+          return checkInsetSerialization(api, mode)
+        },
+        { format, mode },
+      )
+      expect(result).toEqual({
+        dimensions: [40, 40],
+        differentChannels: 0,
+        sourceUnchanged: true,
+      })
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} preserves nested auto sizing with a collapsed margin`, async ({
+    page,
+  }) => {
+    const requests: string[] = []
+    page.on('request', (request) => requests.push(request.url()))
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const results = await page.evaluate(async (format) => {
+      const endpoint = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/nested-block-size.mjs'
+      const { checkNestedBlockSize, nestedBlockSizeModes } = await import(
+        /* @vite-ignore */ fixtureURL
+      )
+      const bridge = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : bridge.htmlToImage
+      const results = []
+      for (let i = 0; i < nestedBlockSizeModes.length; i += 1) {
+        const mode = nestedBlockSizeModes[i]
+        // Each mode mounts the same DOM IDs, so their captures must be serial.
+        // eslint-disable-next-line no-await-in-loop
+        const result = await checkNestedBlockSize(api, mode)
+        results.push({ mode, ...result })
+      }
+      return results
+    }, format)
+    expect(results).toHaveLength(24)
+    results.forEach((result) => {
+      expect.soft(result.redRows, result.mode).toEqual(result.expectedRows)
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.sourceOffset).toBe(35)
+    })
+    const endpoint =
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+    expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+      true,
+    )
+    expect(
+      requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+    ).toBe(false)
+  })
+
+  ;(['issue', 'nested', 'stripes'] as const).forEach((kind) => {
+    test(`built ${format} repeating gradient matches native pixels (${kind})`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readGradientSource', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readGradientSource: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/repeating-gradient.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkRepeatingGradient(
+            api,
+            kind,
+            browser.readGradientSource,
+          )
+        },
+        { format, kind },
+      )
+      expect(result).toEqual({
+        dimensions: [240, 120],
+        nativeDimensions: [240, 120],
+        differentChannels: 0,
+        alphaAtCorner: kind === 'issue' ? 255 : 0,
+        alphaAtCenter: 255,
+        returnedCanvasCanClear: true,
+        sourceUnchanged: true,
+        svgUnchanged: true,
+        svgHasGradient: true,
+        sharedRasterUntouched: true,
+      })
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;(['playback', 'preroll'] as const).forEach((group) => {
+    test(`built ${format} captures visible video from srcObject (${group})`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readLiveVideo', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, group }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readLiveVideo: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/live-video.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkLiveVideo(
+            api.toImageData,
+            group,
+            browser.readLiveVideo,
+          )
+        },
+        { format, group },
+      )
+      if (result.nativeUnavailable) {
+        test.skip(browserName === 'webkit', result.nativeUnavailable)
+        throw Error(result.nativeUnavailable)
+      }
+      expect(result.frames.map(({ mode }: { mode: string }) => mode)).toEqual(
+        group === 'preroll'
+          ? ['paused-before-play']
+          : ['active', 'active-poster', 'paused-after-play'],
+      )
+      result.frames.forEach(
+        (frame: { decoded: boolean; differentChannels: number }) => {
+          expect(frame).toMatchObject({
+            nativeSize: [124, 104],
+            exportSize: [124, 104],
+            sourceUnchanged: true,
+            differentChannelsOutsideInterpolation: 0,
+          })
+          if (group === 'playback') expect(frame.decoded).toBe(true)
+          if (browserName !== 'webkit' || group === 'preroll')
+            expect(frame.differentChannels).toBe(0)
+        },
+      )
+    })
+  })
+})
+
+const documentViewportCases = [
+  'styled',
+  'horizontal',
+  'body-hidden',
+  'body-clip',
+  'both-axes',
+  'root-auto',
+  'root-scroll',
+  'root-hidden',
+  'root-clip',
+  'root-mixed',
+  'root-rtl',
+  'root-rtl-scrollbars',
+  'independent-body',
+  'independent-body-absolute',
+  'independent-body-padded',
+  'independent-body-scrollbars',
+]
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  documentViewportCases.forEach((kind) => {
+    test(`built ${format} document viewport ${kind} preserves scroll position and paint`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readViewportNative', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const endpoint = '/es/index.js'
+          const fixtureURL =
+            '/test/browser/fixtures/document-viewport-scroll.mjs'
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readViewportNative: (id: string) => Promise<string>
+          }
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkDocumentViewportScroll(
+            api,
+            async (id: string) =>
+              fixture.readViewportScreenshot(
+                await browser.readViewportNative(id),
+              ),
+            kind,
+          )
+        },
+        { format, kind },
+      )
+      expect(result.sourceUnchanged).toBe(true)
+      const independentBody = kind.startsWith('independent-body')
+      expect(result.offsets).toEqual([
+        kind.startsWith('root-rtl')
+          ? -45
+          : kind === 'horizontal' ||
+              kind === 'both-axes' ||
+              kind.startsWith('root-') ||
+              independentBody
+            ? 45
+            : 0,
+        kind === 'horizontal' ? 0 : 55,
+      ])
+      if (independentBody) expect(result.bodyOffsets).toEqual([35, 24])
+      expect(
+        result.differentChannels,
+        JSON.stringify(result.absoluteMarker || result.nativeCorner),
+      ).toBe(0)
+      if (kind === 'independent-body-scrollbars') {
+        expect(result.viewportScrollWidth[1]).toBe(
+          result.viewportScrollWidth[0],
+        )
+        expect(result.bodyMarginCallback).toBe('19px')
+      }
+      if (kind === 'independent-body-absolute') {
+        expect(result.absoluteMarker).toEqual({
+          position: [138, 48],
+          native: [235, 39, 204, 255],
+          exported: [235, 39, 204, 255],
+        })
+      }
+      expect(result.implicitSizes).toEqual(
+        Array.from({ length: 3 }, () => ({
+          size: [240, 120],
+          differentChannels: 0,
+          paintedTrack: result.paintedTrack,
+          paintedThumb: result.paintedThumb,
+          paintedHorizontalTrack: result.paintedHorizontalTrack,
+          paintedHorizontalThumb: result.paintedHorizontalThumb,
+          paintedCorner: result.paintedCorner,
+        })),
+      )
+      if (result.expectedScrollbar) {
+        expect(result.paintedTrack).toEqual([241, 241, 241, 255])
+        expect(result.paintedThumb).toEqual([136, 136, 136, 255])
+      }
+      if (result.expectedHorizontalScrollbar) {
+        expect(result.paintedHorizontalTrack).toEqual([241, 241, 241, 255])
+        expect(result.paintedHorizontalThumb).toEqual([136, 136, 136, 255])
+      }
+      if (result.expectedCorner) {
+        expect(result.paintedCorner).toEqual([148, 70, 159, 255])
+        if (browserName === 'chromium')
+          expect(result.nativeGutterPixels).toBeGreaterThan(0)
+      }
+      if (kind === 'styled') {
+        expect(result.body).toMatchObject({
+          rootTag: 'body',
+          overflowY: 'visible',
+        })
+        expect(result.bodyDefault).toMatchObject({
+          size: result.bodySize,
+          rootTag: 'body',
+          overflowY: 'visible',
+        })
+        expect(result.partialCrop).toMatchObject({
+          size: result.partialCropSize,
+          overflowY: 'visible',
+        })
+        expect(result.crop).toMatchObject({
+          size: [180, 90],
+          overflowY: 'visible',
+        })
+        expect(result.options).toMatchObject({
+          overflowY: 'hidden',
+          overflowPriority: '',
+          rootBackground: 'magenta',
+          bodyBackground: 'rgb(221, 238, 136)',
+        })
+        expect(result.callback).toMatchObject({
+          overflowY: 'scroll',
+          overflowPriority: '',
+          rootBackground: 'cyan',
+          bodyBackground: 'rgb(221, 238, 136)',
+        })
+        expect(result.plugin).toMatchObject({
+          size: [240, 120],
+          rootBackground: 'rgba(0, 0, 0, 0)',
+          bodyBackground: 'magenta',
+        })
+      } else if (kind === 'body-clip') {
+        expect(result.bodyClip).toMatchObject({
+          size: [240, 120],
+          overflowX: 'hidden',
+          overflowY: 'hidden',
+          bodyOverflowX: 'visible',
+          bodyOverflowY: 'visible',
+        })
+        expect(result.bodyCallback.bodyOverflowY).toBe('scroll')
+      } else if (kind === 'body-hidden') {
+        expect(result.bodyCallback.bodyOverflowY).toBe('scroll')
+      }
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  const cases = ['ltr', 'rtl'].flatMap((direction) =>
+    ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
+      { gutter, direction, verticalOverflow: false },
+      { gutter, direction, verticalOverflow: true },
+    ]),
+  )
+  cases.forEach(({ gutter, direction, verticalOverflow }) => {
+    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName !== 'chromium',
+        'Chromium top-level scrollbar policy',
+      )
+      const fixtureURL =
+        '/test/browser/fixtures/top-level-document-viewport.mjs'
+      await page.goto('/test/browser/umd.html')
+      await page.setViewportSize({ width: 240, height: 120 })
+      const markup = await page.evaluate(
+        async ({ fixtureURL, gutter, direction, verticalOverflow }) => {
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.topLevelViewportMarkup(
+            gutter,
+            verticalOverflow,
+            direction,
+          )
+        },
+        { fixtureURL, gutter, direction, verticalOverflow },
+      )
+      await page.setContent(markup)
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.evaluate(
+        async ({ fixtureURL, verticalOverflow }) => {
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          await fixture.scrollTopLevelViewport(window, verticalOverflow)
+        },
+        { fixtureURL, verticalOverflow },
+      )
+      const png = (await page.screenshot({ scale: 'css' })).toString('base64')
+      const result = await page.evaluate(
+        async ({ fixtureURL, format, png }) => {
+          const endpoint = '/es/index.js'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : (
+                  window as typeof window & {
+                    htmlToImage: typeof import('../../src')
+                  }
+                ).htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.compareTopLevelViewport(api, window, png)
+        },
+        { fixtureURL, format, png },
+      )
+      expect(result).toEqual({
+        size: [240, 120],
+        differentChannels: 0,
+        sourceUnchanged: true,
+      })
+    })
+  })
+
+  const unoccupied = ['ltr', 'rtl'].flatMap((direction) =>
+    ['auto', 'stable', 'stable both-edges'].map((gutter) => ({
+      direction,
+      gutter,
+    })),
+  )
+  unoccupied.forEach(({ direction, gutter }) => {
+    test(`built ${format} ${direction} viewport with unoccupied ${gutter} gutter`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readViewportNative', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, direction, gutter }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readViewportNative: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL =
+            '/test/browser/fixtures/top-level-document-viewport.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkUnoccupiedViewport(
+            api,
+            browser.readViewportNative,
+            direction,
+            gutter,
+          )
+        },
+        { format, direction, gutter },
+      )
+      expect(result).toEqual({
+        size: [240, 120],
+        differentChannels: 0,
+        sourceUnchanged: true,
+        callbackSize: ['173px', '91px'],
+        callbackPriority: 'important',
+      })
+    })
   })
 })

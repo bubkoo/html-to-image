@@ -1,0 +1,431 @@
+import { splitCssList } from './css-list.js'
+import {
+  normalizeInsetShadows,
+  safeInsetShadowRules,
+} from './inset-shadow-snapshot.js'
+import { canScaleSnapshot, safeDensityRules } from './snapshot-density.js'
+import { supportedSafari272 } from './webkit-fractional-grid.js'
+
+const htmlNS = 'http://www.w3.org/1999/xhtml'
+const svgNS = 'http://www.w3.org/2000/svg'
+
+const zero = (value: string) => !value || /^(?:0(?:px|%)?\s*)+$/.test(value)
+const initial = (value: string, expected: string) =>
+  !value || value === expected
+const onlyAttributes = (element: Element, names: readonly string[]) =>
+  Array.from(element.attributes).every(
+    (attribute) =>
+      attribute.namespaceURI === 'http://www.w3.org/2000/xmlns/' ||
+      (!attribute.namespaceURI && names.includes(attribute.name)),
+  )
+
+function opaqueColor(value: string) {
+  // CSSOM normalizes the ordinary sRGB spellings used by copied styles.
+  // Other color syntaxes remain on the transparent surface.
+  return (
+    /^(?:black|silver|gray|white|maroon|red|purple|fuchsia|green|lime|olive|yellow|navy|blue|teal|aqua|orange)$/.test(
+      value,
+    ) ||
+    /^rgb\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\)$/.test(
+      value,
+    ) ||
+    /^rgba\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*1\s*\)$/.test(
+      value,
+    )
+  )
+}
+
+function coversViewport(root: HTMLElement, width: number, height: number) {
+  const style = root.style
+  const value = (name: string) => style.getPropertyValue(name)
+  if (
+    !opaqueColor(value('background-color')) ||
+    value('width') !== `${width}px` ||
+    value('height') !== `${height}px` ||
+    !['block', 'flow-root'].includes(value('display')) ||
+    !initial(value('visibility'), 'visible') ||
+    !initial(value('opacity'), '1') ||
+    !initial(value('direction'), 'ltr') ||
+    !['', 'auto', 'none'].includes(value('appearance')) ||
+    !initial(value('writing-mode'), 'horizontal-tb') ||
+    !initial(value('zoom'), '1') ||
+    !initial(value('float'), 'none') ||
+    !initial(value('content'), 'normal') ||
+    !['', 'auto', 'normal'].includes(value('position-anchor')) ||
+    !initial(value('position-area'), 'none') ||
+    !initial(value('position-try'), 'none') ||
+    !initial(value('position-visibility'), 'anchors-visible') ||
+    !initial(value('background-clip'), 'border-box') ||
+    !initial(value('-webkit-background-clip'), 'border-box') ||
+    !initial(value('background-image'), 'none') ||
+    !initial(value('animation-name'), 'none')
+  )
+    return false
+  const position = value('position')
+  if (!['static', 'relative', 'absolute'].includes(position)) return false
+  // A child's start margin can collapse through a normal-flow root and move
+  // its opaque background below the viewport, despite zero root margins.
+  // Only independent formatting contexts prevent that descendant movement.
+  const isolated =
+    position === 'absolute' ||
+    value('display') === 'flow-root' ||
+    ['overflow-x', 'overflow-y'].every((name) =>
+      ['hidden', 'scroll', 'auto'].includes(value(name)),
+    ) ||
+    /(?:^|\s)(?:layout|paint|content|strict)(?:\s|$)/.test(value('contain'))
+  if (!isolated) return false
+  if (position !== 'static' && (!zero(value('left')) || !zero(value('top'))))
+    return false
+  if (
+    position !== 'static' &&
+    ['inset-inline-start', 'inset-block-start'].some(
+      (name) => !zero(value(name)),
+    )
+  )
+    return false
+  if (
+    position !== 'static' &&
+    [
+      ['left', 'inset-inline-start'],
+      ['top', 'inset-block-start'],
+    ].some((names) => !names.some((name) => value(name) && zero(value(name))))
+  )
+    return false
+  const absentOrNone = [
+    'transform',
+    'translate',
+    'rotate',
+    'scale',
+    'filter',
+    'backdrop-filter',
+    'clip-path',
+    'mask-image',
+    'mask-border-source',
+    '-webkit-mask-box-image-source',
+    'offset-path',
+    '-webkit-box-reflect',
+  ]
+  if (absentOrNone.some((name) => !initial(value(name), 'none'))) return false
+  if (
+    ['mask-border', '-webkit-mask-box-image'].some((name) => {
+      const mask = value(name)
+      return mask && !/^none(?:\s|$)/.test(mask)
+    })
+  )
+    return false
+  if (!initial(value('clip'), 'auto')) return false
+  if (!initial(value('mix-blend-mode'), 'normal')) return false
+  const zeros = [
+    'margin-top',
+    'margin-right',
+    'margin-bottom',
+    'margin-left',
+    'margin-block-start',
+    'margin-block-end',
+    'margin-inline-start',
+    'margin-inline-end',
+    'border-top-width',
+    'border-right-width',
+    'border-bottom-width',
+    'border-left-width',
+  ]
+  if (zeros.some((name) => !zero(value(name)))) return false
+  if (
+    Array.from(style).some(
+      (name) => name.includes('radius') && !zero(value(name)),
+    )
+  )
+    return false
+  const dimensions = [
+    ['inline-size', `${width}px`],
+    ['block-size', `${height}px`],
+    ['max-width', 'none'],
+    ['max-height', 'none'],
+    ['max-inline-size', 'none'],
+    ['max-block-size', 'none'],
+  ]
+  if (dimensions.some(([name, expected]) => !initial(value(name), expected)))
+    return false
+  return ['min-width', 'min-height', 'min-inline-size', 'min-block-size'].every(
+    (name) => zero(value(name)),
+  )
+}
+
+function leavesCoverageUnchanged(
+  rules: CSSRuleList,
+  protectedElements: Element[],
+): boolean {
+  return Array.from(rules).every((rule) => {
+    if (rule.type === CSSRule.FONT_FACE_RULE) return true
+    if (rule.type === CSSRule.STYLE_RULE) {
+      const styleRule = rule as CSSStyleRule
+      if (styleRule.cssRules?.length) return false
+      // Nested selectors and stateful/relational selectors are outside this
+      // proof. Library pseudo rules still qualify by their ordinary origin.
+      const selector = styleRule.selectorText
+      if (/[&]|:(?!:?(?:before|after)\b)/.test(selector)) return false
+      const origin = selector.replace(/::(?:before|after)\b/g, '')
+      return protectedElements.every((element) => !element.matches(origin))
+    }
+    const group = rule as CSSGroupingRule
+    return (
+      !!group.cssRules &&
+      leavesCoverageUnchanged(group.cssRules, protectedElements)
+    )
+  })
+}
+
+function parseSnapshot(source: string): Element | undefined {
+  try {
+    const xml = decodeURIComponent(source.slice(source.indexOf(',') + 1))
+    return new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement
+  } catch {
+    return undefined
+  }
+}
+
+function hasRepeatingBackground(svg: Element) {
+  // Cloned element backgrounds are serialized as inline declarations. Read
+  // the actual background-image value so text and custom properties cannot
+  // opt unrelated snapshots into the software canvas.
+  try {
+    const candidates = svg.querySelectorAll(
+      '[style*="repeating-linear-gradient(" i]',
+    )
+    return Array.from(candidates).some((candidate) => {
+      const value = (candidate as HTMLElement).style?.backgroundImage
+      return (
+        !!value &&
+        splitCssList(value).some((layer) =>
+          /^repeating-linear-gradient\(/i.test(layer),
+        )
+      )
+    })
+  } catch {
+    return false
+  }
+}
+
+function integralViewport(width: number, height: number) {
+  return (
+    width > 0 &&
+    height > 0 &&
+    Number.isInteger(width) &&
+    Number.isInteger(height)
+  )
+}
+
+const hasDefaultViewport = (svg: Element, width: number, height: number) =>
+  svg.namespaceURI === svgNS &&
+  svg.localName === 'svg' &&
+  svg.getAttribute('width') === `${width}` &&
+  svg.getAttribute('height') === `${height}` &&
+  svg.getAttribute('viewBox') === `0 0 ${width} ${height}` &&
+  onlyAttributes(svg, ['width', 'height', 'viewBox'])
+
+/** Prove coverage from the final serialized snapshot; never from the source. */
+function inspectOpaqueSnapshot(
+  svg: Element | undefined,
+  width: number,
+  height: number,
+  visit?: (
+    svg: SVGElement,
+    root: HTMLElement,
+    rulesSafe: boolean,
+    densityRulesSafe: boolean,
+  ) => void,
+  checkDensity = false,
+) {
+  if (!svg) return false
+  let parserStyle: HTMLStyleElement | undefined
+  try {
+    const children = Array.from(svg.children)
+    const foreign = children.find((node) => node.localName === 'foreignObject')
+    const root = foreign?.firstElementChild as HTMLElement | undefined
+    if (
+      !hasDefaultViewport(svg, width, height) ||
+      children.some(
+        (child) =>
+          child !== foreign &&
+          (child.namespaceURI !== svgNS || child.localName !== 'style'),
+      ) ||
+      !foreign ||
+      foreign.namespaceURI !== svgNS ||
+      foreign.getAttribute('width') !== '100%' ||
+      foreign.getAttribute('height') !== '100%' ||
+      foreign.getAttribute('x') !== '0' ||
+      foreign.getAttribute('y') !== '0' ||
+      !onlyAttributes(foreign, [
+        'width',
+        'height',
+        'x',
+        'y',
+        'externalResourcesRequired',
+      ]) ||
+      foreign.children.length !== 1 ||
+      !root ||
+      root.namespaceURI !== htmlNS ||
+      root.localName !== 'div' ||
+      root.hasAttribute('hidden') ||
+      root.hasAttribute('popover') ||
+      (root.hasAttribute('dir') && root.getAttribute('dir') !== 'ltr') ||
+      !coversViewport(root, width, height)
+    )
+      return false
+    if (
+      root.querySelector(
+        'img,canvas,video,audio,iframe,object,embed,link,script',
+      ) ||
+      Array.from(root.querySelectorAll('*')).some(
+        (node) => node.namespaceURI !== htmlNS,
+      )
+    )
+      return false
+    const styles = Array.from(svg.querySelectorAll('style'))
+    const parserDocument = document.implementation.createHTMLDocument()
+    parserStyle = parserDocument.createElement('style')
+    parserDocument.head.append(parserStyle)
+    let rulesSafe = true
+    let densityRulesSafe = true
+    const opaque = styles.every((style) => {
+      const text = style.textContent || ''
+      // Reject resource-bearing or escaped syntax before inert CSSOM parsing.
+      if (/@import\b|@namespace\b|\\/i.test(text)) return false
+      parserStyle!.textContent = text
+      const rules = parserStyle!.sheet?.cssRules
+      if (rules && visit) {
+        try {
+          // Consume each live sheet before replacing the parser's text.
+          rulesSafe = rulesSafe && safeInsetShadowRules(rules, root)
+        } catch {
+          rulesSafe = false
+        }
+        if (checkDensity) {
+          try {
+            densityRulesSafe = densityRulesSafe && safeDensityRules(rules, root)
+          } catch {
+            densityRulesSafe = false
+          }
+        }
+      }
+      return !!rules && leavesCoverageUnchanged(rules, [svg, foreign, root])
+    })
+    if (opaque) {
+      try {
+        visit?.(svg as unknown as SVGElement, root, rulesSafe, densityRulesSafe)
+      } catch {
+        // Optional private normalization cannot weaken the coverage proof.
+      }
+    }
+    return opaque
+  } catch {
+    return false
+  } finally {
+    parserStyle?.remove()
+  }
+}
+
+export function isOpaqueSnapshot(
+  source: string,
+  width: number,
+  height: number,
+) {
+  const svg = integralViewport(width, height)
+    ? parseSnapshot(source)
+    : undefined
+  return !!svg && inspectOpaqueSnapshot(svg, width, height)
+}
+
+/** Reuse the coverage parser; retain only the serialized private image. */
+export function prepareRasterSnapshot(
+  source: string,
+  width: number,
+  height: number,
+  pixelRatio: number,
+  canvasWidth: number,
+  canvasHeight: number,
+  nativeRatio = 0,
+  fillScaledViewport = false,
+) {
+  let rasterSource = source
+  let denseSource: string | undefined
+  let normalizeRaster = false
+  const serialize = (svg: Element) =>
+    source.slice(0, source.indexOf(',') + 1) +
+    encodeURIComponent(new XMLSerializer().serializeToString(svg))
+  const eligible =
+    source.length <= 1_000_000 &&
+    [1, 2, 3].includes(pixelRatio) &&
+    canvasWidth === width &&
+    canvasHeight === height
+  const densityEligible =
+    eligible &&
+    [2, 3].includes(nativeRatio) &&
+    (pixelRatio === 1 || pixelRatio === nativeRatio) &&
+    width * nativeRatio <= 2048 &&
+    height * nativeRatio <= 2048 &&
+    width * height * nativeRatio * nativeRatio <= 1024 * 1024
+  const coverageEligible = integralViewport(width, height)
+  // At native DPR3 on iOS, the readback context quantizes the gradient
+  // transition more coarsely than the default context.
+  const gradientCandidate =
+    supportedSafari272() &&
+    /repeating-linear-gradient\(/i.test(source) &&
+    !(
+      pixelRatio === 3 &&
+      nativeRatio === 3 &&
+      CSS.supports('-webkit-touch-callout', 'none')
+    )
+  const svg =
+    coverageEligible || gradientCandidate || fillScaledViewport
+      ? parseSnapshot(source)
+      : undefined
+  const readFrequently =
+    !!svg && gradientCandidate && hasRepeatingBackground(svg)
+  const opaque = inspectOpaqueSnapshot(
+    coverageEligible ? svg : undefined,
+    width,
+    height,
+    eligible
+      ? (svg, root, rulesSafe, densityRulesSafe) => {
+          if (normalizeInsetShadows(svg, root, rulesSafe)) {
+            normalizeRaster = true
+            return
+          }
+          if (!densityEligible || !canScaleSnapshot(root, densityRulesSafe))
+            return
+          const foreign = svg.querySelector('foreignObject')!
+          const rasterWidth = width * nativeRatio
+          const rasterHeight = height * nativeRatio
+          svg.setAttribute('width', String(rasterWidth))
+          svg.setAttribute('height', String(rasterHeight))
+          svg.setAttribute('viewBox', `0 0 ${rasterWidth} ${rasterHeight}`)
+          svg.setAttribute('preserveAspectRatio', 'none')
+          foreign.setAttribute('width', String(rasterWidth))
+          foreign.setAttribute('height', String(rasterHeight))
+          root.style.setProperty('zoom', String(nativeRatio))
+          denseSource = serialize(svg)
+        }
+      : undefined,
+    densityEligible,
+  )
+  if (svg && fillScaledViewport && hasDefaultViewport(svg, width, height)) {
+    // Some engines reapply SVG's default meet alignment when drawing to the
+    // rounded bitmap. Fill that bitmap while keeping the original viewBox.
+    svg.setAttribute('preserveAspectRatio', 'none')
+    normalizeRaster = true
+  }
+  if (svg && normalizeRaster) {
+    try {
+      rasterSource = serialize(svg)
+    } catch {
+      // Keep the saved SVG if private raster preparation fails.
+    }
+  }
+  return {
+    source: rasterSource,
+    opaque,
+    ...(readFrequently ? { readFrequently } : {}),
+    ...(denseSource ? { denseSource } : {}),
+  }
+}

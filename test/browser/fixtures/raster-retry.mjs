@@ -1,6 +1,6 @@
 let sequence = 0
 
-export async function checkRasterRetryFont(api) {
+export async function checkRasterRetryFont(api, readNative, record) {
   const root = document.createElement('div')
   root.id = 'raster-font-' + ++sequence
   root.style.cssText =
@@ -64,15 +64,38 @@ export async function checkRasterRetryFont(api) {
     await reference.decode()
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 40
-    const ctx = canvas.getContext('2d')
+    // This authored root independently covers all 40x40 pixels with solid
+    // white. Compare fresh decodes on the same opaque readback surface; the
+    // native DOM screenshot below remains the independent fidelity oracle.
+    const ctx = canvas.getContext('2d', {
+      alpha: false,
+      willReadFrequently: true,
+    })
     ctx.drawImage(reference, 0, 0, 40, 40)
     const expected = ctx.getImageData(0, 0, 40, 40)
+    // Preserve the original cold decode order: a native screenshot must not
+    // prewarm the font before either independent raster has been read back.
+    const native = readNative ? await readNative(root.id) : undefined
+    if (
+      image.width !== 40 ||
+      image.height !== 40 ||
+      (native && (native.width !== 40 || native.height !== 40))
+    )
+      throw new Error('Font retry changed image dimensions')
     let different = 0
+    let nativeDifferent = 0
+    let referenceNativeDifferent = 0
     const colors = new Set()
     for (let i = 0; i < expected.data.length; i += 4) {
       colors.add(Array.from(expected.data.slice(i, i + 4)).join())
-      for (let c = 0; c < 4; c++)
+      for (let c = 0; c < 4; c++) {
         if (image.data[i + c] !== expected.data[i + c]) different++
+        if (native) {
+          if (image.data[i + c] !== native.data[i + c]) nativeDifferent++
+          if (expected.data[i + c] !== native.data[i + c])
+            referenceNativeDifferent++
+        }
+      }
     }
     if (
       !['255,0,0,255', '0,0,255,255', '0,128,0,255'].every((color) =>
@@ -80,20 +103,56 @@ export async function checkRasterRetryFont(api) {
       )
     )
       throw new Error('Fresh SVG font reference lost a glyph color')
+    const sourceUnchanged =
+      root.outerHTML === source &&
+      panel.scrollLeft === 40 &&
+      panel.scrollTop === 47 &&
+      (await capture.toSvg()) === frozen
+    const result = {
+      differentChannels: different,
+      nativeDifferentChannels: native ? nativeDifferent : undefined,
+      referenceNativeDifferentChannels: native
+        ? referenceNativeDifferent
+        : undefined,
+      sourceUnchanged,
+    }
+    if (native && record) {
+      const png = (data) => {
+        const canvas = document.createElement('canvas')
+        canvas.width = data.width
+        canvas.height = data.height
+        canvas.getContext('2d').putImageData(data, 0, 0)
+        return canvas.toDataURL().split(',')[1]
+      }
+      await record({
+        ...result,
+        engine: /Firefox/.test(navigator.userAgent)
+          ? 'firefox'
+          : /Chrome/.test(navigator.userAgent)
+            ? 'chromium'
+            : 'webkit',
+        kind: 'raster-font-reference-' + crypto.randomUUID(),
+        userAgent: navigator.userAgent,
+        native: png(native),
+        capture: png(image),
+        replay: png(expected),
+        frozenSvg: frozen,
+        sourceHTML: source,
+      })
+    }
     if (different)
       throw new Error(
         'Repeated SVG font decode differs from a fresh decoding in ' +
           different +
           ' channels',
       )
-    if (
-      root.outerHTML !== source ||
-      panel.scrollLeft !== 40 ||
-      panel.scrollTop !== 47 ||
-      (await capture.toSvg()) !== frozen
-    )
+    if (native && (nativeDifferent || referenceNativeDifferent))
+      throw new Error(
+        `Font retry differs from native DOM: capture=${nativeDifferent}, fresh=${referenceNativeDifferent}`,
+      )
+    if (!sourceUnchanged)
       throw new Error('Font retry changed source or frozen state')
-    return { differentChannels: different, sourceUnchanged: true }
+    return result
   } finally {
     capture?.dispose()
     renderer.dispose()

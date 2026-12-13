@@ -66,23 +66,27 @@ export class CaptureTask {
 
   private clonedSources = new WeakSet<Element>()
 
-  private clonedStyles: { rule: string; owner?: string }[] = []
+  private clonedStyles: {
+    rule: string
+    owner?: string
+    insetScrollbarShadow: boolean
+  }[] = []
 
-  addClonedStyle(rule: string, owner?: string) {
-    this.clonedStyles.push({ rule, owner })
+  addClonedStyle(rule: string, owner?: string, insetScrollbarShadow = false) {
+    this.clonedStyles.push({ rule, owner, insetScrollbarShadow })
   }
 
-  getClonedStyles(root?: Element) {
-    return this.clonedStyles
-      .filter(
-        ({ owner }) =>
-          !owner ||
-          !root ||
-          readDOMMethod(root, 'matches')(owner) ||
-          readDOMMethod(root, 'querySelector')(owner),
-      )
-      .map(({ rule }) => rule)
-      .join('\n')
+  getClonedStyles(root: Element) {
+    const styles = this.clonedStyles.filter(
+      ({ owner }) =>
+        !owner ||
+        readDOMMethod(root, 'matches')(owner) ||
+        readDOMMethod(root, 'querySelector')(owner),
+    )
+    return {
+      text: styles.map(({ rule }) => rule).join('\n'),
+      insetScrollbarShadow: styles.some((style) => style.insetScrollbarShadow),
+    }
   }
 
   private excludedSources = new WeakSet<Node>()

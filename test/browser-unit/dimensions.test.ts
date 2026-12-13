@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'vitest'
-import { createRenderer, toCanvas } from '../../src'
+import * as api from '../../src'
+
+const { createRenderer, toCanvas } = api
 
 const nodes: HTMLElement[] = []
 
@@ -61,6 +63,38 @@ test.each(['width', 'height'] as const)(
     } finally {
       renderer.dispose()
     }
+  },
+)
+
+test.each([
+  { kind: 'tall', skipAutoScale: false, size: [32, 16384] },
+  { kind: 'wide', skipAutoScale: false, size: [16384, 19] },
+  { kind: 'transparent', skipAutoScale: false, size: [32, 16384] },
+  { kind: 'tall', skipAutoScale: true, size: [40, 20000] },
+])(
+  'PR #473 preserves $kind edge pixels with skipAutoScale=$skipAutoScale',
+  async ({ kind, skipAutoScale, size }) => {
+    const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
+    const fixture = await import(/* @vite-ignore */ fixtureURL)
+    const wide = kind === 'wide'
+    const width = wide ? 17000 : 40
+    const height = wide ? 20 : 20000
+    const red = [255, 0, 0, 255]
+    const green = [0, 128, 0, 255]
+    const blue = [0, 0, 255, 255]
+    expect(
+      await fixture.checkAutoScaleDimensions(api, kind, skipAutoScale),
+    ).toEqual({
+      size,
+      cssSize: [`${width}px`, `${height}px`],
+      pixels: wide
+        ? [green, green, green]
+        : [red, kind === 'transparent' ? [0, 0, 0, 0] : green, blue],
+      sourceUnchanged: true,
+      svgUnchanged: true,
+      svgViewport: `0 0 ${width} ${height}`,
+      svgAspectRatio: null,
+    })
   },
 )
 

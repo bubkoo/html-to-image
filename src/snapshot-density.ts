@@ -1,0 +1,297 @@
+const geometry = [
+  'width',
+  'height',
+  'top',
+  'right',
+  'bottom',
+  'left',
+  'margin-top',
+  'margin-right',
+  'margin-bottom',
+  'margin-left',
+  'padding-top',
+  'padding-right',
+  'padding-bottom',
+  'padding-left',
+  'border-top-width',
+  'border-right-width',
+  'border-bottom-width',
+  'border-left-width',
+]
+const pixels = /^-?\d+(?:\.\d+)?px$/
+const initial = (value: string, expected: string) =>
+  !value || value === expected
+const responsive =
+  /(?:var|env|attr|calc|min|max|clamp|anchor|anchor-size)\s*\(|(?:\d|\.)(?:[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|r?em|ex|ch|r?lh)\b|\\/i
+const pseudoProperties = new Set([
+  'all',
+  'content',
+  'display',
+  'float',
+  'position',
+  'left',
+  'top',
+  'width',
+  'height',
+  'margin',
+  'margin-top',
+  'margin-right',
+  'margin-bottom',
+  'margin-left',
+  'overflow',
+  'overflow-x',
+  'overflow-y',
+  'scroll-snap-align',
+  'scroll-margin-left',
+  'scroll-margin-right',
+  'scroll-margin-top',
+  'scroll-margin-bottom',
+])
+
+export function safeDensityRules(
+  rules: CSSRuleList,
+  root: HTMLElement,
+): boolean {
+  return Array.from(rules).every((rule) => {
+    if (rule.type === CSSRule.STYLE_RULE) {
+      const item = rule as CSSStyleRule
+      if (
+        item.cssRules?.length ||
+        !/^\.u[a-z0-9]+::(?:before|after)$/.test(item.selectorText)
+      )
+        return false
+      const origin = item.selectorText.replace(/::(?:before|after)$/, '')
+      if (root.querySelectorAll(origin).length !== 1) return false
+      // Chromium can enumerate an empty `all` entry after later overrides.
+      // Reparse its expanded CSSOM serialization into a detached declaration
+      // block, so the same reset proof works across engines.
+      const style = (
+        root.ownerDocument.createElementNS(
+          'http://www.w3.org/1999/xhtml',
+          'div',
+        ) as HTMLElement
+      ).style
+      style.cssText = item.cssText.slice(item.cssText.indexOf('{') + 1, -1)
+      // Only the empty native-scroll target is understood. Author rules,
+      // font faces and animation helpers retain the existing raster path.
+      const value = (name: string) => style.getPropertyValue(name)
+      // WebKit expands all:initial into individual declarations. Accept that
+      // reset only as initial!important; every noninitial box field is fixed.
+      return (
+        ['""', "''"].includes(value('content')) &&
+        ['', 'initial', 'static'].includes(value('position')) &&
+        value('display') === 'block' &&
+        value('float') === 'left' &&
+        value('width') === '100%' &&
+        value('height') === '1px' &&
+        value('margin-top') === '0px' &&
+        value('margin-left') === '0px' &&
+        value('margin-right') === '-100%' &&
+        value('margin-bottom') === '-1px' &&
+        value('overflow-x') === 'hidden' &&
+        value('overflow-y') === 'hidden' &&
+        ['start', 'start start'].includes(value('scroll-snap-align')) &&
+        ['left', 'right', 'top', 'bottom'].every((side) =>
+          pixels.test(value('scroll-margin-' + side)),
+        ) &&
+        Array.from(style).every(
+          (name) =>
+            (value(name) === 'initial' &&
+              style.getPropertyPriority(name) === 'important') ||
+            (name === 'all' &&
+              value(name) === '' &&
+              [
+                'position',
+                'transform',
+                'background-color',
+                'font-family',
+                'box-shadow',
+                'filter',
+                'opacity',
+                'animation-name',
+              ].every(
+                (reset) =>
+                  value(reset) === 'initial' &&
+                  style.getPropertyPriority(reset) === 'important',
+              )) ||
+            (name !== 'all' &&
+              pseudoProperties.has(name) &&
+              style.getPropertyPriority(name) === 'important' &&
+              !responsive.test(value(name)) &&
+              !/[a-z-]+\s*\(/i.test(value(name))),
+        )
+      )
+    }
+    const group = rule as CSSGroupingRule
+    return (
+      /^@layer(?:\s+[\w.-]+)?\s*\{/.test(rule.cssText) &&
+      !!group.cssRules &&
+      safeDensityRules(group.cssRules, root)
+    )
+  })
+}
+
+/** Synchronous final-snapshot qualification; no nodes leave the caller. */
+export function canScaleSnapshot(root: HTMLElement, rulesSafe: boolean) {
+  if (root.style.position !== 'absolute' || !rulesSafe) return false
+  let fractionalGeometry = false
+  const nodes = [
+    root,
+    ...Array.from(root.querySelectorAll('*')),
+  ] as HTMLElement[]
+  if (nodes.length > 128) return false
+  if (
+    !nodes.some((node) =>
+      geometry.some((name) => {
+        const text = node.style.getPropertyValue(name)
+        return pixels.test(text) && !Number.isInteger(parseFloat(text))
+      }),
+    )
+  )
+    return false
+  for (let index = 0; index < nodes.length; index += 1) {
+    const node = nodes[index]
+    const style = node.style
+    const value = (name: string) => style.getPropertyValue(name)
+    if (
+      Array.from(style).includes('all') ||
+      responsive.test(node.getAttribute('style') || '') ||
+      ![
+        'div',
+        'span',
+        'p',
+        'section',
+        'article',
+        'main',
+        'aside',
+        'header',
+        'footer',
+      ].includes(node.localName) ||
+      !['block', 'inline-block'].includes(value('display')) ||
+      !['static', 'relative', 'absolute'].includes(value('position')) ||
+      !pixels.test(value('width')) ||
+      !pixels.test(value('height')) ||
+      !['', '1', 'normal'].includes(value('zoom')) ||
+      !initial(value('opacity'), '1') ||
+      !initial(value('float'), 'none') ||
+      !initial(value('clear'), 'none') ||
+      !initial(value('column-count'), 'auto') ||
+      !initial(value('column-width'), 'auto') ||
+      !initial(value('animation-name'), 'none') ||
+      !initial(value('content-visibility'), 'visible') ||
+      !initial(value('writing-mode'), 'horizontal-tb') ||
+      !initial(value('direction'), 'ltr') ||
+      !initial(value('mix-blend-mode'), 'normal') ||
+      !initial(value('clip'), 'auto') ||
+      !['', 'normal', 'none'].includes(value('content')) ||
+      !['', 'normal', 'auto'].includes(value('position-anchor')) ||
+      !initial(value('anchor-name'), 'none') ||
+      !initial(value('position-area'), 'none') ||
+      !initial(value('will-change'), 'auto') ||
+      !initial(value('contain'), 'none') ||
+      !initial(value('container-type'), 'normal') ||
+      !initial(value('transform-style'), 'flat') ||
+      !initial(value('visibility'), 'visible') ||
+      !initial(value('z-index'), 'auto') ||
+      !initial(value('isolation'), 'auto') ||
+      (value('display') === 'inline-block' &&
+        value('vertical-align') !== 'top') ||
+      (['auto', 'scroll'].some(
+        (kind) => value('overflow-x') === kind || value('overflow-y') === kind,
+      ) &&
+        (value('scrollbar-width') !== 'none' ||
+          value('overflow-anchor') !== 'none')) ||
+      [
+        'transform',
+        'translate',
+        'scale',
+        'rotate',
+        'perspective',
+        'offset-path',
+        'filter',
+        'backdrop-filter',
+        'box-shadow',
+        'text-shadow',
+        'clip-path',
+        'background-image',
+        'border-image-source',
+        'mask-image',
+        'mask-border-source',
+        '-webkit-mask-box-image-source',
+        '-webkit-box-reflect',
+      ].some((name) => !initial(value(name), 'none')) ||
+      ['mask-border', '-webkit-mask-box-image'].some(
+        (name) => value(name) && !/^none(?:\s|$)/.test(value(name)),
+      ) ||
+      Array.from(style).some(
+        (name) =>
+          name.startsWith('--') ||
+          (name.includes('radius') &&
+            !/^(?:0(?:px|%)?\s*)*$/.test(value(name))) ||
+          responsive.test(value(name)) ||
+          (!(
+            /^corner-.*-shape$/.test(name) && value(name) === 'superellipse(1)'
+          ) &&
+            (value(name).match(/[a-z-]+\s*\(/gi) || []).some(
+              (match) => !/^rgba?\s*\($/i.test(match),
+            )),
+      )
+    )
+      return false
+    for (let property = 0; property < geometry.length; property += 1) {
+      const name = geometry[property]
+      const text = value(name)
+      if (text && text !== 'auto' && !pixels.test(text)) return false
+      if (
+        (name.startsWith('margin-') ||
+          name.startsWith('padding-') ||
+          name.startsWith('border-')) &&
+        text &&
+        parseFloat(text) !== 0
+      )
+        return false
+      if (pixels.test(text) && !Number.isInteger(parseFloat(text)))
+        fractionalGeometry = true
+    }
+    // CDATA is not ordinary copied HTML text; never bypass text qualification.
+    if (
+      Array.from(node.childNodes).some(
+        (child) => child.nodeType === Node.CDATA_SECTION_NODE,
+      )
+    )
+      return false
+    const directText = Array.from(node.childNodes).some(
+      (child) =>
+        child.nodeType === Node.TEXT_NODE &&
+        (child.textContent || '').length > 0,
+    )
+    if (
+      directText &&
+      (Array.from(node.childNodes).some(
+        (child) =>
+          child.nodeType === Node.TEXT_NODE &&
+          /[^\t\n\r\x20-\x7e]/.test(child.textContent || ''),
+      ) ||
+        value('font-family') !== 'monospace' ||
+        value('white-space') !== 'pre' ||
+        !['', 'normal', '400'].includes(value('font-weight')) ||
+        !initial(value('font-style'), 'normal') ||
+        !['', 'normal', '100%'].includes(value('font-stretch')) ||
+        !initial(value('font-variant'), 'normal') ||
+        !initial(value('text-transform'), 'none') ||
+        !initial(value('text-decoration-line'), 'none') ||
+        !initial(value('text-indent'), '0px') ||
+        !['', 'normal', '0px'].includes(value('word-spacing')) ||
+        !initial(value('line-break'), 'auto') ||
+        !initial(value('word-break'), 'normal') ||
+        !initial(value('overflow-wrap'), 'normal') ||
+        !pixels.test(value('font-size')) ||
+        !pixels.test(value('line-height')) ||
+        !['', 'normal', '0px'].includes(value('letter-spacing')) ||
+        !initial(value('font-variation-settings'), 'normal') ||
+        !initial(value('font-feature-settings'), 'normal'))
+    )
+      return false
+  }
+  return fractionalGeometry
+}

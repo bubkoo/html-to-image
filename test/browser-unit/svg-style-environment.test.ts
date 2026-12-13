@@ -29,6 +29,98 @@ function frameCount() {
   return document.querySelectorAll('iframe[aria-hidden="true"]').length
 }
 
+test('measurement preserves a different source base without changing its DOM or permitting active content', async () => {
+  const source = document.implementation.createHTMLDocument('source')
+  const sourceBase = source.createElement('base')
+  sourceBase.href =
+    location.origin +
+    '/test/browser/fixtures/svg-relative-paint/page.html?x="&y=<source>'
+  source.head.append(sourceBase)
+  const before = source.documentElement.outerHTML
+  const frames = frameCount()
+  const environment = createSVGStyleEnvironment(source)
+  try {
+    const measured = await environment.getDocument()
+    expect(measured.baseURI).toBe(source.baseURI)
+    expect(new URL('assets/sprite.svg', measured.baseURI).href).toBe(
+      new URL('assets/sprite.svg', source.baseURI).href,
+    )
+    expect(measured.defaultView!.frameElement!.ownerDocument).toBe(document)
+    expect(measured.querySelectorAll('base')).toHaveLength(1)
+    expect(measured.querySelector('source')).toBeNull()
+    expect(measured.defaultView!.frameElement!.getAttribute('sandbox')).toBe(
+      'allow-same-origin',
+    )
+    const untrustedBase = measured.createElement('base')
+    untrustedBase.href = location.origin + '/forbidden-base/'
+    measured.body.append(untrustedBase)
+    expect(measured.baseURI).toBe(source.baseURI)
+    const script = measured.createElement('script')
+    script.textContent = 'window.__svgStyleScriptExecuted = true'
+    measured.body.append(script)
+    expect(Reflect.get(measured.defaultView!, '__svgStyleScriptExecuted')).toBe(
+      undefined,
+    )
+    const image = measured.createElement('img')
+    image.src =
+      'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+    measured.body.append(image)
+    expect(
+      await image.decode().then(
+        () => true,
+        () => false,
+      ),
+    ).toBe(false)
+    // Mutating the trusted base is denied too; native CSP may fall back to the
+    // embedding document instead of retaining the base's former URL.
+    measured.querySelector('base')!.href = untrustedBase.href
+    expect(measured.baseURI).not.toBe(untrustedBase.href)
+    expect(source.documentElement.outerHTML).toBe(before)
+  } finally {
+    environment.dispose()
+    expect(frameCount()).toBe(frames)
+  }
+})
+
+test('an inherited base restriction rejects an incorrect measurement base and removes the frame', async () => {
+  const library = document.createElement('iframe')
+  const loaded = new Promise<void>((resolve) => {
+    library.onload = () => resolve()
+  })
+  library.srcdoc =
+    '<!doctype html><meta http-equiv="Content-Security-Policy" content="base-uri \'none\'">'
+  document.body.append(library)
+  try {
+    await loaded
+    library.onload = null
+    const view = library.contentWindow as Window & typeof globalThis
+    const module = (await view.Function(
+      'return import("/src/svg-style-scope.ts")',
+    )()) as typeof import('../../src/svg-style-scope')
+    const source = document.implementation.createHTMLDocument('source')
+    const base = source.createElement('base')
+    base.href = location.origin + '/different-source/page.html'
+    source.head.append(base)
+    const before = source.documentElement.outerHTML
+    const environment = module.createSVGStyleEnvironment(source)
+    try {
+      const outcome = await observe(environment.getDocument())
+      expect(outcome.status).toBe('rejected')
+      if (outcome.status === 'rejected')
+        expect((outcome.reason as Error).message).toBe(
+          'SVG style environment could not preserve the source base URI',
+        )
+      expect(view.document.querySelector('iframe')).toBeNull()
+      expect(source.documentElement.outerHTML).toBe(before)
+    } finally {
+      environment.dispose()
+    }
+  } finally {
+    library.onload = null
+    library.remove()
+  }
+})
+
 const phases = [
   'before starting',
   'while loading',

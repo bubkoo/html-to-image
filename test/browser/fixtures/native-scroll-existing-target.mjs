@@ -4,6 +4,9 @@ export const existingTargetCases = [
   'single-scrolled',
   'both-zero',
   'both-scrolled',
+  'both-inline',
+  'both-flex-positioned',
+  'both-inline-flex-positioned',
   'both-style-identity',
   'both-sibling-font',
 ]
@@ -17,8 +20,9 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
   panel.id = root.id + '-panel'
   panel.style.cssText =
     'position:relative;width:100px;height:100px;overflow:scroll;background:green;margin:0;padding:0;border:0'
+  const flex = kind.endsWith('-flex-positioned')
   const legacy = CSS.supports('selector(::-webkit-scrollbar)')
-  if (!legacy) {
+  if (!legacy && !flex) {
     panel.style.scrollbarWidth = 'thin'
     panel.style.scrollbarColor = 'black red'
   }
@@ -31,6 +35,21 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
   sheet.textContent += `#${panel.id}>div[class]{background:cyan!important}`
   panel.innerHTML =
     '<div style="position:relative;width:200px;height:300px;background:green"><div style="position:absolute;left:44px;top:54px;width:4px;height:4px;background:blue"></div></div>'
+  if (kind === 'both-inline') {
+    const child = panel.firstElementChild
+    child.style.display = 'inline-block'
+    child.style.verticalAlign = 'top'
+    panel.style.fontSize = '0px'
+  }
+  if (flex) {
+    const display =
+      kind === 'both-inline-flex-positioned' ? 'inline-flex' : 'flex'
+    panel.style.cssText += `;display:${display};vertical-align:top;flex-wrap:nowrap;align-items:flex-start;overflow:auto;scrollbar-width:none`
+    sheet.textContent += `#${panel.id}::-webkit-scrollbar{display:none}`
+    panel.innerHTML =
+      '<div style="position:relative;flex:none;width:300px;height:300px;margin:0;padding:0;background:green"><div style="position:absolute;left:60px;top:70px;width:4px;height:4px;background:blue"></div></div>' +
+      '<div style="position:absolute;right:10px;bottom:10px;width:8px;height:8px;margin:0;padding:0;background:cyan;z-index:4"></div>'
+  }
   if (kind === 'both-style-identity') {
     sheet.textContent += `#${panel.id}>div[style*="scroll-snap-align: start"],#${panel.id}:has(#${panel.id}-competitor[style*="scroll-snap-align: none"])>div,#${panel.id}[style*="scroll-snap-type: both"]>div{background:cyan!important}`
     const competitor = document.createElement('div')
@@ -70,6 +89,20 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
     const offsets = [panel.scrollLeft, panel.scrollTop]
     if (offsets.join() !== (kind === 'both-zero' ? '0,0' : '40,50'))
       throw new Error(`Existing-target source offset is invalid: ${offsets}`)
+    const directMarker = flex ? panel.lastElementChild : null
+    const markerBox = () => {
+      if (!directMarker) return null
+      const { x, y, width, height } = directMarker.getBoundingClientRect()
+      return [x, y, width, height].join(',')
+    }
+    const sourceMarker = markerBox()
+    if (
+      directMarker &&
+      (directMarker.offsetParent !== panel || sourceMarker !== '42,32,8,8')
+    )
+      throw new Error(
+        `Existing-target direct marker is invalid: ${sourceMarker}`,
+      )
     const pseudo = (name) => {
       const style = getComputedStyle(panel, `::${name}`)
       return Object.fromEntries(
@@ -85,28 +118,14 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
       )
     }
     const sourcePseudos = { before: pseudo('before'), after: pseudo('after') }
-    const nativeBorderBox = await readNative(captureRoot.id)
-    // Capturing the scroller itself follows getImageSize's existing client
-    // viewport contract. The original wrapper cases still compare all 100x100
-    // pixels, including the reserved native scrollbar strips.
-    const width = kind === 'both-sibling-font' ? panel.clientWidth : 100
-    const height = kind === 'both-sibling-font' ? panel.clientHeight : 100
-    let native = nativeBorderBox
-    if (width !== 100 || height !== 100) {
-      const pixels = new Uint8ClampedArray(width * height * 4)
-      for (let row = 0; row < height; row += 1)
-        pixels.set(
-          nativeBorderBox.data.subarray(row * 400, row * 400 + width * 4),
-          row * width * 4,
-        )
-      native = new ImageData(pixels, width, height)
-    }
+    const native = await readNative(captureRoot.id)
+    const { width, height } = native
     const sourceAfterNative = root.outerHTML
     capture = await renderer.capture(captureRoot)
     const actual = await capture.toImageData()
     if (
-      nativeBorderBox.width !== 100 ||
-      nativeBorderBox.height !== 100 ||
+      width !== 100 ||
+      height !== 100 ||
       actual.width !== width ||
       actual.height !== height
     )
@@ -124,13 +143,21 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
         barStripDifferentChannels += 1
     }
     const count = (data) => {
-      const result = { red: 0, black: 0, blue: 0, orange: 0, purple: 0 }
+      const result = {
+        red: 0,
+        black: 0,
+        blue: 0,
+        orange: 0,
+        purple: 0,
+        cyan: 0,
+      }
       const names = {
         '255,0,0,255': 'red',
         '0,0,0,255': 'black',
         '0,0,255,255': 'blue',
         '255,165,0,255': 'orange',
         '128,0,128,255': 'purple',
+        '0,255,255,255': 'cyan',
       }
       for (let index = 0; index < data.length; index += 4) {
         const name = names[Array.from(data.slice(index, index + 4)).join()]
@@ -152,12 +179,9 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
       captureColors: count(actual.data),
       client: [panel.clientWidth, panel.clientHeight],
       offsets,
-      nativeBorderBox: [nativeBorderBox.width, nativeBorderBox.height],
-      comparedViewport: [width, height],
-      comparisonScope:
-        kind === 'both-sibling-font'
-          ? 'API client viewport; reserved outer scrollbar strip excluded'
-          : 'complete source border box including reserved scrollbar strips',
+      nativeBorderBox: [width, height],
+      comparedViewport: [actual.width, actual.height],
+      comparisonScope: 'complete source border box',
       offsetsAfter: [panel.scrollLeft, panel.scrollTop],
       sourcePseudos,
       competitorClassCount: clonedCompetitor
@@ -173,6 +197,7 @@ export async function checkExistingScrollTarget(api, kind, readNative, record) {
         source === root.outerHTML &&
         offsets[0] === panel.scrollLeft &&
         offsets[1] === panel.scrollTop &&
+        sourceMarker === markerBox() &&
         JSON.stringify(sourcePseudos) ===
           JSON.stringify({ before: pseudo('before'), after: pseudo('after') }),
     }

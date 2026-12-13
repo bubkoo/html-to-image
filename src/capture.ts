@@ -3,9 +3,20 @@ import { readDocumentMethod } from './document.js'
 import type { Capture, CaptureNode, EncodingOptions, Options } from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
 import { applyStyle } from './apply-style.js'
+import {
+  prepareDocumentViewport,
+  wrapDocumentViewport,
+} from './document-viewport.js'
 import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
+import { prepareRasterSnapshot } from './opaque-snapshot.js'
+import { sourceWebKitRatio, useWebKitGrid } from './webkit-fractional-grid.js'
+import {
+  readScrollbarPixels,
+  isOpaqueScrollbarRaster,
+  supportsScrollbarReadback,
+} from './webkit-scrollbar-raster.js'
 import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
 import {
   disposeMarginCascade,
@@ -26,8 +37,19 @@ import {
   uuid,
 } from './util.js'
 
-function getContext(canvas: HTMLCanvasElement) {
-  const context = readDOMMethod(canvas, 'getContext')('2d')
+function getContext(
+  canvas: HTMLCanvasElement,
+  opaque = false,
+  readFrequently = false,
+) {
+  const getCanvasContext = readDOMMethod(canvas, 'getContext')
+  // Readback-oriented opaque surfaces preserve native glyph compositing.
+  // On Safari 27.2, the default surface shifts repeating gradient stops.
+  // Public canvas copies keep their ordinary alpha-enabled context.
+  const context =
+    opaque || readFrequently
+      ? getCanvasContext('2d', { alpha: !opaque, willReadFrequently: true })
+      : getCanvasContext('2d')
   if (!context) throw new Error('A 2D canvas context is not available')
   return context
 }
@@ -41,8 +63,16 @@ export async function createCapture(
   let rootLayout: RootLayoutPlan | undefined
   try {
     return await task.run(async () => {
-      const { width, height } = getImageSize(node as HTMLElement, options)
+      const source = node as HTMLElement
+      const html =
+        elementProperty(source, 'namespaceURI') ===
+        'http://www.w3.org/1999/xhtml'
+      const viewport = html
+        ? prepareDocumentViewport(source, options)
+        : undefined
+      const { width, height } = viewport ?? getImageSize(source, options)
       const pixelRatio = options.pixelRatio ?? getPixelRatio()
+      const nativeRatio = sourceWebKitRatio(node)
       const canvasWidth = options.canvasWidth ?? width
       const canvasHeight = options.canvasHeight ?? height
       if (
@@ -58,13 +88,9 @@ export async function createCapture(
       }
 
       task.stage('clone')
-      rootLayout =
-        elementProperty(node as Element, 'namespaceURI') ===
-        'http://www.w3.org/1999/xhtml'
-          ? prepareRootLayout(node as HTMLElement)
-          : undefined
+      rootLayout = html ? prepareRootLayout(source, viewport) : undefined
       const root = (await cloneNode(
-        node as HTMLElement,
+        source,
         options,
         true,
         false,
@@ -94,29 +120,39 @@ export async function createCapture(
       task.clearCloneSources()
       task.check()
       await embedImages(root, options)
+      const styles = task.getClonedStyles(root)
       const clonedStyles = await embedClonedStyles(
-        task.getClonedStyles(root),
+        styles.text,
         cloneDocument,
         options,
       )
       task.stage('serialize')
       finishMarginCascade(rootLayout?.cascade, root)
       finishContentVisibility(rootLayout?.visibility, root)
+      const preserveInsetOrder = Boolean(
+        options.onClone ||
+        options.onCloneNode ||
+        plugins.some(({ transformClone }) => transformClone) ||
+        Object.keys(options.style || {}).length,
+      )
       return fromSnapshot(
         {
           svg: await nodeToDataURL(
-            root,
+            wrapDocumentViewport(root, viewport),
             width,
             height,
             cloneDocument,
             clonedStyles,
             task.getSVGTransform(),
+            preserveInsetOrder,
           ),
           width,
           height,
           canvasWidth,
           canvasHeight,
           pixelRatio,
+          nativeRatio,
+          insetScrollbarShadow: styles.insetScrollbarShadow,
         },
         options,
         task,
@@ -140,6 +176,8 @@ interface Snapshot {
   readonly canvasWidth: number
   readonly canvasHeight: number
   readonly pixelRatio: number
+  readonly nativeRatio: number
+  readonly insetScrollbarShadow: boolean
 }
 
 function fromSnapshot(
@@ -163,7 +201,50 @@ function fromSnapshot(
         if (!width || !height || !canvasWidth || !canvasHeight) {
           throw new Error('Cannot rasterize a zero-sized capture')
         }
-        let canvas: HTMLCanvasElement | undefined
+        // Resolve the bitmap size before decoding the private image. Canvas
+        // dimensions are integers, so clamping one axis can change the ratio.
+        let canvas = readDocumentMethod(document, 'createElement')('canvas')
+        writeDOMProperty(canvas, 'width', canvasWidth * pixelRatio)
+        writeDOMProperty(canvas, 'height', canvasHeight * pixelRatio)
+        const inputWidth = readDOMProperty(canvas, 'width')
+        const inputHeight = readDOMProperty(canvas, 'height')
+        if (!options.skipAutoScale) checkCanvasDimensions(canvas)
+        const outputWidth = readDOMProperty(canvas, 'width')
+        const outputHeight = readDOMProperty(canvas, 'height')
+        const fillScaledViewport =
+          (outputWidth !== inputWidth || outputHeight !== inputHeight) &&
+          outputWidth > 0 &&
+          outputHeight > 0 &&
+          canvasWidth * height === canvasHeight * width &&
+          outputWidth * height !== outputHeight * width
+        const prepared = prepareRasterSnapshot(
+          source,
+          width,
+          height,
+          pixelRatio,
+          canvasWidth,
+          canvasHeight,
+          snapshot.nativeRatio,
+          fillScaledViewport,
+        )
+        const rasterSource =
+          prepared.denseSource &&
+          (await useWebKitGrid(snapshot.nativeRatio)) === true
+            ? prepared.denseSource
+            : prepared.source
+        const useScrollbarReadback =
+          snapshot.insetScrollbarShadow &&
+          supportsScrollbarReadback() &&
+          !options.backgroundColor &&
+          rasterSource === source &&
+          canvasWidth === width &&
+          canvasHeight === height &&
+          [1, 2, 3].includes(pixelRatio) &&
+          [width, height].every((dimension) => Number.isInteger(dimension)) &&
+          width * pixelRatio <= 2048 &&
+          height * pixelRatio <= 2048 &&
+          width * height * pixelRatio * pixelRatio <= 1024 * 1024
+        task.check()
         const attempts = options.stabilizationAttempts ?? 1
         for (let attempt = 0; attempt < attempts; attempt += 1) {
           // Re-rasterize the same serialized SVG. Re-cloning would capture a
@@ -172,20 +253,19 @@ function fromSnapshot(
           // A document-level XML comment gives retries a fresh decode key
           // without changing visual content, selectors or the saved snapshot.
           const renderSource = attempt
-            ? source.replace(
+            ? rasterSource.replace(
                 ',',
                 `,${encodeURIComponent(`<!-- html-to-image retry ${uuid()} -->`)}`,
               )
-            : source
+            : rasterSource
           // eslint-disable-next-line no-await-in-loop
           const image = await createImage(renderSource, options)
           task.check()
-          // Use the library's document so a snapshot cannot keep a captured
-          // iframe and its live source tree alive through this render closure.
-          canvas = readDocumentMethod(document, 'createElement')('canvas')
-          writeDOMProperty(canvas, 'width', canvasWidth * pixelRatio)
-          writeDOMProperty(canvas, 'height', canvasHeight * pixelRatio)
-          if (!options.skipAutoScale) checkCanvasDimensions(canvas)
+          if (attempt) {
+            canvas = readDocumentMethod(document, 'createElement')('canvas')
+            writeDOMProperty(canvas, 'width', outputWidth)
+            writeDOMProperty(canvas, 'height', outputHeight)
+          }
           writeDOMProperty(
             readDOMProperty(canvas, 'style'),
             'width',
@@ -196,7 +276,11 @@ function fromSnapshot(
             'height',
             `${canvasHeight}px`,
           )
-          const ctx = getContext(canvas)
+          const ctx = getContext(
+            canvas,
+            prepared.opaque,
+            prepared.readFrequently,
+          )
           if (options.backgroundColor) {
             ctx.fillStyle = options.backgroundColor
             ctx.fillRect(
@@ -206,15 +290,24 @@ function fromSnapshot(
               readDOMProperty(canvas, 'height'),
             )
           }
-          ctx.drawImage(
-            image,
-            0,
-            0,
-            readDOMProperty(canvas, 'width'),
-            readDOMProperty(canvas, 'height'),
-          )
+          ctx.drawImage(image, 0, 0, outputWidth, outputHeight)
+          if (
+            useScrollbarReadback &&
+            (prepared.opaque || isOpaqueScrollbarRaster(ctx))
+          ) {
+            // eslint-disable-next-line no-await-in-loop
+            const pixels = await readScrollbarPixels(
+              image,
+              renderSource,
+              outputWidth,
+              outputHeight,
+              options,
+            )
+            task.check()
+            if (pixels) ctx.putImageData(pixels, 0, 0)
+          }
         }
-        return canvas!
+        return canvas
       })()
     }
     return raster

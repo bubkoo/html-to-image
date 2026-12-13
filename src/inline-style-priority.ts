@@ -1,3 +1,5 @@
+import { copyDOMCollection } from './dom.js'
+
 interface InlinePriorityPlan {
   important: Set<string>
   copied: Set<string>
@@ -14,7 +16,7 @@ export function prepareInlineStylePriority(
   const probe = document.createElement('div').style
   probe.cssText = text
   const important = new Set(
-    Array.from(probe).filter(
+    copyDOMCollection(probe).filter(
       (name) => probe.getPropertyPriority(name) === 'important',
     ),
   )
@@ -41,7 +43,7 @@ export function recordCopiedInlineStyle(
   plan.probe.cssText = ''
   plan.probe.setProperty(name, value)
   // Native CSSOM expands shorthand writes into their actual longhands.
-  Array.from(plan.probe).forEach((property) => plan.copied.add(property))
+  copyDOMCollection(plan.probe).forEach((property) => plan.copied.add(property))
 }
 
 export function restoreCopiedInlinePriority(

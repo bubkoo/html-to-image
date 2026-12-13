@@ -1,4 +1,5 @@
 import {
+  copyDOMCollection,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMProperty,
@@ -18,8 +19,8 @@ export function cloneScrollState<T extends HTMLElement>(
   scrollTop = readDOMProperty(nativeNode, 'scrollTop'),
 ) {
   if (!scrollLeft && !scrollTop) return
-  const children = Array.from(readDOMProperty(clonedNode, 'children'))
-  const hasDirectText = Array.from(
+  const children = copyDOMCollection(readDOMProperty(clonedNode, 'children'))
+  const hasDirectText = copyDOMCollection(
     readDOMProperty(clonedNode, 'childNodes'),
   ).some(
     (child) =>
@@ -33,7 +34,7 @@ export function cloneScrollState<T extends HTMLElement>(
     ).startsWith('inline'),
   )
   const task = getTask(options)
-  const descendants = Array.from(
+  const descendants = copyDOMCollection(
     readDOMMethod(clonedNode, 'querySelectorAll')('*'),
   )
   const positioned = descendants.filter((child) =>

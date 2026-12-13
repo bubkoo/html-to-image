@@ -1,8 +1,10 @@
 import {
+  copyDOMCollection,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMProperty,
 } from './dom.js'
+import { readDocumentProperty } from './document.js'
 import type { CaptureTask } from './task.js'
 import { uuid } from './util.js'
 
@@ -105,7 +107,9 @@ function existingSnapTarget(
   }
   const sourceStyle = computed(original)
   if (
-    !['block', 'flow-root'].includes(value(sourceStyle, 'display')) ||
+    !['block', 'flow-root', 'flex', 'inline-flex'].includes(
+      value(sourceStyle, 'display'),
+    ) ||
     value(sourceStyle, 'writing-mode') !== 'horizontal-tb' ||
     value(sourceStyle, 'direction') !== 'ltr' ||
     value(sourceStyle, 'content-visibility') !== 'visible' ||
@@ -137,14 +141,14 @@ function existingSnapTarget(
     elementValue(original, 'clientTop') !== topBorder
   )
     return
-  const children = Array.from(
+  const children = copyDOMCollection(
     elementValue(clone, 'children') as HTMLCollection,
   ) as HTMLElement[]
   // Pseudo cloning has already assigned a unique class to this container.
   // Reuse it without changing the identity of the existing target: author
   // attribute selectors can observe even private inline snap declarations.
   const classes = new Set(
-    Array.from(elementValue(clone, 'classList') as DOMTokenList),
+    copyDOMCollection(elementValue(clone, 'classList') as DOMTokenList),
   )
   // Every source STYLE was registered before decoration; these unmapped direct
   // STYLE nodes are the pseudo sheets created by clonePseudoElements. Do not
@@ -179,7 +183,7 @@ function existingSnapTarget(
         name === 'style'
       )
         return
-      const siblings = Array.from(
+      const siblings = copyDOMCollection(
         elementValue(ancestor, 'children') as HTMLCollection,
       )
       const index = siblings
@@ -208,7 +212,7 @@ function existingSnapTarget(
     const align = task.getInheritedStyleValue(source, 'scroll-snap-align')
     if (align && align !== 'none') selectors.push('')
     if (
-      Array.from(elementValue(node, 'children') as HTMLCollection).some(
+      copyDOMCollection(elementValue(node, 'children') as HTMLCollection).some(
         (child) => elementValue(child, 'localName') === 'style',
       )
     ) {
@@ -246,7 +250,7 @@ function existingSnapTarget(
     if (!source || Reflect.apply(parent, source, []) !== original) continue
     const name = elementValue(source, 'localName') as string
     // These replaced/internal-content boxes do not establish the ordinary
-    // block geometry measured here. Equivalent section/p/div boxes do.
+    // geometry measured here. Ordinary block and inline-block boxes do.
     if (
       elementValue(source, 'namespaceURI') !== 'http://www.w3.org/1999/xhtml' ||
       elementValue(source, 'assignedSlot') !== null ||
@@ -258,7 +262,7 @@ function existingSnapTarget(
     const style = computed(source)
     const copyStyle = readDOMProperty(target, 'style')
     if (
-      value(style, 'display') !== 'block' ||
+      !['block', 'inline-block'].includes(value(style, 'display')) ||
       !['static', 'relative'].includes(value(style, 'position')) ||
       value(style, 'float') !== 'none' ||
       value(style, 'content-visibility') !== 'visible' ||
@@ -351,14 +355,15 @@ export function cloneNativeScroll(
   y: number,
 ) {
   const style = readDOMProperty(clone, 'style')
-  const descendants = Array.from(
+  const descendants = copyDOMCollection(
     readDOMMethod(clone, 'querySelectorAll')('*'),
   ) as HTMLElement[]
+  const position = readDOMProperty(style, 'position')
+  const transform = readDOMProperty(style, 'transform')
+  const hasOwnPositioning =
+    (position && position !== 'static') || (transform && transform !== 'none')
   const containsPositionedBox =
-    (readDOMProperty(style, 'position') &&
-      readDOMProperty(style, 'position') !== 'static') ||
-    (readDOMProperty(style, 'transform') &&
-      readDOMProperty(style, 'transform') !== 'none') ||
+    hasOwnPositioning ||
     descendants.some(
       (child) =>
         readOptionalDOMProperty(
@@ -366,11 +371,8 @@ export function cloneNativeScroll(
           'offsetParent',
         ) === original,
     )
-  const view =
-    readDOMProperty(
-      readDOMProperty(original, 'ownerDocument'),
-      'defaultView',
-    ) || window
+  const owner = readDOMProperty(original, 'ownerDocument')
+  const view = readDocumentProperty(owner, 'defaultView') || window
   const before = readDOMMethod(view, 'getComputedStyle')(original, '::before')
   const after = containsPositionedBox
     ? readDOMMethod(view, 'getComputedStyle')(original, '::after')
@@ -414,7 +416,7 @@ export function cloneNativeScroll(
           'important',
         )
       if (
-        !Array.from(readDOMProperty(child, 'children')).some(
+        !copyDOMCollection(readDOMProperty(child, 'children')).some(
           (node) => readDOMProperty(node, 'tagName') === 'STYLE',
         )
       )
@@ -475,7 +477,7 @@ export function cloneNativeScroll(
     task.addClonedStyle(
       existing.retire +
         `${existing.selector}{${declarations}}` +
-        `${existing.ownerSelector}{scroll-snap-type:both mandatory!important;scroll-padding:0px!important;scroll-behavior:auto!important;}`,
+        `${existing.ownerSelector}{scroll-snap-type:both mandatory!important;scroll-padding:0px!important;scroll-behavior:auto!important;overflow-anchor:none!important;}`,
       existing.ownerSelector,
     )
     return true
@@ -512,7 +514,27 @@ export function cloneNativeScroll(
   const originX = xFromEnd ? -gutterRight : gutterLeft
   const originY = yFromEnd ? -gutterBottom : gutterTop
   let declarations: string
-  if (containsPositionedBox) {
+  if (
+    pseudo === 'before' &&
+    !hasOwnPositioning &&
+    horizontal &&
+    !xFromEnd &&
+    x >= 0 &&
+    y >= 0 &&
+    ['block', 'flow-root'].includes(readDOMProperty(style, 'display')) &&
+    original === readDocumentProperty(owner, 'body') &&
+    readDocumentProperty(owner, 'scrollingElement') ===
+      readDocumentProperty(owner, 'documentElement')
+  ) {
+    // A static body can be the offsetParent fallback without containing an
+    // absolute target. Use an in-flow block with no height or float. Keeping
+    // its content width avoids Chromium's empty-box snap origin.
+    const left = number('padding-left') + originX - x
+    const right = number('padding-right') + x - originX
+    const top = number('padding-top') + originY - y
+    const bottom = readDOMProperty(original, 'clientHeight') - top
+    declarations = `position:relative!important;display:block!important;float:none!important;width:100%!important;height:0!important;margin:0!important;scroll-margin-left:${left}px!important;scroll-margin-right:${right}px!important;scroll-margin-top:${top}px!important;scroll-margin-bottom:${bottom}px!important;`
+  } else if (containsPositionedBox) {
     // An absolute target is safe only inside a source containing block. Its
     // percentage dimensions describe the native scrollport without adding a
     // flex/grid item or rounding a fractional CSS viewport to clientHeight.
@@ -537,5 +559,8 @@ export function cloneNativeScroll(
   )
   readDOMMethod(style, 'setProperty')('scroll-padding', '0px', 'important')
   readDOMMethod(style, 'setProperty')('scroll-behavior', 'auto', 'important')
+  // Embedded fonts can relayout the SVG image after its initial snap. Anchoring
+  // would then move the frozen source offset; later user callbacks can opt in.
+  readDOMMethod(style, 'setProperty')('overflow-anchor', 'none', 'important')
   return true
 }

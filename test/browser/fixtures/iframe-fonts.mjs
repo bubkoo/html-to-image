@@ -189,3 +189,102 @@ export async function checkIframeFonts(api, mode = 'all') {
     sheet.remove()
   }
 }
+
+export async function checkNestedIframeShadowFont(api) {
+  const element = document.createElement('iframe')
+  element.srcdoc =
+    '<!doctype html><body style="margin:0"><div id="host" style="display:block;width:20px;height:20px;background:white;color:blue"></div>'
+  const loaded = new Promise((resolve) => {
+    element.onload = resolve
+  })
+  document.body.append(element)
+  try {
+    await loaded
+    const view = element.contentWindow
+    const source = element.contentDocument
+    const host = source.getElementById('host')
+    const outer = host.attachShadow({ mode: 'open' })
+    const child = source.createElement('div')
+    child.style.display = 'block'
+    outer.append(child)
+    const inner = child.attachShadow({ mode: 'open' })
+    inner.innerHTML =
+      '<span style="display:block;font:20px/20px ShadowFrameFont">A</span>'
+    const font = new URL(
+      '/test/browser/fixtures/font-frame-metrics.ttf',
+      location.href,
+    ).href
+    const sheet = new view.CSSStyleSheet()
+    sheet.replaceSync(
+      `@font-face{font-family:ShadowFrameFont;src:url("${font}")}`,
+    )
+    inner.adoptedStyleSheets = [sheet]
+    // The native font is loaded independently of shadow @font-face support.
+    const liveFont = await new view.FontFace(
+      'ShadowFrameFont',
+      `url("${font}")`,
+    ).load()
+    source.fonts.add(liveFont)
+    const cssBefore = sheet.cssRules[0].cssText
+    const before = inner.innerHTML
+    const sourceBefore = source.documentElement.outerHTML
+    const adopted = inner.adoptedStyleSheets
+    const descriptor = Object.getOwnPropertyDescriptor(adopted, Symbol.iterator)
+    let iteratorCalls = 0
+    Object.defineProperty(adopted, Symbol.iterator, {
+      configurable: true,
+      value() {
+        iteratorCalls += 1
+        throw new Error('Shadow stylesheet iterator was called')
+      },
+    })
+    try {
+      const css = await api.getFontEmbedCSS(host)
+      assert(
+        css.includes('data:font/ttf;base64,'),
+        'nested shadow font data missing',
+      )
+      const image = await api.toImageData(host, { pixelRatio: 1 })
+      assert(
+        image.width === 20 && image.height === 20,
+        'nested shadow capture dimensions changed',
+      )
+      assert(
+        pixel(image, 2) === '255,255,255,255',
+        'nested shadow glyph left pixel changed: ' + pixel(image, 2),
+      )
+      assert(
+        pixel(image, 12) === '0,0,255,255',
+        'nested shadow glyph right pixel changed: ' + pixel(image, 12),
+      )
+      assert(
+        iteratorCalls === 0,
+        'foreign adopted stylesheet iterator was used',
+      )
+      assert(
+        sheet.cssRules[0].cssText === cssBefore &&
+          inner.innerHTML === before &&
+          source.documentElement.outerHTML === sourceBefore,
+        'nested shadow font source changed',
+      )
+      return {
+        fontEmbedded: true,
+        iteratorCalls,
+        dimensions: [image.width, image.height],
+        leftPixel: pixel(image, 2),
+        rightPixel: pixel(image, 12),
+        sourceUnchanged: true,
+      }
+    } catch (error) {
+      error.iteratorCalls = iteratorCalls
+      throw error
+    } finally {
+      if (descriptor)
+        Object.defineProperty(adopted, Symbol.iterator, descriptor)
+      else Reflect.deleteProperty(adopted, Symbol.iterator)
+    }
+  } finally {
+    element.onload = null
+    element.remove()
+  }
+}
