@@ -1,0 +1,1145 @@
+{
+  "device": {
+    "browserName": "Safari",
+    "browserVersion": "27.2",
+    "platformName": "iOS",
+    "safari:platformVersion": "27.2.1",
+    "safari:useSimulator": false
+  },
+  "origin": "Offline WebDriver data URL with exact inline UMD read back by SHA256, standards mode, DPR3 and visual scale 1. Native screenshot PNG RGBA16 high bytes, no resize or ICC conversion.",
+  "baseline": {
+    "head": "49d4e211b994adc302dce2e0de5731930798d5ca",
+    "tree": "c00889afc72cf551cbd94d523f88f958cba6eb28",
+    "runtimeSHA256": "36f8e4f7ab2d00e8cb43eb31eed9aaa9062cd24f1490eb55c27c8d96644568a4",
+    "receiptSHA256": "203ba00ba9da04e66a181ae0751e01106e2323d31bda139c408a23592ce67772",
+    "sessionEnded": true,
+    "cases": {
+      "bounded-inset": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          120,
+          120
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            120,
+            120
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            120,
+            120
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "cfc51fee4c90e4f1f54f9dd4b7aadcbba656dc7a6514da6b9ce31fd60bf738b8",
+        "resultSHA256": "96cc18da5468e8a56966033b6d62f9bae4e15032452f5efa12fa0b58330921ee"
+      },
+      "fractional": {
+        "verdict": "pass",
+        "nativeReads": 2,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          120,
+          120
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            120,
+            120
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            120,
+            120
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 2
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "47ff2f7989ff5eda7f9eaaa4b9dcaae14c5521b669a4fcb17be956376b3d7d3b",
+        "resultSHA256": "6d1fd6a1fec5ab5d6a8d61e7999fa36e3083e2846041ef9eb58b2963e44c4985"
+      },
+      "inset-physical": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 5760,
+          "alphaDifferentPixels": 2880,
+          "maxChannelDelta": 255
+        },
+        "dimensions": [
+          120,
+          120
+        ],
+        "physicalAssertions": {
+          "captureDimensions": [
+            120,
+            120
+          ],
+          "differentChannels": 0,
+          "transparentPixels": 2880,
+          "partialAlphaPixels": 0,
+          "compositedVsNativeChannelsDifferent": 0,
+          "expectedTransparentColumns": 24,
+          "nativeReferenceDifferentChannels": 0,
+          "nativeSourceUnchanged": true,
+          "devicePixelRatio": 3,
+          "opaquePixels": 11520,
+          "nativeDimensions": [
+            120,
+            120
+          ],
+          "visualScale": 1,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "c8f1e50fb3ebf810e1e1a12b5574f38045c1ef3a6d9e198c38a17b7f10605b88",
+        "resultSHA256": "c7f15c8abe96557c05593cbc0599818a3ee7153847d4a064c0c3bfdd63262cc6"
+      },
+      "both-inline": {
+        "verdict": "failed",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 28080,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 255
+        },
+        "dimensions": [
+          300,
+          300
+        ],
+        "physicalAssertions": null,
+        "sourceUnchanged": null,
+        "fixtureSHA256": "312ded3275af4bdbbcd6e2867d828175ed6ac052ca2143883331860c1e15b473",
+        "resultSHA256": "e0f95fb38bec6b4c9490cf63840e2f565073390d8061783c8576034b6f2f7205"
+      },
+      "anchor": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          120,
+          120
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            120,
+            120
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            120,
+            120
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "bcec5ad805b251e198dcd9a1b684662339a4d76e1bf8273db4e88b736a9db36a",
+        "resultSHA256": "1cbc5d3597e2dff93803a5f2e2015d3944b9fb0808d67add5c282f8a0460c407"
+      },
+      "both-flex-positioned": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          300,
+          300
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            300,
+            300
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            300,
+            300
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "312ded3275af4bdbbcd6e2867d828175ed6ac052ca2143883331860c1e15b473",
+        "resultSHA256": "c93f2dc5a6c84a7fd458dad7fc6ac7c0fbeb5704ce4c1a190d64553e076a1a7c"
+      },
+      "both-inline-flex-positioned": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          300,
+          300
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            300,
+            300
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            300,
+            300
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "312ded3275af4bdbbcd6e2867d828175ed6ac052ca2143883331860c1e15b473",
+        "resultSHA256": "633e12a7317ff0c4d45f7f695b341db29d49e2f39aeb55ddd24c3d989679f4a8"
+      },
+      "nested-auto-native": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          240,
+          450
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            240,
+            450
+          ],
+          "captureDimensions": [
+            240,
+            450
+          ],
+          "maxChannelDelta": 0,
+          "sourceUnchanged": true,
+          "devicePixelRatio": 3,
+          "visualScale": 1,
+          "fullRaw": {
+            "maxChannelDelta": 0,
+            "differentChannels": 0,
+            "alphaDifferentPixels": 0
+          },
+          "nativeReads": 1,
+          "comparisonScope": "red indicator and adjacent rows"
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "81adb1fb5acb4bc6a9a80b72c05d61240f1ccbdb8524525d325de29fb6fe0439",
+        "resultSHA256": "ba2cb9dda0ff47a715f72c0c41365f1dcf935e24c766e0ac7d6a0295db50a679"
+      },
+      "decorated-direct-native": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 33840,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 255
+        },
+        "dimensions": [
+          330,
+          300
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            330,
+            300
+          ],
+          "captureDimensions": [
+            330,
+            300
+          ],
+          "maxChannelDelta": 0,
+          "sourceUnchanged": true,
+          "devicePixelRatio": 3,
+          "visualScale": 1,
+          "fullRaw": {
+            "maxChannelDelta": 255,
+            "differentChannels": 33840,
+            "alphaDifferentPixels": 0
+          },
+          "nativeReads": 1,
+          "comparisonScope": "top and bottom borders plus full border-box dimensions"
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "81adb1fb5acb4bc6a9a80b72c05d61240f1ccbdb8524525d325de29fb6fe0439",
+        "resultSHA256": "8a4b638e8643bb5e6ec3ffef834ca827c6c98eada0fb20a38699ce64f3b90dcf"
+      },
+      "repeating-gradient-native": {
+        "verdict": "failed",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 236616,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 7
+        },
+        "dimensions": [
+          720,
+          360
+        ],
+        "physicalAssertions": null,
+        "sourceUnchanged": null,
+        "fixtureSHA256": "81adb1fb5acb4bc6a9a80b72c05d61240f1ccbdb8524525d325de29fb6fe0439",
+        "resultSHA256": "839860d344daa9e15297672d90be2635eee49ffb24ff7858a6e3449c100825e6"
+      }
+    }
+  },
+  "candidate": {
+    "head": "a6b8f70ef37983e6f76955be065c29ba712af5ac",
+    "tree": "aa6b3b29200b8947623720daa2081d5ff22b622e",
+    "testedPatchSHA256": "9674cc38cc59dffb64fce5afcd7fe331b7fced105c24f899bb2f13512d77007e",
+    "runtimeSHA256": "f317ac9e9b8d740fc9b117f94555a0829fe2640097328559c7c94e558b8be8c0",
+    "receiptSHA256": "6ab57577ee872660340a674bff7506a7f2b2b80fc0b40f8b1db5d833e986d9ce",
+    "sessionEnded": true,
+    "cases": {
+      "scrollbar-production": {
+        "verdict": "diagnostic",
+        "nativeReads": 2,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          300,
+          300
+        ],
+        "physicalAssertions": null,
+        "sourceUnchanged": null,
+        "fixtureSHA256": "a4cd6b220638f10a674aff3ae00af9e08760ce44d7b8a94fad223bbda01b2ff2",
+        "resultSHA256": "8e08bd05ba077376e6110228ba5498a05a5173f669a8fbdf4958f2ae73a634fc"
+      },
+      "both-inline": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          300,
+          300
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            300,
+            300
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            300,
+            300
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "312ded3275af4bdbbcd6e2867d828175ed6ac052ca2143883331860c1e15b473",
+        "resultSHA256": "75f595cd1b1a6d2c0e8489eeade227a9d88a77ef1e4e7ce4ad49e328951c8827"
+      },
+      "decorated-direct-native": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          330,
+          300
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            330,
+            300
+          ],
+          "captureDimensions": [
+            330,
+            300
+          ],
+          "maxChannelDelta": 0,
+          "sourceUnchanged": true,
+          "devicePixelRatio": 3,
+          "visualScale": 1,
+          "fullRaw": {
+            "maxChannelDelta": 0,
+            "differentChannels": 0,
+            "alphaDifferentPixels": 0
+          },
+          "nativeReads": 1,
+          "comparisonScope": "top and bottom borders plus full border-box dimensions"
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "81adb1fb5acb4bc6a9a80b72c05d61240f1ccbdb8524525d325de29fb6fe0439",
+        "resultSHA256": "47178b2b900b1ed10d31653530cafd0ae49200e9cf0ae8793a1e30e11a67b471"
+      },
+      "repeating-gradient-native": {
+        "verdict": "failed",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 132239,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 1
+        },
+        "dimensions": [
+          720,
+          360
+        ],
+        "physicalAssertions": null,
+        "sourceUnchanged": null,
+        "fixtureSHA256": "81adb1fb5acb4bc6a9a80b72c05d61240f1ccbdb8524525d325de29fb6fe0439",
+        "resultSHA256": "7b9c931b75119266911b3aa0fc1eaa9426a3f2149bb939de63fa9fb9eb5f143a"
+      },
+      "bounded-inset": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          120,
+          120
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            120,
+            120
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            120,
+            120
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "cfc51fee4c90e4f1f54f9dd4b7aadcbba656dc7a6514da6b9ce31fd60bf738b8",
+        "resultSHA256": "acf6280964233b3c0bc021a4cdded706d76c453464529e81ad55ef2214e4d4de"
+      },
+      "fractional": {
+        "verdict": "pass",
+        "nativeReads": 2,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          120,
+          120
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            120,
+            120
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            120,
+            120
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 2
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "47ff2f7989ff5eda7f9eaaa4b9dcaae14c5521b669a4fcb17be956376b3d7d3b",
+        "resultSHA256": "21225fd888eef9b351cd19006a8722f695cfd44bed58137eff41706ac37bd85f"
+      },
+      "inset-physical": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 5760,
+          "alphaDifferentPixels": 2880,
+          "maxChannelDelta": 255
+        },
+        "dimensions": [
+          120,
+          120
+        ],
+        "physicalAssertions": {
+          "captureDimensions": [
+            120,
+            120
+          ],
+          "differentChannels": 0,
+          "transparentPixels": 2880,
+          "partialAlphaPixels": 0,
+          "compositedVsNativeChannelsDifferent": 0,
+          "expectedTransparentColumns": 24,
+          "nativeReferenceDifferentChannels": 0,
+          "nativeSourceUnchanged": true,
+          "devicePixelRatio": 3,
+          "opaquePixels": 11520,
+          "nativeDimensions": [
+            120,
+            120
+          ],
+          "visualScale": 1,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "c8f1e50fb3ebf810e1e1a12b5574f38045c1ef3a6d9e198c38a17b7f10605b88",
+        "resultSHA256": "1e119d953b7a10ad2ad7640be53332fc0deac79095dd889da15370f13ae63f07"
+      },
+      "both-flex-positioned": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          300,
+          300
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            300,
+            300
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            300,
+            300
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "312ded3275af4bdbbcd6e2867d828175ed6ac052ca2143883331860c1e15b473",
+        "resultSHA256": "5e7fa00f3c39dd28e3d7c31172435f473f0b76444007d9954547bda85717d964"
+      },
+      "both-inline-flex-positioned": {
+        "verdict": "pass",
+        "nativeReads": 1,
+        "fullRaw": {
+          "differentChannels": 0,
+          "alphaDifferentPixels": 0,
+          "maxChannelDelta": 0
+        },
+        "dimensions": [
+          300,
+          300
+        ],
+        "physicalAssertions": {
+          "alphaDifferentPixels": 0,
+          "differentChannels": 0,
+          "nativeDimensions": [
+            300,
+            300
+          ],
+          "maxChannelDelta": 0,
+          "captureDimensions": [
+            300,
+            300
+          ],
+          "visualScale": 1,
+          "devicePixelRatio": 3,
+          "nativeReads": 1
+        },
+        "sourceUnchanged": true,
+        "fixtureSHA256": "312ded3275af4bdbbcd6e2867d828175ed6ac052ca2143883331860c1e15b473",
+        "resultSHA256": "b6f1ed4a18d3d6976e632afc6b51f068f01ec26c34fc881d2bc14186f78d030d"
+      }
+    },
+    "completeLocalCheck": {
+      "command": "pnpm run test:browser",
+      "coverage": {
+        "passed": 2436,
+        "skipped": 50
+      },
+      "source": {
+        "passed": 2317,
+        "skipped": 50
+      },
+      "package": {
+        "passed": 469,
+        "skipped": 2
+      },
+      "logSHA256": "412d548b8ce1de3665a034f41c8c3e02fab55255eee7e31e0a53f10a7a23f0fb"
+    },
+    "remote": {
+      "pullRequest": "https://github.com/bubkoo/html-to-image/pull/671",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/49065103228",
+      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/49065103188",
+      "result": "success",
+      "codeQLResult": "success",
+      "testCheckout": "7ac6d2f97efe39a89db356e244f31666a591d3e4",
+      "checkoutParents": [
+        "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+        "a6b8f70ef37983e6f76955be065c29ba712af5ac"
+      ],
+      "checkoutTree": "aa6b3b29200b8947623720daa2081d5ff22b622e",
+      "coverage": {
+        "passed": 2435,
+        "skipped": 51
+      },
+      "source": {
+        "passed": 2317,
+        "skipped": 50
+      },
+      "package": {
+        "passed": 468,
+        "skipped": 3
+      },
+      "additionalPackageSkip": "WebKit built UMD srcObject preroll",
+      "browserReport": "https://github.com/bubkoo/html-to-image/actions/runs/49065103228/artifacts/16655856689",
+      "logSHA256": "eab768508d3ea9020353a635b8d5533f6f175b242594be9ad7c9c1e99d165870",
+      "codecovStatus": {
+        "patch": "failure",
+        "project": "failure",
+        "patchPercent": 78.85,
+        "projectPercent": 83.88,
+        "targetPercent": 88.14,
+        "projectBase": "befce38"
+      }
+    }
+  },
+  "controls": {
+    "scrollbarShamAndCloneOnly": {
+      "nativeReads": 2,
+      "fixtureSHA256": "ce60b717432a7ffa955e538bb6888de61c1d371a67d30f47f1da3e8c73975049",
+      "resultSHA256": "3ef2a038d0557afc36f1e7e428de76c173efa5d07feda7ef09221207c984f662",
+      "details": {
+        "differences": {
+          "captureVsOrdinaryHTML": {
+            "different": 28080,
+            "interior": 0
+          },
+          "cloneOnlySuppressionVsOrdinaryHTML": {
+            "different": 0,
+            "interior": 0
+          },
+          "foreignObjectVsOrdinaryHTML": {
+            "different": 28080,
+            "interior": 0
+          }
+        },
+        "cloneScrollbarWidth": [
+          "auto",
+          "none"
+        ],
+        "supportsTouchCallout": true,
+        "platform": "iPhone",
+        "sourceUnchanged": true,
+        "kind": "scrollbar-diagnostic",
+        "nativeForeignObjectPaintQualified": true,
+        "swatches": {
+          "capture": {
+            "255,0,0,255": 10080,
+            "255,165,0,255": 225,
+            "0,128,0,255": 72540,
+            "0,0,255,255": 1035,
+            "0,0,0,255": 6120
+          },
+          "suppressed": {
+            "255,165,0,255": 225,
+            "0,128,0,255": 89640,
+            "0,0,255,255": 135
+          }
+        }
+      }
+    },
+    "scrollbarPriorPackage": {
+      "nativeReads": 2,
+      "fixtureSHA256": "a4cd6b220638f10a674aff3ae00af9e08760ce44d7b8a94fad223bbda01b2ff2",
+      "resultSHA256": "7bc6d332b0c8eec8578a538921946c7de850bea978c4aef955cc827900745045",
+      "details": {
+        "supportsTouchCallout": true,
+        "kind": "scrollbar-production",
+        "ordinary": {
+          "difference": {
+            "different": 28080,
+            "interior": 0
+          },
+          "frozenScrollbarWidth": "auto",
+          "native": {
+            "client": [
+              100,
+              100
+            ],
+            "offset": [
+              100,
+              100
+            ],
+            "scrollExtent": [
+              200,
+              300
+            ],
+            "scrollPosition": [
+              40,
+              50
+            ],
+            "scrollbar": [
+              "inline",
+              "10px",
+              "10px",
+              "rgb(255, 0, 0)"
+            ],
+            "palette": {
+              "255,165,0,255": 225,
+              "0,128,0,255": 89640,
+              "0,0,255,255": 135
+            },
+            "painted": true
+          },
+          "capture": {
+            "255,0,0,255": 10080,
+            "255,165,0,255": 225,
+            "0,128,0,255": 72540,
+            "0,0,255,255": 1035,
+            "0,0,0,255": 6120
+          },
+          "sourceUnchanged": true,
+          "target": "ordinary-html"
+        },
+        "foreign": {
+          "difference": {
+            "different": 0,
+            "interior": 0
+          },
+          "frozenScrollbarWidth": "auto",
+          "native": {
+            "client": [
+              90,
+              90
+            ],
+            "offset": [
+              100,
+              100
+            ],
+            "scrollExtent": [
+              200,
+              300
+            ],
+            "scrollPosition": [
+              40,
+              50
+            ],
+            "scrollbar": [
+              "inline",
+              "10px",
+              "10px",
+              "rgb(255, 0, 0)"
+            ],
+            "palette": {
+              "255,0,0,255": 10080,
+              "255,165,0,255": 225,
+              "0,128,0,255": 72540,
+              "0,0,255,255": 1035,
+              "0,0,0,255": 6120
+            },
+            "painted": true
+          },
+          "capture": {
+            "255,0,0,255": 10080,
+            "255,165,0,255": 225,
+            "0,128,0,255": 72540,
+            "0,0,255,255": 1035,
+            "0,0,0,255": 6120
+          },
+          "sourceUnchanged": true,
+          "target": "inline-svg-foreignObject"
+        },
+        "platform": "iPhone"
+      }
+    },
+    "scrollbarCandidatePackage": {
+      "nativeReads": 2,
+      "fixtureSHA256": "a4cd6b220638f10a674aff3ae00af9e08760ce44d7b8a94fad223bbda01b2ff2",
+      "resultSHA256": "8e08bd05ba077376e6110228ba5498a05a5173f669a8fbdf4958f2ae73a634fc",
+      "details": {
+        "supportsTouchCallout": true,
+        "kind": "scrollbar-production",
+        "ordinary": {
+          "difference": {
+            "different": 0,
+            "interior": 0
+          },
+          "frozenScrollbarWidth": "none",
+          "native": {
+            "client": [
+              100,
+              100
+            ],
+            "offset": [
+              100,
+              100
+            ],
+            "scrollExtent": [
+              200,
+              300
+            ],
+            "scrollPosition": [
+              40,
+              50
+            ],
+            "scrollbar": [
+              "inline",
+              "10px",
+              "10px",
+              "rgb(255, 0, 0)"
+            ],
+            "palette": {
+              "255,165,0,255": 225,
+              "0,128,0,255": 89640,
+              "0,0,255,255": 135
+            },
+            "painted": true
+          },
+          "capture": {
+            "255,165,0,255": 225,
+            "0,128,0,255": 89640,
+            "0,0,255,255": 135
+          },
+          "sourceUnchanged": true,
+          "target": "ordinary-html"
+        },
+        "foreign": {
+          "difference": {
+            "different": 0,
+            "interior": 0
+          },
+          "frozenScrollbarWidth": "auto",
+          "native": {
+            "client": [
+              90,
+              90
+            ],
+            "offset": [
+              100,
+              100
+            ],
+            "scrollExtent": [
+              200,
+              300
+            ],
+            "scrollPosition": [
+              40,
+              50
+            ],
+            "scrollbar": [
+              "inline",
+              "10px",
+              "10px",
+              "rgb(255, 0, 0)"
+            ],
+            "palette": {
+              "255,0,0,255": 10080,
+              "255,165,0,255": 225,
+              "0,128,0,255": 72540,
+              "0,0,255,255": 1035,
+              "0,0,0,255": 6120
+            },
+            "painted": true
+          },
+          "capture": {
+            "255,0,0,255": 10080,
+            "255,165,0,255": 225,
+            "0,128,0,255": 72540,
+            "0,0,255,255": 1035,
+            "0,0,0,255": 6120
+          },
+          "sourceUnchanged": true,
+          "target": "inline-svg-foreignObject"
+        },
+        "platform": "iPhone"
+      }
+    },
+    "gradientPipelines": {
+      "nativeReads": 7,
+      "fixtureSHA256": "f749240741014ba600b0f12f47ac6ed8ddb675b789bf8b85e0997c96cc27875a",
+      "resultSHA256": "b8a33bc09c68387cb2358534f59cbb1947a7bb75d7b67a58566bc70676c83a89",
+      "details": [
+        {
+          "name": "native-repeat",
+          "vsNative": {
+            "rms": 0,
+            "alphaDifferentPixels": 0,
+            "levelsInRed": 256,
+            "differentChannels": 0,
+            "maxChannelDelta": 0
+          }
+        },
+        {
+          "name": "native-integer-reposition",
+          "vsNative": {
+            "rms": 0.28368034305717593,
+            "alphaDifferentPixels": 0,
+            "levelsInRed": 256,
+            "differentChannels": 62565,
+            "maxChannelDelta": 2
+          }
+        },
+        {
+          "name": "library",
+          "vsNative": {
+            "rms": 1.88209016109367,
+            "alphaDifferentPixels": 0,
+            "levelsInRed": 47,
+            "differentChannels": 236616,
+            "maxChannelDelta": 7
+          }
+        },
+        {
+          "name": "inline-svg-visible",
+          "vsLibrary": {
+            "rms": 1.88209016109367,
+            "alphaDifferentPixels": 0,
+            "levelsInRed": 256,
+            "differentChannels": 236616,
+            "maxChannelDelta": 7
+          },
+          "vsNative": {
+            "rms": 0,
+            "alphaDifferentPixels": 0,
+            "levelsInRed": 256,
+            "differentChannels": 0,
+            "maxChannelDelta": 0
+          }
+        },
+        {
+          "shown": {
+            "vsLibrary": {
+              "rms": 1.88209016109367,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 236616,
+              "maxChannelDelta": 7
+            },
+            "vsNative": {
+              "rms": 0,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "read2d": {
+            "vsLibrary": {
+              "rms": 0,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 47,
+              "differentChannels": 0,
+              "maxChannelDelta": 0
+            },
+            "vsNative": {
+              "rms": 1.88209016109367,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 47,
+              "differentChannels": 236616,
+              "maxChannelDelta": 7
+            }
+          },
+          "name": "public",
+          "natural": [
+            240,
+            120
+          ],
+          "default2d": {
+            "vsLibrary": {
+              "rms": 1.9131445765497945,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 298212,
+              "maxChannelDelta": 7
+            },
+            "vsNative": {
+              "rms": 0.4123838532081867,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 132239,
+              "maxChannelDelta": 1
+            }
+          }
+        },
+        {
+          "shown": {
+            "vsLibrary": {
+              "rms": 1.88209016109367,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 236616,
+              "maxChannelDelta": 7
+            },
+            "vsNative": {
+              "rms": 0,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 0,
+              "maxChannelDelta": 0
+            }
+          },
+          "video": {
+            "error": "SecurityError: Image element is tainted"
+          },
+          "read2d": {
+            "vsLibrary": {
+              "rms": 0,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 47,
+              "differentChannels": 0,
+              "maxChannelDelta": 0
+            },
+            "vsNative": {
+              "rms": 1.88209016109367,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 47,
+              "differentChannels": 236616,
+              "maxChannelDelta": 7
+            }
+          },
+          "default2d": {
+            "vsLibrary": {
+              "rms": 1.9131445765497945,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 298212,
+              "maxChannelDelta": 7
+            },
+            "vsNative": {
+              "rms": 0.4123838532081867,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 132239,
+              "maxChannelDelta": 1
+            }
+          },
+          "name": "dimensions-scaled",
+          "natural": [
+            720,
+            360
+          ]
+        },
+        {
+          "shown": {
+            "vsLibrary": {
+              "rms": 1.8824884754181908,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 236575,
+              "maxChannelDelta": 7
+            },
+            "vsNative": {
+              "rms": 0.023185155602868362,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 418,
+              "maxChannelDelta": 1
+            }
+          },
+          "video": {
+            "error": "SecurityError: Image element is tainted"
+          },
+          "read2d": {
+            "vsLibrary": {
+              "rms": 0.09262962222518371,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 47,
+              "differentChannels": 54,
+              "maxChannelDelta": 12
+            },
+            "vsNative": {
+              "rms": 1.8820525799191283,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 47,
+              "differentChannels": 236616,
+              "maxChannelDelta": 7
+            }
+          },
+          "default2d": {
+            "vsLibrary": {
+              "rms": 1.9131455848436063,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 298142,
+              "maxChannelDelta": 7
+            },
+            "vsNative": {
+              "rms": 0.41223569909086993,
+              "alphaDifferentPixels": 0,
+              "levelsInRed": 256,
+              "differentChannels": 132144,
+              "maxChannelDelta": 1
+            }
+          },
+          "name": "zoom-scaled",
+          "natural": [
+            720,
+            360
+          ]
+        }
+      ]
+    }
+  },
+  "scope": [
+    "Device Safari 27.2 on iOS 27.2.1, no simulator. Device sessions closed, no workstation network setting changes.",
+    "Positive iOS scrollbar qualification is ordinary connected light HTML with a visible overflowing region, no reserved gutter and a positive authored legacy bar size. Existing SVG foreignObject supported paint is a negative control. Explicit clone/style overrides were deliberately excluded.",
+    "Physical-inset fullRaw compares straight RGBA against an independently composited native reference. Its separate alpha and composited-vs-native assertions are the pass criteria.",
+    "Decorated-direct-native acceptance covers dimensions and borders. Full-image mismatch before the candidate is isolated to synthetic bars. iPhone does not exercise native stable gutter reservation in this case.",
+    "The repeating gradient remains a strict failure. Default 2D recovers 256 red levels and limits difference to one step. Native HTML and visible SVG image were exact at the same position. Moving the original native DOM by 1 CSS px changes sampled composition (max2). No global or conditional pixel tolerance was added.",
+    "The desktop viewport, rounded thumb and live video Linux checks are independent of these physical cases. No broader iOS validation inferred."
+  ]
+}

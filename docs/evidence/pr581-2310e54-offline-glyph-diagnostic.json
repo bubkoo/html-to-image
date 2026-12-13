@@ -1,0 +1,115 @@
+{
+  "head": "2310e542b512cca169083137a8a0f9160cdd115a",
+  "tree": "1f55c33cffda05098d2b440661561faef758437a",
+  "umdSHA256": "d547693b5f5b5ada43e2b1a00a4dbc7a075703a0603c0681d608db18b2a8cf98",
+  "fixtureSHA256": "4c8b38c60b6dfc9f02b560d9cb07d922024ae0a4c2c03ab5ac0d12d38c890a3f",
+  "fontSHA256": "609ed7142290b5032cdd169a0f9f11c61eac8584215b381e4d21089196b7e7fe",
+  "adapterSHA256": "1b746a451a7f64501cc33e4d9e422b2a58db72fee1c4d6c5b2df9a36037637ce",
+  "browser": "27.2",
+  "dpr": 3,
+  "physicalDevice": false,
+  "externalRequests": [],
+  "nativeProjection": "Unscaled screenshot crop, Pillow RGBA8 without ICC conversion",
+  "rows": [
+    {
+      "key": "plain",
+      "native": [
+        {
+          "pngSHA256": "978ec880fcd2bb978fc15e46d1b85a59f8efe8fdb470a6055de902d8dc4182f0",
+          "rgbaSHA256": "35be62d8974d567f73eec3cbf1b65582b4ffb9aaca4c44a94e295d2814635d7e"
+        },
+        {
+          "pngSHA256": "978ec880fcd2bb978fc15e46d1b85a59f8efe8fdb470a6055de902d8dc4182f0",
+          "rgbaSHA256": "35be62d8974d567f73eec3cbf1b65582b4ffb9aaca4c44a94e295d2814635d7e"
+        }
+      ],
+      "result": {
+        "sourceUnchanged": true,
+        "nativeRed": 2304,
+        "actualRed": 2304,
+        "measuredSize": [
+          60,
+          60
+        ],
+        "identityFilter": "opacity(1)",
+        "strictError": "Error: plain: native 2304, cloned 2304, exact pixels false, requested primary, source unchanged true",
+        "exactNativeRGBA": false,
+        "differentChannels": 2,
+        "glyphMaskDifferentPixels": 0,
+        "explicitControlDifferentChannels": 0,
+        "explicitVsNativeDifferentChannels": 2,
+        "requested": [
+          "primary"
+        ]
+      },
+      "readbackFontSHA256": "609ed7142290b5032cdd169a0f9f11c61eac8584215b381e4d21089196b7e7fe"
+    },
+    {
+      "key": "active-media",
+      "native": [
+        {
+          "pngSHA256": "58f0e615df9ac14c81d8711eb949b33adbae30880b617aa05b8e60f863092f46",
+          "rgbaSHA256": "f58ddae16eade807253a7184bcd75f91a60f33191233854d32d60ecf0d1172b4"
+        },
+        {
+          "pngSHA256": "58f0e615df9ac14c81d8711eb949b33adbae30880b617aa05b8e60f863092f46",
+          "rgbaSHA256": "f58ddae16eade807253a7184bcd75f91a60f33191233854d32d60ecf0d1172b4"
+        }
+      ],
+      "result": {
+        "sourceUnchanged": true,
+        "nativeRed": 576,
+        "actualRed": 576,
+        "measuredSize": [
+          60,
+          60
+        ],
+        "identityFilter": "opacity(1)",
+        "strictError": "Error: active-media: native 576, cloned 576, exact pixels false, requested primary,alternate, source unchanged true",
+        "exactNativeRGBA": false,
+        "differentChannels": 6,
+        "glyphMaskDifferentPixels": 0,
+        "explicitControlDifferentChannels": 0,
+        "explicitVsNativeDifferentChannels": 6,
+        "requested": [
+          "alternate",
+          "primary"
+        ]
+      },
+      "readbackFontSHA256": "609ed7142290b5032cdd169a0f9f11c61eac8584215b381e4d21089196b7e7fe"
+    },
+    {
+      "key": "inactive-media",
+      "native": [
+        {
+          "pngSHA256": "978ec880fcd2bb978fc15e46d1b85a59f8efe8fdb470a6055de902d8dc4182f0",
+          "rgbaSHA256": "35be62d8974d567f73eec3cbf1b65582b4ffb9aaca4c44a94e295d2814635d7e"
+        },
+        {
+          "pngSHA256": "978ec880fcd2bb978fc15e46d1b85a59f8efe8fdb470a6055de902d8dc4182f0",
+          "rgbaSHA256": "35be62d8974d567f73eec3cbf1b65582b4ffb9aaca4c44a94e295d2814635d7e"
+        }
+      ],
+      "result": {
+        "sourceUnchanged": true,
+        "nativeRed": 2304,
+        "actualRed": 2304,
+        "measuredSize": [
+          60,
+          60
+        ],
+        "identityFilter": "opacity(1)",
+        "strictError": "Error: inactive-media: native 2304, cloned 2304, exact pixels false, requested primary, source unchanged true",
+        "exactNativeRGBA": false,
+        "differentChannels": 2,
+        "glyphMaskDifferentPixels": 0,
+        "explicitControlDifferentChannels": 0,
+        "explicitVsNativeDifferentChannels": 2,
+        "requested": [
+          "primary"
+        ]
+      },
+      "readbackFontSHA256": "609ed7142290b5032cdd169a0f9f11c61eac8584215b381e4d21089196b7e7fe"
+    }
+  ]
+}

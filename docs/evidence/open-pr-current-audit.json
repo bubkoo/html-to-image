@@ -27,7 +27,7 @@
         "docs/evidence/video-empty-frame.json",
         "docs/evidence/scrollbar-stylesheet-resources.json"
       ],
-      "remainingBoundary": "Attribute/inline relative bases, query-distinct paint URLs, page/file fragment scope and physical-iPhone unsupported qualified paint differ; broader redirects, compositor, opaque rules, restricted CSP and HTTP styles/fonts remain open.",
+      "remainingBoundary": "The tested flat important cross-document stylesheet fill was merged in #673. Current-instance Firefox SMIL still needs native frame data or a public signal. Wider style/resource scopes, restricted CSP, and related real-device behavior remain scoped by the evidence.",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -154,9 +154,13 @@
       "reviewedHead": "35a6953ce31c59b67271babbfaaddc76bbf9013c",
       "observedState": "open",
       "requirement": "repeating-linear-gradient 经样式序列化仍重复",
-      "disposition": "核心等价",
-      "evidence": ["test/browser-unit/svg-style.test.ts"],
-      "remainingBoundary": "当前回归核对多个实际色块；不把原补丁 cssText 字符串断言当全部视觉证明"
+      "disposition": "原 CSS 的 WebKit 27.2 桌面光栅修复已随 #671 合入。独立真机相位对照缩小了差异，仍未通过整图零差。",
+      "evidence": [
+        "docs/evidence/pr577-repeating-gradient-original.json",
+        "test/browser-unit/svg-style.test.ts",
+        "docs/evidence/native-scroll-fidelity-master-2ba/iphone-ios-composited-20261213.json"
+      ],
+      "remainingBoundary": "真机受控画布恢复 256 灰阶，严格差异仍有 132239 个通道、最大 1。原生元素平移 1 CSS px 自身也产生微小颜色差异。历史 Firefox 146 原应用和桌面 Safari 26.5.2 未核验。"
     },
     {
       "number": 575,
@@ -165,12 +169,13 @@
       "reviewedHead": "a8def89611d014a4161823817a8ae86d6aa2c66e",
       "observedState": "open",
       "requirement": "SVG 后代应获得计算后的 CSS 变量值",
-      "disposition": "核心等价",
+      "disposition": "核心等价。两个原预览的 V2 导出与历史 V2 PNG 一致，同一 SVG 仅互换字号即可双向复现 7,957 个差异通道。",
       "evidence": [
         "test/browser-unit/svg-style.test.ts",
-        "test/browser-unit/css-variables.test.ts"
+        "test/browser-unit/css-variables.test.ts",
+        "docs/evidence/pr575-original-previews.json"
       ],
-      "remainingBoundary": "原 Recharts/MUI sandbox 未整体验收；本次网页工具未能访问该链接，若需同项目验收需可导出源码/样式"
+      "remainingBoundary": "独立透明原生截图比较仍有 240 通道差。当前 PNG 以原位置显示后 122 通道差，非透明像素位置一致。差异未归因为 CSS 变量。原 CSS 变量复验为 Chromium，通用机制另有三引擎测试。"
     },
     {
       "number": 574,
@@ -180,7 +185,9 @@
       "observedState": "open",
       "requirement": "更新旧 Rollup 3.x 锁文件依赖",
       "disposition": "已被现行工具链替代，不移植旧锁",
-      "evidence": ["docs/evidence/maintenance-dependency-review.json"],
+      "evidence": [
+        "docs/evidence/maintenance-dependency-review.json"
+      ],
       "remainingBoundary": "只证明该旧 bump 的目的与现行安装树；不代表完整依赖安全审计"
     },
     {
@@ -235,7 +242,9 @@
       "observedState": "open",
       "requirement": "旧锁中的 pbkdf2 3.1.2 升级",
       "disposition": "相关旧依赖已移除，不重新引入旧测试链",
-      "evidence": ["docs/evidence/maintenance-dependency-review.json"],
+      "evidence": [
+        "docs/evidence/maintenance-dependency-review.json"
+      ],
       "remainingBoundary": "不代表无关依赖不存在其他问题"
     },
     {
@@ -245,9 +254,14 @@
       "reviewedHead": "247475cc4c7fb4e96ed8909b116d7d06cbeb9683",
       "observedState": "open",
       "requirement": "后台导出不应强制等待 requestAnimationFrame",
-      "disposition": "已有路径不等待 RAF，不增加重复等待开关",
-      "evidence": ["test/spec/renderer.test.ts", "src/util.ts"],
-      "remainingBoundary": "只证明库内路径；不保证浏览器或系统不暂停后台页面"
+      "disposition": "同一 Chrome 158 窗口真实隐藏标签页中，1.11.13 必须等到恢复，当前主线 ESM 与 UMD 都在隐藏时生成正确 PNG。",
+      "evidence": [
+        "test/spec/renderer.test.ts",
+        "src/util.ts",
+        "docs/evidence/pr533-background-frames-e7.json",
+        "docs/evidence/pr533-native-tabs-89d.json"
+      ],
+      "remainingBoundary": "原 Windows 11 的 Chromium 126 和完整通知应用未复验。实际动画帧在该隐藏标签页暂停。"
     },
     {
       "number": 511,
@@ -270,13 +284,18 @@
       "reviewedHead": "c9d4b5f192a1ee6868d130697fd268945c165525",
       "observedState": "open",
       "requirement": "图片解码、SVG/HTML 图片处理、异步错误恢复",
-      "disposition": "保留 V2 独立实现；#619 已补齐异步错误回调等待",
+      "disposition": "V2 独立实现保留。#619 等待异步错误回调，#680 修复普通流固定 fill 尺寸的原页面候选选择。",
       "evidence": [
         "test/browser-unit/image-errors.test.ts",
         "test/spec/renderer.test.ts",
-        "docs/evidence/ios-safari-image-handler-2e8731e.json"
+        "docs/evidence/ios-safari-image-handler-2e8731e.json",
+        "docs/evidence/pr504-responsive-selection/fixed-fill-native-6c08092.json",
+        "docs/evidence/pr504-responsive-selection/fixed-fill-density-6c08092.json",
+        "docs/evidence/pr504-responsive-selection/fixed-fill-async-error-6c08092.jsonl",
+        "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json",
+        "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json"
       ],
-      "remainingBoundary": "不按整体重构已移植或所有原应用图片问题已解决处理"
+      "remainingBoundary": "#680 的真实 iPhone 离线和 HTTP/CORS 待验。WebKit 的 sizes=auto 在克隆回调中仍有同公开读数、不同内在宽度的反例。已知准确密度的普通手写 foreignObject 仍复现内部颜色采样差异。"
     },
     {
       "number": 499,
@@ -332,9 +351,10 @@
       "disposition": "原 head 已实测；#629 仅解决明确的复制开销，不整体移植",
       "evidence": [
         "docs/evidence/pr473-historical-controls.json",
-        "docs/evidence/style-copy-performance.json"
+        "docs/evidence/style-copy-performance.json",
+        "docs/evidence/pr473-gradient-tile-e7.json"
       ],
-      "remainingBoundary": "页面 CSS 模式/新分页 API 未实现；原实现先解码整图且宽度被缩放，缺少大 DOM 样本及内存/尺寸目标"
+      "remainingBoundary": "The #675 candidate preserves positive axes in the single-canvas scaling path. Page CSS mode, tile output API and peak browser memory on large DOM remain separate."
     },
     {
       "number": 451,
@@ -462,10 +482,16 @@
         "test/browser-unit/positioned-scroll.test.ts",
         "docs/evidence/positioned-scroll.json",
         "docs/evidence/scrollbar-box-dimensions.json",
-        "docs/evidence/scrollbar-stylesheet-resources.json"
+        "docs/evidence/scrollbar-stylesheet-resources.json",
+        "docs/evidence/pr408-body-propagated-double-gutter-e7.json",
+        "docs/evidence/pr408-webkit-native-thumb-state-89d.json",
+        "docs/evidence/pr408-webkit-native-thumb-package-89d.json"
       ],
-      "remainingBoundary": "完整原生滚动条与滑块位置仍待解决；原型两项严格 WebKit 像素失败尚未解决。#81 原 sandbox 不可访问，不以当前部分回归宣称全部修复。",
-      "relatedIssues": [81, 345],
+      "remainingBoundary": "The merged #676 change restores the original Firefox inline position and the two supported margin callbacks. The closed-slot external wrapper gap and remaining native scrollbar appearances and positions are tracked separately.",
+      "relatedIssues": [
+        81,
+        345
+      ],
       "incremental634": "#634 已合入 f340ddf，占位尺寸根因有桌面三引擎严格对照，iPhone 30/30 及与 #635 组合 31/31；不等于完整原生滚动条外观/滑块解决。",
       "nativeScrollFidelityFollowup": {
         "date": "2026-11-25",
@@ -699,14 +725,14 @@
       "reviewedHead": "b5bfeb33785dc58cb928865735a2e81d505ba4b7",
       "observedState": "closed",
       "requirement": "Blob PNG 在新标签页预览",
-      "disposition": "原 PR 已关闭但未合入；保留 V2 README helper 与三引擎交互结论，不把关闭当功能验收通过；真机可信点击/新标签/清理仍未完成。",
+      "disposition": "原PR closed/unmerged；V2已有默认160×80 PNG的真实iPhone可信点击、新标签预览、返回及同Blob URL清理的有界验收。该记录属于准确854fa0集成UMD，不代表原贡献者PR已合入或当前新整树全部设备验收。",
       "evidence": [
         "docs/evidence/blob-preview-browser-checks.json",
         "README.md",
         "docs/evidence/blob-preview-device-20261115.json",
         "docs/evidence/ios-integrated-acceptance.json"
       ],
-      "remainingBoundary": "真实 iPhone PNG MIME/96×60/red-blue 读取通过；W3C element click 与 touch actions 虽返回成功但页面未收到事件、没有新标签，不算可信点击/清理通过。实际 Wi-Fi 地址导航也失败，物理交互仍缺可达页面及真实点击。",
+      "remainingBoundary": "既有可信点击缺口已由2026-11-24有界记录补齐，不再重复列为从未完成；当前新输入、ESM、完整原生像素和设备GC不得借用该旧UMD结果。",
       "checkedAt": "2026-11-14T16:13:24.589942+00:00",
       "observedClosure": {
         "closedAt": "2026-11-14T19:38:55Z",
@@ -843,30 +869,20 @@
   ],
   "sourceReviewMethod": "Fresh original PR body/head and available source patches, mapped to current sources/tests; lock-only items reuse the archived review of the same head. No old branch was merged.",
   "lastRemoteRevalidation": {
-    "checkedAt": "2026-11-24T20:23:13.000Z",
+    "checkedAt": "2026-12-13T15:43:33.583596+00:00",
     "unchangedHeads": 28,
     "unchangedStates": 28,
-    "unchangedTitles": 28,
     "open": 27,
-    "closedUnmerged": [398],
+    "closedUnmerged": [
+      398
+    ],
     "merged": 0,
     "comparisonBoundary": {
       "comparedFields": [
         "state vs observedState",
-        "headSHA vs reviewedHead",
-        "title vs title"
+        "headRefOid vs reviewedHead",
+        "merged"
       ],
-      "baselineNotRecordedFor": [
-        "headRef",
-        "baseRef",
-        "baseSHA",
-        "merged",
-        "updatedAt",
-        "closedAt",
-        "mergedAt"
-      ],
-      "currentOnlyFieldsAreNotClaimedUnchanged": true,
-      "baseSHAMeaning": "Each PR metadata response base_sha is retained as returned. All base refs are master; differing base SHAs are not treated as one current master tip or as proof of a base change.",
       "notCompared": [
         "PR code diff",
         "CI checks",
@@ -875,8 +891,9 @@
       ]
     },
     "closureOrCommentActionsThisRound": 0,
-    "scope": "same original28 PRs; read-only current state/head/title; base/merged/timestamps current-only",
-    "evidence": "docs/evidence/old-pr-readback-20261125.json"
+    "scope": "The same original 28 PRs; read-only metadata.",
+    "evidence": "docs/evidence/old-pr-current-readback-after679.json",
+    "sha256": "91e016b108024245c29c6c85970e5f4a3b40388f307a9fbc9254eba960fc43fd"
   },
   "controlledCredentialEvidence": {
     "fixture": "test/browser/fixtures/resource-policy.mjs#checkResourceCredentials",
@@ -898,7 +915,10 @@
   "remainingAcceptanceGates": [
     {
       "kind": "external-svg-remaining-boundaries",
-      "prs": [585, 427],
+      "prs": [
+        585,
+        427
+      ],
       "condition": "用户已于2026-11-15明确选择当前浏览器页面保真；不再等待重复选择。限定绘制资源、受限CSP、原生合成器及原完整应用边界仍按各自证据开放。",
       "evidence": [
         "docs/evidence/svg-styles-native-matrix.json",
@@ -910,10 +930,19 @@
     },
     {
       "kind": "native-scrollbar-fidelity",
-      "prs": [376, 407, 408],
-      "relatedIssues": [345, 81],
+      "prs": [
+        376,
+        407,
+        408
+      ],
+      "relatedIssues": [
+        345,
+        81
+      ],
       "condition": "#345 explicitly requires native track/thumb appearance and position; no scope choice is needed. #81 requires child paragraph scrollTop/scrollLeft.",
-      "evidence": ["docs/evidence/scrollbar-extension-probes.json"],
+      "evidence": [
+        "docs/evidence/scrollbar-extension-probes.json"
+      ],
       "notProven": "Style injection/hiding is not full fidelity; original #81 sandbox API HTTP403 and preview HTTP400."
     },
     {
@@ -928,11 +957,20 @@
     "parentRevision": "f3f997e170fab7a6e7f0148fbd33b6dcd688bb23",
     "scope": "Two-dimensional flex and supported block flow with fixed/absolute and block pseudos; external absolute coordinate origins keep prior fallback",
     "evidence": "docs/evidence/positioned-scroll.json",
-    "originalParentFailedPassed": [141, 24],
-    "previousFlexCandidateFailedPassed": [51, 114],
+    "originalParentFailedPassed": [
+      141,
+      24
+    ],
+    "previousFlexCandidateFailedPassed": [
+      51,
+      114
+    ],
     "currentFullPixelPassed": 165,
     "withExistingFixedAndMixedPassed": 297,
-    "localCoverageSource": [337, 653],
+    "localCoverageSource": [
+      337,
+      653
+    ],
     "remote": "9584645 CI/Codecov passed; rebased master-targeted head requires new CI/CodeQL/Codecov.",
     "nativeIOS": {
       "status": "passed",
@@ -972,7 +1010,10 @@
   },
   "latestIncrementalUpdate": {
     "checkedAt": "2026-11-14T16:12:11.622499+00:00",
-    "mergedPRs": [634, 635],
+    "mergedPRs": [
+      634,
+      635
+    ],
     "runtimeBase": "9d2991f45a62bddcaed392a1ad5a8a48ec77732e",
     "status": "final PR and master CI/CodeQL passed; PR Codecov patch/project passed",
     "evidence": [
@@ -1000,7 +1041,11 @@
   "latestScopedEvidence": {
     "source": "f3ab93785ee07ad53f8db9c43e98b28342951861",
     "path": "docs/evidence/svg-fragment-paint.json",
-    "localFull": [1225, 1106, 159],
+    "localFull": [
+      1225,
+      1106,
+      159
+    ],
     "nativeDeviceComparisons": 68,
     "nativeDeviceExact": 60,
     "nativeDeviceGradientBoundaries": 8,
@@ -1023,7 +1068,9 @@
     "scope": "same original 28 PRs; read-only current state/head check",
     "unchangedHeads": 28,
     "open": 27,
-    "closedUnmerged": [398],
+    "closedUnmerged": [
+      398
+    ],
     "closureOrCommentActionsThisRound": 0,
     "evidence": "docs/evidence/document-property-lifetime/dom-access-remote-validation.json"
   },
@@ -1043,7 +1090,10 @@
     "targetedThreeEnginePassed": 27,
     "localCoveragePassed": 1300,
     "localSourcePassed": 1181,
-    "skipped": [4, 4],
+    "skipped": [
+      4,
+      4
+    ],
     "inputFiles": 416,
     "inputHashesStable": true,
     "previousCodecovPatch": {
@@ -1438,5 +1488,170 @@
       "newSourcePRAction": false,
       "limits": "Exact integrated UMD and default160x80 PNG only; not old contributor PR merged, full device suite, native pixel fidelity or device GC."
     }
-  ]
+  ],
+  "latestActualMaster": {
+    "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+    "tree": "265bb9a5d64d337d3c2e9818e87821c6e045e972",
+    "parent": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+    "integrationPR": 679,
+    "verifiedPRHead": "183249b7cc846d9eca54e35e9ae7cd99a9bdabb6",
+    "verifiedCICheckout": "94ab35007200d7a6520c7ccc502111fba579e1f0",
+    "evidence": "docs/evidence/pr408-body-propagated-double-gutter-e7.json",
+    "pushCI": "https://github.com/bubkoo/html-to-image/actions/runs/49129022332",
+    "pushCIStatus": "success",
+    "pushCodeQL": "https://github.com/bubkoo/html-to-image/actions/runs/49129022436",
+    "pushCodeQLStatus": "success",
+    "pushCIResult": {
+      "job": 151127474167,
+      "checkout": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+      "coverage": {
+        "passed": 2733,
+        "skipped": 98
+      },
+      "source": {
+        "passed": 2613,
+        "skipped": 99
+      },
+      "package": {
+        "passed": 639,
+        "skipped": 54
+      },
+      "logSHA256": "e906a1e8bb84c3aa5389fafb85cdb34bff7db973e58be797d12db0829cd07c3b"
+    }
+  },
+  "latestCandidateMergeTreePreviews": {
+    "base": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+    "treesWithoutConflicts": {
+      "672": "3dc170596f9051ed54c72eb090cd87c1449f5968",
+      "674": "9b5b3f395d67924d57c114577d46430a76ed99cb",
+      "675": "0af0e044e5b01a01aa2b5e0d7589a51a443f9155",
+      "678": "0165f311684efe31f60bdd8b2b018505addfc63e",
+      "680": "f66009aecd4f610cd221ed9a864f0c380c20a978"
+    },
+    "conflictCounts": {
+      "669": 26
+    },
+    "scope": "Read-only merge-tree output; these integration trees do not replace each frozen branch’s CI or physical device evidence."
+  },
+  "currentMaintainerDrafts": [
+    {
+      "pr": 669,
+      "head": "c9f58b772e3ca82858fa856505cc3a5ca21776a8",
+      "evidence": "docs/evidence/ios-shadow-final-c9f58b7.json",
+      "remaining": "The mapped master/672/674 source scope, Firefox external instance fidelity, WebKit event-driven SVG fidelity, and a 26-path merge conflict.",
+      "mergePreview": {
+        "against": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
+        "head": "c9f58b772e3ca82858fa856505cc3a5ca21776a8",
+        "status": "conflicts",
+        "conflictingPaths": [
+          "playwright.config.ts",
+          "src/capture.ts",
+          "src/css-animation-snapshots.ts",
+          "src/embed-images.ts",
+          "src/inline-style-priority.ts",
+          "src/opaque-snapshot.ts",
+          "src/root-margin-cascade.ts",
+          "src/svg-references.ts",
+          "src/svg-relative-paint.ts",
+          "src/svg-style-scope.ts",
+          "src/util.ts",
+          "src/webkit-fractional-grid.ts",
+          "test/browser-unit/font-remote-stylesheet.test.ts",
+          "test/browser-unit/native-scroll-existing-target.test.ts",
+          "test/browser-unit/opaque-snapshot.test.ts",
+          "test/browser-unit/svg-fragment-paint.test.ts",
+          "test/browser-unit/svg-reference-state.test.ts",
+          "test/browser-unit/webkit-fractional-grid.test.ts",
+          "test/browser/fixtures/font-remote-stylesheet.mjs",
+          "test/browser/fixtures/native-scroll-existing-target.mjs",
+          "test/browser/fixtures/resource-policy-server.mjs",
+          "test/browser/fixtures/svg-relative-paint.mjs",
+          "test/browser/package.test.ts",
+          "vitest.browser.config.mts"
+        ]
+      },
+      "currentMasterFollowupPR": 672
+    },
+    {
+      "pr": 672,
+      "head": "45602882936f7df11efd3da8c298d60f79568f6a",
+      "base": "e89cb66929349a2c63e48266e239616b205a52d4",
+      "evidence": "docs/evidence/cascade-mask-master-4f2ec6d.json",
+      "remaining": "physical iPhone USB acceptance"
+    },
+    {
+      "pr": 674,
+      "head": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
+      "base": "e89cb66929349a2c63e48266e239616b205a52d4",
+      "evidence": "docs/evidence/safari-inactive-svg-set-4f2ec6d.json",
+      "remaining": "physical iPhone HTTP fixture acceptance"
+    },
+    {
+      "pr": 675,
+      "head": "403cd73bf367616e4b1864bf610b0b557b68fb32",
+      "base": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+      "evidence": "docs/evidence/pr473-narrow-axis-e89cb66.json",
+      "status": "Linux CI and CodeQL passed",
+      "remaining": "physical iPhone Safari replay"
+    },
+    {
+      "pr": 678,
+      "head": "2310e542b512cca169083137a8a0f9160cdd115a",
+      "base": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+      "status": "Linux CI and CodeQL passed",
+      "remaining": "physical iPhone Safari glyph and HTTP replay"
+    },
+    {
+      "pr": 680,
+      "head": "1c20db3b831084fa70630af1143f6d4baf6abba5",
+      "base": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
+      "status": "Linux CI, CodeQL and Codecov passed",
+      "remaining": "physical iPhone Safari replay and HTTP/CORS"
+    }
+  ],
+  "latestUmbrellaSourceMapping": {
+    "file": "docs/evidence/pr669-source-mapping-e7.json",
+    "originalSourceCommits": 24,
+    "master": 15,
+    "coveredByPR672": 5,
+    "coveredByPR674": 4,
+    "mergeConflicts": 26
+  },
+  "latestNativeBackgroundReplay": {
+    "file": "docs/evidence/pr533-native-tabs-89d.json",
+    "scope": "same Chrome 158 window, browser-native hidden tab and scheduling",
+    "revision": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+    "oldBlocked": true,
+    "currentESMReadyHidden": true,
+    "currentUMDReadyHidden": true
+  },
+  "latestDensitySamplingBoundary": {
+    "head": "1c20db3b831084fa70630af1143f6d4baf6abba5",
+    "nativeExact": {
+      "chromium": 13,
+      "firefox": 15,
+      "webkit": 6
+    },
+    "nativeCasesPerEngine": 15,
+    "captureHookEvidence": "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json",
+    "samplingReceipt": "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json"
+  },
+  "latestWebKitViewportThumbBoundary": {
+    "head": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+    "evidence": [
+      "docs/evidence/pr408-webkit-native-thumb-state-89d.json",
+      "docs/evidence/pr408-webkit-native-thumb-package-89d.json"
+    ],
+    "samePublicCurrentState": true,
+    "differingWindowChannels": 4260,
+    "nativeViewportCSS": [
+      240,
+      120
+    ],
+    "runtimeExportCSS": [
+      220,
+      112
+    ],
+    "missing": "Native composited active thumb state. The controlled source can distinguish it only with a previously observed pointer coordinate."
+  }
 }

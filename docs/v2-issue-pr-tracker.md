@@ -1,5 +1,11 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-14 主线与旧 Issue
+
+`89d1f68` 的 Linux 主线检查与 CodeQL 已通过。28 项原始 PR 及其关联 Issue 的当前处置、相关源测试和六个维护者草稿的剩余验收见 PR 台账。[PR 台账](open-pr-triage.md#2026-12-14-主线结果与待验收项) · [主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49129022332)
+
+[#502](https://github.com/bubkoo/html-to-image/issues/502) 已在 Chrome 158 的原生后台标签页复现。1.11.13 在标签页恢复可见后才出图，当前构建的 ESM 和 UMD 在隐藏时均生成正确的 PNG。[原生后台回执](evidence/pr533-native-tabs-89d.json)
+
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 
 本轮按用户要求收拢 bubkoo 名下的 19 个 PR：#646、#649、#650、#651、#653、#654、#655、#656、#657、#658、#659、#660、#661、#662、#663、#664、#665、#666，以及过程中新增的 #668。依赖分支先合入各自父分支，再由 [#650](https://github.com/bubkoo/html-to-image/pull/650) 统一进入 master；独立的修复、工作流和依赖更新直接合入 master。#667 的学习笔记清理由用户此前合入，本轮所有分支继续保持 `.learnings` 不跟踪。
