@@ -346,11 +346,11 @@ export function prepareRasterSnapshot(
   canvasHeight: number,
   nativeRatio = 0,
   fillScaledViewport = false,
-  defaultVideoViewport = false,
+  videoViewport?: { width: number; height: number },
 ) {
   let rasterSource = source
   let denseSource: string | undefined
-  let videoViewport: { width: number; height: number } | undefined
+  let appliedVideoViewport: typeof videoViewport
   let normalizeRaster = false
   const serialize = (svg: Element) =>
     source.slice(0, source.indexOf(',') + 1) +
@@ -368,7 +368,6 @@ export function prepareRasterSnapshot(
     height * nativeRatio <= 2048 &&
     width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const coverageEligible = integralViewport(width, height)
-  const roundVideoViewport = defaultVideoViewport && !coverageEligible
   // At native DPR3 on iOS, the readback context quantizes the gradient
   // transition more coarsely than the default context.
   const gradientCandidate =
@@ -380,10 +379,7 @@ export function prepareRasterSnapshot(
       CSS.supports('-webkit-touch-callout', 'none')
     )
   const svg =
-    coverageEligible ||
-    gradientCandidate ||
-    fillScaledViewport ||
-    roundVideoViewport
+    coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
   const readFrequently =
@@ -415,22 +411,27 @@ export function prepareRasterSnapshot(
       : undefined,
     densityEligible,
   )
-  if (svg && fillScaledViewport && hasDefaultViewport(svg, width, height)) {
-    // Some engines reapply SVG's default meet alignment when drawing to the
-    // rounded bitmap. Fill that bitmap while keeping the original viewBox.
-    svg.setAttribute('preserveAspectRatio', 'none')
-    normalizeRaster = true
-  }
-  if (svg && roundVideoViewport && hasDefaultViewport(svg, width, height)) {
-    // A fractional intrinsic SVG image can snap its foreignObject at decode.
-    // Keep the copied frame at the requested scale and let the output bitmap
-    // clip the integral decoder viewport. The public SVG retains its size.
-    const roundedWidth = Math.ceil(width)
-    const roundedHeight = Math.ceil(height)
-    svg.setAttribute('width', String(roundedWidth))
-    svg.setAttribute('height', String(roundedHeight))
-    svg.setAttribute('viewBox', `0 0 ${roundedWidth} ${roundedHeight}`)
-    videoViewport = { width: roundedWidth, height: roundedHeight }
+  if (
+    svg &&
+    (fillScaledViewport || videoViewport) &&
+    hasDefaultViewport(svg, width, height)
+  ) {
+    if (videoViewport) {
+      // An integral decoder viewport preserves the video frame's sampling.
+      // The saved SVG retains its fractional CSS dimensions.
+      svg.setAttribute('width', String(videoViewport.width))
+      svg.setAttribute('height', String(videoViewport.height))
+      svg.setAttribute(
+        'viewBox',
+        `0 0 ${videoViewport.width} ${videoViewport.height}`,
+      )
+      appliedVideoViewport = videoViewport
+    }
+    if (fillScaledViewport) {
+      // Some engines reapply SVG's default meet alignment when drawing to the
+      // rounded bitmap. Let this private viewport fill the available pixels.
+      svg.setAttribute('preserveAspectRatio', 'none')
+    }
     normalizeRaster = true
   }
   if (svg && normalizeRaster) {
@@ -438,13 +439,13 @@ export function prepareRasterSnapshot(
       rasterSource = serialize(svg)
     } catch {
       // Keep the saved SVG if private raster preparation fails.
-      videoViewport = undefined
+      appliedVideoViewport = undefined
     }
   }
   return {
     source: rasterSource,
     opaque,
-    ...(videoViewport ? { videoViewport } : {}),
+    ...(appliedVideoViewport ? { videoViewport: appliedVideoViewport } : {}),
     ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
   }

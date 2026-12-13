@@ -109,7 +109,8 @@ function getNodeDimension(
 
 export function getImageSize(targetNode: HTMLElement, options: Options = {}) {
   const { width, height } = options
-  if (width != null && height != null) return { width, height }
+  if (width != null && height != null)
+    return { width, height, legacyVideoViewport: undefined }
 
   const owner = readDOMProperty(targetNode, 'ownerDocument')
   const view = readDocumentProperty(owner, 'defaultView') || window
@@ -131,27 +132,22 @@ export function getImageSize(targetNode: HTMLElement, options: Options = {}) {
     targetNode !== readDocumentProperty(owner, 'body') &&
     readDOMMethod(style, 'getPropertyValue')('display') !== 'inline'
 
-  return {
-    measuredVideoBox: measureVideoBox,
-    width:
-      width ??
-      getNodeDimension(
-        targetNode,
-        style,
-        'width',
-        measureGutter,
-        measureVideoBox,
-      ),
-    height:
-      height ??
-      getNodeDimension(
-        targetNode,
-        style,
-        'height',
-        measureGutter,
-        measureVideoBox,
-      ),
+  const measure = (axis: 'width' | 'height', precise = measureVideoBox) =>
+    getNodeDimension(targetNode, style, axis, measureGutter, precise)
+  const size = {
+    width: width ?? measure('width'),
+    height: height ?? measure('height'),
   }
+  const legacyVideoViewport =
+    measureVideoBox &&
+    width == null &&
+    height == null &&
+    options.canvasWidth == null &&
+    options.canvasHeight == null &&
+    !(Number.isInteger(size.width) && Number.isInteger(size.height))
+      ? { width: measure('width', false), height: measure('height', false) }
+      : undefined
+  return { ...size, legacyVideoViewport }
 }
 
 export function getPixelRatio() {

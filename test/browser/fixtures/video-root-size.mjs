@@ -152,6 +152,33 @@ export async function checkVideoRootSize(api, media) {
     svg.setAttribute('height', '89.5')
     host.append(svg)
     await checkSize(svg, {}, [svg.clientWidth, svg.clientHeight])
+
+    video.style.cssText =
+      'display:block;width:20000.25px;height:1px;object-fit:fill;filter:brightness(0)'
+    const wide = state()
+    const preciseWidth = parseFloat(getComputedStyle(video).width)
+    const scaled = await checkSize(
+      video,
+      { pixelRatio: 1 },
+      [preciseWidth, 1],
+      [16384, 1],
+    )
+    assert(
+      scaled.data.every(
+        (channel, index) => channel === (index % 4 === 3 ? 255 : 0),
+      ),
+      'Implicit auto-scaling changed the final video edge',
+    )
+    await checkSize(
+      video,
+      { pixelRatio: 1, skipAutoScale: true },
+      [preciseWidth, 1],
+      [20000, 1],
+    )
+    assert(
+      state() === wide,
+      'Auto-scaling changed the authored video or decoded frame',
+    )
   } finally {
     renderer.dispose()
     host.remove()
