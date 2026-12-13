@@ -147,22 +147,28 @@ function videoRootPhase(root: HTMLElement, rect: DOMRect, options: Options) {
 export function freezeVideoRaster(
   video: HTMLVideoElement,
   options: Options,
-  source: string,
+  encodeFrame: (frame: CanvasImageSource) => string,
 ) {
   const candidate = candidates.get(options)
   if (!candidate?.target.has(video)) return
+  let frame: VideoFrame | undefined
   try {
+    const media = readDOMProperty(video, 'srcObject')
     const presentation = readOptionalDOMProperty(
       video as HTMLVideoElement & { readonly webkitPresentationMode?: string },
       'webkitPresentationMode',
     )
     if (
       (presentation && presentation !== 'inline') ||
-      !readDOMProperty(video, 'paused') ||
+      (!media && !readDOMProperty(video, 'paused')) ||
+      (media &&
+        (typeof MediaStream !== 'function' ||
+          typeof VideoFrame !== 'function' ||
+          !(media instanceof MediaStream) ||
+          !readDOMProperty(media, 'active'))) ||
       readDOMProperty(video, 'seeking') ||
       readDOMProperty(video, 'poster') ||
       readDOMProperty(video, 'controls') ||
-      readDOMProperty(video, 'srcObject') ||
       readDOMProperty(video, 'readyState') <
         readDOMProperty(video, 'HAVE_CURRENT_DATA')
     )
@@ -264,13 +270,21 @@ export function freezeVideoRaster(
       willReadFrequently: true,
     })
     if (!ctx) return
+    // A playing stream can advance between draws. Use one frame for both the
+    // public SVG image and the privately resampled bitmap.
+    if (media) frame = new VideoFrame(video, { timestamp: 0 })
+    const image = frame || video
     ctx.scale(density, density)
-    ctx.drawImage(video, snapX, snapY, snapWidth, snapHeight)
+    ctx.drawImage(image, snapX, snapY, snapWidth, snapHeight)
     const bitmap = readDOMMethod(canvas, 'toDataURL')()
-    if (bitmap.startsWith('data:image/png;'))
-      candidate.raster = { source, bitmap, geometry, phase }
+    if (!bitmap.startsWith('data:image/png;')) return
+    const source = encodeFrame(image)
+    candidate.raster = { source, bitmap, geometry, phase }
+    return source
   } catch {
     // Optional private pre-rasterization can fall back to the ordinary frame.
+  } finally {
+    frame?.close()
   }
 }
 

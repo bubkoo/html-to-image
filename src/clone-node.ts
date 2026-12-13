@@ -90,19 +90,18 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
         !readDOMProperty(video, 'paused') ||
         readDOMProperty(readDOMProperty(video, 'played'), 'length') > 0))
   ) {
-    const canvas = readDocumentMethod(document, 'createElement')('canvas')
-    const ctx = readDOMMethod(canvas, 'getContext')('2d')
-    writeDOMProperty(canvas, 'width', readDOMProperty(video, 'videoWidth'))
-    writeDOMProperty(canvas, 'height', readDOMProperty(video, 'videoHeight'))
-    ctx?.drawImage(
-      video,
-      0,
-      0,
-      readDOMProperty(canvas, 'width'),
-      readDOMProperty(canvas, 'height'),
-    )
-    const dataURL = readDOMMethod(canvas, 'toDataURL')()
-    freezeVideoRaster(video, options, dataURL)
+    const width = readDOMProperty(video, 'videoWidth')
+    const height = readDOMProperty(video, 'videoHeight')
+    const encodeFrame = (frame: CanvasImageSource) => {
+      const canvas = readDocumentMethod(document, 'createElement')('canvas')
+      const ctx = readDOMMethod(canvas, 'getContext')('2d')
+      writeDOMProperty(canvas, 'width', width)
+      writeDOMProperty(canvas, 'height', height)
+      ctx?.drawImage(frame, 0, 0, width, height)
+      return readDOMMethod(canvas, 'toDataURL')()
+    }
+    const dataURL =
+      freezeVideoRaster(video, options, encodeFrame) ?? encodeFrame(video)
     return createImage(dataURL, options)
   }
 

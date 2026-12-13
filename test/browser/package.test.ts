@@ -153,7 +153,7 @@ test.describe('Video raster at native DPR2', () => {
           })
         ).toString('base64'),
       )
-      const rows = await page.evaluate(async (format) => {
+      const rows = await page.evaluate(async ({ format, nativeDesktop }) => {
         const browser = window as typeof window & {
           htmlToImage: typeof import('../../src')
           readNativeVideoGrid: () => Promise<string>
@@ -167,12 +167,19 @@ test.describe('Video raster at native DPR2', () => {
         const { checkVideoRasterGrid } = await import(
           /* @vite-ignore */ fixtureURL
         )
-        return checkVideoRasterGrid(
+        const media = await checkVideoRasterGrid(
           api,
           '/test/browser/video-raster',
           browser.readNativeVideoGrid,
         )
-      }, format)
+        if (!nativeDesktop) return media
+        const stream = await checkVideoRasterGrid(
+          api,
+          undefined,
+          browser.readNativeVideoGrid,
+        )
+        return [...media, ...stream]
+      }, { format, nativeDesktop })
       const nativeModes = [
         'horizontal-cover',
         'vertical-cover',
@@ -181,6 +188,10 @@ test.describe('Video raster at native DPR2', () => {
         'transparent',
         'fractional-root-origin',
         'fractional-root-contain',
+        'stream-active',
+        'stream-paused',
+        'stream-fractional-root',
+        'stream-advance',
       ]
       for (let index = 0; index < rows.length; index += 1) {
         const row = rows[index]
@@ -189,6 +200,7 @@ test.describe('Video raster at native DPR2', () => {
           unchangedMedia: true,
           fullFrame: true,
           insetsPreserved: true,
+          advanced: row.name === 'stream-advance',
         })
         expect(row.publicGeometry, row.name).toEqual([
           '0 0 240 170',

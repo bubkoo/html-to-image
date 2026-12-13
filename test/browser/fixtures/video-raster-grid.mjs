@@ -49,6 +49,101 @@ const variants = [
   },
 ]
 
+
+const streamVariants = [
+  { name: 'stream-active', fit: 'cover', height: 131.5, top: 13 },
+  { name: 'stream-paused', fit: 'contain', height: 131.5, top: 13 },
+  {
+    name: 'stream-fractional-root',
+    fit: 'contain',
+    height: 131.5,
+    top: 13.125,
+    left: 17.375,
+    origin: [32.125, 24.375],
+  },
+  { name: 'stream-advance', fit: 'fill', height: 131.5, top: 13 },
+]
+
+function createRasterStream(video) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 96
+  canvas.height = 54
+  canvas.style.cssText = 'position:fixed;left:300px;top:0'
+  document.body.append(canvas)
+  const context = canvas.getContext('2d')
+  const stream = canvas.captureStream(24)
+  const [track] = stream.getVideoTracks()
+  if (!track) {
+    canvas.remove()
+    throw Error('Canvas capture did not create a video track')
+  }
+  let advanced = false
+  const paint = () => {
+    track.requestFrame?.()
+    context.fillStyle = advanced ? '#f60' : '#02f'
+    context.fillRect(0, 0, 96, 54)
+    context.fillStyle = '#2d1'
+    context.fillRect(3, 4, 44, 22)
+    context.fillStyle = '#ed1'
+    context.fillRect(48, 23, 43, 31)
+    context.fillStyle = '#0bb'
+    context.fillRect(26, 18, 8, 33)
+  }
+  video.srcObject = stream
+  paint()
+  const timer = setInterval(paint, 30)
+  const pixel = document.createElement('canvas')
+  pixel.width = pixel.height = 1
+  const reader = pixel.getContext('2d', { willReadFrequently: true })
+  return {
+    stream,
+    advance() {
+      advanced = true
+      paint()
+    },
+    async waitForFrame() {
+      const expected = advanced ? '255,102,0,255' : '0,34,255,255'
+      const deadline = performance.now() + 4000
+      do {
+        if (
+          video.videoWidth === 96 &&
+          video.videoHeight === 54 &&
+          video.readyState >= video.HAVE_CURRENT_DATA &&
+          video.played.length
+        ) {
+          reader.drawImage(video, 1, 1, 1, 1, 0, 0, 1, 1)
+          if (String(reader.getImageData(0, 0, 1, 1).data) === expected) {
+            if (!video.paused && video.requestVideoFrameCallback) {
+              // Decode can be ready before the live layer presents a frame.
+              return new Promise((resolve, reject) => {
+                const callback = video.requestVideoFrameCallback(() => {
+                  clearTimeout(timeout)
+                  resolve()
+                })
+                const timeout = setTimeout(() => {
+                  video.cancelVideoFrameCallback(callback)
+                  reject(Error('The live video did not present a frame'))
+                }, 4000)
+              })
+            }
+            return
+          }
+        }
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise((resolve) => setTimeout(resolve, 30))
+      } while (performance.now() < deadline)
+      throw Error('The live video did not present the expected source frame')
+    },
+    dispose() {
+      clearInterval(timer)
+      video.pause()
+      video.srcObject = null
+      track.stop()
+      canvas.remove()
+    },
+  }
+}
+
 async function readImage(source, readback, width, height, crop) {
   const image = new Image()
   image.decoding = 'sync'
@@ -72,6 +167,18 @@ function compare(expected, actual) {
   )
 }
 
+
+function layoutSample(stage, root, node, spec) {
+  const { name, fit, height, top, radius, left = 17, origin = [32, 24] } = spec
+  stage.style.left = origin[0] + 'px'
+  stage.style.top = origin[1] + 'px'
+  root.style.backgroundColor = name === 'transparent' ? 'transparent' : 'white'
+  node.style.cssText =
+    `display:block;position:absolute;left:${left}px;top:${top}px;` +
+    `width:197.5px;height:${height}px;object-fit:${fit};object-position:83% 19%;` +
+    `border-radius:${radius ?? 0}px;background:rgb(255,0,255)`
+}
+
 export async function checkVideoRasterGrid(api, videoURL, readNative) {
   const stage = document.createElement('div')
   stage.style.position = 'absolute'
@@ -87,16 +194,25 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
   stage.append(root)
   document.body.append(stage)
   const renderer = api.createRenderer()
+  let input
   try {
-    await new Promise((resolve, reject) => {
-      video.addEventListener('loadeddata', resolve, { once: true })
-      video.addEventListener('error', reject, { once: true })
-      const extension = video.canPlayType('video/webm; codecs="vp8"')
-        ? 'webm'
-        : 'mp4'
-      video.src = `${videoURL}.${extension}`
-      video.load()
-    })
+    if (videoURL) {
+      await new Promise((resolve, reject) => {
+        video.addEventListener('loadeddata', resolve, { once: true })
+        video.addEventListener('error', reject, { once: true })
+        const extension = video.canPlayType('video/webm; codecs="vp8"')
+          ? 'webm'
+          : 'mp4'
+        video.src = `${videoURL}.${extension}`
+        video.load()
+      })
+    } else {
+      // Establish the first box before the live video layer starts painting.
+      layoutSample(stage, root, video, streamVariants[0])
+      input = createRasterStream(video)
+      await video.play()
+      await input.waitForFrame()
+    }
     const intrinsic = document.createElement('canvas')
     intrinsic.width = video.videoWidth
     intrinsic.height = video.videoHeight
@@ -107,23 +223,25 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
     await image.decode()
     const originalSource = video.currentSrc
     const rows = []
-    await variants.reduce(
-      async (
-        previous,
-        { name, fit, height, top, radius, left = 17, origin = [32, 24] },
-      ) => {
+    await (input ? streamVariants : variants).reduce(
+      async (previous, spec) => {
         await previous
-        stage.style.left = origin[0] + 'px'
-        stage.style.top = origin[1] + 'px'
-        root.style.backgroundColor =
-          name === 'transparent' ? 'transparent' : 'white'
+        const { name } = spec
         const node = name === 'ordinary-image' ? image : video
-        root.replaceChildren(node)
-        node.style.cssText =
-          `display:block;position:absolute;left:${left}px;top:${top}px;` +
-          `width:197.5px;height:${height}px;object-fit:${fit};object-position:83% 19%;` +
-          `border-radius:${radius ?? 0}px;background:rgb(255,0,255)`
+        if (!input) root.replaceChildren(node)
+        if (name !== 'stream-active') layoutSample(stage, root, node, spec)
+        if (name === 'stream-advance') await video.play()
+        else if (input && name !== 'stream-active') video.pause()
+        if (input) {
+          // The playing video layer can paint the old box while the renderer
+          // updates. Wait for the updated layout to reach the native layer.
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          )
+        }
         const original = root.outerHTML
+        const paused = video.paused
+        const time = video.currentTime
         const sourcePosition = getComputedStyle(node)
         const sourceInsets = [sourcePosition.left, sourcePosition.top]
         const outputWidth = dimensions[0] * 2
@@ -156,7 +274,12 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
           const frozen = xml.querySelector('img')
           const replay = await readImage(svg, false, outputWidth, outputHeight)
           const liveUnchanged = root.outerHTML === original
-          root.replaceChildren()
+          const advanced = name === 'stream-advance'
+          if (advanced) {
+            input.advance()
+            await input.waitForFrame()
+          }
+          if (!input) root.replaceChildren()
           const exported = await capture.toImageData()
           rows.push({
             name,
@@ -164,10 +287,16 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
             replayDifference: compare(replay, exported),
             nativeReplayDifference: compare(native, replay),
             unchanged: liveUnchanged && (await capture.toSvg()) === svg,
-            unchangedMedia:
-              video.paused &&
-              video.currentTime === 0 &&
-              video.currentSrc === originalSource,
+            unchangedMedia: input
+              ? video.paused === paused &&
+                (!paused || video.currentTime === time) &&
+                video.srcObject === input.stream &&
+                input.stream.active &&
+                video.currentSrc === ''
+              : video.paused &&
+                video.currentTime === 0 &&
+                video.currentSrc === originalSource,
+            advanced,
             fullFrame: frozen.getAttribute('src') === frame,
             insetsPreserved:
               frozen.style.left === sourceInsets[0] &&
@@ -187,8 +316,11 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
     return rows
   } finally {
     renderer.dispose()
-    video.removeAttribute('src')
-    video.load()
+    if (input) input.dispose()
+    else {
+      video.removeAttribute('src')
+      video.load()
+    }
     stage.remove()
   }
 }
