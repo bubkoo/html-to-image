@@ -1,0 +1,27 @@
+{
+  "pr": 674,
+  "previousHead": "d3252656a9b347e524c4f0f43d68ebcdb77b06b8",
+  "isolated": "2e225a9c2999a7df9579983ee4ce30a83a9fcc07",
+  "baseline": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+  "head": "e99a717952fab523d7ec857f32af78ebd724fca7",
+  "tree": "530bdf0ff3f936a318080b439e8085c2f80acef2",
+  "umdSHA256": "d34cf2c2879e30d43d96e7855047e8bcb43de1c3dd159647b73394b8aa62103d",
+  "focusedSource": {
+    "passed": 347,
+    "skipped": 6,
+    "logSHA256": "13f4ed5c087b10549eedae3cc665b8a72f4ebd9eea1a37d9ed11cf4b327c653b"
+  },
+  "packagePaint": {
+    "passed": 6,
+    "groups": [
+      "Chromium ESM/UMD",
+      "Firefox ESM/UMD",
+      "WebKit ESM/UMD"
+    ],
+    "logSHA256": "d09bb1af24a0db995837ba549cbc791347adaba7e8993cb86dd2d3726502cc64"
+  },
+  "buildLintTypesInstalledTarball": "passed",
+  "buildLogSHA256": "8c6c37771c2148d192597d32063ddbc722d25de3b6757f9c28de134892792816",
+  "scope": "Static inherited fill and stroke only. Preserve the existing qualified inactive-set direct fill path and its separate event-driven strict counterexample.",
+  "iPhone": "pending"
+}

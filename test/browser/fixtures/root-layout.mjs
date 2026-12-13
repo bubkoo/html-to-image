@@ -372,10 +372,19 @@ export const rootMarginCascadeCases = [
   'named-form',
   'initially-unmatched',
   'child-shorthand',
-  'unknown-layer',
+  'layer',
+  'layer-order-important',
+  'layer-order-normal',
+  'layer-unlayered-important',
+  'layer-anonymous-important',
+  'layer-nested-important',
+  'layer-new-rule16',
+  'layer-unwrap',
+  'layer-document-order',
+  'layer-embedded-mask',
   'unknown-style-attribute',
   'removed-style-new16',
-  'unknown-late-layer',
+  'late-layer',
   'unknown-late-duplicate',
   'comments-uri',
 ]
@@ -398,10 +407,32 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       '<div style="width:160px;height:40px;background:blue"></div><div style="width:160px;height:40px;background:lime"></div>'
   }
   if (kind === 'initially-unmatched') root.className = 'old'
+  const externalLayerOrder =
+    kind === 'layer-document-order'
+      ? document.createElement('style')
+      : undefined
+  if (externalLayerOrder) {
+    externalLayerOrder.textContent = '@layer late,early;'
+    document.head.append(externalLayerOrder)
+  }
   const sourceStyle = document.createElement('style')
   const a = `#${root.id}.a`,
     b = `#${root.id}.b`
+  const maskWidth = 112
+  const maskURL =
+    kind === 'layer-embedded-mask'
+      ? URL.createObjectURL(
+          new Blob(
+            [
+              `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80"><rect width="${maskWidth}" height="80"/></svg>`,
+            ],
+            { type: 'image/svg+xml' },
+          ),
+        )
+      : undefined
   let css = `${b}{margin:24px!important}#${root.id}.red{color:red}`
+  if (maskURL)
+    css = `@layer source{${b}{margin:24px!important;mask:url("${maskURL}") no-repeat left top / 160px 80px}#${root.id}.red{color:red}}`
   if (kind === 'comments-uri')
     css = `${b}{margin:24px!important;${marginUnrelated}}#${root.id}.red{color:red}`
   if (kind === 'loser-winner')
@@ -418,8 +449,25 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       'position:absolute;left:100px;top:45px;width:8px;height:8px;background:lime'
     root.append(other)
   }
-  if (kind === 'unknown-layer')
-    css = `@layer unknown{${b}{margin:24px!important}}`
+  if (kind === 'layer' || kind === 'layer-new-rule16')
+    css = `@layer source{${b}{margin:24px!important}}`
+  if (
+    kind === 'layer-order-important' ||
+    kind === 'layer-unwrap' ||
+    kind === 'layer-document-order'
+  )
+    css = `@layer early,late;@layer early{${a}{margin:24px!important}}@layer late{${b}{margin:16px!important}}`
+  if (kind === 'layer-order-normal') {
+    // Keep the established important-margin plan gate; the source winner is normal.
+    root.style.removeProperty('margin')
+    css = `@layer early,late;@layer early{${a}{margin:16px}}@layer late{${b}{margin:24px}}#${root.id}.inactive{margin:8px!important}`
+  }
+  if (kind === 'layer-unlayered-important')
+    css = `@layer first{${a}{margin:16px!important}}${b}{margin:24px!important}`
+  if (kind === 'layer-anonymous-important')
+    css = `@layer{${a}{margin:16px!important}}@layer later{${b}{margin:24px!important}}`
+  if (kind === 'layer-nested-important')
+    css = `@layer parent{@layer early,late;@layer early{${a}{margin:24px!important}}@layer late{${b}{margin:16px!important}}}`
   if (kind === 'unknown-style-attribute')
     css = `${b}{margin:24px!important}#${root.id}[style*="var("]>div{background:lime!important}`
   if (kind === 'initially-unmatched')
@@ -460,10 +508,23 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       'selected-no-margin',
       'initially-unmatched',
       'removed-style-new16',
+      'layer-order-important',
+      'layer-order-normal',
+      'layer-nested-important',
+      'layer-new-rule16',
+      'layer-unwrap',
     ].includes(kind)
   )
     margin = 16
-  if (kind === 'inline24') margin = 24
+  if (
+    [
+      'inline24',
+      'layer-unlayered-important',
+      'layer-anonymous-important',
+      'layer-document-order',
+    ].includes(kind)
+  )
+    margin = 24
   const createOracle = (name, expectedMargin) => {
     const shell = document.createElement('div')
     shell.id = root.id + name
@@ -474,6 +535,7 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
     expected.className = ''
     expected.querySelectorAll('style,input').forEach((node) => node.remove())
     expected.style.margin = expectedMargin + 'px'
+    if (maskURL) expected.style.clipPath = `inset(0 ${160 - maskWidth}px 0 0)`
     if (kind === 'child-shorthand')
       expected.querySelector('div').style.margin = '0px 24px 24px'
     if (kind === 'non-target-insert') {
@@ -498,7 +560,7 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
     if (kind === 'initially-unmatched') copy.className = 'new'
     baselineMargin = copy.style.margin
     rawStyleAtHook = copy.querySelector('style').textContent === css
-    if (kind === 'color-only' || kind === 'mixed-normal-important')
+    if (kind === 'color-only' || kind === 'mixed-normal-important' || maskURL)
       copy.className += ' red'
     if (
       kind === 'loser-winner' ||
@@ -521,10 +583,29 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
       style.textContent = authorStyleText
       copy.append(style)
     }
-    if (kind === 'unknown-late-layer' || kind === 'unknown-late-duplicate') {
+    if (kind === 'late-layer' || kind === 'unknown-late-duplicate') {
       authorStyleText =
-        kind === 'unknown-late-layer' ? `@layer late{${css}}` : css + css
+        kind === 'late-layer' ? `@layer late{${css}}` : css + css
       copy.querySelector('style').textContent = authorStyleText
+    }
+    if (
+      [
+        'layer-order-important',
+        'layer-unlayered-important',
+        'layer-anonymous-important',
+        'layer-nested-important',
+      ].includes(kind)
+    )
+      copy.className = 'b'
+    if (kind === 'layer-order-normal') copy.className = 'a'
+    if (kind === 'layer-document-order') copy.className = 'a'
+    if (kind === 'layer-unwrap')
+      copy.querySelector('style').textContent =
+        `${a}{margin:24px!important}${b}{margin:16px!important}`
+    if (kind === 'layer-new-rule16') {
+      const style = copy.ownerDocument.createElement('style')
+      style.textContent = `@layer authored{#${copy.id}{margin:16px!important}}`
+      copy.append(style)
     }
     if (kind === 'new-rule16') {
       const style = copy.ownerDocument.createElement('style')
@@ -568,7 +649,11 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
         for (let x = 0; x < actual.width; x += 1) {
           if (
             actual.data[4 * (y * actual.width + x) + 3] !==
-            (x < expectedMargin || y < expectedMargin ? 0 : 255)
+            (x < expectedMargin ||
+            y < expectedMargin ||
+            (maskURL && x >= expectedMargin + maskWidth)
+              ? 0
+              : 255)
           )
             count += 1
         }
@@ -594,6 +679,9 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
           : undefined,
       rawStyleAtHook,
       baselineMargin,
+      embeddedMask: maskURL
+        ? !decodeURIComponent(svg.slice(svg.indexOf(',') + 1)).includes(maskURL)
+        : undefined,
       hasPrivateMath: decodeURIComponent(
         svg.slice(svg.indexOf(',') + 1),
       ).includes('--hti-'),
@@ -639,6 +727,8 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
   } finally {
     capture?.dispose()
     renderer.dispose()
+    if (maskURL) URL.revokeObjectURL(maskURL)
+    externalLayerOrder?.remove()
     scene.remove()
   }
 }

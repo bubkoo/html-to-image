@@ -1,0 +1,284 @@
+{
+  "checkedAt": "2026-12-13T15:59:12.972Z",
+  "issue": "https://github.com/bubkoo/html-to-image/issues/502",
+  "scope": "Exact original node and 5-second trigger in native Chrome tabs with ordinary browser scheduling and the test framework focus override disabled. The original 1.11.13 ESM and current ESM and UMD are served from local package bytes. No animation-frame suppression or visibility override.",
+  "originalPackageSHA256": "7c18169e02bb9160e9b6fdf3b8399f8b7f588ccb46be67f6c0c23028f91973d9",
+  "master": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
+  "tree": "265bb9a5d64d337d3c2e9818e87821c6e045e972",
+  "umdSHA256": "7a9fa2ca5200142514aa978d2d40f85bcbee930a31e9fe94378eb33feb848563",
+  "esmEntrySHA256": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8",
+  "headed": false,
+  "results": [
+    {
+      "engineName": "chromium",
+      "browserVersion": "158.0.8127.108",
+      "results": [
+        {
+          "variant": "old-esm",
+          "windows": [
+            32650695,
+            32650695
+          ],
+          "sameWindow": true,
+          "hiddenObserved": true,
+          "hiddenAtRestore": true,
+          "started": true,
+          "completed": true,
+          "beforeRestore": {
+            "started": {
+              "at": 5667.700000001118,
+              "state": "hidden"
+            },
+            "ready": null,
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 41.600000001490116,
+                "state": "visible"
+              },
+              {
+                "at": 101,
+                "state": "hidden"
+              }
+            ],
+            "sentinel": {
+              "queuedAt": 105.70000000111759,
+              "ran": null
+            }
+          },
+          "restored": {
+            "started": {
+              "at": 5667.700000001118,
+              "state": "hidden"
+            },
+            "ready": {
+              "at": 7144.4000000003725,
+              "state": "visible",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 41.600000001490116,
+                "state": "visible"
+              },
+              {
+                "at": 101,
+                "state": "hidden"
+              },
+              {
+                "at": 7133.60000000149,
+                "state": "visible"
+              }
+            ],
+            "sentinel": {
+              "queuedAt": 105.70000000111759,
+              "ran": {
+                "at": 7133.9000000003725,
+                "state": "visible"
+              }
+            }
+          }
+        },
+        {
+          "variant": "master-esm",
+          "windows": [
+            32650695,
+            32650695
+          ],
+          "sameWindow": true,
+          "hiddenObserved": true,
+          "hiddenAtRestore": true,
+          "started": true,
+          "completed": true,
+          "beforeRestore": {
+            "started": {
+              "at": 5339.0999999996275,
+              "state": "hidden"
+            },
+            "ready": {
+              "at": 5376.699999999255,
+              "state": "hidden",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 59.29999999888241,
+                "state": "visible"
+              },
+              {
+                "at": 101.59999999962747,
+                "state": "hidden"
+              }
+            ],
+            "sentinel": {
+              "queuedAt": 107.90000000037253,
+              "ran": null
+            }
+          },
+          "restored": {
+            "started": {
+              "at": 5339.0999999996275,
+              "state": "hidden"
+            },
+            "ready": {
+              "at": 5376.699999999255,
+              "state": "hidden",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 59.29999999888241,
+                "state": "visible"
+              },
+              {
+                "at": 101.59999999962747,
+                "state": "hidden"
+              },
+              {
+                "at": 6809.9000000003725,
+                "state": "visible"
+              }
+            ],
+            "sentinel": {
+              "queuedAt": 107.90000000037253,
+              "ran": {
+                "at": 6810.0999999996275,
+                "state": "visible"
+              }
+            }
+          }
+        },
+        {
+          "variant": "master-umd",
+          "windows": [
+            32650695,
+            32650695
+          ],
+          "sameWindow": true,
+          "hiddenObserved": true,
+          "hiddenAtRestore": true,
+          "started": true,
+          "completed": true,
+          "beforeRestore": {
+            "started": {
+              "at": 5467.300000000745,
+              "state": "hidden"
+            },
+            "ready": {
+              "at": 5528.60000000149,
+              "state": "hidden",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 28.40000000037253,
+                "state": "visible"
+              },
+              {
+                "at": 76,
+                "state": "hidden"
+              }
+            ],
+            "sentinel": {
+              "queuedAt": 79.40000000037253,
+              "ran": null
+            }
+          },
+          "restored": {
+            "started": {
+              "at": 5467.300000000745,
+              "state": "hidden"
+            },
+            "ready": {
+              "at": 5528.60000000149,
+              "state": "hidden",
+              "isPng": true,
+              "size": [
+                50,
+                50
+              ],
+              "corner": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "error": null,
+            "rafCalls": 0,
+            "visibility": [
+              {
+                "at": 28.40000000037253,
+                "state": "visible"
+              },
+              {
+                "at": 76,
+                "state": "hidden"
+              },
+              {
+                "at": 6930.10000000149,
+                "state": "visible"
+              }
+            ],
+            "sentinel": {
+              "queuedAt": 79.40000000037253,
+              "ran": {
+                "at": 6930.4000000003725,
+                "state": "visible"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

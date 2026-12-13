@@ -9,26 +9,54 @@ declare module 'vitest/browser' {
 }
 
 const fixtureURL = '/test/browser/fixtures/top-level-document-viewport.mjs'
-const cases = ['ltr', 'rtl'].flatMap((direction) =>
-  ['auto', 'stable', 'stable both-edges']
-    .flatMap((gutter) => [
-      { gutter, direction, verticalOverflow: false, atInlineEnd: false },
-      { gutter, direction, verticalOverflow: true, atInlineEnd: false },
-    ])
-    .concat([
-      {
-        gutter: 'stable both-edges',
-        direction,
-        verticalOverflow: true,
-        atInlineEnd: true,
-      },
-    ]),
-)
+const cases = [
+  ...['ltr', 'rtl'].flatMap((direction) =>
+    ['auto', 'stable', 'stable both-edges']
+      .flatMap((gutter) => [
+        {
+          gutter,
+          direction,
+          verticalOverflow: false,
+          atInlineEnd: false,
+          bodyOverflow: false,
+        },
+        {
+          gutter,
+          direction,
+          verticalOverflow: true,
+          atInlineEnd: false,
+          bodyOverflow: false,
+        },
+      ])
+      .concat([
+        {
+          gutter: 'stable both-edges',
+          direction,
+          verticalOverflow: true,
+          atInlineEnd: true,
+          bodyOverflow: false,
+        },
+      ]),
+  ),
+  {
+    gutter: 'stable both-edges',
+    direction: 'ltr',
+    verticalOverflow: true,
+    atInlineEnd: false,
+    bodyOverflow: true,
+  },
+]
 
 // The test runner's iframe places an RTL scrollbar on the other edge.
 test.runIf(server.browser === 'chromium').each(cases)(
-  'top-level $direction viewport with $gutter gutter and vertical overflow $verticalOverflow at end $atInlineEnd',
-  async ({ gutter, direction, verticalOverflow, atInlineEnd }) => {
+  'top-level $direction viewport with $gutter gutter, vertical overflow $verticalOverflow, end $atInlineEnd and body overflow $bodyOverflow',
+  async ({
+    gutter,
+    direction,
+    verticalOverflow,
+    atInlineEnd,
+    bodyOverflow,
+  }) => {
     const fixture = await import(/* @vite-ignore */ fixtureURL)
     const name = `top-level-viewport-${crypto.randomUUID()}`
     const popup = window.open('about:blank', name)
@@ -37,7 +65,13 @@ test.runIf(server.browser === 'chromium').each(cases)(
       await commands.topLevelViewport(name, true)
       popup.document.open()
       popup.document.write(
-        fixture.topLevelViewportMarkup(gutter, verticalOverflow, direction),
+        fixture.topLevelViewportMarkup(
+          gutter,
+          verticalOverflow,
+          direction,
+          false,
+          bodyOverflow,
+        ),
       )
       popup.document.close()
       await fixture.scrollTopLevelViewport(popup, verticalOverflow, atInlineEnd)

@@ -742,38 +742,49 @@ test('built UMD validates explicit dimensions and preserves the scaled pixel buf
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  test(`built ${format} preserves large-image edge pixels after automatic scaling`, async ({
-    page,
-  }) => {
-    await page.goto('/test/browser/umd.html')
-    if (format === 'UMD')
-      await page.addScriptTag({ url: '/dist/html-to-image.js' })
-    const result = await page.evaluate(async (format) => {
-      const esmURL = '/es/index.js'
-      const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
-      const api =
-        format === 'ESM'
-          ? await import(/* @vite-ignore */ esmURL)
-          : (
-              window as typeof window & {
-                htmlToImage: typeof import('../../src')
-              }
-            ).htmlToImage
-      const fixture = await import(/* @vite-ignore */ fixtureURL)
-      return fixture.checkAutoScaleDimensions(api, 'tall', false)
-    }, format)
-    expect(result).toEqual({
-      size: [32, 16384],
-      cssSize: ['40px', '20000px'],
-      pixels: [
-        [255, 0, 0, 255],
-        [0, 128, 0, 255],
-        [0, 0, 255, 255],
-      ],
-      sourceUnchanged: true,
-      svgUnchanged: true,
-      svgViewport: '0 0 40 20000',
-      svgAspectRatio: null,
+  ;[
+    { kind: 'tall', width: 40, height: 20000, size: [32, 16384] },
+    { kind: 'tall', shortSide: 1, width: 1, height: 20000, size: [1, 16384] },
+    { kind: 'wide', shortSide: 1, width: 17000, height: 1, size: [16384, 1] },
+  ].forEach(({ kind, shortSide, width, height, size }) => {
+    test(`built ${format} preserves ${width} by ${height} edge pixels after automatic scaling`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const result = await page.evaluate(
+        async ({ format, kind, shortSide }) => {
+          const esmURL = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ esmURL)
+              : (
+                  window as typeof window & {
+                    htmlToImage: typeof import('../../src')
+                  }
+                ).htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkAutoScaleDimensions(api, kind, false, shortSide)
+        },
+        { format, kind, shortSide },
+      )
+      expect(result).toEqual({
+        size,
+        imageSize: size,
+        imageMatchesCanvas: true,
+        cssSize: [`${width}px`, `${height}px`],
+        pixels: [
+          [255, 0, 0, 255],
+          [0, 128, 0, 255],
+          [0, 0, 255, 255],
+        ],
+        sourceUnchanged: true,
+        svgUnchanged: true,
+        svgViewport: `0 0 ${width} ${height}`,
+        svgAspectRatio: null,
+      })
     })
   })
 })
@@ -1258,6 +1269,38 @@ test('built UMD preserves fractional font size and text line metrics', async ({
   })
 })
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} preserves the selected responsive image`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const results = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
+      const { checkResponsiveImage, responsiveImageModes } = await import(
+        /* @vite-ignore */ fixtureURL
+      )
+      return Promise.all(
+        responsiveImageModes.map((mode: string) =>
+          checkResponsiveImage(api, mode),
+        ),
+      )
+    }, format)
+    expect(results).toHaveLength(20)
+    expect(results.every(Boolean)).toBe(true)
+  })
+})
+
 const resourceCases = [
   {
     name: 'relative clone resources and callback errors',
@@ -1355,7 +1398,19 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'loser-winner',
     'inline16',
     'style-text16',
+    'layer',
+    'layer-order-important',
+    'layer-order-normal',
+    'layer-unlayered-important',
+    'layer-anonymous-important',
+    'layer-nested-important',
+    'layer-new-rule16',
+    'layer-unwrap',
+    'layer-document-order',
+    'layer-embedded-mask',
+    'late-layer',
     'shorthand-sides',
+    'layered-shorthand-sides',
     'non-target-insert',
   ].forEach((kind) => {
     test(`built ${format} root margin cascade: ${kind}`, async ({
@@ -1387,11 +1442,14 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
               ? await import(/* @vite-ignore */ esmURL)
               : browser.htmlToImage
           if (!api) throw new Error('Built root-margin API missing')
-          if (kind === 'shorthand-sides') {
+          if (kind.endsWith('shorthand-sides')) {
             const shorthandURL =
               '/test/browser/fixtures/root-margin-shorthand.mjs'
             const shorthand = await import(/* @vite-ignore */ shorthandURL)
-            return shorthand.checkRootMarginShorthand(api)
+            return shorthand.checkRootMarginShorthand(
+              api,
+              kind === 'layered-shorthand-sides',
+            )
           }
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           const readNative = async (id: string) => {
@@ -1415,7 +1473,8 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       )
       expect(result.sourceUnchanged).toBe(true)
       expect(result.differentChannels).toBe(0)
-      if (kind === 'shorthand-sides') {
+      if (kind === 'layer-embedded-mask') expect(result.embeddedMask).toBe(true)
+      if (kind.endsWith('shorthand-sides')) {
         expect(result, JSON.stringify(result.rows)).toMatchObject({
           rawStyleAtHook: true,
           nativeMarginsMatch: true,
@@ -1743,6 +1802,102 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }),
     )
   })
+  test(`built ${format.toUpperCase()} image resources preserve mask alpha and reset-only values`, async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'umd')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('maskLonghandNative', async (id: string) =>
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    const results = await page.evaluate(
+      async ({ format, browserName }) => {
+        const fixtureURL = '/test/browser/fixtures/mask-longhands.mjs'
+        const fixture = await import(/* @vite-ignore */ fixtureURL)
+        const esmURL = '/es/index.js'
+        const bridge = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+          maskLonghandNative: (id: string) => Promise<string>
+        }
+        const api =
+          format === 'esm'
+            ? await import(/* @vite-ignore */ esmURL)
+            : bridge.htmlToImage
+        const readNative = async (id: string) => {
+          const image = new Image()
+          image.src =
+            'data:image/png;base64,' + (await bridge.maskLonghandNative(id))
+          await image.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = image.width
+          canvas.height = image.height
+          canvas.getContext('2d')!.drawImage(image, 0, 0)
+          return canvas
+            .getContext('2d')!
+            .getImageData(0, 0, image.width, image.height)
+        }
+        const modes = [
+          'mask-image-url',
+          ...fixture.pendingImageModes,
+          ...(browserName === 'webkit'
+            ? [
+                'gradient-border',
+                'gradient-border-alias',
+                'background-image-url-border',
+                'mask-border-url',
+                'gradient-border-child-animation',
+                'gradient-border-child-animation-mask',
+                ...fixture.pendingMaskBorderModes,
+              ]
+            : []),
+        ]
+        const records = []
+        for (let index = 0; index < modes.length; index += 1) {
+          // eslint-disable-next-line no-await-in-loop
+          const record = await fixture.checkMaskLonghands(
+            api,
+            modes[index],
+            readNative,
+          )
+          records.push(record)
+        }
+        return records
+      },
+      { format, browserName },
+    )
+    await testInfo.attach('mask-longhand-results.json', {
+      body: Buffer.from(JSON.stringify(results)),
+      contentType: 'application/json',
+    })
+    expect(results.length).toBe(browserName === 'webkit' ? 13 : 5)
+    results.forEach((result) => {
+      expect(result.nativeLeft).toEqual([255, 0, 0, 255])
+      expect(result.nativeRight).toEqual([0, 255, 0, 255])
+      expect(result.differentChannels).toBe(0)
+      expect(result.alphaDifferentPixels).toBe(0)
+      expect(result.sourceUnchanged).toBe(true)
+      expect(result.embeddedURL).toBe(true)
+      expect(result.originalURLRetained).toBe(false)
+      expect(result.resourceCalls).toBe(
+        result.mode.startsWith('gradient-border') ? 0 : 1,
+      )
+      if (result.mode === 'gradient-border-alias')
+        expect(result.cssTextReads).toBeGreaterThan(0)
+      if (result.mode.startsWith('gradient-border-child-animation')) {
+        expect(result.animationTime).toBe(500)
+        expect(result.animationPlayState).toBe('paused')
+        expect(result.frozenAnimation).toBe(true)
+        expect(result.nativePoseInside).toEqual([0, 0, 255, 255])
+        expect(result.nativePoseRight).toEqual(
+          result.mode.endsWith('-mask') ? [255, 0, 0, 255] : [0, 0, 255, 255],
+        )
+      }
+    })
+  })
 })
 
 ;[1, 3].forEach((pixelRatio) => {
@@ -1919,10 +2074,17 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  ;['physical', 'logical-then-physical', 'with-reset'].forEach((mode) => {
+  ;[
+    'physical',
+    'logical-then-physical',
+    'with-reset',
+    'with-mask-border',
+  ].forEach((mode) => {
     test(`built ${format} preserves cloned inset order: ${mode}`, async ({
       page,
+      browserName,
     }) => {
+      test.skip(mode === 'with-mask-border' && browserName !== 'webkit')
       await page.goto('/test/browser/umd.html')
       if (format === 'UMD')
         await page.addScriptTag({ url: '/dist/html-to-image.js' })
@@ -2051,6 +2213,38 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} preserves the fractional video capture root`, async ({
+    page,
+  }) => {
+    await page.route(
+      /\/test\/browser\/video-root-size\.(webm|mp4)$/,
+      async (route) => {
+        const extension = route.request().url().split('.').pop()
+        await route.fulfill({
+          body: await readFile(`test/resources/video/flower.${extension}`),
+          contentType: `video/${extension}`,
+        })
+      },
+    )
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.evaluate(async (format) => {
+      const endpoint = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/video-root-size.mjs'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      await fixture.checkVideoRootSize(api, '/test/browser/video-root-size')
+    }, format)
+  })
+
   ;(['playback', 'preroll'] as const).forEach((group) => {
     test(`built ${format} captures visible video from srcObject (${group})`, async ({
       page,
@@ -2276,14 +2470,22 @@ const documentViewportCases = [
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  const cases = ['ltr', 'rtl'].flatMap((direction) =>
-    ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
-      { gutter, direction, verticalOverflow: false },
-      { gutter, direction, verticalOverflow: true },
-    ]),
-  )
-  cases.forEach(({ gutter, direction, verticalOverflow }) => {
-    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}`, async ({
+  const cases = [
+    ...['ltr', 'rtl'].flatMap((direction) =>
+      ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
+        { gutter, direction, verticalOverflow: false, bodyOverflow: false },
+        { gutter, direction, verticalOverflow: true, bodyOverflow: false },
+      ]),
+    ),
+    {
+      gutter: 'stable both-edges',
+      direction: 'ltr',
+      verticalOverflow: true,
+      bodyOverflow: true,
+    },
+  ]
+  cases.forEach(({ gutter, direction, verticalOverflow, bodyOverflow }) => {
+    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}${bodyOverflow ? ' from body' : ''}`, async ({
       page,
       browserName,
     }) => {
@@ -2296,15 +2498,23 @@ const documentViewportCases = [
       await page.goto('/test/browser/umd.html')
       await page.setViewportSize({ width: 240, height: 120 })
       const markup = await page.evaluate(
-        async ({ fixtureURL, gutter, direction, verticalOverflow }) => {
+        async ({
+          fixtureURL,
+          gutter,
+          direction,
+          verticalOverflow,
+          bodyOverflow,
+        }) => {
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           return fixture.topLevelViewportMarkup(
             gutter,
             verticalOverflow,
             direction,
+            false,
+            bodyOverflow,
           )
         },
-        { fixtureURL, gutter, direction, verticalOverflow },
+        { fixtureURL, gutter, direction, verticalOverflow, bodyOverflow },
       )
       await page.setContent(markup)
       if (format === 'UMD')
@@ -2389,6 +2599,80 @@ const documentViewportCases = [
         callbackSize: ['173px', '91px'],
         callbackPriority: 'important',
       })
+    })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;(['core', 'review'] as const).forEach((group) => {
+    const contract =
+      group === 'core'
+        ? 'color callbacks, explicit alpha and untouched descendants'
+        : 'parent guards and callback rollback'
+    test(`built ${format} nested margins preserve ${contract}`, async ({
+      page,
+    }, testInfo) => {
+      const requests: string[] = []
+      page.on('request', (request) => requests.push(request.url()))
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('__nestedMarginNativePNG', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const rows = await page.evaluate(
+        async ({ entry, group }) => {
+          const fixtureURL =
+              '/test/browser/fixtures/root-margin-nesting-contracts.mjs',
+            entryURL = '/es/index.js'
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          const api =
+            entry === 'ESM'
+              ? await import(/* @vite-ignore */ entryURL)
+              : (window as any).htmlToImage
+          const cases = fixture.rootMarginNestingCases.filter(
+            (item: { review?: boolean }) =>
+              !!item.review === (group === 'review'),
+          )
+          const results = []
+          for (let index = 0; index < cases.length; index++) {
+            results.push(
+              // eslint-disable-next-line no-await-in-loop
+              await fixture.checkRootMarginNesting(
+                api,
+                cases[index].kind,
+                (window as any).__nestedMarginNativePNG,
+              ),
+            )
+          }
+          return results
+        },
+        { entry: format, group },
+      )
+      await testInfo.attach('nested-margin-contracts.json', {
+        body: Buffer.from(JSON.stringify({ format, rows, requests })),
+        contentType: 'application/json',
+      })
+      expect(rows).toHaveLength(group === 'core' ? 13 : 2)
+      rows.forEach((row) => {
+        expect(row.differentChannels, row.kind).toBe(0)
+        expect(row.alphaDifferentPixels, row.kind).toBe(0)
+        expect(row.sourceUnchanged, row.kind).toBe(true)
+        expect(row.legacyStylesRetained, row.kind).toBe(true)
+        expect(row.privateInstalled, row.kind).toBe(
+          !row.kind.startsWith('unknown-'),
+        )
+      })
+      const endpoint =
+        format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+      expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+        true,
+      )
+      expect(
+        requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+      ).toBe(false)
     })
   })
 })

@@ -1,0 +1,1155 @@
+{
+  "base": "1c20db3b831084fa70630af1143f6d4baf6abba5",
+  "bundles": {
+    "baseline": "7d9bf5c83bde8f25b867ec65e087a8be4cd06e00794e0cd5acdfe72fa7dca7b5",
+    "adapter": "49640b3aee08d0105de98f650681f2d734fa3fdefdb985b9eb08e2243c264e8f"
+  },
+  "adapterChange": "Only exports prepareRasterSnapshot, sourceWebKitRatio, supportedSafari272 and useWebKitGrid.",
+  "sample": "Full 120x120 raw RGBA with Pillow and no ICC conversion, exact comparison to DPR2 native screenshot. Blue spans [start,end) on physical row 60.",
+  "completeSourceReceiptSHA256": "5d48a1fc046cc676db02cc7c4fc7d573fe514b73e15715df4085a9b0a30703a5",
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "cases": [
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 2,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 2,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "cases": [
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              21,
+              20
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              29,
+              25
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              21,
+              20
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              28,
+              25
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              21,
+              20
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              29,
+              25
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              21,
+              20
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              28,
+              25
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              21,
+              20
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              29,
+              25
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              21,
+              20
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              28,
+              25
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "cases": [
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "none",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 12,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 12,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 13,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 13,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 15,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 15,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 13,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 13,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "contain",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 15,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 15,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 40,
+          "height": 30,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              20,
+              15
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "2x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 43,
+          "height": 37,
+          "descriptor": "1.5x",
+          "sizes": "",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique fixed x descriptor"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "img",
+          "width": 41,
+          "height": 39,
+          "descriptor": "41w",
+          "sizes": "20.5px",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              20,
+              19
+            ],
+            "density": 2,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 0,
+            "edgePixels": 0
+          }
+        },
+        {
+          "container": "picture",
+          "width": 42,
+          "height": 37,
+          "descriptor": "42w",
+          "sizes": "28px",
+          "fit": "scale-down",
+          "metadata": {
+            "natural": [
+              28,
+              24
+            ],
+            "density": 1.5,
+            "reason": "unique w descriptor divided by explicit fixed px sizes"
+          },
+          "sourceUnchanged": true,
+          "qualifiedForExperiment": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          },
+          "bareQualified": {
+            "differingPixels": 3,
+            "edgePixels": 0
+          }
+        }
+      ]
+    }
+  ]
+}

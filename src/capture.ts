@@ -70,7 +70,14 @@ export async function createCapture(
       const viewport = html
         ? prepareDocumentViewport(source, options)
         : undefined
-      const { width, height } = viewport ?? getImageSize(source, options)
+      const dimensions = viewport
+        ? {
+            width: viewport.width,
+            height: viewport.height,
+            legacyVideoViewport: undefined,
+          }
+        : getImageSize(source, options)
+      const { width, height } = dimensions
       const pixelRatio = options.pixelRatio ?? getPixelRatio()
       const nativeRatio = sourceWebKitRatio(node)
       const canvasWidth = options.canvasWidth ?? width
@@ -156,6 +163,9 @@ export async function createCapture(
           canvasHeight,
           pixelRatio,
           nativeRatio,
+          legacyVideoViewport: preserveInsetOrder
+            ? undefined
+            : dimensions.legacyVideoViewport,
           insetScrollbarShadow: styles.insetScrollbarShadow,
         },
         options,
@@ -181,6 +191,7 @@ interface Snapshot {
   readonly canvasHeight: number
   readonly pixelRatio: number
   readonly nativeRatio: number
+  readonly legacyVideoViewport?: { width: number; height: number }
   readonly insetScrollbarShadow: boolean
 }
 
@@ -198,6 +209,7 @@ function fromSnapshot(
     canvasHeight,
     pixelRatio,
     nativeRatio,
+    legacyVideoViewport,
     insetScrollbarShadow,
   } = snapshot
   let svg: string | null = snapshot.svg
@@ -224,12 +236,33 @@ function fromSnapshot(
         if (!options.skipAutoScale) checkCanvasDimensions(canvas)
         const outputWidth = readDOMProperty(canvas, 'width')
         const outputHeight = readDOMProperty(canvas, 'height')
+        const autoScaled =
+          outputWidth !== inputWidth || outputHeight !== inputHeight
+        let videoViewport: Snapshot['legacyVideoViewport']
+        if (legacyVideoViewport) {
+          if (!autoScaled) {
+            videoViewport = {
+              width: Math.ceil(width),
+              height: Math.ceil(height),
+            }
+          } else if (
+            [legacyVideoViewport.width, legacyVideoViewport.height].every(
+              (size) => size > 0 && Number.isInteger(size),
+            )
+          ) {
+            // Preserve the original sampling when default video dimensions
+            // cross the canvas cap. Keep the public SVG and actual allocation.
+            videoViewport = legacyVideoViewport
+          }
+        }
+        const rasterWidth = videoViewport?.width ?? width
+        const rasterHeight = videoViewport?.height ?? height
         const fillScaledViewport =
-          (outputWidth !== inputWidth || outputHeight !== inputHeight) &&
+          autoScaled &&
           outputWidth > 0 &&
           outputHeight > 0 &&
           canvasWidth * height === canvasHeight * width &&
-          outputWidth * height !== outputHeight * width
+          outputWidth * rasterHeight !== outputHeight * rasterWidth
         const prepared = prepareRasterSnapshot(
           source,
           width,
@@ -239,10 +272,10 @@ function fromSnapshot(
           canvasHeight,
           nativeRatio,
           fillScaledViewport,
+          videoViewport,
         )
         const rasterSource =
-          prepared.denseSource &&
-          (await useWebKitGrid(nativeRatio)) === true
+          prepared.denseSource && (await useWebKitGrid(nativeRatio)) === true
             ? prepared.denseSource
             : prepared.source
         const useScrollbarReadback =
@@ -303,7 +336,14 @@ function fromSnapshot(
               readDOMProperty(canvas, 'height'),
             )
           }
-          ctx.drawImage(image, 0, 0, outputWidth, outputHeight)
+          const viewport = autoScaled ? undefined : prepared.videoViewport
+          ctx.drawImage(
+            image,
+            0,
+            0,
+            viewport ? viewport.width * pixelRatio : outputWidth,
+            viewport ? viewport.height * pixelRatio : outputHeight,
+          )
           if (
             useScrollbarReadback &&
             (prepared.opaque || isOpaqueScrollbarRaster(ctx))

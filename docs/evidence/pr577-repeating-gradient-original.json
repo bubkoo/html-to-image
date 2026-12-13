@@ -1,0 +1,1418 @@
+{
+  "threadScope": "DPR1 exact reported #571 CSS declaration at controlled 240x120 and original #577 fixture CSS at 200x80. The full historical Vite/Linaria application and Firefox 146.0.1 were not supplied or reproduced.",
+  "issueURL": "https://github.com/bubkoo/html-to-image/issues/571",
+  "pullURL": "https://github.com/bubkoo/html-to-image/pull/577",
+  "pullHead": "35a6953ce31c59b67271babbfaaddc76bbf9013c",
+  "exactReportedShorthand": "background: repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px);",
+  "packages": {
+    "published-1.11.13": {
+      "umdSHA256": "a90b42909d80964269ef6d5f3d1e4a5a7e2a4c263a5d2a76a9e7151901343262",
+      "registryIntegrity": "sha512-cuOPoI7WApyhBElTTb9oqsawRvZ0rHhaHwghRLlTuffoD1B2aDemlCruLeZrUIIdvG7gs9xeELEPm6PhuASqrg==",
+      "gitHead": "995728147e4459a58188af51b5fcc3f8a7010207"
+    },
+    "master-2ba87584": {
+      "umdSHA256": "0341120d0820eb3455a5dad00cd4a7c7f309d25320c0fa6f410666844bb69a8a",
+      "gitHead": "2ba87584f84f7291a4a2204140a42ec3cf089c91"
+    },
+    "pr671-dc5fccae": {
+      "umdSHA256": "e1ef8cb6cd8c0a76ab8f050ec9bd51f29b6bfa5a27a011c8b9932e3fc1617d98",
+      "gitHead": "dc5fccae194b6fc3cfa86bd16ea61faed48508e0"
+    }
+  },
+  "browserComparisons": {
+    "chromium": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "dpr": 1,
+      "results": [
+        {
+          "case": "issue571",
+          "package": "published-1.11.13",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "4050133585f76c4f91ac5379de7eaf034ddf040a01363d63170f4dcdea748307",
+          "exportSHA256": "27825470fec0544c7c72bd18720fb980499feacc3aa992a14ce3387570b6448b"
+        },
+        {
+          "case": "issue571",
+          "package": "master-2ba87584",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "4050133585f76c4f91ac5379de7eaf034ddf040a01363d63170f4dcdea748307",
+          "exportSHA256": "27825470fec0544c7c72bd18720fb980499feacc3aa992a14ce3387570b6448b"
+        },
+        {
+          "case": "issue571",
+          "package": "pr671-dc5fccae",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "4050133585f76c4f91ac5379de7eaf034ddf040a01363d63170f4dcdea748307",
+          "exportSHA256": "27825470fec0544c7c72bd18720fb980499feacc3aa992a14ce3387570b6448b"
+        },
+        {
+          "case": "pr577",
+          "package": "published-1.11.13",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "c86a4936c907b59c6be2392220298dd9c7045fc804cd080165220a7450de262b",
+          "exportSHA256": "fe2e870a8ec87cb791be12eaa6c541ddc402441a4ff7acd5552a261108ddaf97"
+        },
+        {
+          "case": "pr577",
+          "package": "master-2ba87584",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "c86a4936c907b59c6be2392220298dd9c7045fc804cd080165220a7450de262b",
+          "exportSHA256": "fe2e870a8ec87cb791be12eaa6c541ddc402441a4ff7acd5552a261108ddaf97"
+        },
+        {
+          "case": "pr577",
+          "package": "pr671-dc5fccae",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "c86a4936c907b59c6be2392220298dd9c7045fc804cd080165220a7450de262b",
+          "exportSHA256": "fe2e870a8ec87cb791be12eaa6c541ddc402441a4ff7acd5552a261108ddaf97"
+        }
+      ],
+      "nativeBeforeAfter": [
+        {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        {
+          "size": [
+            200,
+            80
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      ]
+    },
+    "firefox": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+      "dpr": 1,
+      "results": [
+        {
+          "case": "issue571",
+          "package": "published-1.11.13",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "cf21ecb9c00bb947b811dee6965c1610d56eb1aede8f35ca880cee345be2e4a1",
+          "exportSHA256": "31bf2757fcd7aa27d0a56ba1bcaf130bbef104a01b7e99133b5c9df8cc2ed1b5"
+        },
+        {
+          "case": "issue571",
+          "package": "master-2ba87584",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "cf21ecb9c00bb947b811dee6965c1610d56eb1aede8f35ca880cee345be2e4a1",
+          "exportSHA256": "31bf2757fcd7aa27d0a56ba1bcaf130bbef104a01b7e99133b5c9df8cc2ed1b5"
+        },
+        {
+          "case": "issue571",
+          "package": "pr671-dc5fccae",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "cf21ecb9c00bb947b811dee6965c1610d56eb1aede8f35ca880cee345be2e4a1",
+          "exportSHA256": "31bf2757fcd7aa27d0a56ba1bcaf130bbef104a01b7e99133b5c9df8cc2ed1b5"
+        },
+        {
+          "case": "pr577",
+          "package": "published-1.11.13",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "204e34cb229a901a64e9488eb5b38503434ca767e8d0e993774e6ca1ccac6f44",
+          "exportSHA256": "5fa5e90929feab95b47fdd758d4eed7a1b3fc8f5a695848f2aa6479a0c62dbad"
+        },
+        {
+          "case": "pr577",
+          "package": "master-2ba87584",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "204e34cb229a901a64e9488eb5b38503434ca767e8d0e993774e6ca1ccac6f44",
+          "exportSHA256": "5fa5e90929feab95b47fdd758d4eed7a1b3fc8f5a695848f2aa6479a0c62dbad"
+        },
+        {
+          "case": "pr577",
+          "package": "pr671-dc5fccae",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 0,
+            "differentPixels": 0,
+            "maxDifference": 0
+          },
+          "nativeSHA256": "204e34cb229a901a64e9488eb5b38503434ca767e8d0e993774e6ca1ccac6f44",
+          "exportSHA256": "5fa5e90929feab95b47fdd758d4eed7a1b3fc8f5a695848f2aa6479a0c62dbad"
+        }
+      ],
+      "browserVersion": "157.0",
+      "nativeBeforeAfter": [
+        {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        {
+          "size": [
+            200,
+            80
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      ]
+    },
+    "webkit": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "dpr": 1,
+      "results": [
+        {
+          "case": "issue571",
+          "package": "published-1.11.13",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 36875,
+            "differentPixels": 16089,
+            "maxDifference": 255
+          },
+          "nativeSHA256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+          "exportSHA256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88"
+        },
+        {
+          "case": "issue571",
+          "package": "master-2ba87584",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 36875,
+            "differentPixels": 16089,
+            "maxDifference": 255
+          },
+          "nativeSHA256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+          "exportSHA256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88"
+        },
+        {
+          "case": "issue571",
+          "package": "pr671-dc5fccae",
+          "sourceBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "dimensions": [
+            240,
+            120
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(45deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 7.55px, rgb(255, 255, 255) 15.1px, rgb(255, 255, 255) 22.65px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              240,
+              120
+            ],
+            "differentChannels": 36875,
+            "differentPixels": 16089,
+            "maxDifference": 255
+          },
+          "nativeSHA256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+          "exportSHA256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88"
+        },
+        {
+          "case": "pr577",
+          "package": "published-1.11.13",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 5891,
+            "differentPixels": 5201,
+            "maxDifference": 1
+          },
+          "nativeSHA256": "084f6a8c0949e19636b11814ef02e0c666c12d1d9f6aa4ea004dfeef0c60c6b3",
+          "exportSHA256": "e668b65e4a86ffdf02b09d96973e7c53580cc0b4bf5f3f6ec2d46d4dd648f98e"
+        },
+        {
+          "case": "pr577",
+          "package": "master-2ba87584",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 5891,
+            "differentPixels": 5201,
+            "maxDifference": 1
+          },
+          "nativeSHA256": "084f6a8c0949e19636b11814ef02e0c666c12d1d9f6aa4ea004dfeef0c60c6b3",
+          "exportSHA256": "e668b65e4a86ffdf02b09d96973e7c53580cc0b4bf5f3f6ec2d46d4dd648f98e"
+        },
+        {
+          "case": "pr577",
+          "package": "pr671-dc5fccae",
+          "sourceBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "dimensions": [
+            200,
+            80
+          ],
+          "cloneBackgroundImage": "repeating-linear-gradient(rgb(255, 0, 0) 0px, rgb(255, 0, 0) 10px, rgb(0, 0, 255) 10px, rgb(0, 0, 255) 20px)",
+          "sourceUnchanged": true,
+          "nativeVsExport": {
+            "size": [
+              200,
+              80
+            ],
+            "differentChannels": 5891,
+            "differentPixels": 5201,
+            "maxDifference": 1
+          },
+          "nativeSHA256": "084f6a8c0949e19636b11814ef02e0c666c12d1d9f6aa4ea004dfeef0c60c6b3",
+          "exportSHA256": "e668b65e4a86ffdf02b09d96973e7c53580cc0b4bf5f3f6ec2d46d4dd648f98e"
+        }
+      ],
+      "browserVersion": "27.2",
+      "nativeBeforeAfter": [
+        {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        {
+          "size": [
+            200,
+            80
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      ]
+    }
+  },
+  "causalWebKit": {
+    "nativeDisplayAndRawCanvas": [
+      {
+        "path": "causal-expanded-minimal-data-canvas.png",
+        "sha256": "99d8241e0bb177052938f3c4fd5953677ef50252bb174e439858f2af1205b577",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36871,
+          "differentPixels": 16088,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 444,
+          "differentPixels": 406,
+          "maxDifference": 1
+        }
+      },
+      {
+        "path": "causal-master-data-canvas.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "causal-master-data-img.png",
+        "sha256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        }
+      },
+      {
+        "path": "causal-master-inline-svg.png",
+        "sha256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        }
+      },
+      {
+        "path": "causal-master-png.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "causal-repeating-minimal-data-canvas.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "causal-repeating-minimal-data-img.png",
+        "sha256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        }
+      },
+      {
+        "path": "causal-svg-paint-data-canvas.png",
+        "sha256": "a6a973ce4c25a4aa66fa8ccc3d94a664499873cbcf10827fb0b64e7a0dffe018",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36873,
+          "differentPixels": 16090,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 433,
+          "differentPixels": 392,
+          "maxDifference": 1
+        }
+      }
+    ],
+    "surfaceOptions": [
+      {
+        "path": "control-2d-alpha-false.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-2d-canvas-painted.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-2d-default.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-2d-offscreen.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-2d-opaque.png",
+        "sha256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        }
+      },
+      {
+        "path": "control-2d-p3.png",
+        "sha256": "8883ec2f4c0635fb2b662b2fe26e86003a5a024e182ace1d6a8c8770511934a9",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-2d-readfalse-alpha-false.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-2d-readfalse.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-2d-readtrue-alpha-true.png",
+        "sha256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        }
+      },
+      {
+        "path": "control-2d-readtrue.png",
+        "sha256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        }
+      },
+      {
+        "path": "control-2d-scale-to-2.png",
+        "sha256": "806e538abf37461c4b5efdc13993518ac781ca715a53139e5dd87918bae2d148",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 32396,
+          "differentPixels": 10950,
+          "maxDifference": 191
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 22802,
+          "differentPixels": 14493,
+          "maxDifference": 64
+        }
+      },
+      {
+        "path": "control-2d-svg-natural-2.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-bitmap-2d.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-bitmap-context.png",
+        "sha256": "36e8e41e66b3d48fcbda73e44168bf1e49e5bf76009df9b66fb3441db5969f88",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        }
+      },
+      {
+        "path": "control-webgl-texture.png",
+        "sha256": "05c3f387c9fa1623bda27311da69432bc19f056abf5c0d7f0ae0c6d677724640",
+        "vsNative": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 0,
+          "differentPixels": 0,
+          "maxDifference": 0
+        },
+        "vsOriginalMasterPNG": {
+          "size": [
+            240,
+            120
+          ],
+          "differentChannels": 36875,
+          "differentPixels": 16089,
+          "maxDifference": 255
+        }
+      }
+    ],
+    "readbackMatrix": [
+      [
+        "issue",
+        1,
+        1,
+        36875,
+        0
+      ],
+      [
+        "issue-on-opaque-style",
+        1,
+        1,
+        36875,
+        0
+      ],
+      [
+        "in-transparent-frame",
+        1,
+        1,
+        19420,
+        0
+      ],
+      [
+        "with-partly-transparent-stops",
+        1,
+        1,
+        44150,
+        0
+      ],
+      [
+        "with-semiopaque-extra",
+        1,
+        1,
+        19362,
+        0
+      ],
+      [
+        "with-png-and-text",
+        1,
+        1,
+        19304,
+        225
+      ],
+      [
+        "layered",
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        "pr-direct",
+        1,
+        1,
+        10708,
+        0
+      ],
+      [
+        "issue",
+        2,
+        1,
+        36875,
+        0
+      ],
+      [
+        "issue-on-opaque-style",
+        2,
+        1,
+        36875,
+        0
+      ],
+      [
+        "in-transparent-frame",
+        2,
+        1,
+        19420,
+        0
+      ],
+      [
+        "with-partly-transparent-stops",
+        2,
+        1,
+        44150,
+        0
+      ],
+      [
+        "with-semiopaque-extra",
+        2,
+        1,
+        19362,
+        0
+      ],
+      [
+        "with-png-and-text",
+        2,
+        1,
+        19281,
+        119
+      ],
+      [
+        "layered",
+        2,
+        1,
+        36824,
+        36824
+      ],
+      [
+        "pr-direct",
+        2,
+        1,
+        10708,
+        0
+      ],
+      [
+        "issue",
+        2,
+        2,
+        139276,
+        0
+      ],
+      [
+        "issue-on-opaque-style",
+        2,
+        2,
+        139276,
+        0
+      ],
+      [
+        "in-transparent-frame",
+        2,
+        2,
+        72190,
+        0
+      ],
+      [
+        "with-partly-transparent-stops",
+        2,
+        2,
+        159493,
+        0
+      ],
+      [
+        "with-semiopaque-extra",
+        2,
+        2,
+        71766,
+        0
+      ],
+      [
+        "with-png-and-text",
+        2,
+        2,
+        71695,
+        1115
+      ],
+      [
+        "layered",
+        2,
+        2,
+        112060,
+        112060
+      ],
+      [
+        "pr-direct",
+        2,
+        2,
+        42975,
+        0
+      ],
+      [
+        "issue",
+        3,
+        3,
+        298212,
+        0
+      ],
+      [
+        "issue-on-opaque-style",
+        3,
+        3,
+        298212,
+        0
+      ],
+      [
+        "in-transparent-frame",
+        3,
+        3,
+        160249,
+        0
+      ],
+      [
+        "with-partly-transparent-stops",
+        3,
+        3,
+        328966,
+        0
+      ],
+      [
+        "with-semiopaque-extra",
+        3,
+        3,
+        159467,
+        0
+      ],
+      [
+        "with-png-and-text",
+        3,
+        3,
+        159001,
+        2319
+      ],
+      [
+        "layered",
+        3,
+        3,
+        249937,
+        249937
+      ],
+      [
+        "pr-direct",
+        3,
+        3,
+        96095,
+        0
+      ]
+    ],
+    "device": "macOS Playwright WebKit 27.2",
+    "causalCaveat": "WebKit defaults differ only upon drawing SVG into default Canvas on this fixture. Standard direct inline SVG / image preview is exact. Separate high-DPR background-size/layered and PNG/text leftovers are recorded, not attributed to the same defect.",
+    "installedSafari26_5_2": "Desktop SafariDriver rejected a macOS-only session because Allow remote automation is disabled. No system settings changed; no actual Safari 26.5.2 or iPhone output was observed.",
+    "readbackColumns": [
+      "fixture",
+      "nativeDPR",
+      "rasterDPR",
+      "defaultDifferentChannels",
+      "readFrequentlyDifferentChannels"
+    ]
+  },
+  "replaySHA256": {
+    "run.js": "121d2863808aaec5394999b7eb832ee89bedebcca2db5afe8cc4ca719a8289ea",
+    "run-installed.cjs": "983c05e395e5ed669915eda60d708fb82edfcfdec1ff978dbd8ec63fc604e6df",
+    "isolate-webkit.cjs": "99689439b534354a620082769934a4ddcc89765795a48dddef7708abae25c7b8",
+    "canvas-controls.cjs": "c8a75f3929cab355cb05b472131705fb4f018805f2b4674f6a8c70b7a57c1321",
+    "matrix.cjs": "2840d862b653d162333bde62ef74ce546260ec7b1a25f24d3beb14def928cd65",
+    "desktop-safari.py": "28776abfea604877bfd18431789d58d99604b5e1999e9f8aa69fde092d8862a4",
+    "causal-master.svg": "2c548503db9704f2256e11ea8f7e552692e81e72adcbdeae2318b555df113d68",
+    "causal-repeating-minimal.svg": "29b8ed917885c40d0aeb7bbb009e7d790d6a7905a22c4b202d67ba823a7d2161"
+  },
+  "baselineReceiptSHA256": "1c7f2d7c07ce8758ce05f19c450583f846849c84ca439455a20f5159654b8cb7",
+  "candidate": {
+    "head": "41aa2f832e6ecbc70065dbf3df3b29b892e0baf4",
+    "target": "Safari 27.2 family identity with actual repeating-linear-gradient background-image layer in the serialized snapshot",
+    "scope": "Software canvas selection affects only the private raster; alpha-enabled source remains alpha-enabled. Public toCanvas uses a conventional context.",
+    "sourcePair": {
+      "before": {
+        "pass": 6,
+        "fail": 3
+      },
+      "after": {
+        "pass": 9
+      }
+    },
+    "packagePair": {
+      "before": {
+        "pass": 12,
+        "fail": 6
+      },
+      "after": {
+        "pass": 18
+      }
+    },
+    "internalAlphaEncodingControlsSHA256": "07d1c71d98d201dab639daf057bd4c22b3c93b1aa5b309b605b6148eafcb0d16",
+    "encodingControl": {
+      "version": "27.2",
+      "results": [
+        {
+          "dpr": 1,
+          "ratio": 1,
+          "name": "issue",
+          "identicalImageAndPixelData": true,
+          "identicalImageAndPublicCanvas": true,
+          "alphaRange": [
+            255,
+            255
+          ],
+          "publicContext": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        },
+        {
+          "dpr": 1,
+          "ratio": 1,
+          "name": "alpha-stops",
+          "identicalImageAndPixelData": true,
+          "identicalImageAndPublicCanvas": true,
+          "alphaRange": [
+            0,
+            153
+          ],
+          "publicContext": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        },
+        {
+          "dpr": 2,
+          "ratio": 1,
+          "name": "issue",
+          "identicalImageAndPixelData": true,
+          "identicalImageAndPublicCanvas": true,
+          "alphaRange": [
+            255,
+            255
+          ],
+          "publicContext": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        },
+        {
+          "dpr": 2,
+          "ratio": 1,
+          "name": "alpha-stops",
+          "identicalImageAndPixelData": true,
+          "identicalImageAndPublicCanvas": true,
+          "alphaRange": [
+            0,
+            153
+          ],
+          "publicContext": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        },
+        {
+          "dpr": 2,
+          "ratio": 2,
+          "name": "issue",
+          "identicalImageAndPixelData": true,
+          "identicalImageAndPublicCanvas": true,
+          "alphaRange": [
+            255,
+            255
+          ],
+          "publicContext": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        },
+        {
+          "dpr": 2,
+          "ratio": 2,
+          "name": "alpha-stops",
+          "identicalImageAndPixelData": true,
+          "identicalImageAndPublicCanvas": true,
+          "alphaRange": [
+            0,
+            153
+          ],
+          "publicContext": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        },
+        {
+          "dpr": 3,
+          "ratio": 3,
+          "name": "issue",
+          "identicalImageAndPixelData": true,
+          "identicalImageAndPublicCanvas": true,
+          "alphaRange": [
+            255,
+            255
+          ],
+          "publicContext": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        },
+        {
+          "dpr": 3,
+          "ratio": 3,
+          "name": "alpha-stops",
+          "identicalImageAndPixelData": true,
+          "identicalImageAndPublicCanvas": true,
+          "alphaRange": [
+            0,
+            153
+          ],
+          "publicContext": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        }
+      ]
+    },
+    "completeLocalEvidence": "docs/evidence/native-scroll-fidelity-master-2ba/layout-gutter-gradient-full-local.json",
+    "remaining": "Historical Firefox 146.0.1 full application, installed Safari 26.5.2 remote automation, and real physical iPhone unverified."
+  }
+}

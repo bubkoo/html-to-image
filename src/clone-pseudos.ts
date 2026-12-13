@@ -6,6 +6,15 @@ import { uuid, getStyleProperties } from './util.js'
 
 type Pseudo = ':before' | ':after'
 
+const generatedPseudoStyles = new WeakMap<Element, string | null>()
+
+export function isUnchangedPseudoStyle(element: Element) {
+  return (
+    generatedPseudoStyles.get(element) ===
+    readDOMProperty(element, 'textContent')
+  )
+}
+
 function formatCSSText(style: CSSStyleDeclaration) {
   const content = readDOMMethod(style, 'getPropertyValue')('content')
   return `${readDOMProperty(style, 'cssText')} content: '${content.replace(/'|"/g, '')}';`
@@ -87,6 +96,10 @@ function clonePseudoElement<T extends HTMLElement>(
     styleElement,
     'appendChild',
   )(getPseudoElementStyle(className, pseudo, style, selected))
+  generatedPseudoStyles.set(
+    styleElement,
+    readDOMProperty(styleElement, 'textContent'),
+  )
   readDOMMethod(clonedNode, 'appendChild')(styleElement)
   animationState?.rememberPseudo(
     clonedNode,

@@ -1,3 +1,4 @@
+import { serializeMaskRules } from './style-serialization.js'
 import {
   copyDOMCollection,
   hasDOMProperty,
@@ -13,24 +14,50 @@ import { getTask } from './task.js'
 import { isDataUrl, resourceToDataURL } from './dataurl.js'
 import { getMimeType } from './mimes.js'
 import { getSVGReference, svgNamespace } from './svg-references.js'
+import { isUnchangedPseudoStyle } from './clone-pseudos.js'
 
 async function embedProp(
   propName: string,
   style: CSSStyleDeclaration,
   baseURI: string,
   options: Options,
+  shorthand?: string,
 ) {
-  const propValue = readDOMMethod(style, 'getPropertyValue')(propName)
-  if (propValue) {
-    const cssString = await embedResources(propValue, baseURI, options)
-    readDOMMethod(style, 'setProperty')(
-      propName,
-      cssString,
-      readDOMMethod(style, 'getPropertyPriority')(propName),
-    )
-    return true
+  const value = readDOMMethod(style, 'getPropertyValue')
+  if (!value(propName) && shorthand) {
+    // A pending substitution, such as var(--image, url(...)), is exposed
+    // through the shorthand while its image longhand is still empty.
+    propName = shorthand
   }
-  return false
+  const before = value(propName)
+  if (!before) return false
+  const after = await embedResources(before, baseURI, options)
+  if (after === before) return false
+  const priority = readDOMMethod(style, 'getPropertyPriority')
+  const set = readDOMMethod(style, 'setProperty')
+  const border =
+    propName === 'mask' || propName === '-webkit-mask'
+      ? copyDOMCollection(style)
+          .filter((name) =>
+            /^(?:mask-border|-webkit-mask-box-image)(?:-|$)/.test(name),
+          )
+          .map((name) => ({
+            name,
+            value: value(name),
+            priority: priority(name),
+          }))
+      : []
+  set(propName, after, priority(propName))
+  // Writing an unexpanded mask can reset separately authored border values.
+  border.forEach((entry) => {
+    if (
+      entry.value &&
+      (value(entry.name) !== entry.value ||
+        priority(entry.name) !== entry.priority)
+    )
+      set(entry.name, entry.value, entry.priority)
+  })
+  return value(propName) !== before
 }
 
 async function embedBackground(
@@ -38,17 +65,45 @@ async function embedBackground(
   baseURI: string,
   options: Options,
 ) {
-  if (!style) return
-  ;(await embedProp('background', style, baseURI, options)) ||
-    (await embedProp('background-image', style, baseURI, options))
-  ;(await embedProp('mask', style, baseURI, options)) ||
-    (await embedProp('-webkit-mask', style, baseURI, options)) ||
-    (await embedProp('mask-image', style, baseURI, options)) ||
-    (await embedProp('-webkit-mask-image', style, baseURI, options))
+  if (!style) return false
+  // A shorthand write resets properties absent from its serialization. In
+  // particular mask resets mask-border, even when the URL did not change.
+  const background = await embedProp(
+    'background-image',
+    style,
+    baseURI,
+    options,
+    'background',
+  )
+  const mask = await embedProp('mask-image', style, baseURI, options, 'mask')
+  const webkitMask = await embedProp(
+    '-webkit-mask-image',
+    style,
+    baseURI,
+    options,
+    '-webkit-mask',
+  )
+  const border = await embedProp(
+    'mask-border-source',
+    style,
+    baseURI,
+    options,
+    'mask-border',
+  )
+  const webkitBorder = await embedProp(
+    '-webkit-mask-box-image-source',
+    style,
+    baseURI,
+    options,
+    '-webkit-mask-box-image',
+  )
+  return background || mask || webkitMask || border || webkitBorder
 }
 
 interface EmbedContext {
   parserDocument?: Document
+  root?: HTMLElement
+  hasStylesheets?: boolean
 }
 
 async function embedStyleRules(
@@ -89,9 +144,8 @@ async function embedStyleRules(
         copyDOMCollection(rules).map(async (rule) => {
           if (readDOMProperty(rule, 'type') === CSSRule.STYLE_RULE) {
             const style = readDOMProperty(rule as CSSStyleRule, 'style')
-            const before = readDOMProperty(style, 'cssText')
-            await embedBackground(style, baseURI, options)
-            changed = changed || before !== readDOMProperty(style, 'cssText')
+            changed =
+              (await embedBackground(style, baseURI, options)) || changed
           }
           if (hasDOMProperty('cssRules', rule)) {
             await visit(readDOMProperty(rule as CSSGroupingRule, 'cssRules'))
@@ -104,9 +158,7 @@ async function embedStyleRules(
       writeDOMProperty(
         node,
         'textContent',
-        copyDOMCollection(readDOMProperty(sheet, 'cssRules'))
-          .map((rule) => readDOMProperty(rule, 'cssText'))
-          .join('\n'),
+        serializeMaskRules(readDOMProperty(sheet, 'cssRules')),
       )
     }
   } finally {
@@ -119,18 +171,166 @@ async function embedStyleRules(
   }
 }
 
-async function embedImageNode<T extends HTMLElement | SVGImageElement>(
-  clonedNode: T,
-  options: Options,
+const responsiveImages = new WeakMap<
+  HTMLImageElement,
+  { url: string; inputs: string }
+>()
+
+function pictureSources(image: HTMLImageElement) {
+  const picture = readDOMProperty(image, 'parentElement')
+  const sources: HTMLSourceElement[] = []
+  if (!picture || !isInstanceOfElement(picture, HTMLPictureElement))
+    return sources
+  const children = copyDOMCollection(readDOMProperty(picture, 'children'))
+  if (
+    children.some(
+      (child) =>
+        child !== image && isInstanceOfElement(child, HTMLImageElement),
+    )
+  ) {
+    return undefined
+  }
+  for (let i = 0; i < children.length; i += 1) {
+    const child = children[i]
+    if (child === image) break
+    if (
+      isInstanceOfElement(child, HTMLSourceElement) &&
+      readDOMProperty(child, 'srcset')
+    ) {
+      sources.push(child)
+    }
+  }
+  return sources
+}
+
+function responsiveInputs(
+  image: HTMLImageElement,
+  sources: HTMLSourceElement[],
 ) {
-  const isImageElement = isInstanceOfElement(clonedNode, HTMLImageElement)
+  const imageAttribute = readDOMMethod(image, 'getAttribute')
+  return JSON.stringify([
+    readDOMProperty(image, 'baseURI'),
+    imageAttribute('src'),
+    imageAttribute('srcset'),
+    imageAttribute('sizes'),
+    sources.map((source) => {
+      const attribute = readDOMMethod(source, 'getAttribute')
+      return ['srcset', 'sizes', 'media', 'type'].map((name) => attribute(name))
+    }),
+  ])
+}
+
+export function rememberResponsiveImage(
+  source: HTMLImageElement,
+  copy: HTMLImageElement,
+  isRoot?: boolean,
+) {
+  const sources = pictureSources(source)
+  if (!sources) return
+  if (!sources.length && !readDOMProperty(source, 'srcset')) return
+  // The live image selects its candidate at the page's viewport and density.
+  // Save that choice before the clone hooks run.
+  const url = readDOMProperty(source, 'currentSrc')
+  if (!url) return
+  responsiveImages.set(copy, {
+    url,
+    inputs: responsiveInputs(copy, isRoot ? [] : sources),
+  })
+}
+
+const pixelSize = /^\d+(?:\.\d+)?px$/
+
+function hasFixedFillBox(image: HTMLImageElement) {
+  const value = readDOMMethod(
+    readDOMProperty(image, 'style'),
+    'getPropertyValue',
+  )
+  const animation = value('animation-name')
+  if (
+    value('object-fit') !== 'fill' ||
+    value('all') ||
+    (animation && animation !== 'none') ||
+    ['width', 'height'].some((name) => !pixelSize.test(value(name))) ||
+    ['inline-size', 'block-size'].some((name) => {
+      const size = value(name)
+      return size && !pixelSize.test(size)
+    })
+  ) {
+    return false
+  }
+  if (
+    ['width', 'height', 'inline-size', 'block-size'].some((name) => {
+      const min = value(`min-${name}`)
+      const max = value(`max-${name}`)
+      return (
+        (min && min !== 'auto' && !pixelSize.test(min)) ||
+        (max && max !== 'none' && !pixelSize.test(max))
+      )
+    })
+  ) {
+    return false
+  }
+
+  // In ordinary flow, the copied pixel width and height determine the box.
+  // Other layouts can still use intrinsic sizes to distribute space.
+  let parent = readDOMProperty(image, 'parentElement')
+  while (parent) {
+    const style = readDOMProperty(parent, 'style')
+    const display = style && readDOMProperty(style, 'display')
+    if (display !== 'contents')
+      return ['block', 'inline', 'inline-block', 'flow-root'].includes(display)
+    parent = readDOMProperty(parent, 'parentElement')
+  }
+  return true
+}
+
+function selectedImage(
+  image: HTMLImageElement,
+  options: Options,
+  context: EmbedContext,
+) {
+  const snapshot = responsiveImages.get(image)
+  if (!snapshot) return
+  responsiveImages.delete(image)
+  const { root } = context
+  // An asynchronous recovery callback can restyle sibling images after their
+  // resources were embedded, including changing object-fit.
+  if (!root || options.onImageErrorHandler || !hasFixedFillBox(image)) return
+  // The copy is inert. A stylesheet in the snapshot can override the copied
+  // box or object-fit when the browser paints the SVG.
+  context.hasStylesheets ??= Boolean(
+    copyDOMCollection(
+      readDOMMethod(
+        root,
+        'querySelectorAll',
+      )('style, link[rel~="stylesheet" i]'),
+    ).some((style) => !isUnchangedPseudoStyle(style)) ||
+    getTask(options)?.getClonedStyles(root).text,
+  )
+  if (context.hasStylesheets) return
+  const sources = pictureSources(image)
+  // A filter or clone transform may change the resource inputs. Keep those
+  // changes by using the ordinary embedding path for the transformed image.
+  if (!sources || snapshot.inputs !== responsiveInputs(image, sources)) return
+  return { url: snapshot.url, sources }
+}
+
+async function embedImageNode(
+  clonedNode: HTMLElement | SVGImageElement,
+  options: Options,
+  context: EmbedContext,
+) {
+  const image = isInstanceOfElement(clonedNode, HTMLImageElement)
+    ? clonedNode
+    : undefined
   const isSVGImage =
     isInstanceOfElement(clonedNode, SVGImageElement) ||
     (readDOMProperty(clonedNode, 'namespaceURI') === svgNamespace &&
       readDOMProperty(clonedNode, 'localName') === 'feImage')
-  if (!isImageElement && !isSVGImage) return
-  let url = isImageElement
-    ? readDOMProperty(clonedNode, 'src')
+  if (!image && !isSVGImage) return
+  const selection = image && selectedImage(image, options, context)
+  let url = image
+    ? selection?.url || readDOMProperty(image, 'src')
     : getSVGReference(clonedNode) || ''
   if (isSVGImage && !url) return
   if (!isDataUrl(url)) {
@@ -143,10 +343,14 @@ async function embedImageNode<T extends HTMLElement | SVGImageElement>(
   const dataURL = isDataUrl(url)
     ? url
     : await resourceToDataURL(url, getMimeType(url), options)
-  if (isImageElement) {
-    const image = clonedNode as HTMLImageElement
+  if (image) {
     writeDOMProperty(image, 'loading', 'eager')
     writeDOMProperty(image, 'srcset', '')
+    // The exported SVG has a different viewport. Keep its picture sources
+    // from selecting a different resource when the original choice is frozen.
+    selection?.sources.forEach((source) => {
+      writeDOMProperty(source, 'srcset', '')
+    })
     if (
       !readDocumentProperty(
         readDOMProperty(image, 'ownerDocument'),
@@ -162,25 +366,24 @@ async function embedImageNode<T extends HTMLElement | SVGImageElement>(
     await createImage(
       dataURL,
       options,
-      isImageElement &&
+      image &&
         readDocumentProperty(
-          readDOMProperty(clonedNode, 'ownerDocument'),
+          readDOMProperty(image, 'ownerDocument'),
           'defaultView',
         )
-        ? (clonedNode as HTMLImageElement)
+        ? image
         : undefined,
     )
   } catch (error) {
     getTask(options)?.check()
-    if (isImageElement)
-      writeDOMProperty(clonedNode as HTMLImageElement, 'src', '')
+    if (image) writeDOMProperty(image, 'src', '')
     if (options.onImageErrorHandler) {
       await options.onImageErrorHandler.call(clonedNode, new Event('error'))
       return
     }
     throw error
   }
-  if (!isImageElement) {
+  if (!image) {
     readDOMMethod(clonedNode, 'setAttribute')('href', dataURL)
     readDOMMethod(clonedNode, 'removeAttributeNS')(
       'http://www.w3.org/1999/xlink',
@@ -212,7 +415,7 @@ async function embedNode<T extends HTMLElement>(
       readDOMProperty(clonedNode, 'baseURI'),
       options,
     )
-    await embedImageNode(clonedNode, options)
+    await embedImageNode(clonedNode, options, context)
     await embedStyleRules(clonedNode, options, context)
     await embedChildren(clonedNode, options, context)
   }
@@ -222,7 +425,7 @@ export async function embedImages<T extends HTMLElement>(
   clonedNode: T,
   options: Options,
 ) {
-  await embedNode(clonedNode, options, {})
+  await embedNode(clonedNode, options, { root: clonedNode })
 }
 
 export async function embedClonedStyles(
