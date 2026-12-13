@@ -11,12 +11,13 @@ export function topLevelViewportMarkup(
   verticalOverflow,
   direction = 'rtl',
   hideScrollbars = false,
+  bodyOverflow = false,
 ) {
   const contentHeight = verticalOverflow ? 320 : 75
   const markerTop = verticalOverflow ? 103 : 40
   return `<!doctype html><html dir="${direction}"><meta charset="utf-8"><style>
-    html { overflow: auto; scrollbar-gutter: ${gutter}; ${hideScrollbars ? 'scrollbar-width: none;' : ''} }
-    body { margin: 7px; background: #ddee88; }
+    html { overflow: ${bodyOverflow ? 'visible' : 'auto'}; scrollbar-gutter: ${gutter}; ${hideScrollbars ? 'scrollbar-width: none;' : ''} }
+    body { margin: 7px; background: #ddee88; ${bodyOverflow ? 'overflow: auto;' : ''} }
     ::-webkit-scrollbar { width: 10px; height: 8px; }
     ::-webkit-scrollbar-button { display: none; }
     ::-webkit-scrollbar-track { background: #f1f1f1; }
