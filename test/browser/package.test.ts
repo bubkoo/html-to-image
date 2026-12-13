@@ -2892,12 +2892,12 @@ const documentViewportCases = [
         verticalOverflow: true,
         bodyOverflow: true,
       },
-      {
-        gutter: 'stable',
+      ...['stable', 'stable both-edges'].map((gutter) => ({
+        gutter,
         direction,
         verticalOverflow: false,
         bodyOverflow: true,
-      },
+      })),
     ]),
     ...['ltr', 'rtl'].flatMap((direction) =>
       ['stable', 'stable both-edges'].flatMap((gutter) =>
@@ -2928,9 +2928,8 @@ const documentViewportCases = [
       const webKitGutter =
         browserName === 'webkit' &&
         (gutter === 'stable' ||
-          (verticalOverflow
-            ? gutter === 'stable both-edges'
-            : gutter === 'auto'))
+          gutter === 'stable both-edges' ||
+          !verticalOverflow)
       const chromiumGutter =
         browserName === 'chromium' &&
         horizontalOverflow &&

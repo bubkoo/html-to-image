@@ -160,9 +160,7 @@ export function prepareDocumentViewport(
     ((width > clientWidth &&
       scrollHeight > clientHeight &&
       (noHorizontalRange || sameDirectionWithHorizontalScrollbar)) ||
-      (gutter === 'stable' &&
-        noVerticalRange &&
-        sameDirectionWithHorizontalScrollbar)) &&
+      (noVerticalRange && sameDirectionWithHorizontalScrollbar)) &&
     visualViewport &&
     readDOMProperty(visualViewport, 'scale') === 1 &&
     readDOMProperty(visualViewport, 'offsetLeft') === 0 &&
@@ -173,6 +171,7 @@ export function prepareDocumentViewport(
   const macWebKitBothEdges =
     macWebKitClassicViewport &&
     gutter === 'stable both-edges' &&
+    width > clientWidth &&
     (width - clientWidth) % 2 === 0
   // WebKit reports a zero inline origin even with gutters on both sides.
   // Each side reserves half the measured inline gap.
@@ -227,11 +226,11 @@ export function prepareDocumentViewport(
           gutter,
         }
       : undefined
-  // An occupied single WebKit gutter follows the ordinary scroll box.
-  // The RTL fixed viewport already offsets the fixed layer by the left gutter.
-  const macWebKitSingleGutter =
+  // A single inline gutter and an unreserved inline axis use the ordinary
+  // viewport. The RTL wrapper offsets the fixed layer by the left gutter.
+  const macWebKitOrdinaryGutter =
     macWebKitClassicViewport &&
-    gutter === 'stable' &&
+    (gutter === 'stable' || noVerticalRange) &&
     staticRoot &&
     (!bodyNeedsReset || (bodyX === 'auto' && bodyY === 'auto'))
   // With no occupied gutter the ordinary viewport also retains its geometry.
@@ -241,7 +240,7 @@ export function prepareDocumentViewport(
     !authorChangesClone &&
     initialLeft === 0 &&
     initialTop === 0 &&
-    (macWebKitSingleGutter ||
+    (macWebKitOrdinaryGutter ||
       (contentWidth === width &&
         clientWidth === width &&
         clientHeight === height))

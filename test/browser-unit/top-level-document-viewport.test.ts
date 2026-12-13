@@ -124,14 +124,15 @@ test
         ),
       ]),
       ...[
-        {},
-        { atInlineEnd: true },
-        { bodyOverflow: true },
+        ...['stable', 'stable both-edges'].flatMap((gutter) => [
+          { gutter },
+          { gutter, atInlineEnd: true },
+          { gutter, bodyOverflow: true },
+          { gutter, oppositeBodyDirection: true },
+        ]),
         { gutter: 'auto' },
-        { oppositeBodyDirection: true },
       ].map((variant) => ({
         direction,
-        gutter: 'stable',
         verticalOverflow: false,
         horizontalOverflow: true,
         atInlineEnd: false,
@@ -191,7 +192,12 @@ test
       if (!verticalOverflow) {
         expect(root.scrollWidth).toBe(457)
         expect(root.scrollHeight).toBe(112)
-        if (single && !oppositeBodyDirection && !bodyOverflow && !atInlineEnd)
+        if (
+          gutter !== 'auto' &&
+          !oppositeBodyDirection &&
+          !bodyOverflow &&
+          !atInlineEnd
+        )
           expect(await fixture.checkViewportCloneOverride(api, root)).toEqual({
             callbackSize: ['173px', '91px'],
             callbackPriority: 'important',
