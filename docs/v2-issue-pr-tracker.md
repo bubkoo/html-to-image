@@ -9,7 +9,7 @@
 ## 2026-12-14 原用例和桌面渲染复验
 
 - #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
-- 复验同时发现桌面 Safari 27.2 的普通线性渐变在默认 Canvas 解码中偏色。读回模式使原样 24 组对照中的 18 组失配全部归零，6 组纯色保持零差。源码和 ESM／UMD 的三引擎回归通过。普通渐变调整限桌面 Safari 27.2，既有 iPhone 和重复渐变条件沿用原路径。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
+- macOS WebKit 27.2 的默认 Canvas 解码会改变普通线性渐变颜色。读回模式使 24 组对照中的 18 组色差归零，6 组纯色保持零差。首轮主线 CI 在 Linux WebKit 复现根节点 **3,120**、嵌套节点 **2,200** 通道差异，源码和 ESM／UMD 一致。两个桌面环境共用读回路径，回归仍要求零差。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
 - [#409](https://github.com/bubkoo/html-to-image/pull/409) 的固定尺寸需求已有等价调用。使用 Stackticon 合入时的 BlockLoading、StackGroup、转换函数和实际 CommonJS 补丁，三个引擎的两种视口合计 60 份 PNG 均符合尺寸预期。原 1.11.11 和 V2 默认按有效 DPR 输出，旧补丁和 V2 的 `pixelRatio: 1` 均为 **700×260**。两条固定尺寸路径各自跨 DPR 逐像素一致，路径间仍有颜色差异。原报告的截图高度仍缺当时的设备与输入。[应用合入记录](https://github.com/msdio/stackticon/pull/122) · [尺寸和像素指纹](evidence/native-rendering-followup-f504f7e.json)
 - #674 的九个 HTTP 原始用例做了三引擎成对验证。把引用搬到图像模式会丢失原生绘制，独立同源 SVG 文档的变化也无法改写原实例。iPhone 的紫色回退仍需实际绘制信号。[实例归属证据](evidence/native-rendering-followup-f504f7e.json)
 - 当前主线 Firefox 的原动画与 SVG 源文档回收断言通过，三组组合动画的原生对照在 ESM／UMD 均零差。WebKit 的独立六对原生与库侧 iframe 都在三次 GC 后存活。#672 真机结果覆盖留白、阴影与遮罩。[当前基线与回收证据](evidence/native-rendering-followup-f504f7e.json)

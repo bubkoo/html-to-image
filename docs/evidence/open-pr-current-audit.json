@@ -3,7 +3,7 @@
   "runtimeBase": "132c38d186ac4debd9da164363a8bb8234f3c396",
   "scope": "The 28 original open PRs; #632/#633 merged with exact-source iPhone acceptance and remote/main checks passed. New scrollbar box dimension candidate has local regression evidence; remote/native pending. Not whole-issue completion.",
   "all28AccountedFor": true,
-  "oldPRClosureActions": 0,
+  "oldPRClosureActions": 2,
   "oldPRCommentActions": 0,
   "notACompletionAttestation": true,
   "entries": [
@@ -185,7 +185,7 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/574",
       "title": "build(deps-dev): bump rollup from 3.12.0 to 3.30.0",
       "reviewedHead": "8edd3595adb1f6df10cff4bce335ef0a3391fd37",
-      "observedState": "open",
+      "observedState": "closed",
       "requirement": "更新旧 Rollup 3.x 锁文件依赖",
       "disposition": "已被现行工具链替代，不移植旧锁",
       "evidence": [
@@ -242,7 +242,7 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/540",
       "title": "build(deps-dev): bump pbkdf2 from 3.1.2 to 3.1.3",
       "reviewedHead": "76805a80a7beddc0cf9d6fda0bd46dde9478c766",
-      "observedState": "open",
+      "observedState": "closed",
       "requirement": "旧锁中的 pbkdf2 3.1.2 升级",
       "disposition": "相关旧依赖已移除，不重新引入旧测试链",
       "evidence": [
@@ -1717,5 +1717,32 @@
     "masterBaseline": "f504f7ee4bc019be7f37a6e06af52982bf551b3f",
     "desktopGradientPatch": "d6c35a429a3daef2abc9f7d0c6a650411fad7e98",
     "evidence": "docs/evidence/native-rendering-followup-f504f7e.json"
+  },
+  "latestDependencyBranchCleanup": {
+    "beforeMaster": "2a8fcc762137cf76a9fac970036b722b0ae6b92b",
+    "remoteBranchCount": 3,
+    "openOriginalPRs": 25,
+    "closedUnmergedOriginalPRs": [
+      398,
+      540,
+      574
+    ],
+    "checkedOriginalPRHeads": 28,
+    "readbackSHA256": "6334abd2411850a097b67ae8de2c22c2e4b5546f6654091c0a7aed7494bea4f0",
+    "retiredBranches": [
+      {
+        "pr": 540,
+        "branch": "dependabot/npm_and_yarn/pbkdf2-3.1.3",
+        "head": "76805a80a7beddc0cf9d6fda0bd46dde9478c766",
+        "reason": "pbkdf2 has no entry in the current lockfile."
+      },
+      {
+        "pr": 574,
+        "branch": "dependabot/npm_and_yarn/rollup-3.30.0",
+        "head": "8edd3595adb1f6df10cff4bce335ef0a3391fd37",
+        "reason": "The active lockfile installs Rollup 4.67.4."
+      }
+    ],
+    "closureMechanism": "GitHub closed the two PRs when their superseded source branches were removed. The verified heads have local archive refs."
   }
 }

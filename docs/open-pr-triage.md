@@ -2,7 +2,7 @@
 
 ## 2026-12-14 主线结果与待验收项
 
-原始 28 项的 GitHub 提交和状态已逐项核对。27 项开放，#398 已关闭，有界真机验收记录见台账。各项的原需求、当前处置和剩余验收归入[逐项索引](open-pr-triage.md#2026-11-11-剩余-28-项的当前处置索引)。[远端回读](evidence/old-pr-current-readback-after679.json)
+原始 28 项的 GitHub 提交和状态已逐项核对。25 项开放，#398、#540、#574 已关闭。#540 的 pbkdf2 已退出当前安装树，#574 的 Rollup 3 已由 Rollup 4.67.4 取代。两条旧依赖分支清理后，远端剩主线、V1 归档和 #674。各项原需求和剩余验收见[逐项索引](open-pr-triage.md#2026-11-11-剩余-28-项的当前处置索引)。[远端回读和原提交](evidence/open-pr-current-audit.json)
 
 四组修复随 `eb0caa7` 一并进入主线。真实 iPhone Safari 完成 33 项，含原生像素、MP4 视频和实际 HTTP/CORS。Linux 合流检查覆盖 Chromium、Firefox、WebKit 的源码和构建包。[真机和合流记录](evidence/iphone-usb-master-20261214.json) · [合流 CI](https://github.com/bubkoo/html-to-image/actions/runs/49135913825)
 
@@ -18,7 +18,7 @@
 ## 2026-12-14 原用例和桌面渲染复验
 
 - #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。Chrome 158 的 HTML-in-Canvas 要求源节点位于目标 Canvas 内，另建的可绘制副本仍有三组各差 72 通道。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
-- 复验同时发现桌面 Safari 27.2 的普通线性渐变在默认 Canvas 解码中偏色。读回模式使原样 24 组对照中的 18 组失配全部归零，6 组纯色保持零差。源码和 ESM／UMD 的三引擎回归通过。普通渐变调整限桌面 Safari 27.2，既有 iPhone 和重复渐变条件沿用原路径。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
+- macOS WebKit 27.2 的默认 Canvas 解码会改变普通线性渐变颜色。读回模式使 24 组对照中的 18 组色差归零，6 组纯色保持零差。首轮主线 CI 在 Linux WebKit 复现根节点 **3,120**、嵌套节点 **2,200** 通道差异，源码和 ESM／UMD 一致。两个桌面环境共用读回路径，回归仍要求零差。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
 - [#409](https://github.com/bubkoo/html-to-image/pull/409) 的固定尺寸需求已有等价调用。使用 Stackticon 合入时的 BlockLoading、StackGroup、转换函数和实际 CommonJS 补丁，三个引擎的两种视口合计 60 份 PNG 均符合尺寸预期。原 1.11.11 和 V2 默认按有效 DPR 输出，旧补丁和 V2 的 `pixelRatio: 1` 均为 **700×260**。两条固定尺寸路径各自跨 DPR 逐像素一致，路径间仍有颜色差异。原报告的截图高度仍缺当时的设备与输入。[应用合入记录](https://github.com/msdio/stackticon/pull/122) · [尺寸和像素指纹](evidence/native-rendering-followup-f504f7e.json)
 - #674 的九个 HTTP 原始用例做了三引擎成对验证。把引用搬到图像模式会丢失原生绘制，独立同源 SVG 文档的变化也无法改写原实例。iPhone 的紫色回退仍需实际绘制信号。[实例归属证据](evidence/native-rendering-followup-f504f7e.json)
 - 当前主线 Firefox 的原动画与 SVG 源文档回收断言通过，三组组合动画的原生对照在 ESM／UMD 均零差。WebKit 的独立六对原生与库侧 iframe 都在三次 GC 后存活。#672 真机结果覆盖留白、阴影与遮罩。[当前基线与回收证据](evidence/native-rendering-followup-f504f7e.json)
@@ -355,7 +355,7 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 
 ## 2026-11-11 剩余 28 项的当前处置索引
 
-本轮重新核对全部 28 个旧 PR 的原需求、head 与现行代码/测试；锁文件项复核同一 head 的既有归档。下面是当前处置路径；完整 head、来源和边界见 [审计索引](evidence/open-pr-current-audit.json)。本轮 SVG 变换修复及真实字体新验收仍以候选的真机/远端记录为准；旧 PR 未被评论或关闭。“核心等价”不代表所有原应用或旧平台都已复测。
+本轮重新核对全部 28 个旧 PR 的原需求、head 与现行代码/测试；锁文件项复核同一 head 的既有归档。下面是当前处置路径；完整 head、来源和边界见 [审计索引](evidence/open-pr-current-audit.json)。本轮 SVG 变换修复及真实字体新验收仍以候选的真机/远端记录为准；页首跟踪旧 PR 的最新状态。表中的核心等价结论以各行注明的原应用和平台为范围。
 
 | PR | 原需求 / 当前处置 | 主要证据 | 未覆盖或待定条件 |
 | --- | --- | --- | --- |

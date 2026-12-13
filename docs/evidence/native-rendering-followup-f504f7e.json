@@ -749,5 +749,19 @@
     },
     "missingIfFirefoxDifferentialRecurs": "A present-master, same-host Firefox native-pass/held-fail replay and actual retained owner chain are missing.",
     "receiptSHA256": "88d1e1031056f3a2942ceb2c5d6b52fb3c2f49f6028e6dc1096f0e782ae4c0dc"
+  },
+  "desktopWebKitFollowup": {
+    "initialMaster": "2a8fcc762137cf76a9fac970036b722b0ae6b92b",
+    "initialCIFailure": "https://github.com/bubkoo/html-to-image/actions/runs/49142432196/job/151170222787",
+    "webkitGTKVersion": "27.2",
+    "outsideToleranceBefore": {
+      "linear-root": 3120,
+      "linear-nested": 2200
+    },
+    "sourceCoverageFailed": 2,
+    "builtESMAndUMDFailed": 4,
+    "sharedDesktopReadbackCommit": "56f5bbc59b769acccbc34cb94b85363ae62f2128",
+    "updatedUMDSHA256": "141d3fe582861b7a98ce811e5e1e623c3700ad64c36cb9505c4b69ff44acc926",
+    "scope": "非触控 WebKit 27.2 的普通线性渐变复用读回画布。原断言要求零通道差异。"
   }
 }
