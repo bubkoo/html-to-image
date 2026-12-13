@@ -1323,6 +1323,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'layer-new-rule16',
     'layer-unwrap',
     'layer-document-order',
+    'layer-embedded-mask',
     'late-layer',
     'shorthand-sides',
     'layered-shorthand-sides',
@@ -1388,6 +1389,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       )
       expect(result.sourceUnchanged).toBe(true)
       expect(result.differentChannels).toBe(0)
+      if (kind === 'layer-embedded-mask') expect(result.embeddedMask).toBe(true)
       if (kind.endsWith('shorthand-sides')) {
         expect(result, JSON.stringify(result.rows)).toMatchObject({
           rawStyleAtHook: true,

@@ -131,6 +131,7 @@ const cascadeCases = [
   'layer-new-rule16',
   'layer-unwrap',
   'layer-document-order',
+  'layer-embedded-mask',
   'unknown-style-attribute',
   'removed-style-new16',
   'late-layer',
@@ -151,6 +152,7 @@ cascadeCases.forEach((kind) => {
     )
     expect(result.sourceUnchanged).toBe(true)
     expect(result.rawStyleAtHook).toBe(true)
+    if (kind === 'layer-embedded-mask') expect(result.embeddedMask).toBe(true)
     if (kind === 'comments-uri') {
       expect(result.hasPrivateMath).toBe(true)
       expect(result.unrelatedBytesPreserved).toBe(true)

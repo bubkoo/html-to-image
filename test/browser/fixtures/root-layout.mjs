@@ -381,6 +381,7 @@ export const rootMarginCascadeCases = [
   'layer-new-rule16',
   'layer-unwrap',
   'layer-document-order',
+  'layer-embedded-mask',
   'unknown-style-attribute',
   'removed-style-new16',
   'late-layer',
@@ -417,7 +418,21 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
   const sourceStyle = document.createElement('style')
   const a = `#${root.id}.a`,
     b = `#${root.id}.b`
+  const maskWidth = 112
+  const maskURL =
+    kind === 'layer-embedded-mask'
+      ? URL.createObjectURL(
+          new Blob(
+            [
+              `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80"><rect width="${maskWidth}" height="80"/></svg>`,
+            ],
+            { type: 'image/svg+xml' },
+          ),
+        )
+      : undefined
   let css = `${b}{margin:24px!important}#${root.id}.red{color:red}`
+  if (maskURL)
+    css = `@layer source{${b}{margin:24px!important;mask:url("${maskURL}") no-repeat left top / 160px 80px}#${root.id}.red{color:red}}`
   if (kind === 'comments-uri')
     css = `${b}{margin:24px!important;${marginUnrelated}}#${root.id}.red{color:red}`
   if (kind === 'loser-winner')
@@ -520,6 +535,7 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
     expected.className = ''
     expected.querySelectorAll('style,input').forEach((node) => node.remove())
     expected.style.margin = expectedMargin + 'px'
+    if (maskURL) expected.style.clipPath = `inset(0 ${160 - maskWidth}px 0 0)`
     if (kind === 'child-shorthand')
       expected.querySelector('div').style.margin = '0px 24px 24px'
     if (kind === 'non-target-insert') {
@@ -544,7 +560,7 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
     if (kind === 'initially-unmatched') copy.className = 'new'
     baselineMargin = copy.style.margin
     rawStyleAtHook = copy.querySelector('style').textContent === css
-    if (kind === 'color-only' || kind === 'mixed-normal-important')
+    if (kind === 'color-only' || kind === 'mixed-normal-important' || maskURL)
       copy.className += ' red'
     if (
       kind === 'loser-winner' ||
@@ -633,7 +649,11 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
         for (let x = 0; x < actual.width; x += 1) {
           if (
             actual.data[4 * (y * actual.width + x) + 3] !==
-            (x < expectedMargin || y < expectedMargin ? 0 : 255)
+            (x < expectedMargin ||
+            y < expectedMargin ||
+            (maskURL && x >= expectedMargin + maskWidth)
+              ? 0
+              : 255)
           )
             count += 1
         }
@@ -659,6 +679,9 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
           : undefined,
       rawStyleAtHook,
       baselineMargin,
+      embeddedMask: maskURL
+        ? !decodeURIComponent(svg.slice(svg.indexOf(',') + 1)).includes(maskURL)
+        : undefined,
       hasPrivateMath: decodeURIComponent(
         svg.slice(svg.indexOf(',') + 1),
       ).includes('--hti-'),
@@ -704,6 +727,7 @@ export async function checkRootMarginCascade(api, kind, readNative, record) {
   } finally {
     capture?.dispose()
     renderer.dispose()
+    if (maskURL) URL.revokeObjectURL(maskURL)
     externalLayerOrder?.remove()
     scene.remove()
   }
