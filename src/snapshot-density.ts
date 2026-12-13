@@ -140,6 +140,7 @@ function hasStableRasterGeometry(
   transparent: boolean,
   requireFractionalGeometry: boolean,
   videoFrame?: HTMLImageElement,
+  allowRoundedVideo = false,
 ) {
   const rootImage = root.localName === 'img'
   if (
@@ -256,7 +257,7 @@ function hasStableRasterGeometry(
             !/^(?:0(?:px|%)?\s*)*$/.test(value(name)) &&
             !(
               transparent &&
-              node !== videoFrame &&
+              (node !== videoFrame || allowRoundedVideo) &&
               index > 0 &&
               radiusPixels.test(value(name))
             )) ||
@@ -342,6 +343,13 @@ export function canScaleSnapshot(
   videoFrame?: HTMLImageElement,
 ) {
   return hasStableRasterGeometry(root, rulesSafe, transparent, true, videoFrame)
+}
+
+export function canReframeVideoSnapshot(
+  root: HTMLElement,
+  videoFrame: HTMLImageElement,
+) {
+  return hasStableRasterGeometry(root, true, true, false, videoFrame, true)
 }
 
 function isStillBitmap(source: string) {

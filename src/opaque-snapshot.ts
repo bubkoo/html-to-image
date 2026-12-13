@@ -4,6 +4,7 @@ import {
   safeInsetShadowRules,
 } from './inset-shadow-snapshot.js'
 import {
+  canReframeVideoSnapshot,
   canScaleEmbeddedImage,
   canScaleSnapshot,
   hasRoundedSolidFills,
@@ -11,6 +12,10 @@ import {
 } from './snapshot-density.js'
 import { supportedSafari272 } from './webkit-fractional-grid.js'
 import { matchVideoRaster, type VideoRaster } from './webkit-video-raster.js'
+import {
+  firefoxVideoDestination,
+  type FirefoxVideoFrame,
+} from './firefox-video-raster.js'
 
 const htmlNS = 'http://www.w3.org/1999/xhtml'
 const svgNS = 'http://www.w3.org/2000/svg'
@@ -368,6 +373,45 @@ export function isOpaqueSnapshot(
   return !!svg && inspectOpaqueSnapshot(svg, width, height)
 }
 
+function reframeFirefoxVideo(
+  svg: Element,
+  frame: FirefoxVideoFrame,
+  width: number,
+  height: number,
+) {
+  const contents = viewportContents(svg, width, height)
+  if (
+    !contents ||
+    contents.root.localName !== 'div' ||
+    svg.children.length !== 1
+  )
+    return false
+  const { root } = contents
+  const dest = firefoxVideoDestination(root, frame)
+  if (
+    !dest ||
+    !coversViewport(root, width, height) ||
+    !canReframeVideoSnapshot(root, dest.image)
+  )
+    return false
+
+  // Gecko's replaced image uses object-position as its sampling anchor. Give
+  // the decoded frame the video's explicit destination and clip separately.
+  const owner = svg.ownerDocument
+  const clip = owner.createElementNS(htmlNS, 'div') as HTMLDivElement
+  clip.setAttribute('style', dest.image.getAttribute('style') || '')
+  clip.style.setProperty('overflow', 'hidden')
+  const image = owner.createElementNS(htmlNS, 'img') as HTMLImageElement
+  image.setAttribute('src', frame.source)
+  image.setAttribute('decoding', 'sync')
+  image.style.cssText =
+    `position:absolute;display:block;left:${dest.left}px;top:${dest.top}px;` +
+    `width:${dest.width}px;height:${dest.height}px;object-fit:fill;object-position:50% 50%`
+  clip.append(image)
+  root.replaceChild(clip, dest.image)
+  return true
+}
+
 /** Reuse the coverage parser; retain only the serialized private image. */
 export function prepareRasterSnapshot(
   source: string,
@@ -380,6 +424,7 @@ export function prepareRasterSnapshot(
   fillScaledViewport = false,
   videoViewport?: { width: number; height: number },
   videoRaster?: VideoRaster,
+  firefoxVideoFrame?: FirefoxVideoFrame,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
@@ -563,6 +608,26 @@ export function prepareRasterSnapshot(
       svg.setAttribute('preserveAspectRatio', 'none')
     }
     normalizeRaster = true
+  }
+  if (
+    svg &&
+    firefoxVideoFrame &&
+    !normalizeRaster &&
+    !fillScaledViewport &&
+    !videoViewport &&
+    document.visibilityState === 'visible' &&
+    window.devicePixelRatio === pixelRatio
+  ) {
+    try {
+      normalizeRaster = reframeFirefoxVideo(
+        svg,
+        firefoxVideoFrame,
+        width,
+        height,
+      )
+    } catch {
+      // A failed private conversion leaves the captured SVG usable.
+    }
   }
   if (svg && normalizeRaster) {
     try {

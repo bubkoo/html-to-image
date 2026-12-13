@@ -54,6 +54,22 @@ test.each(['empty', 'selected', 'play-pause'])(
   },
 )
 
+test('renders a Firefox video destination without waiting for a pixel-grid observation', async () => {
+  const url = '/test/browser/fixtures/firefox-video-raster.mjs'
+  const { checkFirefoxVideoRaster, checkFirefoxVideoRasterRows } = await import(
+    /* @vite-ignore */ url
+  )
+  const rows = await checkFirefoxVideoRaster(
+    { createRenderer },
+    '/base/test/resources/video/flower',
+    (id: string) => commands.screenshotScrollSource('#' + id),
+  )
+  checkFirefoxVideoRasterRows(
+    rows,
+    server.browser === 'firefox' && navigator.platform.startsWith('Mac'),
+  )
+})
+
 test('a video frame keeps its intrinsic aspect ratio inside object-fit: contain', async () => {
   const root = document.createElement('div')
   root.style.cssText = 'width:240px;height:160px'

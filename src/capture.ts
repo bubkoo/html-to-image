@@ -12,6 +12,10 @@ import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
 import { prepareRasterSnapshot } from './opaque-snapshot.js'
 import {
+  observeFirefoxVideo,
+  type FirefoxVideoFrame,
+} from './firefox-video-raster.js'
+import {
   selectVideoRaster,
   takeVideoRaster,
   type VideoRaster,
@@ -66,6 +70,7 @@ export async function createCapture(
   release: () => void = () => {},
 ): Promise<Capture> {
   let rootLayout: RootLayoutPlan | undefined
+  let firefoxVideo: ReturnType<typeof observeFirefoxVideo>
   try {
     return await task.run(async () => {
       const source = node as HTMLElement
@@ -101,6 +106,14 @@ export async function createCapture(
 
       task.stage('clone')
       selectVideoRaster(source, options, width, height, nativeRatio, pixelRatio)
+      if (html && !viewport && canvasWidth === width && canvasHeight === height)
+        firefoxVideo = observeFirefoxVideo(
+          source,
+          task,
+          width,
+          height,
+          pixelRatio,
+        )
       rootLayout = html ? prepareRootLayout(source, viewport) : undefined
       const root = (await cloneNode(
         source,
@@ -110,6 +123,7 @@ export async function createCapture(
         undefined,
         rootLayout,
       ))!
+      firefoxVideo?.rememberClone(root)
       // Retain the inert document across async resource work. WebKit can lose
       // a detached copy's document/base URL when only its nodes remain alive.
       const cloneDocument = readDOMProperty(root, 'ownerDocument')
@@ -148,6 +162,8 @@ export async function createCapture(
         plugins.some(({ transformClone }) => transformClone) ||
         Object.keys(options.style || {}).length,
       )
+      const firefoxVideoFrame = firefoxVideo?.finish(root)
+      firefoxVideo = undefined
       const svg = await nodeToDataURL(
         wrapDocumentViewport(root, viewport),
         width,
@@ -174,6 +190,7 @@ export async function createCapture(
             : dimensions.legacyVideoViewport,
           insetScrollbarShadow: styles.insetScrollbarShadow,
           videoRaster: takeVideoRaster(options),
+          firefoxVideoFrame,
         },
         options,
         task,
@@ -185,6 +202,7 @@ export async function createCapture(
     release()
     throw error
   } finally {
+    firefoxVideo?.stop()
     takeVideoRaster(options)
     disposeMarginCascade(rootLayout?.cascade)
     disposeContentVisibility(rootLayout?.visibility)
@@ -202,6 +220,7 @@ interface Snapshot {
   readonly legacyVideoViewport?: { width: number; height: number }
   readonly insetScrollbarShadow: boolean
   readonly videoRaster?: VideoRaster
+  readonly firefoxVideoFrame?: FirefoxVideoFrame
 }
 
 function fromSnapshot(
@@ -223,6 +242,7 @@ function fromSnapshot(
   } = snapshot
   let svg: string | null = snapshot.svg
   let videoRaster = snapshot.videoRaster
+  let firefoxVideoFrame = snapshot.firefoxVideoFrame
   // The snapshot retains serialized content, never the live source tree.
   let raster: Promise<HTMLCanvasElement> | undefined
   let disposed = false
@@ -284,8 +304,10 @@ function fromSnapshot(
           fillScaledViewport,
           videoViewport,
           autoScaled ? undefined : videoRaster,
+          autoScaled ? undefined : firefoxVideoFrame,
         )
         videoRaster = undefined
+        firefoxVideoFrame = undefined
         const rasterSource =
           prepared.denseSource && (await useWebKitGrid(nativeRatio)) === true
             ? prepared.denseSource
@@ -439,6 +461,7 @@ function fromSnapshot(
       disposed = true
       svg = null
       videoRaster = undefined
+      firefoxVideoFrame = undefined
       raster = undefined
       task.dispose()
       release()

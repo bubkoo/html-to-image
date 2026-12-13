@@ -71,6 +71,57 @@ import { readFile } from 'node:fs/promises'
   })
 })
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} exports Firefox video with an optional pixel-grid observation`, async ({
+    page,
+    browserName,
+  }) => {
+    await page.route(
+      /\/test\/browser\/firefox-video\.(webm|mp4)$/,
+      async (route) => {
+        const extension = route.request().url().split('.').pop()
+        await route.fulfill({
+          body: await readFile(`test/resources/video/flower.${extension}`),
+          contentType: `video/${extension}`,
+        })
+      },
+    )
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('screenshotFirefoxVideo', async (id: string) =>
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    const compatible =
+      browserName === 'firefox' && process.platform === 'darwin'
+    await page.evaluate(
+      async ({ format, compatible }) => {
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+          screenshotFirefoxVideo: (id: string) => Promise<string>
+        }
+        const endpoint = '/es/index.js'
+        const client =
+          format === 'ESM'
+            ? await import(/* @vite-ignore */ endpoint)
+            : browser.htmlToImage
+        const fixturePath = '/test/browser/fixtures/firefox-video-raster.mjs'
+        const { checkFirefoxVideoRaster, checkFirefoxVideoRasterRows } =
+          await import(/* @vite-ignore */ fixturePath)
+        const rows = await checkFirefoxVideoRaster(
+          client,
+          '/test/browser/firefox-video',
+          browser.screenshotFirefoxVideo,
+        )
+        checkFirefoxVideoRasterRows(rows, compatible)
+      },
+      { format, compatible },
+    )
+  })
+})
+
 test.describe('Video raster at native DPR2', () => {
   test.use({ deviceScaleFactor: 2 })
   ;(['ESM', 'UMD'] as const).forEach((format) => {
