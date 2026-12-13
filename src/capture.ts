@@ -190,7 +190,16 @@ function fromSnapshot(
   task: CaptureTask,
   release: () => void,
 ): Capture {
-  const { width, height, canvasWidth, canvasHeight, pixelRatio } = snapshot
+  // Copy the render settings so clearing svg can release the serialized image.
+  const {
+    width,
+    height,
+    canvasWidth,
+    canvasHeight,
+    pixelRatio,
+    nativeRatio,
+    insetScrollbarShadow,
+  } = snapshot
   let svg: string | null = snapshot.svg
   // The snapshot retains serialized content, never the live source tree.
   let raster: Promise<HTMLCanvasElement> | undefined
@@ -228,16 +237,16 @@ function fromSnapshot(
           pixelRatio,
           canvasWidth,
           canvasHeight,
-          snapshot.nativeRatio,
+          nativeRatio,
           fillScaledViewport,
         )
         const rasterSource =
           prepared.denseSource &&
-          (await useWebKitGrid(snapshot.nativeRatio)) === true
+          (await useWebKitGrid(nativeRatio)) === true
             ? prepared.denseSource
             : prepared.source
         const useScrollbarReadback =
-          snapshot.insetScrollbarShadow &&
+          insetScrollbarShadow &&
           supportsScrollbarReadback() &&
           !options.backgroundColor &&
           rasterSource === source &&
