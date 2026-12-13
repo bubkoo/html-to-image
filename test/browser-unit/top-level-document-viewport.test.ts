@@ -99,18 +99,20 @@ test
   .each(
     ['ltr', 'rtl'].flatMap((direction) => [
       ...['stable', 'stable both-edges'].flatMap((gutter) => [
-        ...[
-          { atInlineEnd: false, bodyOverflow: false },
-          { atInlineEnd: true, bodyOverflow: false },
-          { atInlineEnd: false, bodyOverflow: true },
-        ].map((scroll) => ({
-          direction,
-          gutter,
-          verticalOverflow: true,
-          horizontalOverflow: true,
-          oppositeBodyDirection: false,
-          ...scroll,
-        })),
+        ...[false, true].flatMap((oppositeBodyDirection) =>
+          [
+            { atInlineEnd: false, bodyOverflow: false },
+            { atInlineEnd: true, bodyOverflow: false },
+            { atInlineEnd: false, bodyOverflow: true },
+          ].map((scroll) => ({
+            direction,
+            gutter,
+            verticalOverflow: true,
+            horizontalOverflow: true,
+            oppositeBodyDirection,
+            ...scroll,
+          })),
+        ),
         ...[false, true].flatMap((bodyOverflow) =>
           [false, true].map((oppositeBodyDirection) => ({
             direction,
@@ -130,7 +132,6 @@ test
           { gutter, bodyOverflow: true },
           { gutter, oppositeBodyDirection: true },
           { gutter, oppositeBodyDirection: true, horizontalOverflow: false },
-          { gutter, oppositeBodyDirection: true, verticalOverflow: true },
         ]),
         { gutter: 'auto' },
       ].map((variant) => ({
@@ -175,7 +176,7 @@ test
       popup.document.close()
       const root = popup.document.documentElement
       const horizontalOffset =
-        !verticalOverflow && atInlineEnd
+        atInlineEnd && (!verticalOverflow || oppositeBodyDirection)
           ? (direction === 'rtl' ? -1 : 1) *
             (root.scrollWidth - root.clientWidth)
           : undefined
@@ -194,20 +195,19 @@ test
       if (!verticalOverflow) {
         expect(root.scrollWidth).toBe(horizontalOverflow ? 457 : 240)
         expect(root.scrollHeight).toBe(root.clientHeight)
-        if (
-          gutter !== 'auto' &&
-          horizontalOverflow &&
-          !bodyOverflow &&
-          !atInlineEnd
-        )
-          expect(await fixture.checkViewportCloneOverride(api, root)).toEqual({
-            callbackSize: ['173px', '91px'],
-            callbackPriority: 'important',
-            viewport: ['240', '112'],
-          })
       }
-      const mixedBothAxes =
-        verticalOverflow && horizontalOverflow && oppositeBodyDirection
+      if (
+        gutter !== 'auto' &&
+        horizontalOverflow &&
+        !bodyOverflow &&
+        !atInlineEnd &&
+        (!verticalOverflow || oppositeBodyDirection)
+      )
+        expect(await fixture.checkViewportCloneOverride(api, root)).toEqual({
+          callbackSize: ['173px', '91px'],
+          callbackPriority: 'important',
+          viewport: [String(root.clientWidth), String(root.clientHeight)],
+        })
       const png = await commands.topLevelViewport(name)
       expect(
         await fixture.compareTopLevelViewport(
@@ -217,10 +217,8 @@ test
           !verticalOverflow || (single && direction === 'ltr') ? 0 : 10,
         ),
       ).toEqual({
-        size: mixedBothAxes
-          ? [root.clientWidth, root.clientHeight]
-          : [240, 120],
-        differentChannels: mixedBothAxes ? null : 0,
+        size: [240, 120],
+        differentChannels: 0,
         sourceUnchanged: true,
       })
     } finally {

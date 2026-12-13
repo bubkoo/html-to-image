@@ -63,7 +63,11 @@ export async function scrollTopLevelViewport(
   const rtl = root.dir === 'rtl'
   const offsetX = atInlineEnd ? (rtl ? 0 : 100000) : rtl ? -45 : 45
   const scrollX = horizontalOverflow ? (horizontalOffset ?? offsetX) : 0
-  const scrollY = verticalOverflow ? (atInlineEnd ? 100000 : 55) : 0
+  const scrollY = verticalOverflow
+    ? atInlineEnd
+      ? root.scrollHeight - root.clientHeight
+      : 55
+    : 0
   view.scrollTo(scrollX, scrollY)
   await new Promise((resolve) =>
     view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)),

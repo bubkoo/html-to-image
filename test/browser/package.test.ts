@@ -2916,7 +2916,16 @@ const documentViewportCases = [
         { gutter: 'stable' },
         { gutter: 'stable both-edges' },
         { gutter: 'stable', horizontalOverflow: false },
-        { gutter: 'stable both-edges', verticalOverflow: true },
+        {
+          gutter: 'stable',
+          verticalOverflow: true,
+          bodyOverflow: direction === 'rtl',
+        },
+        {
+          gutter: 'stable both-edges',
+          verticalOverflow: true,
+          bodyOverflow: direction === 'rtl',
+        },
       ].map((variant) => ({
         direction,
         verticalOverflow: false,
@@ -3040,13 +3049,9 @@ const documentViewportCases = [
           contentOnly: webKitGutter ? contentLeft : false,
         },
       )
-      const mixedBothAxes =
-        verticalOverflow && horizontalOverflow && oppositeBodyDirection
       expect(result).toEqual({
-        size: mixedBothAxes
-          ? [gutter === 'stable' ? 230 : 220, 112]
-          : [240, 120],
-        differentChannels: mixedBothAxes ? null : 0,
+        size: [240, 120],
+        differentChannels: 0,
         sourceUnchanged: true,
       })
     })

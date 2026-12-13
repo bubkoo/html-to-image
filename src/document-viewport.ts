@@ -157,8 +157,7 @@ export function prepareDocumentViewport(
     contentWidth === clientWidth &&
     ((width > clientWidth &&
       scrollHeight > clientHeight &&
-      (noHorizontalRange ||
-        (hasHorizontalScrollbar && bodyValue('direction') === direction))) ||
+      (noHorizontalRange || hasHorizontalScrollbar)) ||
       (noVerticalRange && hasHorizontalScrollbar)) &&
     visualViewport &&
     readDOMProperty(visualViewport, 'scale') === 1 &&
