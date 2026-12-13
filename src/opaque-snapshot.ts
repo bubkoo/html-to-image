@@ -498,6 +498,12 @@ export function prepareRasterSnapshot(
     coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
+  const boundedPhase = (phase?: EmbeddedImagePhase) =>
+    phase &&
+    fitsNativeViewport(
+      nativeWidth + (phase.x ? 2 : 0),
+      nativeHeight + (phase.y ? 2 : 0),
+    )
   const scaleViewport = (
     svg: Element,
     foreign: Element,
@@ -517,7 +523,9 @@ export function prepareRasterSnapshot(
       root.style.setProperty('margin-top', `${phase.y / nativeRatio}px`)
     }
     root.style.setProperty('zoom', String(nativeRatio))
-    return serialize(svg)
+    const serialized = serialize(svg)
+    if (phase) denseCrop = { x: Math.round(phase.x), y: Math.round(phase.y) }
+    return serialized
   }
   let readFrequently =
     !!svg &&
@@ -552,6 +560,8 @@ export function prepareRasterSnapshot(
             !canScaleSnapshot(root, densityRulesSafe, transparent, videoFrame)
           )
             return
+          const phase = videoFrame && videoRaster?.phase
+          if (phase && !boundedPhase(phase)) return
           if (videoFrame && videoRaster) {
             videoFrame.setAttribute('src', videoRaster.bitmap)
             videoFrame.style.setProperty('object-fit', 'fill')
@@ -561,6 +571,7 @@ export function prepareRasterSnapshot(
             svg,
             svg.querySelector('foreignObject')!,
             root,
+            phase,
           )
         }
       : undefined,
@@ -598,18 +609,14 @@ export function prepareRasterSnapshot(
         'src',
         bitmapSource.replace(/;base64,/i, ';hti-device-grid=1;base64,'),
       )
-      const phase =
-        embeddedImagePhase &&
-        fitsNativeViewport(
-          nativeWidth + (embeddedImagePhase.x ? 2 : 0),
-          nativeHeight + (embeddedImagePhase.y ? 2 : 0),
-        )
-          ? embeddedImagePhase
-          : undefined
       // Position the image during layout so WebKit snaps it at the source
       // phase, then crop the private viewport back to the public bitmap size.
-      if (phase) denseCrop = { x: Math.round(phase.x), y: Math.round(phase.y) }
-      denseSource = scaleViewport(svg, contents.foreign, contents.root, phase)
+      denseSource = scaleViewport(
+        svg,
+        contents.foreign,
+        contents.root,
+        boundedPhase(embeddedImagePhase) ? embeddedImagePhase : undefined,
+      )
     }
   }
   if (

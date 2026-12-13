@@ -140,21 +140,23 @@ test.describe('Video raster at native DPR2', () => {
         },
       )
       await page.goto('/test/browser/umd.html')
+      await page.locator('#capture').evaluate((node) => node.remove())
       if (format === 'UMD')
         await page.addScriptTag({ url: '/dist/html-to-image.js' })
       const nativeDesktop =
         browserName === 'webkit' && process.platform === 'darwin'
-      await page.exposeFunction('readNativeVideoGrid', async (id: string) =>
+      await page.exposeFunction('readNativeVideoGrid', async () =>
         (
-          await page
-            .locator('#' + id)
-            .screenshot({ scale: 'device', omitBackground: nativeDesktop })
+          await page.screenshot({
+            scale: 'device',
+            omitBackground: nativeDesktop,
+          })
         ).toString('base64'),
       )
       const rows = await page.evaluate(async (format) => {
         const browser = window as typeof window & {
           htmlToImage: typeof import('../../src')
-          readNativeVideoGrid: (id: string) => Promise<string>
+          readNativeVideoGrid: () => Promise<string>
         }
         const endpoint = '/es/index.js'
         const api =
@@ -177,6 +179,8 @@ test.describe('Video raster at native DPR2', () => {
         'contain',
         'fill',
         'transparent',
+        'fractional-root-origin',
+        'fractional-root-contain',
       ]
       for (let index = 0; index < rows.length; index += 1) {
         const row = rows[index]
@@ -184,6 +188,7 @@ test.describe('Video raster at native DPR2', () => {
           unchanged: true,
           unchangedMedia: true,
           fullFrame: true,
+          insetsPreserved: true,
         })
         expect(row.publicGeometry, row.name).toEqual([
           '0 0 240 170',

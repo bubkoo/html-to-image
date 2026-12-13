@@ -5,8 +5,12 @@ import {
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod } from './document.js'
+import { elementProperty, nodeProperty, nodeRoot } from './style-parent.js'
 import type { Options } from './types.js'
-import { supportedSafari272 } from './webkit-fractional-grid.js'
+import {
+  supportedSafari272,
+  type EmbeddedImagePhase,
+} from './webkit-fractional-grid.js'
 
 const properties = [
   'width',
@@ -24,6 +28,7 @@ export interface VideoRaster {
   source: string
   bitmap: string
   geometry: readonly string[]
+  phase?: EmbeddedImagePhase
 }
 
 interface VideoRasterCapture {
@@ -84,6 +89,59 @@ function ordinaryVideoPaint(value: (name: string) => string) {
     ['', 'none'].includes(value('object-view-box')) &&
     ['', 'auto'].includes(value('image-rendering'))
   )
+}
+
+function videoRootPhase(root: HTMLElement, rect: DOMRect, options: Options) {
+  const viewport = window.visualViewport
+  if (
+    options.filter ||
+    options.plugins?.length ||
+    nodeRoot(root) !== document ||
+    window !== window.top ||
+    window.scrollX !== 0 ||
+    window.scrollY !== 0 ||
+    !viewport ||
+    viewport.scale !== 1 ||
+    viewport.offsetLeft !== 0 ||
+    viewport.offsetTop !== 0 ||
+    rect.left < 0 ||
+    rect.top < 0 ||
+    rect.right > viewport.width ||
+    rect.bottom > viewport.height
+  )
+    return
+
+  const getStyle = readDOMMethod(window, 'getComputedStyle')
+  for (
+    let ancestor: Element | null = root;
+    ancestor;
+    ancestor = nodeProperty(ancestor, 'parentElement')
+  ) {
+    const value = readDOMMethod(getStyle(ancestor), 'getPropertyValue')
+    if (
+      elementProperty(ancestor, 'assignedSlot') ||
+      elementProperty(ancestor, 'namespaceURI') !==
+        'http://www.w3.org/1999/xhtml' ||
+      [
+        'transform',
+        'translate',
+        'scale',
+        'rotate',
+        'perspective',
+        'offset-path',
+        'clip-path',
+      ].some((name) => !['', 'none'].includes(value(name))) ||
+      !['', 'auto'].includes(value('clip')) ||
+      !['', '1', 'normal'].includes(value('zoom')) ||
+      (ancestor !== root &&
+        ['overflow-x', 'overflow-y'].some((name) => value(name) !== 'visible'))
+    )
+      return
+  }
+  return {
+    x: (rect.left * density) % 1,
+    y: (rect.top * density) % 1,
+  }
 }
 
 export function freezeVideoRaster(
@@ -148,7 +206,7 @@ export function freezeVideoRaster(
       height * density > 2048 ||
       width * height * density * density > 1024 * 1024 ||
       [width, height, x, y].every(Number.isInteger) ||
-      ![width, height, left, top, x, y].every((axis) =>
+      ![width, height, left, top].every((axis) =>
         Number.isInteger(axis * density),
       ) ||
       rect.width !== width ||
@@ -157,6 +215,22 @@ export function freezeVideoRaster(
       top - viewport.top !== y
     )
       return
+
+    // The video's visible edges are aligned in the source viewport, even if
+    // left/top are fractional in its containing block. Reproduce that block's
+    // layout phase before painting the pre-rasterized frame.
+    let phase: EmbeddedImagePhase | undefined
+    if (![x, y].every((axis) => Number.isInteger(axis * density))) {
+      if (
+        x < 0 ||
+        y < 0 ||
+        x + width > viewport.width ||
+        y + height > viewport.height
+      )
+        return
+      phase = videoRootPhase(root, viewport, options)
+      if (!phase) return
+    }
 
     const horizontalAlignment = Number(alignment[1]) / 100
     const verticalAlignment = Number(alignment[2]) / 100
@@ -194,7 +268,7 @@ export function freezeVideoRaster(
     ctx.drawImage(video, snapX, snapY, snapWidth, snapHeight)
     const bitmap = readDOMMethod(canvas, 'toDataURL')()
     if (bitmap.startsWith('data:image/png;'))
-      candidate.raster = { source, bitmap, geometry }
+      candidate.raster = { source, bitmap, geometry, phase }
   } catch {
     // Optional private pre-rasterization can fall back to the ordinary frame.
   }
