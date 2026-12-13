@@ -25,8 +25,9 @@
         1616
       ]
     ],
-    "bothDrawCallsDecodeWholeSVG": true,
-    "allEngineFrameBoundaryColorControlsPassed": true
+    "allEngineFrameBoundaryColorControlsPassed": true,
+    "bothDrawCallsUseFullSVGDimensions": true,
+    "loadScope": "One complete SVG image is loaded and reused for both draws. Natural dimensions and process RSS do not identify the renderer’s internal allocation."
   },
   "sameFullSVGColdRegionSampling": {
     "reference": "Each cold candidate decodes a unique same-size SVG URL before preparing the whole-image reference. Region result dimensions do not establish the size of the internal surface.",

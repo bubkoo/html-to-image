@@ -352,7 +352,7 @@
       "reviewedHead": "0b677d591b33c4a92d854095e6935bba0db34ce3",
       "observedState": "open",
       "requirement": "usePageCss、大页面输出分片与性能",
-      "disposition": "原 head 在三个引擎重放 1024×18000 的真实节点。返回两页，两个 drawImage 都从完整解码的 SVG 裁取。#629 的样式复制优化与 #675 的单画布窄轴修复已合入。",
+      "disposition": "原 head 在三个引擎重放 1024×18000 的真实节点。返回两页，两个 drawImage 都从同一个完整尺寸的 SVG 图像裁取。#629 的样式复制优化与 #675 的单画布窄轴修复已合入。",
       "evidence": [
         "docs/evidence/pr473-historical-controls.json",
         "docs/evidence/style-copy-performance.json",

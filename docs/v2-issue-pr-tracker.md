@@ -9,7 +9,7 @@
 ## 2026-12-14 原用例和桌面渲染复验
 
 - [#81](https://github.com/bubkoo/html-to-image/issues/81) 的原预览已取证。原页面在滚动 90px 时导出的第一行仍与顶部相同。冻结页在 Chromium 可信点击时的原生 PNG 与旧归档逐字节相同。主线 ESM／UMD 的纵向文本在 Chromium 零差，Firefox 和 WebKit 分别有 15、6 个通道差 1。Chromium 整图另有 72 个滚动条通道和 6,420 个按钮悬停通道的差异。两个相同外部 DOM 和 480 项计算样式的按钮，在仅一方受封闭 Shadow DOM 内作者样式影响时已有 1,500 个原生通道差异。原页只可纵向滚动。[回放与原生对照](evidence/pr81-original-scroll-preview.json)
-- [#473](https://github.com/bubkoo/html-to-image/pull/473) 的原分片实现已用 900 个节点重放 **1024×18000** 的内容。三个引擎都返回 1024×16384 和 1024×1616 两页，两个裁切调用都收到完整解码的 1024×18000 SVG。当前将同一 SVG 冷裁到四个区域时，Firefox 的四组对照零差，Chromium／WebKit 仍有差异。平面内容的 RSS 采样没有建立浏览器内部内存上界。[分片和内存证据](evidence/pr473-native-region-5e81000.json)
+- [#473](https://github.com/bubkoo/html-to-image/pull/473) 的原分片实现已用 900 个节点重放 **1024×18000** 的内容。三个引擎都返回 1024×16384 和 1024×1616 两页，两个裁切调用都使用同一个 1024×18000 SVG 图像。当前将同一 SVG 冷裁到四个区域时，Firefox 的四组对照零差，Chromium／WebKit 仍有差异。平面内容的 RSS 采样没有建立浏览器内部内存上界。[分片和内存证据](evidence/pr473-native-region-5e81000.json)
 - [#504](https://github.com/bubkoo/html-to-image/pull/504) 的固定 contain／cover 盒新增候选修复。三引擎原 36 组均导出回退图，候选全部嵌入原页面选中的资源，其中 26 组整图零差。双本机 HTTP 源的 12 项允许／拒绝用例通过，24 项回调、固有尺寸及布局对照保持一致。半透明纹理与 WebKit 分数落点仍有栅格差异，真实 iPhone 待验。[选图、HTTP 和像素对照](evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json)
 - #345／#408 的 240×120 原生滚动条复验保留原样式与滚动位置。Chromium 圆角仍差 **54** 通道，两种视口偏好仍各差 **5,400** 通道。临时活 iframe 即使藏在新增的闭合 Shadow DOM 里，也能经作者选择器使源滚动从 **91px** 归零。下一步需要保持源状态的实际视口样式信号。[逐项回执](evidence/native-rendering-followup-f504f7e.json)
 - macOS WebKit 27.2 的默认 Canvas 解码会改变普通线性渐变颜色。读回模式使 24 组对照中的 18 组色差归零，6 组纯色保持零差。首轮主线 CI 在 Linux WebKit 复现根节点 **3,120**、嵌套节点 **2,200** 通道差异，源码和 ESM／UMD 一致。两个桌面环境共用读回路径，回归仍要求零差。[修复与像素结果](evidence/native-rendering-followup-f504f7e.json)
