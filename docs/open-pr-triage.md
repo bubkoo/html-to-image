@@ -4,16 +4,16 @@
 
 原始 28 项的 GitHub 提交和状态已逐项核对。27 项开放，#398 已关闭，有界真机验收记录见台账。各项的原需求、当前处置和剩余验收归入[逐项索引](open-pr-triage.md#2026-11-11-剩余-28-项的当前处置索引)。[远端回读](evidence/old-pr-current-readback-after679.json)
 
-#673、#676、#677 和 #679 已合入。`89d1f68` 的主线 Linux 检查通过 2,733 项覆盖率、2,613 项源码和 639 项构建包，CodeQL 通过。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49129022332)
+四组修复随 `eb0caa7` 一并进入主线。真实 iPhone Safari 完成 33 项，含原生像素、MP4 视频和实际 HTTP/CORS。Linux 合流检查覆盖 Chromium、Firefox、WebKit 的源码和构建包。[真机和合流记录](evidence/iphone-usb-master-20261214.json) · [合流 CI](https://github.com/bubkoo/html-to-image/actions/runs/49135913825)
 
-| PR | 已有验证 | 剩余验收 |
+| PR | 主线处置 | 证据和剩余范围 |
 | --- | --- | --- |
-| [#672](https://github.com/bubkoo/html-to-image/pull/672) | `4560288` 的层叠、留白和遮罩已通过全量 Linux CI 与 CodeQL。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49117138607) | iPhone 上的 14 组留白、内阴影和遮罩。 |
-| [#674](https://github.com/bubkoo/html-to-image/pull/674) | `e99a717` 合并外部 SVG 静态继承与原有 inactive-set 填充。347 项定向源码和六项构建包通过，精确远端 CI 正在运行。[组合回执](evidence/pr427-674-combined-e99a.json) · [CI](https://github.com/bubkoo/html-to-image/actions/runs/49132088947) | iPhone 上的真实 HTTP、异基址继承及原生像素。事件驱动 SVG 另有失败。 |
-| [#675](https://github.com/bubkoo/html-to-image/pull/675) | `403cd73` 的窄轴缩放和小数视频根尺寸已通过 Linux CI、CodeQL 和 Codecov。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49125781578) | iPhone 上的两项窄轴以及真实 MP4 视频帧。 |
-| [#678](https://github.com/bubkoo/html-to-image/pull/678) | `2310e54` 的条件字体已通过 Linux CI 和 CodeQL。非必需的 Codecov 补丁比较未通过。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49125204694) | iPhone 上的原生像素、真实 HTTP 和条件导入。 |
-| [#680](https://github.com/bubkoo/html-to-image/pull/680) | `1c20db3` 的固定填充盒选图已通过 Linux CI、CodeQL 和 Codecov。同一源码用例由 33 失败变为 60 通过。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49127703495) | iPhone 离线和 HTTP/CORS。内在密度问题有独立对照。 |
-| [#669](https://github.com/bubkoo/html-to-image/pull/669) | 原 24 项源码变更中 15 项已进主线，5 项由 #672 覆盖，4 项由 #674 覆盖。[逐提交映射](evidence/pr669-source-mapping-e7.json) | 当前合并预演仍有 26 个冲突。Firefox 已有实例和 WebKit 事件驱动 SVG 的原生对照仍失败。 |
+| [#672](https://github.com/bubkoo/html-to-image/pull/672) | 层叠留白与遮罩已合入 | `858ef9d` 真机 14 项，包含内阴影和遮罩。颜色回调去掉原有 24px，显式 16px 保留。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49135240297) |
+| [#675](https://github.com/bubkoo/html-to-image/pull/675) | 窄轴与小数视频根尺寸已合入 | `515cffd` 真机 3 项。首轮 Linux 的另一次源码执行有一项视频状态失败。新对照证实浏览器缓冲深度可能单独变化，`bbc1566` 改为要求当前帧可解码并继续逐字节比较完整帧。 |
+| [#678](https://github.com/bubkoo/html-to-image/pull/678) | 条件字体与 HTTP 导入顺序已合入 | `eb0caa7` 八项原生字形和两项 HTTP 真机检查均通过。#581 的原字体和源码仍待原始资料。 |
+| [#680](https://github.com/bubkoo/html-to-image/pull/680) | 固定填充盒的选图已合入 | `5ccb0fc` 真机通过四项离线和两项 HTTP/CORS，含带凭据的拒绝。固有密度及自动布局仍有独立用例。 |
+| [#674](https://github.com/bubkoo/html-to-image/pull/674) | 草稿 | 桌面严格回归通过。真实 iPhone 上主线和候选都把源紫色回退导成红色，九项各差 7,200 通道。需要能识别原 SVG 实例实际绘制的信号。Firefox 实例历史和 WebKit 事件驱动 SVG 仍有独立失败。 |
+| [#669](https://github.com/bubkoo/html-to-image/pull/669) | 由主线与窄范围 PR 接续 | 原 24 项源码变更中 20 项已由主线覆盖，另外四项由 #674 接续。原分支与真机证据保留提交身份。[逐提交映射](evidence/pr669-source-mapping-e7.json) |
 
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 
@@ -341,7 +341,7 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 
 [草稿 PR #634](https://github.com/bubkoo/html-to-image/pull/634) 尚待最终提交的远端和真机验收；前两轮 CI 分别暴露 Mac 通道数硬编码与误传 Chromium 专用启动选项的问题；已按差异区域核对，并仅在 Chromium 实例/项目设置选项。本地再次全过，最终提交的远端及真机仍需各自验收。目前 USB 列表没有 iPhone，Safari 不能创建可用会话，不能沿用 #632/#633 的真机报告。#398 手动页面在 USB/同 Wi-Fi 均不可达；临时外网入口也未建立（DNS 失败、Mac 安全软件拦截隧道工具），未修改安全设置。原生滚动条完整外观/滑块位置及两个 Issue 的其他布局边界仍未解决；未关闭或评论旧 PR，未发布 npm。
 
-另一个原生滚动状态原型保留在 codex/native-scroll-snapshot 的 b9e9d5b，存在两个严格 WebKit 源像素失败，未进入本尺寸修正。
+另一个原生滚动状态原型已归档到本机 Git 的 `b9e9d5b`，存在两个严格 WebKit 源像素失败，未进入本尺寸修正。
 
 更新于 2026-11-11。按创建 [PR #603](https://github.com/bubkoo/html-to-image/pull/603) 前的 52 个开放 PR 编号逐一登记。`master` 已包含 V2，尚未发布 V2 到 npm。已向下节 22 个 PR 回复具体证据并关闭；无关的 #517 也已说明后关闭。其余“关闭”仍为建议动作，不能当作已完成。旧分支的补丁不能因 CI 变绿就直接合并到 V2。
 

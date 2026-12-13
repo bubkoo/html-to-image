@@ -1261,7 +1261,8 @@
       ]
     },
     "status": "nativeglyph gate still failed; no merge",
-    "physicalDevice": "notperformed"
+    "physicalDevice": "notperformed",
+    "nativePrototype": "Locally archived original prototype 99cc2ef; two strict WebKit source-pixel failures remain."
   },
   "previousNativeFidelityRemote": {
     "pr": 651,
@@ -1672,5 +1673,14 @@
       "run": 49132088894,
       "status": "in-progress"
     }
+  },
+  "latestPhysicalUSBIntegration": {
+    "path": "docs/evidence/iphone-usb-master-20261214.json",
+    "productionHead": "eb0caa74226d5cb6d55704e7286b4cf9e87a9234",
+    "validatedPhysicalCases": 33,
+    "continuing": [
+      674
+    ],
+    "supersededIntegration": 669
   }
 }

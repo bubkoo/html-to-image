@@ -2,7 +2,7 @@
 
 ## 2026-12-14 主线与旧 Issue
 
-`89d1f68` 的 Linux 主线检查与 CodeQL 已通过。28 项原始 PR 及其关联 Issue 的当前处置、相关源测试和六个维护者草稿的剩余验收见 PR 台账。[PR 台账](open-pr-triage.md#2026-12-14-主线结果与待验收项) · [主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49129022332)
+#672、#675、#678、#680 的修复随 `eb0caa7` 进入主线。四个验收构建在真实 iPhone 上共通过 33 项。#585/#427 的外部 SVG 仍有九项紫色回退差异，当前主线也能复现。#581 的条件 CSS 修复已合入，原自定义字体仍需原文件和样式。[PR 台账](open-pr-triage.md#2026-12-14-主线结果与待验收项) · [真机和合流记录](evidence/iphone-usb-master-20261214.json)
 
 [#502](https://github.com/bubkoo/html-to-image/issues/502) 已在 Chrome 158 的原生后台标签页复现。1.11.13 在标签页恢复可见后才出图，当前构建的 ESM 和 UMD 在隐藏时均生成正确的 PNG。[原生后台回执](evidence/pr533-native-tabs-89d.json)
 
@@ -332,7 +332,7 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 
 [草稿 PR #634](https://github.com/bubkoo/html-to-image/pull/634) 尚待最终提交的远端和真机验收；前两轮 CI 分别暴露 Mac 通道数硬编码与误传 Chromium 专用启动选项的问题；已按差异区域核对，并仅在 Chromium 实例/项目设置选项。本地再次全过，最终提交的远端及真机仍需各自验收。目前 USB 列表没有 iPhone，Safari 不能创建可用会话，不能沿用 #632/#633 的真机报告。#398 手动页面在 USB/同 Wi-Fi 均不可达；临时外网入口也未建立（DNS 失败、Mac 安全软件拦截隧道工具），未修改安全设置。原生滚动条完整外观/滑块位置及两个 Issue 的其他布局边界仍未解决；未关闭或评论旧 PR，未发布 npm。
 
-另一个原生滚动状态原型保留在 codex/native-scroll-snapshot 的 b9e9d5b，存在两个严格 WebKit 源像素失败，未进入本尺寸修正。
+另一个原生滚动状态原型已归档到本机 Git 的 `b9e9d5b`，存在两个严格 WebKit 源像素失败，未进入本尺寸修正。
 
 更新于 2026-11-11。用途是准备后续 Issue 和 PR 回复；已合并与后续修复候选应按各行证据分别核对。V2 已通过 [PR #600](https://github.com/bubkoo/html-to-image/pull/600) 合并到 `master`，尚未发布 V2 到 npm，不能把合并等同于发布。测试与修复项的完整对应关系见 [v2-regressions.md](v2-regressions.md)；开放 PR 的逐项处理建议见 [open-pr-triage.md](open-pr-triage.md)。
 

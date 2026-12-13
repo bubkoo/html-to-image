@@ -1,0 +1,106 @@
+{
+  "qualifiedPhysicalDevice": {
+    "browser": "Safari 27.2",
+    "platform": "iOS 27.2.1",
+    "transport": "USB",
+    "simulator": false
+  },
+  "testedCombinedHead": "eb0caa74226d5cb6d55704e7286b4cf9e87a9234",
+  "testedCombinedTree": "6bcf4968329a3d5efc4a040a5bc93e8ccd8133cf",
+  "combinedCI": "https://github.com/bubkoo/html-to-image/actions/runs/49135913825",
+  "combinedCodeQL": "https://github.com/bubkoo/html-to-image/actions/runs/49135913775",
+  "physicalChecks": {
+    "672": {
+      "testedHead": "858ef9d9aabf7018512849642a5ea0c3ffb23eac",
+      "testedTree": "da0e2baaab0d0bfa4555f55906f97237e1e9e774",
+      "umdSHA256": "a4f384a993541798b5ab37b6559237761da89e3b0e58ce3c2d7fe304ab576ca8",
+      "passingCases": 14,
+      "originalReceiptSHA256": "09212e658920fecef1d8dea7e02826382e0e0315f8b52332c032d5218e865485"
+    },
+    "675": {
+      "testedHead": "515cffd42440d87241668b63c668c683f216aa3c",
+      "testedTree": "3d85d8eb81c26657f537010df240eb3f654fc899",
+      "umdSHA256": "706800ed44d6fc6698836361f5fdc48073db317b9932ef0f9fae4c010dd28b35",
+      "passingCases": 3,
+      "originalReceiptSHA256": "28c75081e236018536184242d4d50436fc63f8ab2191e9c2421ec484e1e820e7"
+    },
+    "678": {
+      "testedHead": "eb0caa74226d5cb6d55704e7286b4cf9e87a9234",
+      "testedTree": "6bcf4968329a3d5efc4a040a5bc93e8ccd8133cf",
+      "umdSHA256": "96f87afe1cc49b4443f1171b8ccabe70a994861d246d928d25afac392620d9cc",
+      "passingCases": 10,
+      "originalReceiptSHA256": "2921cef107b75a611b919515170b3ce39d161dcfadc9111613a45c52fedb9d95"
+    },
+    "680Offline": {
+      "testedHead": "5ccb0fc720e418051bbb51087c0cf4c4db104ecf",
+      "testedTree": "ada1957b37812b4f9c45e846ad13503b6c8a42f0",
+      "umdSHA256": "13126a6a9dffe6b86b9303d44dd6ea20e271772a4d07cf61752c0f848587bb76",
+      "passingCases": 4,
+      "originalReceiptSHA256": "5b8891ff5796ac6df03a23babf8aaf3119d2a263ee1182235d89a8959c5106c8"
+    },
+    "680HTTP": {
+      "testedHead": "5ccb0fc720e418051bbb51087c0cf4c4db104ecf",
+      "testedTree": "ada1957b37812b4f9c45e846ad13503b6c8a42f0",
+      "umdSHA256": "13126a6a9dffe6b86b9303d44dd6ea20e271772a4d07cf61752c0f848587bb76",
+      "passingCases": 2,
+      "originalReceiptSHA256": "2061114afc76744371de89d5792430286455052ab28094e41e31a8b066b08b76"
+    }
+  },
+  "videoFixture": {
+    "commit": "bbc1566656078c308f4a7ceeab831c2404d2c6a1",
+    "firstLinuxSourceFailure": "https://github.com/bubkoo/html-to-image/actions/runs/49134935273/attempts/1",
+    "productionAssetsUnchanged": true,
+    "targetedSourcePassed": 3,
+    "targetedPackagePassed": 6,
+    "browserOwnedBuffering": "Two inputs transitioned from readyState 3 to 4 with the same paused playback state and every RGBA channel unchanged. Missing decoded data was rejected. The first Linux run recorded a tuple failure without identifying the differing field.",
+    "originalComparisonSHA256": "02b80d48d7d136f58456d7a97b5d515fe7ce1d9c544676c9b3e58f396e283863"
+  },
+  "externalSVG": {
+    "pr": 674,
+    "actualNativeColor": [
+      128,
+      0,
+      128,
+      255
+    ],
+    "actualExportColor": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "affectedCases": 9,
+    "differentRGBAChannelsInEachCase": 7200,
+    "baselineAndCandidateNativeAndExportPixelsIdentical": true,
+    "baseline": {
+      "testedHead": "8e4aba62605461b54f353b348ebe3eb6a943678d",
+      "testedTree": "36bce9b6d5b357641e4a477f9859005155c0eb39",
+      "umdSHA256": "7a9fa2ca5200142514aa978d2d40f85bcbee930a31e9fe94378eb33feb848563",
+      "passingCases": 0,
+      "originalReceiptSHA256": "61e9afe2bb48f31100176783c9bd6b5bd1adcc9c2e13b6d403739ea84d98c605"
+    },
+    "integratedCandidate": {
+      "testedHead": "a0ad7e72d7a439104964ef097365b991e353e24b",
+      "testedTree": "61cac0ea00f56fed72f855ccea338a15821e5e7c",
+      "umdSHA256": "eb357323c284a2cd87bebcad45da1b2a000e4db04d6e41d28045678b37bc445c",
+      "passingCases": 0,
+      "originalReceiptSHA256": "f39a56339b1abc93d4c8b67af48fcec24a168a76aef2926a0de96328f18be1cf"
+    },
+    "integratedInheritedCandidate": {
+      "testedHead": "a0ad7e72d7a439104964ef097365b991e353e24b",
+      "testedTree": "61cac0ea00f56fed72f855ccea338a15821e5e7c",
+      "umdSHA256": "eb357323c284a2cd87bebcad45da1b2a000e4db04d6e41d28045678b37bc445c",
+      "passingCases": 0,
+      "originalReceiptSHA256": "d8c58f2e9dc3abe15f20e21a550f924862fb49cb90859604d3cf51dc558a9011"
+    },
+    "nativeControls": {
+      "testedHead": "a0ad7e72d7a439104964ef097365b991e353e24b",
+      "testedTree": "61cac0ea00f56fed72f855ccea338a15821e5e7c",
+      "umdSHA256": "eb357323c284a2cd87bebcad45da1b2a000e4db04d6e41d28045678b37bc445c",
+      "passingCases": 2,
+      "originalReceiptSHA256": "0d5fa1521c5683b081d0abd5bb5fa1f6eb7e57f00c9d292374ae0f6d9326578d"
+    },
+    "caseByCaseComparisonSHA256": "d0cbe153035b5f621df0166339f13605672bc1a0017257ecceeb95acee76f255",
+    "needed": "Determine whether the actual native source instance applies the exact external paint URL or uses the authored fallback. Under a verified content security policy, Blob and data paint tests return blank while the same HTTP target paints. Firefox hits missing targets in the synthetic hit test."
+  }
+}
