@@ -28,6 +28,81 @@ const parts = [
   'resizer',
 ]
 
+function isUnpaintedCompositedScrollbar(
+  source: HTMLElement,
+  style: CSSStyleDeclaration,
+  view: Window,
+) {
+  const document = readDOMProperty(source, 'ownerDocument')
+  const body = readDOMProperty(document, 'body')
+  if (
+    !body ||
+    source === body ||
+    readDOMMethod(source, 'getRootNode')() !== document ||
+    readDOMProperty(style, 'visibility') !== 'visible' ||
+    readDOMProperty(style, 'resize') !== 'none'
+  )
+    return false
+  for (
+    let element: Element | null = source;
+    element !== body;
+    element = readDOMProperty(element, 'parentElement')
+  ) {
+    if (
+      !element ||
+      readDOMProperty(element, 'namespaceURI') !==
+        'http://www.w3.org/1999/xhtml' ||
+      readDOMProperty(element, 'assignedSlot') ||
+      readDOMProperty(element, 'shadowRoot')
+    )
+      return false
+  }
+  if (readDOMProperty(body, 'shadowRoot')) return false
+
+  const border = (name: string) =>
+    parseFloat(readDOMMethod(style, 'getPropertyValue')(name))
+  const occupied = (axis: 'Width' | 'Height', start: string, end: string) => {
+    const borders = [border(start), border(end)]
+    return (
+      !borders.every(Number.isInteger) ||
+      readDOMProperty(source, `offset${axis}`) -
+        readDOMProperty(source, `client${axis}`) !==
+        borders[0] + borders[1]
+    )
+  }
+  if (
+    !readDOMProperty(source, 'clientWidth') ||
+    !readDOMProperty(source, 'clientHeight') ||
+    occupied('Width', 'border-left-width', 'border-right-width') ||
+    occupied('Height', 'border-top-width', 'border-bottom-width')
+  )
+    return false
+
+  const pseudo = readDOMMethod(view, 'getComputedStyle')(
+    source,
+    '::-webkit-scrollbar',
+  )
+  const wouldReserve = (
+    size: 'width' | 'height',
+    overflow: 'overflowX' | 'overflowY',
+    axis: 'Width' | 'Height',
+  ) => {
+    const length = readDOMProperty(pseudo, size)
+    return (
+      length.endsWith('px') &&
+      parseFloat(length) >= 1 &&
+      ['auto', 'scroll'].includes(readDOMProperty(style, overflow)) &&
+      readDOMProperty(source, `scroll${axis}`) >
+        readDOMProperty(source, `client${axis}`)
+    )
+  }
+  return (
+    readDOMProperty(pseudo, 'display') !== 'none' &&
+    (wouldReserve('width', 'overflowY', 'Height') ||
+      wouldReserve('height', 'overflowX', 'Width'))
+  )
+}
+
 export function freezeScrollbarPresence(
   source: HTMLElement,
   clone: HTMLElement,
@@ -96,13 +171,8 @@ export async function cloneScrollbarStyles(
   const view =
     readDOMProperty(readDOMProperty(source, 'ownerDocument'), 'defaultView') ||
     window
-  if (
-    !readDOMMethod(
-      readDOMProperty(view, 'CSS'),
-      'supports',
-    )('selector(::-webkit-scrollbar)')
-  )
-    return
+  const supports = readDOMMethod(readDOMProperty(view, 'CSS'), 'supports')
+  if (!supports('selector(::-webkit-scrollbar)')) return
   // Non-auto standard properties override the legacy pseudo family. Their
   // values are already frozen by the normal element style copy.
   if (
@@ -112,6 +182,21 @@ export async function cloneScrollbarStyles(
       readDOMProperty(style, 'scrollbarColor') !== 'auto')
   )
     return
+  // iOS paints ordinary composited scrollbars outside WebCore. SVG
+  // foreignObject cannot use that path and would add the authored gutter.
+  if (
+    !selected &&
+    !options.onClone &&
+    !options.onCloneNode &&
+    !options.plugins?.some((plugin) => plugin.transformClone) &&
+    !Object.keys(options.style || {}).length &&
+    supports('-webkit-touch-callout', 'none') &&
+    supports('scrollbar-width', 'none') &&
+    isUnpaintedCompositedScrollbar(source, style, view)
+  ) {
+    writeDOMProperty(style, 'scrollbarWidth', 'none')
+    return
+  }
   const rules: string[] = []
   const id = uuid()
   const cache = scrollbarCache(options)

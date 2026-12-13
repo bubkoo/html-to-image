@@ -358,8 +358,16 @@ export function prepareRasterSnapshot(
     height * nativeRatio <= 2048 &&
     width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const coverageEligible = integralViewport(width, height)
+  // At native DPR3 on iOS, the readback context quantizes the gradient
+  // transition more coarsely than the default context.
   const gradientCandidate =
-    supportedSafari272() && /repeating-linear-gradient\(/i.test(source)
+    supportedSafari272() &&
+    /repeating-linear-gradient\(/i.test(source) &&
+    !(
+      pixelRatio === 3 &&
+      nativeRatio === 3 &&
+      CSS.supports('-webkit-touch-callout', 'none')
+    )
   const svg =
     coverageEligible || gradientCandidate ? parseSnapshot(source) : undefined
   const readFrequently =

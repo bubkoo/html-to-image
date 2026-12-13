@@ -1,5 +1,5 @@
 import { supportedSafari272 } from '../../src/webkit-fractional-grid'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
 import {
@@ -116,6 +116,33 @@ test('a repeating background is recognized after another CSS image layer', () =>
   const prepared = prepareRasterSnapshot(source, 40, 40, 1, 40, 40)
   expect(prepared.readFrequently).toBe(supportedSafari272() || undefined)
 })
+
+test.skipIf(!supportedSafari272())(
+  'native 3x iOS gradient output keeps the default canvas context',
+  () => {
+    const source = serializedBox(
+      'background-image:repeating-linear-gradient(red 0px, blue 5px, red 10px)',
+    )
+    const supports = vi.spyOn(CSS, 'supports')
+    try {
+      supports.mockReturnValue(false)
+      const desktop = prepareRasterSnapshot(source, 40, 40, 3, 40, 40, 3)
+      expect(desktop.readFrequently).toBe(true)
+
+      supports.mockReturnValue(true)
+      expect(prepareRasterSnapshot(source, 40, 40, 3, 40, 40, 3)).toEqual({
+        source,
+        opaque: false,
+      })
+      const reduced = prepareRasterSnapshot(source, 40, 40, 1, 40, 40, 3)
+      expect(reduced.readFrequently).toBe(true)
+      const enlarged = prepareRasterSnapshot(source, 40, 40, 3, 40, 40, 2)
+      expect(enlarged.readFrequently).toBe(true)
+    } finally {
+      supports.mockRestore()
+    }
+  },
+)
 
 function scene() {
   const viewport = document.createElement('div')
