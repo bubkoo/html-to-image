@@ -2233,3 +2233,70 @@ const documentViewportCases = [
     })
   })
 })
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  const cases = ['ltr', 'rtl'].flatMap((direction) =>
+    ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
+      { gutter, direction, verticalOverflow: false },
+      { gutter, direction, verticalOverflow: true },
+    ]),
+  )
+  cases.forEach(({ gutter, direction, verticalOverflow }) => {
+    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName !== 'chromium',
+        'Chromium top-level scrollbar policy',
+      )
+      const fixtureURL =
+        '/test/browser/fixtures/top-level-document-viewport.mjs'
+      await page.goto('/test/browser/umd.html')
+      await page.setViewportSize({ width: 240, height: 120 })
+      const markup = await page.evaluate(
+        async ({ fixtureURL, gutter, direction, verticalOverflow }) => {
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.topLevelViewportMarkup(
+            gutter,
+            verticalOverflow,
+            direction,
+          )
+        },
+        { fixtureURL, gutter, direction, verticalOverflow },
+      )
+      await page.setContent(markup)
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.evaluate(
+        async ({ fixtureURL, verticalOverflow }) => {
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          await fixture.scrollTopLevelViewport(window, verticalOverflow)
+        },
+        { fixtureURL, verticalOverflow },
+      )
+      const png = (await page.screenshot({ scale: 'css' })).toString('base64')
+      const result = await page.evaluate(
+        async ({ fixtureURL, format, png }) => {
+          const endpoint = '/es/index.js'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : (
+                  window as typeof window & {
+                    htmlToImage: typeof import('../../src')
+                  }
+                ).htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.compareTopLevelViewport(api, window, png)
+        },
+        { fixtureURL, format, png },
+      )
+      expect(result).toEqual({
+        size: [240, 120],
+        differentChannels: 0,
+        sourceUnchanged: true,
+      })
+    })
+  })
+})

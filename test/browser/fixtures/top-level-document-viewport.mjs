@@ -1,0 +1,97 @@
+import { readViewportScreenshot } from './document-viewport-scroll.mjs'
+
+export const viewportSize = { width: 240, height: 120 }
+
+export function topLevelViewportMarkup(
+  gutter,
+  verticalOverflow,
+  direction = 'rtl',
+) {
+  const contentHeight = verticalOverflow ? 320 : 75
+  const markerTop = verticalOverflow ? 103 : 40
+  return `<!doctype html><html dir="${direction}"><meta charset="utf-8"><style>
+    html { overflow: auto; scrollbar-gutter: ${gutter}; }
+    body { margin: 7px; background: #ddee88; }
+    ::-webkit-scrollbar { width: 10px; height: 8px; }
+    ::-webkit-scrollbar-button { display: none; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #888; }
+    ::-webkit-scrollbar-corner { background: #94469f; }
+  </style>
+  <main style="width:450px;height:${contentHeight}px;position:relative;background:#3a60a3">
+    <div style="position:absolute;top:25px;width:450px;height:18px;background:#087a58"></div>
+    <div style="position:absolute;top:0;${direction === 'rtl' ? 'right' : 'left'}:93px;width:20px;height:100%;background:#ccc300"></div>
+    <div style="position:absolute;left:4px;bottom:7px;width:20px;height:8px;background:#ff00bb"></div>
+    <div style="position:absolute;right:4px;bottom:7px;width:20px;height:8px;background:#00ffbb"></div>
+  </main>
+  <div style="position:fixed;bottom:9px;left:7px;width:17px;height:11px;background:#046add"></div>
+  <div style="position:fixed;bottom:9px;right:7px;width:17px;height:11px;background:#c23a04"></div>
+  <div style="position:absolute;left:83px;top:${markerTop}px;width:11px;height:9px;background:#eb27cc"></div>`
+}
+
+export async function scrollTopLevelViewport(
+  view,
+  verticalOverflow,
+  atInlineEnd = false,
+) {
+  const rtl = view.document.documentElement.dir === 'rtl'
+  const scrollX = atInlineEnd ? (rtl ? 0 : 100000) : rtl ? -45 : 45
+  const scrollY = verticalOverflow ? (atInlineEnd ? 100000 : 55) : 0
+  view.scrollTo(scrollX, scrollY)
+  await new Promise((resolve) =>
+    view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)),
+  )
+  if (
+    view.top !== view ||
+    view.innerWidth !== viewportSize.width ||
+    view.innerHeight !== viewportSize.height ||
+    (!atInlineEnd && (view.scrollX !== scrollX || view.scrollY !== scrollY))
+  ) {
+    throw new Error(
+      'Expected the fixture to occupy and scroll a top-level viewport',
+    )
+  }
+}
+
+export async function compareTopLevelViewport(
+  api,
+  view,
+  png,
+  contentOnly = false,
+) {
+  const source = view.document.documentElement
+  const markup = source.outerHTML
+  const position = [view.scrollX, view.scrollY]
+  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  try {
+    const native = await readViewportScreenshot(png)
+    const capture = await renderer.capture(source)
+    const exported = await capture.toImageData()
+    const size = [exported.width, exported.height]
+    let differentChannels = null
+    if (native.width === size[0] && native.height === size[1]) {
+      differentChannels = 0
+      const documentBox = source.getBoundingClientRect()
+      const left = contentOnly ? documentBox.left + view.scrollX : 0
+      const right = contentOnly ? left + documentBox.width : size[0]
+      const bottom = contentOnly ? source.clientHeight : size[1]
+      for (let y = 0; y < bottom; y += 1)
+        for (
+          let i = (y * size[0] + left) * 4;
+          i < (y * size[0] + right) * 4;
+          i += 1
+        )
+          differentChannels += Number(native.data[i] !== exported.data[i])
+    }
+    return {
+      size,
+      differentChannels,
+      sourceUnchanged:
+        markup === source.outerHTML &&
+        position[0] === view.scrollX &&
+        position[1] === view.scrollY,
+    }
+  } finally {
+    renderer.dispose()
+  }
+}

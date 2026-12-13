@@ -566,7 +566,14 @@ async function decorate<T extends HTMLElement>(
     const viewport = isRoot ? rootLayout?.documentViewport : undefined
     if (viewport) normalizeDocumentViewport(clonedNode, viewport)
     clonePseudoElements(nativeNode, clonedNode, selected, options)
-    await cloneScrollbarStyles(nativeNode, clonedNode, options, selected)
+    const scrollbarClass = await cloneScrollbarStyles(
+      nativeNode,
+      clonedNode,
+      options,
+      selected,
+    )
+    if (viewport?.trailingScrollbar)
+      viewport.trailingScrollbar.scrollbarClass = scrollbarClass
     cloneInputValue(nativeNode, clonedNode)
     cloneOptionSelection(nativeNode, clonedNode)
     cloneClipPathReferences(nativeNode, clonedNode)
@@ -613,7 +620,7 @@ async function decorate<T extends HTMLElement>(
           'translate(0px, 0px)',
         )
       }
-    } else {
+    } else if (!viewport?.trailingScrollbar) {
       cloneScrollState(nativeNode, clonedNode, options)
     }
     if (sourceStyle)

@@ -294,6 +294,7 @@ export async function cloneScrollbarStyles(
     writeDOMProperty(sheet, 'textContent', rules.join('\n'))
     readDOMMethod(clone, 'append')(sheet)
   }
+  return id
 }
 
 interface StyleDeclarationSnapshot {

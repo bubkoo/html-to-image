@@ -19,6 +19,22 @@ function viewportOverflow(value: string) {
   return value === 'visible' ? 'auto' : value === 'clip' ? 'hidden' : value
 }
 
+interface TrailingScrollbarViewport {
+  rtl: boolean
+  topLevel: boolean
+  left: number
+  contentWidth: number
+  documentHeight: number
+  clientWidth: number
+  clientHeight: number
+  scrollWidth: number
+  scrollHeight: number
+  scrollX: number
+  scrollY: number
+  gutter: string
+  scrollbarClass?: string
+}
+
 export interface DocumentViewport {
   width: number
   height: number
@@ -29,6 +45,7 @@ export interface DocumentViewport {
   anchorAbsoluteDescendants: boolean
   fixedViewport?: { left: number; width: number; height: number }
   backgroundColor?: string
+  trailingScrollbar?: TrailingScrollbarViewport
 }
 
 export function prepareDocumentViewport(
@@ -69,7 +86,14 @@ export function prepareDocumentViewport(
   const clientHeight = readDOMProperty(source, 'clientHeight')
   const rootX = rootValue('overflow-x')
   const rootY = rootValue('overflow-y')
+  const gutter = rootValue('scrollbar-gutter')
+  const stable = gutter.includes('stable')
+  const contentWidth = parseFloat(rootValue('width'))
   const overflowFromBody = rootX === 'visible' && rootY === 'visible'
+  const bodyX = bodyValue('overflow-x')
+  const bodyY = bodyValue('overflow-y')
+  const bodyNeedsReset =
+    overflowFromBody && (bodyX !== 'visible' || bodyY !== 'visible')
   const untransformed = (value: (name: string) => string) =>
     ['transform', 'translate', 'rotate', 'scale'].every((name) =>
       ['', 'none'].includes(value(name)),
@@ -80,12 +104,10 @@ export function prepareDocumentViewport(
     rootValue('writing-mode') !== 'horizontal-tb' ||
     rootValue('contain') !== 'none' ||
     bodyValue('contain') !== 'none' ||
-    rootValue('scrollbar-gutter').includes('stable') ||
     rootValue('background-image') !== 'none' ||
     bodyValue('background-image') !== 'none' ||
     !untransformed(rootValue) ||
     !['', 'normal', '1'].includes(rootValue('zoom')) ||
-    Math.round(parseFloat(rootValue('width'))) !== clientWidth ||
     ['margin', 'padding', 'border-width', 'border-radius'].some(
       (name) => rootValue(name) !== '0px',
     )
@@ -94,14 +116,71 @@ export function prepareDocumentViewport(
   }
 
   const scrollHeight = readDOMProperty(source, 'scrollHeight')
+  const scrollWidth = readDOMProperty(source, 'scrollWidth')
+  const scrollX = readDOMProperty(view, 'scrollX')
+  const scrollY = readDOMProperty(view, 'scrollY')
+  const rootBox = readDOMMethod(source, 'getBoundingClientRect')()
+  const initialLeft = readDOMProperty(rootBox, 'left') + scrollX
+  const documentHeight = parseFloat(rootValue('height'))
+  const topLevel = readDOMProperty(view, 'top') === view
+  const rtl = direction === 'rtl'
+  // Chromium's outermost viewport keeps the scrollbar on the right by
+  // default. An ordinary RTL box in the SVG puts it on the opposite side.
+  // The measured root origin distinguishes those sides with a single gutter.
+  const trailingScrollbar =
+    (topLevel
+      ? rtl || stable
+      : stable && !rtl && bodyValue('direction') === 'ltr') &&
+    /\b(?:HeadlessChrome|Chrome)\/\d+/.test(
+      readDOMProperty(readDOMProperty(view, 'navigator'), 'userAgent'),
+    ) &&
+    !options.onClone &&
+    !options.onCloneNode &&
+    !options.plugins?.some(({ transformClone }) => transformClone) &&
+    !Object.keys(options.style || {}).length &&
+    !options.backgroundColor &&
+    !bodyNeedsReset &&
+    rootValue('position') === 'static' &&
+    ['top', 'right', 'bottom', 'left'].every(
+      (name) => rootValue(name) === 'auto',
+    ) &&
+    [contentWidth, documentHeight, initialLeft, scrollX, scrollY].every(
+      Number.isInteger,
+    ) &&
+    contentWidth > 0 &&
+    contentWidth < width &&
+    scrollWidth >= clientWidth &&
+    scrollHeight >= clientHeight &&
+    (rtl ? scrollX <= 0 : scrollX >= 0) &&
+    scrollY >= 0 &&
+    readDOMProperty(rootBox, 'top') + scrollY === 0 &&
+    (gutter === 'stable both-edges'
+      ? initialLeft > 0 && contentWidth + initialLeft * 2 === width
+      : initialLeft === 0 &&
+        (stable ? contentWidth <= clientWidth : contentWidth === clientWidth))
+      ? {
+          rtl,
+          topLevel,
+          left: initialLeft,
+          contentWidth,
+          documentHeight,
+          clientWidth,
+          clientHeight,
+          scrollWidth,
+          scrollHeight,
+          scrollX,
+          scrollY,
+          gutter,
+        }
+      : undefined
+  if (
+    !trailingScrollbar &&
+    (stable || Math.round(contentWidth) !== clientWidth)
+  )
+    return
+
   const scrollsVertically = scrollHeight > clientHeight
 
-  // The viewport takes the HTML overflow unless both axes are visible.
-  // In that case the body's overflow propagates and its own box is visible.
-  const bodyX = bodyValue('overflow-x')
-  const bodyY = bodyValue('overflow-y')
-  const bodyNeedsReset =
-    overflowFromBody && (bodyX !== 'visible' || bodyY !== 'visible')
   // A shorter HTML box can have overflowing content without representing an
   // ordinary viewport-sized source. Replacing its height would change layout.
   if (
@@ -114,7 +193,6 @@ export function prepareDocumentViewport(
   // A body onCloneNode hook has already run when the root is decorated.
   if (bodyNeedsReset && options.onCloneNode) return
 
-  const scrollX = readDOMProperty(view, 'scrollX')
   const marginRight = parseFloat(bodyValue('margin-right'))
   let bodyMarginRight: number | undefined
   if (
@@ -130,7 +208,6 @@ export function prepareDocumentViewport(
     // the clone scrolls as an ordinary HTML box.
     const box = readDOMMethod(body, 'getBoundingClientRect')()
     const bodyRight = readDOMProperty(box, 'right') + scrollX
-    const scrollWidth = readDOMProperty(source, 'scrollWidth')
     if (
       bodyRight <= scrollWidth &&
       Math.round(bodyRight + marginRight) > scrollWidth
@@ -166,10 +243,9 @@ export function prepareDocumentViewport(
     bodyNeedsReset,
     bodyMarginRight,
     fixedViewport,
+    trailingScrollbar,
     anchorAbsoluteDescendants:
-      (!!fixedViewport ||
-        scrollX !== 0 ||
-        readDOMProperty(view, 'scrollY') !== 0) &&
+      (!!fixedViewport || scrollX !== 0 || scrollY !== 0) &&
       rootValue('position') === 'static' &&
       ['top', 'right', 'bottom', 'left'].every(
         (name) => rootValue(name) === 'auto',
@@ -217,6 +293,7 @@ export function wrapDocumentViewport(
   copy: HTMLElement,
   viewport: DocumentViewport | undefined,
 ): HTMLElement {
+  if (viewport?.trailingScrollbar) return wrapTrailingScrollbar(copy, viewport)
   if (!viewport?.fixedViewport) return copy
 
   // A leading scrollbar offsets the native RTL fixed containing block.
@@ -243,5 +320,108 @@ export function wrapDocumentViewport(
   )
   readDOMMethod(scroll, 'appendChild')(copy)
   readDOMMethod(fixed, 'appendChild')(scroll)
+  return fixed
+}
+
+function wrapTrailingScrollbar(copy: HTMLElement, viewport: DocumentViewport) {
+  const measure = viewport.trailingScrollbar!
+  const { width, height, overflowX, overflowY } = viewport
+  const {
+    rtl,
+    topLevel,
+    left,
+    contentWidth,
+    documentHeight,
+    clientWidth,
+    clientHeight,
+    scrollWidth,
+    scrollHeight,
+    scrollX,
+    scrollY,
+    gutter,
+    scrollbarClass,
+  } = measure
+  const create = readDocumentMethod(
+    readDOMProperty(copy, 'ownerDocument'),
+    'createElementNS',
+  )
+  const make = (css: string) => {
+    const node = create('http://www.w3.org/1999/xhtml', 'div') as HTMLElement
+    writeDOMProperty(readDOMProperty(node, 'style'), 'cssText', css)
+    return node
+  }
+  const reset =
+    'all:initial!important;display:block!important;direction:ltr!important;'
+  const fixed = make(
+    `${reset}position:relative!important;left:${left}px!important;transform:translate(0,0)!important;width:${contentWidth}px!important;height:${clientHeight}px!important;`,
+  )
+  const backdrop = make(
+    `${reset}position:relative!important;left:${-left}px!important;width:${width}px!important;height:${height}px!important;`,
+  )
+  const rootStyle = readDOMProperty(copy, 'style')
+  const read = readDOMMethod(rootStyle, 'getPropertyValue')
+  const set = readDOMMethod(rootStyle, 'setProperty')
+  const scrollport = make(
+    `${reset}position:relative!important;width:${width}px!important;height:${height}px!important;scroll-snap-type:both mandatory!important;overflow-anchor:none!important;`,
+  )
+  const scrollportStyle = readDOMProperty(scrollport, 'style')
+  const setScrollport = readDOMMethod(scrollportStyle, 'setProperty')
+  // The nested viewport's empty gutter lets the embedding page show through.
+  readDOMMethod(
+    topLevel ? readDOMProperty(backdrop, 'style') : scrollportStyle,
+    'setProperty',
+  )('background-color', read('background-color'), 'important')
+  setOverflow(scrollportStyle, overflowX, overflowY)
+  setScrollport('scrollbar-gutter', gutter, 'important')
+  ;['scrollbar-width', 'scrollbar-color'].forEach((name) => {
+    const value = read(name)
+    if (value) setScrollport(name, value, 'important')
+  })
+  if (scrollbarClass)
+    readDOMMethod(
+      readDOMProperty(scrollport, 'classList'),
+      'add',
+    )(scrollbarClass)
+
+  // A reserved empty gutter has the canvas background. The active vertical
+  // track and the horizontal track still belong to the native scroll box.
+  const right = left + contentWidth + width - clientWidth
+  if (left || right < width)
+    setScrollport(
+      'clip-path',
+      `polygon(${left}px 0,${right}px 0,${right}px ${clientHeight}px,100% ${clientHeight}px,100% 100%,0 100%,0 ${clientHeight}px,${left}px ${clientHeight}px)`,
+      'important',
+    )
+
+  const layout = make(
+    `${reset}display:flow-root!important;overflow:clip!important;position:relative!important;width:${scrollWidth}px!important;height:${scrollHeight}px!important;`,
+  )
+  const origin = rtl ? scrollWidth - contentWidth : 0
+  // The document's scroll limit includes any unused stable gutter. The
+  // ordinary scroll box stops earlier, so preserve the requested content
+  // position when that box clamps at its inline end.
+  const beyondScrollEnd = Math.max(
+    0,
+    origin + scrollX - (scrollWidth - clientWidth),
+  )
+  // Keep the RTL box at the right of the measured scrollable extent. The
+  // outer LTR scroller uses the reverse horizontal origin for the same view.
+  set('position', 'relative', 'important')
+  set('display', 'flow-root', 'important')
+  set('left', `${origin - beyondScrollEnd}px`, 'important')
+  set('width', `${contentWidth}px`, 'important')
+  set('height', `${documentHeight}px`, 'important')
+  set('background-color', 'transparent', 'important')
+  set('scrollbar-gutter', 'auto', 'important')
+  setOverflow(rootStyle, 'visible', 'visible')
+
+  const anchor = make(
+    `${reset}position:absolute!important;left:${origin + scrollX - left}px!important;top:${scrollY}px!important;width:1px!important;height:1px!important;scroll-snap-align:start start!important;`,
+  )
+  readDOMMethod(layout, 'appendChild')(copy)
+  const append = readDOMMethod(scrollport, 'append')
+  append(layout, anchor)
+  readDOMMethod(backdrop, 'appendChild')(scrollport)
+  readDOMMethod(fixed, 'appendChild')(backdrop)
   return fixed
 }
