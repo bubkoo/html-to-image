@@ -183,6 +183,51 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     root.remove()
   }
 }
+
+export async function checkParentSVGPaintBase(api, kind, readNative) {
+  const wrapper = document.createElement('div')
+  wrapper.id = 'relative-paint-source-' + crypto.randomUUID()
+  wrapper.style.cssText =
+    'width:60px;height:20px;overflow:hidden;border:0;margin:0;padding:0'
+  const frame = document.createElement('iframe')
+  frame.style.cssText =
+    'display:block;width:60px;height:80px;border:0;margin:0;padding:0'
+  const loaded = new Promise((resolve) => {
+    frame.onload = resolve
+  })
+  frame.src = prefix + 'page.html'
+  wrapper.append(frame)
+  document.body.append(wrapper)
+  try {
+    await loaded
+    const view = frame.contentWindow
+    const sourceBase = view.document.baseURI
+    if (
+      sourceBase !== frame.src ||
+      sourceBase === document.baseURI ||
+      !(api.createRenderer instanceof Function) ||
+      api.createRenderer instanceof view.Function
+    ) {
+      throw new Error('Expected a parent API and a different-base HTTP source')
+    }
+    const fixture = await view.Function(
+      'return import("/test/browser/fixtures/svg-relative-paint.mjs")',
+    )()
+    return await fixture.checkRelativePaintBase(api, kind, (id) => {
+      const { x, y, width, height } = view.document
+        .getElementById(id)
+        .getBoundingClientRect()
+      if (x !== 0 || y !== 0 || width !== 60 || height !== 20) {
+        throw new Error('The HTTP source must fill its screenshot wrapper')
+      }
+      return readNative(wrapper.id)
+    })
+  } finally {
+    frame.onload = null
+    wrapper.remove()
+  }
+}
+
 export async function probeRelativePaintBase(readNative) {
   const { root, uses } = scene([
     'attribute-relative',

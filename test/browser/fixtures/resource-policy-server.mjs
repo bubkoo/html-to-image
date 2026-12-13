@@ -68,6 +68,46 @@ export function resourcePolicyServer(root) {
       response.end(JSON.stringify(session.requests))
       return true
     }
+    if (action === 'font-stylesheet') {
+      const route = url.pathname
+        .slice(prefix.length)
+        .split('/')
+        .slice(2)
+        .join('/')
+      session.requests.push({ action, path: route })
+      response.setHeader('Access-Control-Allow-Origin', '*')
+      response.setHeader('Cache-Control', 'no-store')
+      if (route === 'entry.css' || route === 'landing/entry.css') {
+        const nested = route === 'entry.css' ? 'import.css' : 'nested.css'
+        response.writeHead(200, { 'Content-Type': 'text/css' })
+        response.end(`@import url("./${nested}");`)
+      } else if (route === 'redirect.css') {
+        response
+          .writeHead(302, {
+            Location: `${prefix}${id}/font-stylesheet/landing/entry.css`,
+          })
+          .end()
+      } else if (route === 'import.css' || route === 'landing/nested.css') {
+        response
+          .writeHead(302, {
+            Location: `${prefix}${id}/font-stylesheet/final/style.css`,
+          })
+          .end()
+      } else if (route === 'final/style.css') {
+        response.writeHead(200, { 'Content-Type': 'text/css' })
+        response.end(
+          `@font-face{font-family:RedirectMetrics_${id.replace(/-/g, '')};src:url("./font.ttf") format("truetype")}`,
+        )
+      } else if (route === 'final/font.ttf') {
+        response.writeHead(200, { 'Content-Type': 'font/ttf' })
+        response.end(
+          await readFile(
+            resolvePath(root, 'test/browser/fixtures/font-metrics.ttf'),
+          ),
+        )
+      } else response.writeHead(404).end()
+      return true
+    }
     if (!['image', 'public-image', 'font'].includes(action)) {
       response.writeHead(404).end()
       return true

@@ -1145,6 +1145,41 @@ test('built UMD preserves fractional font size and text line metrics', async ({
   )
 })
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;['entry.css', 'redirect.css'].forEach((entry) => {
+    test(`built ${format}: remote font CSS uses each redirect response URL: ${entry}`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const result = await page.evaluate(
+        async ({ format, entry }) => {
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/font-remote-stylesheet.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : (
+                  window as typeof window & {
+                    htmlToImage: typeof import('../../src')
+                  }
+                ).htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkRemoteFontStylesheet(api, entry)
+        },
+        { format, entry },
+      )
+      expect(result).toEqual({
+        fonts: 1,
+        warnings: 0,
+        fontEmbedded: true,
+        sourceUnchanged: true,
+      })
+    })
+  })
+})
+
 const resourceCases = [
   {
     name: 'relative clone resources and callback errors',
@@ -1314,6 +1349,92 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format} parent API preserves the source SVG paint base`, async ({
+    page,
+  }, testInfo) => {
+    const requests: string[] = []
+    page.on('request', (request) =>
+      requests.push(new URL(request.url()).pathname),
+    )
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('readParentPaintNative', async (id: string) =>
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    const rows = await page.evaluate(async (format) => {
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        readParentPaintNative: (id: string) => Promise<string>
+      }
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/svg-relative-paint.mjs'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      const readNative = async (id: string) => {
+        const image = new Image()
+        image.src =
+          'data:image/png;base64,' + (await browser.readParentPaintNative(id))
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+        const context = canvas.getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return context.getImageData(0, 0, canvas.width, canvas.height)
+      }
+      const attribute = await fixture.checkParentSVGPaintBase(
+        api,
+        'attribute-relative',
+        readNative,
+      )
+      const inline = await fixture.checkParentSVGPaintBase(
+        api,
+        'inline-relative',
+        readNative,
+      )
+      const absolute = await fixture.checkParentSVGPaintBase(
+        api,
+        'absolute-self',
+        readNative,
+      )
+      return [attribute, inline, absolute].map(
+        ({
+          kind,
+          nativeColor,
+          actualColor,
+          differentChannels,
+          sourceUnchanged,
+          requests,
+        }) => ({
+          kind,
+          nativeColor,
+          actualColor,
+          differentChannels,
+          sourceUnchanged,
+          requests,
+        }),
+      )
+    }, format)
+    await testInfo.attach('parent-svg-paint-base.json', {
+      body: Buffer.from(JSON.stringify({ format, rows, requests })),
+      contentType: 'application/json',
+    })
+    rows.forEach((row) => {
+      expect(row.sourceUnchanged).toBe(true)
+      expect(row.differentChannels).toBe(0)
+    })
+    expect(requests).toContain(
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js',
+    )
+    expect(requests.some((path) => path.startsWith('/src/'))).toBe(false)
+  })
+
   test(`built ${format}: SVG paint URL tokens preserve native pixels and query identities`, async ({
     page,
   }, testInfo) => {

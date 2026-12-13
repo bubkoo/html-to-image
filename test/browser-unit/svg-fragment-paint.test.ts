@@ -87,3 +87,29 @@ test.each(['removed', 'kept', 'local', 'renamed', 'collision'])(
     expect(result.nativePixelMatch).toBe(true)
   },
 )
+
+test.each(['attribute-relative', 'inline-relative', 'absolute-self'])(
+  'parent API preserves HTTP source document paint base for %s',
+  async (kind) => {
+    const fixtureURL = '/test/browser/fixtures/svg-relative-paint.mjs'
+    const fixture = await import(/* @vite-ignore */ fixtureURL)
+    const result = await fixture.checkParentSVGPaintBase(
+      api,
+      kind,
+      async (id: string) => {
+        const png = await commands.screenshotScrollSource('#' + id)
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + png
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+        const context = canvas.getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return context.getImageData(0, 0, canvas.width, canvas.height)
+      },
+    )
+    expect(result.sourceUnchanged).toBe(true)
+    expect(result.differentChannels).toBe(0)
+  },
+)

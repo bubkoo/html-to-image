@@ -367,6 +367,19 @@ async function runSVGReferences(state: SVGReferenceState) {
             }),
           )
         },
+        (error) => {
+          state.check()
+          loader.warn(
+            Object.freeze({
+              code: 'resource-error',
+              resource: 'external-svg-relative-paint-base-probe',
+              message:
+                'Native SVG relative paint base could not be measured; retaining existing URLs: ' +
+                (error instanceof Error ? error.message : String(error)),
+            }),
+          )
+        },
+        true,
       )
       .catch((error) => {
         state.check()
@@ -620,7 +633,8 @@ async function runSVGReferences(state: SVGReferenceState) {
           },
           async (text) => {
             state.check()
-            return state.afterAwait(
+            let complete = true
+            const prepared = state.afterAwait(
               await prepareSVGFileStyle(
                 text,
                 state.afterAwait(await state.styleEnvironment!.getDocument()),
@@ -636,6 +650,7 @@ async function runSVGReferences(state: SVGReferenceState) {
                 },
                 (url, error) => {
                   state.check()
+                  complete = false
                   task?.check()
                   if (error instanceof ResourceResolverError) throw error
                   loader.warn(
@@ -649,7 +664,9 @@ async function runSVGReferences(state: SVGReferenceState) {
                 },
               ),
             )
+            return { text: prepared, complete }
           },
+          (node) => baseFor(node, scope),
         ),
       )
     }

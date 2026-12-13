@@ -264,18 +264,19 @@ async function collectFontRules(
     try {
       const css = await (await loader.load(url, 'stylesheet')).text()
       getTask(options)?.check()
+      const responseURL = loader.responseURL(url, 'stylesheet')
       // Constructed sheets are detached: never insert rules into the live page.
       const sheet = new CSSStyleSheet()
       const imports: string[] = []
       const text = css.replace(
         /@import\s+(?:url\(\s*(['"]?)(.*?)\1\s*\)|(['"])(.*?)\3)[^;]*;/gi,
         (match, quote, path, stringQuote, stringPath) => {
-          imports.push(new URL(path || stringPath, url).href)
+          imports.push(new URL(path || stringPath, responseURL).href)
           return ''
         },
       )
       readDOMMethod(sheet, 'replaceSync')(text)
-      await visitRules(readDOMProperty(sheet, 'cssRules'), url)
+      await visitRules(readDOMProperty(sheet, 'cssRules'), responseURL)
       for (let i = 0; i < imports.length; i += 1) {
         // eslint-disable-next-line no-await-in-loop
         await visitRemote(imports[i])

@@ -10,6 +10,11 @@ import {
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { uuid } from './util.js'
 import {
+  detectSVGRelativePaintBase,
+  rebaseSVGRelativePaint,
+  relativePaintRules,
+} from './svg-relative-paint.js'
+import {
   rewriteSVGStyleURLs,
   type SVGImportPolicy,
   type SVGLayerPolicy,
@@ -22,6 +27,14 @@ export interface SVGStylePolicy extends SVGImportPolicy {
   page: boolean
   whole: boolean
   fragment?: 'file' | 'page'
+  relativePaint?: 'file' | 'page'
+}
+
+type SVGPageStyleSnapshot = (() => string) & { readonly complete: boolean }
+
+interface SVGFileStyleSnapshot {
+  text: string
+  complete: boolean
 }
 
 export async function detectSVGFragmentPolicy(
@@ -176,24 +189,30 @@ function pageStyleText(
 export function snapshotSVGPageStyles(
   document: Document,
   report: (url: string, error: unknown) => void,
-): () => string {
+): SVGPageStyleSnapshot {
   const warnings: { url: string; error: unknown }[] = []
   let reported = false
   try {
     const text = pageStyleText(document, (url, error) =>
       warnings.push({ url, error }),
     )
-    return () => {
-      if (!reported) {
-        reported = true
-        warnings.forEach(({ url, error }) => report(url, error))
-      }
-      return text
-    }
+    return Object.assign(
+      () => {
+        if (!reported) {
+          reported = true
+          warnings.forEach(({ url, error }) => report(url, error))
+        }
+        return text
+      },
+      { complete: warnings.length === 0 },
+    )
   } catch (error) {
-    return () => {
-      throw error
-    }
+    return Object.assign(
+      () => {
+        throw error
+      },
+      { complete: false },
+    )
   }
 }
 
@@ -234,6 +253,8 @@ export async function detectSVGStylePolicy(
   check: () => void,
   reportImportError?: (error: unknown) => void,
   reportFragmentError?: (error: unknown) => void,
+  reportRelativePaintError?: (error: unknown) => void,
+  measureRelativePaint = false,
 ): Promise<SVGStylePolicy> {
   const widths: number[] = []
   for (let index = 0; index < 4; index++) {
@@ -324,11 +345,21 @@ export async function detectSVGStylePolicy(
       reportImportError?.(error)
     }
   }
+  let relativePaint: SVGStylePolicy['relativePaint']
+  if (measureRelativePaint) {
+    try {
+      relativePaint = await detectSVGRelativePaintBase(document, check)
+    } catch (error) {
+      check()
+      reportRelativePaintError?.(error)
+    }
+  }
   return {
     file: widths[0] === 1,
     page: widths[1] === 1,
     whole: widths[3] === 21,
     fragment,
+    relativePaint,
     ...imports,
   }
 }
@@ -438,6 +469,14 @@ export function createSVGStyleEnvironment(
   source: Document,
   signal?: AbortSignal,
 ) {
+  // Set the trusted source base before CSP forbids later bases. The frame stays
+  // in the library page without retaining or modifying the source document.
+  const baseURI = readDocumentProperty(source, 'baseURI')
+  const baseHref = baseURI
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
   const width =
     readOptionalDOMProperty(
       readDocumentProperty(source, 'defaultView'),
@@ -493,6 +532,8 @@ export function createSVGStyleEnvironment(
       check: () => void,
       reportImportError?: (error: unknown) => void,
       reportFragmentError?: (error: unknown) => void,
+      reportRelativePaintError?: (error: unknown) => void,
+      measureRelativePaint = false,
     ): Promise<SVGStylePolicy> {
       const document = await this.getDocument(true)
       try {
@@ -501,6 +542,8 @@ export function createSVGStyleEnvironment(
           check,
           reportImportError,
           reportFragmentError,
+          reportRelativePaintError,
+          measureRelativePaint,
         )
       } finally {
         lockResources(document)
@@ -571,6 +614,10 @@ export function createSVGStyleEnvironment(
                 )('meta[data-svg-style-policy]')
               )
                 return
+              if (readDocumentProperty(result, 'baseURI') !== baseURI)
+                throw new Error(
+                  'SVG style environment could not preserve the source base URI',
+                )
               const fontSet = readDocumentProperty(
                 result,
                 'fonts',
@@ -603,7 +650,7 @@ export function createSVGStyleEnvironment(
           writeDOMProperty(
             ownFrame,
             'srcdoc',
-            `<!doctype html><meta data-svg-style-policy http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' data:; img-src blob:; font-src data:; base-uri 'none'; form-action 'none'"><style>html,body{margin:0;overflow:hidden}</style><body></body>`,
+            `<!doctype html><base href="${baseHref}"><meta data-svg-style-policy http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' data:; img-src blob:; font-src data:; base-uri 'none'; form-action 'none'"><style>html,body{margin:0;overflow:hidden}</style><body></body>`,
           )
           readDOMMethod(
             readDocumentProperty(document, 'documentElement'),
@@ -633,10 +680,11 @@ export async function freezeSVGFragmentStyles(
   document: Document,
   policy: SVGStylePolicy,
   resolveURLs: (text: string, style: Element) => string,
-  pageStyles: () => string,
+  pageStyles: SVGPageStyleSnapshot,
   prepareFonts: (families: readonly string[]) => Promise<string>,
   reportFontError: (error: unknown) => void,
-  prepareFileStyle: (text: string) => Promise<string>,
+  prepareFileStyle: (text: string) => Promise<SVGFileStyleSnapshot>,
+  fileBase: (node: Element) => string,
 ) {
   const view = (readDocumentProperty(document, 'defaultView') ||
     window) as Window & typeof globalThis
@@ -694,6 +742,7 @@ export async function freezeSVGFragmentStyles(
     'important',
   )
   const shadow = readDOMMethod(container, 'attachShadow')({ mode: 'open' })
+  let paintRules = relativePaintRules()
   if (policy.file || policy.page) {
     const sheet = new (readDOMProperty(view, 'CSSStyleSheet'))()
     let css = policy.page
@@ -720,8 +769,31 @@ export async function freezeSVGFragmentStyles(
             return media && media !== 'all' ? `@media ${media}{${text}}` : text
           })
           .join('\n')
-    if (!policy.page) css = await prepareFileStyle(css)
+    let complete = pageStyles.complete
+    if (!policy.page) {
+      const prepared = await prepareFileStyle(css)
+      css = prepared.text
+      complete = prepared.complete
+      if (policy.relativePaint === 'file') {
+        complete =
+          complete &&
+          !readDOMMethod(
+            styleRoot,
+            'querySelector',
+          )('link,style[disabled],style[title],style[scoped]') &&
+          !copyDOMCollection(readDOMProperty(styleRoot, 'childNodes')).some(
+            (node) =>
+              readDOMProperty(node, 'nodeType') ===
+              Node.PROCESSING_INSTRUCTION_NODE,
+          )
+      }
+    }
     readDOMMethod(sheet, 'replaceSync')(css)
+    if (policy.relativePaint === 'file') {
+      paintRules = relativePaintRules(sheet)
+      // An unavailable stylesheet might override the authored paint.
+      if (!complete) paintRules.unknown = true
+    }
     const removeFontFaces = (parent: CSSStyleSheet | CSSGroupingRule) => {
       for (
         let index =
@@ -762,6 +834,23 @@ export async function freezeSVGFragmentStyles(
     'append',
   )(container)
   try {
+    const originals =
+      policy.relativePaint === 'file' && !paintRules.unknown
+        ? [
+            original,
+            ...copyDOMCollection(
+              readDOMMethod(original, 'querySelectorAll')('*'),
+            ),
+          ].filter((node) => readDOMProperty(node, 'localName') !== 'style')
+        : []
+    const animated =
+      originals.length > 0 &&
+      (originals.some((node) =>
+        ['animate', 'animateColor', 'set'].includes(
+          readDOMProperty(node, 'localName'),
+        ),
+      ) ||
+        !!readDOMMethod(styleRoot, 'querySelector')('animate,animateColor,set'))
     let sources = [
       fragment,
       ...copyDOMCollection(readDOMMethod(fragment, 'querySelectorAll')('*')),
@@ -820,13 +909,29 @@ export async function freezeSVGFragmentStyles(
     sources.forEach((source, index) => {
       const style = readDOMMethod(view, 'getComputedStyle')(source)
       const target = targets[index] as HTMLElement
-      copyDOMCollection(style).forEach((name) =>
+      copyDOMCollection(style).forEach((name) => {
+        let value = readDOMMethod(style, 'getPropertyValue')(name)
+        const originalNode = originals[index]
+        if (
+          (name === 'fill' || name === 'stroke') &&
+          !animated &&
+          originalNode &&
+          originals.length === sources.length
+        )
+          value = rebaseSVGRelativePaint(
+            value,
+            source,
+            originalNode,
+            name,
+            () => fileBase(originalNode),
+            paintRules,
+          )
         readDOMMethod(readDOMProperty(target, 'style'), 'setProperty')(
           name,
-          readDOMMethod(style, 'getPropertyValue')(name),
+          value,
           'important',
-        ),
-      )
+        )
+      })
     })
     neutralizeStyles(copy)
   } finally {
