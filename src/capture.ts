@@ -135,17 +135,21 @@ export async function createCapture(
         plugins.some(({ transformClone }) => transformClone) ||
         Object.keys(options.style || {}).length,
       )
+      const svg = await nodeToDataURL(
+        wrapDocumentViewport(root, viewport),
+        width,
+        height,
+        cloneDocument,
+        clonedStyles,
+        task.getSVGTransform(),
+        preserveInsetOrder,
+      )
+      task.check()
+      // The snapshot already contains the resources used by every encoder.
+      task.resources.clear()
       return fromSnapshot(
         {
-          svg: await nodeToDataURL(
-            wrapDocumentViewport(root, viewport),
-            width,
-            height,
-            cloneDocument,
-            clonedStyles,
-            task.getSVGTransform(),
-            preserveInsetOrder,
-          ),
+          svg,
           width,
           height,
           canvasWidth,
