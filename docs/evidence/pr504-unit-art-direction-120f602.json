@@ -1,0 +1,389 @@
+{
+  "base": "120f602932c28f30a99985cf1cdedc45620eacc8",
+  "candidate": "d2464a578d84d8937cb6a665902da54c5c19d378",
+  "sourceTree": "c4dc7d932c6472c356de209daad1906fdc95f418",
+  "bundleSHA256": "5ee166007b8e515aa8df20b3c168c1d11ea4fee6258e039233c0e33446ac7815",
+  "baselineBundleSHA256": "943079a7eccc77b89667996070709fb2eae8db9445d1eba531fdacaa14c74e55",
+  "engines": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "scope": "A captured fixed none/scale-down image can retain intrinsic sizing when the browser has finished selecting from an unambiguous set of single implicit/explicit 1x candidates. The selected resource URL must occur in the live image or its picture sources.",
+  "existingGuards": [
+    "Fixed cloned box and ordinary flow",
+    "Same responsive inputs after source and clone callbacks",
+    "No unqualified competing stylesheet or asynchronous image-error hook",
+    "Width descriptors, ambiguous lists, and other densities use their prior route"
+  ],
+  "normalEntryBaseline": [
+    {
+      "engine": "chromium",
+      "mode": "contained-control",
+      "density": 1,
+      "channels": 0,
+      "visible": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "51df7c88f77c3af83092455efa2e496ce7057f271931018c5911d8e2a3cfecb8"
+    },
+    {
+      "engine": "chromium",
+      "mode": "none-explicit",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "ec02bbee26323e3b957256bdfd7d0a2710e642e38319ba2631bc2c2728fd8997"
+    },
+    {
+      "engine": "chromium",
+      "mode": "scale-down-implicit",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "ec02bbee26323e3b957256bdfd7d0a2710e642e38319ba2631bc2c2728fd8997"
+    },
+    {
+      "engine": "chromium",
+      "mode": "root-img",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "nativeSHA256": "ec02bbee26323e3b957256bdfd7d0a2710e642e38319ba2631bc2c2728fd8997"
+    },
+    {
+      "engine": "chromium",
+      "mode": "no-src",
+      "density": 1,
+      "error": "Error: Image could not be loaded",
+      "nativeSHA256": "ec02bbee26323e3b957256bdfd7d0a2710e642e38319ba2631bc2c2728fd8997"
+    },
+    {
+      "engine": "chromium",
+      "mode": "lazy",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "ec02bbee26323e3b957256bdfd7d0a2710e642e38319ba2631bc2c2728fd8997"
+    },
+    {
+      "engine": "chromium",
+      "mode": "clone",
+      "density": 1,
+      "channels": 400,
+      "visible": [
+        255,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "ec02bbee26323e3b957256bdfd7d0a2710e642e38319ba2631bc2c2728fd8997"
+    },
+    {
+      "engine": "chromium",
+      "mode": "clone-node",
+      "density": 1,
+      "channels": 400,
+      "visible": [
+        255,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "ec02bbee26323e3b957256bdfd7d0a2710e642e38319ba2631bc2c2728fd8997"
+    },
+    {
+      "engine": "chromium",
+      "mode": "dense-boundary",
+      "density": 2,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "ec02bbee26323e3b957256bdfd7d0a2710e642e38319ba2631bc2c2728fd8997"
+    },
+    {
+      "engine": "firefox",
+      "mode": "contained-control",
+      "density": 1,
+      "channels": 0,
+      "visible": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "40e0a0f6169b16869366fc1fad60171892230e04b4d12bc89b6d93cc002574f4"
+    },
+    {
+      "engine": "firefox",
+      "mode": "none-explicit",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "5271a4e56d14038289ecfeb79698997cec9294f9154b87bbbb0817093f8b3c9f"
+    },
+    {
+      "engine": "firefox",
+      "mode": "scale-down-implicit",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "5271a4e56d14038289ecfeb79698997cec9294f9154b87bbbb0817093f8b3c9f"
+    },
+    {
+      "engine": "firefox",
+      "mode": "root-img",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "nativeSHA256": "5271a4e56d14038289ecfeb79698997cec9294f9154b87bbbb0817093f8b3c9f"
+    },
+    {
+      "engine": "firefox",
+      "mode": "no-src",
+      "density": 1,
+      "error": "Error: Image could not be loaded",
+      "nativeSHA256": "5271a4e56d14038289ecfeb79698997cec9294f9154b87bbbb0817093f8b3c9f"
+    },
+    {
+      "engine": "firefox",
+      "mode": "lazy",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "5271a4e56d14038289ecfeb79698997cec9294f9154b87bbbb0817093f8b3c9f"
+    },
+    {
+      "engine": "firefox",
+      "mode": "clone",
+      "density": 1,
+      "channels": 400,
+      "visible": [
+        255,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "5271a4e56d14038289ecfeb79698997cec9294f9154b87bbbb0817093f8b3c9f"
+    },
+    {
+      "engine": "firefox",
+      "mode": "clone-node",
+      "density": 1,
+      "channels": 400,
+      "visible": [
+        255,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "5271a4e56d14038289ecfeb79698997cec9294f9154b87bbbb0817093f8b3c9f"
+    },
+    {
+      "engine": "firefox",
+      "mode": "dense-boundary",
+      "density": 2,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "5271a4e56d14038289ecfeb79698997cec9294f9154b87bbbb0817093f8b3c9f"
+    },
+    {
+      "engine": "webkit",
+      "mode": "contained-control",
+      "density": 1,
+      "channels": 0,
+      "visible": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "0b6ba8f5b47dc7db48ac817f21f5873c36453c448a9d7ba587f3fdeeac2ee6d7"
+    },
+    {
+      "engine": "webkit",
+      "mode": "none-explicit",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "a618d4fa7ea2b0851b82ab5b5e0ff9521de7323766208c1500de454e9b5c46b8"
+    },
+    {
+      "engine": "webkit",
+      "mode": "scale-down-implicit",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "a618d4fa7ea2b0851b82ab5b5e0ff9521de7323766208c1500de454e9b5c46b8"
+    },
+    {
+      "engine": "webkit",
+      "mode": "root-img",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "nativeSHA256": "a618d4fa7ea2b0851b82ab5b5e0ff9521de7323766208c1500de454e9b5c46b8"
+    },
+    {
+      "engine": "webkit",
+      "mode": "no-src",
+      "density": 1,
+      "error": "Error: Image could not be loaded",
+      "nativeSHA256": "a618d4fa7ea2b0851b82ab5b5e0ff9521de7323766208c1500de454e9b5c46b8"
+    },
+    {
+      "engine": "webkit",
+      "mode": "lazy",
+      "density": 1,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "a618d4fa7ea2b0851b82ab5b5e0ff9521de7323766208c1500de454e9b5c46b8"
+    },
+    {
+      "engine": "webkit",
+      "mode": "clone",
+      "density": 1,
+      "channels": 400,
+      "visible": [
+        255,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "a618d4fa7ea2b0851b82ab5b5e0ff9521de7323766208c1500de454e9b5c46b8"
+    },
+    {
+      "engine": "webkit",
+      "mode": "clone-node",
+      "density": 1,
+      "channels": 400,
+      "visible": [
+        255,
+        0,
+        255,
+        255
+      ],
+      "nativeSHA256": "a618d4fa7ea2b0851b82ab5b5e0ff9521de7323766208c1500de454e9b5c46b8"
+    },
+    {
+      "engine": "webkit",
+      "mode": "dense-boundary",
+      "density": 2,
+      "channels": 800,
+      "visible": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "nativeSHA256": "a618d4fa7ea2b0851b82ab5b5e0ff9521de7323766208c1500de454e9b5c46b8"
+    }
+  ],
+  "tests": {
+    "baselineSourceFailed": 21,
+    "baselineSourcePassed": 78,
+    "baselineESMAndUMDFailed": 6,
+    "candidateSourcePassed": 99,
+    "candidateESMAndUMDPassed": 24,
+    "existingNativeGridPackageCasesIncluded": 12,
+    "lintBrowserTypesAndBuild": true,
+    "sourceAndPackageFixtureSHA256": "7678378e371a5e08a72547d3540d1a45dbea19fafbd1d6e1623b3e2f66b7df9a"
+  },
+  "publicSVGPixels": "Verified payload uses the same blue data URL yielded by live art direction. Old picture candidates are cleared in the copy. The source markup stays fixed and explicit author candidate edits retain their serialized source.",
+  "device": {
+    "adapterModule": "phone-art-direction.py",
+    "adapterModuleSHA256": "1090edf9f000c4880cb584f709ef41a30b4fc3dcd3f2997b3546574961d87f49",
+    "adaptedFixtureSHA256": "2ed2e3fb0e56d2f0251355878680c4728558360c2d672272177f3d5c09d9e4ae",
+    "manifestSHA256": "c1c152507d17369b2bca5d4205956afd16fd11e38a8c92ce0f873767a326861d",
+    "cases": [
+      "none",
+      "scale-down",
+      "srcset-only",
+      "image-root",
+      "lazy"
+    ],
+    "expectedDPR": 3,
+    "physicalResults": false,
+    "preparation": "Pinned bundle and tracked fixture matched with checked JavaScript. The registered USB bridge adapter requires exact native and output RGBA, matched 180x180 crop, and unchanged before/after screenshots."
+  },
+  "rawReceiptSHA256": {
+    "before.json": "23b6079fbe7ddb0afcc884531214513812de3bfa55da2f26c1445b7082391e18",
+    "descriptor-transition.json": "39c614e6cca1a1fb8e1b7de9a15dc2df47c4caf027fca3d8d1ea74afa47aacd5",
+    "source-before.log": "7842ed31b60d39a7ace6c10d8861e15c596cb37a1f1e0fcd1be2222971de44d1",
+    "package-before.log": "930f29140435547d362ee10f50238ec9a54f3520cc9d7f6e4263db9b7d9b8b0b",
+    "source-after.log": "cc9343a65b8e5e7b6640d15ecb2a78278ac67a5ed7d0753d0e5f5d0552552a20",
+    "package-after.log": "b59b2cc9bac682e030476db54a5d0da04f386839b2993d0d04dce7fa6395340f"
+  }
+}

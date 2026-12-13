@@ -308,9 +308,10 @@
         "docs/evidence/pr504-responsive-selection/webkit-bitmap-cache.json",
         "docs/evidence/pr504-responsive-selection/webkit-fractional-origin.json",
         "docs/evidence/pr504-responsive-selection/webkit-scrolled-phase-088b0a8.json",
-        "docs/evidence/pr504-sampling-d5fc4a0.json"
+        "docs/evidence/pr504-sampling-d5fc4a0.json",
+        "docs/evidence/pr504-unit-art-direction-120f602.json"
       ],
-      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。WebKit 单图采样可对齐，重新插入完整 SVG 树后仍有有色背景、叠放和作者定位差异。",
+      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。WebKit 单图采样可对齐，重新插入完整 SVG 树后仍有有色背景、叠放和作者定位差异。 固定盒单一 1x 的 none/scale-down 选图已通过三引擎对照，五项真机离线用例待验。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -1975,5 +1976,49 @@
     "sourceTree": "5aa4c203974fa3d3b000230d6eafc2d3ff8e53e7",
     "nativeMacWebKitZeroDifferenceCases": 6,
     "evidence": "docs/evidence/pr408-webkit-horizontal-only-viewport-272b310.json"
+  },
+  "unitDensityArtDirectionFollowup": {
+    "sourceCommit": "99143fc69da6ab14277d32edbd704869c0538ef6",
+    "sourceTree": "ef13a15fa06ef8d87fe92be9851fd17c8e7b53a5",
+    "umdSHA256": "d1391720646b9c7f51b9e4510669606c601e931296b466f8eeae4eeb6978f8aa",
+    "fixtureSHA256": "7678378e371a5e08a72547d3540d1a45dbea19fafbd1d6e1623b3e2f66b7df9a",
+    "candidateComparedToBaseline": "d2464a578d84d8937cb6a665902da54c5c19d378",
+    "physicalDeviceCasesPrepared": 5,
+    "physicalDeviceCasesRun": 0,
+    "evidence": "docs/evidence/pr504-unit-art-direction-120f602.json",
+    "integratedLocalChecks": {
+      "fullMacCoverage": {
+        "passed": 3151,
+        "skipped": 191
+      },
+      "fullMacBrowserSource": {
+        "passed": 3030,
+        "failed": 2,
+        "skipped": 191,
+        "failedSuite": "Firefox SVG source lifetime"
+      },
+      "sameConfigurationFirefoxSourceBaseline": {
+        "passed": 940,
+        "failed": 2,
+        "skipped": 119
+      },
+      "sameConfigurationFirefoxSourceIntegrated": {
+        "passed": 953,
+        "skipped": 119
+      },
+      "targetedFirefoxBaselineAndIntegrated": {
+        "casesEach": 4,
+        "failures": 0
+      },
+      "boundary": "The initial full-source failure affected the same SVG owner lifetime assertions subsequently reproduced on the untouched baseline. The font-present case failed at the native control. Both builds passed the isolated test file. The integrated source passed the complete Firefox rerun.",
+      "rawReceiptSHA256": {
+        "full-responsive-source-first-firefox-gc.log": "a7052c99971b8dc3552ac5b889633c0cafb87e2a9c76195d2ffb3ef55fe97e2d",
+        "retry-responsive-source-and-package.log": "35662c03116a7a1ffc0baac8ef47b2104f4a89cff512606c4b43974f077e621a",
+        "firefox-all-db63892.log": "389c16fa8fee46d8c522393444914a354c1c30cad8ef26b699c83e5d2642e22a",
+        "firefox-all-99143fc.log": "84240eb68f58a7bb225df677f8f02d7b9184d80268f96ad61beb7c7d0c2f16d1",
+        "targeted-svg-gc-db63892.log": "349aefa4d5be9d018314d8b4433b8fc997f935478f8aaaa002c612a91b49527d",
+        "targeted-svg-gc-99143fc.log": "4ff3556649037157a3e9b530d89b2432aa374d6b31e8abd87d117a727d1bf1dc"
+      }
+    }
   }
 }

@@ -16,6 +16,7 @@
 - #345 的 Chromium 圆角在独立 SVG 文档中逐通道一致，作为 SVG 图像时已差 54 个 RGB 通道。画布后端和分层合成对照保留了差异，需要与实时滚动条等价的图像绘制路径。[Chromium 对照](evidence/pr345-chromium-rounded-d5fc4a0.json)
 - #473 的裁区大小 SVG 图案在 Chromium 纯色带上把图案缓存限制在裁区附近。64 物理像素对齐恢复 Chromium 两种偏移起点的渐变对照，WebKit 仍有差异。在历史 40×20000 的 16,384px 切缝，Chromium 和 WebKit 的带阴影裁区图案仍有像素差，通用分片仍缺三引擎的精确、有界路径。[分配与像素](evidence/pr473-nested-pattern-d5fc4a0.json) · [跨缝对照](evidence/pr473-physical-tiles-272b310.json)
 - #504 单图采样在 Mac WebKit DPR1／2 已有零差对照。放回完整 SVG 树后，DPR2 双图叠放仍差 7,855 通道，Firefox 多色纹理仍有偏差。固有尺寸路径需要同时保留原采样、合成和回调选图。[密度与合成回执](evidence/pr504-sampling-d5fc4a0.json)
+- #504 的固定盒 `picture` 已覆盖 `none`／`scale-down` 下原生选中的单一 1x 图，包括直接以 `img` 为捕获根、仅 `srcset` 和加载完成的懒加载图。三引擎与构建包恢复原图，回调选图和资源错误控制通过。真机待验。[原生选图与回归](evidence/pr504-unit-art-direction-120f602.json)
 
 - #504 的 12 组嵌入密度复验表明，保留普通 `src` 会使 Firefox 与 WebKit 选择隐含 1x。只保留已选的 `srcset` 时，Chromium 四组和 Firefox DPR2 两组逐像素一致。WebKit DPR2 的 1.5x 在物理网格对齐后仍差 3 个通道，尚缺通用的原采样路径。[嵌入密度对照](evidence/pr504-embedded-descriptor-eae49c4.json)
 
