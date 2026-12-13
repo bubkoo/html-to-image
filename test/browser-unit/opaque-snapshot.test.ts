@@ -129,7 +129,7 @@ test('unused gradient text does not change the raster context', () => {
   })
 })
 
-test.runIf(supportedSafari272() && navigator.platform.startsWith('Mac'))(
+test.runIf(supportedSafari272())(
   'an ordinary gradient uses readback on desktop while preserving the touch platform path',
   () => {
     const source = serializedBox(

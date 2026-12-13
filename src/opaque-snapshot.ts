@@ -365,14 +365,14 @@ export function prepareRasterSnapshot(
     height * nativeRatio <= 2048 &&
     width * height * nativeRatio * nativeRatio <= 1024 * 1024
   const coverageEligible = integralViewport(width, height)
-  // Desktop Safari's default canvas dithers ordinary linear gradients in SVG
-  // images. iOS native DPR3 needs the default context for repeating gradients.
+  // Desktop WebKit's default canvas can change the colors of ordinary linear
+  // gradients in SVG images. Native DPR3 on iOS needs the default context for
+  // repeating gradients.
   const safariGradient =
     supportedSafari272() && /linear-gradient\(/i.test(source)
   const touchCallout =
     safariGradient && CSS.supports('-webkit-touch-callout', 'none')
-  const desktopSafariGradient =
-    safariGradient && !touchCallout && navigator.platform.startsWith('Mac')
+  const desktopSafariGradient = safariGradient && !touchCallout
   const gradientCandidate =
     safariGradient &&
     (desktopSafariGradient || /repeating-linear-gradient\(/i.test(source)) &&
