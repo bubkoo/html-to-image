@@ -1,0 +1,68 @@
+{
+  "scope": "Installed desktop Safari 26.5.2 at the native DPR2. Replayed the reported #571 declaration and the #577 200 by 80 fixture in an ordinary Safari tab.",
+  "originalIssue": "https://github.com/bubkoo/html-to-image/issues/571",
+  "originalPR": "https://github.com/bubkoo/html-to-image/pull/577",
+  "sourceHead": "40deabb264c5668025c7a3038d546b95288a1608",
+  "umdSHA256": "008d73679d2042fdb4720366f9c455569464dd8443a4eae32310dfb87618ba91",
+  "dpr": 2,
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Safari/605.1.15",
+  "rows": [
+    {
+      "name": "issue",
+      "box": [
+        240,
+        120
+      ],
+      "png": [
+        480,
+        240
+      ],
+      "hasRepeating": true,
+      "stdCanvasDifferent": 0,
+      "readbackCanvasDifferent": 139276,
+      "sourceMarkupUnchanged": true,
+      "id": "#571"
+    },
+    {
+      "name": "pr",
+      "box": [
+        200,
+        80
+      ],
+      "png": [
+        400,
+        160
+      ],
+      "hasRepeating": true,
+      "stdCanvasDifferent": 0,
+      "readbackCanvasDifferent": 23761,
+      "sourceMarkupUnchanged": true,
+      "id": "#577"
+    }
+  ],
+  "visual": {
+    "method": "Native macOS Safari screenshot returned by the computer-use tool as JPEG. Each strip was present in the native and exported panels. Comparing the inset panels also includes JPEG quantization.",
+    "screenshotSHA256": "f5cfec524d685d8bdd4b569932ce10525c989b6bb4f93a9603571fe69fcce7de",
+    "screenshotSize": [
+      2648,
+      2088
+    ],
+    "issue": {
+      "comparedRGBChannels": 279552,
+      "different": 94998,
+      "above3": 1434,
+      "maxDelta": 4
+    },
+    "pr": {
+      "comparedRGBChannels": 141312,
+      "different": 20952,
+      "above3": 1056,
+      "maxDelta": 5
+    }
+  },
+  "rawReceiptSHA256": "32bad401a0609171bff08c18a633ec52757a4ea9dc2019c39d01d01d37823f98",
+  "openCoverage": [
+    "DPR1 on this installed Safari",
+    "the original Firefox 146.0.1 application with its Vite and Linaria setup"
+  ]
+}
