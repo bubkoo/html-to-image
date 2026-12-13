@@ -97,9 +97,9 @@ test
       supportedSafari272(),
   )
   .each(
-    ['ltr', 'rtl'].flatMap((direction) => [
-      ...['stable', 'stable both-edges'].flatMap((gutter) =>
-        [
+    ['ltr', 'rtl'].flatMap((direction) =>
+      ['stable', 'stable both-edges'].flatMap((gutter) => [
+        ...[
           { atInlineEnd: false, bodyOverflow: false },
           { atInlineEnd: true, bodyOverflow: false },
           { atInlineEnd: false, bodyOverflow: true },
@@ -107,25 +107,30 @@ test
           direction,
           gutter,
           horizontalOverflow: true,
+          oppositeBodyDirection: false,
           ...scroll,
         })),
-      ),
-      ...[false, true].map((bodyOverflow) => ({
-        direction,
-        gutter: 'stable',
-        horizontalOverflow: false,
-        atInlineEnd: false,
-        bodyOverflow,
-      })),
-    ]),
+        ...[false, true].flatMap((bodyOverflow) =>
+          [false, true].map((oppositeBodyDirection) => ({
+            direction,
+            gutter,
+            horizontalOverflow: false,
+            atInlineEnd: false,
+            bodyOverflow,
+            oppositeBodyDirection,
+          })),
+        ),
+      ]),
+    ),
   )(
-  'WebKit top-level $direction with $gutter gutter, end $atInlineEnd, body overflow $bodyOverflow and horizontal overflow $horizontalOverflow',
+  'WebKit top-level $direction with $gutter gutter, end $atInlineEnd, body overflow $bodyOverflow, horizontal overflow $horizontalOverflow and opposite body direction $oppositeBodyDirection',
   async ({
     direction,
     gutter,
     atInlineEnd,
     bodyOverflow,
     horizontalOverflow,
+    oppositeBodyDirection,
   }) => {
     const fixture = await import(/* @vite-ignore */ fixtureURL)
     const name = `top-level-viewport-${crypto.randomUUID()}`
@@ -142,6 +147,7 @@ test
           false,
           bodyOverflow,
           horizontalOverflow,
+          oppositeBodyDirection,
         ),
       )
       popup.document.close()

@@ -2847,6 +2847,7 @@ const documentViewportCases = [
     verticalOverflow: boolean
     bodyOverflow: boolean
     horizontalOverflow?: boolean
+    oppositeBodyDirection?: boolean
   }[] = [
     ...['ltr', 'rtl'].flatMap((direction) =>
       ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
@@ -2860,13 +2861,18 @@ const documentViewportCases = [
       verticalOverflow: true,
       bodyOverflow: true,
     })),
-    ...['ltr', 'rtl'].map((direction) => ({
-      gutter: 'stable',
-      direction,
-      verticalOverflow: true,
-      bodyOverflow: direction === 'rtl',
-      horizontalOverflow: false,
-    })),
+    ...['ltr', 'rtl'].flatMap((direction) =>
+      ['stable', 'stable both-edges'].flatMap((gutter) =>
+        [false, true].map((oppositeBodyDirection) => ({
+          gutter,
+          direction,
+          verticalOverflow: true,
+          horizontalOverflow: false,
+          bodyOverflow: direction === (oppositeBodyDirection ? 'ltr' : 'rtl'),
+          oppositeBodyDirection,
+        })),
+      ),
+    ),
   ]
   cases.forEach((viewport) => {
     const {
@@ -2875,8 +2881,9 @@ const documentViewportCases = [
       verticalOverflow,
       bodyOverflow,
       horizontalOverflow = true,
+      oppositeBodyDirection = false,
     } = viewport
-    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}${bodyOverflow ? ' from body' : ''}${horizontalOverflow ? '' : ' without horizontal overflow'}`, async ({
+    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}${bodyOverflow ? ' from body' : ''}${horizontalOverflow ? '' : ' without horizontal overflow'}${oppositeBodyDirection ? ' and opposite body direction' : ''}`, async ({
       page,
       browserName,
     }) => {
@@ -2909,6 +2916,7 @@ const documentViewportCases = [
           verticalOverflow,
           bodyOverflow,
           horizontalOverflow,
+          oppositeBodyDirection,
         }) => {
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           return fixture.topLevelViewportMarkup(
@@ -2918,6 +2926,7 @@ const documentViewportCases = [
             false,
             bodyOverflow,
             horizontalOverflow,
+            oppositeBodyDirection,
           )
         },
         {
@@ -2927,6 +2936,7 @@ const documentViewportCases = [
           verticalOverflow,
           bodyOverflow,
           horizontalOverflow,
+          oppositeBodyDirection,
         },
       )
       await page.setContent(markup)

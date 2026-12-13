@@ -142,14 +142,21 @@ export function prepareDocumentViewport(
     ['top', 'right', 'bottom', 'left'].every(
       (name) => rootValue(name) === 'auto',
     )
+  // With no horizontal scroll range the viewport gutter follows the root
+  // direction, including when the body has a different direction.
+  const noHorizontalRange =
+    height === clientHeight && scrollWidth === clientWidth && scrollX === 0
   const macWebKitClassicViewport =
     topLevel &&
     stable &&
-    bodyValue('direction') === direction &&
     initialLeft === 0 &&
     contentWidth === clientWidth &&
     width > clientWidth &&
     scrollHeight > clientHeight &&
+    (noHorizontalRange ||
+      (bodyValue('direction') === direction &&
+        height > clientHeight &&
+        scrollWidth > clientWidth)) &&
     visualViewport &&
     readDOMProperty(visualViewport, 'scale') === 1 &&
     readDOMProperty(visualViewport, 'offsetLeft') === 0 &&
@@ -157,15 +164,12 @@ export function prepareDocumentViewport(
     readDOMProperty(navigator, 'platform').startsWith('Mac') &&
     readDOMProperty(navigator, 'maxTouchPoints') === 0 &&
     supportedSafari272(userAgent, readDOMProperty(navigator, 'vendor'))
-  const hasHorizontalScrollbar =
-    height > clientHeight && scrollWidth > clientWidth
   const macWebKitBothEdges =
     macWebKitClassicViewport &&
-    hasHorizontalScrollbar &&
     gutter === 'stable both-edges' &&
     (width - clientWidth) % 2 === 0
-  // WebKit gives both classic gutters to the viewport while the document
-  // reports a zero inline origin. The two occupied gutters share the gap.
+  // WebKit reports a zero inline origin even with gutters on both sides.
+  // Each side reserves half the measured inline gap.
   const trailingLeft = macWebKitBothEdges
     ? (width - clientWidth) / 2
     : initialLeft
@@ -222,10 +226,6 @@ export function prepareDocumentViewport(
   const macWebKitSingleGutter =
     macWebKitClassicViewport &&
     gutter === 'stable' &&
-    (hasHorizontalScrollbar ||
-      (height === clientHeight &&
-        scrollWidth === clientWidth &&
-        scrollX === 0)) &&
     staticRoot &&
     (!bodyNeedsReset || (bodyX === 'auto' && bodyY === 'auto'))
   // With no occupied gutter the ordinary viewport also retains its geometry.
