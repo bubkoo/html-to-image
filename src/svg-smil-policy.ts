@@ -10,7 +10,8 @@ import { uuid } from './util.js'
 const namespace = 'http://www.w3.org/2000/svg'
 const animations =
   'animate,animateColor,animateTransform,animateMotion,set,discard,mpath'
-const dashedSelfClick = /^[A-Za-z_][\w]*-[\w-]+\.click$/
+const selfClick =
+  /^([A-Za-z_]\w*(?:-[\w-]+)?)\.click([+-]\d+(?:\.\d+)?(?:h|min|ms|s)?)?$/
 
 export type SVGPatternSetPolicy = 'constant' | 'ignores-dashed-click'
 
@@ -73,15 +74,30 @@ export function hasExternalConstantFillSet(
 }
 
 // A dependency is a self-contained rectangle pattern. A separately qualified
-// caller may retain one implicit-parent constant fill set verbatim; no timing,
-// selector input or animation node is rewritten. Other animation stays unknown.
+// caller may retain one implicit-parent fill set. A named click in a separate
+// paint document cannot be started by interaction with the host <use>.
 export function safeConstantFillDependency(
   root: Document | Element,
   id: string,
   patternSets?: SVGPatternSetPolicy,
+  isolatedHTTPDocument = false,
 ): boolean {
+  const wholeDocument = readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE
+  const clickTarget = (value: string) => {
+    const match = selfClick.exec(value)
+    if (!match) return undefined
+    const [, target, offset] = match
+    if (
+      (isolatedHTTPDocument && wholeDocument) ||
+      (patternSets === 'ignores-dashed-click' &&
+        !offset &&
+        target.includes('-'))
+    )
+      return target
+    return undefined
+  }
   if (
-    readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE &&
+    wholeDocument &&
     copyDOMCollection(readDOMProperty(root, 'childNodes')).some((node) => {
       const type = readDOMProperty(node, 'nodeType')
       return (
@@ -91,10 +107,9 @@ export function safeConstantFillDependency(
     })
   )
     return false
-  const documentRoot =
-    readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE
-      ? readDocumentProperty(root as Document, 'documentElement')
-      : (root as Element)
+  const documentRoot = wholeDocument
+    ? readDocumentProperty(root as Document, 'documentElement')
+    : (root as Element)
   const elements = [
     documentRoot,
     ...copyDOMCollection(readDOMMethod(documentRoot, 'querySelectorAll')('*')),
@@ -134,9 +149,7 @@ export function safeConstantFillDependency(
           if (key === 'attributeName') return value !== 'fill'
           if (key === 'begin')
             return (
-              value !== '0s' &&
-              value !== 'indefinite' &&
-              !(patternSets === 'ignores-dashed-click' && dashedSelfClick.test(value))
+              value !== '0s' && value !== 'indefinite' && !clickTarget(value)
             )
           if (key === 'fill' || key === 'to')
             return !['red', 'green', 'blue', 'black', 'white'].includes(value)
@@ -177,11 +190,14 @@ export function safeConstantFillDependency(
   )
     return false
   const begin = readDOMMethod(set, 'getAttribute')('begin') || ''
-  if (!dashedSelfClick.test(begin)) return true
-  const eventTarget = begin.slice(0, -'.click'.length)
+  const eventTarget = clickTarget(begin)
   return (
-    readDOMMethod(parent, 'getAttribute')('id') === eventTarget &&
-    elements.filter((element) => readDOMMethod(element, 'getAttribute')('id') === eventTarget).length === 1
+    !eventTarget ||
+    (readDOMMethod(parent, 'getAttribute')('id') === eventTarget &&
+      elements.filter(
+        (element) =>
+          readDOMMethod(element, 'getAttribute')('id') === eventTarget,
+      ).length === 1)
   )
 }
 

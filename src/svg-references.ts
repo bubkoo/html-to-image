@@ -687,6 +687,15 @@ async function runSVGReferences(state: SVGReferenceState) {
           try {
             const dependency =
               url === scope.url ? scope : state.afterAwait(await loadScope(url))
+            // A separate same-origin HTTP paint server renders in WebKit's
+            // isolated SVG image document, outside the <use> event tree.
+            const isolatedHTTPDocument =
+              dependency !== scope &&
+              !scope.custom &&
+              !dependency.custom &&
+              /^https?:/.test(scope.url) &&
+              /^https?:/.test(dependency.url) &&
+              new URL(dependency.url).origin === new URL(scope.url).origin
             return Array.from(ids).every((id) => {
               state.check()
               // Same-file patterns cannot include the already-qualified sibling
@@ -703,6 +712,7 @@ async function runSVGReferences(state: SVGReferenceState) {
                   paint as Document | Element,
                   id,
                   patternSets,
+                  isolatedHTTPDocument,
                 )
               )
             })
@@ -844,7 +854,9 @@ async function runSVGReferences(state: SVGReferenceState) {
           scope.url,
           nativeStylesheetPaintPolicy,
           mayUseInactiveFill(original, scope)
-            ? state.afterAwait(await inactiveFillDependenciesSafe(original, scope))
+            ? state.afterAwait(
+                await inactiveFillDependenciesSafe(original, scope),
+              )
             : false,
         ),
       )

@@ -308,3 +308,39 @@ test('the observed parser permits an unresolved self click only when the depende
     ).toBe(false),
   )
 })
+
+test('a response-only pattern can retain a named click without relying on a parser bug', () => {
+  const xml =
+    '<svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paint" width="1" height="1"><rect id="target-a" width="1" height="1" fill="green"><set attributeName="fill" to="blue" begin="target-a.click+0s"/></rect></pattern></defs></svg>'
+  const input = parse(xml)
+  expect(safeConstantFillDependency(input, 'paint', 'constant', true)).toBe(
+    true,
+  )
+  expect(safeConstantFillDependency(input, 'paint', 'constant')).toBe(false)
+  expect(
+    safeConstantFillDependency(
+      input.querySelector('pattern')!,
+      'paint',
+      'constant',
+      true,
+    ),
+  ).toBe(false)
+
+  const controls = [
+    xml.replace('target-a.click+0s', 'target-a.click+0s;1s'),
+    xml.replace('target-a.click+0s', 'target-a.mouseover+0s'),
+    xml.replace('target-a.click+0s', 'other.click+0s'),
+    xml.replace('</defs>', '<rect id="target-a"/></defs>'),
+    xml.replace('<set ', '<set id="start" '),
+    xml.replace(
+      '</svg>',
+      '<script>document.querySelector("set").beginElement()</script></svg>',
+    ),
+  ]
+  controls.forEach((value) =>
+    expect(
+      safeConstantFillDependency(parse(value), 'paint', 'constant', true),
+      value,
+    ).toBe(false),
+  )
+})

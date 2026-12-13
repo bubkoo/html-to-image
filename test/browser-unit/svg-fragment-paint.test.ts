@@ -139,8 +139,6 @@ test.each([
       },
     )
     expect(result.sourceUnchanged).toBe(true)
-    if (kind === fixture.validEventPaintCase)
-      expect(result.differentChannels).toBe(800)
-    else expect(result.differentChannels).toBe(0)
+    expect(result.differentChannels).toBe(0)
   },
 )

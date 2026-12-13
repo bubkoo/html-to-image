@@ -42,7 +42,6 @@ const safariPaintAssets = {
   'external-smil-dependency-valid-event': 'valid-event-dependency-sprite.svg',
 }
 export const safariPaintCases = Object.keys(safariPaintAssets)
-export const validEventPaintCase = 'external-smil-dependency-valid-event'
 const equal = (a, b) => a.every((value, i) => value === b[i])
 const center = (image, tile) =>
   Array.from(
@@ -257,7 +256,6 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     const actual = await capture.toImageData(),
       frozenSVG = await capture.toSvg(),
       after = await readNative(root.id)
-    if (kind === validEventPaintCase) palette(actual, [red, red, green])
     return {
       kind,
       nativeMode: equal(color, red)

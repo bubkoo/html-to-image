@@ -1883,9 +1883,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
     rows.forEach((row) => {
       expect(row.sourceUnchanged).toBe(true)
-      if (row.kind === 'external-smil-dependency-valid-event')
-        expect(row.differentChannels).toBe(800)
-      else expect(row.differentChannels).toBe(0)
+      expect(row.differentChannels).toBe(0)
     })
     expect(requests).toContain(
       format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js',
