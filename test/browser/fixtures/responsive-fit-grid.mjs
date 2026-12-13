@@ -65,12 +65,13 @@ function translucentTexture() {
 export async function checkWarmedResponsiveFitGrid(
   api,
   ratio,
-  { left = 0, top = 0, preservePhase = true, onClone } = {},
+  { left = 0, top = 0, position = 'fixed', preservePhase = true, onClone } = {},
 ) {
   const { host, image, selected, dispose } =
     await createContainedCandidate(translucentTexture())
   host.style.left = `${left}px`
   host.style.top = `${top}px`
+  host.style.position = position
   const original = host.outerHTML
   const renderer = api.createRenderer({
     pixelRatio: ratio,
@@ -128,6 +129,43 @@ export async function checkWarmedResponsiveFitGrid(
     capture?.dispose()
     renderer.dispose()
     dispose()
+  }
+}
+
+export async function checkScrolledResponsiveFitGrid(api, ratio) {
+  const root = document.documentElement
+  const overflow = root.style.overflow
+  const originalScroll = [window.scrollX, window.scrollY]
+  const spacer = document.createElement('div')
+  spacer.style.cssText = 'width:200vw;height:200vh'
+  root.style.overflow = 'scroll'
+  document.body.append(spacer)
+  try {
+    window.scrollTo({ left: 17.375, top: 137.25, behavior: 'instant' })
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    const { scrollX, scrollY } = window
+    if (scrollX === 0 || scrollY === 0)
+      throw new Error('Expected both axes of the root viewport to scroll')
+    const fixed = await checkWarmedResponsiveFitGrid(api, ratio, {
+      left: 0.25,
+      top: 0.25,
+    })
+    const inDocument = await checkWarmedResponsiveFitGrid(api, ratio, {
+      left: scrollX + 0.125,
+      top: scrollY + 0.21875,
+      position: 'absolute',
+    })
+    const clipped = await checkWarmedResponsiveFitGrid(api, ratio, {
+      left: scrollX + 0.25,
+      top: scrollY - 1.25,
+      position: 'absolute',
+      preservePhase: false,
+    })
+    return [fixed, inDocument, clipped]
+  } finally {
+    spacer.remove()
+    root.style.overflow = overflow
+    window.scrollTo(...originalScroll)
   }
 }
 

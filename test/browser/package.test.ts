@@ -1573,6 +1573,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 )
                 warmed.push(sampled)
               }
+              warmed.push(
+                ...(await fixture.checkScrolledResponsiveFitGrid(api, ratio)),
+              )
             }
             return { solid, warmed }
           },
@@ -1584,7 +1587,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         if (desktop || browserName !== 'webkit')
           expect(result.solid.differentChannels).toBe(0)
         expect(result.solid.sourceIsPublic).toBe(!desktop)
-        expect(result.warmed).toHaveLength(desktop ? 5 : 0)
+        expect(result.warmed).toHaveLength(desktop ? 8 : 0)
         result.warmed.forEach((warmed, index) => {
           expect(warmed, `placement ${index}`).toEqual({
             differentChannels: 0,

@@ -85,8 +85,10 @@ export function sourceWebKitImagePhase(
       CSS.supports('-webkit-touch-callout', 'none') ||
       nodeRoot(image) !== document ||
       window !== window.top ||
-      window.scrollX !== 0 ||
-      window.scrollY !== 0
+      // Scrolling by whole device pixels preserves the viewport phase.
+      ![window.scrollX, window.scrollY].every((offset) =>
+        Number.isInteger(offset * ratio),
+      )
     )
       return
 
@@ -122,10 +124,14 @@ export function sourceWebKitImagePhase(
     if (x === 0 && y === 0) return
 
     const getStyle = readDOMMethod(window, 'getComputedStyle')
+    const scrollingRoot = document.scrollingElement
     let ancestor: Element | null = image
     while (ancestor) {
       const style = getStyle(ancestor)
       const value = readDOMMethod(style, 'getPropertyValue')
+      // The document root clips at the viewport already checked above.
+      const viewportOverflow =
+        ancestor === scrollingRoot && ancestor === document.documentElement
       if (
         elementProperty(ancestor, 'assignedSlot') ||
         elementProperty(ancestor, 'namespaceURI') !==
@@ -139,8 +145,13 @@ export function sourceWebKitImagePhase(
           'offset-path',
         ].some((name) => !['', 'none'].includes(value(name))) ||
         !['', '1', 'normal'].includes(value('zoom')) ||
-        value('overflow-x') !== 'visible' ||
-        value('overflow-y') !== 'visible'
+        ['overflow-x', 'overflow-y'].some((name) => {
+          const overflow = value(name)
+          return (
+            overflow !== 'visible' &&
+            !(viewportOverflow && ['auto', 'scroll'].includes(overflow))
+          )
+        })
       )
         return
       ancestor = nodeProperty(ancestor, 'parentElement')
