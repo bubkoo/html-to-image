@@ -1,5 +1,5 @@
 import { splitCssList } from './css-list.js'
-import { supportedSafari272 } from './webkit-fractional-grid.js'
+import { supportsScrollbarReadback } from './webkit-scrollbar-raster.js'
 import {
   copyDOMCollection,
   hasDOMProperty,
@@ -184,7 +184,7 @@ export async function cloneScrollbarStyles(
   if (task) {
     let insetScrollbarShadow = false
     if (
-      supportedSafari272() &&
+      supportsScrollbarReadback() &&
       (!selected || selected.includes('box-shadow'))
     ) {
       try {

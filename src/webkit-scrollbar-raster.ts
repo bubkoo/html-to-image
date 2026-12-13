@@ -1,5 +1,15 @@
 import type { Options } from './types.js'
 import { createImage, svgToDataURL } from './util.js'
+import { supportedSafari272 } from './webkit-fractional-grid.js'
+
+export function supportsScrollbarReadback() {
+  // The Apple WebKit image decoder uses a different paint path from WebKitGTK.
+  return (
+    supportedSafari272() &&
+    /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform) &&
+    typeof VideoFrame === 'function'
+  )
+}
 
 async function decodeAtSize(
   image: HTMLImageElement,

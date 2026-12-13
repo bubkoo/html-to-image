@@ -163,7 +163,12 @@ async function checkRoundedScrollbar(api, kind, readNative) {
         throw new Error('Rounded scrollbar capture changed the source alpha')
       return { kind }
     }
-    const exactWebKit = /Version\/27\.2\s+Safari\//.test(navigator.userAgent)
+    // This pixel correction is specific to the Apple decoder. The other
+    // engines still compare native content and the reserved track's thumb.
+    const exactWebKit =
+      /Version\/27\.2\s+Safari\//.test(navigator.userAgent) &&
+      /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform) &&
+      typeof VideoFrame === 'function'
     const contentWidth = panel.clientWidth
     let nativeThumbPixels = 0
     let actualThumbPixels = 0

@@ -8,14 +8,11 @@ import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
 import { prepareRasterSnapshot } from './opaque-snapshot.js'
-import {
-  sourceWebKitRatio,
-  supportedSafari272,
-  useWebKitGrid,
-} from './webkit-fractional-grid.js'
+import { sourceWebKitRatio, useWebKitGrid } from './webkit-fractional-grid.js'
 import {
   readScrollbarPixels,
   isOpaqueScrollbarRaster,
+  supportsScrollbarReadback,
 } from './webkit-scrollbar-raster.js'
 import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
 import {
@@ -217,8 +214,7 @@ function fromSnapshot(
             : prepared.source
         const useScrollbarReadback =
           snapshot.insetScrollbarShadow &&
-          supportedSafari272() &&
-          typeof VideoFrame === 'function' &&
+          supportsScrollbarReadback() &&
           !options.backgroundColor &&
           rasterSource === source &&
           canvasWidth === width &&
