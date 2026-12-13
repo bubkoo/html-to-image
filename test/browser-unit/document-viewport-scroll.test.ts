@@ -4,7 +4,7 @@ import * as api from '../../src'
 
 const moduleURL = '/test/browser/fixtures/document-viewport-scroll.mjs'
 
-test.each(['styled', 'horizontal', 'body-hidden', 'both-axes'])(
+test.each(['styled', 'horizontal', 'body-hidden', 'body-clip', 'both-axes'])(
   'document viewport %s preserves scroll position and paint',
   async (kind) => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
@@ -83,6 +83,15 @@ test.each(['styled', 'horizontal', 'body-hidden', 'both-axes'])(
         rootBackground: 'rgba(0, 0, 0, 0)',
         bodyBackground: 'magenta',
       })
+    } else if (kind === 'body-clip') {
+      expect(result.bodyClip).toMatchObject({
+        size: [240, 120],
+        overflowX: 'hidden',
+        overflowY: 'hidden',
+        bodyOverflowX: 'visible',
+        bodyOverflowY: 'visible',
+      })
+      expect(result.bodyCallback.bodyOverflowY).toBe('scroll')
     } else if (kind === 'body-hidden') {
       expect(result.bodyCallback.bodyOverflowY).toBe('scroll')
     }

@@ -7,6 +7,12 @@ export const nestedBlockSizeModes = [
   'following-margin-negative-end',
   'following-margin-fixed',
   'following-margin-dominant-fixed',
+  'wrapper-margin',
+  'wrapper-margin-negative-end',
+  'wrapper-margin-fixed',
+  'wrapper-margin-dominant-fixed',
+  'nested-opposing-margins',
+  'nested-masked-fixed',
   'intervening-boxless',
   'inline-auto',
   'stylesheet-auto',
@@ -22,13 +28,18 @@ export const nestedBlockSizeModes = [
 export async function checkNestedBlockSize({ toCanvas }, mode) {
   const fixture = document.createElement('div')
   fixture.style.cssText = 'width:80px;height:150px;display:flow-root'
+  const nested = [
+    'nested-auto',
+    'nested-opposing-margins',
+    'nested-masked-fixed',
+  ].includes(mode)
   fixture.innerHTML = `
       <div id="wrapper">
-        ${mode === 'nested-auto' ? '<div>' : ''}
+        ${nested ? '<div id="inner">' : ''}
         <p style="overflow:auto; width:65px;height:70px;margin:0 0 16px">
           <span style="display:block;height:160px"></span>
         </p>
-        ${mode === 'nested-auto' ? '</div>' : ''}
+        ${nested ? '</div>' : ''}
       </div>
       <div id="indicator" style="width:80px;height:12px;background:#f00000"></div>
     `
@@ -37,12 +48,35 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
       '<style>::slotted(#wrapper) { block-size:70px }</style><slot></slot>'
   }
   const wrapper = fixture.querySelector('#wrapper')
+  const inner = fixture.querySelector('#inner')
   const indicator = fixture.querySelector('#indicator')
   if (mode.startsWith('following-margin')) indicator.style.marginTop = '11px'
   if (mode === 'following-margin-fixed') wrapper.style.height = '70px'
   if (mode === 'following-margin-dominant-fixed') {
     wrapper.style.height = '70px'
     indicator.style.marginTop = '24px'
+  }
+  if (mode === 'wrapper-margin' || mode === 'wrapper-margin-fixed')
+    wrapper.style.marginBottom = '6px'
+  if (mode === 'wrapper-margin-fixed') wrapper.style.height = '70px'
+  if (mode === 'wrapper-margin-negative-end') {
+    wrapper.style.marginBottom = '11px'
+    indicator.style.marginTop = '4px'
+  }
+  if (mode === 'wrapper-margin-dominant-fixed') {
+    wrapper.style.height = '70px'
+    wrapper.style.marginBottom = '24px'
+  }
+  if (mode === 'nested-opposing-margins') {
+    wrapper.style.marginBottom = '3px'
+    inner.style.marginBottom = '-16px'
+    indicator.style.marginTop = '10px'
+  }
+  if (mode === 'nested-masked-fixed') {
+    wrapper.style.height = '70px'
+    wrapper.style.marginBottom = '8px'
+    inner.style.height = '70px'
+    inner.style.marginBottom = '-8px'
   }
   if (mode === 'intervening-boxless') {
     wrapper.insertAdjacentHTML(
@@ -93,6 +127,22 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
             },
           }
         : {}),
+      ...(mode === 'wrapper-margin-dominant-fixed'
+        ? {
+            onClone: ({ root }) => {
+              root.querySelector('#wrapper').style.marginBottom = '0'
+            },
+          }
+        : {}),
+      ...(mode === 'nested-masked-fixed'
+        ? {
+            onClone: ({ root }) => {
+              const style = root.querySelector('#wrapper').style
+              style.height = 'auto'
+              style.blockSize = 'auto'
+            },
+          }
+        : {}),
       ...(mode === 'clone-height'
         ? {
             onClone: ({ root }) => {
@@ -115,7 +165,12 @@ export async function checkNestedBlockSize({ toCanvas }, mode) {
     const wanted =
       mode === 'clone-height'
         ? 100
-        : ['selected-height', 'following-margin-dominant-fixed'].includes(mode)
+        : [
+              'selected-height',
+              'following-margin-dominant-fixed',
+              'wrapper-margin-dominant-fixed',
+              'nested-masked-fixed',
+            ].includes(mode)
           ? 70
           : sourceTop
     return {

@@ -189,3 +189,61 @@ test.each([
     }
   },
 )
+
+test('cancellation at the resources stage leaves the renderer ready for the next capture', async () => {
+  const source = document.implementation.createHTMLDocument()
+  source.body.style.cssText = 'width:20px;height:20px;margin:0;background:white'
+  const url = 'https://fixture.test/early-resource.svg'
+  source.body.innerHTML = `<svg width="20" height="20"><use href="${url}#paint" width="20" height="20"/></svg>`
+  const before = source.body.outerHTML
+  const frames = Array.from(document.querySelectorAll('iframe'))
+  const controller = new AbortController()
+  const requests: string[] = []
+  const stages: string[] = []
+  const renderer = createRenderer({
+    width: 20,
+    height: 20,
+    pixelRatio: 1,
+    skipFonts: true,
+    resources: {
+      resolve(request) {
+        requests.push(request.url)
+        return new Blob(
+          [
+            '<svg xmlns="http://www.w3.org/2000/svg"><rect id="paint" width="20" height="20" fill="blue"/></svg>',
+          ],
+          { type: 'image/svg+xml' },
+        )
+      },
+    },
+  })
+  let next
+  try {
+    await expect(
+      renderer.capture(source.body, {
+        signal: controller.signal,
+        onEvent(event) {
+          if (event.type !== 'stage') return
+          stages.push(event.stage)
+          if (event.stage === 'resources') controller.abort(false)
+        },
+      }),
+    ).rejects.toBe(false)
+    expect(stages).toEqual(['clone', 'transform', 'resources'])
+    expect(requests).toEqual([])
+    expect(Array.from(document.querySelectorAll('iframe'))).toEqual(frames)
+
+    next = await renderer.capture(source.body)
+    const image = await next.toImageData()
+    expect([image.width, image.height]).toEqual([20, 20])
+    expect(
+      image.data.every((value, index) => value === [0, 0, 255, 255][index % 4]),
+    ).toBe(true)
+    expect(requests).toEqual([url])
+    expect(source.body.outerHTML).toBe(before)
+    expect(Array.from(document.querySelectorAll('iframe'))).toEqual(frames)
+  } finally {
+    next?.dispose()
+    renderer.dispose()
+  }
+})

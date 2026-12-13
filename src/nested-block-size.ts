@@ -7,8 +7,13 @@ import {
   nodeProperty,
 } from './style-parent.js'
 
+interface EndMargins {
+  positive: number
+  negative: number
+}
+
 export interface NestedBlockSizePlan {
-  readonly ends: WeakMap<Element, number | 'boxless'>
+  readonly ends: WeakMap<Element, EndMargins | 'boxless'>
   readonly roots: WeakSet<Element>
 }
 
@@ -17,6 +22,12 @@ const value = (style: CSSStyleDeclaration, name: string) =>
   readDOMMethod(style, 'getPropertyValue')(name)
 const number = (style: CSSStyleDeclaration, name: string) =>
   parseFloat(value(style, name))
+
+const noMargins: EndMargins = { positive: 0, negative: 0 }
+const includeMargin = (margins: EndMargins, margin: number): EndMargins => ({
+  positive: Math.max(margins.positive, margin),
+  negative: Math.min(margins.negative, margin),
+})
 
 const textHasLine = (node: Node, parent: CSSStyleDeclaration) => {
   const text = nodeProperty(node, 'textContent') || ''
@@ -45,17 +56,24 @@ function metric<K extends 'offsetTop' | 'offsetHeight' | 'offsetParent'>(
 
 function observedEndMargin(
   source: HTMLElement,
-  margin: number,
+  margins: EndMargins,
   plan: NestedBlockSizePlan,
   computed: (element: Element, pseudo?: string) => CSSStyleDeclaration,
 ) {
   // CSSOM can return the same used height for auto and for an author size,
   // including declarations in a closed slot. Verify the exposed flow gap.
   // Require a difference beyond the rounding of the three offset metrics.
-  if (!Number.isInteger(margin) || Math.abs(margin) <= 3) return false
+  if (
+    !Number.isInteger(margins.positive) ||
+    !Number.isInteger(margins.negative) ||
+    Math.max(margins.positive, -margins.negative) <= 3
+  )
+    return false
   const offsetParent = metric(source, 'offsetParent')
   if (!offsetParent) return false
   const bottom = metric(source, 'offsetTop') + metric(source, 'offsetHeight')
+  let adjoining = margins
+  const outerMargins: number[] = []
   let current: Element = source
   for (;;) {
     const parent = nodeProperty(current, 'parentElement')
@@ -65,10 +83,11 @@ function observedEndMargin(
     )
       return false
     const own = computed(current)
+    const ownMargin = number(own, 'margin-bottom')
     const parentStyle = computed(parent)
     if (
       value(own, 'position') !== 'static' ||
-      number(own, 'margin-bottom') !== 0 ||
+      !Number.isInteger(ownMargin) ||
       !['block', 'flow-root'].includes(value(parentStyle, 'display')) ||
       value(parentStyle, 'writing-mode') !== 'horizontal-tb' ||
       ['column-count', 'column-width'].some(
@@ -76,6 +95,10 @@ function observedEndMargin(
       )
     )
       return false
+    if (ownMargin) {
+      outerMargins.push(ownMargin)
+      adjoining = includeMargin(adjoining, ownMargin)
+    }
     // An inline box can be shifted within an anonymous line box even when
     // no end margin adjoins it. Only a normal block supplies this evidence.
     for (
@@ -110,16 +133,23 @@ function observedEndMargin(
         return false
       const followingMargin = number(followingStyle, 'margin-top')
       if (!Number.isInteger(followingMargin)) return false
-      // Adjoining margins combine the largest positive and most negative
-      // margins. A dominant following margin alone cannot prove collapse.
-      const gap =
-        Math.max(0, margin, followingMargin) +
-        Math.min(0, margin, followingMargin)
-      return (
-        Math.abs(gap - followingMargin) > 3 &&
-        metric(following, 'offsetParent') === offsetParent &&
-        metric(following, 'offsetTop') - bottom === gap
+      const collapsed = includeMargin(adjoining, followingMargin)
+      const gap = collapsed.positive + collapsed.negative
+      if (
+        metric(following, 'offsetParent') !== offsetParent ||
+        metric(following, 'offsetTop') - bottom !== gap
       )
+        return false
+      // A fixed height at any level can leave only the margins outside that
+      // box adjoining. The measured gap must rule out every such cutoff.
+      outerMargins.push(followingMargin)
+      let outside = noMargins
+      for (let i = outerMargins.length - 1; i >= 0; i -= 1) {
+        outside = includeMargin(outside, outerMargins[i])
+        if (Math.abs(gap - (outside.positive + outside.negative)) <= 3)
+          return false
+      }
+      return true
     }
     if (
       plan.roots.has(parent) ||
@@ -143,7 +173,7 @@ function observedEndMargin(
 
 function canRestoreAuto(
   source: HTMLElement,
-  margin: number,
+  margins: EndMargins,
   plan: NestedBlockSizePlan,
   computed: (element: Element, pseudo?: string) => CSSStyleDeclaration,
 ) {
@@ -151,7 +181,7 @@ function canRestoreAuto(
     Element.prototype,
     'computedStyleMap',
   )?.value as Element['computedStyleMap'] | undefined
-  if (!map) return observedEndMargin(source, margin, plan, computed)
+  if (!map) return observedEndMargin(source, margins, plan, computed)
   try {
     const style = Reflect.apply(map, source, [])
     return sizes.every((name) => {
@@ -177,7 +207,7 @@ function adjoiningChild(
     if (type === Node.TEXT_NODE && textHasLine(child, style)) return
     if (type === Node.ELEMENT_NODE) {
       const end = ends.get(child as Element)
-      if (typeof end === 'number') return child as Element
+      if (end && end !== 'boxless') return child as Element
       if (end !== 'boxless') return
     }
   }
@@ -212,7 +242,7 @@ export function preserveNestedBlockSize(
   // Reuse the style already read during child cloning. Most boxes have no
   // adjoining end at all and need no source layout or stylesheet reads.
   const ownMargin = parseFloat(get('margin-bottom'))
-  if (ownMargin) plan.ends.set(source, ownMargin)
+  if (ownMargin) plan.ends.set(source, includeMargin(noMargins, ownMargin))
   if (display !== 'block') return
   const child = adjoiningChild(source, style, plan.ends)
   if (!child) return
@@ -261,11 +291,12 @@ export function preserveNestedBlockSize(
     if (parentDisplay !== 'contents') break
     parent = getStyleParent(parent)
   }
-  const margin = plan.ends.get(child)
+  const margins = plan.ends.get(child)
   if (
-    typeof margin !== 'number' ||
+    !margins ||
+    margins === 'boxless' ||
     afterBox(source, computed) ||
-    !canRestoreAuto(source, margin, plan, computed)
+    !canRestoreAuto(source, margins, plan, computed)
   )
     return
   const target = elementStyle(copy)
@@ -276,5 +307,6 @@ export function preserveNestedBlockSize(
       readDOMMethod(target, 'getPropertyPriority')(name),
     )
   })
-  plan.ends.set(source, ownMargin || margin)
+  // Keep both signs for the next box even when their sum is zero.
+  plan.ends.set(source, ownMargin ? includeMargin(margins, ownMargin) : margins)
 }

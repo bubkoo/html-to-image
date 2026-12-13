@@ -1776,7 +1776,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }
       return results
     }, format)
-    expect(results).toHaveLength(18)
+    expect(results).toHaveLength(24)
     results.forEach((result) => {
       expect.soft(result.redRows, result.mode).toEqual(result.expectedRows)
       expect(result.sourceUnchanged).toBe(true)
@@ -1902,8 +1902,16 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
   })
 })
 
+const documentViewportCases = [
+  'styled',
+  'horizontal',
+  'body-hidden',
+  'body-clip',
+  'both-axes',
+]
+
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  ;['styled', 'horizontal', 'body-hidden', 'both-axes'].forEach((kind) => {
+  documentViewportCases.forEach((kind) => {
     test(`built ${format} document viewport ${kind} preserves scroll position and paint`, async ({
       page,
       browserName,
@@ -2006,6 +2014,15 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           rootBackground: 'rgba(0, 0, 0, 0)',
           bodyBackground: 'magenta',
         })
+      } else if (kind === 'body-clip') {
+        expect(result.bodyClip).toMatchObject({
+          size: [240, 120],
+          overflowX: 'hidden',
+          overflowY: 'hidden',
+          bodyOverflowX: 'visible',
+          bodyOverflowY: 'visible',
+        })
+        expect(result.bodyCallback.bodyOverflowY).toBe('scroll')
       } else if (kind === 'body-hidden') {
         expect(result.bodyCallback.bodyOverflowY).toBe('scroll')
       }

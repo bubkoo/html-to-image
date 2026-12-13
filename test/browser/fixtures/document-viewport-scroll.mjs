@@ -75,8 +75,10 @@ async function captureStyles(renderer, node, options) {
         Number(xml.documentElement.getAttribute('height')),
       ],
       rootTag: root.localName,
+      overflowX: root.style.overflowX,
       overflowY: root.style.overflowY,
       overflowPriority: root.style.getPropertyPriority('overflow-y'),
+      bodyOverflowX: body?.style.overflowX ?? null,
       bodyOverflowY: body?.style.overflowY ?? null,
       rootBackground: root.style.backgroundColor,
       bodyBackground: body?.style.backgroundColor ?? null,
@@ -96,13 +98,17 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
   )
   const horizontal = kind === 'horizontal'
   const bothAxes = kind === 'both-axes'
+  const bodyClip = kind === 'body-clip'
   const frameBackdrop = [37, 29, 61, 255]
   if (bothAxes) frame.style.backgroundColor = 'rgb(37, 29, 61)'
-  const bodyOverflow =
-    kind === 'body-hidden' ? 'overflow:hidden!important;height:80px' : ''
+  const bodyOverflow = bodyClip
+    ? 'clip'
+    : kind === 'body-hidden'
+      ? 'hidden'
+      : ''
   frame.srcdoc = `<!doctype html><meta charset="utf-8"><style>
     ${bodyOverflow ? 'html{overflow:visible!important}' : ''}
-    body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow}}
+    body{margin:${horizontal ? 0 : 7}px;background:${background};${bodyOverflow ? `overflow:${bodyOverflow}!important;height:80px` : ''}}
     ${bothAxes ? '::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-corner{background:#94469f}' : ''}
     ${scrollbar}
   </style>${bothAxes ? grid : horizontal ? row : bodyContent}`
@@ -264,7 +270,8 @@ export async function checkDocumentViewportScroll(api, readNative, kind) {
           },
         ],
       })
-    } else if (kind === 'body-hidden') {
+    } else if (bodyOverflow) {
+      if (bodyClip) result.bodyClip = await captureStyles(renderer, source, {})
       result.bodyCallback = await captureStyles(renderer, source, {
         ...dimensions,
         onCloneNode(original, copy) {
