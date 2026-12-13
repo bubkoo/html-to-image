@@ -67,16 +67,25 @@ async function cloneCanvasElement(canvas: HTMLCanvasElement, options: Options) {
 }
 
 async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
-  if (
-    !readDOMProperty(video, 'poster') &&
-    readDOMProperty(video, 'readyState') ===
-      readDOMProperty(video, 'HAVE_NOTHING')
-  ) {
+  const poster = readDOMProperty(video, 'poster')
+  const ready = readDOMProperty(video, 'readyState')
+  if (!poster && ready === readDOMProperty(video, 'HAVE_NOTHING')) {
     // No media image exists yet; preserve the styled, transparent replaced box.
     const empty = readDocumentMethod(document, 'createElement')('canvas')
     return createImage(readDOMMethod(empty, 'toDataURL')(), options)
   }
-  if (readDOMProperty(video, 'currentSrc')) {
+  // A MediaStream can have a decoded frame while currentSrc is empty.
+  // Prior playback distinguishes a paused visible frame from the preroll poster.
+  if (
+    readDOMProperty(video, 'currentSrc') ||
+    (readDOMProperty(video, 'srcObject') &&
+      ready >= readDOMProperty(video, 'HAVE_CURRENT_DATA') &&
+      readDOMProperty(video, 'videoWidth') > 0 &&
+      readDOMProperty(video, 'videoHeight') > 0 &&
+      (!poster ||
+        !readDOMProperty(video, 'paused') ||
+        readDOMProperty(readDOMProperty(video, 'played'), 'length') > 0))
+  ) {
     const canvas = readDocumentMethod(document, 'createElement')('canvas')
     const ctx = readDOMMethod(canvas, 'getContext')('2d')
     writeDOMProperty(canvas, 'width', readDOMProperty(video, 'videoWidth'))
@@ -92,7 +101,6 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
     return createImage(dataURL, options)
   }
 
-  const poster = readDOMProperty(video, 'poster')
   const contentType = getMimeType(poster)
   const dataURL = await resourceToDataURL(poster, contentType, options)
   return createImage(dataURL, options)

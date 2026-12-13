@@ -1840,3 +1840,57 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 })
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  ;(
+    [
+      'active',
+      'active-poster',
+      'paused-after-play',
+      'paused-before-play',
+    ] as const
+  ).forEach((mode) => {
+    test(`built ${format} captures visible video from srcObject (${mode})`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readLiveVideo', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, mode }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readLiveVideo: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/live-video.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkLiveVideo(
+            api.toImageData,
+            mode,
+            browser.readLiveVideo,
+          )
+        },
+        { format, mode },
+      )
+      expect(result).toMatchObject({
+        nativeSize: [124, 104],
+        exportSize: [124, 104],
+        sourceUnchanged: true,
+        differentChannelsOutsideInterpolation: 0,
+      })
+      if (browserName !== 'webkit' || mode === 'paused-before-play')
+        expect(result.differentChannels).toBe(0)
+    })
+  })
+})

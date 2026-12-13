@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { commands, server } from 'vitest/browser'
 import { toImageData } from '../../src'
 
 test.each(['empty', 'selected', 'play-pause'])(
@@ -66,3 +67,29 @@ test('a video frame keeps its intrinsic aspect ratio inside object-fit: contain'
     root.remove()
   }
 })
+
+test.each([
+  'active',
+  'active-poster',
+  'paused-after-play',
+  'paused-before-play',
+])(
+  'captures the visible image from a video with srcObject (%s)',
+  async (mode) => {
+    const url = '/test/browser/fixtures/live-video.mjs'
+    const fixture = await import(/* @vite-ignore */ url)
+    const result = await fixture.checkLiveVideo(
+      toImageData,
+      mode,
+      (id: string) => commands.screenshotScrollSource('#' + id),
+    )
+    expect(result).toMatchObject({
+      nativeSize: [124, 104],
+      exportSize: [124, 104],
+      sourceUnchanged: true,
+      differentChannelsOutsideInterpolation: 0,
+    })
+    if (server.browser !== 'webkit' || mode === 'paused-before-play')
+      expect(result.differentChannels).toBe(0)
+  },
+)
