@@ -1829,5 +1829,22 @@
     "runtimeCommit": "e675cf2d9eeae1e640e34c3e08c41ca9322e72f2",
     "targetedTestCommit": "9df9dbd8b901a65af04d3fcd6b565f601fba96c0",
     "evidence": "docs/evidence/native-raster-followup-5e81000.json"
+  },
+  "integratedImageCacheAndFirefoxVideoChecks": {
+    "runtimeCommit": "ac118e47dff900ef8a34dd2f872ac79c1568eb07",
+    "srcTree": "f4546108d1d11ead6e0f0dc7a2a0dc2ed2320eb6",
+    "umdSHA256": "425cdbd45d3ffa091b5365d3b57f5d16870c1e2e99854a6d7ad0bf96273a0341",
+    "localCoveragePassed": 3044,
+    "localBrowserSourcePassed": 2925,
+    "localBuiltPackagePassed": 827,
+    "localLintBuildBrowserTypesAndInstalledTarball": "success",
+    "earlierLocalCoverageAttempts": [
+      "Two Chromium test-runner iframe selector timeouts during the GC commands",
+      "One WebKit frozen SVG source-document lifetime assertion failure"
+    ],
+    "evidence": [
+      "docs/evidence/pr504-responsive-selection/webkit-bitmap-cache.json",
+      "docs/evidence/pr451-firefox-paused-frame.json"
+    ]
   }
 }
