@@ -4,7 +4,7 @@ import * as api from '../../src'
 import { prepareRasterSnapshot } from '../../src/opaque-snapshot'
 import {
   sourceWebKitRatio,
-  supportedWebKitGrid,
+  supportedSafari272,
 } from '../../src/webkit-fractional-grid'
 
 const safari =
@@ -23,9 +23,9 @@ const probeKind = (value: unknown) =>
     : undefined
 
 test('explicit Safari routing rejects unmeasured versions and alternative brands', () => {
-  expect(supportedWebKitGrid(safari, vendor)).toBe(true)
+  expect(supportedSafari272(safari, vendor)).toBe(true)
   expect(
-    supportedWebKitGrid(
+    supportedSafari272(
       safari
         .replace('Safari/605.1.15', 'Mobile/15E148 Safari/604.1')
         .replace(
@@ -44,9 +44,9 @@ test('explicit Safari routing rejects unmeasured versions and alternative brands
     safari + ' FxiOS/157',
     safari.replace('Version/27.2', 'Chrome/156.0'),
     '',
-  ].forEach((ua) => expect(supportedWebKitGrid(ua, vendor)).toBe(false))
-  expect(supportedWebKitGrid(safari, 'Google Inc.')).toBe(false)
-  expect(supportedWebKitGrid(safari, '')).toBe(false)
+  ].forEach((ua) => expect(supportedSafari272(ua, vendor)).toBe(false))
+  expect(supportedSafari272(safari, 'Google Inc.')).toBe(false)
+  expect(supportedSafari272(safari, '')).toBe(false)
 })
 
 test('source DPR lookup is synchronous, native-owner based and absent outside Safari', async () => {

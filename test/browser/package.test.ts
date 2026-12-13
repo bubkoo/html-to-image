@@ -1791,4 +1791,52 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       requests.some((url) => new URL(url).pathname.startsWith('/src/')),
     ).toBe(false)
   })
+
+  ;(['issue', 'nested', 'stripes'] as const).forEach((kind) => {
+    test(`built ${format} repeating gradient matches native pixels (${kind})`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readGradientSource', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+      )
+      const result = await page.evaluate(
+        async ({ format, kind }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readGradientSource: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/repeating-gradient.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkRepeatingGradient(
+            api,
+            kind,
+            browser.readGradientSource,
+          )
+        },
+        { format, kind },
+      )
+      expect(result).toEqual({
+        dimensions: [240, 120],
+        nativeDimensions: [240, 120],
+        differentChannels: 0,
+        alphaAtCorner: kind === 'issue' ? 255 : 0,
+        alphaAtCenter: 255,
+        returnedCanvasCanClear: true,
+        sourceUnchanged: true,
+        svgUnchanged: true,
+        svgHasGradient: true,
+        sharedRasterUntouched: true,
+      })
+    })
+  })
 })

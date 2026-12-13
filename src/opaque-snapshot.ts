@@ -3,6 +3,7 @@ import {
   safeInsetShadowRules,
 } from './inset-shadow-snapshot.js'
 import { canScaleSnapshot, safeDensityRules } from './snapshot-density.js'
+import { supportedSafari272 } from './webkit-fractional-grid.js'
 
 const htmlNS = 'http://www.w3.org/1999/xhtml'
 const svgNS = 'http://www.w3.org/2000/svg'
@@ -173,9 +174,41 @@ function leavesCoverageUnchanged(
   })
 }
 
+function parseSnapshot(source: string): Element | undefined {
+  try {
+    const xml = decodeURIComponent(source.slice(source.indexOf(',') + 1))
+    return new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement
+  } catch {
+    return undefined
+  }
+}
+
+function hasRepeatingBackground(svg: Element) {
+  // Cloned element backgrounds are serialized as inline declarations. Read
+  // the actual background-image value so text and custom properties cannot
+  // opt unrelated snapshots into the software canvas.
+  const candidates = svg.querySelectorAll(
+    '[style*="repeating-linear-gradient(" i]',
+  )
+  return Array.from(candidates).some((candidate) =>
+    /(?:^|,\s*)repeating-linear-gradient\(/i.test(
+      (candidate as HTMLElement).style?.backgroundImage || '',
+    ),
+  )
+}
+
+function integralViewport(width: number, height: number) {
+  return (
+    width > 0 &&
+    height > 0 &&
+    Number.isInteger(width) &&
+    Number.isInteger(height)
+  )
+}
+
 /** Prove coverage from the final serialized snapshot; never from the source. */
 function inspectOpaqueSnapshot(
-  svgURL: string,
+  svg: Element | undefined,
   width: number,
   height: number,
   visit?: (
@@ -186,18 +219,9 @@ function inspectOpaqueSnapshot(
   ) => void,
   checkDensity = false,
 ) {
+  if (!svg) return false
   let parserStyle: HTMLStyleElement | undefined
   try {
-    if (
-      !width ||
-      !height ||
-      !Number.isInteger(width) ||
-      !Number.isInteger(height)
-    )
-      return false
-    const xml = decodeURIComponent(svgURL.slice(svgURL.indexOf(',') + 1))
-    const parsed = new DOMParser().parseFromString(xml, 'image/svg+xml')
-    const svg = parsed.documentElement
     const children = Array.from(svg.children)
     const foreign = children.find((node) => node.localName === 'foreignObject')
     const root = foreign?.firstElementChild as HTMLElement | undefined
@@ -294,7 +318,10 @@ export function isOpaqueSnapshot(
   width: number,
   height: number,
 ) {
-  return inspectOpaqueSnapshot(source, width, height)
+  const svg = integralViewport(width, height)
+    ? parseSnapshot(source)
+    : undefined
+  return !!svg && inspectOpaqueSnapshot(svg, width, height)
 }
 
 /** Reuse the coverage parser; retain only the serialized private image. */
@@ -321,8 +348,15 @@ export function prepareRasterSnapshot(
     width * nativeRatio <= 2048 &&
     height * nativeRatio <= 2048 &&
     width * height * nativeRatio * nativeRatio <= 1024 * 1024
+  const coverageEligible = integralViewport(width, height)
+  const gradientCandidate =
+    /repeating-linear-gradient\(/i.test(source) && supportedSafari272()
+  const svg =
+    coverageEligible || gradientCandidate ? parseSnapshot(source) : undefined
+  const readFrequently =
+    !!svg && gradientCandidate && hasRepeatingBackground(svg)
   const opaque = inspectOpaqueSnapshot(
-    source,
+    coverageEligible ? svg : undefined,
     width,
     height,
     eligible
@@ -355,6 +389,7 @@ export function prepareRasterSnapshot(
   return {
     source: rasterSource,
     opaque,
+    ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
   }
 }

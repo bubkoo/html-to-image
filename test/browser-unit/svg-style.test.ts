@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'vitest'
-import { getFontEmbedCSS, toImageData, toSvg } from '../../src'
+import { commands } from 'vitest/browser'
+import { createRenderer, getFontEmbedCSS, toImageData, toSvg } from '../../src'
 
 const attached: Element[] = []
 
@@ -85,3 +86,28 @@ test('an SVG text font-family attribute selects its font face', async () => {
     'SvgAttributeFont',
   )
 })
+
+test.each(['issue', 'nested', 'stripes'])(
+  'snapshot preserves native repeating gradient pixels (%s)',
+  async (kind) => {
+    const fixtureURL = '/test/browser/fixtures/repeating-gradient.mjs'
+    const fixture = await import(/* @vite-ignore */ fixtureURL)
+    const result = await fixture.checkRepeatingGradient(
+      { createRenderer },
+      kind,
+      (id: string) => commands.screenshotScrollSource('#' + id),
+    )
+    expect(result).toEqual({
+      dimensions: [240, 120],
+      nativeDimensions: [240, 120],
+      differentChannels: 0,
+      alphaAtCorner: kind === 'issue' ? 255 : 0,
+      alphaAtCenter: 255,
+      returnedCanvasCanClear: true,
+      sourceUnchanged: true,
+      svgUnchanged: true,
+      svgHasGradient: true,
+      sharedRasterUntouched: true,
+    })
+  },
+)

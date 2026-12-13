@@ -95,6 +95,13 @@ test.each([
   },
 )
 
+test('unused gradient text does not change the raster context', () => {
+  const gradient = 'repeating-linear-gradient(red 0px, blue 5px, red 10px)'
+  const source = serializedBox('--unused-gradient:' + gradient)
+  const prepared = prepareRasterSnapshot(source, 40, 40, 1, 40, 40)
+  expect(prepared.readFrequently).toBeUndefined()
+})
+
 function scene() {
   const viewport = document.createElement('div')
   viewport.id = 'opaque-snapshot-' + ++sequence

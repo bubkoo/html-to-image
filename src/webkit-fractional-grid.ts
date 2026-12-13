@@ -20,8 +20,8 @@ const nativeRatioGetter = (() => {
   }
 })()
 
-/** An explicit Safari 27.2 workaround, not a generic rendering capability. */
-export function supportedWebKitGrid(userAgent?: string, vendor?: string) {
+/** Identify the tested Safari release for private raster workarounds. */
+export function supportedSafari272(userAgent?: string, vendor?: string) {
   try {
     const ua =
       userAgent ?? (typeof navigator === 'undefined' ? '' : navigator.userAgent)
@@ -44,7 +44,7 @@ export function supportedWebKitGrid(userAgent?: string, vendor?: string) {
 /** Read and release the source realm synchronously; retain only its number. */
 export function sourceWebKitRatio(node: CaptureNode) {
   try {
-    if (!supportedWebKitGrid()) return 0
+    if (!supportedSafari272()) return 0
     const owner = nodeProperty(node, 'ownerDocument')
     const getter = Object.getOwnPropertyDescriptor(
       Document.prototype,
@@ -163,7 +163,7 @@ function matchesNativeGrid(data: Uint8ClampedArray, ratio: number) {
 
 /** Probe only the already-routed Safari path, independent of source images. */
 export function useWebKitGrid(ratio: number): Promise<boolean | undefined> {
-  if (!supportedWebKitGrid() || (ratio !== 2 && ratio !== 3))
+  if (!supportedSafari272() || (ratio !== 2 && ratio !== 3))
     return Promise.resolve(false)
   if (outcomes.has(ratio)) return Promise.resolve(outcomes.get(ratio))
   const active = pending.get(ratio)

@@ -28,13 +28,19 @@ import {
   uuid,
 } from './util.js'
 
-function getContext(canvas: HTMLCanvasElement, opaque = false) {
+function getContext(
+  canvas: HTMLCanvasElement,
+  opaque = false,
+  readFrequently = false,
+) {
   const getCanvasContext = readDOMMethod(canvas, 'getContext')
   // Readback-oriented opaque surfaces preserve native glyph compositing.
+  // On Safari 27.2, the default surface shifts repeating gradient stops.
   // Public canvas copies keep their ordinary alpha-enabled context.
-  const context = opaque
-    ? getCanvasContext('2d', { alpha: false, willReadFrequently: true })
-    : getCanvasContext('2d')
+  const context =
+    opaque || readFrequently
+      ? getCanvasContext('2d', { alpha: !opaque, willReadFrequently: true })
+      : getCanvasContext('2d')
   if (!context) throw new Error('A 2D canvas context is not available')
   return context
 }
@@ -194,7 +200,6 @@ function fromSnapshot(
           (await useWebKitGrid(snapshot.nativeRatio)) === true
             ? prepared.denseSource
             : prepared.source
-        const opaque = prepared.opaque
         task.check()
         let canvas: HTMLCanvasElement | undefined
         const attempts = options.stabilizationAttempts ?? 1
@@ -229,7 +234,11 @@ function fromSnapshot(
             'height',
             `${canvasHeight}px`,
           )
-          const ctx = getContext(canvas, opaque)
+          const ctx = getContext(
+            canvas,
+            prepared.opaque,
+            prepared.readFrequently,
+          )
           if (options.backgroundColor) {
             ctx.fillStyle = options.backgroundColor
             ctx.fillRect(
