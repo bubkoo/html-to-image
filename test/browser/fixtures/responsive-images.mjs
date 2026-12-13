@@ -187,6 +187,7 @@ export async function checkResponsiveImage({ createRenderer }, mode) {
       )
         throw new Error(
           'Selected image failure used the wrong resource or edited the source',
+          { cause: error },
         )
       return true
     }
