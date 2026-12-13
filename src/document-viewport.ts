@@ -137,14 +137,18 @@ export function prepareDocumentViewport(
   const navigator = readDOMProperty(view, 'navigator')
   const userAgent = readDOMProperty(navigator, 'userAgent')
   const visualViewport = readDOMProperty(view, 'visualViewport')
-  const macWebKitBothEdges =
+  const staticRoot =
+    rootValue('position') === 'static' &&
+    ['top', 'right', 'bottom', 'left'].every(
+      (name) => rootValue(name) === 'auto',
+    )
+  const macWebKitClassicViewport =
     topLevel &&
+    stable &&
     bodyValue('direction') === direction &&
-    gutter === 'stable both-edges' &&
     initialLeft === 0 &&
     contentWidth === clientWidth &&
     width > clientWidth &&
-    (width - clientWidth) % 2 === 0 &&
     height > clientHeight &&
     scrollWidth > clientWidth &&
     scrollHeight > clientHeight &&
@@ -155,6 +159,10 @@ export function prepareDocumentViewport(
     readDOMProperty(navigator, 'platform').startsWith('Mac') &&
     readDOMProperty(navigator, 'maxTouchPoints') === 0 &&
     supportedSafari272(userAgent, readDOMProperty(navigator, 'vendor'))
+  const macWebKitBothEdges =
+    macWebKitClassicViewport &&
+    gutter === 'stable both-edges' &&
+    (width - clientWidth) % 2 === 0
   // WebKit gives both classic gutters to the viewport while the document
   // reports a zero inline origin. The two occupied gutters share the gap.
   const trailingLeft = macWebKitBothEdges
@@ -177,10 +185,7 @@ export function prepareDocumentViewport(
       (gutter === 'stable both-edges' &&
         bodyX === 'auto' &&
         bodyY === 'auto')) &&
-    rootValue('position') === 'static' &&
-    ['top', 'right', 'bottom', 'left'].every(
-      (name) => rootValue(name) === 'auto',
-    ) &&
+    staticRoot &&
     [contentWidth, documentHeight, initialLeft, scrollX, scrollY].every(
       Number.isInteger,
     ) &&
@@ -211,20 +216,27 @@ export function prepareDocumentViewport(
           gutter,
         }
       : undefined
-  // Stable only reserves space for classic scrollbars. Use the ordinary
-  // viewport path when both axes have no occupied gutter. Leave custom clone
-  // geometry on its existing path so viewport sizing cannot override it.
-  const stableWithoutReservation =
+  // An occupied single WebKit gutter follows the ordinary scroll box.
+  // The RTL fixed viewport already offsets the fixed layer by the left gutter.
+  const macWebKitSingleGutter =
+    macWebKitClassicViewport &&
+    gutter === 'stable' &&
+    staticRoot &&
+    (!bodyNeedsReset || (bodyX === 'auto' && bodyY === 'auto'))
+  // With no occupied gutter the ordinary viewport also retains its geometry.
+  // Leave author clone geometry on its existing path.
+  const stableUsesOrdinaryViewport =
     stable &&
     !authorChangesClone &&
     initialLeft === 0 &&
     initialTop === 0 &&
-    contentWidth === width &&
-    clientWidth === width &&
-    clientHeight === height
+    (macWebKitSingleGutter ||
+      (contentWidth === width &&
+        clientWidth === width &&
+        clientHeight === height))
   if (
     !trailingScrollbar &&
-    ((stable && !stableWithoutReservation) ||
+    ((stable && !stableUsesOrdinaryViewport) ||
       Math.round(contentWidth) !== clientWidth)
   )
     return
@@ -295,11 +307,7 @@ export function prepareDocumentViewport(
     fixedViewport,
     trailingScrollbar,
     anchorAbsoluteDescendants:
-      (!!fixedViewport || scrollX !== 0 || scrollY !== 0) &&
-      rootValue('position') === 'static' &&
-      ['top', 'right', 'bottom', 'left'].every(
-        (name) => rootValue(name) === 'auto',
-      ),
+      (!!fixedViewport || scrollX !== 0 || scrollY !== 0) && staticRoot,
     backgroundColor: useBodyColor ? bodyColor : undefined,
   }
 }

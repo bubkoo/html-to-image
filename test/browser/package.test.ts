@@ -2864,7 +2864,7 @@ const documentViewportCases = [
     }) => {
       const webKitGutter =
         browserName === 'webkit' &&
-        gutter === 'stable both-edges' &&
+        (gutter === 'stable' || gutter === 'stable both-edges') &&
         verticalOverflow
       test.skip(
         browserName !== 'chromium' && !webKitGutter,
@@ -2915,8 +2915,9 @@ const documentViewportCases = [
       const png = (
         await page.screenshot({ scale: 'css', omitBackground: webKitGutter })
       ).toString('base64')
+      const contentLeft = gutter === 'stable' && direction === 'ltr' ? 0 : 10
       const result = await page.evaluate(
-        async ({ fixtureURL, format, png, webKitGutter }) => {
+        async ({ fixtureURL, format, png, contentOnly }) => {
           const endpoint = '/es/index.js'
           const api =
             format === 'ESM'
@@ -2927,14 +2928,14 @@ const documentViewportCases = [
                   }
                 ).htmlToImage
           const fixture = await import(/* @vite-ignore */ fixtureURL)
-          return fixture.compareTopLevelViewport(
-            api,
-            window,
-            png,
-            webKitGutter ? 10 : false,
-          )
+          return fixture.compareTopLevelViewport(api, window, png, contentOnly)
         },
-        { fixtureURL, format, png, webKitGutter },
+        {
+          fixtureURL,
+          format,
+          png,
+          contentOnly: webKitGutter ? contentLeft : false,
+        },
       )
       expect(result).toEqual({
         size: [240, 120],
