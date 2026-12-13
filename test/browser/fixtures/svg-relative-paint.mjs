@@ -3,6 +3,7 @@ const prefix = '/test/browser/fixtures/svg-relative-paint/'
 const red = [255, 0, 0, 255],
   green = [0, 128, 0, 255],
   white = [255, 255, 255, 255],
+  blue = [0, 0, 255, 255],
   inlineFallback = [128, 0, 128, 255]
 const cascadeCases = [
   'attribute-override',
@@ -13,6 +14,15 @@ const crossDocumentCases = [
   'cross-document-attribute-override',
   'cross-document-inline-override',
 ]
+const inheritedPaintCases = [
+  'inherited-attribute',
+  'inherited-inline',
+  'inherited-symbol',
+  'inherited-explicit',
+  'inherited-stroke',
+  'inherited-explicit-override',
+  'inherited-sibling-css',
+]
 export const relativePaintCases = [
   'attribute-relative',
   'inline-relative',
@@ -21,6 +31,7 @@ export const relativePaintCases = [
   ...crossDocumentCases,
   'inactive-important',
   'xml-base-same-file',
+  ...inheritedPaintCases,
 ]
 const equal = (a, b) => a.every((value, i) => value === b[i])
 const center = (image, tile) =>
@@ -60,7 +71,9 @@ function scene(ids) {
           ? 'inactive-sprite.svg'
           : id === 'xml-base-same-file'
             ? 'xml-base-same-file.svg'
-            : 'sprite.svg'
+            : id === 'inherited-sibling-css'
+              ? 'inherited-css.svg'
+              : 'sprite.svg'
     svg.setAttribute('width', '20')
     svg.setAttribute('height', '20')
     svg.style.flex = 'none'
@@ -190,7 +203,7 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     // A loaded <use> can expose its geometry while the external paint server
     // is still pending. The inline declaration supplies this exact fallback.
     while (
-      kind === 'inline-important' &&
+      (kind === 'inline-important' || inheritedPaintCases.includes(kind)) &&
       equal(center(native, 0), inlineFallback) &&
       performance.now() < deadline
     ) {
@@ -204,11 +217,14 @@ export async function checkRelativePaintBase(api, kind, readNative) {
     if (
       !equal(color, red) &&
       !equal(color, green) &&
+      !(kind === 'inherited-sibling-css' && equal(color, blue)) &&
       !(crossDocumentCases.includes(kind) && equal(color, white))
     )
       throw new Error('Native paint is outside the page and file controls')
     if (kind === 'absolute-self' && !equal(color, green))
       throw new Error('Absolute-self native control is not file-green')
+    if (kind === 'inherited-explicit-override' && !equal(color, red))
+      throw new Error('Explicit page paint override did not stay red')
     palette(native, [color, red, green])
     capture = await renderer.capture(root)
     const actual = await capture.toImageData(),
@@ -220,7 +236,9 @@ export async function checkRelativePaintBase(api, kind, readNative) {
         ? 'page'
         : equal(color, green)
           ? 'file'
-          : 'unpainted',
+          : equal(color, blue)
+            ? 'stylesheet'
+            : 'unpainted',
       nativeColor: color,
       actualColor: center(actual, 0),
       differentChannels: differences(native, actual),

@@ -13,6 +13,7 @@ import {
   detectSVGRelativePaintBase,
   rebaseSVGRelativePaint,
   relativePaintRules,
+  type RelativePaintChange,
 } from './svg-relative-paint.js'
 import {
   freezeStylesheetPaint,
@@ -927,11 +928,30 @@ export async function freezeSVGFragmentStyles(
       ]
     }
     const stylesheetFills: CSSStyleDeclaration[] = []
+    const rebasedPaint =
+      rebaseRelativePaint && !animated
+        ? new WeakMap<
+            Element,
+            {
+              original: Element
+              fill?: RelativePaintChange
+              stroke?: RelativePaintChange
+            }
+          >()
+        : undefined
     sources.forEach((source, index) => {
       const style = readDOMMethod(view, 'getComputedStyle')(source)
       const target = targets[index] as HTMLElement
       const targetStyle = readDOMProperty(target, 'style')
       const originalNode = originals[index]
+      const parent = rebasedPaint && readDOMProperty(source, 'parentElement')
+      const parentPaint = parent && rebasedPaint?.get(parent)
+      const inherited =
+        parentPaint &&
+        originalNode &&
+        parentPaint.original === readDOMProperty(originalNode, 'parentElement')
+          ? parentPaint
+          : undefined
       copyDOMCollection(style).forEach((name) => {
         let value = readDOMMethod(style, 'getPropertyValue')(name)
         if (
@@ -940,15 +960,25 @@ export async function freezeSVGFragmentStyles(
           originalNode &&
           originals.length === sources.length
         ) {
-          if (rebaseRelativePaint)
-            value = rebaseSVGRelativePaint(
+          if (rebaseRelativePaint) {
+            const rebased = rebaseSVGRelativePaint(
               value,
               source,
               originalNode,
               name,
               () => fileBase(originalNode),
               paintRules,
+              inherited?.[name],
             )
+            if (rebasedPaint && rebased !== value) {
+              const result = rebasedPaint.get(source) || {
+                original: originalNode,
+              }
+              result[name] = { computed: value, rebased }
+              rebasedPaint.set(source, result)
+            }
+            value = rebased
+          }
           if (
             name === 'fill' &&
             stylesheetRules &&

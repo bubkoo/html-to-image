@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <style>.override { fill: blue }</style>
+  <symbol id="inherited-sibling-css" viewBox="0 0 20 20">
+    <g fill="url(sprite.svg#paint) purple"><rect class="override" width="20" height="20"/></g>
+  </symbol>
+</svg>

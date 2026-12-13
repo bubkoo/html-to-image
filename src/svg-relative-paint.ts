@@ -209,8 +209,12 @@ export function relativePaintRules(sheet?: CSSStyleSheet): RelativePaintRules {
   return result
 }
 
-// Only correct a direct, unambiguous authored paint declaration after native
-// selector/cascade evaluation. Never rewrite the observable fill/style input.
+export interface RelativePaintChange {
+  computed: string
+  rebased: string
+}
+
+// Correct an attributable paint after native selector and cascade evaluation.
 export function rebaseSVGRelativePaint(
   computed: string,
   measured: Element,
@@ -218,6 +222,7 @@ export function rebaseSVGRelativePaint(
   property: string,
   fileBase: () => string,
   rules: RelativePaintRules,
+  inherited?: RelativePaintChange,
 ): string {
   if (
     (property !== 'fill' && property !== 'stroke') ||
@@ -246,6 +251,12 @@ export function rebaseSVGRelativePaint(
   )
     return computed
   const raw = inline || readDOMMethod(original, 'getAttribute')(property) || ''
+  if (
+    inherited &&
+    computed === inherited.computed &&
+    /^(?:inherit|unset)?$/i.test(raw.trim())
+  )
+    return inherited.rebased
   const values: string[] = [],
     marker = '__capture_paint_url__'
   const marked = rewriteSVGStyleURLs(raw, (value) => {

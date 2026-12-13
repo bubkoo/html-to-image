@@ -6,6 +6,12 @@
   <symbol id="attribute-relative" viewBox="0 0 20 20"><rect width="20" height="20" fill="url(sprite.svg#paint) purple"/></symbol>
   <symbol id="inline-relative" viewBox="0 0 20 20"><rect width="20" height="20" style="fill:url(sprite.svg#paint) purple"/></symbol>
   <symbol id="absolute-self" viewBox="0 0 20 20"><rect width="20" height="20" fill="url(/test/browser/fixtures/svg-relative-paint/assets/sprite.svg#paint) purple"/></symbol>
+  <symbol id="inherited-attribute" viewBox="0 0 20 20"><g fill="url(sprite.svg#paint) purple"><rect width="20" height="20"/></g></symbol>
+  <symbol id="inherited-inline" viewBox="0 0 20 20"><g style="fill:url(sprite.svg#paint) purple"><g><rect width="20" height="20"/></g></g></symbol>
+  <symbol id="inherited-symbol" viewBox="0 0 20 20" fill="url(sprite.svg#paint) purple"><rect width="20" height="20"/></symbol>
+  <symbol id="inherited-explicit" viewBox="0 0 20 20"><g fill="url(sprite.svg#paint) purple"><rect width="20" height="20" fill="inherit"/></g></symbol>
+  <symbol id="inherited-stroke" viewBox="0 0 20 20"><g stroke="url(sprite.svg#paint) purple" fill="none"><rect width="20" height="20" stroke-width="40"/></g></symbol>
+  <symbol id="inherited-explicit-override" viewBox="0 0 20 20"><g fill="url(sprite.svg#paint) purple"><rect width="20" height="20" fill="url(/test/browser/fixtures/svg-relative-paint/sprite.svg#paint) purple"/></g></symbol>
   <symbol id="painted-probe" viewBox="0 0 20 20"><rect width="20" height="20" fill="url(sprite.svg#probePaint) none" pointer-events="visiblePainted"/></symbol>
   <symbol id="solid-probe" viewBox="0 0 20 20"><rect width="20" height="20" fill="green" pointer-events="visiblePainted"/></symbol>
   <symbol id="none-probe" viewBox="0 0 20 20"><rect width="20" height="20" fill="none" pointer-events="visiblePainted"/></symbol>
