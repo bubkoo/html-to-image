@@ -1,5 +1,15 @@
 export const maskBorder =
   'linear-gradient(to right,black 50%,transparent 50%) 0 fill / 0 / 0 stretch'
+export const pendingImageModes = [
+  'pending-background-inline',
+  'pending-background-stylesheet',
+  'pending-mask-inline',
+  'pending-mask-stylesheet',
+]
+export const pendingMaskBorderModes = [
+  'pending-mask-border-inline',
+  'pending-mask-border-stylesheet',
+]
 const size = 40
 const svg = (half) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="${half ? 20 : 40}" height="40" fill="white"/></svg>`
@@ -39,15 +49,20 @@ function png(data) {
   return canvas.toDataURL().split(',')[1]
 }
 export async function checkMaskLonghands(api, mode, readNative, record) {
+  const pending = mode.startsWith('pending-')
+  const pendingBackground = mode.startsWith('pending-background')
+  const pendingBorder = mode.startsWith('pending-mask-border')
   const border = mode !== 'mask-image-url'
   const hasURL = !mode.startsWith('gradient-border')
   const alias = mode === 'gradient-border-alias'
   const animated = mode.startsWith('gradient-border-child-animation')
   const text = svg(
-    mode === 'mask-image-url' || mode === 'mask-border-url',
+    pending || mode === 'mask-image-url' || mode === 'mask-border-url',
   ).replace(
     'fill="white"',
-    mode === 'background-image-url-border' ? 'fill="red"' : 'fill="white"',
+    pendingBackground || mode === 'background-image-url-border'
+      ? 'fill="red"'
+      : 'fill="white"',
   )
   const blob = new Blob([text], { type: 'image/svg+xml' })
   const url = URL.createObjectURL(blob)
@@ -75,7 +90,23 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
       'display:block;flex:none;width:40px;height:40px;margin:0;padding:0;border:0;background:red'
   }
   oracle.id = 'mask-oracle-' + crypto.randomUUID()
-  const apply = (style) => {
+  const apply = (element) => {
+    const style = element.style
+    if (pending) {
+      const property = pendingBackground
+        ? 'background'
+        : pendingBorder
+          ? '-webkit-mask-box-image'
+          : 'mask'
+      const image = `url("${url}")${pendingBorder ? ' 0 fill / 0 / 0 stretch' : ''}`
+      const value = `var(--missing-image, ${image})`
+      if (mode.endsWith('-stylesheet')) {
+        const rule = element.ownerDocument.createElement('style')
+        rule.textContent = `#${element.id}{${property}:${value}!important}`
+        element.append(rule)
+      } else style.setProperty(property, value, 'important')
+      return
+    }
     if (mode === 'background-image-url-border') {
       style.setProperty('background-image', `url("${url}")`)
       style.setProperty('background-size', '40px 40px')
@@ -95,8 +126,8 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
           : undefined,
       )
   }
-  apply(oracle.style)
-  if (animated) apply(source.style)
+  apply(oracle)
+  if (animated) apply(source)
   scene.append(source, oracle)
   document.body.append(scene)
   const animations = []
@@ -182,7 +213,7 @@ export async function checkMaskLonghands(api, mode, readNative, record) {
     }
     capture = await renderer.capture(source, {
       onClone: ({ root }) => {
-        if (!animated) apply(root.style)
+        if (!animated) apply(root)
         if (alias) {
           root.style.setProperty('background-color', 'lime')
           root.style.setProperty('border-top-width', '0px')

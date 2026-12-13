@@ -20,19 +20,43 @@ async function embedProp(
   style: CSSStyleDeclaration,
   baseURI: string,
   options: Options,
+  shorthand?: string,
 ) {
-  const propValue = readDOMMethod(style, 'getPropertyValue')(propName)
-  if (propValue) {
-    const cssString = await embedResources(propValue, baseURI, options)
-    if (cssString !== propValue)
-      readDOMMethod(style, 'setProperty')(
-        propName,
-        cssString,
-        readDOMMethod(style, 'getPropertyPriority')(propName),
-      )
-    return cssString !== propValue
+  const value = readDOMMethod(style, 'getPropertyValue')
+  if (!value(propName) && shorthand) {
+    // A pending substitution, such as var(--image, url(...)), is exposed
+    // through the shorthand while its image longhand is still empty.
+    propName = shorthand
   }
-  return false
+  const before = value(propName)
+  if (!before) return false
+  const after = await embedResources(before, baseURI, options)
+  if (after === before) return false
+  const priority = readDOMMethod(style, 'getPropertyPriority')
+  const set = readDOMMethod(style, 'setProperty')
+  const border =
+    propName === 'mask' || propName === '-webkit-mask'
+      ? copyDOMCollection(style)
+          .filter((name) =>
+            /^(?:mask-border|-webkit-mask-box-image)(?:-|$)/.test(name),
+          )
+          .map((name) => ({
+            name,
+            value: value(name),
+            priority: priority(name),
+          }))
+      : []
+  set(propName, after, priority(propName))
+  // Writing an unexpanded mask can reset separately authored border values.
+  border.forEach((entry) => {
+    if (
+      entry.value &&
+      (value(entry.name) !== entry.value ||
+        priority(entry.name) !== entry.priority)
+    )
+      set(entry.name, entry.value, entry.priority)
+  })
+  return value(propName) !== before
 }
 
 async function embedBackground(
@@ -48,20 +72,29 @@ async function embedBackground(
     style,
     baseURI,
     options,
+    'background',
   )
-  const mask = await embedProp('mask-image', style, baseURI, options)
+  const mask = await embedProp('mask-image', style, baseURI, options, 'mask')
   const webkitMask = await embedProp(
     '-webkit-mask-image',
     style,
     baseURI,
     options,
+    '-webkit-mask',
   )
-  const border = await embedProp('mask-border-source', style, baseURI, options)
+  const border = await embedProp(
+    'mask-border-source',
+    style,
+    baseURI,
+    options,
+    'mask-border',
+  )
   const webkitBorder = await embedProp(
     '-webkit-mask-box-image-source',
     style,
     baseURI,
     options,
+    '-webkit-mask-box-image',
   )
   return background || mask || webkitMask || border || webkitBorder
 }

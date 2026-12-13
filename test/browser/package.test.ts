@@ -1758,6 +1758,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         }
         const modes = [
           'mask-image-url',
+          ...fixture.pendingImageModes,
           ...(browserName === 'webkit'
             ? [
                 'gradient-border',
@@ -1766,6 +1767,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
                 'mask-border-url',
                 'gradient-border-child-animation',
                 'gradient-border-child-animation-mask',
+                ...fixture.pendingMaskBorderModes,
               ]
             : []),
         ]
@@ -1787,7 +1789,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       body: Buffer.from(JSON.stringify(results)),
       contentType: 'application/json',
     })
-    expect(results.length).toBe(browserName === 'webkit' ? 7 : 1)
+    expect(results.length).toBe(browserName === 'webkit' ? 13 : 5)
     results.forEach((result) => {
       expect(result.nativeLeft).toEqual([255, 0, 0, 255])
       expect(result.nativeRight).toEqual([0, 255, 0, 255])

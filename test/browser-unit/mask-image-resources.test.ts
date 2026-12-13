@@ -47,12 +47,23 @@ async function check(mode: string) {
 test('mask-image URL embedding preserves native paint and binary alpha', () =>
   check('mask-image-url'))
 ;[
+  'pending-background-inline',
+  'pending-background-stylesheet',
+  'pending-mask-inline',
+  'pending-mask-stylesheet',
+].forEach((mode) => {
+  test(`image resources embed pending shorthand fallbacks: ${mode}`, () =>
+    check(mode))
+})
+;[
   'gradient-border',
   'gradient-border-alias',
   'background-image-url-border',
   'mask-border-url',
   'gradient-border-child-animation',
   'gradient-border-child-animation-mask',
+  'pending-mask-border-inline',
+  'pending-mask-border-stylesheet',
 ].forEach((mode) => {
   test.runIf(server.browser === 'webkit')(
     `mask resources preserve native mask-border: ${mode}`,
