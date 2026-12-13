@@ -9,6 +9,10 @@ test.each([
   { width: 8192, height: 32768, expected: [4096, 16384] },
   { width: 16384, height: 8192, expected: [16384, 8192] },
   { width: 16385, height: 8193, expected: [16384, 8192] },
+  { width: 1, height: 20000, expected: [1, 16384] },
+  { width: 17000, height: 1, expected: [16384, 1] },
+  { width: 0, height: 20000, expected: [0, 16384] },
+  { width: 17000, height: 0, expected: [16384, 0] },
 ])(
   'canvas auto-fit preserves the aspect of $width by $height without changing CSS size',
   ({ width, height, expected }) => {

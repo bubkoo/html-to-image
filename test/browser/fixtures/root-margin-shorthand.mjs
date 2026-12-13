@@ -8,7 +8,7 @@ const margins = [
   ['24px 1em', [24, 16, 24, 16]],
 ]
 
-async function checkCase(api, authored, expected, mode, longhands) {
+async function checkCase(api, authored, expected, mode, longhands, layered) {
   const root = document.createElement('div')
   root.className = 'shorthand-root'
   root.style.cssText =
@@ -19,7 +19,8 @@ async function checkCase(api, authored, expected, mode, longhands) {
         .map((side, i) => `margin-${side}:${expected[i]}px!important`)
         .join(';')
     : `margin:${authored}!important`
-  const css = `.shorthand-root,.shorthand-marker{${value}}.shorthand-root.recolor{background:green!important}`
+  const rules = `.shorthand-root,.shorthand-marker{${value}}.shorthand-root.recolor{background:green!important}`
+  const css = layered ? `@layer layout{${rules}}` : rules
   style.textContent = css
   root.append(style)
   const addMarker = (placement, color) => {
@@ -104,17 +105,33 @@ async function checkCase(api, authored, expected, mode, longhands) {
   }
 }
 
-export async function checkRootMarginShorthand(api) {
+export async function checkRootMarginShorthand(api, layered = false) {
   const rows = []
   for (let i = 0; i < margins.length; i += 1) {
     const [authored, expected] = margins[i]
     const modes = ['color-only', 'onClone-16', 'style-16']
     for (let j = 0; j < modes.length; j += 1) {
+      const mode = modes[j]
       // These scenes share selectors and can only be mounted one at a time.
       // eslint-disable-next-line no-await-in-loop
-      rows.push(await checkCase(api, authored, expected, modes[j], false))
+      const shorthand = await checkCase(
+        api,
+        authored,
+        expected,
+        mode,
+        false,
+        layered,
+      )
       // eslint-disable-next-line no-await-in-loop
-      rows.push(await checkCase(api, authored, expected, modes[j], true))
+      const longhands = await checkCase(
+        api,
+        authored,
+        expected,
+        mode,
+        true,
+        layered,
+      )
+      rows.push(shorthand, longhands)
     }
   }
   return {

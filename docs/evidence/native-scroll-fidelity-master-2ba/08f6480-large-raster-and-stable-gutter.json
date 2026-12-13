@@ -1,0 +1,434 @@
+{
+  "date": "2026-12-13",
+  "productionHead": "08f64803e9944161ad045d76ed8d8e4a7b3e4281",
+  "tree": "b036ab4bf80e8485084a887cddddf4ccf2461c2b",
+  "beforeHead": "8e9d555832c6f93324cfa2e566c4b311fb82ee67",
+  "masterBase": "2ba87584f84f7291a4a2204140a42ec3cf089c91",
+  "pullRequest": 671,
+  "beforeUMDSHA256": "de3442eb722f0f0f5b53eabe4175aebe83e50276535259d279cb39fa2dc797a9",
+  "afterUMDSHA256": "d777db3353e4976300d958dfecc5a2111f50ee69bcfe52e252a8504e473ce610",
+  "largeImageAutoScale": {
+    "historicalPullRequest": 473,
+    "historicalHead": "0b677d591b33c4a92d854095e6935bba0db34ce3",
+    "historicalReceipt": "docs/evidence/pr473-historical-controls.json",
+    "inputAndAutoScaledPixels": [
+      [
+        [
+          40,
+          20000
+        ],
+        [
+          32,
+          16384
+        ]
+      ],
+      [
+        [
+          17000,
+          20
+        ],
+        [
+          16384,
+          19
+        ]
+      ]
+    ],
+    "oldFirefoxTransparentRowsPerEnd": 192,
+    "newFirefoxTransparentRowsPerEnd": 0,
+    "oldNativeDrawImageTransitions": [
+      [
+        0,
+        "0,0,0,0"
+      ],
+      [
+        192,
+        "255,0,0,255"
+      ],
+      [
+        208,
+        "0,128,0,255"
+      ],
+      [
+        16176,
+        "0,0,255,255"
+      ],
+      [
+        16192,
+        "0,0,0,0"
+      ]
+    ],
+    "privateFillTransitions": [
+      [
+        0,
+        "255,0,0,255"
+      ],
+      [
+        16,
+        "0,128,0,255"
+      ],
+      [
+        16368,
+        "0,0,255,255"
+      ]
+    ],
+    "rootCause": "Firefox reapplied the default viewBox meet alignment after the destination canvas ratio changed through automatic size rounding.",
+    "fixedScope": "Fill the privately rasterized automatic bitmap for a default generated SVG viewport; explicit ratios, public toSvg, skipAutoScale and author SVG viewport overrides retain their prior behavior.",
+    "sourceBeforeFirefox": {
+      "passed": 1,
+      "failed": 3
+    },
+    "sourceAfter": {
+      "chromiumPassed": 48,
+      "firefoxPassed": 47,
+      "webkitPassed": 49,
+      "skipped": 3
+    },
+    "builtBefore": {
+      "passed": 4,
+      "failed": 2
+    },
+    "builtAfter": {
+      "tallAcrossESMAndUMD": 6,
+      "explicitDimensionsControls": 3
+    },
+    "receipts": [
+      {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/firefox-frozen-svg-before.json",
+        "sha256": "b99a0062f0df4da08b5686e531a593c92ac38847a00a2c6af61d709723f2a78a"
+      },
+      {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/before-firefox.log",
+        "sha256": "ab742cb172c877a7a4c7e7ba0db103f74230ed1fac8124975dd34034b039742f"
+      },
+      {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/after-chromium.log",
+        "sha256": "03f772e3fe4f56caf6370ffe7d113a3c4a4dec9cf17d21e87c4c3dc917e7cb8a"
+      },
+      {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/after-firefox.log",
+        "sha256": "856511704d6c716f8c4a92eb42be20534531d8f03d8cba194addcbb9494aedf1"
+      },
+      {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/after-webkit.log",
+        "sha256": "c05619964eb24751b7dfa0b3ff03ad59be0e85ad737abcbadf58597009ebb0a4"
+      },
+      {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/built-before.log",
+        "sha256": "97e6b710e076321fc4e62e4603cc4036088ed5fd71f1065a21420d65fbc445c6"
+      },
+      {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/built-after.log",
+        "sha256": "ae5c2d713d112f94c97e19cebb15cd80f154268ec524a37c3de9f752e92a1a4e"
+      }
+    ]
+  },
+  "frozenTilesPrototype": {
+    "viewBoxOnly": {
+      "receipt": {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/frozen-tile-receipt.json",
+        "sha256": "2831df298691cf21bbdde6c7e57c475a98150acac3c02e3a7f81f35b130ffe93"
+      },
+      "historicalTiles": 24,
+      "percentControlTiles": 9,
+      "differingChannelsByFixture": {
+        "webkit tall": 5760,
+        "webkit percent-control": 170000
+      },
+      "unfrozenPercentControlDifferences": {
+        "chromium": 327680,
+        "firefox": 327680,
+        "webkit": 170000
+      },
+      "wholeSvgDecodeCount": 0,
+      "sourceAndPublicSvgUnchanged": true
+    },
+    "negativeOffsetOnFullSizedForeignObject": {
+      "receipt": {
+        "file": "output/playwright/pr473-auto-scale-8e9d555/frozen-tile-foreign-offset-receipt.json",
+        "sha256": "4dc166db8173fc80ac6a83e2abcecfd26e5614132ae65b10af4f3d4601d02726"
+      },
+      "historicalTiles": 24,
+      "percentControlTiles": 9,
+      "differingChannelsByFixture": {},
+      "unfrozenPercentControlDifferences": {
+        "chromium": 327680,
+        "firefox": 327680,
+        "webkit": 157680
+      },
+      "wholeSvgDecodeCount": 0,
+      "sourceAndPublicSvgUnchanged": true
+    },
+    "largestScriptTilePixels": 327680,
+    "largestSourcePixels": 800000,
+    "remaining": [
+      "gradient and composited layer fidelity across tiles",
+      "engine-internal intermediate surfaces and large DOM cost",
+      "public pagination contract",
+      "author page CSS behavior"
+    ],
+    "compositingCounterexample": {
+      "sourceDimensions": [
+        262,
+        214
+      ],
+      "tileDimensions": [
+        131,
+        107
+      ],
+      "overlapAttemptPixels": 48,
+      "scope": "Compare each tile to the same pixels in a whole frozen SVG. The whole-image comparator is used only as a bounded laboratory control.",
+      "wholeImageRepeatChannels": 0,
+      "findings": "Adding 48 pixels per side removes the observed Firefox residuals. Chromium and WebKit still differ. A single linear gradient independently reproduces their larger differences.",
+      "unstableControlExcludedFromGradientConclusion": "WebKit DPR1 blend-only whole-image repeat varied in 113 channels by at most 2.",
+      "receipts": [
+        {
+          "file": "output/playwright/pr473-auto-scale-8e9d555/tile-compositing-receipt.json",
+          "sha256": "6d08d9eca664e79991f26e8515664d6a557d69e5122f8f688d748bba1a80ac05",
+          "results": [
+            {
+              "engine": "chromium",
+              "dpr": 1,
+              "tileChannels": 27172,
+              "largestChannelDelta": 51
+            },
+            {
+              "engine": "chromium",
+              "dpr": 2,
+              "tileChannels": 27345,
+              "largestChannelDelta": 51
+            },
+            {
+              "engine": "firefox",
+              "dpr": 1,
+              "tileChannels": 2,
+              "largestChannelDelta": 1
+            },
+            {
+              "engine": "firefox",
+              "dpr": 2,
+              "tileChannels": 144,
+              "largestChannelDelta": 2
+            },
+            {
+              "engine": "webkit",
+              "dpr": 1,
+              "tileChannels": 55625,
+              "largestChannelDelta": 42
+            },
+            {
+              "engine": "webkit",
+              "dpr": 2,
+              "tileChannels": 220531,
+              "largestChannelDelta": 15
+            }
+          ]
+        },
+        {
+          "file": "output/playwright/pr473-auto-scale-8e9d555/tile-compositing-overlap-receipt.json",
+          "sha256": "1816707b00ee2f0ccef2a29dbaa7b5fef5f4f623992b776496638a036ab11333",
+          "results": [
+            {
+              "engine": "chromium",
+              "dpr": 1,
+              "tileChannels": 27105,
+              "largestChannelDelta": 51
+            },
+            {
+              "engine": "chromium",
+              "dpr": 2,
+              "tileChannels": 27235,
+              "largestChannelDelta": 51
+            },
+            {
+              "engine": "firefox",
+              "dpr": 1,
+              "tileChannels": 0,
+              "largestChannelDelta": 0
+            },
+            {
+              "engine": "firefox",
+              "dpr": 2,
+              "tileChannels": 0,
+              "largestChannelDelta": 0
+            },
+            {
+              "engine": "webkit",
+              "dpr": 1,
+              "tileChannels": 55190,
+              "largestChannelDelta": 5
+            },
+            {
+              "engine": "webkit",
+              "dpr": 2,
+              "tileChannels": 220405,
+              "largestChannelDelta": 16
+            }
+          ]
+        },
+        {
+          "file": "output/playwright/pr473-auto-scale-8e9d555/tile-compositing-isolated-receipt.json",
+          "sha256": "f64aecc438ce42d50290d63731c5cde624bcb3efeeba4c94324b42ef58b8e354",
+          "results": [
+            {
+              "engine": "chromium",
+              "dpr": 1,
+              "tileChannels": 37957,
+              "largestChannelDelta": 51
+            },
+            {
+              "engine": "chromium",
+              "dpr": 2,
+              "tileChannels": 37921,
+              "largestChannelDelta": 51
+            },
+            {
+              "engine": "firefox",
+              "dpr": 1,
+              "tileChannels": 0,
+              "largestChannelDelta": 0
+            },
+            {
+              "engine": "firefox",
+              "dpr": 2,
+              "tileChannels": 0,
+              "largestChannelDelta": 0
+            },
+            {
+              "engine": "webkit",
+              "dpr": 1,
+              "tileChannels": 57295,
+              "largestChannelDelta": 73
+            },
+            {
+              "engine": "webkit",
+              "dpr": 2,
+              "tileChannels": 226352,
+              "largestChannelDelta": 255
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "stableBothEdgesPrototype": {
+    "frozenHead": "8e9d555832c6f93324cfa2e566c4b311fb82ee67",
+    "runtimeSHA256": "de3442eb722f0f0f5b53eabe4175aebe83e50276535259d279cb39fa2dc797a9",
+    "comparisonScope": "Visible content region in the authored 10 by 8 px fixture. Native track paint and background outside that region are separate.",
+    "axisSpecificHeightControl": {
+      "genericCSSOM": 8,
+      "webkitTopViewportOccupiedHeight": 0,
+      "ordinaryScrollportOccupiedHeight": 17
+    },
+    "cloneCallbackControl": "Moving ownership into an independent scroller overwrites explicit callback dimensions and overflow in the prototype.",
+    "receipts": [
+      {
+        "file": "output/playwright/stable-both-edges-scroller-8e9d555/receipt.json",
+        "sha256": "11dccf15b205d1ba8c855c61cfc6bafbc28e5e834d45da9e0cfdbe5cc3c9f447"
+      },
+      {
+        "file": "output/playwright/stable-both-edges-scroller-8e9d555/flow-root-receipt.json",
+        "sha256": "21d8e0cfa10e5b527d659d5a8829cab597c6935f856930e3ede6d8157ad769f3"
+      },
+      {
+        "file": "output/playwright/stable-both-edges-scroller-8e9d555/webkit-scrollport-receipt.json",
+        "sha256": "e11223c6b971b361ea9d04c1133003a2f74f2d560651ddd79b58132c6d1d101e"
+      },
+      {
+        "file": "output/playwright/stable-both-edges-height-geometry/receipt.json",
+        "sha256": "99ddf275428a1dd05c0728088f9c02bab7cb7b8b1e015535b14d9fd53afdc610"
+      },
+      {
+        "file": "output/playwright/stable-both-edges-height-geometry/callback-control.json",
+        "sha256": "962810033c2a7c45addad3b3c1a005d3c2011dca579af65d53de94fd579d85bf"
+      }
+    ],
+    "remaining": [
+      "actual axis-specific allocated thickness",
+      "canvas background ownership and authored track paint",
+      "root layout and author clone writes"
+    ],
+    "separateScrollportChannelsZeroDifferenceCases": {
+      "chromium": 0,
+      "firefox": 0,
+      "webkit": 0
+    },
+    "flowRootChannelsZeroDifferenceCases": {
+      "chromium": 8,
+      "firefox": 8,
+      "webkit": 4
+    },
+    "withFixtureHeightAndOriginChannelsZeroDifferenceCases": {
+      "chromium": 8,
+      "firefox": 8,
+      "webkit": 8
+    },
+    "webkitRemainingAfterFlowRoot": {
+      "top rtl True": 19017,
+      "top ltr False": 4752,
+      "top ltr True": 5280,
+      "frame rtl True": 13737
+    },
+    "totalCases": 24,
+    "sourceUnchanged": true
+  },
+  "local": {
+    "exitCode": 0,
+    "coveragePassed": 2626,
+    "sourcePassed": 2507,
+    "builtPassed": 577,
+    "coverageSkipped": 61,
+    "sourceSkipped": 61,
+    "builtSkipped": 2,
+    "lintBuildBrowserTypesAndTarball": "success",
+    "receipt": {
+      "file": "output/playwright/pr473-auto-scale-8e9d555/08f6480-full-local.log",
+      "sha256": "0bb1f813fcbd3390203ffa37f3dd15c0c7b906f5f0939e6b85bdf4c3f2ba9a42"
+    },
+    "macCompleteLineLCOV": {
+      "base": [
+        3355,
+        3925
+      ],
+      "project": [
+        4368,
+        5026
+      ],
+      "patch": [
+        1191,
+        1343
+      ]
+    }
+  },
+  "remote": {
+    "testedMerge": "48f44155edcca1d7bacb35a8d0d70cc527414754",
+    "mergeTreeMatchesHead": true,
+    "ciRun": 49096231200,
+    "ciJob": 151023745833,
+    "codeQLRun": 49096231175,
+    "codeQL": "success",
+    "ci": "success",
+    "coveragePassed": 2624,
+    "sourcePassed": 2505,
+    "builtPassed": 576,
+    "coverageSkipped": 63,
+    "sourceSkipped": 63,
+    "builtSkipped": 3,
+    "installedTarball": "success",
+    "codecovUpload": "success",
+    "codecov": {
+      "checkHead": "08f64803e9944161ad045d76ed8d8e4a7b3e4281",
+      "patch": 87.38,
+      "project": 86.13,
+      "target": 88.14,
+      "projectComparisonBase": "befce38",
+      "patchCheck": "failure",
+      "projectCheck": "failure"
+    }
+  },
+  "physicalIPhone": {
+    "result": "unverified",
+    "usbDevices": 0,
+    "shadowRecheck": "docs/evidence/ios-shadow-final-c9f58b7.json",
+    "lastInventoryAtUTC": "2026-12-13T10:22:49.497061+00:00"
+  }
+}

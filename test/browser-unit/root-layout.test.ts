@@ -122,10 +122,19 @@ const cascadeCases = [
   'named-form',
   'initially-unmatched',
   'child-shorthand',
-  'unknown-layer',
+  'layer',
+  'layer-order-important',
+  'layer-order-normal',
+  'layer-unlayered-important',
+  'layer-anonymous-important',
+  'layer-nested-important',
+  'layer-new-rule16',
+  'layer-unwrap',
+  'layer-document-order',
+  'layer-embedded-mask',
   'unknown-style-attribute',
   'removed-style-new16',
-  'unknown-late-layer',
+  'late-layer',
   'unknown-late-duplicate',
   'comments-uri',
 ]
@@ -143,15 +152,12 @@ cascadeCases.forEach((kind) => {
     )
     expect(result.sourceUnchanged).toBe(true)
     expect(result.rawStyleAtHook).toBe(true)
+    if (kind === 'layer-embedded-mask') expect(result.embeddedMask).toBe(true)
     if (kind === 'comments-uri') {
       expect(result.hasPrivateMath).toBe(true)
       expect(result.unrelatedBytesPreserved).toBe(true)
     }
-    if (
-      kind === 'removed-style-new16' ||
-      kind === 'unknown-late-layer' ||
-      kind === 'unknown-late-duplicate'
-    ) {
+    if (kind === 'removed-style-new16' || kind === 'unknown-late-duplicate') {
       expect(result.authorStylePreserved).toBe(true)
       expect(result.hasPrivateMath).toBe(false)
     }
@@ -168,19 +174,25 @@ cascadeCases.forEach((kind) => {
   })
 })
 
-test('physical root margin shorthands match longhands for every side and callback', async () => {
-  const shorthandURL = '/test/browser/fixtures/root-margin-shorthand.mjs'
-  const fixture = await import(/* @vite-ignore */ shorthandURL)
-  const result = await fixture.checkRootMarginShorthand(api)
-  expect(result, JSON.stringify(result.rows)).toMatchObject({
-    sourceUnchanged: true,
-    rawStyleAtHook: true,
-    nativeMarginsMatch: true,
-    dimensionsMatch: true,
-    differentChannels: 0,
-    alphaDifferentPixels: 0,
-  })
-})
+test.each(['flat', 'layered'])(
+  'physical root margin shorthands in %s CSS match every longhand and callback',
+  async (styles) => {
+    const shorthandURL = '/test/browser/fixtures/root-margin-shorthand.mjs'
+    const fixture = await import(/* @vite-ignore */ shorthandURL)
+    const result = await fixture.checkRootMarginShorthand(
+      api,
+      styles === 'layered',
+    )
+    expect(result, JSON.stringify(result.rows)).toMatchObject({
+      sourceUnchanged: true,
+      rawStyleAtHook: true,
+      nativeMarginsMatch: true,
+      dimensionsMatch: true,
+      differentChannels: 0,
+      alphaDifferentPixels: 0,
+    })
+  },
+)
 
 ;['baseline', 'physical-clear', 'logical-clear'].forEach((mode) => {
   test(`selected inline end priorities preserve the native source border-box snapshot: ${mode}`, async () => {

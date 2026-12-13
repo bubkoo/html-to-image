@@ -346,9 +346,11 @@ export function prepareRasterSnapshot(
   canvasHeight: number,
   nativeRatio = 0,
   fillScaledViewport = false,
+  videoViewport?: { width: number; height: number },
 ) {
   let rasterSource = source
   let denseSource: string | undefined
+  let appliedVideoViewport: typeof videoViewport
   let normalizeRaster = false
   const serialize = (svg: Element) =>
     source.slice(0, source.indexOf(',') + 1) +
@@ -377,7 +379,7 @@ export function prepareRasterSnapshot(
       CSS.supports('-webkit-touch-callout', 'none')
     )
   const svg =
-    coverageEligible || gradientCandidate || fillScaledViewport
+    coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
   const readFrequently =
@@ -409,10 +411,27 @@ export function prepareRasterSnapshot(
       : undefined,
     densityEligible,
   )
-  if (svg && fillScaledViewport && hasDefaultViewport(svg, width, height)) {
-    // Some engines reapply SVG's default meet alignment when drawing to the
-    // rounded bitmap. Fill that bitmap while keeping the original viewBox.
-    svg.setAttribute('preserveAspectRatio', 'none')
+  if (
+    svg &&
+    (fillScaledViewport || videoViewport) &&
+    hasDefaultViewport(svg, width, height)
+  ) {
+    if (videoViewport) {
+      // An integral decoder viewport preserves the video frame's sampling.
+      // The saved SVG retains its fractional CSS dimensions.
+      svg.setAttribute('width', String(videoViewport.width))
+      svg.setAttribute('height', String(videoViewport.height))
+      svg.setAttribute(
+        'viewBox',
+        `0 0 ${videoViewport.width} ${videoViewport.height}`,
+      )
+      appliedVideoViewport = videoViewport
+    }
+    if (fillScaledViewport) {
+      // Some engines reapply SVG's default meet alignment when drawing to the
+      // rounded bitmap. Let this private viewport fill the available pixels.
+      svg.setAttribute('preserveAspectRatio', 'none')
+    }
     normalizeRaster = true
   }
   if (svg && normalizeRaster) {
@@ -420,11 +439,13 @@ export function prepareRasterSnapshot(
       rasterSource = serialize(svg)
     } catch {
       // Keep the saved SVG if private raster preparation fails.
+      appliedVideoViewport = undefined
     }
   }
   return {
     source: rasterSource,
     opaque,
+    ...(appliedVideoViewport ? { videoViewport: appliedVideoViewport } : {}),
     ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
   }
