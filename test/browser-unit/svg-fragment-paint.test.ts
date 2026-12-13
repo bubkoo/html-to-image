@@ -100,6 +100,13 @@ test.each([
   'cross-document-inline-override',
   'inactive-important',
   'xml-base-same-file',
+  'inherited-attribute',
+  'inherited-inline',
+  'inherited-symbol',
+  'inherited-explicit',
+  'inherited-stroke',
+  'inherited-explicit-override',
+  'inherited-sibling-css',
   ...(safariPaint
     ? [
         'external-smil',
