@@ -1951,7 +1951,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }
       return results
     }, format)
-    expect(results).toHaveLength(24)
+    expect(results).toHaveLength(29)
     results.forEach((result) => {
       expect.soft(result.redRows, result.mode).toEqual(result.expectedRows)
       expect(result.sourceUnchanged).toBe(true)
@@ -2242,14 +2242,22 @@ const documentViewportCases = [
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  const cases = ['ltr', 'rtl'].flatMap((direction) =>
-    ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
-      { gutter, direction, verticalOverflow: false },
-      { gutter, direction, verticalOverflow: true },
-    ]),
-  )
-  cases.forEach(({ gutter, direction, verticalOverflow }) => {
-    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}`, async ({
+  const cases = [
+    ...['ltr', 'rtl'].flatMap((direction) =>
+      ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
+        { gutter, direction, verticalOverflow: false, bodyOverflow: false },
+        { gutter, direction, verticalOverflow: true, bodyOverflow: false },
+      ]),
+    ),
+    {
+      gutter: 'stable both-edges',
+      direction: 'ltr',
+      verticalOverflow: true,
+      bodyOverflow: true,
+    },
+  ]
+  cases.forEach(({ gutter, direction, verticalOverflow, bodyOverflow }) => {
+    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}${bodyOverflow ? ' from body' : ''}`, async ({
       page,
       browserName,
     }) => {
@@ -2262,15 +2270,23 @@ const documentViewportCases = [
       await page.goto('/test/browser/umd.html')
       await page.setViewportSize({ width: 240, height: 120 })
       const markup = await page.evaluate(
-        async ({ fixtureURL, gutter, direction, verticalOverflow }) => {
+        async ({
+          fixtureURL,
+          gutter,
+          direction,
+          verticalOverflow,
+          bodyOverflow,
+        }) => {
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           return fixture.topLevelViewportMarkup(
             gutter,
             verticalOverflow,
             direction,
+            false,
+            bodyOverflow,
           )
         },
-        { fixtureURL, gutter, direction, verticalOverflow },
+        { fixtureURL, gutter, direction, verticalOverflow, bodyOverflow },
       )
       await page.setContent(markup)
       if (format === 'UMD')
