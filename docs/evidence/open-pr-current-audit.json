@@ -300,9 +300,10 @@
         "docs/evidence/pr504-responsive-selection/fixed-fill-async-error-6c08092.jsonl",
         "docs/evidence/pr504-responsive-selection/shared-density-native-raster.json",
         "docs/evidence/pr504-responsive-selection/auto-sizing-capture-hooks.json",
-        "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json"
+        "docs/evidence/pr504-responsive-selection/mac-contained-device-grid.json",
+        "docs/evidence/pr504-responsive-selection/webkit-bitmap-cache.json"
       ],
-      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 的实色、半透明纹理和 JPEG 已有原生零差用例。自动盒、固有密度、高频纹理、WebKit 分数起点和 contain/cover 选图真机仍有独立验收。",
+      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 的实色、纹理和 JPEG 均有冷、热缓存的原生零差用例。自动盒、固有密度、WebKit 分数起点和 contain/cover 选图真机仍有独立验收。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -380,9 +381,10 @@
         "test/browser-unit/video.test.ts",
         "docs/evidence/ios-video-aspect-b9f2dfd.json",
         "docs/evidence/video-empty-frame.json",
-        "docs/evidence/pr451-paused-native-video-dpr2.json"
+        "docs/evidence/pr451-paused-native-video-dpr2.json",
+        "docs/evidence/pr451-firefox-paused-frame.json"
       ],
-      "remainingBoundary": "整数圆角和纵排逻辑角已通过三引擎源码与构建包回归，待当前构建真机。Mac WebKit DPR2 的对齐方角暂停视频通过五组原生与 27 组定位对照。分数圆角、四分之一像素起点与流媒体仍待验。",
+      "remainingBoundary": "整数圆角和纵排逻辑角待当前构建真机。Mac WebKit DPR2 的对齐方角暂停视频通过 5 组原生与 27 组定位对照。macOS Firefox 157 前台同设备网格的圆角、回调定位与近等比含留白暂停视频，在 DPR1/2/3 三入口共 27 组逐像素一致。WebKit 分数圆角、四分之一像素起点与流媒体仍待验。",
       "desktopNativeVideoRaster": {
         "head": "edb3a2203a6620ce84a32a598cae39a1499b23b8",
         "base": "d1a533429913aa8a18ee23dc690ec43f1625b0c1",

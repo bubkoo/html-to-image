@@ -1,0 +1,387 @@
+{
+  "scope": "Firefox 157 on macOS at actual layout DPR 1, 2 or 3, same-document root with a single paused video, an unchanged clone frame and a confirmed foreground layout grid.",
+  "cause": "The cloned SVG image samples relative to its replaced-element object-position anchor. The native Gecko video snaps and clips a distinct fitted destination, including contain slack under one CSS pixel.",
+  "fix": "The private raster copy clips the same frozen frame to the video box with an explicit app-unit destination. The optional device-pixel observation overlaps the original capture without a wait.",
+  "baseline": "40deabb264c5668025c7a3038d546b95288a1608",
+  "replayedCandidate": {
+    "head": "5b991877c5be604685876be114df724cfc387570",
+    "tree": "2fdaf6f71c80a54da41b785735972bb21c86e5dc",
+    "srcTree": "2fdaf6f71c80a54da41b785735972bb21c86e5dc",
+    "assetsSHA256": {
+      "sourceFixture": "e9135151ffbb3e894fe5f6c5d5219b06d4db0bd4ae00e1428ce0f5072f57b832",
+      "oldBundle": "008d73679d2042fdb4720366f9c455569464dd8443a4eae32310dfb87618ba91",
+      "esm": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8",
+      "umd": "0187028564c50dad395f3d1523612cf6ddcf03a6af2d226ae6e0c3c4b68b6009",
+      "webm": "c6f8a348953395598a9a73b9bab1676436410797bce9f398f4be1531d6e76dda"
+    }
+  },
+  "integratedRuntime": {
+    "head": "ac118e47dff900ef8a34dd2f872ac79c1568eb07",
+    "srcTree": "f4546108d1d11ead6e0f0dc7a2a0dc2ed2320eb6",
+    "umdSHA256": "425cdbd45d3ffa091b5365d3b57f5d16870c1e2e99854a6d7ad0bf96273a0341"
+  },
+  "regressionFixture": "test/browser/fixtures/firefox-video-raster.mjs",
+  "isolatedChecks": {
+    "threeEngineSourcePassed": 30,
+    "threeEngineBuiltVideoPackagePassed": 12,
+    "nativePositiveRows": 27,
+    "unchangedReplayControlRows": 45,
+    "precisionRows": 32,
+    "nativeAndRequestedRatioMismatchPublicReplayRows": 32
+  },
+  "qualifiedVideo": {
+    "baselineDpr1": {
+      "rounded": 54198,
+      "on-clone-position": 68535,
+      "near-contain": 54793
+    },
+    "candidate": [
+      {
+        "dpr": 1,
+        "entry": "esm",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      },
+      {
+        "dpr": 1,
+        "entry": "umd",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      },
+      {
+        "dpr": 1,
+        "entry": "source",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      },
+      {
+        "dpr": 2,
+        "entry": "esm",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      },
+      {
+        "dpr": 2,
+        "entry": "umd",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      },
+      {
+        "dpr": 2,
+        "entry": "source",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      },
+      {
+        "dpr": 3,
+        "entry": "esm",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      },
+      {
+        "dpr": 3,
+        "entry": "umd",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      },
+      {
+        "dpr": 3,
+        "entry": "source",
+        "nativeDifferentChannels": {
+          "rounded": 0,
+          "on-clone-position": 0,
+          "near-contain": 0
+        },
+        "publicReplayDifferentChannels": {
+          "ordinary-image": 0,
+          "on-clone-replacement": 0,
+          "observer-stalled": 0,
+          "hidden": 0,
+          "hidden-after-capture": 0
+        }
+      }
+    ]
+  },
+  "destinationPrecision": [
+    {
+      "dpr": 2,
+      "case": "near-contain-height",
+      "baselineNativeDifferentChannels": 168676,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "near-contain-width",
+      "baselineNativeDifferentChannels": 173828,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "near-scale-down",
+      "baselineNativeDifferentChannels": 168548,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "contain-within-half",
+      "baselineNativeDifferentChannels": 168051,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-0",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-1",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-2",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-3",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-4",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-5",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-6",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-7",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-8",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-9",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-10",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "case": "rounding-precision-11",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "near-contain-height",
+      "baselineNativeDifferentChannels": 333731,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "near-contain-width",
+      "baselineNativeDifferentChannels": 336399,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "near-scale-down",
+      "baselineNativeDifferentChannels": 408731,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "contain-within-half",
+      "baselineNativeDifferentChannels": 329678,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-0",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-1",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-2",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-3",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-4",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-5",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-6",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-7",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-8",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-9",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-10",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "case": "rounding-precision-11",
+      "baselineNativeDifferentChannels": 0,
+      "candidateNativeDifferentChannels": 0
+    }
+  ],
+  "rawReceiptSHA256": {
+    "verified-implementation.json": "bc06136e6e7f04da9adb31764c84eaf97bf527e3a55cc4877fb55faacc608c6c",
+    "precision-real2-real3.json": "238576c1bea4bcdc918922991d7ba0c22d94745ed475c6a3d9e597234b0d25db",
+    "precision-before-real2-real3.json": "6305aba22a7447a8e9b71354a52089579dbe9596387be24ae2156005aa749e30",
+    "implementation-emulated2-native2.json": "4b0cc8de5be7b2e313fe528036243cce99c7e0871eb7d52993d512ba0d3a1c86",
+    "source-exact.log": "3fbdedb72ccd491796ae49df938ac32a9d5f80f2138467e4bfa22f481a3d2702",
+    "packages-exact.log": "0ca95f8e970e16e9216a045daf6878aeb2e518fb15a5a04e002d3e5a40cbe563"
+  }
+}

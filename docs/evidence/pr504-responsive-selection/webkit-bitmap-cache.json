@@ -1,0 +1,369 @@
+{
+  "scope": "Static PNG and JPEG in the qualified fixed root contain box on macOS WebKit 27.2, at native DPR 2 and 3.",
+  "cause": "A default Canvas draw of the public SVG warms the embedded bitmap cache. Changing only the outer SVG identity leaves the mismatch. Giving the same bitmap bytes a distinct private URL restores native pixels.",
+  "fix": "The existing device-grid raster copy uses a private media parameter on the bitmap data URL.",
+  "mainlineBaseline": "40deabb264c5668025c7a3038d546b95288a1608",
+  "replayedCandidate": {
+    "head": "cb8c2b1d8c576f76534d3432b4d845848addfc8d",
+    "srcTree": "8b5b11047beaadd9d6e34bb64911f0a65e2de449",
+    "umdSHA256": "96be415847fd5cb80ce67087b5ec63e7a89c0eea966c91fc04a0facc25940e07"
+  },
+  "integratedRuntime": {
+    "head": "ac118e47dff900ef8a34dd2f872ac79c1568eb07",
+    "srcTree": "f4546108d1d11ead6e0f0dc7a2a0dc2ed2320eb6",
+    "umdSHA256": "425cdbd45d3ffa091b5365d3b57f5d16870c1e2e99854a6d7ad0bf96273a0341"
+  },
+  "regressionFixture": "test/browser/fixtures/responsive-fit-grid.mjs",
+  "isolatedChecks": {
+    "macWebKitRegressionFailuresBefore": 4,
+    "threeEngineSourcePassed": 69,
+    "threeEngineBuiltPackagePassed": 36,
+    "nativePNGReplayRows": 24,
+    "nativeJPEGReplayRows": 24,
+    "apngSameOutputPairs": 4,
+    "otherSameOutputPairs": 54
+  },
+  "sameNativePNGReplay": [
+    {
+      "dpr": 2,
+      "precedingOperation": "isolated",
+      "nativePNG_SHA256": "2c0a6f389e154f6569d839d3d76a1c096732a41870b39ef83ee625c4a3b0e7e2",
+      "baselineDifferentChannels": 0,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "precedingOperation": "api-dpr1-first",
+      "nativePNG_SHA256": "2c0a6f389e154f6569d839d3d76a1c096732a41870b39ef83ee625c4a3b0e7e2",
+      "baselineDifferentChannels": 10004,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "precedingOperation": "public-decode",
+      "nativePNG_SHA256": "2c0a6f389e154f6569d839d3d76a1c096732a41870b39ef83ee625c4a3b0e7e2",
+      "baselineDifferentChannels": 0,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "precedingOperation": "public-draw-default",
+      "nativePNG_SHA256": "2c0a6f389e154f6569d839d3d76a1c096732a41870b39ef83ee625c4a3b0e7e2",
+      "baselineDifferentChannels": 10004,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "precedingOperation": "public-draw-readback",
+      "nativePNG_SHA256": "2c0a6f389e154f6569d839d3d76a1c096732a41870b39ef83ee625c4a3b0e7e2",
+      "baselineDifferentChannels": 0,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "precedingOperation": "public-draw-default-distinct-png",
+      "nativePNG_SHA256": "2c0a6f389e154f6569d839d3d76a1c096732a41870b39ef83ee625c4a3b0e7e2",
+      "baselineDifferentChannels": 0,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 2,
+      "precedingOperation": "public-draw-default-distinct-svg",
+      "nativePNG_SHA256": "2c0a6f389e154f6569d839d3d76a1c096732a41870b39ef83ee625c4a3b0e7e2",
+      "baselineDifferentChannels": 10004,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "precedingOperation": "isolated",
+      "nativePNG_SHA256": "50a95a6649303368e653e8cd1225d2b7217de1272edfcadbf4860ac1b4251d51",
+      "baselineDifferentChannels": 0,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "precedingOperation": "api-dpr1-first",
+      "nativePNG_SHA256": "50a95a6649303368e653e8cd1225d2b7217de1272edfcadbf4860ac1b4251d51",
+      "baselineDifferentChannels": 22020,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "precedingOperation": "public-decode",
+      "nativePNG_SHA256": "50a95a6649303368e653e8cd1225d2b7217de1272edfcadbf4860ac1b4251d51",
+      "baselineDifferentChannels": 0,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "precedingOperation": "public-draw-default",
+      "nativePNG_SHA256": "50a95a6649303368e653e8cd1225d2b7217de1272edfcadbf4860ac1b4251d51",
+      "baselineDifferentChannels": 22020,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "precedingOperation": "public-draw-readback",
+      "nativePNG_SHA256": "50a95a6649303368e653e8cd1225d2b7217de1272edfcadbf4860ac1b4251d51",
+      "baselineDifferentChannels": 0,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "precedingOperation": "public-draw-default-distinct-png",
+      "nativePNG_SHA256": "50a95a6649303368e653e8cd1225d2b7217de1272edfcadbf4860ac1b4251d51",
+      "baselineDifferentChannels": 0,
+      "candidateDifferentChannels": 0
+    },
+    {
+      "dpr": 3,
+      "precedingOperation": "public-draw-default-distinct-svg",
+      "nativePNG_SHA256": "50a95a6649303368e653e8cd1225d2b7217de1272edfcadbf4860ac1b4251d51",
+      "baselineDifferentChannels": 22020,
+      "candidateDifferentChannels": 0
+    }
+  ],
+  "sameScreenshotEarlierWarmGridProbe": {
+    "head": "ea5921bdb695ca7e46e6bafb178a71984f088d41",
+    "umdSHA256": "9e7f40232f7c02fbedc36dec8d37b9f824380f08389203d2b5e22ca2de730203",
+    "rows": [
+      {
+        "dpr": 2,
+        "shape": "landscape-percent",
+        "texture": "alpha",
+        "nativeSize": [
+          104,
+          94
+        ],
+        "exportSize": [
+          104,
+          94
+        ],
+        "nativePNG_SHA256": "2c0a6f389e154f6569d839d3d76a1c096732a41870b39ef83ee625c4a3b0e7e2",
+        "earlierGridOutputDifferentChannels": 10004,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 2,
+        "shape": "landscape-percent",
+        "texture": "opaque",
+        "nativeSize": [
+          104,
+          94
+        ],
+        "exportSize": [
+          104,
+          94
+        ],
+        "nativePNG_SHA256": "e515ffc44688a9228a241f661d5543449793803dcac0220682096c9d49ccc2ae",
+        "earlierGridOutputDifferentChannels": 7371,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 2,
+        "shape": "portrait-percent",
+        "texture": "alpha",
+        "nativeSize": [
+          94,
+          104
+        ],
+        "exportSize": [
+          94,
+          104
+        ],
+        "nativePNG_SHA256": "9d7a31d1c01502447a962e74e96a3ac75426ce03198c5ed1f1a4d610771b1be0",
+        "earlierGridOutputDifferentChannels": 9970,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 2,
+        "shape": "upscaled-offset",
+        "texture": "alpha",
+        "nativeSize": [
+          122,
+          86
+        ],
+        "exportSize": [
+          122,
+          86
+        ],
+        "nativePNG_SHA256": "cf9d29b53f82ea414ecf3613dd888caef18e2433aa8bba7abaa8cdbddb5ae533",
+        "earlierGridOutputDifferentChannels": 8440,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 2,
+        "shape": "exact-aspect",
+        "texture": "alpha",
+        "nativeSize": [
+          120,
+          80
+        ],
+        "exportSize": [
+          120,
+          80
+        ],
+        "nativePNG_SHA256": "e4157f5fc0aaf71c9031e35a19897e7496d6e3e95648474c709322af9c31bb6c",
+        "earlierGridOutputDifferentChannels": 17222,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 3,
+        "shape": "landscape-percent",
+        "texture": "alpha",
+        "nativeSize": [
+          156,
+          141
+        ],
+        "exportSize": [
+          156,
+          141
+        ],
+        "nativePNG_SHA256": "50a95a6649303368e653e8cd1225d2b7217de1272edfcadbf4860ac1b4251d51",
+        "earlierGridOutputDifferentChannels": 22020,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 3,
+        "shape": "landscape-percent",
+        "texture": "opaque",
+        "nativeSize": [
+          156,
+          141
+        ],
+        "exportSize": [
+          156,
+          141
+        ],
+        "nativePNG_SHA256": "1b4fc12494dafae9829ff1691115e25d0d387dcb204ae682b2d9fbfbe6938a1f",
+        "earlierGridOutputDifferentChannels": 15983,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 3,
+        "shape": "portrait-percent",
+        "texture": "alpha",
+        "nativeSize": [
+          141,
+          156
+        ],
+        "exportSize": [
+          141,
+          156
+        ],
+        "nativePNG_SHA256": "b20ff7b5ce42df92f903e5acdf01072d6b494999532c144ff0b933e7d7a677b5",
+        "earlierGridOutputDifferentChannels": 22153,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 3,
+        "shape": "upscaled-offset",
+        "texture": "alpha",
+        "nativeSize": [
+          183,
+          129
+        ],
+        "exportSize": [
+          183,
+          129
+        ],
+        "nativePNG_SHA256": "f89dda5924149b483ba224380b819daaecf72d06cc2f9bee8a3e81f9738efaf5",
+        "earlierGridOutputDifferentChannels": 19208,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dpr": 3,
+        "shape": "exact-aspect",
+        "texture": "alpha",
+        "nativeSize": [
+          180,
+          120
+        ],
+        "exportSize": [
+          180,
+          120
+        ],
+        "nativePNG_SHA256": "6425ae504117d876abbbfd8b85926fbf84e861df8c633040919d80c89ff0f57d",
+        "earlierGridOutputDifferentChannels": 45346,
+        "currentImageDataCanvasAndPNGDifferentChannels": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "fractionalOriginDimensions": [
+    {
+      "dpr": 2,
+      "shape": "fractional-origin",
+      "texture": "alpha",
+      "nativeSize": [
+        106,
+        96
+      ],
+      "exportSize": [
+        104,
+        94
+      ]
+    },
+    {
+      "dpr": 3,
+      "shape": "fractional-origin",
+      "texture": "alpha",
+      "nativeSize": [
+        159,
+        144
+      ],
+      "exportSize": [
+        156,
+        141
+      ]
+    }
+  ],
+  "rawReceiptSHA256": {
+    "40deabb-warmup-before.json": "468f2921af3e97f2ee62decc065192c2a19987550cb31e29e4e2ad0c293e474c",
+    "candidate-warm-png.json": "cbbc51f01f3227619364c2cb65fa6028c717130299e86a0e1c323fa48c0b9fcd",
+    "candidate-warm-jpeg.json": "dd44037f041f7f87e7b3045ca3dadf4c1ded3e4fd4b8dc3310e22905df695b11",
+    "ea5921b-same-page-source.json": "16217c81234716baffaeadc66266c3e418454c56978e088f3dcf88e48fe28780",
+    "candidate-shapes-prewarmed.json": "f3f2bd9d98b4b24ca2664224b20e0cc76b0f567d8ec19c1fbfff0140463ac11e",
+    "static-apng-boundary-receipt.json": "ced9e3de3e27068486a07d66ace6b6300d0233957fd8af31a3b75f08e379be19",
+    "static-scope-controls-receipt.json": "096e03adec98317f86dfbaa659fce84e34a7f3c0e2661d3a9927e031926bd027"
+  }
+}
