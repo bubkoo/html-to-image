@@ -21,6 +21,7 @@ import {
 } from './util.js'
 import { getMimeType } from './mimes.js'
 import { resourceToDataURL } from './dataurl.js'
+import { rememberResponsiveImage } from './embed-images.js'
 import { getTask } from './task.js'
 import { embedSVGReferences, getSVGReference } from './svg-references.js'
 import { cloneScrollState } from './clone-scroll.js'
@@ -145,6 +146,7 @@ async function cloneSingleNode<T extends HTMLElement>(
   options: Options,
   targetDocument: Document,
   resolveSymbols: boolean,
+  isRoot?: boolean,
 ): Promise<HTMLElement> {
   if (isInstanceOfElement(node, HTMLCanvasElement)) {
     return readDocumentMethod(
@@ -167,11 +169,9 @@ async function cloneSingleNode<T extends HTMLElement>(
   const copy = readDocumentMethod(targetDocument, 'importNode')(node, false)
   if (isInstanceOfElement(node, HTMLImageElement)) {
     // Keep the source document's URL resolution when importing iframe content.
-    writeDOMProperty(
-      copy as unknown as HTMLImageElement,
-      'src',
-      readDOMProperty(node, 'src'),
-    )
+    const image = copy as unknown as HTMLImageElement
+    writeDOMProperty(image, 'src', readDOMProperty(node, 'src'))
+    rememberResponsiveImage(node, image, isRoot)
   } else if (isInstanceOfElement(node, SVGImageElement)) {
     const href = getSVGReference(node)
     if (href) {
@@ -733,6 +733,7 @@ export async function cloneNode<T extends HTMLElement>(
           options,
           copyDocument,
           resolveSymbols,
+          isRoot,
         ) as Promise<T>,
     )
     .then((clonedNode) => {

@@ -1217,6 +1217,38 @@ test('built UMD preserves fractional font size and text line metrics', async ({
   })
 })
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} preserves the selected responsive image`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const results = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
+      const { checkResponsiveImage, responsiveImageModes } = await import(
+        /* @vite-ignore */ fixtureURL
+      )
+      return Promise.all(
+        responsiveImageModes.map((mode: string) =>
+          checkResponsiveImage(api, mode),
+        ),
+      )
+    }, format)
+    expect(results).toHaveLength(20)
+    expect(results.every(Boolean)).toBe(true)
+  })
+})
+
 const resourceCases = [
   {
     name: 'relative clone resources and callback errors',
