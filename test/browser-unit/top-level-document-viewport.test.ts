@@ -97,16 +97,36 @@ test
       supportedSafari272(),
   )
   .each(
-    ['ltr', 'rtl'].flatMap((direction) =>
-      ['stable', 'stable both-edges'].flatMap((gutter) => [
-        { direction, gutter, atInlineEnd: false, bodyOverflow: false },
-        { direction, gutter, atInlineEnd: true, bodyOverflow: false },
-        { direction, gutter, atInlineEnd: false, bodyOverflow: true },
-      ]),
-    ),
+    ['ltr', 'rtl'].flatMap((direction) => [
+      ...['stable', 'stable both-edges'].flatMap((gutter) =>
+        [
+          { atInlineEnd: false, bodyOverflow: false },
+          { atInlineEnd: true, bodyOverflow: false },
+          { atInlineEnd: false, bodyOverflow: true },
+        ].map((scroll) => ({
+          direction,
+          gutter,
+          horizontalOverflow: true,
+          ...scroll,
+        })),
+      ),
+      ...[false, true].map((bodyOverflow) => ({
+        direction,
+        gutter: 'stable',
+        horizontalOverflow: false,
+        atInlineEnd: false,
+        bodyOverflow,
+      })),
+    ]),
   )(
-  'WebKit top-level $direction with $gutter gutter, end $atInlineEnd and body overflow $bodyOverflow',
-  async ({ direction, gutter, atInlineEnd, bodyOverflow }) => {
+  'WebKit top-level $direction with $gutter gutter, end $atInlineEnd, body overflow $bodyOverflow and horizontal overflow $horizontalOverflow',
+  async ({
+    direction,
+    gutter,
+    atInlineEnd,
+    bodyOverflow,
+    horizontalOverflow,
+  }) => {
     const fixture = await import(/* @vite-ignore */ fixtureURL)
     const name = `top-level-viewport-${crypto.randomUUID()}`
     const popup = window.open('about:blank', name)
@@ -121,15 +141,23 @@ test
           direction,
           false,
           bodyOverflow,
+          horizontalOverflow,
         ),
       )
       popup.document.close()
-      await fixture.scrollTopLevelViewport(popup, true, atInlineEnd)
+      await fixture.scrollTopLevelViewport(
+        popup,
+        true,
+        atInlineEnd,
+        horizontalOverflow,
+      )
       const single = gutter === 'stable'
       expect(popup.document.documentElement.clientWidth).toBe(
         single ? 230 : 220,
       )
-      expect(popup.document.documentElement.clientHeight).toBe(112)
+      expect(popup.document.documentElement.clientHeight).toBe(
+        horizontalOverflow ? 112 : 120,
+      )
       const png = await commands.topLevelViewport(name)
       expect(
         await fixture.compareTopLevelViewport(

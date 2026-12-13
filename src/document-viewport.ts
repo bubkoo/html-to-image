@@ -149,8 +149,6 @@ export function prepareDocumentViewport(
     initialLeft === 0 &&
     contentWidth === clientWidth &&
     width > clientWidth &&
-    height > clientHeight &&
-    scrollWidth > clientWidth &&
     scrollHeight > clientHeight &&
     visualViewport &&
     readDOMProperty(visualViewport, 'scale') === 1 &&
@@ -159,8 +157,11 @@ export function prepareDocumentViewport(
     readDOMProperty(navigator, 'platform').startsWith('Mac') &&
     readDOMProperty(navigator, 'maxTouchPoints') === 0 &&
     supportedSafari272(userAgent, readDOMProperty(navigator, 'vendor'))
+  const hasHorizontalScrollbar =
+    height > clientHeight && scrollWidth > clientWidth
   const macWebKitBothEdges =
     macWebKitClassicViewport &&
+    hasHorizontalScrollbar &&
     gutter === 'stable both-edges' &&
     (width - clientWidth) % 2 === 0
   // WebKit gives both classic gutters to the viewport while the document
@@ -221,6 +222,10 @@ export function prepareDocumentViewport(
   const macWebKitSingleGutter =
     macWebKitClassicViewport &&
     gutter === 'stable' &&
+    (hasHorizontalScrollbar ||
+      (height === clientHeight &&
+        scrollWidth === clientWidth &&
+        scrollX === 0)) &&
     staticRoot &&
     (!bodyNeedsReset || (bodyX === 'auto' && bodyY === 'auto'))
   // With no occupied gutter the ordinary viewport also retains its geometry.

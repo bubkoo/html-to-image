@@ -2841,7 +2841,13 @@ const documentViewportCases = [
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  const cases = [
+  const cases: {
+    gutter: string
+    direction: string
+    verticalOverflow: boolean
+    bodyOverflow: boolean
+    horizontalOverflow?: boolean
+  }[] = [
     ...['ltr', 'rtl'].flatMap((direction) =>
       ['auto', 'stable', 'stable both-edges'].flatMap((gutter) => [
         { gutter, direction, verticalOverflow: false, bodyOverflow: false },
@@ -2854,9 +2860,23 @@ const documentViewportCases = [
       verticalOverflow: true,
       bodyOverflow: true,
     })),
+    ...['ltr', 'rtl'].map((direction) => ({
+      gutter: 'stable',
+      direction,
+      verticalOverflow: true,
+      bodyOverflow: direction === 'rtl',
+      horizontalOverflow: false,
+    })),
   ]
-  cases.forEach(({ gutter, direction, verticalOverflow, bodyOverflow }) => {
-    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}${bodyOverflow ? ' from body' : ''}`, async ({
+  cases.forEach((viewport) => {
+    const {
+      gutter,
+      direction,
+      verticalOverflow,
+      bodyOverflow,
+      horizontalOverflow = true,
+    } = viewport
+    test(`built ${format} top-level ${direction} viewport with ${gutter} gutter and vertical overflow ${verticalOverflow}${bodyOverflow ? ' from body' : ''}${horizontalOverflow ? '' : ' without horizontal overflow'}`, async ({
       page,
       browserName,
     }) => {
@@ -2865,7 +2885,7 @@ const documentViewportCases = [
         (gutter === 'stable' || gutter === 'stable both-edges') &&
         verticalOverflow
       test.skip(
-        browserName !== 'chromium' && !webKitGutter,
+        !webKitGutter && (browserName !== 'chromium' || !horizontalOverflow),
         'Top-level scrollbar geometry',
       )
       const fixtureURL =
@@ -2888,6 +2908,7 @@ const documentViewportCases = [
           direction,
           verticalOverflow,
           bodyOverflow,
+          horizontalOverflow,
         }) => {
           const fixture = await import(/* @vite-ignore */ fixtureURL)
           return fixture.topLevelViewportMarkup(
@@ -2896,19 +2917,32 @@ const documentViewportCases = [
             direction,
             false,
             bodyOverflow,
+            horizontalOverflow,
           )
         },
-        { fixtureURL, gutter, direction, verticalOverflow, bodyOverflow },
+        {
+          fixtureURL,
+          gutter,
+          direction,
+          verticalOverflow,
+          bodyOverflow,
+          horizontalOverflow,
+        },
       )
       await page.setContent(markup)
       if (format === 'UMD')
         await page.addScriptTag({ url: '/dist/html-to-image.js' })
       await page.evaluate(
-        async ({ fixtureURL, verticalOverflow }) => {
+        async ({ fixtureURL, verticalOverflow, horizontalOverflow }) => {
           const fixture = await import(/* @vite-ignore */ fixtureURL)
-          await fixture.scrollTopLevelViewport(window, verticalOverflow)
+          await fixture.scrollTopLevelViewport(
+            window,
+            verticalOverflow,
+            false,
+            horizontalOverflow,
+          )
         },
-        { fixtureURL, verticalOverflow },
+        { fixtureURL, verticalOverflow, horizontalOverflow },
       )
       const png = (
         await page.screenshot({ scale: 'css', omitBackground: webKitGutter })

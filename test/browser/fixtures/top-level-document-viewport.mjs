@@ -12,7 +12,9 @@ export function topLevelViewportMarkup(
   direction = 'rtl',
   hideScrollbars = false,
   bodyOverflow = false,
+  horizontalOverflow = true,
 ) {
+  const contentWidth = horizontalOverflow ? 450 : 184
   const contentHeight = verticalOverflow ? 320 : 75
   const markerTop = verticalOverflow ? 103 : 40
   return `<!doctype html><html dir="${direction}"><meta charset="utf-8"><style>
@@ -24,8 +26,8 @@ export function topLevelViewportMarkup(
     ::-webkit-scrollbar-thumb { background: #888; }
     ::-webkit-scrollbar-corner { background: #94469f; }
   </style>
-  <main style="width:450px;height:${contentHeight}px;position:relative;background:#3a60a3">
-    <div style="position:absolute;top:25px;width:450px;height:18px;background:#087a58"></div>
+  <main style="width:${contentWidth}px;height:${contentHeight}px;position:relative;background:#3a60a3">
+    <div style="position:absolute;top:25px;width:${contentWidth}px;height:18px;background:#087a58"></div>
     <div style="position:absolute;top:0;${direction === 'rtl' ? 'right' : 'left'}:93px;width:20px;height:100%;background:#ccc300"></div>
     <div style="position:absolute;left:4px;bottom:7px;width:20px;height:8px;background:#ff00bb"></div>
     <div style="position:absolute;right:4px;bottom:7px;width:20px;height:8px;background:#00ffbb"></div>
@@ -39,9 +41,12 @@ export async function scrollTopLevelViewport(
   view,
   verticalOverflow,
   atInlineEnd = false,
+  horizontalOverflow = true,
 ) {
-  const rtl = view.document.documentElement.dir === 'rtl'
-  const scrollX = atInlineEnd ? (rtl ? 0 : 100000) : rtl ? -45 : 45
+  const root = view.document.documentElement
+  const rtl = root.dir === 'rtl'
+  const offsetX = atInlineEnd ? (rtl ? 0 : 100000) : rtl ? -45 : 45
+  const scrollX = horizontalOverflow ? offsetX : 0
   const scrollY = verticalOverflow ? (atInlineEnd ? 100000 : 55) : 0
   view.scrollTo(scrollX, scrollY)
   await new Promise((resolve) =>
@@ -51,6 +56,7 @@ export async function scrollTopLevelViewport(
     view.top !== view ||
     view.innerWidth !== viewportSize.width ||
     view.innerHeight !== viewportSize.height ||
+    (!horizontalOverflow && root.scrollWidth !== root.clientWidth) ||
     (!atInlineEnd && (view.scrollX !== scrollX || view.scrollY !== scrollY))
   ) {
     throw new Error(
