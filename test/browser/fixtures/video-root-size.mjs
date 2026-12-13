@@ -17,13 +17,23 @@ export async function checkVideoRootSize(api, media) {
   const renderer = api.createRenderer({ skipFonts: true })
   const frame = document.createElement('canvas')
   const state = () => {
-    frame.getContext('2d').drawImage(video, 0, 0)
+    assert(
+      video.readyState >= video.HAVE_CURRENT_DATA,
+      'The source video no longer has its current frame',
+    )
+    const context = frame.getContext('2d')
+    // Discard the previous sample in case the browser cannot draw this frame.
+    context.clearRect(0, 0, frame.width, frame.height)
+    context.drawImage(video, 0, 0)
+    assert(
+      context.getImageData(0, 0, 1, 1).data[3] === 255,
+      'The source video did not draw the decoded frame',
+    )
     return JSON.stringify([
       video.outerHTML,
       video.currentSrc,
       video.currentTime,
       video.paused,
-      video.readyState,
       frame.toDataURL(),
     ])
   }
