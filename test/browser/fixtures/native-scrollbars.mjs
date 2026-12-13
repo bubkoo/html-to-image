@@ -165,16 +165,28 @@ async function checkRoundedScrollbar(api, kind, readNative) {
     }
     // This pixel correction is specific to the Apple decoder. The other
     // engines still compare native content and the reserved track's thumb.
+    const webKit272 = /Version\/27\.2\s+Safari\//.test(navigator.userAgent)
     const exactWebKit =
-      /Version\/27\.2\s+Safari\//.test(navigator.userAgent) &&
+      webKit272 &&
       /^(Mac|iPhone|iPad|iPod)/.test(navigator.platform) &&
       typeof VideoFrame === 'function'
+    const linuxWebKit = webKit272 && navigator.platform.startsWith('Linux ')
     const contentWidth = panel.clientWidth
     let nativeThumbPixels = 0
     let actualThumbPixels = 0
     for (let i = 0; i < actual.data.length; i += 4) {
       const x = (i / 4) % actual.width
-      if (exactWebKit || x < contentWidth) {
+      // The Linux 2D fallback can antialias the red thumb into the single
+      // adjacent white column. Keep the native comparison for all core pixels.
+      const thumbFringe =
+        linuxWebKit &&
+        x === contentWidth - 1 &&
+        [0, 1, 2, 3].every((channel) => native.data[i + channel] === 255) &&
+        actual.data[i] === 255 &&
+        actual.data[i + 3] === 255 &&
+        actual.data[i + 1] > 0 &&
+        actual.data[i + 1] === actual.data[i + 2]
+      if ((exactWebKit || x < contentWidth) && !thumbFringe) {
         for (let channel = 0; channel < 4; channel += 1) {
           if (actual.data[i + channel] !== native.data[i + channel])
             throw new Error(
