@@ -157,3 +157,18 @@ test('excluding an iframe does not fetch its conflicting font face', async () =>
     style.remove()
   }
 })
+
+test('captures a nested iframe shadow font without using its adopted stylesheet iterator', async () => {
+  const moduleURL = '/test/browser/fixtures/iframe-fonts.mjs'
+  const { checkNestedIframeShadowFont } = await import(
+    /* @vite-ignore */ moduleURL
+  )
+  expect(await checkNestedIframeShadowFont(api)).toEqual({
+    fontEmbedded: true,
+    iteratorCalls: 0,
+    dimensions: [20, 20],
+    leftPixel: '255,255,255,255',
+    rightPixel: '0,0,255,255',
+    sourceUnchanged: true,
+  })
+})

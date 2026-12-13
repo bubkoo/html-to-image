@@ -1657,3 +1657,50 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 })
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} nested iframe shadow font ignores an adopted stylesheet iterator`, async ({
+    page,
+  }, testInfo) => {
+    const requests: string[] = []
+    page.on('request', (request) => requests.push(request.url()))
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (format) => {
+      const fixtureURL = '/test/browser/fixtures/iframe-fonts.mjs'
+      const { checkNestedIframeShadowFont } = await import(
+        /* @vite-ignore */ fixtureURL
+      )
+      const esmURL = '/es/index.js'
+      const scope = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : scope.htmlToImage
+      return checkNestedIframeShadowFont(api)
+    }, format)
+    expect(result).toEqual({
+      fontEmbedded: true,
+      iteratorCalls: 0,
+      dimensions: [20, 20],
+      leftPixel: '255,255,255,255',
+      rightPixel: '0,0,255,255',
+      sourceUnchanged: true,
+    })
+    const endpoint =
+      format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
+    expect(requests.some((url) => new URL(url).pathname === endpoint)).toBe(
+      true,
+    )
+    expect(
+      requests.some((url) => new URL(url).pathname.startsWith('/src/')),
+    ).toBe(false)
+    await testInfo.attach('nested-iframe-shadow-font.json', {
+      body: Buffer.from(JSON.stringify({ format, result, requests })),
+      contentType: 'application/json',
+    })
+  })
+})
