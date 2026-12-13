@@ -1561,11 +1561,11 @@
     },
     "scope": "Read-only merge-tree output; these integration trees do not replace each frozen branch’s CI or physical device evidence."
   },
-  "currentMaintainerDrafts": [
+  "maintainerDraftHistory": [
     {
       "pr": 669,
       "head": "c9f58b772e3ca82858fa856505cc3a5ca21776a8",
-      "evidence": "docs/evidence/ios-shadow-final-c9f58b7.json",
+      "followupEvidence": "docs/evidence/pr669-source-mapping-e7.json",
       "remaining": "The mapped master/672/674 source scope, Firefox external instance fidelity, WebKit event-driven SVG fidelity, and a 26-path merge conflict.",
       "mergePreview": {
         "against": "4f2ec6d9d5db35cadce70b0551eea4674e6e2c55",
@@ -1604,14 +1604,14 @@
       "pr": 672,
       "head": "45602882936f7df11efd3da8c298d60f79568f6a",
       "base": "e89cb66929349a2c63e48266e239616b205a52d4",
-      "evidence": "docs/evidence/cascade-mask-master-4f2ec6d.json",
+      "followupEvidence": "docs/evidence/iphone-usb-master-20261214.json",
       "remaining": "physical iPhone USB acceptance"
     },
     {
       "pr": 674,
       "head": "e99a717952fab523d7ec857f32af78ebd724fca7",
       "base": "89d1f68681a3947bac833bfd5cd0e5994cc758f8",
-      "evidence": "docs/evidence/safari-inactive-svg-set-4f2ec6d.json",
+      "followupEvidence": "docs/evidence/pr427-674-combined-e99a.json",
       "remaining": "Exact combined Linux CI and physical iPhone HTTP replay",
       "status": "Combined inheritance and inactive-set desktop regressions passed"
     },
@@ -1619,7 +1619,7 @@
       "pr": 675,
       "head": "403cd73bf367616e4b1864bf610b0b557b68fb32",
       "base": "e7f93935cad7b8b8da24eabfc6b3dcc20bbceb74",
-      "evidence": "docs/evidence/pr473-narrow-axis-e89cb66.json",
+      "followupEvidence": "docs/evidence/iphone-usb-master-20261214.json",
       "status": "Linux CI and CodeQL passed",
       "remaining": "physical iPhone Safari replay"
     },
@@ -1638,6 +1638,22 @@
       "remaining": "physical iPhone Safari replay and HTTP/CORS"
     }
   ],
+  "currentMaintainerDrafts": [
+    {
+      "pr": 674,
+      "head": "e99a717952fab523d7ec857f32af78ebd724fca7",
+      "branch": "codex/svg-native-paint-combined",
+      "evidence": "docs/evidence/pr427-674-combined-e99a.json",
+      "remaining": "The physical iPhone fallback and WebKit event-driven SVG paint still differ from their native originals. The draft has test fixture merge conflicts against current master."
+    }
+  ],
+  "archiveBranchCleanup": {
+    "masterAtDeletion": "40deabb264c5668025c7a3038d546b95288a1608",
+    "retiredHead": "e842e84cf68493f39dcb76f0a879d02d174b3edb",
+    "retiredBranch": "archive/v1.11.13",
+    "masterIncludesRetiredHead": true,
+    "remoteHeadsAfterDeletion": ["master", "codex/svg-native-paint-combined"]
+  },
   "latestUmbrellaSourceMapping": {
     "file": "docs/evidence/pr669-source-mapping-e7.json",
     "originalSourceCommits": 24,
