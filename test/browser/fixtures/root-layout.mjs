@@ -356,6 +356,12 @@ const retainedInsetCases = {
     sourceRules: [
       '.retained-position{left:24px;right:24px;inset-inline-start:24px;top:16px}',
     ],
+    shift: [0, 0],
+  },
+  'retained-mixed-ambiguous-priority': {
+    sourceRules: [
+      '.retained-position{left:24px;right:24px;inset-inline-start:24px!important;top:16px}',
+    ],
     shift: [24, 16],
   },
   'retained-mixed-changing-flow': {

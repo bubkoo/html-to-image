@@ -35,7 +35,7 @@ interface RuleScope {
   changesFlow?: boolean
 }
 interface MixedInsetPlan {
-  readonly aliases: ReadonlyMap<Side, Side>
+  readonly aliases: readonly ReadonlyMap<Side, Side>[]
   readonly flow: readonly string[]
 }
 const copiedInset =
@@ -59,11 +59,16 @@ interface Declaration {
   rank: Rank
 }
 
+interface InsetCascade {
+  readonly aliases?: ReadonlyMap<Side, Side>
+  readonly sourceWinners: ReadonlyMap<Side, Declaration>
+}
+
 export interface RetainedInsetPlan {
   readonly layered: boolean
   readonly sideGroup: SideGroup
-  readonly mixed?: MixedInsetPlan
-  readonly sourceWinners: ReadonlyMap<Side, Declaration>
+  readonly flow?: readonly string[]
+  readonly cascades: readonly InsetCascade[]
   readonly sourceInline: readonly Declaration[]
   readonly baseline: readonly {
     name: string
@@ -302,7 +307,7 @@ function mixedInsetPlan(
         ? [x, y]
         : undefined
   if (!axes) return
-  const aliases = new Map<Side, Side>()
+  let aliases: ReadonlyMap<Side, Side>[] = [new Map()]
   for (let index = 0; index < axes.length; index += 1) {
     const pair = axes[index]
     const logical = logicalSides.slice(index * 2, index * 2 + 2)
@@ -317,8 +322,14 @@ function mixedInsetPlan(
         )
       }),
     )
-    if (candidates.length !== 1) return
-    candidates[0].forEach((side, i) => aliases.set(logical[i], side))
+    if (!candidates.length) return
+    aliases = aliases.flatMap((mapping) =>
+      candidates.map((order) => {
+        const candidate = new Map(mapping)
+        order.forEach((side, i) => candidate.set(logical[i], side))
+        return candidate
+      }),
+    )
   }
   return { aliases, flow }
 }
@@ -339,6 +350,39 @@ function winners(
     if (!difference || difference > 0) result.set(side, item)
   })
   return result
+}
+
+function retainedInsetChanges(
+  cascades: readonly InsetCascade[],
+  declarations: Declaration[],
+  authored: Declaration[],
+  root: Element,
+) {
+  let agreed: Map<Side, string> | undefined
+  for (let index = 0; index < cascades.length; index += 1) {
+    const { aliases, sourceWinners } = cascades[index]
+    const final = winners(declarations, aliases)
+    const changes = new Map<Side, string>()
+    sourceWinners.forEach((old, side) => {
+      const winner = final.get(side)
+      if (winner && winner.owner === old.owner && winner.key === old.key) {
+        // A callback reauthoring the same inline value supplies a new owner.
+        if (old.owner !== root || !authored.some((item) => item.side === side))
+          changes.set(side, old.priority)
+      }
+    })
+    // Equivalent computed values can leave more than one possible mapping.
+    // Apply the same physical inset edits only when every mapping agrees.
+    const previous = agreed
+    if (
+      previous &&
+      (previous.size !== changes.size ||
+        Array.from(changes).some(([side, priority]) => previous.get(side) !== priority))
+    )
+      return undefined
+    agreed = changes
+  }
+  return agreed
 }
 
 function overlaps(
@@ -463,11 +507,17 @@ export function prepareRetainedInsets(
       mixed = mixedInsetPlan(computed, style)
       if (!mixed) return
     }
-    const sourceWinners = winners(declarations, mixed?.aliases)
+    const cascades = (mixed?.aliases || [undefined]).map((aliases) => ({
+      aliases,
+      sourceWinners: winners(declarations, aliases),
+    }))
     if (
-      !sourceWinners.size ||
-      Array.from(sourceWinners.values()).some(
-        ({ value }) => !fixedInset.test(value),
+      cascades.some(
+        ({ sourceWinners }) =>
+          !sourceWinners.size ||
+          Array.from(sourceWinners.values()).some(
+            ({ value }) => !fixedInset.test(value),
+          ),
       )
     )
       return
@@ -479,8 +529,10 @@ export function prepareRetainedInsets(
     if (
       logical &&
       (layered ||
-        Array.from(sourceWinners.values()).every(
-          ({ value }) => parseFloat(value) === 0,
+        cascades.some(({ sourceWinners }) =>
+          Array.from(sourceWinners.values()).every(
+            ({ value }) => parseFloat(value) === 0,
+          ),
         ))
     )
       return
@@ -509,7 +561,7 @@ export function prepareRetainedInsets(
           overlaps(
             source,
             readDOMProperty(sheet, 'cssRules'),
-            sourceWinners,
+            cascades[0].sourceWinners,
             scope,
           ),
       )
@@ -523,7 +575,7 @@ export function prepareRetainedInsets(
         priority: readDOMMethod(style, 'getPropertyPriority')(name),
       }))
     clearRootInsetProperties(style)
-    return { layered, sideGroup, mixed, sourceWinners, sourceInline, baseline }
+    return { layered, sideGroup, flow: mixed?.flow, cascades, sourceInline, baseline }
   } catch {
     // An inaccessible stylesheet leaves source ownership unqualified.
     return
@@ -538,12 +590,13 @@ export function finishRetainedInsets(
   const style = elementStyle(root)
   const set = readDOMMethod(style, 'setProperty')
   try {
-    const { mixed } = plan
-    const authored = inlineDeclarations(root, root, Boolean(mixed))
+    const { flow } = plan
+    const mixed = Boolean(flow)
+    const authored = inlineDeclarations(root, root, mixed)
     const logical = plan.sideGroup === logicalSides
     const scope: RuleScope = {
       layers: plan.layered ? new Map<string, number>() : undefined,
-      allowLogical: logical || Boolean(mixed),
+      allowLogical: logical || mixed,
       sideGroup: plan.sideGroup,
     }
     const sheets = styleNodes(root).map((sheet) =>
@@ -564,25 +617,17 @@ export function finishRetainedInsets(
       declarations &&
       scope.sideGroup === plan.sideGroup &&
       (!logical || !authored.length) &&
-      (!mixed || (!scope.changesFlow && sameFlow(style, mixed.flow))) &&
+      (!flow || (!scope.changesFlow && sameFlow(style, flow))) &&
       (!(plan.layered || logical || mixed) ||
         declarations.every(
           ({ value }) => value === 'auto' || fixedInset.test(value),
         ))
     ) {
-      const final = winners(declarations, mixed?.aliases)
-      plan.sourceWinners.forEach((old, side) => {
-        const winner = final.get(side)
-        if (winner && winner.owner === old.owner && winner.key === old.key) {
-          // A callback reauthoring the same inline value supplies a new owner.
-          if (
-            old.owner !== root ||
-            !authored.some((item) => item.side === side)
-          )
-            set(side, 'auto', old.priority)
-        }
-      })
-      return
+      const changes = retainedInsetChanges(plan.cascades, declarations, authored, root)
+      if (changes) {
+        changes.forEach((priority, side) => set(side, 'auto', priority))
+        return
+      }
     }
   } catch {
     // Fall back from unsupported final CSS while preserving authored insets.
