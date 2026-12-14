@@ -10,6 +10,8 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #504 的 Mac WebKit DPR2 局部读回覆盖同尺寸不透明衬层上的 0.5、0.65 和 0.99 整层透明度。9 组均与原生逐像素一致。短衬层、无衬层、半透明衬层和作者改写的对照保留了先前的输出。[透明度回执](evidence/pr504-picture-layer-opacity-1cb5937.json)
+- #659 树外 fixed 子节点的颜色回调在三引擎各差 19,929 个通道。显式写回同值的 CSSOM 与 DOM 变更记录相同，保留显式坐标和归位的原生输出确实不同。继续推进需要可观察的作者写入信号。[树外 fixed 对照](evidence/root659-fixed-node-hook-7ad1a35.json)
 - #504 的 `<picture>` 在选中 URL 唯一时，可按已选描述符保留原生固有尺寸。覆盖有多个候选的 source 与回退 IMG。源码定向 207 项和三引擎 ESM／UMD 18 个测试套件通过，iPhone 四种列表均与原生逐像素一致。[选图回执](evidence/pr504-picture-candidate-lists-e6acb91.json)
 - #659 将已校验的 inset 别名分析用于平坦纯逻辑规则的克隆回调。三引擎的 12 项源码与 24 项构建包定向复验通过。真实 iPhone 的 3 项旧像素差异归零。回调改书写方向与命名层的两个回退对照保留原输出。[回调新旧对照](evidence/root659-logical-clone-hooks-66b65d4.json)
 - #659 的混合 inset 在真实 iPhone Safari 27.2 完成六项对照。四项与对应原生参考逐像素一致。标准及 WebKit 前缀竖排规则只在导出 SVG 中匹配，序列化定位值与修复前相同，两张导出图也分别与旧构建逐字节一致。[真机回执](evidence/root659-iphone-writing-flow-752fb48.json)

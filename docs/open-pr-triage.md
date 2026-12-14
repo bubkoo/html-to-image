@@ -19,6 +19,8 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #504 在 Mac WebKit DPR2 的半透明图片组中，最高层与同尺寸不透明底层可做局部像素读回。9 组原生通道差异归零，13 组边界对照与旧构建逐字节一致。[叠层透明度原生对照](evidence/pr504-picture-layer-opacity-1cb5937.json)
+- #659 复现了树外 fixed 的回调重定位差异。子节点只改颜色和显式写回原坐标，事后 CSSOM、DOM 变更记录和导出均相同。两种授权意图的原生参考相差 1,554 个通道，自动归位仍需可识别的坐标写入信号。[三引擎复现](evidence/root659-fixed-node-hook-7ad1a35.json)
 - #504 的固定图片盒可以保留 `<picture>` 候选列表中已选中的分辨率。覆盖 active source 和回退 IMG 的倍率列表及固定像素宽度列表。三引擎的 15 组原生对照归零，重复 URL 和作者改写的 9 组对照沿用旧结果。iPhone 的四项旧构建加载错误均恢复出图，并与原生逐像素一致。[选图与真机对照](evidence/pr504-picture-candidate-lists-e6acb91.json)
 - #659 的平坦纯逻辑 inset 现在也可识别克隆回调写入的定位。只改颜色会归零旧偏移，显式写回 24px 或改为 9px 会保留新设置。三引擎源码和 ESM／UMD 的 27 项旧失败全部通过。iPhone 同一会话的 3 项旧差异全部归零，2 项回退与旧构建逐字节一致。[修复与真机证据](evidence/root659-logical-clone-hooks-66b65d4.json)
 - #659 在 iPhone Safari 27.2 补齐混合 inset 的归零、优先级与书写方向对照。保留原书写方向时，旧构建的 218,709 个通道差异归零。两种只在导出 SVG 中匹配的竖排规则保留原定位值，真机导出与修复前逐字节一致。[真机新旧对照](evidence/root659-iphone-writing-flow-752fb48.json)

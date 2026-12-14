@@ -1,0 +1,667 @@
+{
+  "issue": 659,
+  "testedBuild": {
+    "head": "7ad1a355c84672e971cc627040a3ccaa5668339f",
+    "sourceTree": "90a850e7efd318471e226c336c0e49a97a15fb0d",
+    "umdSHA256": "8649db20a0aed7e401070cb5a593b62452bd9ff13b695aeacaec463e3e9268f9"
+  },
+  "scenario": "An integer viewport-fixed child of a positioned root receives its onCloneNode callback before the root fixed-anchor normalization.",
+  "cases": [
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "geometry": {
+        "boxes": [
+          [
+            24,
+            16,
+            160,
+            80
+          ],
+          [
+            90,
+            70,
+            23,
+            17
+          ]
+        ],
+        "viewportAnchor": true
+      },
+      "native": {
+        "plainSHA256": "ed4a4f23d6a3db1bea3107a9ac41be3e755555ea26a9695982be893d607bec1e",
+        "recoloredSHA256": "d97dda1267ff66dd71a18723c8d879b3dc345453170e7e571e2209c94fb0f56b",
+        "authorLeftSHA256": "8cf3ec04bd8444aed86005b4edfd9bbb102391577b6efb8f550e362abd69f262",
+        "distinctAuthorPlacementChannels": 1554
+      },
+      "records": {
+        "no-hook": {
+          "imageSHA256": "ed4a4f23d6a3db1bea3107a9ac41be3e755555ea26a9695982be893d607bec1e",
+          "svgSHA256": "edbeaaa00fd5bcc625e2fbff166dc8be7ebc5a0854680944dcf326093ab59d5c",
+          "serializedRoot": [
+            "absolute",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "serializedFixed": [
+            "fixed",
+            "66px",
+            "54px",
+            "",
+            ""
+          ],
+          "plainNativeDifferentChannels": 0,
+          "recoloredNativeDifferentChannels": 1173,
+          "authoredLeftNativeDifferentChannels": 1554,
+          "sourceUnchanged": true
+        },
+        "color-only": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "44753a7daecb61a640d76f8525a545c134d9a3a2c828dcc4a9755f787453247f",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "same-left-property": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "44753a7daecb61a640d76f8525a545c134d9a3a2c828dcc4a9755f787453247f",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "same-left-method": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "44753a7daecb61a640d76f8525a545c134d9a3a2c828dcc4a9755f787453247f",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "different-left": {
+          "observation": {
+            "equivalentAttribute": false,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "97px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [
+              "style"
+            ],
+            "inert": true
+          },
+          "imageSHA256": "380f6207ff5505f09be0aa26a428bc2415ffab5192ad91cde3c418bdb3241607",
+          "svgSHA256": "230e3595121c14a0240fb1e0db7e6c600f6e548f9d7b39a849642d685b8c0a1c",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "97px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19779,
+          "recoloredNativeDifferentChannels": 19779,
+          "authoredLeftNativeDifferentChannels": 18891,
+          "sourceUnchanged": true
+        }
+      }
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0",
+      "geometry": {
+        "boxes": [
+          [
+            24,
+            16,
+            160,
+            80
+          ],
+          [
+            90,
+            70,
+            23,
+            17
+          ]
+        ],
+        "viewportAnchor": true
+      },
+      "native": {
+        "plainSHA256": "ed4a4f23d6a3db1bea3107a9ac41be3e755555ea26a9695982be893d607bec1e",
+        "recoloredSHA256": "d97dda1267ff66dd71a18723c8d879b3dc345453170e7e571e2209c94fb0f56b",
+        "authorLeftSHA256": "8cf3ec04bd8444aed86005b4edfd9bbb102391577b6efb8f550e362abd69f262",
+        "distinctAuthorPlacementChannels": 1554
+      },
+      "records": {
+        "no-hook": {
+          "imageSHA256": "ed4a4f23d6a3db1bea3107a9ac41be3e755555ea26a9695982be893d607bec1e",
+          "svgSHA256": "16739ab19b1caba68a7534a4f98c610c5fad67a9af1ac9339a92c2e9b9f58c2b",
+          "serializedRoot": [
+            "absolute",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "serializedFixed": [
+            "fixed",
+            "66px",
+            "54px",
+            "",
+            ""
+          ],
+          "plainNativeDifferentChannels": 0,
+          "recoloredNativeDifferentChannels": 1173,
+          "authoredLeftNativeDifferentChannels": 1554,
+          "sourceUnchanged": true
+        },
+        "color-only": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "2ea884ebed99921659607a1d85230ae08a56c56205dbcd70a56d16bb2adda33b",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "same-left-property": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "2ea884ebed99921659607a1d85230ae08a56c56205dbcd70a56d16bb2adda33b",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "same-left-method": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "2ea884ebed99921659607a1d85230ae08a56c56205dbcd70a56d16bb2adda33b",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "different-left": {
+          "observation": {
+            "equivalentAttribute": false,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "97px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [
+              "style"
+            ],
+            "inert": true
+          },
+          "imageSHA256": "380f6207ff5505f09be0aa26a428bc2415ffab5192ad91cde3c418bdb3241607",
+          "svgSHA256": "f38d1be12e412e297994d2386b019ef5be5e9f06c2297a7b7aff20163d41272c",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "97px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19779,
+          "recoloredNativeDifferentChannels": 19779,
+          "authoredLeftNativeDifferentChannels": 18891,
+          "sourceUnchanged": true
+        }
+      }
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "geometry": {
+        "boxes": [
+          [
+            24,
+            16,
+            160,
+            80
+          ],
+          [
+            90,
+            70,
+            23,
+            17
+          ]
+        ],
+        "viewportAnchor": true
+      },
+      "native": {
+        "plainSHA256": "ed4a4f23d6a3db1bea3107a9ac41be3e755555ea26a9695982be893d607bec1e",
+        "recoloredSHA256": "d97dda1267ff66dd71a18723c8d879b3dc345453170e7e571e2209c94fb0f56b",
+        "authorLeftSHA256": "8cf3ec04bd8444aed86005b4edfd9bbb102391577b6efb8f550e362abd69f262",
+        "distinctAuthorPlacementChannels": 1554
+      },
+      "records": {
+        "no-hook": {
+          "imageSHA256": "ed4a4f23d6a3db1bea3107a9ac41be3e755555ea26a9695982be893d607bec1e",
+          "svgSHA256": "2647bab18ca8bef2ac085dba08a5956ceeabfeffe7cdd8e17c696b5cea1f20c8",
+          "serializedRoot": [
+            "absolute",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "serializedFixed": [
+            "fixed",
+            "66px",
+            "54px",
+            "",
+            ""
+          ],
+          "plainNativeDifferentChannels": 0,
+          "recoloredNativeDifferentChannels": 1173,
+          "authoredLeftNativeDifferentChannels": 1554,
+          "sourceUnchanged": true
+        },
+        "color-only": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "5792bce7b161b970b288fd0630ce5a10aec7bdee66df02924c1e9602f0e9d891",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "same-left-property": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "5792bce7b161b970b288fd0630ce5a10aec7bdee66df02924c1e9602f0e9d891",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "same-left-method": {
+          "observation": {
+            "equivalentAttribute": true,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [],
+            "inert": true
+          },
+          "imageSHA256": "be29f7b119c998bb343125b04b7b60284a3f2ff941a4abcedb46616d26373982",
+          "svgSHA256": "5792bce7b161b970b288fd0630ce5a10aec7bdee66df02924c1e9602f0e9d891",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "90px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19929,
+          "recoloredNativeDifferentChannels": 19929,
+          "authoredLeftNativeDifferentChannels": 18999,
+          "sourceUnchanged": true
+        },
+        "different-left": {
+          "observation": {
+            "equivalentAttribute": false,
+            "beforeInset": [
+              "fixed",
+              "90px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "afterInset": [
+              "fixed",
+              "97px",
+              "70px",
+              "90px",
+              "70px"
+            ],
+            "mutationRecords": [
+              "style"
+            ],
+            "inert": true
+          },
+          "imageSHA256": "380f6207ff5505f09be0aa26a428bc2415ffab5192ad91cde3c418bdb3241607",
+          "svgSHA256": "6eabbcfa4909cdb5da07e07c4640167745b4d7438ce96fdca7748ae01c311923",
+          "serializedRoot": [
+            "absolute",
+            "24px",
+            "16px",
+            "24px",
+            "16px"
+          ],
+          "serializedFixed": [
+            "fixed",
+            "97px",
+            "70px",
+            "90px",
+            "70px"
+          ],
+          "plainNativeDifferentChannels": 19779,
+          "recoloredNativeDifferentChannels": 19779,
+          "authoredLeftNativeDifferentChannels": 18891,
+          "sourceUnchanged": true
+        }
+      }
+    }
+  ],
+  "missingCapability": "An observation of an attempted author write when the assigned CSSOM value is already present, or an author-position contract that resolves this ambiguity. Source geometry, post-hook CSSOM, and mutation records produce the same result for a color-only hook and for reapplying the prior left value.",
+  "rawSHA256": {
+    "probe": "fe6f7ebe97abd4cef4a7097d83902c2d148d22e5d3068e1ab109048d67a4e63e",
+    "receipt": "85b7548e93bd9317801ffacb0f2996610b84c7b2e82b820146fa8d219c0ee8bd"
+  }
+}

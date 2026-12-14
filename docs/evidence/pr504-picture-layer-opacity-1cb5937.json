@@ -1,0 +1,246 @@
+{
+  "issue": 504,
+  "platform": {
+    "browser": "WebKit 27.2",
+    "OS": "macOS",
+    "devicePixelRatio": 2,
+    "runtimeScope": "Existing Mac WebKit source and frozen raster gates both require DPR2 and reject WebKit touch-callout. The iPhone capture path does not use this readback."
+  },
+  "baseline": {
+    "head": "7ad1a355c84672e971cc627040a3ccaa5668339f",
+    "sourceTree": "90a850e7efd318471e226c336c0e49a97a15fb0d",
+    "umdSHA256": "8649db20a0aed7e401070cb5a593b62452bd9ff13b695aeacaec463e3e9268f9"
+  },
+  "candidate": {
+    "pictureLayerSourceSHA256": "322ff2c766a24c5a5b91bd1bfd31c9d8be1ac39fa31b2d623bff9046c29724d8",
+    "umdSHA256": "4f3567faf168e75ec6dd671dd8ba941cf47f2b894bfec53a965aed80fa43750e",
+    "head": "1cb5937709681f495a11d897e9d81a73bdadb331",
+    "sourceTree": "e5994bf0554a8531773a7aeec49d78817dfa2f9a"
+  },
+  "scope": "Within the existing Mac WebKit DPR2 picture-layer replay, a positive fractional whole-layer opacity requires a same-rectangle opaque empty backdrop immediately below it. The live and frozen opacity must match, and readback still refuses any nonopaque output pixel.",
+  "checks": {
+    "supportedNativePixelRowsPassed": 9,
+    "unchangedRgbaControls": 13,
+    "publicSVGOutsideRGBAAndSourceUnchangedInAllRows": true,
+    "candidateResponsiveGridSourcePassed": 51,
+    "candidateResponsiveGridESMAndUMDPassed": 12,
+    "rawSHA256": {
+      "probe": "03e4ac5925cc1ba88abc276311661ac0d876dbb2bb9fa405da2d756f163d692c",
+      "baseline": "b16039aa914f9f55b3c05686af2416aa15d15dabb5bd017ca5c4e1465fbac2f2",
+      "candidate": "4ec9f1e6ce90345cbe29b4a9fb09b7b9ce21840d223a8600bc7d65db26fbbee8"
+    },
+    "focusedChangedProductionCoverage": {
+      "tested": 51,
+      "linesCovered": 9,
+      "linesMeasured": 9,
+      "branchPathsCovered": 15,
+      "branchPathsMeasured": 15,
+      "logSHA256": "2c45ee05f3e3656c1b07c7c8910101e31f110a4881f7d0bc3752944fa3b10bd0"
+    },
+    "baselineNewSourceAssertionsFailed": 3,
+    "baselineFocusedESMAndUMDFailed": 2,
+    "baselineFocusedESMAndUMDPassed": 10
+  },
+  "cases": [
+    {
+      "mode": "transparent-top",
+      "opacity": 1,
+      "baselineDifferentRGBA": 0,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "transparent-top",
+      "opacity": 0.5,
+      "baselineDifferentRGBA": 3400,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "transparent-top",
+      "opacity": 0.65,
+      "baselineDifferentRGBA": 2264,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "transparent-top",
+      "opacity": 0.99,
+      "baselineDifferentRGBA": 2419,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "solid-backdrop",
+      "opacity": 1,
+      "baselineDifferentRGBA": 0,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "solid-backdrop",
+      "opacity": 0.5,
+      "baselineDifferentRGBA": 16724,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "solid-backdrop",
+      "opacity": 0.65,
+      "baselineDifferentRGBA": 1796,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "solid-backdrop",
+      "opacity": 0.99,
+      "baselineDifferentRGBA": 31328,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "opaque-with-backdrop",
+      "opacity": 1,
+      "baselineDifferentRGBA": 0,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "opaque-with-backdrop",
+      "opacity": 0.5,
+      "baselineDifferentRGBA": 30821,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "opaque-with-backdrop",
+      "opacity": 0.65,
+      "baselineDifferentRGBA": 30506,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "opaque-with-backdrop",
+      "opacity": 0.99,
+      "baselineDifferentRGBA": 31981,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": false
+    },
+    {
+      "mode": "opaque-top",
+      "opacity": 1,
+      "baselineDifferentRGBA": 0,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "opaque-top",
+      "opacity": 0.5,
+      "baselineDifferentRGBA": 13741,
+      "candidateDifferentRGBA": 13741,
+      "cpuCropDifferentRGBA": 5073,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "opaque-top",
+      "opacity": 0.65,
+      "baselineDifferentRGBA": 28266,
+      "candidateDifferentRGBA": 28266,
+      "cpuCropDifferentRGBA": 13672,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "opaque-top",
+      "opacity": 0.99,
+      "baselineDifferentRGBA": 29709,
+      "candidateDifferentRGBA": 29709,
+      "cpuCropDifferentRGBA": 6,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "short-backdrop",
+      "opacity": 0.65,
+      "baselineDifferentRGBA": 2036,
+      "candidateDifferentRGBA": 2036,
+      "cpuCropDifferentRGBA": 264,
+      "cpuCropNonOpaquePixels": 14,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "transparent-top-short-backdrop",
+      "opacity": 0.65,
+      "baselineDifferentRGBA": 2300,
+      "candidateDifferentRGBA": 2300,
+      "cpuCropDifferentRGBA": 488,
+      "cpuCropNonOpaquePixels": 14,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "translucent-backdrop",
+      "opacity": 0.65,
+      "baselineDifferentRGBA": 6176,
+      "candidateDifferentRGBA": 6176,
+      "cpuCropDifferentRGBA": 1954,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "solid-backdrop",
+      "opacity": 0.65,
+      "backdropOpacity": 0.99,
+      "baselineDifferentRGBA": 1812,
+      "candidateDifferentRGBA": 1812,
+      "cpuCropDifferentRGBA": 6,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "transparent-top",
+      "opacity": 0,
+      "baselineDifferentRGBA": 0,
+      "candidateDifferentRGBA": 0,
+      "cpuCropDifferentRGBA": 0,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    },
+    {
+      "mode": "solid-backdrop",
+      "opacity": 0.5,
+      "cloneOpacity": 0.65,
+      "baselineDifferentRGBA": 50156,
+      "candidateDifferentRGBA": 50156,
+      "cpuCropDifferentRGBA": 50176,
+      "cpuCropNonOpaquePixels": 0,
+      "fullExportRGBAUnchanged": true
+    }
+  ]
+}

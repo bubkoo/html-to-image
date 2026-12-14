@@ -1032,7 +1032,8 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "平坦纯逻辑和别名动作一致的混合声明已有桌面及 iPhone 原生对照，覆盖颜色回调、显式同值写入和重新定位。真机确认导出 SVG 中才改变书写方向的两个对照保留既有绘制差异。归零动作存在歧义、命名层回调与树外 fixed 的重新定锚仍需验证。",
+      "condition": "平坦纯逻辑和别名动作一致的混合声明已有桌面及 iPhone 原生对照，覆盖颜色回调、显式同值写入和重新定位。真机确认导出 SVG 中才改变书写方向的两个对照保留既有绘制差异。归零动作存在歧义和命名层回调仍待验证。树外 fixed 的三引擎回调对照无法区分只改颜色和显式写回同值，缺少可观察的作者坐标写入信号。",
+      "fixedNodeHookAmbiguity": "docs/evidence/root659-fixed-node-hook-7ad1a35.json",
       "retainedLogicalCloneHooks": "docs/evidence/root659-logical-clone-hooks-66b65d4.json",
       "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
       "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
@@ -1048,7 +1049,8 @@
       "prs": [
         504
       ],
-      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照。共用静态 PNG 的密度和固定盒 sizes=auto scale-down 的 HTTP／CORS 通过 iPhone 复验。picture 的唯一候选在倍率列表、固定像素宽度列表及 IMG 回退均有桌面与 iPhone 对照。分数布局、整层透明度、有裁切的衬层和 auto 的 none 固有密度仍待验证。",
+      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照。共用静态 PNG 的密度和固定盒 sizes=auto scale-down 的 HTTP／CORS 通过 iPhone 复验。picture 的唯一候选在倍率列表、固定像素宽度列表及 IMG 回退均有桌面与 iPhone 对照。有同尺寸不透明衬层的整层透明度已通过 Mac WebKit DPR2。分数布局、有裁切的衬层和 auto 的 none 固有密度仍待验证。",
+      "matchingBackdropGroupOpacity": "docs/evidence/pr504-picture-layer-opacity-1cb5937.json",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
       "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json",
