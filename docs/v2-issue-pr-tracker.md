@@ -36,7 +36,8 @@
 - #504 的 12 组嵌入密度复验表明，保留普通 `src` 会使 Firefox 与 WebKit 选择隐含 1x。只保留已选的 `srcset` 时，Chromium 四组和 Firefox DPR2 两组逐像素一致。WebKit DPR2 的 1.5x 在物理网格对齐后仍差 3 个通道，尚缺通用的原采样路径。[嵌入密度对照](evidence/pr504-embedded-descriptor-eae49c4.json)
 
 - #427／#585 的静态外部 SVG 继承路径在 `bdd3533` 修复。异基址 iframe 的子元素沿用父元素已解析的相对 `fill`／`stroke`。12 项源码失败和 24 对构建包的原生像素差异归零，真机待复验。原 SVG 实例的回退绘制与动态 SMIL 继续跟踪。[HTTP 回执](evidence/pr427-inherited-paint-bd74405.json)
-- #427／#425 的 SVG 片段含字面 `%` 时，过去整条引用因 URL 解码异常而跳过。现保留字面 `%`，有效转义只解码一次。桌面三引擎共修复 14 项原生像素差异，201 项定向源码及 6 项同时覆盖 ESM 与 UMD 的构建包测试通过。无效 UTF-8 字节和 iPhone 仍待验。[原生对照](evidence/pr427-literal-percent-fragment-a537c01.json)
+- #427／#425 的 SVG 片段含字面 `%` 时，过去整条引用因 URL 解码异常而跳过。现保留字面 `%`，有效转义只解码一次。桌面三引擎共修复 14 项原生像素差异，201 项定向源码及 6 项同时覆盖 ESM 与 UMD 的构建包测试通过。[字面百分号对照](evidence/pr427-literal-percent-fragment-a537c01.json)
+- #427／#425 的非 ASCII 及无效 UTF-8 片段现按浏览器的短引用或完整 URL 语义查找定义，也保留 Firefox 导出引用里的字面 Unicode。UTF-8／Windows-1252 的 168 个原生色块对照逐像素一致，包含文件外 `<use>`、捕获范围外定义和嵌套绘制。iPhone 待验。[解码与像素回执](evidence/pr427-byte-fragments-7a45939.json)
 - #674 的桌面 WebKit 原始点击用例也完成修复。原 `dependency-paint.click` 未启动动画，在可信点击和独立资产显式启动的对照中，源 HTTP 实例均保持原生绿色，导出由差 800 通道归零。有效的单点击在独立同源 HTTP 图案中也完成桌面 WebKit 对照，四组差异各由 800 通道归零。真实点击本地 `<use>` 能改变本地图案，外部实例有自己的绘制作用域。Firefox 两版 ESM 在同一原生绿色帧各相差 800 通道。恢复同一 `href` 后原生实例变红，公开计算样式和命中结果相同。多事件、同文件图案和 iPhone 原实例仍需复验。[Firefox 实例历史](evidence/pr427-firefox-instance-history-eae49c4.json)[点击解析对照](evidence/pr674-webkit-click-timing-088b0a8.json) · [原生点击与 Firefox 配对](evidence/pr427-webkit-isolated-click-ce4abb9.json)
 - [#81](https://github.com/bubkoo/html-to-image/issues/81) 的原预览已取证。原页面在滚动 90px 时导出的第一行仍与顶部相同。冻结页在 Chromium 可信点击时的原生 PNG 与旧归档逐字节相同。主线 ESM／UMD 的纵向文本在 Chromium 零差，Firefox 和 WebKit 分别有 15、6 个通道差 1。Chromium 整图另有 72 个滚动条通道和 6,420 个按钮悬停通道的差异。两个相同外部 DOM 和 480 项计算样式的按钮，在仅一方受封闭 Shadow DOM 内作者样式影响时已有 1,500 个原生通道差异。原页只可纵向滚动。[回放与原生对照](evidence/pr81-original-scroll-preview.json)
 - [#473](https://github.com/bubkoo/html-to-image/pull/473) 的 `CanvasPattern` 在 Chromium 和 Firefox 的 32 个跨缝裁区零差。原 1024×18000 案例只输出 1024×500 时，Chromium 仍分配 **73,728,000 字节**的整图像素对象。WebKit 的 16 个裁区读回触发 `SecurityError`。项目默认的三个浏览器均未暴露 HTML-in-Canvas 的 `drawElementImage` 或 `layoutSubtree`。通用分片仍需三引擎的精确、有界路径。[区域像素与分配](evidence/pr473-platform-regions-bd74405.json)
@@ -50,6 +51,7 @@
 - [#409](https://github.com/bubkoo/html-to-image/pull/409) 的固定尺寸需求已有等价调用。使用 Stackticon 合入时的 BlockLoading、StackGroup、转换函数和实际 CommonJS 补丁，三个引擎的两种视口合计 60 份 PNG 均符合尺寸预期。原 1.11.11 和 V2 默认按有效 DPR 输出，旧补丁和 V2 的 `pixelRatio: 1` 均为 **700×260**。两条固定尺寸路径各自跨 DPR 逐像素一致，路径间仍有颜色差异。原报告的截图高度仍缺当时的设备与输入。[应用合入记录](https://github.com/msdio/stackticon/pull/122) · [尺寸和像素指纹](evidence/native-rendering-followup-f504f7e.json)
 - #674 的九个 HTTP 原始用例做了三引擎成对验证。紫色回退与真实图案在桌面可产生不同原生像素，同时返回相同的计算样式、包围盒及命中点。iPhone 仍需原实例的实际绘制信号。[实例归属证据](evidence/native-rendering-followup-f504f7e.json) · [命中与像素对照](evidence/pr427-inherited-paint-bd74405.json)
 - 当前主线 Firefox 的原动画与 SVG 源文档回收断言通过，三组组合动画的原生对照在 ESM／UMD 均零差。WebKit 的独立六对原生与库侧 iframe 都在三次 GC 后存活。#672 真机结果覆盖留白、阴影与遮罩。[当前基线与回收证据](evidence/native-rendering-followup-f504f7e.json)
+- SVG 源文档回收在 `7a45939` 的原版 Firefox 定向、完整覆盖率及回执观察中均通过目标四项。48 次 GC 和 CC 已在测试继续前匹配到目标内容进程。历史 Mac 失败仍缺同次回执，观察轮另有一次 Chromium 在首次回收前的 runner 超时。[当前回收回执](evidence/firefox-svg-owner-ack-7a45939.json)
 
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 

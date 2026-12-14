@@ -35,7 +35,8 @@
 - #659 的普通绝对和相对定位根以源边框盒为导出原点。三引擎源码 18 项和构建包 36 项基线差异归零，覆盖右下或逻辑定位、四侧约束的自动尺寸及回调设置的定位。留在克隆中的样式表和树外 `fixed` 锚点需要单独处理。保留规则的原型会被较低优先级的新规则错误覆盖，三引擎各差 13,452 个通道。[基线和复杂样式对照](evidence/root659-positioned-root-inset-9a79c14.json) · [根定位修复对照](evidence/root659-positioned-root-origin-1acae28.json)
 - #659 的合流检查曾发现六项 WebKit 阴影及滚动差异。零坐标根的 CSSOM 仍报告非零的右下距离，清空 inset 后私有位图失去了显式零坐标的覆盖判据。最终依据 SVG 的唯一子节点结构和缺省 inset 证明零原点，前置文本及作者显式右下偏移会排除该证明。修正后三引擎定向回归 484 项通过。[覆盖判据源码对照](../test/browser-unit/opaque-snapshot.test.ts)
 - #659 固定定位在根元素和直接后代的边框坐标均为整 CSS 像素时，按原浏览器的视口或树外包含块换算到导出原点。三引擎 33 项构建包原生对照零差，另 33 项分数相位、作者设置及其他边界与基线逐字节相同。复杂变换、嵌套锚点和保留样式表的定位级联仍待验。[固定定位配对回执](evidence/root659-external-fixed-a537c01.json)
-- #427／#425 的 SVG 片段按原生保留字面 `%` 并解码有效转义。三引擎 57 项 HTTP 原生对照中，14 项导出差异归零。包含外部 `<use>`、捕获范围外的本地定义和嵌套图案。无效 UTF-8 字节仍有浏览器间的原生匹配差异，当前修复待 iPhone 复验。[像素和构建包回执](evidence/pr427-literal-percent-fragment-a537c01.json)
+- #427／#425 的 SVG 片段按原生保留字面 `%` 并解码有效转义。三引擎 57 项 HTTP 原生对照中，14 项导出差异归零。包含外部 `<use>`、捕获范围外的本地定义和嵌套图案。[字面百分号回执](evidence/pr427-literal-percent-fragment-a537c01.json)
+- #427／#425 的含非 ASCII 字节片段已覆盖本地 `#片段`、完整 URL、绘制属性和外部嵌套图案。Firefox 的短引用只解码 ASCII 转义，完整引用跟随文档编码。Chromium 与 WebKit 对无效 UTF-8 的取值不同。UTF-8 和 Windows-1252 页面共 168 个原生色块对照逐像素一致，iPhone 待验。[浏览器解码与像素回执](evidence/pr427-byte-fragments-7a45939.json)
 - #345 的 Chromium 圆角阴影和滑块交互分别复现。在真实方角对照给出滑块位置和尺寸后，三个半径及三个滚动位置的纯色圆角 Canvas 绘制都与原生一致。圆角带阴影轨道配方角滑块仍差 6 个通道。真实鼠标分别悬停轨道和滑块时，已读取的 DOM 和 CSSOM 状态相同，滑块颜色不同。生产实现还需要可读取的滑块几何和交互状态。[几何和交互对照](evidence/pr345-chromium-native-state-9d12381.json)
 - #345／#408 在 Chromium 156 的同一页面中，两次悬停所读的 DOM、命中拓扑与公开计算样式一致，原生滑块分别高 14px 和 33px。改变浏览器内部设置时，默认最小滑块长度为 20px 或 15px，公开样式也一致。原圆角用例在源码、ESM 和 UMD 各差 54 个通道。切片试验会改变原来匹配的 RTL 与纯色滑块，还需要原生几何和绘制信号。[几何与像素回执](evidence/pr345-chromium-thumb-geometry-a537c01.json)
 
@@ -66,6 +67,7 @@
 - #674 原来的 `dependency-paint.click` 在实测 WebKit 中无法启动动画。同一 ID 写作 `dependency-paint.click+0s` 可以启动。用隔离的原生动画时钟确认两种语法可区分后，原 HTTP 用例 6 个阶段的 800 通道差异均归零。[解析与真实点击回执](evidence/pr674-webkit-click-timing-088b0a8.json)
 - 桌面 WebKit 的独立同源 HTTP 图案与宿主 `<use>` 的点击作用域分开。真实点击使本地图案由绿变蓝，外部实例仍是绿色，四组 UMD 对照均由 800 通道差异归零。定时动画仍能改变外部绘制。Firefox 同一 DOM 的原生截图保持绿色，主线与候选的 ESM 均输出红色，各差 800 通道。将同一实例的 `href` 切到缺失片段再恢复后，原生画面由绿变红。两次公开 DOM、计算填充、包围盒和命中结果相同，需要该实例的实际绘制信号。[原生点击与 Firefox 配对](evidence/pr427-webkit-isolated-click-ce4abb9.json) · [Firefox 实例历史回执](evidence/pr427-firefox-instance-history-eae49c4.json)
 - 当前主线 Firefox 的原动画与 SVG 源文档回收断言通过，三组组合动画的原生对照在 ESM／UMD 均零差。WebKit 的独立六对原生与库侧 iframe 都在三次 GC 后存活。#672 真机结果覆盖留白、阴影与遮罩。[当前基线与回收证据](evidence/native-rendering-followup-f504f7e.json)
+- SVG 源文档回收在 `7a45939` 的原版 Firefox 覆盖率套件及观察复跑中均通过四项，48 次请求已与目标内容进程的 GC 和 CC 完成事件匹配。历史 Mac 失败分别停在库路径和原生对照，尚缺失败当次完成回执。观察轮的 Chromium 报告是 runner 定位超时，发生在首次回收请求前。[回收配对回执](evidence/firefox-svg-owner-ack-7a45939.json)
 
 ## 2026-12-12 自有 PR 统一集成（随 #650 合入生效）
 

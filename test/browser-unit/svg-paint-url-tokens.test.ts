@@ -13,6 +13,7 @@ const cases = [
   'important',
   'query-literal',
   'query-percent-encoded',
+  'fragment-bytes',
 ]
 test.each(cases)(
   'SVG paint URL tokens %s preserve native pixels',

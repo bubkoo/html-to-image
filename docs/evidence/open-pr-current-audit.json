@@ -473,9 +473,10 @@
         "docs/evidence/pr427-inherited-relative-paint-89d.json",
         "docs/evidence/pr427-674-combined-e99a.json",
         "docs/evidence/pr427-inherited-paint-bd74405.json",
-        "docs/evidence/pr427-literal-percent-fragment-a537c01.json"
+        "docs/evidence/pr427-literal-percent-fragment-a537c01.json",
+        "docs/evidence/pr427-byte-fragments-7a45939.json"
       ],
-      "remainingBoundary": "跟随当前浏览器页面外观。静态继承的 HTTP 原生对照已经通过三引擎，桌面 WebKit 的无效点击时序已对应原生绘制。无效 UTF-8 的浏览器间原生匹配差异、有效事件、原实例回退和当前构建真机仍待验。",
+      "remainingBoundary": "跟随当前浏览器页面外观。静态继承与含非 ASCII 或无效 UTF-8 的片段已通过三引擎原生对照。有效事件、原实例回退和当前构建真机仍待验。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -981,6 +982,7 @@
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "staticInheritance": "docs/evidence/pr427-inherited-paint-bd74405.json",
       "literalPercentFragments": "docs/evidence/pr427-literal-percent-fragment-a537c01.json",
+      "byteFragments": "docs/evidence/pr427-byte-fragments-7a45939.json",
       "desktopClickTiming": "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
       "isolatedClickAndFirefoxPair": "docs/evidence/pr427-webkit-isolated-click-ce4abb9.json",
       "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json"
@@ -1028,8 +1030,9 @@
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "当前主线 Firefox 的严格配对未复现历史保留链差异。若再出现，需准确当前 head、同条件的原生通过／库路径失败及保留链证据。",
-      "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
+      "condition": "当前主线 Firefox 的严格配对未复现历史保留链差异。7a45939 的 SVG 文档回收观察已匹配 48 次目标内容进程 GC 和 CC 完成事件。历史失败缺同次完成回执。",
+      "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
+      "svgOwnerCurrent": "docs/evidence/firefox-svg-owner-ack-7a45939.json"
     }
   ],
   "candidateExpansion": {

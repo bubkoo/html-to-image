@@ -1,3 +1,5 @@
+import { byteFragmentSprite } from './svg-paint-url-tokens.mjs'
+
 // This private fixture path serves different bytes for different query identities.
 export function svgPaintURLTokenServer(request, response) {
   const url = new URL(request.url || '/', `http://${request.headers.host}`)
@@ -8,6 +10,13 @@ export function svgPaintURLTokenServer(request, response) {
   )
     return false
   const variant = url.searchParams.get('variant')
+  if (variant === 'fragment-bytes') {
+    response.writeHead(200, {
+      'Content-Type': 'image/svg+xml; charset=utf-8',
+      'Cache-Control': 'no-store',
+    }).end(byteFragmentSprite())
+    return true
+  }
   if (!['(red)', '(blue)'].includes(variant)) {
     response.writeHead(400).end()
     return true

@@ -1,0 +1,373 @@
+{
+  "issue": 425,
+  "relatedPRs": [
+    427,
+    585
+  ],
+  "baseline": "7a45939610a8f55bd413f189bbcbb72bdddb2143",
+  "baselineSourceTree": "8f01578fb877c6284b1aa0058bf22f95c91ea9fc",
+  "baselineUMDSHA256": "04eee4d792bd1aa67c1f3e50cc7b48784662a0b437906984b22d9bd24204ba78",
+  "candidateUMDSHA256": "fae4277625a456b6f8d6cc28a48f5d02e217dacce81299462a6b459f1d5556b7",
+  "candidateSourceBlobs": {
+    "src/svg-fragment.ts": "9ce2c657e807876462c06a3cbb172408b38a4ea3",
+    "src/svg-references.ts": "c5083bb6860defae73e259f16579dc7c1c876aee"
+  },
+  "fragments": {
+    "invalid-byte": "%FF",
+    "c1-byte": "%80",
+    "mixed-valid-invalid": "%C3%A9%FF%2F%25",
+    "truncated-sequence": "%E2%82X%2F%25",
+    "surrogate-sequence": "%F0%9F%99%82%ED%A0%80",
+    "bom-and-invalid": "%EF%BB%BF%FF",
+    "valid-mixed-control": "%C3%A9%QZ%25"
+  },
+  "method": "Compare all RGBA channels between the same-origin live SVG and UMD output for each browser. Seven fragments are exercised as external and local use references, local paint and nested external paint. Native screenshots before and after capture are identical. Competing definitions distinguish UTF-8 replacement, byte-to-Unicode mapping, raw escapes and document-character-set decoding.",
+  "nativeComparisons": 168,
+  "remaining": "Dynamic instance history and multi-event SMIL remain separate. Physical iPhone verification is pending.",
+  "browserSources": {
+    "chromium": "https://chromium.googlesource.com/chromium/src/+/HEAD/url/url_util.cc#837",
+    "firefox": "https://raw.githubusercontent.com/mozilla/gecko-dev/master/dom/base/IDTracker.cpp"
+  },
+  "sourceTestsPassed": 234,
+  "packageTestsPassed": 9,
+  "packageFormats": [
+    "ESM",
+    "UMD"
+  ],
+  "matrices": [
+    {
+      "sourceCharacterSet": "UTF-8",
+      "rows": [
+        {
+          "engine": "chromium",
+          "version": "156.0.8078.4",
+          "beforeDifferingRGBAChannels": {
+            "external-use": 2592,
+            "local-use": 2592,
+            "local-paint": 2592,
+            "external-nested-paint": 2592
+          },
+          "afterDifferingRGBAChannels": {
+            "external-use": 0,
+            "local-use": 0,
+            "local-paint": 0,
+            "external-nested-paint": 0
+          },
+          "nativeMatchingIDs": {
+            "external-use": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "isomorphic",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "isomorphic",
+              "surrogate-sequence": "isomorphic",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "utf8"
+            },
+            "local-use": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "isomorphic",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "isomorphic",
+              "surrogate-sequence": "isomorphic",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "utf8"
+            },
+            "local-paint": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "isomorphic",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "isomorphic",
+              "surrogate-sequence": "isomorphic",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "utf8"
+            },
+            "external-nested-paint": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "isomorphic",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "isomorphic",
+              "surrogate-sequence": "isomorphic",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "utf8"
+            }
+          }
+        },
+        {
+          "engine": "firefox",
+          "version": "157.0",
+          "beforeDifferingRGBAChannels": {
+            "external-use": 2592,
+            "local-use": 1728,
+            "local-paint": 1728,
+            "external-nested-paint": 2160
+          },
+          "afterDifferingRGBAChannels": {
+            "external-use": 0,
+            "local-use": 0,
+            "local-paint": 0,
+            "external-nested-paint": 0
+          },
+          "nativeMatchingIDs": {
+            "external-use": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            },
+            "local-use": {
+              "invalid-byte": "raw",
+              "c1-byte": "raw",
+              "mixed-valid-invalid": "white",
+              "truncated-sequence": "white",
+              "surrogate-sequence": "raw",
+              "bom-and-invalid": "raw",
+              "valid-mixed-control": "white"
+            },
+            "local-paint": {
+              "invalid-byte": "raw",
+              "c1-byte": "raw",
+              "mixed-valid-invalid": "fallback",
+              "truncated-sequence": "fallback",
+              "surrogate-sequence": "raw",
+              "bom-and-invalid": "raw",
+              "valid-mixed-control": "fallback"
+            },
+            "external-nested-paint": {
+              "invalid-byte": "raw",
+              "c1-byte": "raw",
+              "mixed-valid-invalid": "fallback",
+              "truncated-sequence": "fallback",
+              "surrogate-sequence": "raw",
+              "bom-and-invalid": "raw",
+              "valid-mixed-control": "fallback"
+            }
+          }
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "beforeDifferingRGBAChannels": {
+            "external-use": 2592,
+            "local-use": 2592,
+            "local-paint": 2592,
+            "external-nested-paint": 2592
+          },
+          "afterDifferingRGBAChannels": {
+            "external-use": 0,
+            "local-use": 0,
+            "local-paint": 0,
+            "external-nested-paint": 0
+          },
+          "nativeMatchingIDs": {
+            "external-use": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            },
+            "local-use": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            },
+            "local-paint": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            },
+            "external-nested-paint": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceCharacterSet": "windows-1252",
+      "rows": [
+        {
+          "engine": "chromium",
+          "version": "156.0.8078.4",
+          "beforeDifferingRGBAChannels": {
+            "external-use": 2592,
+            "local-use": 2592,
+            "local-paint": 2592,
+            "external-nested-paint": 2592
+          },
+          "afterDifferingRGBAChannels": {
+            "external-use": 0,
+            "local-use": 0,
+            "local-paint": 0,
+            "external-nested-paint": 0
+          },
+          "nativeMatchingIDs": {
+            "external-use": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "isomorphic",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "isomorphic",
+              "surrogate-sequence": "isomorphic",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "utf8"
+            },
+            "local-use": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "isomorphic",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "isomorphic",
+              "surrogate-sequence": "isomorphic",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "utf8"
+            },
+            "local-paint": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "isomorphic",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "isomorphic",
+              "surrogate-sequence": "isomorphic",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "utf8"
+            },
+            "external-nested-paint": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "isomorphic",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "isomorphic",
+              "surrogate-sequence": "isomorphic",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "utf8"
+            }
+          }
+        },
+        {
+          "engine": "firefox",
+          "version": "157.0",
+          "beforeDifferingRGBAChannels": {
+            "external-use": 3024,
+            "local-use": 1728,
+            "local-paint": 1728,
+            "external-nested-paint": 2160
+          },
+          "afterDifferingRGBAChannels": {
+            "external-use": 0,
+            "local-use": 0,
+            "local-paint": 0,
+            "external-nested-paint": 0
+          },
+          "nativeMatchingIDs": {
+            "external-use": {
+              "invalid-byte": "isomorphic",
+              "c1-byte": "legacy",
+              "mixed-valid-invalid": "isomorphic",
+              "truncated-sequence": "legacy",
+              "surrogate-sequence": "legacy",
+              "bom-and-invalid": "isomorphic",
+              "valid-mixed-control": "isomorphic"
+            },
+            "local-use": {
+              "invalid-byte": "raw",
+              "c1-byte": "raw",
+              "mixed-valid-invalid": "white",
+              "truncated-sequence": "white",
+              "surrogate-sequence": "raw",
+              "bom-and-invalid": "raw",
+              "valid-mixed-control": "white"
+            },
+            "local-paint": {
+              "invalid-byte": "raw",
+              "c1-byte": "raw",
+              "mixed-valid-invalid": "fallback",
+              "truncated-sequence": "fallback",
+              "surrogate-sequence": "raw",
+              "bom-and-invalid": "raw",
+              "valid-mixed-control": "fallback"
+            },
+            "external-nested-paint": {
+              "invalid-byte": "raw",
+              "c1-byte": "raw",
+              "mixed-valid-invalid": "fallback",
+              "truncated-sequence": "fallback",
+              "surrogate-sequence": "raw",
+              "bom-and-invalid": "raw",
+              "valid-mixed-control": "fallback"
+            }
+          }
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "beforeDifferingRGBAChannels": {
+            "external-use": 2592,
+            "local-use": 2592,
+            "local-paint": 2592,
+            "external-nested-paint": 2592
+          },
+          "afterDifferingRGBAChannels": {
+            "external-use": 0,
+            "local-use": 0,
+            "local-paint": 0,
+            "external-nested-paint": 0
+          },
+          "nativeMatchingIDs": {
+            "external-use": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            },
+            "local-use": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            },
+            "local-paint": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            },
+            "external-nested-paint": {
+              "invalid-byte": "utf8",
+              "c1-byte": "utf8",
+              "mixed-valid-invalid": "utf8",
+              "truncated-sequence": "utf8",
+              "surrogate-sequence": "utf8",
+              "bom-and-invalid": "utf8",
+              "valid-mixed-control": "utf8"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

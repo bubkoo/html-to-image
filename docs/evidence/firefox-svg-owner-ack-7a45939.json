@@ -1,0 +1,158 @@
+{
+  "revision": "7a45939610a8f55bd413f189bbcbb72bdddb2143",
+  "sourceTree": "8f01578fb877c6284b1aa0058bf22f95c91ea9fc",
+  "fixture": "test/browser-unit/svg-style-source-lifetime.test.ts",
+  "fixtureBlob": "a0cfb0f7af3832702a45def545aff5317e9c166d",
+  "unchangedRunnerAndSVGEnvironmentSince9a79c14SHA256": {
+    "runner": "f83da96e6f86034f3ef2fca00129be1f9388c35591070ef09857dea24d38caa0",
+    "svgEnvironment": "19b5facb5c4d7718fe26904c3745b4342423f43b16c0dc0a2b414e2ab0573a56"
+  },
+  "macOS": "26.5.2",
+  "playwrightFirefox": {
+    "version": "157.0",
+    "revision": "1555",
+    "stockArchiveSHA256": "167f74eaecd516b31dcb22f6a27eb7fb9306e785f42f02385a1c2331a9af2559",
+    "scopedArchiveSHA256": "d99da02dad6f2c1d3cae232d02f3d9b9c582b785f712e17dc025e7235048f4d0",
+    "differentArchiveEntries": [
+      "chrome/juggler/content/content/PageAgent.js",
+      "chrome/juggler/content/protocol/PageHandler.js"
+    ]
+  },
+  "exactLinuxCI": {
+    "conclusion": "success",
+    "headSha": "7a45939610a8f55bd413f189bbcbb72bdddb2143",
+    "url": "https://github.com/bubkoo/html-to-image/actions/runs/49196419455"
+  },
+  "historicalMacFailures": {
+    "rawLog": "historical-mac-coverage.log",
+    "rawLogSHA256": "7ba6c0157bf04a7fdecf4246cb7ee7b0e25554eaec8eb7f16259d10c4b4d48d2",
+    "targetCases": [
+      {
+        "case": "font=false/opened=true",
+        "assertionLine": 97,
+        "failedRole": "held",
+        "nativeCollected": true,
+        "heldCollected": false
+      },
+      {
+        "case": "font=true/opened=true",
+        "assertionLine": 87,
+        "failedRole": "native",
+        "nativeCollected": false,
+        "heldCollected": null
+      }
+    ],
+    "sameRunContentReceipts": false
+  },
+  "controls": {
+    "stockFocused": {
+      "rawLog": "stock-focused-coverage.log",
+      "rawLogSHA256": "73dd7c5f97e483d8c57639e741b318013329e50f51e3593cbb8b426377da8bab",
+      "scopeTotals": "4 passed (4)",
+      "targetPassed": 4,
+      "targetAssertionFailures": 0
+    },
+    "stockFirefoxCoverage": {
+      "rawLog": "stock-firefox-coverage.log",
+      "rawLogSHA256": "1328a6496e35e2fabb8ce112031500bba6cf8cb3205b577487b0891b9197e226",
+      "scopeTotals": "995 passed | 148 skipped (1143)",
+      "targetPassed": 4,
+      "targetAssertionFailures": 0
+    },
+    "observeFocused": {
+      "rawLog": "observe-focused.log",
+      "rawLogSHA256": "1f41a688f285a6bef846cc4aec4d93e94d839670e313e7cbd48bd98264465cbc",
+      "scopeTotals": "4 passed (4)",
+      "targetPassed": 4,
+      "targetAssertionFailures": 0,
+      "requestReceipts": {
+        "requested": 12,
+        "matchingChildReceipts": 12,
+        "completeBeforeOriginalFrameFence": 12,
+        "withoutOverlappingNonTargetParentRequests": 12
+      }
+    },
+    "scopedObserveFocused": {
+      "rawLog": "scoped-observe-focused.log",
+      "rawLogSHA256": "0c44397355c9a12caa1ac07d5d50091bde471934ee4b0ec9902ae7e3514273d5",
+      "scopeTotals": "4 passed (4)",
+      "targetPassed": 4,
+      "targetAssertionFailures": 0,
+      "requestReceipts": {
+        "requested": 12,
+        "matchingChildReceipts": 12,
+        "completeBeforeOriginalFrameFence": 12,
+        "withoutOverlappingNonTargetParentRequests": 12
+      }
+    },
+    "scopedObserveCombinedCoverage": {
+      "rawLog": "observe-combined-coverage.log",
+      "rawLogSHA256": "0ab9b82cd74467df87fd313501acb19634ae500d17d23a78cb67cd48b746dd36",
+      "scopeTotals": "1 failed | 3305 passed | 249 skipped (3555)",
+      "targetPassed": 4,
+      "targetAssertionFailures": 0,
+      "requestReceipts": {
+        "requested": 12,
+        "matchingChildReceipts": 12,
+        "completeBeforeOriginalFrameFence": 12,
+        "withoutOverlappingNonTargetParentRequests": 12
+      }
+    },
+    "scopedBarrierFocused": {
+      "rawLog": "scoped-barrier-focused.log",
+      "rawLogSHA256": "9041e3dd834e68b5a267bf8d8b1f76a8bd69ae4fe405fc701236d22d209cd974",
+      "scopeTotals": "4 passed (4)",
+      "targetPassed": 4,
+      "targetAssertionFailures": 0,
+      "requestReceipts": {
+        "requested": 12,
+        "matchingChildReceipts": 12,
+        "completeBeforeOriginalFrameFence": 12,
+        "withoutOverlappingNonTargetParentRequests": 12
+      }
+    }
+  },
+  "combinedCoverageFirefoxReceiptTiming": {
+    "parentPID": 32781,
+    "contentPID": 32831,
+    "runnerBrowsingContextID": "17179869244",
+    "runnerURLMatchesOriginalEvaluation": true,
+    "ccCompletionMillisecondsBeforeOriginalFrameFence": {
+      "font=false/opened=false": [
+        57.606,
+        1.926,
+        7.665
+      ],
+      "font=true/opened=false": [
+        8.943,
+        166.259,
+        12.201
+      ],
+      "font=false/opened=true": [
+        110.046,
+        10.258,
+        6.671
+      ],
+      "font=true/opened=true": [
+        8.586,
+        117.765,
+        8.697
+      ]
+    }
+  },
+  "combinedCoverageChromiumFailure": {
+    "case": "font=true/opened=false",
+    "testLine": 81,
+    "runnerIframeTimeoutMilliseconds": 1000,
+    "completedGCRequestsForFailedCase": 0,
+    "weakRefAssertionsReached": false
+  },
+  "procedure": "Keep the three original requests and native-first strict assertions. Observe process- and frame-matched child GC and CC completion. Observe does not wait on the receipt. The focused barrier control waits only on the recorded completion and uses the same requests.",
+  "remainingEvidence": "No Firefox assertion failed in these observations. The historical failures have no same-run completion trace. A failing stock observation with matched child completion is needed to tell late collection from references surviving completed collection. A surviving reference needs its own retained-root witness.",
+  "localArchive": {
+    "workspaceRelativePath": "output/playwright/firefox-svg-owner-ack-7a45939/firefox-svg-owner-ack-7a45939-raw.tar.gz",
+    "archiveSHA256": "64a3def909b13e6257435d61f0369d5b0fee232e132d280f3fc5cb7ce5145b5b",
+    "detailedReceiptSHA256": "43fc72f1d40788ea60d300c42960b296ce16e4c148fa8d8587cef2ed618fd1ff",
+    "fileCount": 16
+  }
+}

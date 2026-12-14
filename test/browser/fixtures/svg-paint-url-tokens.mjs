@@ -10,7 +10,38 @@ export const svgPaintURLTokenCases = [
   'important',
   'query-literal',
   'query-percent-encoded',
+  'fragment-bytes',
 ]
+const fragmentCases = [
+  ['mixed-%C3%A9%FF', ['mixed-Ã©ÿ', 'mixed-é�', 'mixed-%C3%A9%FF']],
+  ['valid-%C3%A9%25', ['valid-é%', 'valid-%C3%A9%', 'valid-%C3%A9%25']],
+  ['truncated-%E2%82%2F', ['truncated-â\u0082/', 'truncated-�/', 'truncated-%E2%82/']],
+  ['accent-é%25', ['accent-é%', 'accent-%C3%A9%', 'accent-é%25']],
+]
+const fragmentColors = ['#2238ca', '#d21872', '#009e22']
+function byteFragmentDefinitions() {
+  return fragmentCases
+    .flatMap(([, ids]) =>
+      ids.map(
+        (id, index) =>
+          `<rect id="shape-${id}" width="20" height="20" fill="${fragmentColors[index]}"/>` +
+          `<pattern id="paint-${id}" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="${fragmentColors[index]}"/></pattern>`,
+      ),
+    )
+    .join('')
+}
+export function byteFragmentSprite() {
+  return (
+    `<svg xmlns="${ns}"><defs>${byteFragmentDefinitions()}</defs>` +
+    fragmentCases
+      .map(
+        ([fragment], index) =>
+          `<rect id="pattern-${index}" width="20" height="20" fill="url(#paint-${fragment})"/>`,
+      )
+      .join('') +
+    '</svg>'
+  )
+}
 const difference = (a, b) => {
   if (a.width !== b.width || a.height !== b.height)
     throw new Error('Native and capture dimensions differ')
@@ -29,6 +60,8 @@ const png = (image) => {
 export async function checkSVGPaintURLTokens(api, mode, readNative, record) {
   if (!svgPaintURLTokenCases.includes(mode))
     throw new Error('Unknown token case')
+  if (mode === 'fragment-bytes')
+    return checkSVGFragmentBytes(api, readNative, record)
   const query = mode.startsWith('query-')
   const nonce = crypto.randomUUID()
   const root = document.createElement('div')
@@ -193,5 +226,86 @@ export async function checkSVGPaintURLTokens(api, mode, readNative, record) {
     renderer.dispose()
     root.remove()
     definitions.remove()
+  }
+}
+
+async function checkSVGFragmentBytes(api, readNative, record) {
+  const nonce = crypto.randomUUID()
+  const url = new URL(
+    `/test/browser/svg-paint-url-tokens/${nonce}/paint.svg?variant=fragment-bytes`,
+    location.href,
+  ).href
+  const root = document.createElement('div')
+  root.id = 'fragment-bytes-' + nonce
+  root.style.cssText = 'display:block;width:80px;height:80px;background:white'
+  const defs = document.createElementNS(ns, 'svg')
+  defs.setAttribute('width', '0')
+  defs.setAttribute('height', '0')
+  defs.style.position = 'absolute'
+  defs.innerHTML = `<defs>${byteFragmentDefinitions()}</defs>`
+  const scene = document.createElementNS(ns, 'svg')
+  scene.setAttribute('width', '80')
+  scene.setAttribute('height', '80')
+  scene.style.display = 'block'
+  scene.innerHTML = fragmentCases
+    .map(
+      ([fragment], index) =>
+        `<use class="external" href="${url}#shape-${fragment}" x="${index * 20}"/>` +
+        `<use href="#shape-${fragment}" x="${index * 20}" y="20"/>` +
+        `<rect x="${index * 20}" y="40" width="20" height="20" fill="url(#paint-${fragment})"/>` +
+        `<use class="external" href="${url}#pattern-${index}" x="${index * 20}" y="60"/>`,
+    )
+    .join('')
+  root.append(scene)
+  document.body.append(defs, root)
+  const requests = []
+  const renderer = api.createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    resources: {
+      resolve: (request) => {
+        requests.push(request.url)
+      },
+    },
+  })
+  try {
+    const uses = Array.from(scene.querySelectorAll('use.external'))
+    const ready = () => uses.every((use) => use.getBBox().width === 20)
+    const deadline = performance.now() + 5000
+    while (!ready() && performance.now() < deadline) {
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    }
+    if (!ready()) throw new Error('Native byte fragment references did not load')
+    const before = defs.outerHTML + root.outerHTML
+    const native = await readNative(root.id)
+    const actual = await renderer.toImageData(root)
+    const after = await readNative(root.id)
+    const emptyPaint = [10, 30, 50, 70].some((y) =>
+      [10, 30, 50, 70].some((x) => {
+        const offset = (y * native.width + x) * 4
+        return native.data.slice(offset, offset + 3).every((channel) => channel === 255)
+      }),
+    )
+    if (emptyPaint) throw new Error('Native byte fragment control did not paint')
+    const nativeDifferentChannels = difference(native, actual)
+    const sourceUnchanged =
+      before === defs.outerHTML + root.outerHTML && difference(native, after) === 0
+    const queryIdentitiesPreserved = requests.length === 1 && requests[0] === url
+    await record?.({
+      mode: 'fragment-bytes',
+      nativeDifferentChannels,
+      sourceUnchanged,
+      queryIdentitiesPreserved,
+      native: png(native),
+      capture: png(actual),
+    })
+    if (nativeDifferentChannels)
+      throw new Error('Byte fragment native/capture differs: ' + nativeDifferentChannels)
+    return { sourceUnchanged, fullPixelMatch: true, queryIdentitiesPreserved }
+  } finally {
+    renderer.dispose()
+    root.remove()
+    defs.remove()
   }
 }

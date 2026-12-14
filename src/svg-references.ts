@@ -35,6 +35,12 @@ import {
   type SVGPatternSetPolicy,
 } from './svg-smil-policy.js'
 import { supportedSafari272 } from './webkit-fractional-grid.js'
+import {
+  decodeSVGFragment,
+  encodeLocalSVGFragment,
+  measureSVGFragmentDecoding,
+  type SVGFragmentDecoding,
+} from './svg-fragment.js'
 
 export const svgNamespace = 'http://www.w3.org/2000/svg'
 const xlinkNamespace = 'http://www.w3.org/1999/xlink'
@@ -45,13 +51,6 @@ export function getSVGReference(node: Element) {
     readDOMMethod(node, 'getAttribute')('href') ??
     readDOMMethod(node, 'getAttributeNS')(xlinkNamespace, 'href') ??
     readDOMMethod(node, 'getAttribute')('xlink:href')
-  )
-}
-
-function svgFragmentId(url: URL) {
-  // Escape only literal percent signs so valid escapes decode exactly once.
-  return decodeURIComponent(
-    url.hash.slice(1).replace(/%(?![\da-f]{2})/gi, '%25'),
   )
 }
 
@@ -161,6 +160,7 @@ class SVGReferenceState {
   ids = new Set<string>()
   definitions?: SVGDefsElement
   stylePolicy?: Promise<SVGStylePolicy | undefined>
+  fragmentDecoding?: Promise<SVGFragmentDecoding>
   stylesheetPaintPolicy?: Promise<boolean | undefined>
   externalSetPaint?: Promise<SVGPatternSetPolicy | undefined>
   styledScopes = new Map<string, Scope>()
@@ -250,6 +250,7 @@ class SVGReferenceState {
     this.targetDocument = undefined
     this.definitions = undefined
     this.stylePolicy = undefined
+    this.fragmentDecoding = undefined
     this.stylesheetPaintPolicy = undefined
     this.externalSetPaint = undefined
     this.pageStyles = undefined
@@ -667,7 +668,7 @@ async function runSVGReferences(state: SVGReferenceState) {
         if (reference.startsWith('#')) return undefined
         try {
           const target = new URL(reference, baseFor(node, scope))
-          const id = svgFragmentId(target)
+          const id = decodeSVGFragment(target.hash.slice(1))
           if (!id) {
             valid = false
             return undefined
@@ -917,24 +918,64 @@ async function runSVGReferences(state: SVGReferenceState) {
     state.afterAwait(await visit(copy, scope))
     return id
   }
+  const fragmentMode = async (kind: keyof SVGFragmentDecoding) => {
+    state.check()
+    state.fragmentDecoding ||= measureSVGFragmentDecoding(
+      state.targetDocument!,
+      state.options,
+    )
+    return state.afterAwait(await state.fragmentDecoding)[kind]
+  }
+  const localReference = async (id: string, kind: keyof SVGFragmentDecoding) => {
+    const escaped = encodeURIComponent(id)
+    if (escaped === id) return '#' + escaped
+    return '#' + encodeLocalSVGFragment(id, escaped, await fragmentMode(kind))
+  }
   const reference = async (
     value: string,
     original: Element,
     scope: Scope,
-    wholeDocument = false,
-    instance?: Element,
+    link?: Element,
   ) => {
     state.check()
     if (!value.trim()) return value
+    const instance =
+      link && readDOMProperty(link, 'localName') === 'use' ? link : undefined
+    const kind = link ? 'link' : 'paint'
     let target: URL
-    let id: string
+    let id: string | undefined
     try {
       target = new URL(value, baseFor(original, scope))
-      id = svgFragmentId(target)
+      const fragment = target.hash.slice(1)
+      id = decodeSVGFragment(fragment)
+      const authoredFragment = value.startsWith('#')
+        ? value.slice(1)
+        : undefined
+      if (fragment.includes('%') || authoredFragment?.includes('%')) {
+        const charset = readDocumentProperty(
+          readDOMProperty(original, 'ownerDocument'),
+          'characterSet',
+        )
+        if (
+          id === undefined ||
+          authoredFragment?.includes('%') ||
+          charset !== 'UTF-8'
+        ) {
+          // A short fragment and a full URL can use different decoders.
+          id = decodeSVGFragment(
+            fragment,
+            authoredFragment,
+            await fragmentMode(kind),
+            charset,
+          )
+        }
+      }
     } catch {
+      state.check()
       return value
     }
-    if (!target.hash && !wholeDocument)
+    if (id === undefined) return value
+    if (!target.hash && !instance)
       return scope.external ? target.href : value
     target.hash = ''
     const local = value.startsWith('#') || target.href === scope.url
@@ -942,12 +983,12 @@ async function runSVGReferences(state: SVGReferenceState) {
     const active = instance && state.activeUses.get(edgeKey)
     if (active) {
       const alias = state.aliases.get(active)
-      if (alias) return `#${encodeURIComponent(alias)}`
+      if (alias) return localReference(alias, kind)
     }
     let owner: Scope
     let definition: Element | undefined
     try {
-      if (instance && wholeDocument && !id && !local) {
+      if (instance && !id && !local) {
         const policy = state.afterAwait(await nativeStylePolicy())
         if (policy && !policy.whole) return ''
       }
@@ -1027,7 +1068,7 @@ async function runSVGReferences(state: SVGReferenceState) {
     if (instance) state.activeUses.set(edgeKey, definition)
     try {
       const alias = state.afterAwait(await copyDefinition(definition, owner))
-      return alias ? `#${encodeURIComponent(alias)}` : value
+      return alias ? localReference(alias, kind) : value
     } finally {
       if (instance) state.activeUses.delete(edgeKey)
     }
@@ -1098,8 +1139,7 @@ async function runSVGReferences(state: SVGReferenceState) {
               href,
               original,
               scope,
-              readDOMProperty(node, 'localName') === 'use',
-              readDOMProperty(node, 'localName') === 'use' ? node : undefined,
+              node,
             ),
           ),
         )
