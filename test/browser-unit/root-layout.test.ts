@@ -109,6 +109,47 @@ test.each([
   },
 )
 
+test.each([
+  {
+    kind: 'fractional-root',
+    pixelAligned: [false, true],
+    anchors: ['viewport'],
+  },
+  {
+    kind: 'fractional-child',
+    pixelAligned: [true, false],
+    anchors: ['viewport'],
+  },
+  {
+    kind: 'fractional-ancestor',
+    pixelAligned: [true, true],
+    anchors: ['outer'],
+  },
+  { kind: 'root-anchor', pixelAligned: [true, true], anchors: ['root'] },
+  {
+    kind: 'nested-anchor',
+    pixelAligned: [true, true, true],
+    anchors: ['viewport', 'nested'],
+  },
+  {
+    kind: 'child-transform',
+    pixelAligned: [true, true],
+    anchors: ['viewport'],
+  },
+])(
+  'fixed inset fallback preserves placement for $kind',
+  async ({ kind, pixelAligned, anchors }) => {
+    const fixture = await import(/* @vite-ignore */ moduleURL)
+    const result = await fixture.checkFixedRootFallback(api, kind, readNative)
+    expect(result.pixelAligned).toEqual(pixelAligned)
+    expect(result.sourceAnchors).toEqual(anchors)
+    expect(result.sourceUnchanged).toBe(true)
+    expect(result.nativeDifferentChannels).toBe(0)
+    expect(result.frozenPlacement).toEqual(result.sourcePlacement)
+    expect(result.differentChannels).toBe(0)
+  },
+)
+
 const intents = [
   'style-margin',
   'clone-margin',

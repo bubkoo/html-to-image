@@ -296,17 +296,24 @@ export async function checkRootInsets(api, kind, readNative) {
   }
 }
 
-async function checkFixedRootInsets(api, kind, readNative) {
-  const authorAnchor = kind === 'zero-fixed-hook'
+function createFixedRootScene(left = 24, top = 16) {
   const { stage, root } = createScene([
     'positioned-fixed-root',
-    `display:block;position:absolute;left:${authorAnchor ? 0 : 24}px;top:${authorAnchor ? 0 : 16}px;background:#173b73`,
+    `display:block;position:absolute;left:${left}px;top:${top}px;background:#173b73`,
   ])
   const fixed = root.firstElementChild
   fixed.style.cssText =
     'position:fixed;width:23px;height:17px;left:90px;top:70px;background:#e33a5c'
   root.lastElementChild.style.cssText =
     'position:absolute;left:91px;top:33px;width:37px;height:33px;background:#e8cc13'
+  return { stage, root, fixed }
+}
+
+async function checkFixedRootInsets(api, kind, readNative) {
+  const authorAnchor = kind === 'zero-fixed-hook'
+  const { stage, root, fixed } = authorAnchor
+    ? createFixedRootScene(0, 0)
+    : createFixedRootScene()
   if (kind === 'fixed-viewport-end')
     fixed.style.inset = 'auto calc(100% - 112px) calc(100% - 94px) auto'
   if (kind === 'fixed-viewport-auto-size') {
@@ -388,6 +395,97 @@ async function checkFixedRootInsets(api, kind, readNative) {
         fixed.offsetParent === offsetParent,
     }
   } finally {
+    stage.remove()
+  }
+}
+
+const fixedFallbackStyles = {
+  'fractional-root': { root: 'left:24.5px;top:16.5px' },
+  'fractional-child': { fixed: 'left:90.5px;top:70.5px;width:22.5px' },
+  'fractional-ancestor': {
+    stage: 'transform:translate(.5px,.5px)',
+    root: 'left:23.5px;top:15.5px',
+    fixed: 'left:89.5px;top:63.5px',
+  },
+  'root-anchor': { root: 'contain:layout' },
+  'nested-anchor': {},
+  'child-transform': { fixed: 'transform:translate(7px,4px)' },
+}
+
+export async function checkFixedRootFallback(api, kind, readNative) {
+  const { stage, root, fixed } = createFixedRootScene()
+  const overrides = fixedFallbackStyles[kind]
+  stage.style.cssText += ';' + (overrides.stage || '')
+  root.style.cssText += ';' + (overrides.root || '')
+  fixed.style.cssText += ';' + (overrides.fixed || '')
+  const markers = [fixed]
+  if (kind === 'nested-anchor') {
+    const local = document.createElement('div')
+    local.style.cssText =
+      'position:absolute;left:38px;top:16px;width:72px;height:42px;transform:translateZ(0)'
+    const nested = fixed.cloneNode()
+    nested.style.inset = '9px auto auto 12px'
+    local.append(nested)
+    root.append(local)
+    markers.push(nested)
+  }
+  markers.forEach((node, index) => (node.id = root.id + '-fixed-' + index))
+  const nodes = [root, ...markers]
+  const geometry = () =>
+    nodes.map((node) => {
+      const box = node.getBoundingClientRect()
+      return [box.x, box.y, box.width, box.height]
+    })
+  const anchor = (node) => {
+    const parent = node.offsetParent
+    if (parent === stage) return 'outer'
+    if (parent === root) return 'root'
+    return parent ? 'nested' : 'viewport'
+  }
+  const placement = (style) =>
+    ['position', 'left', 'top', 'transform'].map((name) =>
+      style.getPropertyValue(name),
+    )
+  const options = { pixelRatio: 2, skipFonts: true }
+  const renderer = api.createRenderer()
+  let capture
+  try {
+    const sourceNative = await readNative(root.id)
+    const before = stage.outerHTML
+    const sourceGeometry = geometry()
+    const sourceAnchors = markers.map(anchor)
+    const sourcePlacement = nodes.map((node) =>
+      placement(getComputedStyle(node)),
+    )
+    capture = await renderer.capture(root, options)
+    const encoded = await capture.toSvg()
+    const snapshot = new DOMParser().parseFromString(
+      decodeURIComponent(encoded.slice(encoded.indexOf(',') + 1)),
+      'image/svg+xml',
+    )
+    const frozenPlacement = nodes.map((node) =>
+      placement(snapshot.getElementById(node.id).style),
+    )
+    // A clone hook preserves the prior fixed placement. The no-op hook keeps
+    // the same DOM and gives the default path an independent fallback control.
+    const legacy = await api.toImageData(root, { ...options, onClone() {} })
+    const actual = await capture.toImageData()
+    const after = await readNative(root.id)
+    return {
+      pixelAligned: sourceGeometry.map((box) => box.every(Number.isInteger)),
+      sourceAnchors,
+      sourcePlacement,
+      frozenPlacement,
+      nativeDifferentChannels: differences(sourceNative, after),
+      differentChannels: differences(legacy, actual),
+      sourceUnchanged:
+        stage.outerHTML === before &&
+        JSON.stringify(sourceGeometry) === JSON.stringify(geometry()) &&
+        sourceAnchors.every((value, index) => value === anchor(markers[index])),
+    }
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
     stage.remove()
   }
 }
