@@ -1579,6 +1579,75 @@ test('built UMD preserves fractional font size and text line metrics', async ({
   })
 })
 
+test.describe('Automatic image sizing at DPR2', () => {
+  test.use({ deviceScaleFactor: 2 })
+  ;(['ESM', 'UMD'] as const).forEach((format) => {
+    test(`built ${format} preserves qualified auto scale-down selection`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      await page.locator('#capture').evaluate((node) => node.remove())
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readAutoNative', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'device' })).toString(
+          'base64',
+        ),
+      )
+      const desktop = browserName === 'webkit' && process.platform === 'darwin'
+      const results = await page.evaluate(async ({ format, desktop }) => {
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+          readAutoNative: (id: string) => Promise<string>
+        }
+        const endpoint = '/es/index.js'
+        const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
+        const api =
+          format === 'ESM'
+            ? await import(/* @vite-ignore */ endpoint)
+            : browser.htmlToImage
+        const { checkAutoScaleDown } = await import(
+          /* @vite-ignore */ fixtureURL
+        )
+        const modes = ['wide', 'small', 'author']
+        const outcomes = []
+        for (let index = 0; index < modes.length; index += 1) {
+          outcomes.push(
+            // eslint-disable-next-line no-await-in-loop
+            await checkAutoScaleDown(
+              api,
+              modes[index],
+              desktop ? browser.readAutoNative : undefined,
+            ),
+          )
+        }
+        return outcomes
+      }, { format, desktop })
+      expect(results).toEqual([
+        {
+          selected: desktop ? 'chosen' : 'fallback',
+          equalCanvas: desktop,
+          equalNative: desktop ? true : undefined,
+          unchanged: true,
+        },
+        {
+          selected: 'fallback',
+          equalCanvas: false,
+          equalNative: desktop ? false : undefined,
+          unchanged: true,
+        },
+        {
+          selected: 'author',
+          equalCanvas: false,
+          equalNative: desktop ? true : undefined,
+          unchanged: true,
+        },
+      ])
+    })
+  })
+})
+
 ;[2, 3].forEach((ratio) => {
   test.describe(`Responsive contained bitmap at DPR${ratio}`, () => {
     test.use({ deviceScaleFactor: ratio })

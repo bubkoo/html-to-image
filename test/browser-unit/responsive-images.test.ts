@@ -1,9 +1,68 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { commands } from 'vitest/browser'
 import * as api from '../../src'
 
 const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
 const artDirectionURL = '/test/browser/fixtures/art-directed-images.mjs'
+
+test('exports auto scale-down when the selected PNG is demonstrably scaled down', async () => {
+  const { checkAutoScaleDown } = await import(/* @vite-ignore */ fixtureURL)
+  const agent = vi
+    .spyOn(navigator, 'userAgent', 'get')
+    .mockReturnValue(
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15',
+    )
+  const vendor = vi
+    .spyOn(navigator, 'vendor', 'get')
+    .mockReturnValue('Apple Computer, Inc.')
+  const platform = vi
+    .spyOn(navigator, 'platform', 'get')
+    .mockReturnValue('MacIntel')
+  const support = vi.spyOn(CSS, 'supports').mockReturnValue(false)
+  try {
+    const cases = [
+      ['wide', 'chosen', true],
+      ['small', 'fallback', false],
+      ['author', 'author', false],
+      ['transparent-tail', 'fallback', false],
+      ['padded', 'fallback', false],
+    ] as const
+    for (let index = 0; index < cases.length; index += 1) {
+      const [mode, selected, equalCanvas] = cases[index]
+      // eslint-disable-next-line no-await-in-loop
+      expect(await checkAutoScaleDown(api, mode)).toMatchObject({
+        selected,
+        equalCanvas,
+        unchanged: true,
+      })
+    }
+    const readPixels = CanvasRenderingContext2D.prototype.getImageData
+    const readback = vi
+      .spyOn(CanvasRenderingContext2D.prototype, 'getImageData')
+      .mockImplementation(function (this: CanvasRenderingContext2D, ...args) {
+        if (this.canvas.height === 1)
+          throw new DOMException(
+            'Image pixels are unavailable',
+            'SecurityError',
+          )
+        return Reflect.apply(readPixels, this, args)
+      })
+    try {
+      expect(await checkAutoScaleDown(api, 'wide')).toMatchObject({
+        selected: 'fallback',
+        equalCanvas: false,
+        unchanged: true,
+      })
+    } finally {
+      readback.mockRestore()
+    }
+  } finally {
+    support.mockRestore()
+    platform.mockRestore()
+    vendor.mockRestore()
+    agent.mockRestore()
+  }
+})
 
 test.each([
   'density',

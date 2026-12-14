@@ -6,7 +6,7 @@ import {
   readDOMProperty,
   writeDOMProperty,
 } from './dom.js'
-import { readDocumentProperty } from './document.js'
+import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { Options } from './types.js'
 import { embedResources } from './embed-resources.js'
 import { toArray, isInstanceOfElement, createImage } from './util.js'
@@ -15,6 +15,8 @@ import { isDataUrl, resourceToDataURL } from './dataurl.js'
 import { getMimeType } from './mimes.js'
 import { getSVGReference, svgNamespace } from './svg-references.js'
 import { isUnchangedPseudoStyle } from './clone-pseudos.js'
+import { staticPngSize } from './snapshot-density.js'
+import { supportedSafari272 } from './webkit-fractional-grid.js'
 
 async function embedProp(
   propName: string,
@@ -180,6 +182,7 @@ const responsiveImages = new WeakMap<
     inputs: string
     unitDensity: boolean
     densityCandidate?: PictureDensityCandidate
+    scaleDownHeight?: string
   }
 >()
 
@@ -334,6 +337,7 @@ function findPictureDensityCandidate(
 export function rememberResponsiveImage(
   source: HTMLImageElement,
   copy: HTMLImageElement,
+  options: Options,
   isRoot?: boolean,
 ) {
   const sources = pictureSources(source)
@@ -352,10 +356,103 @@ export function rememberResponsiveImage(
       !unitDensity && !isRoot && sources.length
         ? findPictureDensityCandidate(source, sources, url)
         : undefined,
+    scaleDownHeight:
+      !unitDensity && !sources.length
+        ? observedAutoScaleDownHeight(source, url, options)
+        : undefined,
   })
 }
 
 const pixelSize = /^\d+(?:\.\d+)?px$/
+
+function hasZeroBorderAndPadding(value: (property: string) => string) {
+  return ['top', 'right', 'bottom', 'left'].every((side) =>
+    [`padding-${side}`, `border-${side}-width`].every((name) =>
+      ['', '0px'].includes(value(name)),
+    ),
+  )
+}
+
+function observedAutoScaleDownHeight(
+  image: HTMLImageElement,
+  url: string,
+  options: Options,
+) {
+  if (
+    options.onClone ||
+    options.onCloneNode ||
+    options.onImageErrorHandler ||
+    options.stylePropertiesForNode ||
+    options.includeStyleProperties?.length ||
+    options.plugins?.length ||
+    options.filter ||
+    Object.keys(options.style || {}).length ||
+    !url.startsWith('data:image/png;base64,') ||
+    url.length > 1_000_000 ||
+    !supportedSafari272()
+  )
+    return undefined
+
+  try {
+    if (
+      !navigator.platform.startsWith('Mac') ||
+      CSS.supports('-webkit-touch-callout', 'none') ||
+      !readDOMProperty(image, 'complete') ||
+      readDOMProperty(image, 'ownerDocument') !== document ||
+      readDOMProperty(image, 'loading') !== 'lazy' ||
+      !/^\s*auto(?:\s*,|\s*$)/i.test(readDOMProperty(image, 'sizes'))
+    )
+      return undefined
+    const style = readDOMMethod(window, 'getComputedStyle')(image)
+    const value = readDOMMethod(style, 'getPropertyValue')
+    const height = value('height')
+    const width = value('width')
+    if (
+      value('object-fit') !== 'scale-down' ||
+      !['', 'none'].includes(value('object-view-box')) ||
+      !['', 'normal'].includes(value('content')) ||
+      !['', 'from-image'].includes(value('image-orientation')) ||
+      !['', '1dppx'].includes(value('image-resolution')) ||
+      !hasZeroBorderAndPadding(value) ||
+      !pixelSize.test(height) ||
+      !pixelSize.test(width)
+    )
+      return undefined
+
+    const limit = 2048
+    const imageHeight = parseFloat(height)
+    const probeWidth = Math.min(limit, Math.ceil(parseFloat(width)))
+    const bitmap = staticPngSize(url)
+    if (
+      !bitmap ||
+      bitmap.width > limit ||
+      bitmap.height > limit ||
+      !imageHeight ||
+      !probeWidth ||
+      !(Math.min(bitmap.width, bitmap.height) > imageHeight)
+    )
+      return undefined
+
+    // On this WebKit, an unscaled image draw uses the currently selected
+    // intrinsic size. Opaque pixels fully below the box prove that scale-down
+    // uses contain here too, even if the loaded density predates a resize.
+    const probe = readDocumentMethod(document, 'createElement')('canvas')
+    writeDOMProperty(probe, 'width', probeWidth)
+    writeDOMProperty(probe, 'height', 1)
+    const reader = readDOMMethod(probe, 'getContext')('2d', {
+      willReadFrequently: true,
+    })
+    if (!reader) return undefined
+    reader.drawImage(image, 0, -Math.ceil(imageHeight) - 1)
+    const { data } = reader.getImageData(0, 0, probeWidth, 1)
+    if (readDOMProperty(image, 'currentSrc') !== url) return undefined
+    for (let offset = 3; offset < data.length; offset += 4)
+      if (data[offset] === 255) return height
+  } catch {
+    // An unavailable or unreadable canvas leaves the ordinary resource path.
+  }
+  return undefined
+}
 
 function hasFixedImageBox(
   image: HTMLImageElement,
@@ -420,14 +517,25 @@ function selectedImage(
   // An asynchronous recovery callback can restyle sibling images after their
   // resources were embedded, including changing object-fit.
   if (!root || options.onImageErrorHandler) return
-  const fit = readDOMMethod(
+  const value = readDOMMethod(
     readDOMProperty(image, 'style'),
     'getPropertyValue',
-  )('object-fit')
+  )
+  const fit = value('object-fit')
   const densityCandidate = ['none', 'scale-down'].includes(fit)
     ? snapshot.densityCandidate
     : undefined
-  if (!hasFixedImageBox(image, fit, snapshot.unitDensity || !!densityCandidate))
+  const scaleDownFits =
+    fit === 'scale-down' &&
+    snapshot.scaleDownHeight === value('height') &&
+    hasZeroBorderAndPadding(value)
+  if (
+    !hasFixedImageBox(
+      image,
+      fit,
+      snapshot.unitDensity || !!densityCandidate || scaleDownFits,
+    )
+  )
     return
   // The copy is inert. A stylesheet in the snapshot can override the copied
   // box or object-fit when the browser paints the SVG.

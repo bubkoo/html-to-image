@@ -176,7 +176,7 @@ async function cloneSingleNode<T extends HTMLElement>(
     // Keep the source document's URL resolution when importing iframe content.
     const image = copy as unknown as HTMLImageElement
     writeDOMProperty(image, 'src', readDOMProperty(node, 'src'))
-    rememberResponsiveImage(node, image, isRoot)
+    rememberResponsiveImage(node, image, options, isRoot)
   } else if (isInstanceOfElement(node, SVGImageElement)) {
     const href = getSVGReference(node)
     if (href) {

@@ -387,6 +387,18 @@ function pngInteger(bytes: string, offset: number) {
   )
 }
 
+export function staticPngSize(source: string) {
+  const prefix = 'data:image/png;base64,'
+  if (!source.startsWith(prefix)) return undefined
+  try {
+    const bytes = stillPng(source.slice(prefix.length))
+    if (!bytes || bytes.slice(12, 16) !== 'IHDR') return undefined
+    return { width: pngInteger(bytes, 16), height: pngInteger(bytes, 20) }
+  } catch {
+    return undefined
+  }
+}
+
 function isStillBitmap(source: string) {
   const mime = /^data:image\/(png|jpeg);base64,/i.exec(source)
   if (!mime) return false

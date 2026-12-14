@@ -43,6 +43,134 @@ function makeColor(color, width, height = width) {
   return canvas.toDataURL()
 }
 
+function autoPattern(width, height, transparentTail, opaque) {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d', { alpha: !opaque })
+  const pixels = context.createImageData(width, height)
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const index = (y * width + x) * 4
+      pixels.data[index] = (71 * x + 23 * y) % 256
+      pixels.data[index + 1] = (29 * x + y * y) % 256
+      pixels.data[index + 2] = (x * x + 31 * y) % 256
+      pixels.data[index + 3] =
+        opaque || (x >= 4 && (!transparentTail || y < 16)) ? 255 : 0
+    }
+  }
+  context.putImageData(pixels, 0, 0)
+  return canvas.toDataURL()
+}
+
+export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
+  const small = mode === 'small'
+  const wide = mode === 'wide'
+  const width = small ? 12 : 41
+  const chosen = autoPattern(
+    width,
+    small ? 24 : 73,
+    mode === 'transparent-tail',
+    small,
+  )
+  const fallback = makeColor('red', 4)
+  const authored = makeColor('lime', 4)
+  const root = document.createElement('div')
+  root.id = `auto-scale-down-${mode}`
+  root.style.cssText =
+    'position:relative;width:48px;height:64px;background-color:white'
+  const image = document.createElement('img')
+  image.style.cssText =
+    'display:block;height:30px;object-fit:scale-down;object-position:0 0;' +
+    (wide ? 'width:20.875px' : 'width:20px')
+  if (mode === 'padded') image.style.paddingBottom = '1px'
+  image.loading = 'lazy'
+  image.sizes = 'auto, 1px'
+  image.srcset = `${chosen} ${width}w`
+  image.src = fallback
+  const loaded = new Promise((resolve, reject) => {
+    image.onload = () => {
+      if (image.currentSrc === chosen) resolve()
+    }
+    image.onerror = () => reject(new Error('Native auto image did not load'))
+  })
+  root.append(image)
+  document.body.append(root)
+
+  const renderer = createRenderer({
+    skipFonts: true,
+    pixelRatio: 2,
+    onClone:
+      mode === 'author'
+        ? ({ root: copy }) => {
+            copy.querySelector('img').src = authored
+          }
+        : undefined,
+  })
+  const plainRenderer = createRenderer({ skipFonts: true, pixelRatio: 2 })
+  try {
+    await loaded
+    await image.decode()
+    const original = root.outerHTML
+    const native = readNative && (await readNative(root.id))
+    const capture = await renderer.capture(root)
+    let actual, selectedSrc, canCompare
+    try {
+      actual = await capture.toImageData()
+      const svg = await capture.toSvg()
+      selectedSrc = new DOMParser()
+        .parseFromString(
+          decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+          'image/svg+xml',
+        )
+        .querySelector('img')
+        .getAttribute('src')
+      canCompare = svg === (await capture.toSvg())
+    } finally {
+      capture.dispose()
+    }
+    const unchanged =
+      canCompare && image.currentSrc === chosen && root.outerHTML === original
+    const plain = new Image()
+    plain.style.cssText = image.style.cssText
+    plain.src = chosen
+    image.replaceWith(plain)
+    await plain.decode()
+    if (readNative) {
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      )
+    }
+    const plainNative = readNative && (await readNative(root.id))
+    const control = await plainRenderer.capture(root)
+    try {
+      const ordinary = await control.toImageData()
+      return {
+        selected:
+          selectedSrc === chosen
+            ? 'chosen'
+            : selectedSrc === authored
+              ? 'author'
+              : selectedSrc === fallback
+                ? 'fallback'
+                : 'unknown',
+        equalCanvas:
+          actual.width === ordinary.width &&
+          actual.height === ordinary.height &&
+          actual.data.every((value, index) => value === ordinary.data[index]),
+        equalNative: native && native === plainNative,
+        unchanged,
+      }
+    } finally {
+      control.dispose()
+    }
+  } finally {
+    renderer.dispose()
+    plainRenderer.dispose()
+    root.remove()
+  }
+}
+
 export async function checkResponsiveImage({ createRenderer }, mode) {
   const preserveDensity =
     mode.startsWith('density-') || mode.startsWith('clone-')
