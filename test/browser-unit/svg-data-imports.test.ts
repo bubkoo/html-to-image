@@ -1,9 +1,60 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import * as api from '../../src'
+import {
+  createSVGStyleEnvironment,
+  detectSVGStylePolicy,
+} from '../../src/svg-style-scope'
 import type { ResourceKind } from '../../src/types'
 
 const moduleURL = '/test/browser/fixtures/svg-data-imports.mjs'
+
+test.each(['file', 'whole'])('external SVG style policy waits for delayed %s use geometry', async (probe) => {
+  const environment = createSVGStyleEnvironment(document)
+  try {
+    const probeDocument = await environment.getDocument(true)
+    const view = probeDocument.defaultView as Window & typeof globalThis
+    const prototype = view.SVGGraphicsElement.prototype
+    const getBBox = prototype.getBBox
+    const check = () => {}
+    const expected = await detectSVGStylePolicy(probeDocument, check)
+    const delayed = new WeakMap<SVGGraphicsElement, string>()
+    let delayedReads = 0
+    const geometry = vi
+      .spyOn(prototype, 'getBBox')
+      .mockImplementation(function (this: SVGGraphicsElement, ...args) {
+        const href = this.getAttribute('href')
+        const parent = this.parentElement as SVGElement | null
+        if (
+          !delayedReads &&
+          href?.startsWith('blob:') && href.endsWith('#probe') &&
+          this.localName === 'use' &&
+          parent?.style.visibility === 'hidden' &&
+          parent.children.length === (probe === 'whole' ? 2 : 1)
+        ) {
+          delayed.set(this, href)
+          this.removeAttribute('href')
+        }
+        const pending = delayed.get(this)
+        if (pending && ++delayedReads === 40) {
+          this.setAttribute('href', pending)
+          delayed.delete(this)
+        }
+        return Reflect.apply(getBBox, this, args)
+      })
+    try {
+      await expect(detectSVGStylePolicy(probeDocument, check)).resolves.toEqual(
+        expected,
+      )
+      expect(delayedReads).toBe(40)
+    } finally {
+      geometry.mockRestore()
+    }
+  } finally {
+    environment.dispose()
+  }
+})
+
 test.each([
   'basic',
   'nested',

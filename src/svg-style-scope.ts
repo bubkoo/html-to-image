@@ -263,6 +263,7 @@ export async function detectSVGStylePolicy(
   measureRelativePaint = false,
 ): Promise<SVGStylePolicy> {
   const widths: number[] = []
+  const deadline = performance.now() + 5000
   for (let index = 0; index < 4; index++) {
     check()
     const name = uuid()
@@ -298,28 +299,24 @@ export async function detectSVGStylePolicy(
         'append',
       )(style, svg)
       let width = 0
-      for (let attempt = 0; attempt < 32; attempt++) {
+      let ready = false
+      while (performance.now() < deadline) {
         check()
         width = readDOMProperty(readDOMMethod(use, 'getBBox')(), 'width')
-        if (
+        ready =
           index === 3
             ? readDOMProperty(readDOMMethod(control, 'getBBox')(), 'width') ===
               21
             : width > 0
-        )
-          break
+        if (ready) break
         // Resource readiness, not an animation-frame or fixed paint delay.
         // eslint-disable-next-line no-await-in-loop
         await new Promise<void>((resolve) => setTimeout(resolve, 0))
       }
+      check()
       if (
-        width !== 1 &&
-        width !== 21 &&
-        !(
-          index === 3 &&
-          width === 0 &&
-          readDOMProperty(readDOMMethod(control, 'getBBox')(), 'width') === 21
-        )
+        !ready ||
+        (width !== 1 && width !== 21 && !(index === 3 && width === 0))
       )
         throw new Error('External SVG style probe did not become ready')
       widths.push(width)
