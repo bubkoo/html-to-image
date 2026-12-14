@@ -10,6 +10,7 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #504 的固定 `sizes=auto`／`scale-down` 盒在 Mac WebKit 选中静态 data PNG 时，用原页已解码图片确认固有高度超过盒高。实色图与原生截图逐像素一致，41×73 纹理图和直接 `src` 的导出一致。保留小图和克隆回调的原有处理。`object-fit:none`、HTTP 资源和真机仍待复验。[原生像素与构建回执](evidence/pr504-auto-slot-fe57365.json)
 - #451 用同一未预裁的暂停帧作无 `src` 视频的 `poster`。Mac WebKit 的五组实时页面截图与原生视频逐像素一致，内联 SVG 中的海报也保留同帧。放进导出所用的 SVG image 后，确认加载并解码的画布首读和 457ms 后重读都与空视频一致。同 PNG 的 `img` 正常绘制，仍缺能导出原生媒体边缘的栅格路径。[海报与图像读回对照](evidence/pr451-poster-939be63.json)
 
 `fe57365` 的远端 CI、CodeQL 和 Codecov 均通过。三引擎执行 3,344 项覆盖率测试、3,226 项源码测试和 1,056 项构建包测试，补丁覆盖率 88.63%。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49213305228) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/49213305086) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/fe5736514152cd9decf23edd6868f74ee19dfd97)

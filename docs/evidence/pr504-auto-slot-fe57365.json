@@ -1,0 +1,199 @@
+{
+  "issue": 504,
+  "status": "local-candidate",
+  "before": {
+    "commit": "fe5736514152cd9decf23edd6868f74ee19dfd97",
+    "tree": "745bb0e52b528f23d17c98867f2ef6e97bb23bcd",
+    "sourceTree": "758ab925cab54e2190df5527366a9995d6e96a02",
+    "umdSHA256": "2a073ad0073b5497b1fc106def3f3857bada1781085015ce888ca6b82e4919a7"
+  },
+  "after": {
+    "commit": "80c7b11fdc95c5ac76b7572b70aa1c15ac19dcec",
+    "tree": "577a6758d30e86f089c1fe2bdee5eec685aa1b42",
+    "sourceTree": "9fbd765d5360f45d28bf58d2f063258749300916",
+    "umdSHA256": "8b3b35609a3517e1e1b6547e18bdf53cce0ffe8bf409480b29ae89436ff62603"
+  },
+  "nativeControl": {
+    "browser": "macOS Playwright WebKit 27.2",
+    "deviceScaleFactor": 2,
+    "reference": "Native device-pixel screenshot of the responsive IMG, then a freshly constructed ordinary IMG with the exact same bytes and CSS.",
+    "cases": [
+      {
+        "fixture": {
+          "id": "tall-texture",
+          "w": 41,
+          "h": 82,
+          "cssW": 20,
+          "cssH": 30
+        },
+        "pngSHA256": "9886f46229f0f286bc3f7380d342123b6eaadfc9bd7af6f28c5a62175f5cea43",
+        "nativeScreenshotSHA256": "b227c21d969e29164db1fe6ac964e767264df1f9773acee7e1fbf83de960bf1c",
+        "responsiveAndOrdinaryNativePixelsEqual": true,
+        "exportPixelsEqualToOrdinaryImage": true,
+        "exportUsedFallbackBefore": true,
+        "exportUsedFallbackAfter": false,
+        "differingRgbaChannelsAgainstNativeBefore": 5400,
+        "differingRgbaChannelsAgainstNativeAfter": 5226,
+        "beforeExportRgbaSHA256": "c6997f638f01b8265c86eeff36132d14a420837be14621acf4d6b50a45f12c5a",
+        "afterExportRgbaSHA256": "9b1f2ca8a853cc3e0be4399d8a00d7b40ab184cf568dcb79ebeec43578aa1cd8"
+      },
+      {
+        "fixture": {
+          "id": "tall-solid",
+          "w": 41,
+          "h": 82,
+          "cssW": 20,
+          "cssH": 30,
+          "solid": true
+        },
+        "pngSHA256": "50d90534c3aa9c66ab33ba1ece6d48dcc5ee2a95fc6dff26411af757a8629d6d",
+        "nativeScreenshotSHA256": "7e4b0e863dcb5f8f91c931ed516108fdd8a625a3a3dab77df646a7292bf6ab82",
+        "responsiveAndOrdinaryNativePixelsEqual": true,
+        "exportPixelsEqualToOrdinaryImage": true,
+        "exportUsedFallbackBefore": true,
+        "exportUsedFallbackAfter": false,
+        "differingRgbaChannelsAgainstNativeBefore": 3600,
+        "differingRgbaChannelsAgainstNativeAfter": 0,
+        "beforeExportRgbaSHA256": "c6997f638f01b8265c86eeff36132d14a420837be14621acf4d6b50a45f12c5a",
+        "afterExportRgbaSHA256": "1faa64cfd8ac0c2b3eda3d820906bf04b10f978af01a0549096684ba55ee9f3e"
+      },
+      {
+        "fixture": {
+          "id": "tall-texture-fractional-slot",
+          "w": 41,
+          "h": 82,
+          "cssW": 20.875,
+          "cssH": 30
+        },
+        "pngSHA256": "9886f46229f0f286bc3f7380d342123b6eaadfc9bd7af6f28c5a62175f5cea43",
+        "nativeScreenshotSHA256": "b227c21d969e29164db1fe6ac964e767264df1f9773acee7e1fbf83de960bf1c",
+        "responsiveAndOrdinaryNativePixelsEqual": true,
+        "exportPixelsEqualToOrdinaryImage": true,
+        "exportUsedFallbackBefore": true,
+        "exportUsedFallbackAfter": false,
+        "differingRgbaChannelsAgainstNativeBefore": 5400,
+        "differingRgbaChannelsAgainstNativeAfter": 5226,
+        "beforeExportRgbaSHA256": "c6997f638f01b8265c86eeff36132d14a420837be14621acf4d6b50a45f12c5a",
+        "afterExportRgbaSHA256": "9b1f2ca8a853cc3e0be4399d8a00d7b40ab184cf568dcb79ebeec43578aa1cd8"
+      },
+      {
+        "fixture": {
+          "id": "odd-aspect-texture",
+          "w": 41,
+          "h": 73,
+          "cssW": 20.875,
+          "cssH": 30
+        },
+        "pngSHA256": "e57ceba881255732e0c8765a9e04d13da225a16daf1349d69733177d064b0a1a",
+        "nativeScreenshotSHA256": "3c446fec099be0ad36fea54d55da98363e9dd4e240f5b04251471cca8c80f9f9",
+        "responsiveAndOrdinaryNativePixelsEqual": true,
+        "exportPixelsEqualToOrdinaryImage": true,
+        "exportUsedFallbackBefore": true,
+        "exportUsedFallbackAfter": false,
+        "differingRgbaChannelsAgainstNativeBefore": 6120,
+        "differingRgbaChannelsAgainstNativeAfter": 5852,
+        "beforeExportRgbaSHA256": "c6997f638f01b8265c86eeff36132d14a420837be14621acf4d6b50a45f12c5a",
+        "afterExportRgbaSHA256": "858ea2235b2aa1db4a302a06d54ca52a68b041862721c346dab2adfb247b1cbd"
+      },
+      {
+        "fixture": {
+          "id": "small-texture",
+          "w": 12,
+          "h": 24,
+          "cssW": 20,
+          "cssH": 30
+        },
+        "pngSHA256": "d9f351b8957b80f66d29584a82d7c7adce9dd28df096d663f11b4fa8e1fa1ed4",
+        "nativeScreenshotSHA256": "905ead0b36b2f70ebc972c624d59fddb19ab43aca776b20c63859d24d31a3232",
+        "responsiveAndOrdinaryNativePixelsEqual": false,
+        "exportPixelsEqualToOrdinaryImage": false,
+        "exportUsedFallbackBefore": true,
+        "exportUsedFallbackAfter": true,
+        "differingRgbaChannelsAgainstNativeBefore": 5396,
+        "differingRgbaChannelsAgainstNativeAfter": 5396,
+        "beforeExportRgbaSHA256": "c6997f638f01b8265c86eeff36132d14a420837be14621acf4d6b50a45f12c5a",
+        "afterExportRgbaSHA256": "c6997f638f01b8265c86eeff36132d14a420837be14621acf4d6b50a45f12c5a"
+      }
+    ]
+  },
+  "eligibility": {
+    "selection": "A fully loaded same-document lazy IMG with a leading sizes=auto token and no active picture sources on supported macOS Safari 27.2.",
+    "bytes": "Immutable selected data:image/png;base64 URL of at most 1,000,000 characters with a still PNG header and dimensions at most 2,048 pixels per axis. Both encoded axes must exceed the CSS content-box height.",
+    "geometry": "Zero borders and padding on source and copy. The frozen box meets the existing fixed-image rules and has the same pixel height as the live box. CSS image cropping, replacement content and non-default orientation or resolution are excluded.",
+    "probe": "A clipped, unscaled native Canvas draw must yield a fully opaque pixel beyond the CSS content-box height. Readback is at most 2,048 by 1 pixels. A missing context, unreadable or transparent row, or changed currentSrc keeps the existing path.",
+    "embedding": "The existing resource embedding and SVG serialization steps store the selected PNG as ordinary src once both images are proven to use contain.",
+    "fallback": "HTTP URLs have no synchronous proof of which decoded bytes are associated with the source snapshot and may taint Canvas. Author hooks, custom styles, image recovery callbacks, padded boxes and insufficient proof use the existing path."
+  },
+  "regression": {
+    "baseline": "Exact master UMD fails the new WebKit package assertion. Responsive and ordinary native screenshots match while the old export uses the red fallback.",
+    "source": {
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "passed": 162,
+      "test": "Responsive source suite. The new test mocks platform detection and uses actual browser image selection, layout and pixels."
+    },
+    "builtPackages": {
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "passed": 6,
+      "nativeComparisons": "macOS WebKit",
+      "author": "Retains the onClone replacement image."
+    },
+    "changedSourceCoverage": {
+      "lines": [
+        41,
+        43
+      ],
+      "branches": [
+        59,
+        65
+      ],
+      "measure": "Hit and total counts from targeted Istanbul LCOV."
+    },
+    "lint": "ESLint on changed sources and tests passed.",
+    "typecheck": "Browser test TypeScript check passed."
+  },
+  "remaining": {
+    "ordinarySvgRaster": "The 41 by 73 texture differs from native in 5,852 RGBA channels. The ordinary IMG export has identical RGBA to the corrected responsive export.",
+    "objectFitNone": {
+      "sameMarkupAndRoundedNaturalWidth": true,
+      "oldAndNewCanvasDrawingWidthAtCapture": [
+        20.125,
+        20.875
+      ],
+      "roundToDeviceGridResidualChannelsAt20_125CssPixels": 4594,
+      "roundToDeviceGridResidualChannelsAt20_875CssPixels": 0
+    },
+    "physicalDevice": "No iPhone session in this run.",
+    "remote": "No push or remote CI for this candidate."
+  },
+  "replay": {
+    "baseline": "node output/playwright/pr504-auto-slot-fe57365/scale-down-witness.cjs",
+    "candidate": "node output/playwright/pr504-auto-slot-fe57365/scale-down-witness.cjs output/playwright/pr504-auto-slot-fe57365/candidate.js",
+    "packages": "HTML_TO_IMAGE_SMOKE_PORT=4543 pnpm run test:browser:package --grep 'preserves qualified auto scale-down selection' --workers=1"
+  },
+  "rawReceipts": {
+    "scale-down-witness.cjs": "7c9a4fff827e74c9702face37e1dcd8ac6aa1d7ea28e48e34f415db91c26ff01",
+    "scale-down-witness.json": "c8a5bc916d87ef942937e80edc9bc7983aa51f22b99972fe368a9eaf63c21e06",
+    "scale-down-candidate.json": "371a681f67ab047b6893302a26f9fbc7645d27f69c47c09654ac0388b3209d3d",
+    "native-slot.cjs": "a34c02306445ea328cc3da267e3976e86f8ac2725b9963b0af2040a0fd4dd0be",
+    "native-slot.json": "b1b63a96f3b4110be09eb6d2364cdc92ec8f7e067529139db353f8068d5576fd",
+    "build-candidate.log": "52503645a5a1c8fd6ac1054a3a67797ca80f0aa72b75554ad66f7db7efba5704",
+    "source-candidate.log": "e28d757f30087d1a7fab5afe4dfd237721c2e96402cb3e06976fe6b6602ee2f5",
+    "coverage/lcov.info": "e4b73a1286dd24d0d51665b914f5f3d69997943be3d2ef17db2a8bf7e48874b5",
+    "patch-coverage.py": "73c6a86a46ccc353eaf64f620369ca4537bac260f72bcce5239d4fc512c6fbf5",
+    "patch-coverage.json": "46ccc79145d6929bd973b3216e3602daef5b00d9edb378c8ddd3594eb08c929d",
+    "package-baseline.log": "e0992773b99a1ca291658ce33e287e9d3d049680c57318c4f63ca8ec37b571bf",
+    "package-candidate.log": "0755e5802432e7bef6b2fdc5fd8b876fbd1c67ff97cb80ef25e0adde124cfc7f"
+  }
+}
