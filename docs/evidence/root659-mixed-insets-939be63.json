@@ -1,0 +1,531 @@
+{
+  "issue": 659,
+  "builds": {
+    "baseline": {
+      "commit": "939be63879fd587758f9384fcae8eb0b9d701e9a",
+      "sourceTree": "758ab925cab54e2190df5527366a9995d6e96a02",
+      "artifactSHA256": {
+        "dist/html-to-image.js": "2a073ad0073b5497b1fc106def3f3857bada1781085015ce888ca6b82e4919a7",
+        "es/root-inset-cascade.js": "17c38e493ce4d0eec463a3130d62a333d05699270d6954c89fb733ad72ebddbf"
+      }
+    },
+    "candidate": {
+      "commit": "ebcc1093ba5b251be217c1e03b9113889469afde",
+      "sourceTree": "15cc76e5e5d0f5ea0903172e1b49cb1ba25b40f7",
+      "artifactSHA256": {
+        "dist/html-to-image.js": "9e074c8d693a5aac18dbc98c80d851c09c8e6066d33c6c45216cb88cdd4e838d",
+        "es/root-inset-cascade.js": "585d90867ac4aee236a824bb12b94687713dac7cd9a8e35f8b6b95618c3ac3e7"
+      }
+    }
+  },
+  "source": {
+    "baselineFocused": {
+      "passed": 3,
+      "failed": 9
+    },
+    "candidateRootInsets": {
+      "passed": 126,
+      "failed": 0
+    }
+  },
+  "package": {
+    "baseline": {
+      "expected": 6,
+      "unexpected": 18,
+      "flaky": 0,
+      "skipped": 0
+    },
+    "candidate": {
+      "expected": 24,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    }
+  },
+  "packageCases": {
+    "logical-order": {
+      "baseline": {
+        "chromium/ESM": {
+          "differentChannels": 24301,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 24301,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 24301,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 24301,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 24301,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 24301,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        }
+      },
+      "candidate": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        }
+      }
+    },
+    "auto-fallback": {
+      "baseline": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        }
+      },
+      "candidate": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            0,
+            16,
+            160,
+            80
+          ]
+        }
+      }
+    },
+    "same-value-option": {
+      "baseline": {
+        "chromium/ESM": {
+          "differentChannels": 14035,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 14035,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 14035,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 14035,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 14035,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 14035,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        }
+      },
+      "candidate": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        }
+      }
+    },
+    "upright-bottom": {
+      "baseline": {
+        "chromium/ESM": {
+          "differentChannels": 35840,
+          "sourceBox": [
+            12,
+            136,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 35840,
+          "sourceBox": [
+            12,
+            136,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 34275,
+          "sourceBox": [
+            12,
+            24,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 34275,
+          "sourceBox": [
+            12,
+            24,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 35840,
+          "sourceBox": [
+            12,
+            136,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 35840,
+          "sourceBox": [
+            12,
+            136,
+            160,
+            80
+          ]
+        }
+      },
+      "candidate": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            12,
+            136,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            12,
+            136,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            12,
+            24,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            12,
+            24,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "sourceBox": [
+            12,
+            136,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "sourceBox": [
+            12,
+            136,
+            160,
+            80
+          ]
+        }
+      }
+    }
+  },
+  "additionalUMDPairs": {
+    "corrected": 21,
+    "baselineIdentical": 21
+  },
+  "sameValueCallback": [
+    {
+      "browser": "chromium",
+      "oldRead": "24px",
+      "earlyClearRead": "",
+      "sameValueMutationRecords": 0,
+      "earlyClearDifferentChannels": 3441
+    },
+    {
+      "browser": "firefox",
+      "oldRead": "24px",
+      "earlyClearRead": "",
+      "sameValueMutationRecords": 0,
+      "earlyClearDifferentChannels": 3441
+    },
+    {
+      "browser": "webkit",
+      "oldRead": "24px",
+      "earlyClearRead": "",
+      "sameValueMutationRecords": 0,
+      "earlyClearDifferentChannels": 3441
+    }
+  ],
+  "scope": "Flat retained mixed inset declarations with unambiguous computed alias pairs, stable writing flow, and no clone callbacks or existing source inset inline declarations."
+}

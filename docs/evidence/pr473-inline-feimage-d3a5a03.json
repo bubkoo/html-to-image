@@ -1,0 +1,459 @@
+{
+  "pr": 473,
+  "revision": "d3a5a03c7ffe220d9d20f8b03bc2269287d2e59c",
+  "sourceTree": "7e1ffd5fcecfe1511414c6ff3516b19663bb01b2",
+  "umdSha256": "acc5c7d0cd388f6c2bee051452009ff19169f8f486a94f921b737b639083b225",
+  "method": "Reference a layout subtree via same-document SVG feImage. Keep full layout coordinates. Use a source-side clip path on the referenced group and a separate output filter region. Test the path through ordinary origin-clean Canvas2D readback.",
+  "engineControls": {
+    "chromium": {
+      "version": "156.0.8078.4",
+      "svg": {
+        "variants": 27,
+        "withExpectedSourceGreen": 24,
+        "readbackErrors": 0
+      },
+      "html": {
+        "variants": 27,
+        "withExpectedSourceGreen": 0,
+        "readbackErrors": 0
+      }
+    },
+    "firefox": {
+      "version": "157.0",
+      "svg": {
+        "variants": 27,
+        "withExpectedSourceGreen": 0,
+        "readbackErrors": 0
+      },
+      "html": {
+        "variants": 27,
+        "withExpectedSourceGreen": 0,
+        "readbackErrors": 0
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "svg": {
+        "variants": 27,
+        "withExpectedSourceGreen": 27,
+        "readbackErrors": 0
+      },
+      "html": {
+        "variants": 27,
+        "withExpectedSourceGreen": 18,
+        "readbackErrors": 0
+      }
+    }
+  },
+  "webkitAllocation": {
+    "tool": "vmmap -pages of the isolated WebKit WebContent process",
+    "osPageSize": 16384,
+    "places": "Native anonymous VM maps acquired before decode, after decode, after draw and after readback",
+    "calibration": "A standalone 1024\u00d76400 Canvas2D created a 25 MiB VM_ALLOCATE mapping. The process did not expose malloc allocation histories.",
+    "samples": {
+      "8200-full-source": {
+        "sourceSize": [
+          1024,
+          8200
+        ],
+        "nodes": 410,
+        "outputRegion": [
+          0,
+          0,
+          1024,
+          500
+        ],
+        "newVMAllocateRegionsAfterDraw": [
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          },
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          },
+          {
+            "mapped": 33587200,
+            "resident": 33587200,
+            "dirty": 33587200
+          }
+        ],
+        "newRegionsRemainAfterReadback": true,
+        "rgba": {
+          "differentChannels": 0,
+          "nonzeroAlpha": 512000,
+          "channelsCompared": 2048000,
+          "firstRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "lastRGBA": [
+            255,
+            0,
+            0,
+            255
+          ]
+        },
+        "rawRecordSha256": "aecb1649ce7eb23f53e450ac40611d3017cdf667820f6a30c646a8fa95cc5a40"
+      },
+      "18000-full-source": {
+        "sourceSize": [
+          1024,
+          18000
+        ],
+        "nodes": 900,
+        "outputRegion": [
+          0,
+          0,
+          1024,
+          500
+        ],
+        "newVMAllocateRegionsAfterDraw": [
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          },
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          },
+          {
+            "mapped": 68157440,
+            "resident": 68157440,
+            "dirty": 68157440
+          }
+        ],
+        "newRegionsRemainAfterReadback": true,
+        "rgba": {
+          "differentChannels": 143958,
+          "nonzeroAlpha": 512000,
+          "channelsCompared": 2048000,
+          "firstRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "lastRGBA": [
+            255,
+            0,
+            0,
+            231
+          ]
+        },
+        "rawRecordSha256": "6540fb7d53bafbd4218e4874797c478204d4a8ef31a73bc121739c2d780ede4d"
+      },
+      "18000-clip-source": {
+        "sourceSize": [
+          1024,
+          18000
+        ],
+        "nodes": 900,
+        "outputRegion": [
+          0,
+          0,
+          1024,
+          500
+        ],
+        "newVMAllocateRegionsAfterDraw": [
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          },
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          },
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          }
+        ],
+        "newRegionsRemainAfterReadback": true,
+        "rgba": {
+          "differentChannels": 0,
+          "nonzeroAlpha": 512000,
+          "channelsCompared": 2048000,
+          "firstRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "lastRGBA": [
+            255,
+            0,
+            0,
+            255
+          ]
+        },
+        "rawRecordSha256": "c74c667a0df162f201d592b27d49bf5afedd50b743b101194eeac15739202997"
+      },
+      "18000-clip-source-16384": {
+        "sourceSize": [
+          1024,
+          18000
+        ],
+        "nodes": 900,
+        "outputRegion": [
+          0,
+          16384,
+          1024,
+          500
+        ],
+        "newVMAllocateRegionsAfterDraw": [
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          },
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          },
+          {
+            "mapped": 2048000,
+            "resident": 2048000,
+            "dirty": 2048000
+          }
+        ],
+        "newRegionsRemainAfterReadback": true,
+        "rgba": {
+          "differentChannels": 0,
+          "nonzeroAlpha": 512000,
+          "channelsCompared": 2048000,
+          "firstRGBA": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "lastRGBA": [
+            0,
+            128,
+            0,
+            255
+          ]
+        },
+        "rawRecordSha256": "d463dfd6e0eee7aafc10ad2562bf098a8a661425e13666d1e692ac6432aca43d"
+      }
+    },
+    "scope": "Measured new resident native mappings. Overall process peak allocation and transient buffers are outside these snapshots."
+  },
+  "historicalSeam": {
+    "source": [
+      40,
+      20000
+    ],
+    "seam": 16384,
+    "compositedSource": "Rounded gradient with inset and outer shadow, overlapping transparent PNG, and text with shadow",
+    "compositedBoundedPath": [
+      {
+        "method": "bounded-source-original-primitive",
+        "region": [
+          0,
+          16296,
+          40,
+          88
+        ],
+        "diff": 8876,
+        "alpha": 2240,
+        "againstProduction": 8876,
+        "nonzero": 0,
+        "referenceNonzero": 2240,
+        "first": {
+          "x": 0,
+          "y": 16328,
+          "actual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "method": "bounded-source-original-primitive",
+        "region": [
+          0,
+          16384,
+          40,
+          99
+        ],
+        "diff": 15269,
+        "alpha": 3874,
+        "againstProduction": 15269,
+        "nonzero": 0,
+        "referenceNonzero": 3874,
+        "first": {
+          "x": 0,
+          "y": 16384,
+          "actual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            167,
+            22,
+            70,
+            58
+          ]
+        }
+      }
+    ],
+    "solidBox": [
+      {
+        "method": "bounded-source-original-primitive",
+        "region": [
+          0,
+          16296,
+          40,
+          88
+        ],
+        "diff": 2730,
+        "alpha": 1365,
+        "againstProduction": 2730,
+        "nonzero": 0,
+        "referenceNonzero": 1365,
+        "first": {
+          "x": 3,
+          "y": 16345,
+          "actual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            255,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      {
+        "method": "bounded-source-original-primitive",
+        "region": [
+          0,
+          16384,
+          40,
+          99
+        ],
+        "diff": 6020,
+        "alpha": 3010,
+        "againstProduction": 6020,
+        "nonzero": 0,
+        "referenceNonzero": 3010,
+        "first": {
+          "x": 3,
+          "y": 16384,
+          "actual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            255,
+            0,
+            0,
+            255
+          ]
+        }
+      }
+    ],
+    "solidBands": [
+      {
+        "method": "bounded-source-original-primitive",
+        "region": [
+          0,
+          16296,
+          40,
+          88
+        ],
+        "diff": 7040,
+        "alpha": 0,
+        "againstProduction": 7040,
+        "nonzero": 3520,
+        "referenceNonzero": 3520,
+        "first": {
+          "x": 0,
+          "y": 16296,
+          "actual": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "expected": [
+            0,
+            128,
+            0,
+            255
+          ]
+        }
+      },
+      {
+        "method": "bounded-source-original-primitive",
+        "region": [
+          0,
+          16384,
+          40,
+          99
+        ],
+        "diff": 1520,
+        "alpha": 0,
+        "againstProduction": 1520,
+        "nonzero": 3960,
+        "referenceNonzero": 3960,
+        "first": {
+          "x": 0,
+          "y": 16400,
+          "actual": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "expected": [
+            0,
+            128,
+            0,
+            255
+          ]
+        }
+      }
+    ]
+  },
+  "finding": "A source-side clip produced exact 1024\u00d7500 flat bands at y=0 and y=16384 for a 900-node source while retaining only tile-sized new VM regions in these snapshots. At the original narrow split both an isolated solid box and the composited scene disappear and the flat-band paint phase differs. Same-document HTML fragment paint was unavailable in the tested Chromium and Firefox image readback paths.",
+  "missingCapability": "A browser-side raster region for the frozen display that preserves the full-layout coordinates and effect inputs while bounding intermediate raster allocation across engines.",
+  "references": {
+    "blinkLocalElementRecord": "https://github.com/chromium/chromium/blob/156.0.8078.4/third_party/blink/renderer/core/svg/graphics/filters/svg_fe_image.cc#L226-L248",
+    "webkitSourceBounds": "https://github.com/WebKit/WebKit/blob/main/Source/WebCore/svg/SVGFEImageElement.cpp",
+    "webkitRegionOffset": "https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/graphics/filters/software/FEImageSoftwareApplier.cpp"
+  },
+  "localArchive": {
+    "workspaceRelativePath": "output/playwright/pr473-inline-feimage-d3a5a03/pr473-inline-feimage-d3a5a03-raw.tar.gz",
+    "sha256": "32b8878de86ffca320baa4f355b3c94f59de4cf62ffe2021c05fc23b77c9ad3b",
+    "fileCount": 65
+  }
+}

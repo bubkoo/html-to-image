@@ -1,7 +1,7 @@
 {
   "checkedAt": "2026-11-11T02:07:41.358341+00:00",
   "runtimeBase": "132c38d186ac4debd9da164363a8bb8234f3c396",
-  "scope": "The 28 original open PRs; #632/#633 merged with exact-source iPhone acceptance and remote/main checks passed. New scrollbar box dimension candidate has local regression evidence; remote/native pending. Not whole-issue completion.",
+  "scope": "The 28 original open PRs. The current GitHub readback and outstanding acceptance conditions are recorded below.",
   "all28AccountedFor": true,
   "oldPRClosureActions": 2,
   "oldPRCommentActions": 0,
@@ -29,9 +29,10 @@
         "docs/evidence/pr427-inherited-relative-paint-89d.json",
         "docs/evidence/pr427-674-combined-e99a.json",
         "docs/evidence/pr427-inherited-paint-bd74405.json",
-        "docs/evidence/pr674-webkit-click-timing-088b0a8.json"
+        "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
+        "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
       ],
-      "remainingBoundary": "静态相对 fill/stroke 继承和桌面 WebKit 已核实的无效点击时序均有修复。仍需读取有效事件和 Firefox 历史状态的原实例动画值，以及真机 HTTP use 的紫色回退绘制。当前 iPhone 复验停在设备配对。",
+      "remainingBoundary": "桌面静态继承和独立同源 HTTP 图案的指针时序已有原生对照。Firefox 历史状态需要原实例实时信号，真机 HTTP use 的紫色回退待设备复验。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -373,9 +374,10 @@
         "docs/evidence/pr473-gradient-tile-e7.json",
         "docs/evidence/pr473-platform-regions-bd74405.json",
         "docs/evidence/pr473-nested-pattern-d5fc4a0.json",
-        "docs/evidence/pr473-physical-tiles-272b310.json"
+        "docs/evidence/pr473-physical-tiles-272b310.json",
+        "docs/evidence/pr473-inline-feimage-d3a5a03.json"
       ],
-      "remainingBoundary": "Chromium/Firefox 的 CanvasPattern 有 32 对跨缝零差，WebKit 16 对读取触发 SecurityError。Chromium 的 1024×500 裁区仍触发原始 1024×18000 的 73,728,000 字节整图分配。仍需同时满足三引擎、严格像素和中间栅格有界的路径。全尺寸嵌套 SVG 图案已可读，但在 18,000px 高的纯色带上差 307,200 通道。限定图案大小的缓存符合 1024×500 裁区，在渐变、非等比缩放和跨缝混合场景仍有像素反例。",
+      "remainingBoundary": "Chromium 的 CanvasPattern 仍需整幅中间分配。WebKit 的源组裁剪使两个 1024×500 纯色裁区零差并限制新分配，但 40×20000 接缝和同尺寸纯色仍有差异。三引擎仍需同时保住原布局像素和中间分配上界。",
       "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
       "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json",
       "desktopSolidReadbackFollowup": "docs/evidence/native-raster-followup-5e81000.json"
@@ -396,9 +398,10 @@
         "docs/evidence/pr451-firefox-paused-frame.json",
         "docs/evidence/pr451-webkit-fractional-root-088b0a8.json",
         "docs/evidence/pr451-webkit-edge-compositing-ce4abb9.json",
-        "docs/evidence/pr451-webkit-live-frame-9a79c14.json"
+        "docs/evidence/pr451-webkit-live-frame-9a79c14.json",
+        "docs/evidence/pr451-native-edges-939be63.json"
       ],
-      "remainingBoundary": "Mac WebKit DPR2 的方角暂停视频现已覆盖根与视频分数偏移相消的场景。macOS Firefox 157 前台同设备网格的圆角、回调定位与近等比含留白暂停视频已对照。Mac WebKit DPR2 对齐方角流视频已验证播放、暂停、根相位及捕获后源流推进。未对齐的 WebKit 视频边缘、分数圆角合成和当前真机仍待验。",
+      "remainingBoundary": "Mac WebKit 同一暂停帧的单次 Canvas 和 VideoFrame 仍有分数圆角差异。诊断重绘不能证明原生裁切与合成资格。分数边缘和当前真机仍待验。",
       "desktopNativeVideoRaster": {
         "head": "edb3a2203a6620ce84a32a598cae39a1499b23b8",
         "base": "d1a533429913aa8a18ee23dc690ec43f1625b0c1",
@@ -475,9 +478,10 @@
         "docs/evidence/pr427-inherited-paint-bd74405.json",
         "docs/evidence/pr427-literal-percent-fragment-a537c01.json",
         "docs/evidence/pr427-byte-fragments-7a45939.json",
-        "docs/evidence/pr427-firefox-instance-api-7a45939.json"
+        "docs/evidence/pr427-firefox-instance-api-7a45939.json",
+        "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
       ],
-      "remainingBoundary": "跟随当前浏览器页面外观。静态继承与含非 ASCII 或无效 UTF-8 的片段已通过三引擎原生对照。有效事件、原实例回退和当前构建真机仍待验。",
+      "remainingBoundary": "桌面三引擎静态继承与片段解码已有原生对照。Mac WebKit 独立 HTTP 图案的多项指针事件已核验。仍缺 Firefox 原实例实时信号和 iPhone 实际回放。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -922,12 +926,14 @@
   ],
   "sourceReviewMethod": "Fresh original PR body/head and available source patches, mapped to current sources/tests; lock-only items reuse the archived review of the same head. No old branch was merged.",
   "lastRemoteRevalidation": {
-    "checkedAt": "2026-12-13T15:43:33.583596+00:00",
+    "checkedAt": "2026-12-14T04:44:51+00:00",
     "unchangedHeads": 28,
     "unchangedStates": 28,
-    "open": 27,
+    "open": 25,
     "closedUnmerged": [
-      398
+      398,
+      540,
+      574
     ],
     "merged": 0,
     "comparisonBoundary": {
@@ -945,8 +951,8 @@
     },
     "closureOrCommentActionsThisRound": 0,
     "scope": "The same original 28 PRs; read-only metadata.",
-    "evidence": "docs/evidence/old-pr-current-readback-after679.json",
-    "sha256": "91e016b108024245c29c6c85970e5f4a3b40388f307a9fbc9254eba960fc43fd"
+    "evidence": "docs/evidence/old-pr-current-readback-fe57365.json",
+    "sha256": "76fc29a8107b4fb07249853a7081119b93e754b90f19dfce0b2874924532065d"
   },
   "controlledCredentialEvidence": {
     "fixture": "test/browser/fixtures/resource-policy.mjs#checkResourceCredentials",
@@ -972,7 +978,7 @@
         585,
         427
       ],
-      "condition": "当前浏览器页面保真。桌面 WebKit 已处理核实无效的点击表达式，并验证独立同源 HTTP 图案内的有效单点击。Firefox 主线和候选 ESM 在同一原生绿色帧各差 800 通道。多事件和真机紫色回退仍需实际实例绘制信号。",
+      "condition": "保留当前浏览器实际页面外观。Mac WebKit 的独立 HTTP 图案已有单项与多项指针事件对照。Firefox 活外部实例仍缺实时绘制或激活历史的可读信号。iPhone HTTP use 的紫色回退待设备复验。",
       "evidence": [
         "docs/evidence/svg-styles-native-matrix.json",
         "docs/evidence/svg-redirect-native-matrix.json"
@@ -987,7 +993,8 @@
       "desktopClickTiming": "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
       "isolatedClickAndFirefoxPair": "docs/evidence/pr427-webkit-isolated-click-ce4abb9.json",
       "firefoxInstancePaintAPI": "docs/evidence/pr427-firefox-instance-api-7a45939.json",
-      "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json"
+      "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json",
+      "isolatedEventLists": "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1019,24 +1026,44 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "普通定位根、整 CSS 像素的树外 fixed 直接后代和平坦样式表的物理 inset 已有三引擎原生对照。原内联与回调并存、逻辑 inset、未知外部级联、重新定锚和分数位置仍需验证。",
+      "condition": "普通定位根、无回调的平坦纯逻辑声明，以及别名能唯一证明的混合声明已有原生对照。混合声明中别名有歧义、改变书写模式、克隆回调和树外 fixed 的重新定锚仍需验证。",
       "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
       "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
-      "retainedPhysicalInsets": "docs/evidence/root659-retained-physical-7a45939.json"
+      "retainedPhysicalInsets": "docs/evidence/root659-retained-physical-7a45939.json",
+      "mixedInsets": "docs/evidence/root659-mixed-insets-939be63.json"
     },
     {
       "kind": "selected-picture-density-native-compositing",
-      "prs": [504],
-      "condition": "Mac WebKit 的孤立对齐 picture 与 DPR2／3 原生画面一致。不透明且带绘制隔离的最高层在 DPR2 的 241 个通道差异归零。滤镜置顶、半透明、分数布局及普通内容的层外残差仍需原生对照。",
+      "prs": [
+        504
+      ],
+      "condition": "Mac WebKit 孤立对齐 picture 及有同尺寸实色衬层的透明或半透明图层已有原生对照。分数布局、整层透明度、有裁切的衬层和 sizes=auto 的固有密度仍需验证。",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
-      "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json"
+      "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json",
+      "transparentTopPictureLayer": "docs/evidence/pr504-transparent-top-d3a5a03.json"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
       "condition": "当前主线 Firefox 的严格配对未复现历史保留链差异。7a45939 的 SVG 文档回收观察已匹配 48 次目标内容进程 GC 和 CC 完成事件。历史失败缺同次完成回执。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "svgOwnerCurrent": "docs/evidence/firefox-svg-owner-ack-7a45939.json"
+    },
+    {
+      "kind": "large-raster-allocation",
+      "prs": [
+        473
+      ],
+      "condition": "需要三引擎可读、保留布局及合成并限制中间分配的裁区绘制。WebKit 纯色带有限分配的零差路径仍不能保住原 40×20000 接缝和其他纯色裁区。",
+      "currentEvidence": "docs/evidence/pr473-inline-feimage-d3a5a03.json"
+    },
+    {
+      "kind": "native-video-edge-compositing",
+      "prs": [
+        451
+      ],
+      "condition": "同一公开媒体帧仍不能复现 WebKit 原生的分数圆角和未对齐边缘。尚缺原生裁切与合成次数的可靠信号，或已证明等价的绘制路径。当前组合也待真机复验。",
+      "currentEvidence": "docs/evidence/pr451-native-edges-939be63.json"
     }
   ],
   "candidateExpansion": {

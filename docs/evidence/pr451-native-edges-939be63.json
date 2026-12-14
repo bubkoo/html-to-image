@@ -1,0 +1,208 @@
+{
+  "pullRequest": 451,
+  "head": "939be63879fd587758f9384fcae8eb0b9d701e9a",
+  "sourceTree": "758ab925cab54e2190df5527366a9995d6e96a02",
+  "engine": {
+    "platform": "macOS",
+    "webkit": "27.2",
+    "dpr": 2
+  },
+  "decodedFrameDataUrlSHA256": "64352df728eddbfaebfd49f5e95260e862c78b3405dd4c3bc71ef2f1afa27dfe",
+  "videoSHA256": "57ac7b62cb3b27981aae094132fd86d3901f8ed0ae573199be91e7272af6f97b",
+  "umdSHA256": "2a073ad0073b5497b1fc106def3f3857bada1781085015ce888ca6b82e4919a7",
+  "samePresentedPausedFrameForAllCases": true,
+  "nativeScreenshotMethodsAgree": true,
+  "nativeScreenshotsStableWhenRepeated": true,
+  "productionChange": false,
+  "productionGuardEstablished": false,
+  "cases": {
+    "aligned-square": {
+      "geometry": {
+        "size": [
+          -3,
+          0,
+          105,
+          66
+        ],
+        "ratio": 2,
+        "rect": [
+          17,
+          13,
+          101.5,
+          65.5
+        ]
+      },
+      "roundedRadiusCSSPixels": 0,
+      "rootBackground": "transparent",
+      "differentRGBAChannels": {
+        "screenshotMethods": 0,
+        "nativeCanvas": 73798,
+        "nativeImage": 0,
+        "directCanvas": 0,
+        "repeatForDiagnostic": 0,
+        "webCodecsFrame": 0,
+        "actualCapture": 0,
+        "privateSvgCanvas": 0
+      }
+    },
+    "aligned-fractional-radius": {
+      "geometry": {
+        "size": [
+          -3,
+          0,
+          105,
+          66
+        ],
+        "ratio": 2,
+        "rect": [
+          17,
+          13,
+          101.5,
+          65.5
+        ]
+      },
+      "roundedRadiusCSSPixels": 13.25,
+      "rootBackground": "transparent",
+      "differentRGBAChannels": {
+        "screenshotMethods": 0,
+        "nativeCanvas": 72473,
+        "nativeImage": 32047,
+        "directCanvas": 424,
+        "repeatForDiagnostic": 0,
+        "webCodecsFrame": 424,
+        "actualCapture": 65818,
+        "privateSvgCanvas": 34031
+      }
+    },
+    "fractional-origin-square": {
+      "geometry": {
+        "size": [
+          -3,
+          0,
+          105,
+          66
+        ],
+        "ratio": 2,
+        "rect": [
+          17.25,
+          13.75,
+          101.5,
+          65.5
+        ]
+      },
+      "roundedRadiusCSSPixels": 0,
+      "rootBackground": "transparent",
+      "differentRGBAChannels": {
+        "screenshotMethods": 0,
+        "nativeCanvas": 76419,
+        "nativeImage": 77301,
+        "directCanvas": 1731,
+        "repeatForDiagnostic": 616,
+        "oneDrawWithoutTopClip": 1600,
+        "fiveDrawsWithoutTopClip": 0,
+        "webCodecsFrame": 1600,
+        "actualCapture": 76337,
+        "privateSvgCanvas": 77301
+      }
+    },
+    "fractional-origin-radius": {
+      "geometry": {
+        "size": [
+          -3,
+          0,
+          105,
+          66
+        ],
+        "ratio": 2,
+        "rect": [
+          17.25,
+          13.75,
+          101.5,
+          65.5
+        ]
+      },
+      "roundedRadiusCSSPixels": 13.25,
+      "rootBackground": "transparent",
+      "differentRGBAChannels": {
+        "screenshotMethods": 0,
+        "nativeCanvas": 73149,
+        "nativeImage": 74766,
+        "directCanvas": 2259,
+        "repeatForDiagnostic": 2272,
+        "webCodecsFrame": 2299,
+        "actualCapture": 73886,
+        "privateSvgCanvas": 76736
+      }
+    },
+    "aligned-fractional-radius-colored-root": {
+      "geometry": {
+        "size": [
+          -3,
+          0,
+          105,
+          66
+        ],
+        "ratio": 2,
+        "rect": [
+          17,
+          13,
+          101.5,
+          65.5
+        ]
+      },
+      "roundedRadiusCSSPixels": 13.25,
+      "rootBackground": "#258dd5",
+      "differentRGBAChannels": {
+        "screenshotMethods": 0,
+        "nativeCanvas": 72346,
+        "nativeImage": 32097,
+        "directCanvas": 573,
+        "repeatForDiagnostic": 0,
+        "webCodecsFrame": 573,
+        "actualCapture": 65662,
+        "privateSvgCanvas": 33504
+      }
+    }
+  },
+  "fractionalSquareTopRowSample": {
+    "x": 136,
+    "y": 27,
+    "native": [
+      45,
+      0,
+      9,
+      193
+    ],
+    "oneDraw": [
+      41,
+      0,
+      8,
+      31
+    ],
+    "fiveDraws": [
+      40,
+      0,
+      11,
+      121
+    ],
+    "oneDrawWithoutTopClip": [
+      45,
+      0,
+      8,
+      63
+    ],
+    "fiveDrawsWithoutTopClip": [
+      45,
+      0,
+      9,
+      193
+    ]
+  },
+  "remaining": "The public frame captures the media pixels. Reproducing the edge additionally requires the native clipping interaction and media compositing multiplicity, or a proven equivalent. A fixed draw count varies in accuracy across the tested geometry and background cases.",
+  "priorEvidenceSHA256": {
+    "docs/evidence/pr451-webkit-edge-compositing-ce4abb9.json": "d3076226ab44783d120954b80e7989b944b531f8a405c1a9446f01457bcde96f",
+    "docs/evidence/pr451-paused-native-video-dpr2.json": "bcce3bab66e0d89b7af1f8674548888ee01be93c54c0d66d109c0a283ded9d6f",
+    "docs/evidence/pr451-webkit-live-frame-9a79c14.json": "1d7b4fb6565d78a3cc321dfece97f611d1ade7aaf8e0099fe3da9b36067b0ff8"
+  },
+  "detailedReceiptSHA256": "d65779a2270fba0701e9561362370d38e8eaa851361b7404534112b83c4c9e02"
+}

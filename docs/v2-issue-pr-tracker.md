@@ -10,6 +10,11 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #427／#585 的独立同源 HTTP 图案在 Mac WebKit 27.2 支持仅等待指针事件的多个填充声明和事件列表。五次可信点击、悬停和离开对照各从 1,200 个差异通道归零。独立 SVG 文档能变色，宿主原生像素与按时间触发的蓝色对照保持一致。[事件列表回执](evidence/pr427-webkit-isolated-event-list-fe57365.json)
+- #659 对别名可唯一判定的混合物理／逻辑 inset 按实际 CSSOM 顺序归零旧偏移，保留同值显式设置。三引擎的 18 项构建包像素失败通过。扩展原生对照中 21 组归零，21 组歧义、回调或改轴等回退与基线逐字节一致。[混合声明回执](evidence/root659-mixed-insets-939be63.json)
+- #451 的 Mac WebKit 对齐方角以同一暂停帧复验零差。13.25px 圆角时 Canvas 和 VideoFrame 单次绘制各差 424 通道。分数起点方角去掉重复顶夹后，单次绘制仍差 1,600 通道。五次诊断绘制在这组归零，仍缺原生媒体合成次数或等效路径的可验证判据。[同帧边缘回执](evidence/pr451-native-edges-939be63.json)
+- #473 的原 900 节点纯色带在 WebKit 用源组裁剪的 `<feImage>` 输出两个 1024×500 裁区均零差。三块新增 VM 映射各为 2,048,000 字节。40×20000 接缝的文字、阴影、透明图仍有反例，同尺寸纯色带也会错位。Chromium 的 HTML 片段和 Firefox 的 SVG 对照均缺可读源像素。[裁区和实际分配回执](evidence/pr473-inline-feimage-d3a5a03.json)
+
 主线 `d3a5a03` 的 Chromium、Firefox 和 WebKit 通过 3,336 项覆盖率测试、3,216 项源码测试和 1,039 项构建包测试。CodeQL 通过，Codecov 补丁覆盖率为 87.20%，项目覆盖率为 83.98%。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49210002087) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/49210002101) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/d3a5a03c7ffe220d9d20f8b03bc2269287d2e59c)
 
 - #659 在无克隆回调的平坦纯逻辑 inset 规则中，用同名逻辑属性归零旧偏移。横排与 `vertical-rl` 的 `upright` 在三引擎按各自原生坐标出图。18 项 ESM／UMD 对照中，基线 12 项像素失败全部通过。混合物理和逻辑声明继续走已核验的回退。[逻辑属性前后对照](evidence/root659-logical-insets-d3a5a03.json)
