@@ -48,6 +48,13 @@ export function getSVGReference(node: Element) {
   )
 }
 
+function svgFragmentId(url: URL) {
+  // Escape only literal percent signs so valid escapes decode exactly once.
+  return decodeURIComponent(
+    url.hash.slice(1).replace(/%(?![\da-f]{2})/gi, '%25'),
+  )
+}
+
 export function setSVGReference(node: Element, value: string) {
   readDOMMethod(node, 'setAttribute')('href', value)
   const legacy =
@@ -660,7 +667,7 @@ async function runSVGReferences(state: SVGReferenceState) {
         if (reference.startsWith('#')) return undefined
         try {
           const target = new URL(reference, baseFor(node, scope))
-          const id = decodeURIComponent(target.hash.slice(1))
+          const id = svgFragmentId(target)
           if (!id) {
             valid = false
             return undefined
@@ -923,7 +930,7 @@ async function runSVGReferences(state: SVGReferenceState) {
     let id: string
     try {
       target = new URL(value, baseFor(original, scope))
-      id = decodeURIComponent(target.hash.slice(1))
+      id = svgFragmentId(target)
     } catch {
       return value
     }

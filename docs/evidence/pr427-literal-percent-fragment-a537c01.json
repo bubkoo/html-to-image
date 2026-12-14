@@ -1,0 +1,143 @@
+{
+  "issue": 425,
+  "relatedPRs": [427, 585],
+  "base": "a537c01828383c2b82c073567a3375e3497334db",
+  "sourceFile": "src/svg-references.ts",
+  "candidateSourceBlob": "d0eb544710a43d1a6708c12301a0d3abf138af06",
+  "baselineUMDSHA256": "a055a06d303d61a0333835456557ecdfab052db27887dee1fe02bd5cb09f70f5",
+  "candidateUMDSHA256": "6dd1558ea45d9cdee4997915a9e194d03f3d55db315e6638dd4b6043c991fab5",
+  "method": "Same-origin loopback HTTP SVG resources. At DPR 1, compare all 1,024 RGBA channels of each 16 by 16 live DOM screenshot to capture.toImageData(). Native screenshots before and after export are byte-identical and the native RGBA sample agrees between builds. Original captured markup remains unchanged.",
+  "scope": "Literal percent signs in SVG definition IDs. Valid UTF-8 escapes decode once. Local and external reference bases and native paint scopes are retained.",
+  "inputFragments": {
+    "malformed-fragment-escape": "#literal%QZ",
+    "trailing-percent-fragment": "#literal%",
+    "encoded-percent-control": "#literal%25",
+    "mixed-escapes": "#mixed-%C3%A9%QZ%2Fready",
+    "single-decode": "#one%2525-pass",
+    "local-percent-fragment": "#literal%QZ with the definition outside the capture root",
+    "external-percent-paint": "External use of a shape with fill=\"url(#paint%QZ) orange\"",
+    "invalid-utf8-byte": "#byte%FF with competing IDs byteÿ, byte�, byte%FF"
+  },
+  "differenceOrder": [
+    "baseRGBAChannels",
+    "candidateRGBAChannels"
+  ],
+  "nativeComparisons": 57,
+  "fixedComparisons": 14,
+  "regressions": 0,
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "differences": {
+        "external-query": [0, 0],
+        "legacy-query": [0, 0],
+        "html-base-fragment": [0, 0],
+        "html-base-legacy-fragment": [0, 0],
+        "xml-base-use": [0, 0],
+        "xml-base-svg": [0, 0],
+        "nested-xml-base-use": [0, 0],
+        "nested-local-control": [0, 0],
+        "html-base-css-fragment": [0, 0],
+        "xml-base-css-fragment": [0, 0],
+        "encoded-fragment": [0, 0],
+        "malformed-fragment-escape": [768, 0],
+        "trailing-percent-fragment": [768, 0],
+        "encoded-percent-control": [0, 0],
+        "mixed-escapes": [768, 0],
+        "invalid-utf8-byte": [768, 768],
+        "single-decode": [0, 0],
+        "local-percent-fragment": [512, 0],
+        "external-percent-paint": [512, 0]
+      },
+      "nativeInvalidUTF8RGBA": [
+        128,
+        0,
+        128,
+        255
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "differences": {
+        "external-query": [0, 0],
+        "legacy-query": [0, 0],
+        "html-base-fragment": [0, 0],
+        "html-base-legacy-fragment": [0, 0],
+        "xml-base-use": [0, 0],
+        "xml-base-svg": [0, 0],
+        "nested-xml-base-use": [0, 0],
+        "nested-local-control": [0, 0],
+        "html-base-css-fragment": [0, 0],
+        "xml-base-css-fragment": [0, 0],
+        "encoded-fragment": [0, 0],
+        "malformed-fragment-escape": [768, 0],
+        "trailing-percent-fragment": [768, 0],
+        "encoded-percent-control": [0, 0],
+        "mixed-escapes": [768, 0],
+        "invalid-utf8-byte": [256, 256],
+        "single-decode": [0, 0],
+        "local-percent-fragment": [512, 0],
+        "external-percent-paint": [512, 0]
+      },
+      "nativeInvalidUTF8RGBA": [
+        255,
+        0,
+        255,
+        255
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "differences": {
+        "external-query": [0, 0],
+        "legacy-query": [0, 0],
+        "html-base-fragment": [0, 0],
+        "html-base-legacy-fragment": [0, 0],
+        "xml-base-use": [0, 0],
+        "xml-base-svg": [0, 0],
+        "nested-xml-base-use": [0, 0],
+        "nested-local-control": [0, 0],
+        "html-base-css-fragment": [0, 0],
+        "xml-base-css-fragment": [0, 0],
+        "encoded-fragment": [0, 0],
+        "malformed-fragment-escape": [768, 0],
+        "trailing-percent-fragment": [768, 0],
+        "encoded-percent-control": [0, 0],
+        "mixed-escapes": [768, 0],
+        "invalid-utf8-byte": [256, 256],
+        "single-decode": [0, 0],
+        "local-percent-fragment": [512, 0],
+        "external-percent-paint": [0, 0]
+      },
+      "nativeInvalidUTF8RGBA": [
+        255,
+        0,
+        255,
+        255
+      ]
+    }
+  ],
+  "sourceTests": {
+    "entries": [
+      "svg-dependencies.test.ts",
+      "svg-use.test.ts",
+      "svg-fragment-paint.test.ts"
+    ],
+    "passed": 201
+  },
+  "packageTests": {
+    "entries": [
+      "SVG dependency graphs and reference precedence",
+      "external SVG fragments preserve native paint scope"
+    ],
+    "formats": [
+      "ESM",
+      "UMD"
+    ],
+    "passed": 6
+  },
+  "remaining": "The intentionally invalid UTF-8 byte resolves to a different native ID in Chromium versus Firefox and WebKit. Dynamic instance history and real iPhone verification remain separate."
+}

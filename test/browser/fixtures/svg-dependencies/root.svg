@@ -15,6 +15,8 @@
     <symbol id="cycle" viewBox="0 0 20 20"><rect width="20" height="20" fill="url(#cycle-a) red"/></symbol>
     <symbol id="image" viewBox="0 0 20 20" xml:base="assets/"><image href="tile.svg" width="20" height="20"/></symbol>
     <symbol id="cross" viewBox="0 0 20 20"><use href="./alternate.svg#icon" width="20" height="20"/></symbol>
+    <rect id="literal%" width="20" height="20" fill="green"/>
+    <rect id="mixed-é%QZ/ready" width="20" height="20" fill="red"/>
     <g id="outer"><rect id="child" width="20" height="20" fill="green"/></g>
   </defs>
   <symbol id="icon" viewBox="0 0 20 20"><use href="#nested" width="20" height="20"/></symbol>

@@ -465,16 +465,17 @@
       "reviewedHead": "225e357cd971880c36542279960876d30d1651ae",
       "observedState": "open",
       "requirement": "外部 SVG use 的引用可以导出",
-      "disposition": "基础与传递属性依赖已由 #627 覆盖；本候选补齐变换阶段",
+      "disposition": "基础与传递属性依赖已由 #627 覆盖，变换阶段和含字面百分号的片段已补齐",
       "evidence": [
         "test/browser-unit/svg-dependencies.test.ts",
         "test/browser-unit/transformed-svg.test.ts",
         "docs/evidence/svg-reference-dependencies.json",
         "docs/evidence/pr427-inherited-relative-paint-89d.json",
         "docs/evidence/pr427-674-combined-e99a.json",
-        "docs/evidence/pr427-inherited-paint-bd74405.json"
+        "docs/evidence/pr427-inherited-paint-bd74405.json",
+        "docs/evidence/pr427-literal-percent-fragment-a537c01.json"
       ],
-      "remainingBoundary": "跟随当前浏览器页面外观。静态继承的 HTTP 原生对照已经通过三引擎，桌面 WebKit 的无效点击时序已对应原生绘制。有效事件、原实例回退和当前构建真机仍待验。",
+      "remainingBoundary": "跟随当前浏览器页面外观。静态继承的 HTTP 原生对照已经通过三引擎，桌面 WebKit 的无效点击时序已对应原生绘制。无效 UTF-8 的浏览器间原生匹配差异、有效事件、原实例回退和当前构建真机仍待验。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -979,6 +980,7 @@
       "decisionEvidence": "docs/evidence/svg-native-page-contract.json",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "staticInheritance": "docs/evidence/pr427-inherited-paint-bd74405.json",
+      "literalPercentFragments": "docs/evidence/pr427-literal-percent-fragment-a537c01.json",
       "desktopClickTiming": "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
       "isolatedClickAndFirefoxPair": "docs/evidence/pr427-webkit-isolated-click-ce4abb9.json",
       "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json"

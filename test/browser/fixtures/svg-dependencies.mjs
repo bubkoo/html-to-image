@@ -225,6 +225,18 @@ export async function checkSVGDependencies({ createRenderer }) {
       cycleXML.querySelectorAll('linearGradient').length === 2,
       'Dependency cycle duplicated definitions',
     )
+
+    requests.length = 0
+    select('literal%', 'root.svg#mixed-%C3%A9%QZ%2Fready')
+    image = await renderer.toImageData(root)
+    assert(
+      pixel(image, 10) === '0,128,0,255' && pixel(image, 30) === '255,0,0,255',
+      'Literal percent signs dropped external SVG fragments',
+    )
+    assert(
+      requests.length === 1,
+      'Escaped fragments refetched the same SVG resource',
+    )
     return {
       nested: true,
       collision: true,
