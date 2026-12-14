@@ -1,0 +1,34 @@
+{
+  "issue": 659,
+  "before": {
+    "head": "4169f04eaeb82ce27b754daca44abdfc23f15bfd",
+    "umdSHA256": "d7a7792c5b63aa3e47718f648dd2322e7061eb0ebc5f8ff696c215002b015f3f"
+  },
+  "after": {
+    "head": "3d17ad66d5e9e5ad86b1081043c9d544b8c845f9",
+    "sourceTree": "193199e18fa8f4199f1d42624470e838b2433922",
+    "umdSHA256": "afd64e130c5c359d2302a9bdd52ab78ef3d4d4eae9ec517a5f95027a71290daa"
+  },
+  "scope": {
+    "eligible": "The existing retained-sheet, unchanged-flow and no-clone-hook checks qualify the source. Every inset mapping consistent with its computed style must yield the same final physical edge and priority edits.",
+    "positiveControl": "Left, right and inline-start all resolve to 24px. Every possible mapping clears the same old physical properties.",
+    "priorityControl": "Adding importance to inline-start changes the priority of a different physical edge under each mapping. The prior fallback preserves its shifted reference.",
+    "physicalDevice": "SafariDriver found the USB iPhone but did not establish a session for this candidate. Its four new device cases have not run."
+  },
+  "regression": {
+    "engines": ["Chromium", "Firefox", "WebKit"],
+    "formats": ["ESM", "UMD"],
+    "baselineSource": {"failed": 3, "passedPriorityControl": 3},
+    "baselinePackage": {"failed": 6, "passedPriorityControl": 6, "differentRGBAChannelsPerFailure": 24301},
+    "candidateSource": {"passed": 411},
+    "candidatePackage": {"passed": 258, "differentRGBAChannelsPerQualifiedCase": 0},
+    "changedProductionLines": {"covered": 35, "measured": 35},
+    "installedPackageSmoke": "ESM, CJS, UMD and TypeScript 4.9 and current declarations passed"
+  },
+  "rawReceiptsSHA256": {
+    "baseline-source.log": "79e85f9ea4d07a88d11518d1a87a450c9cb8cdc5257c24c30461c276d581bf80",
+    "baseline-package.log": "f7bda7a73805f3735f4aa809ab24b9446a01cd7640499a9882033cabf8e6c2d7",
+    "source-coverage.log": "c0c22b580982b050232bb6a1ddfb891c434df164917e6c6d5eba8b2f67ce9281",
+    "package.log": "08b501f2f50b1226b75a1ee1c5a4b7ea6519933c5b8861955194aeb070c32105"
+  }
+}
