@@ -309,9 +309,10 @@
         "docs/evidence/pr504-responsive-selection/webkit-fractional-origin.json",
         "docs/evidence/pr504-responsive-selection/webkit-scrolled-phase-088b0a8.json",
         "docs/evidence/pr504-sampling-d5fc4a0.json",
-        "docs/evidence/pr504-unit-art-direction-120f602.json"
+        "docs/evidence/pr504-unit-art-direction-120f602.json",
+        "docs/evidence/pr504-fixed-sizes-9a79c14.json"
       ],
-      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。WebKit 单图采样可对齐，重新插入完整 SVG 树后仍有有色背景、叠放和作者定位差异。 固定盒单一 1x 的 none/scale-down 选图已通过三引擎对照，五项真机离线用例待验。",
+      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。WebKit 单图采样可对齐，重新插入完整 SVG 树后仍有有色背景、叠放和作者定位差异。 固定盒单一 1x 的 none/scale-down 选图已通过三引擎对照，明确固定 sizes 的单位密度宽度描述符也保留原页选图。桌面 DPR3 与直接 src 的导出逐像素相同，真机离线用例待验。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -394,9 +395,10 @@
         "docs/evidence/pr451-paused-native-video-dpr2.json",
         "docs/evidence/pr451-firefox-paused-frame.json",
         "docs/evidence/pr451-webkit-fractional-root-088b0a8.json",
-        "docs/evidence/pr451-webkit-edge-compositing-ce4abb9.json"
+        "docs/evidence/pr451-webkit-edge-compositing-ce4abb9.json",
+        "docs/evidence/pr451-webkit-live-frame-9a79c14.json"
       ],
-      "remainingBoundary": "Mac WebKit DPR2 的方角暂停视频现已覆盖根与视频分数偏移相消的场景。macOS Firefox 157 前台同设备网格的圆角、回调定位与近等比含留白暂停视频已对照。未对齐的 WebKit 视频边缘、分数圆角合成、流媒体和当前真机仍待验。",
+      "remainingBoundary": "Mac WebKit DPR2 的方角暂停视频现已覆盖根与视频分数偏移相消的场景。macOS Firefox 157 前台同设备网格的圆角、回调定位与近等比含留白暂停视频已对照。Mac WebKit DPR2 对齐方角流视频已验证播放、暂停、根相位及捕获后源流推进。未对齐的 WebKit 视频边缘、分数圆角合成和当前真机仍待验。",
       "desktopNativeVideoRaster": {
         "head": "edb3a2203a6620ce84a32a598cae39a1499b23b8",
         "base": "d1a533429913aa8a18ee23dc690ec43f1625b0c1",
@@ -527,9 +529,11 @@
         "docs/evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json",
         "docs/evidence/pr345-chromium-rounded-d5fc4a0.json",
         "docs/evidence/pr408-webkit-horizontal-only-viewport-272b310.json",
-        "docs/evidence/pr408-webkit-double-horizontal-c2e0806.json"
+        "docs/evidence/pr408-webkit-double-horizontal-c2e0806.json",
+        "docs/evidence/pr408-webkit-mixed-horizontal-9a79c14.json",
+        "docs/evidence/pr408-webkit-mixed-both-axes-939cc84.json"
       ],
-      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。Mac WebKit 无横向滚动范围的单侧和双侧留槽已通过，同方向且仅横轴占用时，单侧与双侧设置也通过。存在横向滚动范围的反向布局待验。Chromium 圆角在 SVG 图像绘制阶段已有 54 个 RGB 通道差异，原生活动滑块仍缺绘制信号。",
+      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。Mac WebKit 无横向滚动范围的单侧和双侧留槽已通过，同方向且仅横轴占用时，单侧与双侧设置也通过。反向纯横轴四组以及反向双轴十二组的原生内容逐通道一致。Chromium 圆角在 SVG 图像绘制阶段已有 54 个 RGB 通道差异，原生活动滑块仍缺绘制信号。",
       "relatedIssues": [
         81,
         345
@@ -998,7 +1002,9 @@
         "docs/evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json",
         "docs/evidence/pr345-chromium-rounded-d5fc4a0.json",
         "docs/evidence/pr408-webkit-horizontal-only-viewport-272b310.json",
-        "docs/evidence/pr408-webkit-double-horizontal-c2e0806.json"
+        "docs/evidence/pr408-webkit-double-horizontal-c2e0806.json",
+        "docs/evidence/pr408-webkit-mixed-horizontal-9a79c14.json",
+        "docs/evidence/pr408-webkit-mixed-both-axes-939cc84.json"
       ],
       "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
@@ -1429,6 +1435,19 @@
   },
   "latestNativePartContextEvidence": "docs/evidence/native-part-context-followup.json",
   "latestRootOriginNestedOwnerEvidence": "docs/evidence/root-origin-nested-owner.json",
+  "latestRootOriginInsetEvidence": {
+    "sourceCommit": "9a79c146b8525c000468878a3dcee8690f6b6037",
+    "nativeComparisonEngines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "remaining": "Identify captured source inset rules and retain explicit later declarations through the full CSS cascade.",
+    "evidence": [
+      "docs/evidence/root659-positioned-root-inset-9a79c14.json",
+      "docs/evidence/root659-inset-cascade-9a79c14.json"
+    ]
+  },
   "latestIndependentFixes20261125": {
     "sourceBase": "f8d1c4b1abb7decf143fdf418ad08fa8b22bd309",
     "cancellation": {
@@ -2058,5 +2077,37 @@
         "smoke-dde62a9.log": "13f94a8e66d003cbb5244ff6349a2baf3ae3629b797d2d2b44fec55cf0cbe063"
       }
     }
+  },
+  "desktopStreamVideoFrameFollowup": {
+    "sourceCommit": "6bbfb5fe356ea72c6a0fdf4b97c24ad9e01bc444",
+    "sourceTree": "ab20f8b231da6cb790c4748c4e501eba38258550",
+    "nativeExactCases": 4,
+    "stablePairedSourceRepeats": 4,
+    "evidence": "docs/evidence/pr451-webkit-live-frame-9a79c14.json"
+  },
+  "desktopMixedDirectionViewportFollowup": {
+    "horizontalSourceCommit": "939cc8481ed5da9b3e01c592c3b79cfce4274491",
+    "bothAxesSourceCommit": "9227eb34337756e53b827806c321bff95d2c4569",
+    "nativeExactCases": {
+      "horizontal": 4,
+      "bothAxes": 12
+    },
+    "evidence": [
+      "docs/evidence/pr408-webkit-mixed-horizontal-9a79c14.json",
+      "docs/evidence/pr408-webkit-mixed-both-axes-939cc84.json"
+    ]
+  },
+  "fixedSizesArtDirectionFollowup": {
+    "integratedSourceCommit": "dd134fb0dede65b132331ef659a0a7a3fba43f1a",
+    "comparedCandidate": "b6b823ac9a71195c507bf336ffa6684c8bff954e",
+    "physicalDeviceCasesPrepared": 3,
+    "physicalDeviceCasesRun": 0,
+    "evidence": "docs/evidence/pr504-fixed-sizes-9a79c14.json"
+  },
+  "firefoxSvgOwnerChildCollectionFollowup": {
+    "sourceCommit": "9a79c146b8525c000468878a3dcee8690f6b6037",
+    "verifiedChildRequests": 24,
+    "failureReproduced": false,
+    "evidence": "docs/evidence/firefox-svg-owner-ack-9a79c14.json"
   }
 }

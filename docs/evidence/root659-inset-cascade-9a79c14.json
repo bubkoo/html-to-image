@@ -1,0 +1,170 @@
+{
+  "revision": "9a79c146b8525c000468878a3dcee8690f6b6037",
+  "scope": "Local candidates exercised through capture options onCloneNode at the same stage as the existing root normalization, before style and onClone. No production changes.",
+  "umdSha256": "90f1dfce2599f4128700f05f152ed9c3d9a5e1a6dc131b63773739837bc8785c",
+  "browsers": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "candidateResultsSameInAllEngines": {
+    "author-clone-inline-same-source": {
+      "stock": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 0
+      },
+      "remove": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 0
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 136856
+      }
+    },
+    "author-clone-new-important-rule": {
+      "stock": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 0
+      },
+      "remove": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 0
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 136856
+      }
+    },
+    "author-color-only-retained-source": {
+      "stock": {
+        "nativeDifferentChannels": 143932,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 143932
+      },
+      "remove": {
+        "nativeDifferentChannels": 143932,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 143932
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 143932,
+        "contractDifferentChannels": 0
+      }
+    },
+    "author-style-right-bottom": {
+      "stock": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 0
+      },
+      "remove": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 0
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 136856
+      }
+    },
+    "both-sides-auto-size": {
+      "stock": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 136856
+      },
+      "remove": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 0
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 0
+      }
+    },
+    "direct": {
+      "stock": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 136856
+      },
+      "remove": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 0
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 0
+      }
+    },
+    "retained-child-rule": {
+      "stock": {
+        "nativeDifferentChannels": 137552,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 137552
+      },
+      "remove": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 137552,
+        "contractDifferentChannels": 0
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 137552,
+        "contractDifferentChannels": 0
+      }
+    },
+    "retained-source-important": {
+      "stock": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 136856
+      },
+      "remove": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 136856
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 0
+      }
+    },
+    "vertical-logical-auto-size": {
+      "stock": {
+        "nativeDifferentChannels": 136856,
+        "shiftedNativeDifferentChannels": 0,
+        "contractDifferentChannels": 136856
+      },
+      "remove": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 0
+      },
+      "auto-important": {
+        "nativeDifferentChannels": 0,
+        "shiftedNativeDifferentChannels": 136856,
+        "contractDifferentChannels": 0
+      }
+    }
+  },
+  "missingConstraint": "Identify which effect comes from a retained original CSS declaration and which effect comes from later options or clone edits, preserving native cascade, logical mapping, and the root containing block.",
+  "inputsSha256": {
+    "probe.cjs": "01f25703914939ef3ca14800184e8057369236505429141b61ee216a16544bd5",
+    "probe.log": "e1d9132ef66c3317941c2af736ed83c7a44d90ef591971556b418d37fa1c77df"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "base": "9a79c146b8525c000468878a3dcee8690f6b6037",
+  "current": "8b524edf653527f65aecc6f1051b86dbde62c34b",
+  "nativeEngine": "27.2",
+  "dpr": 2,
+  "sameNativeInput": true,
+  "rows": [
+    {
+      "name": "stream-active",
+      "nativeDifference": 0,
+      "replayDifference": 17501,
+      "nativeReplayDifference": 17501,
+      "unchanged": true,
+      "unchangedMedia": true,
+      "advanced": false,
+      "fullFrame": true,
+      "insetsPreserved": true,
+      "publicGeometry": [
+        "0 0 240 170",
+        "131.5px",
+        "83% 19%"
+      ]
+    },
+    {
+      "name": "stream-paused",
+      "nativeDifference": 0,
+      "replayDifference": 14932,
+      "nativeReplayDifference": 14932,
+      "unchanged": true,
+      "unchangedMedia": true,
+      "advanced": false,
+      "fullFrame": true,
+      "insetsPreserved": true,
+      "publicGeometry": [
+        "0 0 240 170",
+        "131.5px",
+        "83% 19%"
+      ]
+    },
+    {
+      "name": "stream-fractional-root",
+      "nativeDifference": 0,
+      "replayDifference": 16921,
+      "nativeReplayDifference": 16921,
+      "unchanged": true,
+      "unchangedMedia": true,
+      "advanced": false,
+      "fullFrame": true,
+      "insetsPreserved": true,
+      "publicGeometry": [
+        "0 0 240 170",
+        "131.5px",
+        "83% 19%"
+      ]
+    },
+    {
+      "name": "stream-advance",
+      "nativeDifference": 0,
+      "replayDifference": 18237,
+      "nativeReplayDifference": 18237,
+      "unchanged": true,
+      "unchangedMedia": true,
+      "advanced": true,
+      "fullFrame": true,
+      "insetsPreserved": true,
+      "publicGeometry": [
+        "0 0 240 170",
+        "131.5px",
+        "83% 19%"
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "channels": 17501,
+      "publicSVGIdentical": true
+    },
+    {
+      "channels": 14932,
+      "publicSVGIdentical": true
+    },
+    {
+      "channels": 16921,
+      "publicSVGIdentical": true
+    },
+    {
+      "channels": 18237,
+      "publicSVGIdentical": true
+    }
+  ],
+  "draws": [
+    [
+      0,
+      395,
+      263
+    ],
+    [
+      0,
+      96,
+      54
+    ],
+    [
+      1,
+      395,
+      263
+    ],
+    [
+      1,
+      96,
+      54
+    ],
+    [
+      2,
+      395,
+      263
+    ],
+    [
+      2,
+      96,
+      54
+    ],
+    [
+      3,
+      395,
+      263
+    ],
+    [
+      3,
+      96,
+      54
+    ]
+  ],
+  "snapshotCount": 4,
+  "allClosed": true,
+  "screenshots": [
+    "fdacf0aec69c73724a3f13ad53db2c4308f03eb261faf449ecff5364cef8657a",
+    "1e8ddc0bb41841dcf9adbd1b5da5a44634b0583cd1161ff53ba941943d132a40",
+    "2c85d2bdf1f18f376e1029fe86bb327df2f986348ff1c74f2a7fab7c0dbbb5f1",
+    "0f29dfd3d38439eb0d6c1e96f241a8125ca9f9fe12343f3b50be1821f297c407"
+  ],
+  "integratedSourceCommit": "6bbfb5fe356ea72c6a0fdf4b97c24ad9e01bc444",
+  "integratedSourceTree": "ab20f8b231da6cb790c4748c4e501eba38258550",
+  "stableRepeats": 4,
+  "fixtureSHA256": "8d4672f2329f215d9c34c99f0ca5ef9b8cce30825840d93b068781f640c57166",
+  "standaloneSourceReceiptSHA256": "94fca7a6b01b0646d2dfeffbdacc7974edc2e5f352a0321ed8063e23ef5fd4ba",
+  "integratedBundleSHA256": "4e76bf2065e65d958b1233c4fcf78f129aa9ad15a1bdc9f7310ed5530c255024",
+  "limits": "Square-corner Mac WebKit DPR2 alignment and qualified inline media painting. Author clone overrides, fractional physical edges and other platforms retain the tested fallback conditions."
+}

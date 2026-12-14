@@ -1,0 +1,936 @@
+{
+  "issues": [
+    81,
+    345
+  ],
+  "prs": [
+    376,
+    408
+  ],
+  "scope": "Top-level Mac WebKit 27.2 classic scrollbars in both axes, stable or stable both-edges gutter, opposite root and body directions, ordinary capture geometry. The measured viewport keeps using the root direction. Existing geometry reconstruction needs no direction-specific adjustment for these captures.",
+  "engine": "27.2",
+  "baseline": {
+    "head": "939cc8481ed5da9b3e01c592c3b79cfce4274491",
+    "sourceTree": "a5efd10f9be4e1c19cb542fa9fcaa018d8e9f246",
+    "umdSHA256": "340580cfc56cb7c820b394b91b9bf7d01c2b13223189f348145ed7cf4e17da2c"
+  },
+  "candidate": {
+    "head": "9227eb34337756e53b827806c321bff95d2c4569",
+    "sourceTree": "e9e9f8fa9bce9715aee3da73bbc943dcd6c0ddf1",
+    "umdSHA256": "60429d4e6a120f12cba97625f41fbdf9956cb7b0d27350c63ff5c17cc089bbd0"
+  },
+  "checks": {
+    "baselineSourceFailed": 12,
+    "baselineSourceControlsPassed": 50,
+    "baselinePackageFailed": 8,
+    "baselinePackageControlsPassed": 48,
+    "failure": "Baseline exports were 220×112 or 230×112 instead of 240×120.",
+    "sourcePassed": 62,
+    "sourceSkipped": 15,
+    "packagePassed": 56,
+    "static": [
+      "affected-file eslint",
+      "browser test TypeScript",
+      "ESM/CJS/UMD build",
+      "git diff --check"
+    ]
+  },
+  "native": "Source-page PNGs matched before and after capture and across the exact baseline and candidate UMDs. DOM, scroll and geometry remained equal with no source mutation records.",
+  "mixedTwoAxisVisibleContent": [
+    {
+      "case": "double-both-opposite-grid",
+      "rootDirection": "ltr",
+      "bodyDirection": "rtl",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          220,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          206,
+          320
+        ],
+        "main": [
+          7,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        45,
+        55
+      ],
+      "baselineExport": [
+        220,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 20241,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "729474165efe8c0b3c5c2c49c8bc0e65c1e8e317ceb0b0ea580c686eefbbf683"
+    },
+    {
+      "case": "double-both-opposite-grid",
+      "rootDirection": "rtl",
+      "bodyDirection": "ltr",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          220,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          206,
+          320
+        ],
+        "main": [
+          -237,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        -45,
+        55
+      ],
+      "baselineExport": [
+        220,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 14070,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "ac76925e5845eee0273b861044ac7f62a039733a8d1ee03a2315d46f83b20bb0"
+    },
+    {
+      "case": "double-both-opposite-grid-end",
+      "rootDirection": "ltr",
+      "bodyDirection": "rtl",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          220,
+          334
+        ],
+        "body": [
+          11,
+          7,
+          206,
+          320
+        ],
+        "main": [
+          11,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          461,
+          334
+        ]
+      },
+      "scroll": [
+        241,
+        222
+      ],
+      "baselineExport": [
+        220,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 19077,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "925867a906ac9a5ce6685c5513ab9429be5faaf2733a25ce169d6aecfa2da2e2"
+    },
+    {
+      "case": "double-both-opposite-grid-end",
+      "rootDirection": "rtl",
+      "bodyDirection": "ltr",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          220,
+          334
+        ],
+        "body": [
+          11,
+          7,
+          206,
+          320
+        ],
+        "main": [
+          -233,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          453,
+          334
+        ]
+      },
+      "scroll": [
+        -233,
+        222
+      ],
+      "baselineExport": [
+        220,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 19032,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "925867a906ac9a5ce6685c5513ab9429be5faaf2733a25ce169d6aecfa2da2e2"
+    },
+    {
+      "case": "double-both-opposite-flex-body",
+      "rootDirection": "ltr",
+      "bodyDirection": "rtl",
+      "bodyOverflow": [
+        "auto",
+        "auto"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          220,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          206,
+          320
+        ],
+        "main": [
+          7,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        45,
+        55
+      ],
+      "baselineExport": [
+        220,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 33992,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "729474165efe8c0b3c5c2c49c8bc0e65c1e8e317ceb0b0ea580c686eefbbf683"
+    },
+    {
+      "case": "double-both-opposite-flex-body",
+      "rootDirection": "rtl",
+      "bodyDirection": "ltr",
+      "bodyOverflow": [
+        "auto",
+        "auto"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          220,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          206,
+          320
+        ],
+        "main": [
+          -237,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        -45,
+        55
+      ],
+      "baselineExport": [
+        220,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 33992,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "ac76925e5845eee0273b861044ac7f62a039733a8d1ee03a2315d46f83b20bb0"
+    },
+    {
+      "case": "single-both-opposite-flex",
+      "rootDirection": "ltr",
+      "bodyDirection": "rtl",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          216,
+          320
+        ],
+        "main": [
+          7,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          230,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        45,
+        55
+      ],
+      "baselineExport": [
+        230,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 14655,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "aa15b9494ea830f2e79d191b3ebbc6d4b4ec5892998113b30133ca7ee8f1e670"
+    },
+    {
+      "case": "single-both-opposite-flex",
+      "rootDirection": "rtl",
+      "bodyDirection": "ltr",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          216,
+          320
+        ],
+        "main": [
+          -227,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          230,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        -45,
+        55
+      ],
+      "baselineExport": [
+        230,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 14610,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "64ac9137b89e83a6b310dc0e4ce694d2178caf280a2cc0d69a0944ad12532763"
+    },
+    {
+      "case": "single-both-opposite-grid-end",
+      "rootDirection": "ltr",
+      "bodyDirection": "rtl",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "body": [
+          11,
+          7,
+          216,
+          320
+        ],
+        "main": [
+          11,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          230,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          461,
+          334
+        ]
+      },
+      "scroll": [
+        231,
+        222
+      ],
+      "baselineExport": [
+        230,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 19827,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "58a929d756e28eb4d17f1f78fa7a7e8c9fe81fc4008e129a14595754e7b666ec"
+    },
+    {
+      "case": "single-both-opposite-grid-end",
+      "rootDirection": "rtl",
+      "bodyDirection": "ltr",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "body": [
+          11,
+          7,
+          216,
+          320
+        ],
+        "main": [
+          -223,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          230,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          453,
+          334
+        ]
+      },
+      "scroll": [
+        -223,
+        222
+      ],
+      "baselineExport": [
+        230,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 19782,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "333cb8cc00bb70ce6c0a43b96eac0ea6769b2a86ff26dd15ea5f388ac633a46c"
+    },
+    {
+      "case": "single-both-opposite-flex-body",
+      "rootDirection": "ltr",
+      "bodyDirection": "rtl",
+      "bodyOverflow": [
+        "auto",
+        "auto"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          216,
+          320
+        ],
+        "main": [
+          7,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          230,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        45,
+        55
+      ],
+      "baselineExport": [
+        230,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 34812,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "aa15b9494ea830f2e79d191b3ebbc6d4b4ec5892998113b30133ca7ee8f1e670"
+    },
+    {
+      "case": "single-both-opposite-flex-body",
+      "rootDirection": "rtl",
+      "bodyDirection": "ltr",
+      "bodyOverflow": [
+        "auto",
+        "auto"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          216,
+          320
+        ],
+        "main": [
+          -227,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          230,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        -45,
+        55
+      ],
+      "baselineExport": [
+        230,
+        112
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 34770,
+      "candidateVisibleDifferentChannels": 0,
+      "nativePNGSHA256": "64ac9137b89e83a6b310dc0e4ce694d2178caf280a2cc0d69a0944ad12532763"
+    }
+  ],
+  "byteIdenticalSameDirectionControls": [
+    {
+      "case": "double-both",
+      "rootDirection": "ltr",
+      "bodyDirection": "ltr",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          220,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          206,
+          320
+        ],
+        "main": [
+          7,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        45,
+        55
+      ],
+      "baselineExport": [
+        240,
+        120
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 0,
+      "candidateVisibleDifferentChannels": 0,
+      "sharedExportPNGSHA256": "9d43471c93bdbcbf9db90b0643fd6b3e7af3bcf321209d5cfbced311fc16aad3"
+    },
+    {
+      "case": "double-both",
+      "rootDirection": "rtl",
+      "bodyDirection": "rtl",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          220,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          206,
+          320
+        ],
+        "main": [
+          -237,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          220,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        -45,
+        55
+      ],
+      "baselineExport": [
+        240,
+        120
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 0,
+      "candidateVisibleDifferentChannels": 0,
+      "sharedExportPNGSHA256": "c25fe060228c926aee4b3716e960eaa488b3590fb0b5fe54c8ab04b671e6ac59"
+    },
+    {
+      "case": "single-both",
+      "rootDirection": "ltr",
+      "bodyDirection": "ltr",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          216,
+          320
+        ],
+        "main": [
+          7,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          230,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        45,
+        55
+      ],
+      "baselineExport": [
+        240,
+        120
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 0,
+      "candidateVisibleDifferentChannels": 0,
+      "sharedExportPNGSHA256": "8d3fd1cad64ed90af0192e3e5c6a6ff9d678399ad31af82bd8e42ff55651dea3"
+    },
+    {
+      "case": "single-both",
+      "rootDirection": "rtl",
+      "bodyDirection": "rtl",
+      "bodyOverflow": [
+        "visible",
+        "visible"
+      ],
+      "initial": {
+        "root": [
+          0,
+          0,
+          230,
+          334
+        ],
+        "body": [
+          7,
+          7,
+          216,
+          320
+        ],
+        "main": [
+          -227,
+          7,
+          450,
+          320
+        ],
+        "client": [
+          230,
+          112,
+          0,
+          0
+        ],
+        "scrollSize": [
+          457,
+          334
+        ]
+      },
+      "scroll": [
+        -45,
+        55
+      ],
+      "baselineExport": [
+        240,
+        120
+      ],
+      "candidateExport": [
+        240,
+        120
+      ],
+      "baselineVisibleDifferentChannels": 0,
+      "candidateVisibleDifferentChannels": 0,
+      "sharedExportPNGSHA256": "b42aa2f286d0c1d893a6118e632bbfc7982d0fae5ec23b2c4536478c202b56f5"
+    }
+  ],
+  "explicitCloneControls": [
+    {
+      "case": "double-both-opposite-grid",
+      "rootDirection": "ltr",
+      "sharedCallbackPNGSHA256": "a831f76be7f902dbf9094cc4667cea782d3d699f600de1057d086320166ab87b"
+    },
+    {
+      "case": "double-both-opposite-grid",
+      "rootDirection": "rtl",
+      "sharedCallbackPNGSHA256": "9a6464e1398fc3ebcf7581fe86ed297d85533a4b3e9f73f0e379cbaacce03690"
+    },
+    {
+      "case": "single-both-opposite-flex",
+      "rootDirection": "ltr",
+      "sharedCallbackPNGSHA256": "d59cd2daa18f52d3da3c2533907d752a1eed58851bee4c59b6aa00eb53f1b91a"
+    },
+    {
+      "case": "single-both-opposite-flex",
+      "rootDirection": "rtl",
+      "sharedCallbackPNGSHA256": "8910a15b4b0d06fc74d20e5dd9eebb784c562060a02398427600b65c1741c211"
+    }
+  ],
+  "rawReports": {
+    "webkit-baseline-headless/paired-viewport.json": "b1ad3abd7bf6123436491bc9136a5777e9bd6b8c4872817a56e1abd182ba0211",
+    "webkit-candidate-headless/paired-viewport.json": "0c5a6f722e51402f9ef26e1c53d6806a119e8e849e9fe84301684ac5dd7dd017",
+    "single-body-webkit-baseline-headless/paired-viewport.json": "c57c7f3be2aa39afec6475cdd4e7f60017ad505088999902da6b82887bd83c5b",
+    "single-body-webkit-candidate-headless/paired-viewport.json": "e321206cb1d5619de8816b636d8f79602ba03832f21e0fa965157b30b4da1761"
+  },
+  "remaining": "Platform-specific scrollbar appearance and any capture outside the measured geometry require separate evidence."
+}

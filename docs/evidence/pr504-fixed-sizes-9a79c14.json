@@ -1,0 +1,418 @@
+{
+  "issue": 504,
+  "base": "9a79c146b8525c000468878a3dcee8690f6b6037",
+  "candidate": "b6b823ac9a71195c507bf336ffa6684c8bff954e",
+  "baseTree": "514eda7ff51c389ad689748b6443eada41764400",
+  "tree": "f33d59a6d800b4ecc1201d4f710d200edefecdbc",
+  "baselineSourceTree": "f4857595757218cd7079fd37a092bbe9be00b866",
+  "sourceTree": "ac4d9936e83d5009525d2f2c59246d123216eb2a",
+  "baselineBundleSHA256": "90f1dfce2599f4128700f05f152ed9c3d9a5e1a6dc131b63773739837bc8785c",
+  "bundleSHA256": "17b0e727d59cf41eec5a06f0e825e93f13074ca369164b3e1348630a8d28e73c",
+  "engines": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "scope": "A completed responsive selection on the existing fixed image box path can use an embedded src when literal pixel sizes equals the selected width descriptor and each occurrence of the selected URL has unit density. The existing SVG serialization and author-callback guards apply.",
+  "tests": {
+    "source": {
+      "entry": "test/browser-unit/responsive-images.test.ts",
+      "fixture": "test/browser/fixtures/art-directed-images.mjs",
+      "fixtureSHA256": "9f715705b34dabc7c5504c31c0a39d01dbf5932bd0f48cf45f811a99b4210d41",
+      "before": {
+        "filter": "width-",
+        "passed": 15,
+        "failed": 12,
+        "skipped": 99,
+        "failedCasesInEachEngine": [
+          "width-none",
+          "width-scale-down",
+          "width-srcset-only",
+          "width-selected-error"
+        ],
+        "receipt": "source-before.log"
+      },
+      "after": {
+        "passed": 126,
+        "failed": 0,
+        "receipt": "source-after.log"
+      },
+      "passingWidthControlsInEachEngine": [
+        "width-clone-sizes",
+        "width-clone-node-source",
+        "width-image-error-hook",
+        "width-non-unit-density",
+        "width-ambiguous-url"
+      ]
+    },
+    "package": {
+      "entry": "test/browser/package.test.ts",
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "before": {
+        "artDirectionFailed": 6,
+        "receipt": "package-before.log"
+      },
+      "after": {
+        "artDirectionPassed": 6,
+        "responsiveImagePassed": 6,
+        "containedImageGridPassed": {
+          "dpr2": 6,
+          "dpr3": 6
+        },
+        "totalPassed": 24,
+        "failed": 0,
+        "receipt": "package-after.log"
+      }
+    },
+    "build": {
+      "before": {
+        "passed": true,
+        "receipt": "build-before.log"
+      },
+      "after": {
+        "passed": true,
+        "receipt": "build-after.log"
+      }
+    }
+  },
+  "normalEntryBaseline": {
+    "mode": "width-single",
+    "dpr": 1,
+    "widthDescriptor": "24w",
+    "sizes": "24px",
+    "comparison": "Full RGBA from the native screenshot and normal capture. The embedded-src control is a diagnostic edit to the serialized clone.",
+    "results": [
+      {
+        "engine": "chromium",
+        "nativePNGSHA256": "0b46f58032156604eaab7ebfbb0c394240c970f621f1fb1921b4a8f646d7e280",
+        "baselineDifferingPixels": 576,
+        "baselineDifferingChannels": 1152,
+        "baselineCenterRGBA": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "embeddedSelectedSrcDifferingChannels": 0,
+        "embeddedSelectedSrcCenterRGBA": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      {
+        "engine": "firefox",
+        "nativePNGSHA256": "7c7dc132285b1055d4e85769f8d84fe713bc319d930487a2260802042c895d5b",
+        "baselineDifferingPixels": 576,
+        "baselineDifferingChannels": 1152,
+        "baselineCenterRGBA": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "embeddedSelectedSrcDifferingChannels": 0,
+        "embeddedSelectedSrcCenterRGBA": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      {
+        "engine": "webkit",
+        "nativePNGSHA256": "068d74ee5e0f01749df7b6f6381d26ab739c2609b3ef1b36cc02982368ec63dd",
+        "baselineDifferingPixels": 576,
+        "baselineDifferingChannels": 1152,
+        "baselineCenterRGBA": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "embeddedSelectedSrcDifferingChannels": 0,
+        "embeddedSelectedSrcCenterRGBA": [
+          0,
+          0,
+          255,
+          255
+        ]
+      }
+    ],
+    "receipt": "width-probe.json"
+  },
+  "desktopWebKitDPR3": {
+    "engine": "27.2",
+    "dpr": 3,
+    "pixelSize": [
+      180,
+      180
+    ],
+    "modes": [
+      "width-none",
+      "width-scale-down",
+      "width-srcset-only",
+      "none",
+      "scale-down",
+      "srcset-only",
+      "plain-src"
+    ],
+    "commonNativeRGBASHA256": "2d33f7e6e418fa45277f1ee090d8cf3dd75ecedd7ba3c9b74804dde6af60e4ee",
+    "commonExportRGBASHA256": "923f12994312e3a5d020343c7fcc76415bf31727a5a4ea4408f7bb88472eeda1",
+    "nativeBeforeAfterDifferingChannels": 0,
+    "widthToPlainExportDifferingChannels": 0,
+    "nativeToExportDifferingChannelsInEachMode": 12,
+    "differingPixels": [
+      {
+        "x": 62,
+        "y": 60,
+        "live": [
+          0,
+          17,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          15,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 63,
+        "y": 60,
+        "live": [
+          0,
+          6,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          8,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 62,
+        "y": 61,
+        "live": [
+          0,
+          17,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          15,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 63,
+        "y": 61,
+        "live": [
+          0,
+          6,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          8,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 60,
+        "y": 62,
+        "live": [
+          0,
+          17,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          15,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 61,
+        "y": 62,
+        "live": [
+          0,
+          17,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          15,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 62,
+        "y": 62,
+        "live": [
+          0,
+          12,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          10,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 63,
+        "y": 62,
+        "live": [
+          0,
+          4,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          5,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 60,
+        "y": 63,
+        "live": [
+          0,
+          6,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          8,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 61,
+        "y": 63,
+        "live": [
+          0,
+          6,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          8,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 62,
+        "y": 63,
+        "live": [
+          0,
+          4,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          5,
+          255,
+          255
+        ]
+      },
+      {
+        "x": 63,
+        "y": 63,
+        "live": [
+          0,
+          1,
+          255,
+          255
+        ],
+        "capture": [
+          0,
+          3,
+          255,
+          255
+        ]
+      }
+    ],
+    "receipt": "phone/desktop-webkit-equivalent-rgba.json"
+  },
+  "otherDensityControls": {
+    "dpr2Fractional": {
+      "engine": "webkit",
+      "widthDescriptor": "42w",
+      "sizes": "28px",
+      "embeddedSelectedWidthDifferingChannels": 9520,
+      "denseEmbeddedSelectedWidthDifferingChannels": 5546
+    },
+    "completeWidthCandidateSetDPR2DifferingChannels": {
+      "firefox": 8219,
+      "webkit": 8241
+    },
+    "receipt": "width-probe.json"
+  },
+  "device": {
+    "status": "offline adapter prepared; physical run pending",
+    "adapter": "phone/adapter.js",
+    "adapterSHA256": "ac54fd910874d6d2ae59dca383f96e4addce1a694c400c107aca1e9b47c65287",
+    "registrationScript": "phone-width.py",
+    "registrationScriptSHA256": "0755c8aad24e0a83cbcd2bcc3cc529eb0cce0f21994383c3c316e1629fe65948",
+    "fixtureSHA256": "9f715705b34dabc7c5504c31c0a39d01dbf5932bd0f48cf45f811a99b4210d41",
+    "bundleSHA256": "17b0e727d59cf41eec5a06f0e825e93f13074ca369164b3e1348630a8d28e73c",
+    "cases": [
+      "width-none",
+      "width-scale-down",
+      "width-srcset-only"
+    ],
+    "expectedDPR": 3,
+    "expectedSize": [
+      180,
+      180
+    ],
+    "physicalDeviceRun": false,
+    "receipt": "phone/manifest.json"
+  },
+  "rawReceiptSHA256": {
+    "source-before.log": "ca3cf379ee017ee32a8d5fdd53b232e9a34c88d3231803347f4127c7451ba31a",
+    "source-after.log": "941160fecb8fc85f04272d91ddd222bd8e01f200a3f30561d3b6708a588460cf",
+    "package-before.log": "5087b40d51db0f8dd0c40fb83053b7d9e5d874f1aefc95f29929789c6df7c5e1",
+    "package-after.log": "98b42c80e9d34196e57b5dafca45bb74277cf180ffbc03b1431e9991d3842fe8",
+    "build-before.log": "36a972c2c3cc572acbab4d5356f019f5419eac33f84ace2221929fd379d93390",
+    "build-after.log": "e199f1f08bc7b101dfd85068ced6e957e9e68e2f3882639e2157a391741f5840",
+    "pkg-before/.last-run.json": "6f2649f68b048ec0f357aed170af2f1f125cbf410d2457964121dae3397005ef",
+    "pkg-after/.last-run.json": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+    "width-probe.json": "2c86d4b73c5ee66afb1e08a4c801955808377239edc4f1b59e32d68367764a6b",
+    "width-probe.cjs": "0a17930813e7904b658b244735629606d46452767c39c8108ec93f10b270030b",
+    "phone/desktop-webkit-adapter.json": "a5b6079e81a2f8e4fb7b1eda78b04404360a6dcce7266766bb724e0e3ce68c94",
+    "phone/desktop-webkit-equivalent-rgba.json": "9443393cf0bc68cea75928d65c84b5223c29637f921bdfadcf8454f41837bdd5",
+    "phone/compare-equivalent.cjs": "245c4f29826788778c0f3eaa2863ff77f20014def8ffc7d79d75b3df1c10f16a",
+    "phone/manifest.json": "5455ac007af661b25fd39599a189bbe6982c155f3958ab5dfc1bf7ce6f4d8866",
+    "phone/adapter.js": "ac54fd910874d6d2ae59dca383f96e4addce1a694c400c107aca1e9b47c65287",
+    "phone-width.py": "0755c8aad24e0a83cbcd2bcc3cc529eb0cce0f21994383c3c316e1629fe65948"
+  }
+}

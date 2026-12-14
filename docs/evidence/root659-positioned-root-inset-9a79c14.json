@@ -1,0 +1,294 @@
+{
+  "revision": "9a79c146b8525c000468878a3dcee8690f6b6037",
+  "bundle": {
+    "file": "dist/html-to-image.js",
+    "sha256": "90f1dfce2599f4128700f05f152ed9c3d9a5e1a6dc131b63773739837bc8785c"
+  },
+  "browserVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "sourceRootBorderBoxCss": [
+    70,
+    76,
+    160,
+    130
+  ],
+  "inputRootLeftTopCss": [
+    22,
+    24
+  ],
+  "devicePixelRatio": 2,
+  "boundsOrder": [
+    "leftInclusive",
+    "topInclusive",
+    "rightExclusive",
+    "bottomExclusive"
+  ],
+  "differenceDefinition": "Exact 8-bit RGBA channels. The native reference is the target border-box screenshot at the same DPR. The artificial clip is a zero-filled translation of that native reference.",
+  "nativePairVerified": "For both the flat root and the root with an absolute child, moving the root offsets to the authoring parent kept the native viewport position and native cropped RGBA identical on all three engines. The capture root stayed position:absolute.",
+  "identicalResultsAcrossBrowsers": {
+    "plain-root-absolute": {
+      "nativeDifferentChannels": 98752,
+      "nativeDifferentAlphaSamples": 24688,
+      "nativeShiftThenClipDifferentChannels": 0,
+      "nativeChildBounds": null,
+      "exportChildBounds": null,
+      "exportAlphaBounds": [
+        44,
+        48,
+        320,
+        260
+      ],
+      "frozenSvgLiveDifferentChannelsOnSameBackdrop": 0,
+      "frozenSvgLiveRootBox": [
+        22,
+        24,
+        160,
+        130
+      ]
+    },
+    "plain-outer-absolute": {
+      "nativeDifferentChannels": 0,
+      "nativeDifferentAlphaSamples": 0,
+      "nativeShiftThenClipDifferentChannels": 98752,
+      "nativeChildBounds": null,
+      "exportChildBounds": null,
+      "exportAlphaBounds": [
+        0,
+        0,
+        320,
+        260
+      ]
+    },
+    "plain-root-relative": {
+      "nativeDifferentChannels": 98752,
+      "nativeDifferentAlphaSamples": 24688,
+      "nativeShiftThenClipDifferentChannels": 0,
+      "nativeChildBounds": null,
+      "exportChildBounds": null,
+      "exportAlphaBounds": [
+        44,
+        48,
+        320,
+        260
+      ]
+    },
+    "plain-explicit-dimensions": {
+      "nativeDifferentChannels": 98752,
+      "nativeDifferentAlphaSamples": 24688,
+      "nativeShiftThenClipDifferentChannels": 0,
+      "nativeChildBounds": null,
+      "exportChildBounds": null,
+      "exportAlphaBounds": [
+        44,
+        48,
+        320,
+        260
+      ]
+    },
+    "child-root-absolute": {
+      "nativeDifferentChannels": 136856,
+      "nativeDifferentAlphaSamples": 24688,
+      "nativeShiftThenClipDifferentChannels": 0,
+      "nativeChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportChildBounds": [
+        90,
+        118,
+        164,
+        176
+      ],
+      "exportAlphaBounds": [
+        44,
+        48,
+        320,
+        260
+      ],
+      "frozenSvgLiveDifferentChannelsOnSameBackdrop": 0,
+      "frozenSvgLiveRootBox": [
+        22,
+        24,
+        160,
+        130
+      ]
+    },
+    "child-outer-absolute": {
+      "nativeDifferentChannels": 0,
+      "nativeDifferentAlphaSamples": 0,
+      "nativeShiftThenClipDifferentChannels": 136856,
+      "nativeChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportAlphaBounds": [
+        0,
+        0,
+        320,
+        260
+      ]
+    },
+    "child-options-reset-insets": {
+      "nativeDifferentChannels": 0,
+      "nativeDifferentAlphaSamples": 0,
+      "nativeShiftThenClipDifferentChannels": 136856,
+      "nativeChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportAlphaBounds": [
+        0,
+        0,
+        320,
+        260
+      ]
+    },
+    "child-on-clone-reset-insets": {
+      "nativeDifferentChannels": 0,
+      "nativeDifferentAlphaSamples": 0,
+      "nativeShiftThenClipDifferentChannels": 136856,
+      "nativeChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportAlphaBounds": [
+        0,
+        0,
+        320,
+        260
+      ]
+    },
+    "child-options-request-insets": {
+      "nativeDifferentChannels": 136856,
+      "nativeDifferentAlphaSamples": 24688,
+      "nativeShiftThenClipDifferentChannels": 0,
+      "nativeChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportChildBounds": [
+        90,
+        118,
+        164,
+        176
+      ],
+      "exportAlphaBounds": [
+        44,
+        48,
+        320,
+        260
+      ]
+    },
+    "child-on-clone-request-insets": {
+      "nativeDifferentChannels": 136856,
+      "nativeDifferentAlphaSamples": 24688,
+      "nativeShiftThenClipDifferentChannels": 0,
+      "nativeChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportChildBounds": [
+        90,
+        118,
+        164,
+        176
+      ],
+      "exportAlphaBounds": [
+        44,
+        48,
+        320,
+        260
+      ]
+    },
+    "child-on-clone-color-only": {
+      "nativeDifferentChannels": 143932,
+      "nativeDifferentAlphaSamples": 24688,
+      "nativeShiftThenClipDifferentChannels": 0,
+      "nativeChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportChildBounds": [
+        90,
+        118,
+        164,
+        176
+      ],
+      "exportAlphaBounds": [
+        44,
+        48,
+        320,
+        260
+      ]
+    },
+    "child-on-clone-remove-positioning": {
+      "nativeDifferentChannels": 5952,
+      "nativeDifferentAlphaSamples": 0,
+      "nativeShiftThenClipDifferentChannels": 137116,
+      "nativeChildBounds": [
+        46,
+        70,
+        120,
+        128
+      ],
+      "exportChildBounds": [
+        38,
+        62,
+        112,
+        120
+      ],
+      "exportAlphaBounds": [
+        0,
+        0,
+        320,
+        260
+      ]
+    }
+  },
+  "cause": "The frozen CSS keeps the source root positioning and its resolved left/top, and the source box size becomes the root foreignObject viewport at 0,0. Loading that SVG in the document already gives the left/top shift. Canvas rasterization preserves it.",
+  "scope": "This reproduces an authored root inset path in the known root-origin family outside the recorded 39 margin cases. The merged #659 concerns a different input class: callback margin/cascade and active content visibility.",
+  "preservationControls": "Resetting left/top while keeping absolute positioning preserves child geometry. Removing the root positioning changes the child containing block. Explicit offsets via options.style or onClone currently produce intentional translation. A color-only callback leaves the authoring offset in the serialized root.",
+  "rawEvidence": {
+    "meta.json": "e853c7766afc8fc29f8a96e05f8d29578f07cca817395ad1d252a00098871daf",
+    "probe.cjs": "b07a4a62cc9a8698fb51a7a9953dbcc4810ef179626d3c92b3a84c597b6c70aa",
+    "probe.log": "bf2adf8f54f385e89565ca6dd7c328c9a94cd4ddeb9a22ec3fde29c1d14e1141",
+    "check.py": "1291571717641a601e7adf9ce518aea514c63d21e8e77df8cf4a7bdffe2aa37b",
+    "initial-firefox-screenshot-error.log": "086fa8ae3c928a18b9cb395e33df05e8b099bbf12adb22542699c38a8be0ddb9"
+  },
+  "harnessCorrection": "The first Firefox native capture did not support the omitBackground screenshot option. The repeat uses opaque border-box native screenshots and compares the live SVG and export on an identical explicit background. The current browser captures finished in all three engines."
+}
