@@ -1,0 +1,435 @@
+{
+  "issue": 504,
+  "scope": "Fixed HTML image boxes with object-fit none or scale-down. The live selected URL occurs once in the picture source sets, which use static density descriptors or fixed pixel sizes. A replaced source still falls back when its resource is ambiguous or the clone changes the responsive attributes.",
+  "baseline": {
+    "head": "752fb485d5c14b46d633d27d841acd6f33900603",
+    "sourceTree": "9d4316acb3128e94ea996dbdc848d3ced5eb29517",
+    "umdSHA256": "cab77a24cfa2d8317d41513c996f6dfb7b8e4518173eac0f493a9daf9b2a228f"
+  },
+  "candidate": {
+    "embedImagesSourceSHA256": "e2f3e34e77404cfcc4387bfe242ede863189e1099171d7df6ab4b8bfdc164435",
+    "umdSHA256": "ac9e6ba04039199f61a09e301d753acf140df691571c94c025e85c4e5f189d9c"
+  },
+  "proof": {
+    "sourceDevicePixelRatio": 2,
+    "normalizedScreenshotRows": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "cases": [
+          {
+            "mode": "source-density",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "img-density",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "source-width",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "img-width",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "other-source-list",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "duplicate-in-list",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 960,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          },
+          {
+            "mode": "duplicate-across-sources",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 2880,
+            "candidateDifferentRGBA": 2880,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          },
+          {
+            "mode": "author-clone",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 960,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          }
+        ]
+      },
+      {
+        "engine": "firefox",
+        "version": "157.0",
+        "cases": [
+          {
+            "mode": "source-density",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "img-density",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "source-width",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "img-width",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "other-source-list",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 1440,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "duplicate-in-list",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 960,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          },
+          {
+            "mode": "duplicate-across-sources",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 2880,
+            "candidateDifferentRGBA": 2880,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          },
+          {
+            "mode": "author-clone",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 960,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "cases": [
+          {
+            "mode": "source-density",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "img-density",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "source-width",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "img-width",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "other-source-list",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 1440,
+            "candidateDifferentRGBA": 0,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": false
+          },
+          {
+            "mode": "duplicate-in-list",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 960,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          },
+          {
+            "mode": "duplicate-across-sources",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 2880,
+            "candidateDifferentRGBA": 2880,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          },
+          {
+            "mode": "author-clone",
+            "naturalCSSPixels": [
+              20,
+              24
+            ],
+            "baselineDifferentRGBA": 960,
+            "candidateDifferentRGBA": 960,
+            "sourceUnchanged": true,
+            "exportRGBAUnchanged": true
+          }
+        ]
+      }
+    ],
+    "selectedRowsExact": 15,
+    "guardedRowsUnchanged": 9,
+    "sourceSuite": {
+      "baselineFailed": 18,
+      "baselinePassed": 189,
+      "candidatePassed": 207
+    },
+    "builtESMAndUMDSuites": {
+      "baselineFailed": 6,
+      "baselinePassed": 12,
+      "candidatePassed": 18
+    },
+    "hashes": {
+      "nativeReproduction": "4df040e3ef4f12ff5b4853b1a50b913cde3720904a7305e47ef58145e1135ab5",
+      "rawBaseline": "b7ad613344b49d4d8f0dc49a869ff9aba79edfc2fed27609d0922c36f5e4494a",
+      "rawCandidate": "18da61d1c4517c3cd24a58664c49ef864700d522fba36cc45318793638089608"
+    }
+  },
+  "iphone": {
+    "observedUTC": "2026-12-14T08:34:00.625107+00:00",
+    "device": {
+      "browserVersion": "27.2",
+      "platformName": "iOS",
+      "safari:platformVersion": "27.2.1",
+      "safari:useSimulator": false
+    },
+    "transport": "USB SafariDriver, fresh offline documents with exact UMD readback, two stable native crops at each sampling point",
+    "deviceScaleFactor": 3,
+    "bundles": {
+      "stock": {
+        "head": "aab5ca3924780f48bcd40f8e8e8984eac3e043a7",
+        "sourceTree": "9327f8fcb7ea5b03eb5d9ab347fc9a506d5daf50",
+        "umdSHA256": "868de3b0bf98c17b94380b2bcf963d1968d597cfead53ea48b2afd324578d9cf"
+      },
+      "candidate": {
+        "head": "e6acb91bd1afaaab99c6022bbd7fbdbdb9802a4e",
+        "sourceTree": "90a850e7efd318471e226c336c0e49a97a15fb0d",
+        "umdSHA256": "8649db20a0aed7e401070cb5a593b62452bd9ff13b695aeacaec463e3e9268f9"
+      }
+    },
+    "fixtureSHA256": "b68e615d69d7166bab6ddeb3489c3d1d1a2c60301ff0ee589d9ff6a7a115b71b",
+    "rawReportSHA256": "8035f7ec5bd917dfecbfe2fb741dfc5210136db52da5a55def68361e7e776cdb",
+    "cases": [
+      {
+        "mode": "1.5x-source-list",
+        "stock": {
+          "nativeRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b",
+          "rawReceiptSHA256": "9edb21d896902463b5b1e5da0576b0a3cf93181ea8e00bd0119dd4e51eaad4b9",
+          "captureError": "Error: Image could not be loaded"
+        },
+        "candidate": {
+          "nativeRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b",
+          "rawReceiptSHA256": "dcdf2be2d0cc21490e9026a39d2bdbefe41ed550dfd805ada001d447a0c9b47d",
+          "differentRGBAChannels": 0,
+          "nativeHeight": 180,
+          "sourceUnchanged": true,
+          "descriptorPreserved": true,
+          "naturalHeight": 24,
+          "naturalWidth": 20,
+          "nativeWidth": 180,
+          "exportRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b"
+        }
+      },
+      {
+        "mode": "1.5x-fallback-list",
+        "stock": {
+          "nativeRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b",
+          "rawReceiptSHA256": "9c3cc2de6e641e85840791528bce6fc59510cc64172e139ea52c2f0a6f78d618",
+          "captureError": "Error: Image could not be loaded"
+        },
+        "candidate": {
+          "nativeRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b",
+          "rawReceiptSHA256": "5650405f9c51765002471a7dfcbde68dd84fff2c2e8d904a5b0a590028ff26ca",
+          "differentRGBAChannels": 0,
+          "nativeHeight": 180,
+          "sourceUnchanged": true,
+          "descriptorPreserved": true,
+          "naturalHeight": 24,
+          "naturalWidth": 20,
+          "nativeWidth": 180,
+          "exportRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b"
+        }
+      },
+      {
+        "mode": "width-source-list",
+        "stock": {
+          "nativeRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b",
+          "rawReceiptSHA256": "224d61b6102dc1cf28668195839f03bd82a0070c6071b568bdd5cf0bf2ba13ad",
+          "captureError": "Error: Image could not be loaded"
+        },
+        "candidate": {
+          "nativeRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b",
+          "rawReceiptSHA256": "5be8d82c4d2c5d268a21a71c3a7a2db24e67d6913d35176f6687fc7def6edf43",
+          "differentRGBAChannels": 0,
+          "nativeHeight": 180,
+          "sourceUnchanged": true,
+          "descriptorPreserved": true,
+          "naturalHeight": 24,
+          "naturalWidth": 20,
+          "nativeWidth": 180,
+          "exportRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b"
+        }
+      },
+      {
+        "mode": "width-fallback-list",
+        "stock": {
+          "nativeRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b",
+          "rawReceiptSHA256": "4eae957bf2e7b858c05c3100c3392fab9c30acd45e1b0d3f2de60524423a2303",
+          "captureError": "Error: Image could not be loaded"
+        },
+        "candidate": {
+          "nativeRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b",
+          "rawReceiptSHA256": "5fa02787f6433dbac5a8d36233027c4bdae1bdb7c8393b8ebd1fe2476ce42cdf",
+          "differentRGBAChannels": 0,
+          "nativeHeight": 180,
+          "sourceUnchanged": true,
+          "descriptorPreserved": true,
+          "naturalHeight": 24,
+          "naturalWidth": 20,
+          "nativeWidth": 180,
+          "exportRGBA_SHA256": "d420472fa1e06f3110a5dd82c5bcda2c3b5b4a245ea5c55d89cf87ff27a38d2b"
+        }
+      }
+    ]
+  },
+  "integratedLocal": {
+    "head": "e6acb91bd1afaaab99c6022bbd7fbdbdb9802a4e",
+    "responsiveSourceCoveragePassed": 207,
+    "focusedPackagePassed": 18,
+    "changedExecutableLinesCovered": [
+      19,
+      19
+    ],
+    "packageEntryPointsPassed": true
+  },
+  "remaining": "Fractional compositing, opacity with clipped backing layers, and the historically variable intrinsic slot for sizes=auto with object-fit:none continue to need separate evidence."
+}

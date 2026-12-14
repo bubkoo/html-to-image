@@ -1048,7 +1048,7 @@
       "prs": [
         504
       ],
-      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照。共用静态 PNG 的密度和固定盒 sizes=auto scale-down 的 HTTP／CORS 通过 iPhone 复验。分数布局、整层透明度、有裁切的衬层和 auto 的 none 固有密度仍待验证。",
+      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照。共用静态 PNG 的密度和固定盒 sizes=auto scale-down 的 HTTP／CORS 通过 iPhone 复验。picture 的唯一候选在倍率列表、固定像素宽度列表及 IMG 回退均有桌面与 iPhone 对照。分数布局、整层透明度、有裁切的衬层和 auto 的 none 固有密度仍待验证。",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
       "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json",
@@ -1057,7 +1057,8 @@
       "automaticScaleDownSelectionIPhone": "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
       "standaloneIntrinsicSrcset": "docs/evidence/srcset-and-retained-root-a535519.json",
       "automaticScaleDownHttp": "docs/evidence/pr504-http-scale-down-dc7ce19.json",
-      "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json"
+      "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json",
+      "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
