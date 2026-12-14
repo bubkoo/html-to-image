@@ -45,6 +45,32 @@ async function raster(source: string, size: number) {
 }
 
 test.each([
+  { name: 'the sole child at its default origin', opaque: true },
+  {
+    name: 'author-set right and bottom insets',
+    declarations: 'right:12px;bottom:9px',
+  },
+  { name: 'preceding text', preceding: 'text' },
+])(
+  'checks coverage for a positioned root with $name',
+  async ({ opaque = false, declarations = '', preceding = '' }) => {
+    const input = serializedBox(declarations)
+    const content = input.indexOf(',') + 1
+    const markup = decodeURIComponent(input.slice(content))
+      .replace('left:0;top:0;', '')
+      .replace('><div xmlns=', `>${preceding}<div xmlns=`)
+    const source = input.slice(0, content) + encodeURIComponent(markup)
+    expect(isOpaqueSnapshot(source, 40, 40)).toBe(opaque)
+    if (opaque) {
+      const pixels = await raster(source, 40)
+      expect(
+        pixels.data.every((value, index) => index % 4 !== 3 || value === 255),
+      ).toBe(true)
+    }
+  },
+)
+
+test.each([
   'viewBox="1 1 38 38"',
   'viewBox="0 0 40 40" preserveAspectRatio="xMinYMin slice"',
 ])('a private scaled raster preserves the authored %s', (viewport) => {

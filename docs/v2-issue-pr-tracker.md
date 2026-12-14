@@ -14,10 +14,12 @@
 
 - #408 的 Mac WebKit 混向视口按根方向与实际占用恢复为 240×120。纯横轴四组反向 Flex／Grid 的 44,415／48,210 通道差归零，混向双轴另外十二组的 14,070–34,812 通道差归零。覆盖正文 auto 传播、不对称边距及正负滚动极限，作者设定和同方向控制均按原样输出。系统活动滑块仍需原生对照。[混向横轴](evidence/pr408-webkit-mixed-horizontal-9a79c14.json) · [混向双轴](evidence/pr408-webkit-mixed-both-axes-939cc84.json)
 - #504 的宽度描述符在明确固定 `sizes` 等于原页所选 `w`、同 URL 密度无歧义时保留选中图。三引擎的十二项源码基线失败通过，涵盖只使用 `srcset` 与坏字节。桌面 WebKit DPR3 的导出与直接 `src` 像素相同，二者与原生均差同样 12 个通道。非单位密度仍有独立差异，iPhone 验收待进行。[固定 sizes 回执](evidence/pr504-fixed-sizes-9a79c14.json)
+- #504 的固定盒 `picture` 保留唯一选中来源的密度描述符。1.5x、2x 和 3x 已完成桌面对照。WebKit 半透明图层还差 241 个通道，整图读回会改变图片之外的普通内容。[密度与读回对照](evidence/pr504-picture-density-9d12381.json)
 - #451 的 Mac WebKit DPR2 方角流视频使用同一帧生成公开 SVG 和内部位图。播放、暂停、根与视频偏移相消及捕获后流推进四组对照中，原先的 14,932–18,237 个通道差异均归零。同一原生帧的四轮源码回放逐字节一致。每组均确认两次绘制共用同一个帧对象，并在捕获后关闭。物理像素未对齐的边缘和分数圆角仍待验。[流视频回执](evidence/pr451-webkit-live-frame-9a79c14.json)
 - #451 的 Mac WebKit DPR2 对齐方角视频补齐 `object-fit:none`、`scale-down` 及超出 0–100% 的定位。文件帧与流帧共五项原生差异归零。圆角和未对齐边缘保留独立验收。[画幅和定位对照](evidence/pr451-webkit-intrinsic-fit-9d12381.json)
 - Firefox SVG 文档回收在 `9a79c14` 的原版、内容进程观测及等待回执对照均通过 4 项。两轮观测／等待有 24 次目标子进程完成回执，未重现旧失败。旧版本在三次直接内容进程收集后仍有两项失败，待取得失败当次的完成回执与对象引用链。[回收对照](evidence/firefox-svg-owner-ack-9a79c14.json)
-- #659 的根原点在三引擎的新对照中仍会受到源根的定位偏移。绝对或相对定位的 160×130 根在 DPR2 精确右移 44、下移 48 个物理像素，差 24,688 个 alpha 通道。保留定位类型并把偏移移到外层可归零。直接删除 inset 会漏掉源样式表的 `!important`；强制 `auto!important` 会覆盖作者显式设置的偏移。统一处理需要保留后写规则的层叠优先级。[根原点对照](evidence/root659-positioned-root-inset-9a79c14.json) · [作者规则对照](evidence/root659-inset-cascade-9a79c14.json)
+- #659 的普通绝对和相对定位根归到源边框原点，保留自动尺寸和回调设置的定位。最终 SVG 的结构和缺省 inset 共同证明绝对定位根的零原点，恢复了六项 WebKit 阴影与滚动对照。保留样式表的级联顺序及树外 `fixed` 的坐标换算仍需处理。[根定位修复对照](evidence/root659-positioned-root-origin-1acae28.json) · [覆盖判据源码对照](../test/browser-unit/opaque-snapshot.test.ts)
+- #345 在原生滑块矩形已知时，Chromium 的九组纯色圆角 Canvas 绘制与实时页面逐像素一致。带阴影轨道和活动状态仍需要原生绘制信号。[几何和交互对照](evidence/pr345-chromium-native-state-9d12381.json)
 
 - #408／#345 的 Mac WebKit 留槽在无横向滚动范围时按根元素方向恢复原生几何。16 组单侧和双侧原生对照逐通道一致，覆盖根与正文方向相反及正文溢出传播。活动滑块的外观仍有独立验收。[滚动视口回执](evidence/pr408-webkit-double-vertical-viewport-d5fc4a0.json)
 - #408 的 Mac WebKit 同向文档在单侧 `stable` 且仅横向滚动时恢复 240×120。六组原生内容逐通道一致，并保留根与正文溢出传播及原有作者几何。[横轴回执](evidence/pr408-webkit-horizontal-only-viewport-272b310.json)

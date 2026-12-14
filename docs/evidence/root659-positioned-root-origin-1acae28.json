@@ -1,0 +1,168 @@
+{
+  "issue": 659,
+  "baseline": {
+    "commit": "9d12381f0d6da4edc4668ce6ac0f443cc20fd484",
+    "sourceTree": "ab20f8b231da6cb790c4748c4e501eba38258550",
+    "esm": {
+      "files": 46,
+      "moduleManifestSHA256": "b553aaf401ce6d73adf07d148dd930b9f0a3533a731df15cef191b23a8bfc011"
+    },
+    "umdSHA256": "4e76bf2065e65d958b1233c4fcf78f129aa9ad15a1bdc9f7310ed5530c255024"
+  },
+  "candidate": {
+    "commit": "1acae28b26d3d2c9a80ee733a3e5dc3b6d1e3117",
+    "sourceTree": "12cfe1bc003518e1a8cca546c4b003574a59d803",
+    "esm": {
+      "files": 46,
+      "moduleManifestSHA256": "8f5a05cf7272c8ecf9142c38413e69b100f989bc7ceea233ffe47695a9307afb"
+    },
+    "umdSHA256": "0b5501d9c11473813093cff16a0f20496eaa96c404e3b0472e189d3fd51fac28"
+  },
+  "browserVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "sourceTests": {
+    "baselineInsets": {
+      "passed": 6,
+      "failed": 18
+    },
+    "candidateInsets": {
+      "passed": 24,
+      "failed": 0
+    },
+    "candidateRootLayoutFile": {
+      "passed": 282,
+      "failed": 0
+    },
+    "candidateMarginContracts": {
+      "color-only": 3,
+      "inline16": 3,
+      "loser-winner": 3
+    }
+  },
+  "builtPackageTests": {
+    "normalBrowserEntries": [
+      "/es/index.js",
+      "/dist/html-to-image.js"
+    ],
+    "baseline": {
+      "passed": 12,
+      "failed": 36
+    },
+    "candidate": {
+      "passed": 48,
+      "failed": 0
+    },
+    "nativeSourceBoxRelativeToFixture": [
+      24,
+      16,
+      160,
+      80
+    ],
+    "allNativeSourceBeforeAfterDifferentRGBAChannels": 0,
+    "allSourceGeometryAndMarkupUnchanged": true,
+    "cases": [
+      {
+        "input": "absolute-inline",
+        "baselineDifferentRGBAChannels": 24301,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "absolute-auto-size",
+        "baselineDifferentRGBAChannels": 24301,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "relative-end",
+        "baselineDifferentRGBAChannels": 24301,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "external-logical",
+        "baselineDifferentRGBAChannels": 24301,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "options-end",
+        "baselineDifferentRGBAChannels": 29494,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "clone-logical-end",
+        "baselineDifferentRGBAChannels": 29494,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "node-same-value",
+        "baselineDifferentRGBAChannels": 0,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "retained-winner-switch",
+        "baselineDifferentRGBAChannels": 0,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      }
+    ]
+  },
+  "existingRetainedAndFixedPaths": {
+    "format": "UMD",
+    "allSourcePagesUnchanged": true,
+    "controls": [
+      {
+        "input": "color-only-retained-with-child",
+        "sourceMarkerOffsetParent": "fixture",
+        "nativeAuthorReferenceMarkerOffsetParent": "fixture",
+        "baselineAndCandidateRGBAByteIdentical": true,
+        "baselineAndCandidateDifferentRGBAChannelsFromNative": 32026,
+        "engines": 3
+      },
+      {
+        "input": "viewport-fixed",
+        "sourceMarkerOffsetParent": null,
+        "nativeAuthorReferenceMarkerOffsetParent": null,
+        "baselineAndCandidateRGBAByteIdentical": true,
+        "baselineAndCandidateDifferentRGBAChannelsFromNative": 32026,
+        "engines": 3
+      },
+      {
+        "input": "root-fixed",
+        "sourceMarkerOffsetParent": "fixture",
+        "nativeAuthorReferenceMarkerOffsetParent": "fixture",
+        "baselineAndCandidateRGBAByteIdentical": true,
+        "baselineAndCandidateDifferentRGBAChannelsFromNative": 32026,
+        "engines": 3
+      },
+      {
+        "input": "owner-reselected",
+        "sourceMarkerOffsetParent": "fixture",
+        "nativeAuthorReferenceMarkerOffsetParent": "fixture",
+        "baselineAndCandidateRGBAByteIdentical": true,
+        "baselineAndCandidateDifferentRGBAChannelsFromNative": 0,
+        "engines": 3
+      },
+      {
+        "input": "fixed-reanchored-by-hook",
+        "sourceMarkerOffsetParent": null,
+        "nativeAuthorReferenceMarkerOffsetParent": "fixture",
+        "baselineAndCandidateRGBAByteIdentical": true,
+        "baselineAndCandidateDifferentRGBAChannelsFromNative": 31057,
+        "engines": 3
+      }
+    ]
+  },
+  "retainedWinnerAutoPrototype": {
+    "provenCounterexample": "Appended normal left/top outranks the var() fallback although the original unchanged important rule still wins in the native cascade.",
+    "differentRGBAChannelsFromNativeEachEngine": 13452,
+    "threeEngineInputAgreement": true
+  }
+}

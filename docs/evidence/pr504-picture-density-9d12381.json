@@ -1,0 +1,396 @@
+{
+  "issue": 504,
+  "base": "9d12381f0d6da4edc4668ce6ac0f443cc20fd484",
+  "candidate": "05712de05d15f94c36ba51494b8f95533f8659e2",
+  "baseSourceTree": "ab20f8b231da6cb790c4748c4e501eba38258550",
+  "sourceTree": "ba4a197c23fb53c78454c79aed29ca827bf0a248",
+  "tree": "ba448c15dfd63df5f349b8807e498774c9445d8a",
+  "baselineBundleSHA256": "4e76bf2065e65d958b1233c4fcf78f129aa9ad15a1bdc9f7310ed5530c255024",
+  "candidateBundleSHA256": "6b6f731b1d06e1be01bba9e7d186a6f465bd1300642b1b4b62ef0014fc6471c0",
+  "scope": "Fixed object-fit none or scale-down picture images with a unique, fully selected URL and a known finite positive non-unit density descriptor. Retain the selected source and descriptor. An ambiguous URL, candidate list, changed inputs, or error recovery hook keeps the existing route.",
+  "source": {
+    "entry": "test/browser-unit/responsive-images.test.ts",
+    "fixture": "test/browser/fixtures/art-directed-images.mjs",
+    "fixtureSHA256": "0e9f868668badcf2fd6f3701c1a9d534bb381270a9d4f2552bd7ce0173649bc0",
+    "before": {
+      "failed": 21,
+      "passed": 69,
+      "skipped": 69,
+      "failedInEachEngine": [
+        "non-unit-density",
+        "2x-scale-down",
+        "2x-srcset-only",
+        "2x-selected-resource",
+        "2x-selected-error",
+        "1.5x-none",
+        "3x-none"
+      ]
+    },
+    "after": {
+      "passed": 159,
+      "failed": 0
+    },
+    "nativeExactCases": [
+      "2x-scale-down",
+      "1.5x-none",
+      "3x-none"
+    ]
+  },
+  "packages": {
+    "entry": "test/browser/package.test.ts",
+    "formats": [
+      "ESM",
+      "UMD"
+    ],
+    "before": {
+      "artDirectionFailed": 6
+    },
+    "after": {
+      "allPassed": 24,
+      "artDirectionPassed": 6,
+      "responsiveImagePassed": 6,
+      "containedImageGridPassed": 12
+    }
+  },
+  "native": {
+    "desktopDPR": 2,
+    "rows": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "nativeSizes": [
+          [
+            20,
+            18
+          ],
+          [
+            18,
+            20
+          ]
+        ],
+        "images": {
+          "native": {
+            "filename": "chromium-native.png",
+            "sha256": "3e248658b9ef655d7ac64fd97111b6b3317a4c7680c8c6f1b1192ce88ccca1d8"
+          },
+          "baseline": {
+            "filename": "chromium-baseline.png",
+            "sha256": "472ea2c03fab7a5c1f3299a1ab11c408ed05ecb96eb765dba6f03d9cc5eafb69"
+          },
+          "candidate": {
+            "filename": "chromium-candidate.png",
+            "sha256": "544d088560a17424b3cd74022d01d6752ded9ca1b245efe37edc3b7f4f82537f"
+          },
+          "localReadback": {
+            "filename": "chromium-localReadback.png",
+            "sha256": "544d088560a17424b3cd74022d01d6752ded9ca1b245efe37edc3b7f4f82537f"
+          }
+        },
+        "physicalRegions": [
+          {
+            "left": 16,
+            "right": 112,
+            "top": 14,
+            "bottom": 94
+          },
+          {
+            "left": 38,
+            "right": 134,
+            "top": 28,
+            "bottom": 108
+          }
+        ],
+        "pixelSize": [
+          340,
+          120
+        ],
+        "nativeDiffs": {
+          "baseline": {
+            "channels": 17264,
+            "ordinaryChannels": 116,
+            "channelsInsideImages": 17148,
+            "maxDelta": 252
+          },
+          "candidate": {
+            "channels": 116,
+            "ordinaryChannels": 116,
+            "channelsInsideImages": 0,
+            "maxDelta": 10
+          },
+          "artDirectionAlreadyActive": {
+            "channels": 116,
+            "ordinaryChannels": 116,
+            "channelsInsideImages": 0,
+            "maxDelta": 10
+          }
+        },
+        "candidateToOldOutput": {
+          "channels": 17148,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 17148,
+          "maxDelta": 252
+        },
+        "candidateToMatchedArtDirection": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "fullReadbackNativeDiff": {
+          "channels": 116,
+          "ordinaryChannels": 116,
+          "channelsInsideImages": 0,
+          "maxDelta": 10
+        },
+        "localReadbackNativeDiff": {
+          "channels": 116,
+          "ordinaryChannels": 116,
+          "channelsInsideImages": 0,
+          "maxDelta": 10
+        },
+        "fullReadbackChangeFromCandidate": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "localReadbackChangeFromCandidate": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "pinnedSourceOnly": true,
+        "sourceUnchanged": true
+      },
+      {
+        "engine": "firefox",
+        "version": "157.0",
+        "nativeSizes": [
+          [
+            20,
+            18
+          ],
+          [
+            18,
+            20
+          ]
+        ],
+        "images": {
+          "native": {
+            "filename": "firefox-native.png",
+            "sha256": "1a10473ba7da8db7a8553877b89b22b796146d250a3c642d11783e953d765d8c"
+          },
+          "baseline": {
+            "filename": "firefox-baseline.png",
+            "sha256": "6cb0c52ef37648d33464d0a67ef0f93bf3acda111d07c247740b339e8e81ff31"
+          },
+          "candidate": {
+            "filename": "firefox-candidate.png",
+            "sha256": "1a10473ba7da8db7a8553877b89b22b796146d250a3c642d11783e953d765d8c"
+          },
+          "localReadback": {
+            "filename": "firefox-localReadback.png",
+            "sha256": "1a10473ba7da8db7a8553877b89b22b796146d250a3c642d11783e953d765d8c"
+          }
+        },
+        "physicalRegions": [
+          {
+            "left": 16,
+            "right": 112,
+            "top": 14,
+            "bottom": 94
+          },
+          {
+            "left": 38,
+            "right": 134,
+            "top": 28,
+            "bottom": 108
+          }
+        ],
+        "pixelSize": [
+          340,
+          120
+        ],
+        "nativeDiffs": {
+          "baseline": {
+            "channels": 5617,
+            "ordinaryChannels": 0,
+            "channelsInsideImages": 5617,
+            "maxDelta": 255
+          },
+          "candidate": {
+            "channels": 0,
+            "ordinaryChannels": 0,
+            "channelsInsideImages": 0,
+            "maxDelta": 0
+          },
+          "artDirectionAlreadyActive": {
+            "channels": 0,
+            "ordinaryChannels": 0,
+            "channelsInsideImages": 0,
+            "maxDelta": 0
+          }
+        },
+        "candidateToOldOutput": {
+          "channels": 5617,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 5617,
+          "maxDelta": 255
+        },
+        "candidateToMatchedArtDirection": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "fullReadbackNativeDiff": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "localReadbackNativeDiff": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "fullReadbackChangeFromCandidate": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "localReadbackChangeFromCandidate": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "pinnedSourceOnly": true,
+        "sourceUnchanged": true
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "nativeSizes": [
+          [
+            20,
+            18
+          ],
+          [
+            18,
+            20
+          ]
+        ],
+        "images": {
+          "native": {
+            "filename": "webkit-native.png",
+            "sha256": "d962def42b741c2e1f88a504f41315f3d9fc5b3cfbbe5d0d0a2f179a31e80085"
+          },
+          "baseline": {
+            "filename": "webkit-baseline.png",
+            "sha256": "3614016fab9f3369e01b3434749b20843f36c467febb4c19225503a89494ef6e"
+          },
+          "candidate": {
+            "filename": "webkit-candidate.png",
+            "sha256": "24c335b47174abedc7cc4c3aa8c327daf6083c0df587f4bd46ce27740559a289"
+          },
+          "localReadback": {
+            "filename": "webkit-localReadback.png",
+            "sha256": "c379975f26b91ac8fc5155e26519d246faa403a80364ffaa92e7076808518795"
+          }
+        },
+        "physicalRegions": [
+          {
+            "left": 16,
+            "right": 112,
+            "top": 14,
+            "bottom": 94
+          },
+          {
+            "left": 38,
+            "right": 134,
+            "top": 28,
+            "bottom": 108
+          }
+        ],
+        "pixelSize": [
+          340,
+          120
+        ],
+        "nativeDiffs": {
+          "baseline": {
+            "channels": 19019,
+            "ordinaryChannels": 9684,
+            "channelsInsideImages": 9335,
+            "maxDelta": 254
+          },
+          "candidate": {
+            "channels": 9925,
+            "ordinaryChannels": 9684,
+            "channelsInsideImages": 241,
+            "maxDelta": 163
+          },
+          "artDirectionAlreadyActive": {
+            "channels": 9925,
+            "ordinaryChannels": 9684,
+            "channelsInsideImages": 241,
+            "maxDelta": 163
+          }
+        },
+        "candidateToOldOutput": {
+          "channels": 9335,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 9335,
+          "maxDelta": 254
+        },
+        "candidateToMatchedArtDirection": {
+          "channels": 0,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 0,
+          "maxDelta": 0
+        },
+        "fullReadbackNativeDiff": {
+          "channels": 8854,
+          "ordinaryChannels": 8854,
+          "channelsInsideImages": 0,
+          "maxDelta": 168
+        },
+        "localReadbackNativeDiff": {
+          "channels": 9684,
+          "ordinaryChannels": 9684,
+          "channelsInsideImages": 0,
+          "maxDelta": 163
+        },
+        "fullReadbackChangeFromCandidate": {
+          "channels": 9262,
+          "ordinaryChannels": 9021,
+          "channelsInsideImages": 241,
+          "maxDelta": 41
+        },
+        "localReadbackChangeFromCandidate": {
+          "channels": 241,
+          "ordinaryChannels": 0,
+          "channelsInsideImages": 241,
+          "maxDelta": 1
+        },
+        "pinnedSourceOnly": true,
+        "sourceUnchanged": true
+      }
+    ],
+    "localReadback": "Diagnostic replacement is confined to the known physical rectangles of the two responsive images. No region-selection or readback changes enter the production candidate.",
+    "receipt": "native-local-check.json"
+  },
+  "rawReceiptSHA256": {
+    "source-before.log": "2f41b5b2b41a5709fba1d16a164b7386f538da5dbc5884c6a14d10cbc832d9bd",
+    "source-after.log": "ebc3e35726d486550e922248c61d9cb37560c15d0733fe2f100a952b40c51093",
+    "package-before.log": "62aacf3d15acf242110afadd6b77de6280a4e4185a1356bf19ec5d060d0befa1",
+    "package-after.log": "babd7057b8d5a64c228295d7b30e88405baf0465f3ac095315cd855f813e609f",
+    "build-before.log": "0da0922eafd393574b9260dfb94c42bda03158ea3806502fcbef1b292e51c5cb",
+    "build-after.log": "0da0922eafd393574b9260dfb94c42bda03158ea3806502fcbef1b292e51c5cb",
+    "native-local-check.cjs": "aee53b0a00136e13434ae6e11c5766bb782b3e5f11752a12ef9c54f3f2766018",
+    "native-local-check.json": "25682e0df7c388b452abb9de2024e1f247d230e5863860fc71764af6c0bc4712"
+  }
+}

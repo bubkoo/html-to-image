@@ -1778,6 +1778,8 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-external-logical',
     'positioned-options-end',
     'positioned-clone-logical-end',
+    'positioned-zero-options-end',
+    'positioned-zero-clone-logical-end',
     'positioned-node-same-value',
     'positioned-retained-winner-switch',
   ].forEach((kind) => {
@@ -1851,7 +1853,9 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
           contentType: 'application/json',
         })
-        expect(result.sourceBox).toEqual([24, 16, 160, 80])
+        expect(result.sourceBox).toEqual(
+          kind.startsWith('positioned-zero-') ? [0, 0, 160, 80] : [24, 16, 160, 80],
+        )
         expect(result.nativeDifferentChannels).toBe(0)
       }
       expect(result.sourceUnchanged).toBe(true)

@@ -73,6 +73,8 @@ test.each([
   'external-logical',
   'options-end',
   'clone-logical-end',
+  'zero-options-end',
+  'zero-clone-logical-end',
   'node-same-value',
   'retained-winner-switch',
 ])(
@@ -80,7 +82,9 @@ test.each([
   async (kind) => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
     const result = await fixture.checkRootInsets(api, kind, readNative)
-    expect(result.sourceBox).toEqual([24, 16, 160, 80])
+    expect(result.sourceBox).toEqual(
+      kind.startsWith('zero-') ? [0, 0, 160, 80] : [24, 16, 160, 80],
+    )
     expect(result.sourceUnchanged).toBe(true)
     expect(result.nativeDifferentChannels).toBe(0)
     expect(result.differentChannels).toBe(0)

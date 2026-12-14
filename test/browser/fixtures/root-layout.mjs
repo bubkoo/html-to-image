@@ -206,6 +206,7 @@ export async function checkRootLayout(api, name, readNative) {
 
 export async function checkRootInsets(api, kind, readNative) {
   const relative = kind === 'external-logical' || kind === 'relative-end'
+  const zeroOrigin = kind.startsWith('zero-')
   const { stage, root } = createScene([
     'positioned-root',
     `display:block;position:${relative ? 'relative' : 'absolute'};background:#173b73`,
@@ -232,17 +233,17 @@ export async function checkRootInsets(api, kind, readNative) {
     root.className = 'back front'
     root.prepend(style)
   } else {
-    root.style.setProperty('left', '24px', 'important')
-    root.style.setProperty('top', '16px', 'important')
+    root.style.setProperty('left', zeroOrigin ? '0px' : '24px', 'important')
+    root.style.setProperty('top', zeroOrigin ? '0px' : '16px', 'important')
   }
   const options = { pixelRatio: 1, skipFonts: true }
   let x = 0
   let y = 0
-  if (kind === 'options-end') {
+  if (kind.endsWith('options-end')) {
     options.style = { right: '12px', bottom: '9px' }
     x = -12
     y = -9
-  } else if (kind === 'clone-logical-end') {
+  } else if (kind.endsWith('clone-logical-end')) {
     options.onClone = ({ root: copy }) => {
       copy.style.insetInlineEnd = '12px'
       copy.style.insetBlockEnd = '9px'

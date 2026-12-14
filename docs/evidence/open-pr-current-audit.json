@@ -531,7 +531,8 @@
         "docs/evidence/pr408-webkit-horizontal-only-viewport-272b310.json",
         "docs/evidence/pr408-webkit-double-horizontal-c2e0806.json",
         "docs/evidence/pr408-webkit-mixed-horizontal-9a79c14.json",
-        "docs/evidence/pr408-webkit-mixed-both-axes-939cc84.json"
+        "docs/evidence/pr408-webkit-mixed-both-axes-939cc84.json",
+        "docs/evidence/pr345-chromium-native-state-9d12381.json"
       ],
       "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。Mac WebKit 无横向滚动范围的单侧和双侧留槽已通过，同方向且仅横轴占用时，单侧与双侧设置也通过。反向纯横轴四组以及反向双轴十二组的原生内容逐通道一致。Chromium 圆角在 SVG 图像绘制阶段已有 54 个 RGB 通道差异，原生活动滑块仍缺绘制信号。",
       "relatedIssues": [
@@ -1008,6 +1009,17 @@
       ],
       "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json"
+    },
+    {
+      "kind": "positioned-root-retained-style-and-fixed-anchors",
+      "condition": "普通绝对和相对定位根已归到源边框原点。保留样式表时要同时保留未被作者覆盖的级联语义和作者规则的顺序；树外 fixed 后代需要依据回调后的有效定位参照换算。",
+      "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json"
+    },
+    {
+      "kind": "selected-picture-density-native-compositing",
+      "prs": [504],
+      "condition": "固定盒能从唯一选中 source 保留密度后，WebKit 半透明图片区域仍差 241 个通道。将读回限定到实测图片区域可归零，整张图读回会改变普通区域，仍需验证可安全合成的区域。",
+      "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
@@ -2150,5 +2162,39 @@
     "rgbaIdenticalControls": 16,
     "evidence": "docs/evidence/pr451-webkit-intrinsic-fit-9d12381.json",
     "evidenceSHA256": "09b74143b6fa039435dd764f525260aba4bd9d01caf087d64a175979569bd578"
+  },
+  "pictureDensityFollowup": {
+    "sourceCommit": "431b82c58be47f86a769552a3c6cc95a249d71c6",
+    "standaloneComparison": "05712de05d15f94c36ba51494b8f95533f8659e2",
+    "evidence": "docs/evidence/pr504-picture-density-9d12381.json",
+    "evidenceSHA256": "0521749f5dc54d6eb5f1e36f685d759138d228189ac232d90fd9ac03f604cc10"
+  },
+  "positionedRootInsetsFollowup": {
+    "sourceCommit": "55142713acfda83ae59d8aecf953ac9e2b5dc28f",
+    "standaloneComparison": "1acae28b26d3d2c9a80ee733a3e5dc3b6d1e3117",
+    "evidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
+    "evidenceSHA256": "af3a29001d47e804a398d078d1472e9fa1e6320ab80ee4bdffd43fd52923b813",
+    "privateRasterOrigin": {
+      "initialIntegratedWebKitFailures": 6,
+      "zeroOriginResolvedInsetsCSS": [0, 190, 0, 120],
+      "webKitNativeOpaquePixelCounts": {
+        "soleChild": 1600,
+        "precedingText": 204,
+        "authorSetRightAndBottom": 868
+      },
+      "focusedSourcePassed": 484,
+      "focusedSourceSkipped": 5,
+      "logsSHA256": {
+        "first-local-root-guard-failed.log": "4a21c1ce574fdb6190978fa4ccb49840a12f0ba1ad36133923dc997a40e2de25",
+        "root-origin-final.log": "8b8eed03148043ca0577e1dc8ca491688e97d83fcee68b48c3d2047d3295469a",
+        "root-insets-origin-proof.json": "6e72bf892cc3deaa9c75adc01d26fc508acb296e06b2c197163e2ef31ef881fd",
+        "final-foreign-object-origin.json": "7724e500e58f3ce3b8e8eeda5ae5aad82aefdc62d9056df406230db46fb3b83e"
+      }
+    }
+  },
+  "chromiumScrollbarNativeStateFollowup": {
+    "baseline": "9d12381f0d6da4edc4668ce6ac0f443cc20fd484",
+    "evidence": "docs/evidence/pr345-chromium-native-state-9d12381.json",
+    "evidenceSHA256": "5741d93b4606fbc7aa8a5e09b41cc57b27b75eb577b497b63318115914aa7e4f"
   }
 }

@@ -88,23 +88,39 @@ function coversViewport(root: HTMLElement, width: number, height: number) {
     ) ||
     /(?:^|\s)(?:layout|paint|content|strict)(?:\s|$)/.test(value('contain'))
   if (!isolated) return false
-  if (position !== 'static' && (!zero(value('left')) || !zero(value('top'))))
-    return false
   if (
     position !== 'static' &&
-    ['inset-inline-start', 'inset-block-start'].some(
-      (name) => !zero(value(name)),
-    )
-  )
-    return false
-  if (
-    position !== 'static' &&
-    [
+    ![
       ['left', 'inset-inline-start'],
       ['top', 'inset-block-start'],
-    ].some((names) => !names.some((name) => value(name) && zero(value(name))))
-  )
-    return false
+    ].every(
+      (names) =>
+        names.every((name) => zero(value(name))) &&
+        names.some((name) => value(name)),
+    )
+  ) {
+    // A lone positioned div with no insets starts at the foreignObject's
+    // origin. A preceding text node or an authored alignment can move it.
+    if (
+      position !== 'absolute' ||
+      root.localName !== 'div' ||
+      root.parentElement?.childNodes.length !== 1 ||
+      value('all') ||
+      !initial(value('align-self'), 'auto') ||
+      !initial(value('justify-self'), 'auto') ||
+      [
+        'left',
+        'right',
+        'top',
+        'bottom',
+        'inset-inline-start',
+        'inset-inline-end',
+        'inset-block-start',
+        'inset-block-end',
+      ].some((name) => value(name))
+    )
+      return false
+  }
   const absentOrNone = [
     'transform',
     'translate',

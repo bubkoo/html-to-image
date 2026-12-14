@@ -1,0 +1,440 @@
+{
+  "revision": "9d12381f0d6da4edc4668ce6ac0f443cc20fd484",
+  "tree": "56794e3c46c60e2e3e005bfcfcac800ccfbb3de6",
+  "browser": "156.0.8078.4",
+  "umdSha256": "4e76bf2065e65d958b1233c4fcf78f129aa9ad15a1bdc9f7310ed5530c255024",
+  "roundedEntryPoints": {
+    "umd-reference-rounded-inactive": {
+      "comparison": {
+        "pixels": 18,
+        "rgba": 54,
+        "alpha": 0,
+        "max": 7
+      },
+      "nativeSha256": "eb0227888a98eeca0ed9ec85b6d7ad702a0e2e7026bbc82021d48917f567fde9",
+      "exportSha256": "c93ff142440f7ee8d9a47d06ec1a6a2f59cc9841c5b8dc3b5f4a6032e064cfea"
+    },
+    "umd-reference-square-inactive": {
+      "comparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      },
+      "nativeSha256": "31fd9f238d1ab4ba0b9c0179630662a66d472be99725923185d8c924ae168b45",
+      "exportSha256": "4823738f31b01412594518e211f345a857a8e713deca81f80c12cbb03f6fbec6"
+    },
+    "source-reference-rounded-inactive": {
+      "comparison": {
+        "pixels": 18,
+        "rgba": 54,
+        "alpha": 0,
+        "max": 7
+      },
+      "nativeSha256": "eb0227888a98eeca0ed9ec85b6d7ad702a0e2e7026bbc82021d48917f567fde9",
+      "exportSha256": "c93ff142440f7ee8d9a47d06ec1a6a2f59cc9841c5b8dc3b5f4a6032e064cfea"
+    },
+    "source-reference-square-inactive": {
+      "comparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      },
+      "nativeSha256": "31fd9f238d1ab4ba0b9c0179630662a66d472be99725923185d8c924ae168b45",
+      "exportSha256": "4823738f31b01412594518e211f345a857a8e713deca81f80c12cbb03f6fbec6"
+    },
+    "esm-reference-rounded-inactive": {
+      "comparison": {
+        "pixels": 18,
+        "rgba": 54,
+        "alpha": 0,
+        "max": 7
+      },
+      "nativeSha256": "eb0227888a98eeca0ed9ec85b6d7ad702a0e2e7026bbc82021d48917f567fde9",
+      "exportSha256": "c93ff142440f7ee8d9a47d06ec1a6a2f59cc9841c5b8dc3b5f4a6032e064cfea"
+    },
+    "esm-reference-square-inactive": {
+      "comparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      },
+      "nativeSha256": "31fd9f238d1ab4ba0b9c0179630662a66d472be99725923185d8c924ae168b45",
+      "exportSha256": "4823738f31b01412594518e211f345a857a8e713deca81f80c12cbb03f6fbec6"
+    }
+  },
+  "sameFrozenSvgTwoPaintPaths": {
+    "liveDifferentChannels": 0,
+    "imageDifferentChannels": 54
+  },
+  "roundedTrackShadowAlone": {
+    "thumbRadius": 0,
+    "trackRadius": 10,
+    "differentChannels": 6,
+    "maximumChannelDelta": 2
+  },
+  "roundRect": [
+    {
+      "caseId": "roundrect-0-4",
+      "scroll": 0,
+      "radius": 4,
+      "geometry": {
+        "top": 0,
+        "height": 45
+      },
+      "squareGeometrySha256": "d962d1e4cb32d0c60b5817d6257c9023fa15ad09d8c4861fc9dea2c2c94a66b8",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    {
+      "caseId": "roundrect-0-7",
+      "scroll": 0,
+      "radius": 7,
+      "geometry": {
+        "top": 0,
+        "height": 45
+      },
+      "squareGeometrySha256": "d962d1e4cb32d0c60b5817d6257c9023fa15ad09d8c4861fc9dea2c2c94a66b8",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    {
+      "caseId": "roundrect-0-10",
+      "scroll": 0,
+      "radius": 10,
+      "geometry": {
+        "top": 0,
+        "height": 45
+      },
+      "squareGeometrySha256": "d962d1e4cb32d0c60b5817d6257c9023fa15ad09d8c4861fc9dea2c2c94a66b8",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    {
+      "caseId": "roundrect-55-4",
+      "scroll": 55,
+      "radius": 4,
+      "geometry": {
+        "top": 20,
+        "height": 45
+      },
+      "squareGeometrySha256": "6e70849cbd2a4ce663eb508dbeb37f3f176cd98eec94da2ca676464c94996e61",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    {
+      "caseId": "roundrect-55-7",
+      "scroll": 55,
+      "radius": 7,
+      "geometry": {
+        "top": 20,
+        "height": 45
+      },
+      "squareGeometrySha256": "6e70849cbd2a4ce663eb508dbeb37f3f176cd98eec94da2ca676464c94996e61",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    {
+      "caseId": "roundrect-55-10",
+      "scroll": 55,
+      "radius": 10,
+      "geometry": {
+        "top": 20,
+        "height": 45
+      },
+      "squareGeometrySha256": "6e70849cbd2a4ce663eb508dbeb37f3f176cd98eec94da2ca676464c94996e61",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    {
+      "caseId": "roundrect-90-4",
+      "scroll": 90,
+      "radius": 4,
+      "geometry": {
+        "top": 33,
+        "height": 45
+      },
+      "squareGeometrySha256": "4084b835c580ec4fe54b7be2d5e7eb6f8eb4a882b89f70f61bbd74d68fad74b0",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    {
+      "caseId": "roundrect-90-7",
+      "scroll": 90,
+      "radius": 7,
+      "geometry": {
+        "top": 33,
+        "height": 45
+      },
+      "squareGeometrySha256": "4084b835c580ec4fe54b7be2d5e7eb6f8eb4a882b89f70f61bbd74d68fad74b0",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    {
+      "caseId": "roundrect-90-10",
+      "scroll": 90,
+      "radius": 10,
+      "geometry": {
+        "top": 33,
+        "height": 45
+      },
+      "squareGeometrySha256": "4084b835c580ec4fe54b7be2d5e7eb6f8eb4a882b89f70f61bbd74d68fad74b0",
+      "roundRectComparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    }
+  ],
+  "nativeSignals": "Actual scrollbar hover and press are independent of SVG decoding and rounded corners. Track-hover and thumb-hover produce the same sampled DOM and CSSOM state while native thumb color differs. The browser exposes ::before through Element.pseudo but returns null for the scrollbar thumb; all pointer event pseudoTargets are null. Coordinates are available during pointer events, but they do not expose the native part geometry or a snapshot of its interaction state.",
+  "remainingCondition": "Derive and verify the native track/thumb rectangle from browser-visible inputs for a narrowly eligible simple case, or use a browser-provided part paint/geometry signal. Include scroll extremes and minimum-thumb, track/button and orientation conditions before using the solid roundRect path. Rounded inset-shadow track paint and native hovered/pressed identity still require their own evidence. No production candidate retained.",
+  "activity": {
+    "umd-part-thumb-active": {
+      "comparison": {
+        "pixels": 900,
+        "rgba": 2700,
+        "alpha": 0,
+        "max": 146
+      },
+      "nativeThumbRGBA": [
+        64,
+        68,
+        201,
+        255
+      ],
+      "exportThumbRGBA": [
+        210,
+        37,
+        56,
+        255
+      ],
+      "domState": {
+        "hover": true,
+        "active": true,
+        "focus": true,
+        "hoveredDescendant": null,
+        "activeDescendant": null,
+        "beforePseudo": "::before",
+        "scrollbarPseudo": null
+      },
+      "thumbCSSOM": "rgb(64, 68, 201)",
+      "sourcePreserved": true,
+      "sameFrozenSvgWithRealPointer": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      },
+      "exportWithFixtureStateProvided": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    "umd-part-thumb-hover": {
+      "comparison": {
+        "pixels": 900,
+        "rgba": 2700,
+        "alpha": 0,
+        "max": 205
+      },
+      "nativeThumbRGBA": [
+        5,
+        135,
+        72,
+        255
+      ],
+      "exportThumbRGBA": [
+        210,
+        37,
+        56,
+        255
+      ],
+      "domState": {
+        "hover": true,
+        "active": false,
+        "focus": true,
+        "hoveredDescendant": null,
+        "activeDescendant": null,
+        "beforePseudo": "::before",
+        "scrollbarPseudo": null
+      },
+      "thumbCSSOM": "rgb(5, 135, 72)",
+      "sourcePreserved": true,
+      "sameFrozenSvgWithRealPointer": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      },
+      "exportWithFixtureStateProvided": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      }
+    },
+    "umd-part-track-hover": {
+      "comparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      },
+      "nativeThumbRGBA": [
+        210,
+        37,
+        56,
+        255
+      ],
+      "exportThumbRGBA": [
+        210,
+        37,
+        56,
+        255
+      ],
+      "domState": {
+        "hover": true,
+        "active": false,
+        "focus": true,
+        "hoveredDescendant": null,
+        "activeDescendant": null,
+        "beforePseudo": "::before",
+        "scrollbarPseudo": null
+      },
+      "thumbCSSOM": "rgb(5, 135, 72)",
+      "sourcePreserved": true
+    },
+    "umd-element-content-hover": {
+      "comparison": {
+        "pixels": 900,
+        "rgba": 2700,
+        "alpha": 0,
+        "max": 205
+      },
+      "nativeThumbRGBA": [
+        210,
+        37,
+        56,
+        255
+      ],
+      "exportThumbRGBA": [
+        5,
+        135,
+        72,
+        255
+      ],
+      "domState": {
+        "hover": true,
+        "active": false,
+        "focus": true,
+        "hoveredDescendant": "main",
+        "activeDescendant": null,
+        "beforePseudo": "::before",
+        "scrollbarPseudo": null
+      },
+      "thumbCSSOM": "rgb(5, 135, 72)",
+      "sourcePreserved": true
+    },
+    "umd-element-content-active": {
+      "comparison": {
+        "pixels": 900,
+        "rgba": 2700,
+        "alpha": 0,
+        "max": 146
+      },
+      "nativeThumbRGBA": [
+        210,
+        37,
+        56,
+        255
+      ],
+      "exportThumbRGBA": [
+        64,
+        68,
+        201,
+        255
+      ],
+      "domState": {
+        "hover": true,
+        "active": true,
+        "focus": true,
+        "hoveredDescendant": "main",
+        "activeDescendant": "main",
+        "beforePseudo": "::before",
+        "scrollbarPseudo": null
+      },
+      "thumbCSSOM": "rgb(64, 68, 201)",
+      "sourcePreserved": true
+    },
+    "umd-element-thumb-drag-to-content": {
+      "comparison": {
+        "pixels": 0,
+        "rgba": 0,
+        "alpha": 0,
+        "max": 0
+      },
+      "nativeThumbRGBA": [
+        64,
+        68,
+        201,
+        255
+      ],
+      "exportThumbRGBA": [
+        64,
+        68,
+        201,
+        255
+      ],
+      "domState": {
+        "hover": true,
+        "active": true,
+        "focus": true,
+        "hoveredDescendant": null,
+        "activeDescendant": null,
+        "beforePseudo": "::before",
+        "scrollbarPseudo": null
+      },
+      "thumbCSSOM": "rgb(64, 68, 201)",
+      "sourcePreserved": true
+    }
+  },
+  "scope": "Independent native square screenshot gives full strip width and thumb top/height. Canvas receives those measured dimensions, authored colors and stylesheet radius. No colors or geometry were fitted to a rounded screenshot. The square twins are diagnostic screenshots, not page data available to the library.",
+  "rawReceiptSHA256": "d078405b1038f916dffc29e23589d243de200efba5fcc908918e9bdd5e74bee8"
+}
