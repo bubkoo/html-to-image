@@ -219,6 +219,9 @@ const layersWithExternalOrder = [
 const retainedLogicalStarts =
   '.retained-position{inset-inline-start:24px!important;inset-block-start:16px!important}'
 
+const retainedHorizontalInsets =
+  '.retained-position{writing-mode:horizontal-tb!important;left:24px;inset-inline-start:24px;inset-block-start:16px}'
+
 const retainedInsetCases = {
   'retained-cascade-old-important': {
     authorRule: 'left:9px;top:6px',
@@ -366,9 +369,30 @@ const retainedInsetCases = {
   },
   'retained-mixed-changing-flow': {
     sourceStyle: { writingMode: 'vertical-rl' },
+    sourceRules: [retainedHorizontalInsets],
+    shift: [0, 0],
+  },
+  'retained-mixed-serialized-flow': {
+    sourceStyle: { writingMode: 'vertical-rl' },
     sourceRules: [
-      '.retained-position{writing-mode:horizontal-tb!important;left:24px;inset-inline-start:24px;inset-block-start:16px}',
+      retainedHorizontalInsets,
+      '*|svg .retained-position{writing-mode:vertical-rl!important}',
     ],
+    shift: [24, 16],
+  },
+  'retained-mixed-serialized-flow-webkit': {
+    sourceStyle: { writingMode: 'vertical-rl' },
+    sourceRules: [
+      retainedHorizontalInsets,
+      '*|svg .retained-position{-webkit-writing-mode:vertical-rl!important}',
+    ],
+    shift: [24, 16],
+  },
+  'retained-mixed-authored-flow': {
+    sourceRules: [
+      '.retained-position{writing-mode:horizontal-tb;left:24px;inset-inline-start:24px;inset-block-start:16px}',
+    ],
+    optionsStyle: { writingMode: 'vertical-rl' },
     shift: [24, 16],
   },
   'retained-mixed-upright-bottom': {
@@ -526,11 +550,23 @@ export async function checkRootInsets(api, kind, readNative) {
     context.putImageData(native, x, y)
     const expected = context.getImageData(0, 0, native.width, native.height)
     const actual = await api.toImageData(root, options)
+    let serializedFlowInsets
+    let prefixedWritingModeSupported
+    if (kind.startsWith('retained-mixed-serialized-flow')) {
+      const url = await api.toSvg(root, options)
+      const markup = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+      const svg = new DOMParser().parseFromString(markup, 'image/svg+xml')
+      const style = svg.getElementById(root.id).style
+      serializedFlowInsets = [style.left, style.top]
+      prefixedWritingModeSupported = CSS.supports('-webkit-writing-mode', 'vertical-rl')
+    }
     const live = await readNative(root.id)
     const after = root.getBoundingClientRect()
     return {
       sourceBox: [rect.x - outer.x, rect.y - outer.y, rect.width, rect.height],
       hookLeft,
+      serializedFlowInsets,
+      prefixedWritingModeSupported,
       sourceMatchesAuthorMedia: retained?.authorMedia
         ? matchMedia(retained.authorMedia).matches
         : undefined,

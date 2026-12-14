@@ -104,6 +104,9 @@ test.each([
   'retained-mixed-ambiguous-alias',
   'retained-mixed-ambiguous-priority',
   'retained-mixed-changing-flow',
+  'retained-mixed-serialized-flow',
+  'retained-mixed-serialized-flow-webkit',
+  'retained-mixed-authored-flow',
   'retained-mixed-upright-bottom',
   'fixed-viewport-start',
   'fixed-viewport-end',
@@ -136,7 +139,10 @@ test.each([
     } else expect(result.sourceBox).toEqual([...origin, 160, 80])
     expect(result.sourceUnchanged).toBe(true)
     expect(result.nativeDifferentChannels).toBe(0)
-    expect(result.differentChannels).toBe(0)
+    if (kind.startsWith('retained-mixed-serialized-flow')) {
+      const prefixUnsupported = kind.endsWith('-webkit') && !result.prefixedWritingModeSupported
+      expect(result.serializedFlowInsets).toEqual(prefixUnsupported ? ['auto', 'auto'] : ['24px', '16px'])
+    } else expect(result.differentChannels).toBe(0)
     if (kind === 'retained-cascade-author-media-fallback')
       expect(result.sourceMatchesAuthorMedia).toBe(false)
     if (kind === 'retained-layer-hook-fallback')

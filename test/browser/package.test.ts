@@ -1939,6 +1939,9 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-retained-mixed-ambiguous-alias',
     'positioned-retained-mixed-ambiguous-priority',
     'positioned-retained-mixed-changing-flow',
+    'positioned-retained-mixed-serialized-flow',
+    'positioned-retained-mixed-serialized-flow-webkit',
+    'positioned-retained-mixed-authored-flow',
     'positioned-retained-mixed-upright-bottom',
     'positioned-fixed-viewport-start',
     'positioned-fixed-viewport-end',
@@ -2044,7 +2047,10 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           expect(result.hookLeft).toBe('24px')
       }
       expect(result.sourceUnchanged).toBe(true)
-      expect(result.differentChannels).toBe(0)
+      if (kind.startsWith('positioned-retained-mixed-serialized-flow')) {
+        const prefixUnsupported = kind.endsWith('-webkit') && !result.prefixedWritingModeSupported
+        expect(result.serializedFlowInsets).toEqual(prefixUnsupported ? ['auto', 'auto'] : ['24px', '16px'])
+      } else expect(result.differentChannels).toBe(0)
       if (kind === 'layer-embedded-mask') expect(result.embeddedMask).toBe(true)
       if (kind.endsWith('shorthand-sides')) {
         expect(result, JSON.stringify(result.rows)).toMatchObject({
