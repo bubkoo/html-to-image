@@ -1,0 +1,202 @@
+{
+  "issue": 659,
+  "versions": {
+    "baseline": {
+      "commit": "0305c1655213d913a93cd82241c4ef54062743ed",
+      "sourceTree": "ba3a0d6142e8b0626b0e2fe67e301941087f7c44",
+      "bundleSHA256": {
+        "dist/html-to-image.js": "1bcf5f6ccf32d7891d8f2cb1c367ae91962dd3d96170f01389721f1f8bdce0b0",
+        "es/index.js": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8",
+        "es/root-inset-cascade.js": "6e421882360f8057162785562e98c09bb4d8f62c506c5656127aa3181207b390"
+      }
+    },
+    "candidate": {
+      "commit": "5ffcab451286080834aaf24c842d5c2e3d2de570",
+      "sourceTree": "b8665465ba843108d23890091b95fab54180f769",
+      "bundleSHA256": {
+        "dist/html-to-image.js": "08692b56b405df125f5ef0e61f6b56b9126420aecb69d9c5991a2fd53962e20c",
+        "es/index.js": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8",
+        "es/root-inset-cascade.js": "4a4f9cc31aab504b811748121ccfb7fbb23b82172318cf6436c70c6342abd136"
+      }
+    }
+  },
+  "browserVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "source": {
+    "baselineFocused": {
+      "passed": 12,
+      "failed": 9
+    },
+    "candidateRootLayout": {
+      "passed": 384,
+      "failed": 0
+    }
+  },
+  "packageTotals": {
+    "baseline": {
+      "expected": 24,
+      "unexpected": 18,
+      "flaky": 0,
+      "skipped": 0
+    },
+    "candidate": {
+      "expected": 42,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    }
+  },
+  "packageDifferentChannelsFromReference": {
+    "important-order": {
+      "baseline": {
+        "chromium/ESM": 24301,
+        "chromium/UMD": 24301,
+        "firefox/ESM": 24301,
+        "firefox/UMD": 24301,
+        "webkit/ESM": 24301,
+        "webkit/UMD": 24301
+      },
+      "candidate": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      }
+    },
+    "normal-order": {
+      "baseline": {
+        "chromium/ESM": 24301,
+        "chromium/UMD": 24301,
+        "firefox/ESM": 24301,
+        "firefox/UMD": 24301,
+        "webkit/ESM": 24301,
+        "webkit/UMD": 24301
+      },
+      "candidate": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      }
+    },
+    "explicit-options": {
+      "baseline": {
+        "chromium/ESM": 14995,
+        "chromium/UMD": 14995,
+        "firefox/ESM": 14995,
+        "firefox/UMD": 14995,
+        "webkit/ESM": 14995,
+        "webkit/UMD": 14995
+      },
+      "candidate": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      }
+    },
+    "external-order": {
+      "baseline": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      },
+      "candidate": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      }
+    },
+    "filtered-order": {
+      "baseline": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      },
+      "candidate": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      }
+    },
+    "anonymous-fallback": {
+      "baseline": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      },
+      "candidate": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      }
+    },
+    "hook-fallback": {
+      "baseline": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      },
+      "candidate": {
+        "chromium/ESM": 0,
+        "chromium/UMD": 0,
+        "firefox/ESM": 0,
+        "firefox/UMD": 0,
+        "webkit/ESM": 0,
+        "webkit/UMD": 0
+      }
+    }
+  },
+  "changedSourceCoverageInRootLayout": {
+    "DA": {
+      "hits": 50,
+      "total": 52
+    },
+    "BRDA": {
+      "hits": 61,
+      "total": 66
+    }
+  },
+  "unsupportedCallbackPrototype": {
+    "baselineRead": "24px",
+    "prototypeRead": "",
+    "differentChannelsPerEngine": 3441
+  },
+  "scope": "Top-level capture-local named layers without clone hooks. Source order must match the retained sheets, and other sheets cannot establish layer order.",
+  "checks": [
+    "ESLint (four changed files)",
+    "browser test TypeScript",
+    "ESM/CJS/UMD build",
+    "installed tarball ESM, CJS, UMD, and TypeScript 4.9/current types"
+  ]
+}

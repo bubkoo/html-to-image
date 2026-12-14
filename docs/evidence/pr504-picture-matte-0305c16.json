@@ -1,0 +1,358 @@
+{
+  "issue": 504,
+  "base": {
+    "commit": "0305c1655213d913a93cd82241c4ef54062743ed",
+    "sourceTree": "ba3a0d6142e8b0626b0e2fe67e301941087f7c44",
+    "umdSHA256": "1bcf5f6ccf32d7891d8f2cb1c367ae91962dd3d96170f01389721f1f8bdce0b0"
+  },
+  "candidate": {
+    "commit": "efa25e9e9d38e6b0312bcbe9bc1b3defa2dccd1e",
+    "sourceTree": "a19cc1c63d6cb4616ea09853f7e2a6948149312b",
+    "umdSHA256": "a822a99e7f1fa808cdc2eb0f093f689bae12d001ad97af9321755beb1bb747eb"
+  },
+  "nativeReference": {
+    "platform": "macOS",
+    "engine": "Playwright WebKit",
+    "version": "27.2",
+    "devicePixelRatio": 2,
+    "physicalDevice": false
+  },
+  "cases": [
+    {
+      "name": "opaque-inner-color",
+      "nativeDifferenceBefore": {
+        "inside": 208,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "nativeDifferenceAfter": {
+        "inside": 208,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropDifferenceAgainstNative": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropIsFullyOpaque": true,
+      "nativeDifferenceWhenOrdinaryLayerHidden": {
+        "inside": 0,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "publicSvgAndOutsideCropIdentical": true,
+      "allRasterChannelsIdentical": true,
+      "actualCandidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ]
+    },
+    {
+      "name": "alpha-inner-color",
+      "nativeDifferenceBefore": {
+        "inside": 6595,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "nativeDifferenceAfter": {
+        "inside": 6595,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropDifferenceAgainstNative": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropIsFullyOpaque": true,
+      "nativeDifferenceWhenOrdinaryLayerHidden": {
+        "inside": 0,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "publicSvgAndOutsideCropIdentical": true,
+      "allRasterChannelsIdentical": true,
+      "actualCandidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ]
+    },
+    {
+      "name": "alpha-top-solid-backdrop",
+      "nativeDifferenceBefore": {
+        "inside": 15717,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "nativeDifferenceAfter": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropDifferenceAgainstNative": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropIsFullyOpaque": true,
+      "nativeDifferenceWhenOrdinaryLayerHidden": {
+        "inside": 0,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "publicSvgAndOutsideCropIdentical": true,
+      "allRasterChannelsIdentical": false,
+      "actualCandidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        },
+        {
+          "public": true,
+          "size": [
+            140,
+            120
+          ],
+          "readback": true
+        }
+      ]
+    },
+    {
+      "name": "alpha-top-alpha-backdrop",
+      "nativeDifferenceBefore": {
+        "inside": 12282,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "nativeDifferenceAfter": {
+        "inside": 12282,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropDifferenceAgainstNative": {
+        "inside": 1247,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropIsFullyOpaque": true,
+      "nativeDifferenceWhenOrdinaryLayerHidden": {
+        "inside": 27308,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 10,
+        "insideAlphaChannels": 0
+      },
+      "publicSvgAndOutsideCropIdentical": true,
+      "allRasterChannelsIdentical": true,
+      "actualCandidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ]
+    },
+    {
+      "name": "alpha-top-backdrop-gap",
+      "nativeDifferenceBefore": {
+        "inside": 15929,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "nativeDifferenceAfter": {
+        "inside": 15929,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropDifferenceAgainstNative": {
+        "inside": 234,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropIsFullyOpaque": true,
+      "nativeDifferenceWhenOrdinaryLayerHidden": {
+        "inside": 696,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 35,
+        "insideAlphaChannels": 0
+      },
+      "publicSvgAndOutsideCropIdentical": true,
+      "allRasterChannelsIdentical": true,
+      "actualCandidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ]
+    },
+    {
+      "name": "group-opacity-solid-backdrop",
+      "nativeDifferenceBefore": {
+        "inside": 31176,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "nativeDifferenceAfter": {
+        "inside": 31176,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropDifferenceAgainstNative": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropIsFullyOpaque": true,
+      "nativeDifferenceWhenOrdinaryLayerHidden": {
+        "inside": 0,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "publicSvgAndOutsideCropIdentical": true,
+      "allRasterChannelsIdentical": true,
+      "actualCandidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "source": {
+      "engines": [
+        "Chromium",
+        "Firefox",
+        "WebKit"
+      ],
+      "passed": 319,
+      "skipped": 5
+    },
+    "package": {
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "baselineRegressionFailures": 1,
+      "candidatePassed": 12
+    },
+    "newProductionCoverage": {
+      "linesCoveredAndInstrumented": [
+        25,
+        25
+      ],
+      "branchesCoveredAndInstrumented": [
+        22,
+        26
+      ],
+      "missedBranchLines": [
+        311,
+        315,
+        328,
+        337
+      ]
+    },
+    "remoteCI": false
+  },
+  "artifactsSHA256": {
+    "baseline.json": "7ddd64b17402f1830e91cd2f0c7df340db42e1b59a7aea2f06534bf031df1aa0",
+    "candidate.json": "e919a43dce4a4fbeb60ef3a73b7b820f49af1a7c9189573a5a1e7d42927218af",
+    "matte-probe.cjs": "e7001448cf9fe686bc3657359eef8dff70218f55deefd504b62ff38eb054a8cc",
+    "seal.py": "1b7391ec936031a2753228ca8a40af751416e584b79fb4b78e2009e1af91d5a0",
+    "build-baseline.log": "f0e4d0fec76c13e9aba4ede593af84bc8c7cc0e9571546d5184a2f0319d2ebe4",
+    "build-final.log": "74751ae1e7d1b47c6af175a6fd9b2c1fb8b18830a0367da9bf2bec098a4ca960",
+    "exact-master.js": "1bcf5f6ccf32d7891d8f2cb1c367ae91962dd3d96170f01389721f1f8bdce0b0",
+    "exact-candidate.js": "a822a99e7f1fa808cdc2eb0f093f689bae12d001ad97af9321755beb1bb747eb",
+    "probe-baseline.log": "275b19162f3213ab8ebe52c1208a9aa5229fc88e7430f02228398298230ad2c1",
+    "probe-candidate.log": "d0c3307ce9b38a5254cd3d3431a64e2437ff1f1a0486462248908d880f67770e",
+    "package-baseline.log": "23eace61f6e8ae055be6d48d80671a6dcbd519f32a5a1b86fcacea171e50ca19",
+    "package-final.log": "be662224e5812ba46b866a2878f73ce439df5fec1f4a3a75abdee3dff0aad075",
+    "source-final.log": "17fd2aa8639236b3abd828bb3bc8bf169d8f3b5510ca5c3640321caa41b22c3e",
+    "coverage/lcov.info": "defcd5d78e52a2c5f7cf2394b7c1f055fb0949b5edf2016c9131631b9c6f4d6f",
+    "alpha-inner-color-native-without-ordinary.png": "f286b7530757fca7dc94e6fcf08fcb7550a919de4537475e8a832d7419f2ce42",
+    "alpha-inner-color-native.png": "36dc176ccdf1de272758cac35bca7e6503f0f899659b4c4aba6b3ba7d1a2a378",
+    "alpha-top-alpha-backdrop-native-without-ordinary.png": "d3d84b0875f2dde9b4287c5a8d8376a6e8f5324bda320d4747b87a055f7607b5",
+    "alpha-top-alpha-backdrop-native.png": "77708b53570ae1e76c77c19a50c95f0efc10f6ab3156f6b59bb5e5dbc431bdeb",
+    "alpha-top-backdrop-gap-native-without-ordinary.png": "0f18534bdb87065d9d7c218c941a2c052e6802d0df7f417943a1f55b84e09e6e",
+    "alpha-top-backdrop-gap-native.png": "1eaa44f2bf78947b72d57ee5803382f58a7f4693461919459770f58b44e1b6cb",
+    "alpha-top-solid-backdrop-native-without-ordinary.png": "2dad2445565baa9b97b5fe7b12cc82c4acfb2c6d111df35cff257231bb72fac3",
+    "alpha-top-solid-backdrop-native.png": "029c4948ecff98308e13c379a144fce158766df7bfa520d2350551e4adbfc6c6",
+    "group-opacity-solid-backdrop-native-without-ordinary.png": "51bc85a4c61d1f4c0a0ac4bc96297e8bf5a2346371a2c3bff845e64f4a3473f1",
+    "group-opacity-solid-backdrop-native.png": "8d4c7b3e279c3aaa9e070f6c1be9dbfe715c86f8ec699fe94b88994009a2465c",
+    "opaque-inner-color-native-without-ordinary.png": "eae1a3b92a3cf91499b91125fef28181ebd4b04f10a7721397ae35009d622454",
+    "opaque-inner-color-native.png": "3e29ca0f05ab584b1e10e5626782a1e9dd9cfe514c1b4bde5ddd809900e64616"
+  }
+}

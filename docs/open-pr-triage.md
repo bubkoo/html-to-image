@@ -19,6 +19,9 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #659 在完整保留本地命名层、无克隆回调时按 CSS 层序判断原有物理 inset 是否仍生效，包含跨样式表重开同名层和 `!important` 的反向层序。三引擎源码原先 9 项失败全部通过，ESM／UMD 原先 18 项各有 14,995–24,301 个通道差异，修复后逐通道一致。外部或过滤掉的层序、匿名层和读取 `clone.style.left` 的回调均通过原输出对照。[原生像素和构建回执](evidence/root659-local-layers-0305c16.json)
+- #504 的 Mac WebKit DPR2 半透明图片叠层在紧邻同矩形不透明实色衬层时，局部读回的 15,717 个通道差异归零，区域外像素和公开 SVG 仍逐字节一致。衬层半透明或少覆盖 1 CSS px 时保持默认绘制，两项输出均与基线逐字节一致。[同一 SVG 的前后对照](evidence/pr504-picture-matte-0305c16.json)
+
 `3680f9c` 的主线 CI 通过 3,299 项覆盖率测试、3,180 项源码测试和 997 项构建包测试，CodeQL 通过。相对 `7a45939` 的补丁覆盖率为 80.70%。随后新增三组回归，覆盖 Windows-1252 页面中的 SVG 片段、根节点样式经 CSSOM 或媒体查询改变，以及叠层图片的顶层位置与变换边界。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49203091200) · [覆盖率](https://app.codecov.io/gh/bubkoo/html-to-image/commit/3680f9c2fc0ef1e6da5361ca3f0fb75744c2b348) · [SVG 回归](../test/browser-unit/svg-paint-url-tokens.test.ts) · [根定位回归](../test/browser-unit/root-layout.test.ts) · [图片叠层回归](../test/browser-unit/webkit-fractional-grid.test.ts)
 
 `6fbedd8` 的主线 CI 完成 3,138 项覆盖率测试、3,019 项源码测试和 834 项构建包测试，CodeQL 通过。Codecov 以 `9a79c14` 为基线，补丁命中 28/39 行，低于 82.13% 门槛。未命中集中在流视频私有位图路径和固定 `sizes` 的无效候选列表回退。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49182518804) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/6fbedd800f2fa4186803f01f7a992144e5ccf7ce)
