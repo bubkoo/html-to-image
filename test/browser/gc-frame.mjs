@@ -4,14 +4,18 @@
  * @returns {Promise<import('playwright').Frame>}
  */
 export async function getGCRunnerFrame(page) {
-  const element = await page.waitForSelector('iframe[data-vitest="true"]', {
-    state: 'attached',
-    timeout: 1000,
-  })
-  if (!element) throw new Error('Vitest runner iframe was not found')
+  // Browser commands already run from the attached Vitest iframe.
+  const frames = page
+    .mainFrame()
+    .childFrames()
+    .filter((frame) => frame.name() === 'vitest-iframe')
+  const [frame] = frames
+  if (frames.length !== 1 || frame.isDetached())
+    throw new Error('Expected exactly one attached Vitest runner iframe')
+  const element = await frame.frameElement()
   try {
-    const frame = await element.contentFrame()
-    if (!frame) throw new Error('Vitest runner iframe has no attached frame')
+    if ((await element.getAttribute('data-vitest')) !== 'true')
+      throw new Error('Vitest runner iframe does not have the expected marker')
     return frame
   } finally {
     await element.dispose()
