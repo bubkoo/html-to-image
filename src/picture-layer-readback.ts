@@ -216,7 +216,11 @@ function layerShape(
   // painting, including effects that extend beyond another element's box.
   let backdropIndex: number | undefined
   if (!opaqueSRGB.test(style.backgroundColor)) {
-    if (!translucentSRGB.test(style.backgroundColor)) return
+    if (
+      !translucentSRGB.test(style.backgroundColor) &&
+      !transparent(style.backgroundColor)
+    )
+      return
     const next = Math.max(
       ...order.filter((_, candidate) => candidate !== index),
     )

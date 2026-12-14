@@ -411,11 +411,11 @@ test('a frozen stack must preserve the observed opaque top picture layer', async
   }
 })
 
-test('a translucent picture layer needs a solid backdrop of the same size', async () => {
+test('translucent and transparent picture layers need a solid backdrop of the same size', async () => {
   const { createStackedPictureScene } = await import(
     /* @vite-ignore */ responsiveFixtureURL
   )
-  const { root, ordinary, backdrop, dispose } =
+  const { root, top, ordinary, backdrop, dispose } =
     await createStackedPictureScene('solid-backdrop')
   try {
     const observe = () =>
@@ -424,6 +424,11 @@ test('a translucent picture layer needs a solid backdrop of the same size', asyn
     expect(witness?.backdropIndex).toBe(1)
     const { frozen, top: frozenTop } = freezeStack(root)
     const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness)
+    expect(selected()).toEqual(witness.box)
+
+    top.style.backgroundColor = 'transparent'
+    frozenTop.style.backgroundColor = 'transparent'
+    expect(observe()).toEqual(witness)
     expect(selected()).toEqual(witness.box)
 
     ordinary.style.zIndex = '1'

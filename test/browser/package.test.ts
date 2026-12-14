@@ -1609,6 +1609,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 'solid-backdrop',
                 'short-backdrop',
                 'translucent-backdrop',
+                'transparent-top',
+                'transparent-top-short-backdrop',
               ]
             : []
         const result = await page.evaluate(
@@ -1694,7 +1696,10 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         expect(result.stacks).toHaveLength(stackModes.length)
         result.stacks.forEach((stack, index) => {
           const readback =
-            desktop && ['opaque-top', 'solid-backdrop'].includes(stackModes[index])
+            desktop &&
+            ['opaque-top', 'solid-backdrop', 'transparent-top'].includes(
+              stackModes[index],
+            )
           const draws = [
             { source: true, dimensions: [356, 176], readback: false },
           ]
