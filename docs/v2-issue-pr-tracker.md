@@ -10,6 +10,7 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #451 流视频测试的 7,493 个颜色通道差异来自原生画面启动阶段。连续原生截图稳定后，两种构建包均与同一帧逐像素对齐。#427／#585 的测试也按实际时间等待 HTTP 原生资源就绪，保留逐像素断言和缺失资源的失败。[视频帧回执](evidence/pr451-stream-native-reference-3dddddc.json) · [HTTP 就绪对照](evidence/pr427-http-native-readiness-6bb05c9.json)
 - #504 的固定 `sizes=auto`／`scale-down` 盒在 Mac WebKit 选中静态 data PNG 时，用原页已解码图片确认固有高度超过盒高。实色图与原生截图逐像素一致，41×73 纹理图和直接 `src` 的导出一致。保留小图和克隆回调的原有处理。`object-fit:none`、HTTP 资源和真机仍待复验。[原生像素与构建回执](evidence/pr504-auto-slot-fe57365.json)
 - #451 用同一未预裁的暂停帧作无 `src` 视频的 `poster`。Mac WebKit 的五组实时页面截图与原生视频逐像素一致，内联 SVG 中的海报也保留同帧。放进导出所用的 SVG image 后，确认加载并解码的画布首读和 457ms 后重读都与空视频一致。同 PNG 的 `img` 正常绘制，仍缺能导出原生媒体边缘的栅格路径。[海报与图像读回对照](evidence/pr451-poster-939be63.json)
 

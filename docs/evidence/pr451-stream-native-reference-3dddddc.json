@@ -1,0 +1,171 @@
+{
+  "baseline": "3dddddcd44303b2e90d3021b92a9ba479576d082",
+  "candidate": "94ab942449615766b0e3cc8fc95cb4f020d4edaf",
+  "browser": "WebKit 27.2 on macOS, Playwright 1.64.1, DPR 2",
+  "mode": "stream-active",
+  "originalFailure": {
+    "suite": {
+      "passed": 1154,
+      "failed": 1,
+      "skipped": 126
+    },
+    "replayNativeAndExport": {
+      "name": "stream-active",
+      "nativeDifference": 7493,
+      "replayDifference": 17501,
+      "nativeReplayDifference": 17980,
+      "unchanged": true,
+      "unchangedMedia": true,
+      "advanced": false,
+      "fullFrame": true,
+      "insetsPreserved": true,
+      "publicGeometry": [
+        "0 0 240 170",
+        "131.5px",
+        "83% 19%"
+      ]
+    },
+    "raw": {
+      "name": "original-trace.zip",
+      "sha256": "a2951bbc2c30b6a4bb60ac77edc4483447989dab7f69665fac17133a96f6ab13"
+    }
+  },
+  "historicalStockReference": {
+    "head": "9a79c146b8525c000468878a3dcee8690f6b6037",
+    "nativeVsPublicReplay": [
+      17501,
+      17980
+    ],
+    "publicReplayVsExport": [
+      0,
+      0
+    ],
+    "onlyActiveScreenshotHashChanged": true,
+    "raw": [
+      {
+        "name": "source-replay.log",
+        "sha256": "f963b514acad025b4d1bacde937f888623925f72fbbb72e15c578c9ee0319557"
+      },
+      {
+        "name": "source-replay-rerun.log",
+        "sha256": "994293fd99bdea3da4f69461fe7a0aa02124e5e93fa2308b9853813592ff9cd9"
+      }
+    ]
+  },
+  "unchangedPackageHashes": [
+    {
+      "name": "html-to-image.js",
+      "sha256": "a18fff3a7cceb0de46aba9e89246090a7650481df9908acb5b4743f041d15517"
+    },
+    {
+      "name": "index.js",
+      "sha256": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8"
+    }
+  ],
+  "baselineExactRepeat": {
+    "passed": 16,
+    "raw": {
+      "name": "exact-repeat.log",
+      "sha256": "19f149b2769cae093a32649fd3fc8a3a1ddbad5e60b35e686693bd7479ea4f43"
+    }
+  },
+  "baselineInstrumented": {
+    "format": {
+      "ESM": 8,
+      "UMD": 8
+    },
+    "nativeChannelDifferences": {
+      "0": 16
+    },
+    "stableReadTransitions": {},
+    "fullAndUnchangedFrames": true,
+    "laterNativeVsExportAllZero": true,
+    "raw": {
+      "name": "control-results.json",
+      "sha256": "f5039b9fcac9ca61185ee65dc791fda98b5dca35480958661d2c7942b654988f"
+    }
+  },
+  "baselineForcedEarly": {
+    "format": {
+      "ESM": 6,
+      "UMD": 6
+    },
+    "nativeChannelDifferences": {
+      "0": 5,
+      "7493": 7
+    },
+    "stableReadTransitions": {},
+    "fullAndUnchangedFrames": true,
+    "laterNativeVsExportAllZero": true,
+    "raw": {
+      "name": "early-control-results.json",
+      "sha256": "b0e44d66afa5d771b8beaebd2688abe07ae55ffa587aae8ae3fb093add8854dd"
+    }
+  },
+  "candidateForcedEarly": {
+    "format": {
+      "ESM": 6,
+      "UMD": 6
+    },
+    "nativeChannelDifferences": {
+      "0": 12
+    },
+    "stableReadTransitions": {
+      "7493 0": 8,
+      "0": 4
+    },
+    "fullAndUnchangedFrames": true,
+    "laterNativeVsExportAllZero": true,
+    "raw": {
+      "name": "candidate-early-results.json",
+      "sha256": "fd499475f9f5ac4efe2551436371286a6a8613984b04b568b55cc9f331025f3b"
+    }
+  },
+  "earlyControlMethod": "In ignored fixture overrides only, skip the initial video presentation wait in half the cases and also skip the two paint callbacks in the others. In the candidate, native stabilization still waits on a subsequent presented frame.",
+  "pixelRecheck": {
+    "files": [
+      {
+        "name": "early-control-2-first-native.png",
+        "sha256": "ce0e2505ea3fbd7aa476d4e05a161e94916aa663eaacbc8bea3caf6c49252d54"
+      },
+      {
+        "name": "early-control-2-export.png",
+        "sha256": "a6763f26af7aa7417e8c0e46fd4042c22f4e05060ee5c7a68ab21db74f10e678"
+      },
+      {
+        "name": "candidate-early-2-native-read-0.png",
+        "sha256": "ce0e2505ea3fbd7aa476d4e05a161e94916aa663eaacbc8bea3caf6c49252d54"
+      },
+      {
+        "name": "candidate-early-2-native-read-1.png",
+        "sha256": "a6763f26af7aa7417e8c0e46fd4042c22f4e05060ee5c7a68ab21db74f10e678"
+      },
+      {
+        "name": "candidate-early-2-native-read-2.png",
+        "sha256": "a6763f26af7aa7417e8c0e46fd4042c22f4e05060ee5c7a68ab21db74f10e678"
+      },
+      {
+        "name": "candidate-early-2-export.png",
+        "sha256": "a6763f26af7aa7417e8c0e46fd4042c22f4e05060ee5c7a68ab21db74f10e678"
+      }
+    ],
+    "sameEarlyNativePixels": true,
+    "sameStableNativeAndBothExportPixels": true,
+    "earlyVsStableRgbaDifferences": 7493,
+    "earlyVsStableAlphaDifferences": 0
+  },
+  "candidateStandardMatrix": {
+    "chromiumFirefoxWebKitCombined": 12,
+    "raw": {
+      "name": "candidate-package.log",
+      "sha256": "f9bf1da27d79127d81e7230908e7a05205b464e664fc6ca7db2f1eb48a9a3af7"
+    },
+    "eslint": "passed",
+    "testBrowserTypes": "passed"
+  },
+  "rawArchive": {
+    "name": "stream-active-3dddddc-raw.tar.gz",
+    "sha256": "c4e11a464dfc6a02cc2e42a84845677e082c433862d589ee640e5fe64536ded2",
+    "entries": 128
+  }
+}
