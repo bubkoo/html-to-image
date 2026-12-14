@@ -1,4 +1,9 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type { NestedBlockSizePlan } from './nested-block-size.js'
 import type { DocumentViewport } from './document-viewport.js'
@@ -31,6 +36,70 @@ interface Facts {
   bottomEdges: boolean
   throughHeight: boolean
   item: boolean
+}
+
+export function normalizeRootInsets(
+  source: HTMLElement,
+  clone: HTMLElement,
+  computed: CSSStyleDeclaration,
+) {
+  const value = readDOMMethod(computed, 'getPropertyValue')
+  const tag = elementProperty(source, 'localName')
+  if (
+    !['absolute', 'relative'].includes(value('position')) ||
+    !/^(block|flow-root|flex|grid)$/.test(value('display')) ||
+    /^(html|body|canvas|iframe|img|video|input|select|textarea|embed|object)$/.test(
+      tag,
+    ) ||
+    value('transform') !== 'none' ||
+    ['translate', 'rotate', 'scale'].some(
+      (name) => !['', 'none'].includes(value(name)),
+    ) ||
+    !['left', 'right', 'top', 'bottom'].some(
+      (side) => Math.abs(parseFloat(value(side))) > 0,
+    )
+  )
+    return
+  const boxes = Reflect.apply(
+    Element.prototype.getClientRects,
+    source,
+    [],
+  ) as DOMRectList
+  if (readDOMProperty(boxes, 'length') !== 1) return
+  const box = readDOMProperty(boxes, 0)
+  if (!readDOMProperty(box, 'width') || !readDOMProperty(box, 'height')) return
+  const animations = Element.prototype.getAnimations
+  if (animations && Reflect.apply(animations, source, []).length) return
+  const descendants = copyDOMCollection<Element>(
+    Reflect.apply(Element.prototype.querySelectorAll, clone, [
+      'style,link[rel~="stylesheet" i],[style*="fixed" i]',
+    ]),
+  )
+  // Retained CSS can supply another inset. Viewport-fixed descendants can
+  // share the source viewport and need their own coordinate adjustment.
+  if (
+    descendants.some((node) => {
+      const name = elementProperty(node, 'localName')
+      return (
+        name === 'style' ||
+        name === 'link' ||
+        (elementProperty(node, 'namespaceURI') ===
+        'http://www.w3.org/1999/xhtml'
+          ? elementStyle(node as HTMLElement)
+          : readDOMProperty(node as SVGElement, 'style')
+        )?.position === 'fixed'
+      )
+    })
+  )
+    return
+
+  // The snapshot starts at the source border box. The copied insets located
+  // that box in its old parent. Auto restores the new origin while preserving
+  // positioning for descendants and leaving both sides open to clone authors.
+  const remove = readDOMMethod(elementStyle(clone), 'removeProperty')
+  remove('inset')
+  remove('inset-block')
+  remove('inset-inline')
 }
 
 // Keys are weak: a plan may cross the clone await, but never owns source nodes.

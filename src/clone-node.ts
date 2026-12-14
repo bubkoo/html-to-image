@@ -29,7 +29,11 @@ import { cloneScrollState } from './clone-scroll.js'
 import { normalizeDocumentViewport } from './document-viewport.js'
 import { cloneFragmentedBlockSize } from './clone-fragments.js'
 import { preserveNestedBlockSize } from './nested-block-size.js'
-import { normalizeRootLayout, type RootLayoutPlan } from './root-layout.js'
+import {
+  normalizeRootInsets,
+  normalizeRootLayout,
+  type RootLayoutPlan,
+} from './root-layout.js'
 import { getStyleParent } from './style-parent.js'
 import { bindContentVisibility } from './content-visibility.js'
 import {
@@ -640,6 +644,14 @@ async function decorate<T extends HTMLElement>(
     }
     if (rootLayout) {
       normalizeRootLayout(rootLayout, nativeNode, clonedNode, isRoot)
+      if (
+        isRoot &&
+        !viewport &&
+        sourceStyle &&
+        !options.includeStyleProperties &&
+        !options.stylePropertiesForNode
+      )
+        normalizeRootInsets(nativeNode, clonedNode, sourceStyle)
       if (!isRoot && sourceStyle && !selected) {
         preserveNestedBlockSize(
           rootLayout.nestedBlockSize,

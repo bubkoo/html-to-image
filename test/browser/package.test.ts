@@ -1772,8 +1772,17 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'shorthand-sides',
     'layered-shorthand-sides',
     'non-target-insert',
+    'positioned-absolute-inline',
+    'positioned-absolute-auto-size',
+    'positioned-relative-end',
+    'positioned-external-logical',
+    'positioned-options-end',
+    'positioned-clone-logical-end',
+    'positioned-node-same-value',
+    'positioned-retained-winner-switch',
   ].forEach((kind) => {
-    test(`built ${format} root margin cascade: ${kind}`, async ({
+    const insets = kind.startsWith('positioned-')
+    test(`built ${format} root ${insets ? 'insets' : 'margin cascade'}: ${kind}`, async ({
       page,
     }, testInfo) => {
       const requests: string[] = []
@@ -1825,12 +1834,26 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
             context.drawImage(image, 0, 0)
             return context.getImageData(0, 0, canvas.width, canvas.height)
           }
+          if (kind.startsWith('positioned-'))
+            return fixture.checkRootInsets(
+              api,
+              kind.slice('positioned-'.length),
+              readNative,
+            )
           return kind.startsWith('important-')
             ? fixture.checkRootLayout(api, kind, readNative)
             : fixture.checkRootMarginCascade(api, kind, readNative)
         },
         { format, kind },
       )
+      if (insets) {
+        await testInfo.attach('root-insets-result.json', {
+          body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
+          contentType: 'application/json',
+        })
+        expect(result.sourceBox).toEqual([24, 16, 160, 80])
+        expect(result.nativeDifferentChannels).toBe(0)
+      }
       expect(result.sourceUnchanged).toBe(true)
       expect(result.differentChannels).toBe(0)
       if (kind === 'layer-embedded-mask') expect(result.embeddedMask).toBe(true)
@@ -1841,7 +1864,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           dimensionsMatch: true,
         })
       }
-      if (!kind.startsWith('important-'))
+      if (!insets && !kind.startsWith('important-'))
         expect(result.alphaDifferentPixels).toBe(0)
       const endpoint =
         format === 'ESM' ? '/es/index.js' : '/dist/html-to-image.js'
@@ -1851,10 +1874,11 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       expect(
         requests.some((url) => new URL(url).pathname.startsWith('/src/')),
       ).toBe(false)
-      await testInfo.attach('root-margin-result.json', {
-        body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
-        contentType: 'application/json',
-      })
+      if (!insets)
+        await testInfo.attach('root-margin-result.json', {
+          body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
+          contentType: 'application/json',
+        })
     })
   })
 })

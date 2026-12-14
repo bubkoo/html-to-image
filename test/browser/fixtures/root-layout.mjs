@@ -204,6 +204,95 @@ export async function checkRootLayout(api, name, readNative) {
   }
 }
 
+export async function checkRootInsets(api, kind, readNative) {
+  const relative = kind === 'external-logical' || kind === 'relative-end'
+  const { stage, root } = createScene([
+    'positioned-root',
+    `display:block;position:${relative ? 'relative' : 'absolute'};background:#173b73`,
+  ])
+  root.firstElementChild.style.cssText =
+    'position:absolute;left:29px;top:13px;width:23px;height:17px;background:#e33a5c'
+  root.lastElementChild.style.cssText =
+    'position:absolute;left:91px;top:33px;width:37px;height:33px;background:#e8cc13'
+  if (kind === 'external-logical') {
+    root.style.direction = 'rtl'
+    const style = document.createElement('style')
+    style.textContent = `#${root.id}{inset-inline-start:-24px;inset-block-start:16px}`
+    stage.prepend(style)
+  } else if (kind === 'relative-end') {
+    root.style.right = '-24px'
+    root.style.bottom = '-16px'
+  } else if (kind === 'absolute-auto-size') {
+    root.style.width = 'auto'
+    root.style.height = 'auto'
+    root.style.inset = '16px 116px 144px 24px'
+  } else if (kind === 'retained-winner-switch') {
+    const style = document.createElement('style')
+    style.textContent = `#${root.id}.back{left:12px!important;top:6px!important}#${root.id}.front{left:24px!important;top:16px!important}`
+    root.className = 'back front'
+    root.prepend(style)
+  } else {
+    root.style.setProperty('left', '24px', 'important')
+    root.style.setProperty('top', '16px', 'important')
+  }
+  const options = { pixelRatio: 1, skipFonts: true }
+  let x = 0
+  let y = 0
+  if (kind === 'options-end') {
+    options.style = { right: '12px', bottom: '9px' }
+    x = -12
+    y = -9
+  } else if (kind === 'clone-logical-end') {
+    options.onClone = ({ root: copy }) => {
+      copy.style.insetInlineEnd = '12px'
+      copy.style.insetBlockEnd = '9px'
+    }
+    x = -12
+    y = -9
+  } else if (kind === 'node-same-value') {
+    options.onCloneNode = (source, copy) => {
+      if (source === root) {
+        copy.style.setProperty('left', '24px', 'important')
+        copy.style.setProperty('top', '16px', 'important')
+      }
+    }
+    x = 24
+    y = 16
+  } else if (kind === 'retained-winner-switch') {
+    options.onClone = ({ root: copy }) => copy.classList.remove('front')
+    x = 12
+    y = 6
+  }
+  try {
+    const native = await readNative(root.id)
+    const before = stage.outerHTML
+    const rect = root.getBoundingClientRect()
+    const outer = stage.getBoundingClientRect()
+    const canvas = document.createElement('canvas')
+    canvas.width = native.width
+    canvas.height = native.height
+    const context = canvas.getContext('2d')
+    context.putImageData(native, x, y)
+    const expected = context.getImageData(0, 0, native.width, native.height)
+    const actual = await api.toImageData(root, options)
+    const live = await readNative(root.id)
+    const after = root.getBoundingClientRect()
+    return {
+      sourceBox: [rect.x - outer.x, rect.y - outer.y, rect.width, rect.height],
+      differentChannels: differences(expected, actual),
+      nativeDifferentChannels: differences(native, live),
+      sourceUnchanged:
+        stage.outerHTML === before &&
+        rect.x === after.x &&
+        rect.y === after.y &&
+        rect.width === after.width &&
+        rect.height === after.height,
+    }
+  } finally {
+    stage.remove()
+  }
+}
+
 export async function checkRootLayoutIntent(api, kind, readNative, record) {
   const childIntent = kind.startsWith('child-')
   const { stage, root } = createScene([

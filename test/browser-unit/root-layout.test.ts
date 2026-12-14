@@ -66,6 +66,27 @@ nativeCases.forEach((kind) => {
   })
 })
 
+test.each([
+  'absolute-inline',
+  'absolute-auto-size',
+  'relative-end',
+  'external-logical',
+  'options-end',
+  'clone-logical-end',
+  'node-same-value',
+  'retained-winner-switch',
+])(
+  'root insets preserve native layout and author intent for %s',
+  async (kind) => {
+    const fixture = await import(/* @vite-ignore */ moduleURL)
+    const result = await fixture.checkRootInsets(api, kind, readNative)
+    expect(result.sourceBox).toEqual([24, 16, 160, 80])
+    expect(result.sourceUnchanged).toBe(true)
+    expect(result.nativeDifferentChannels).toBe(0)
+    expect(result.differentChannels).toBe(0)
+  },
+)
+
 const intents = [
   'style-margin',
   'clone-margin',
