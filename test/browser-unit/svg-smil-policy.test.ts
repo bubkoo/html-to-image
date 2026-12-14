@@ -278,7 +278,9 @@ test('qualified implicit-parent constant pattern sets remain unchanged while unk
   unknown.forEach((value) => {
     const input = parse(value),
       literal = input.documentElement.outerHTML
-    expect(safeConstantFillDependency(input, 'paint', 'constant'), value).toBe(false)
+    expect(safeConstantFillDependency(input, 'paint', 'constant'), value).toBe(
+      false,
+    )
     expect(input.documentElement.outerHTML).toBe(literal)
   })
 })
@@ -289,7 +291,9 @@ test('the observed parser permits an unresolved self click only when the depende
   const doc = parse(xml)
   const before = doc.documentElement.outerHTML
   expect(safeConstantFillDependency(doc, 'paint', 'constant')).toBe(false)
-  expect(safeConstantFillDependency(doc, 'paint', 'ignores-dashed-click')).toBe(true)
+  expect(safeConstantFillDependency(doc, 'paint', 'ignores-dashed-click')).toBe(
+    true,
+  )
   expect(doc.documentElement.outerHTML).toBe(before)
 
   const controls = [
@@ -328,13 +332,44 @@ test('a response-only pattern can retain a named click without relying on a pars
 
   const controls = [
     xml.replace('target-a.click+0s', 'target-a.click+0s;1s'),
-    xml.replace('target-a.click+0s', 'target-a.mouseover+0s'),
+    xml.replace('target-a.click+0s', 'target-a.load+0s'),
     xml.replace('target-a.click+0s', 'other.click+0s'),
     xml.replace('</defs>', '<rect id="target-a"/></defs>'),
     xml.replace('<set ', '<set id="start" '),
     xml.replace(
       '</svg>',
       '<script>document.querySelector("set").beginElement()</script></svg>',
+    ),
+  ]
+  controls.forEach((value) =>
+    expect(
+      safeConstantFillDependency(parse(value), 'paint', 'constant', true),
+      value,
+    ).toBe(false),
+  )
+})
+
+test('all fill sets in an isolated pattern must wait for pointer events', () => {
+  const xml =
+    '<svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paint" width="1" height="1"><rect id="target-a" width="1" height="1" fill="green"><set attributeName="fill" to="blue" begin="target-a.click+0s; target-a.mouseover+0s"/><set attributeName="fill" to="red" begin="target-a.mouseout+0s"/></rect></pattern></defs></svg>'
+  const input = parse(xml)
+  const before = input.documentElement.outerHTML
+  expect(safeConstantFillDependency(input, 'paint', 'constant', true)).toBe(
+    true,
+  )
+  expect(
+    safeConstantFillDependency(input, 'paint', 'ignores-dashed-click'),
+  ).toBe(false)
+  expect(input.documentElement.outerHTML).toBe(before)
+
+  const controls = [
+    xml.replace('target-a.mouseover+0s', '0s'),
+    xml.replace('target-a.mouseover+0s', 'other.mouseover+0s'),
+    xml.replace('target-a.mouseout+0s', '0s'),
+    xml.replace('</defs>', '<rect id="target-a"/></defs>'),
+    xml.replace(
+      '</pattern>',
+      '<set attributeName="fill" to="blue" begin="target-a.click+0s"/></pattern>',
     ),
   ]
   controls.forEach((value) =>

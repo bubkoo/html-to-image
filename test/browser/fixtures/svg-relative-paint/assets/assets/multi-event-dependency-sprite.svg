@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="paint" width="1" height="1" patternContentUnits="objectBoundingBox">
+      <rect id="dependency-paint" width="1" height="1" fill="green">
+        <set attributeName="fill" to="blue" begin="dependency-paint.click+0s; dependency-paint.mouseover+0s"/>
+        <set attributeName="fill" to="red" begin="dependency-paint.mouseout+0s"/>
+      </rect>
+    </pattern>
+  </defs>
+</svg>

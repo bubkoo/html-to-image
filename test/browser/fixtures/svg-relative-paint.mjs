@@ -40,6 +40,7 @@ const safariPaintAssets = {
   'external-smil-dependency-timed': 'timed-dependency-sprite.svg',
   'external-smil-dependency-event': 'event-dependency-sprite.svg',
   'external-smil-dependency-valid-event': 'valid-event-dependency-sprite.svg',
+  'external-smil-dependency-multi-event': 'multi-event-dependency-sprite.svg',
 }
 export const safariPaintCases = Object.keys(safariPaintAssets)
 const equal = (a, b) => a.every((value, i) => value === b[i])

@@ -10,8 +10,8 @@ import { uuid } from './util.js'
 const namespace = 'http://www.w3.org/2000/svg'
 const animations =
   'animate,animateColor,animateTransform,animateMotion,set,discard,mpath'
-const selfClick =
-  /^([A-Za-z_]\w*(?:-[\w-]+)?)\.click([+-]\d+(?:\.\d+)?(?:h|min|ms|s)?)?$/
+const selfPointerEvent =
+  /^([A-Za-z_]\w*(?:-[\w-]+)?)\.(click|mouseover|mouseout)([+-]\d+(?:\.\d+)?(?:h|min|ms|s)?)?$/
 
 export type SVGPatternSetPolicy = 'constant' | 'ignores-dashed-click'
 
@@ -73,9 +73,8 @@ export function hasExternalConstantFillSet(
   )
 }
 
-// A dependency is a self-contained rectangle pattern. A separately qualified
-// caller may retain one implicit-parent fill set. A named click in a separate
-// paint document cannot be started by interaction with the host <use>.
+// A separate paint document does not receive the host <use>'s pointer
+// events. Every alternative must be a pointer event on the same rectangle.
 export function safeConstantFillDependency(
   root: Document | Element,
   id: string,
@@ -83,15 +82,23 @@ export function safeConstantFillDependency(
   isolatedHTTPDocument = false,
 ): boolean {
   const wholeDocument = readDOMProperty(root, 'nodeType') === Node.DOCUMENT_NODE
-  const clickTarget = (value: string) => {
-    const match = selfClick.exec(value)
+  const isolated = isolatedHTTPDocument && wholeDocument
+  const pointerTarget = (value: string) => {
+    const [first, ...alternatives] = isolated ? value.split(';') : [value]
+    const match = selfPointerEvent.exec(isolated ? first.trim() : first)
     if (!match) return undefined
-    const [, target, offset] = match
+    const [, target, event, offset] = match
+    if (isolated)
+      return alternatives.every(
+        (timing) => selfPointerEvent.exec(timing.trim())?.[1] === target,
+      )
+        ? target
+        : undefined
     if (
-      (isolatedHTTPDocument && wholeDocument) ||
-      (patternSets === 'ignores-dashed-click' &&
-        !offset &&
-        target.includes('-'))
+      patternSets === 'ignores-dashed-click' &&
+      event === 'click' &&
+      !offset &&
+      target.includes('-')
     )
       return target
     return undefined
@@ -149,7 +156,7 @@ export function safeConstantFillDependency(
           if (key === 'attributeName') return value !== 'fill'
           if (key === 'begin')
             return (
-              value !== '0s' && value !== 'indefinite' && !clickTarget(value)
+              value !== '0s' && value !== 'indefinite' && !pointerTarget(value)
             )
           if (key === 'fill' || key === 'to')
             return !['red', 'green', 'blue', 'black', 'white'].includes(value)
@@ -175,30 +182,34 @@ export function safeConstantFillDependency(
     (element) => readDOMProperty(element, 'localName') === 'set',
   )
   if (!sets.length) return true
-  if (!patternSets || sets.length !== 1) return false
-  const set = sets[0],
-    parent = readDOMProperty(set, 'parentElement')
-  if (
-    !parent ||
-    readDOMProperty(parent, 'localName') !== 'rect' ||
-    readDOMProperty(parent, 'parentElement') !== targets[0] ||
-    readDOMProperty(readDOMProperty(set, 'childNodes'), 'length') !== 0 ||
-    copyDOMCollection(readDOMProperty(set, 'attributes'))
-      .map((attribute) => readDOMProperty(attribute, 'name'))
-      .sort()
-      .join(',') !== 'attributeName,begin,to'
-  )
-    return false
-  const begin = readDOMMethod(set, 'getAttribute')('begin') || ''
-  const eventTarget = clickTarget(begin)
-  return (
-    !eventTarget ||
-    (readDOMMethod(parent, 'getAttribute')('id') === eventTarget &&
-      elements.filter(
-        (element) =>
-          readDOMMethod(element, 'getAttribute')('id') === eventTarget,
-      ).length === 1)
-  )
+  if (!patternSets || (sets.length !== 1 && !isolated)) return false
+  const ids = new Map<string, number>()
+  elements.forEach((element) => {
+    const name = readDOMMethod(element, 'getAttribute')('id')
+    if (name) ids.set(name, (ids.get(name) || 0) + 1)
+  })
+  return sets.every((set) => {
+    const parent = readDOMProperty(set, 'parentElement')
+    if (
+      !parent ||
+      readDOMProperty(parent, 'localName') !== 'rect' ||
+      readDOMProperty(parent, 'parentElement') !== targets[0] ||
+      readDOMProperty(readDOMProperty(set, 'childNodes'), 'length') !== 0 ||
+      copyDOMCollection(readDOMProperty(set, 'attributes'))
+        .map((attribute) => readDOMProperty(attribute, 'name'))
+        .sort()
+        .join(',') !== 'attributeName,begin,to'
+    )
+      return false
+    const eventTarget = pointerTarget(
+      readDOMMethod(set, 'getAttribute')('begin') || '',
+    )
+    if (!eventTarget) return sets.length === 1
+    return (
+      readDOMMethod(parent, 'getAttribute')('id') === eventTarget &&
+      ids.get(eventTarget) === 1
+    )
+  })
 }
 
 /** Compare the same event-base syntax with and without an explicit offset. */

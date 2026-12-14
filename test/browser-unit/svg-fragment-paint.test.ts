@@ -115,6 +115,7 @@ test.each([
         'external-smil-dependency-timed',
         'external-smil-dependency-event',
         'external-smil-dependency-valid-event',
+        'external-smil-dependency-multi-event',
       ]
     : []),
 ])(

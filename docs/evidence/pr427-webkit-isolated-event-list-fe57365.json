@@ -1,0 +1,97 @@
+{
+  "issue": 427,
+  "relatedPR": 585,
+  "browser": {
+    "name": "desktop WebKit",
+    "version": "27.2"
+  },
+  "baseline": {
+    "commit": "fe5736514152cd9decf23edd6868f74ee19dfd97",
+    "sourceTree": "758ab925cab54e2190df5527366a9995d6e96a02",
+    "umdSHA256": "2a073ad0073b5497b1fc106def3f3857bada1781085015ce888ca6b82e4919a7"
+  },
+  "candidate": {
+    "policyBlob": "d420e231aa4d3bac061bc18efa0d0ae8a2f05c07",
+    "umdSHA256": "331517981bf3bb48b9d2b5e7e61d445b55af04581ef319b98812a4cc9e5ecaeb"
+  },
+  "fixtureSHA256": {
+    "test/browser/fixtures/svg-relative-paint/assets/multi-event-dependency-sprite.svg": "639fd0f49b014cad746b11454e630c09e385b2d7c10151c68a51c4fe8177fe04",
+    "test/browser/fixtures/svg-relative-paint/assets/assets/multi-event-dependency-sprite.svg": "904ce4c7bdb0ad5ca0bc90a82c53db40143377888db28e9bbb0c863fa9504677"
+  },
+  "normalEntryChecks": {
+    "sameFixtureBaselineWebKitSourceFailed": 1,
+    "sameFixtureBaselineWebKitPackageFailed": 2,
+    "candidateSourcePassed": 193,
+    "candidatePackagePassed": 6
+  },
+  "pairedNativeUMD": {
+    "captureCSSPixels": [
+      40,
+      20
+    ],
+    "sourceAndCandidateEventRGBA": [
+      0,
+      128,
+      0,
+      255
+    ],
+    "baselineEventRGBA": [
+      128,
+      0,
+      128,
+      255
+    ],
+    "timedControlRGBAInAllCaptures": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "sourceMarkupAndNativePixelsUnchanged": true,
+    "stages": [
+      {
+        "stage": "untouched",
+        "nativeCropSHA256": "5d47369116885b1f727a4bc7fb98b0ca9ffc31321927281cec68bc018c03af72",
+        "independentFill": "rgb(0, 128, 0)",
+        "beforeDifferentChannels": 1200,
+        "afterDifferentChannels": 0
+      },
+      {
+        "stage": "trusted-host-click",
+        "nativeCropSHA256": "5d47369116885b1f727a4bc7fb98b0ca9ffc31321927281cec68bc018c03af72",
+        "independentFill": "rgb(0, 128, 0)",
+        "beforeDifferentChannels": 1200,
+        "afterDifferentChannels": 0
+      },
+      {
+        "stage": "trusted-independent-pointer-enter",
+        "nativeCropSHA256": "5d47369116885b1f727a4bc7fb98b0ca9ffc31321927281cec68bc018c03af72",
+        "independentFill": "rgb(0, 0, 255)",
+        "beforeDifferentChannels": 1200,
+        "afterDifferentChannels": 0
+      },
+      {
+        "stage": "trusted-independent-click",
+        "nativeCropSHA256": "5d47369116885b1f727a4bc7fb98b0ca9ffc31321927281cec68bc018c03af72",
+        "independentFill": "rgb(0, 0, 255)",
+        "beforeDifferentChannels": 1200,
+        "afterDifferentChannels": 0
+      },
+      {
+        "stage": "trusted-independent-pointer-leave",
+        "nativeCropSHA256": "5d47369116885b1f727a4bc7fb98b0ca9ffc31321927281cec68bc018c03af72",
+        "independentFill": "rgb(255, 0, 0)",
+        "beforeDifferentChannels": 1200,
+        "afterDifferentChannels": 0
+      }
+    ]
+  },
+  "scope": "An isolated same-origin HTTP paint document has self-targeted click, mouseover and mouseout alternatives. The independent document responds to pointer input while the hosted use and its isolated paint remain unchanged. A time-started fill is kept in an adjacent control.",
+  "remaining": [
+    "The live anonymous Firefox instance is not covered by this WebKit path.",
+    "The same HTTP source is still pending verification on a physical iPhone."
+  ],
+  "references": [
+    "https://www.w3.org/TR/2026/CR-SVG2-20261006/conform.html#processing-modes-for-svg-sub-resource-documents"
+  ]
+}
