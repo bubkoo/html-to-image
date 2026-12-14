@@ -38,7 +38,7 @@ interface RuleScope {
   sideGroup?: SideGroup
   changesFlow?: boolean
 }
-interface MixedInsetPlan {
+interface InsetAliasPlan {
   readonly aliases: readonly ReadonlyMap<Side, Side>[]
   readonly flow: WritingFlow
 }
@@ -139,17 +139,17 @@ function orderedInsets(style: CSSStyleDeclaration) {
 function inlineDeclarations(
   root: HTMLElement,
   owner: Element = root,
-  mixed = false,
+  allowLogical = false,
 ) {
   const style = elementStyle(root)
   const value = readDOMMethod(style, 'getPropertyValue')
   if (
-    mixed
+    allowLogical
       ? insetShorthands.some((name) => value(name))
       : hasUnresolvedInsets(style)
   )
     return
-  const declared = mixed ? orderedInsets(style) : sides
+  const declared = allowLogical ? orderedInsets(style) : sides
   return declared.flatMap((side) => {
     const declaration = readDeclaration(owner, style, side, '', [1, 0, 0, 0])
     return declaration ? [declaration] : []
@@ -301,11 +301,11 @@ function sameFlow(
   })
 }
 
-function mixedInsetPlan(
+function insetAliasPlan(
   computed: CSSStyleDeclaration,
   clone: CSSStyleDeclaration,
   flow: WritingFlow,
-): MixedInsetPlan | undefined {
+): InsetAliasPlan | undefined {
   if (!sameFlow(clone, flow)) return
   const value = readDOMMethod(computed, 'getPropertyValue')
   const mode = flow.get('writing-mode') || ''
@@ -509,23 +509,24 @@ export function prepareRetainedInsets(
     }
     const layered = Boolean(scope.layers?.size)
     const sideGroup = scope.sideGroup || sides
-    // Only mixed declarations have a verified alias map for callback writes.
-    if (hasCloneHooks && sideGroup === logicalSides) return
     const style = elementStyle(clone)
-    let mixed: MixedInsetPlan | undefined
-    if (sideGroup === mixedSides) {
+    const mixed = sideGroup === mixedSides
+    let aliasPlan: InsetAliasPlan | undefined
+    // A callback can address a retained logical inset through a physical alias.
+    if (mixed || (hasCloneHooks && sideGroup === logicalSides)) {
       if (
         layered ||
         scope.changesFlow ||
         sourceInline.length ||
-        !declarations.some(({ side }) => side.startsWith('inset-')) ||
-        !declarations.some(({ side }) => !side.startsWith('inset-'))
+        (mixed &&
+          (!declarations.some(({ side }) => side.startsWith('inset-')) ||
+            !declarations.some(({ side }) => !side.startsWith('inset-'))))
       )
         return
-      mixed = mixedInsetPlan(computed, style, flow)
-      if (!mixed) return
+      aliasPlan = insetAliasPlan(computed, style, flow)
+      if (!aliasPlan) return
     }
-    const cascades = (mixed?.aliases || [undefined]).map((aliases) => ({
+    const cascades = (aliasPlan?.aliases || [undefined]).map((aliases) => ({
       aliases,
       sourceWinners: winners(declarations, aliases),
     }))
@@ -593,7 +594,7 @@ export function prepareRetainedInsets(
         priority: readDOMMethod(style, 'getPropertyPriority')(name),
       }))
     clearRootInsetProperties(style)
-    return { layered, sideGroup, flow: mixed?.flow, cascades, sourceInline, baseline }
+    return { layered, sideGroup, flow: aliasPlan?.flow, cascades, sourceInline, baseline }
   } catch {
     // An inaccessible stylesheet leaves source ownership unqualified.
     return
@@ -609,12 +610,12 @@ export function finishRetainedInsets(
   const set = readDOMMethod(style, 'setProperty')
   try {
     const { flow } = plan
-    const mixed = Boolean(flow)
-    const authored = inlineDeclarations(root, root, mixed)
-    const logical = plan.sideGroup === logicalSides
+    const hasAliases = flow !== undefined
+    const authored = inlineDeclarations(root, root, hasAliases)
+    const logical = plan.sideGroup !== sides
     const scope: RuleScope = {
       layers: plan.layered ? new Map<string, number>() : undefined,
-      allowLogical: logical || mixed,
+      allowLogical: logical,
       flow,
       sideGroup: plan.sideGroup,
     }
@@ -635,9 +636,9 @@ export function finishRetainedInsets(
       authored &&
       declarations &&
       scope.sideGroup === plan.sideGroup &&
-      (!logical || !authored.length) &&
+      (!logical || hasAliases || !authored.length) &&
       (!flow || (!scope.changesFlow && sameFlow(style, flow))) &&
-      (!(plan.layered || logical || mixed) ||
+      (!(plan.layered || logical) ||
         declarations.every(
           ({ value }) => value === 'auto' || fixedInset.test(value),
         ))

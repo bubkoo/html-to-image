@@ -328,13 +328,28 @@ const retainedInsetCases = {
     sourceRules: [retainedLogicalStarts],
     shift: [0, 0],
   },
-  'retained-logical-hook-fallback': {
+  'retained-logical-hook-color': {
     sourceRules: [
       retainedLogicalStarts,
       '.retained-recolored{background-color:#057864!important}',
     ],
     authorClass: 'retained-recolored',
-    shift: [24, 16],
+    shift: [0, 0],
+  },
+  'retained-logical-hook-same-physical': {
+    sourceRules: [retainedLogicalStarts],
+    authorInline: ['left', '24px', 'important'],
+    shift: [24, 0],
+  },
+  'retained-logical-hook-new-logical': {
+    sourceRules: [retainedLogicalStarts],
+    authorInline: ['inset-inline-start', '9px', 'important'],
+    shift: [9, 0],
+  },
+  'retained-logical-hook-authored-flow': {
+    sourceRules: [retainedLogicalStarts],
+    authorInline: ['writing-mode', 'vertical-lr', 'important'],
+    shift: [16, 24],
   },
   'retained-logical-upright': {
     sourceRules: [retainedLogicalStarts],
