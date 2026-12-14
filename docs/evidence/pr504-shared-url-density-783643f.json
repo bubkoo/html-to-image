@@ -1,0 +1,221 @@
+{
+  "pullRequest": 504,
+  "baseline": {
+    "head": "783643fb0c52daac5936cd1ca3ab2265e6ba26908e647",
+    "umdSHA256": "3a07a630949340636363129ecad3dd259cef31fb13c1d22e96ef3faef6187f30"
+  },
+  "candidate": {
+    "head": "dc53970764167b613eb43ca9fd6581375da3f14a",
+    "sourceTree": "9d4316acb3128e94ea996dbdc848d3ed5eb29517",
+    "umdSHA256": "cab77a24cfa2d8317d41513c996f6dfb7b8e4518173eac0f493a9daf9b2a228f"
+  },
+  "scope": "A loaded IMG whose src and selected x candidate share the same immutable static PNG URL. Require agreement with density-corrected natural dimensions up to integer rounding, allowing exchanged axes. Keep the default when 1x is also possible or when the same URL occurs at multiple candidate entries.",
+  "nativeReference": "Unscaled CSS-pixel captures of the live IMG, with equal source markup and native pixel hashes before and after capture.",
+  "desktop": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "deviceScaleFactor": 1,
+      "rgbaDifferences": [
+        {
+          "case": "same-url-even",
+          "natural": [
+            20,
+            24
+          ],
+          "before": 2880,
+          "after": 0,
+          "capture": "2x"
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "deviceScaleFactor": 2,
+      "rgbaDifferences": [
+        {
+          "case": "same-url-even",
+          "natural": [
+            20,
+            24
+          ],
+          "before": 2880,
+          "after": 0,
+          "capture": "2x"
+        },
+        {
+          "case": "same-url-fractional-with-other",
+          "natural": [
+            26,
+            30
+          ],
+          "before": 0,
+          "after": 0,
+          "capture": "1.5x"
+        },
+        {
+          "case": "same-url-odd",
+          "natural": [
+            20,
+            24
+          ],
+          "before": 3058,
+          "after": 0,
+          "capture": "2x"
+        },
+        {
+          "case": "same-url-oriented",
+          "natural": [
+            24,
+            20
+          ],
+          "before": 3245,
+          "after": 0,
+          "capture": "2x"
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "deviceScaleFactor": 1,
+      "rgbaDifferences": [
+        {
+          "case": "same-url-even",
+          "natural": [
+            40,
+            48
+          ],
+          "before": 0,
+          "after": 0,
+          "capture": null
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "deviceScaleFactor": 2,
+      "rgbaDifferences": [
+        {
+          "case": "same-url-even",
+          "natural": [
+            20,
+            24
+          ],
+          "before": 2880,
+          "after": 0,
+          "capture": "2x"
+        },
+        {
+          "case": "same-url-fractional-with-other",
+          "natural": [
+            26,
+            30
+          ],
+          "before": 1950,
+          "after": 0,
+          "capture": "1.5x"
+        },
+        {
+          "case": "same-url-odd",
+          "natural": [
+            21,
+            25
+          ],
+          "before": 3058,
+          "after": 0,
+          "capture": "2x"
+        },
+        {
+          "case": "same-url-oriented",
+          "natural": [
+            24,
+            20
+          ],
+          "before": 3323,
+          "after": 184,
+          "capture": "2x"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "deviceScaleFactor": 1,
+      "rgbaDifferences": [
+        {
+          "case": "same-url-even",
+          "natural": [
+            40,
+            48
+          ],
+          "before": 0,
+          "after": 0,
+          "capture": null
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "deviceScaleFactor": 2,
+      "rgbaDifferences": [
+        {
+          "case": "same-url-even",
+          "natural": [
+            20,
+            24
+          ],
+          "before": 2880,
+          "after": 0,
+          "capture": "2x"
+        },
+        {
+          "case": "same-url-fractional-with-other",
+          "natural": [
+            26,
+            30
+          ],
+          "before": 1950,
+          "after": 0,
+          "capture": "1.5x"
+        },
+        {
+          "case": "same-url-odd",
+          "natural": [
+            20,
+            24
+          ],
+          "before": 3058,
+          "after": 90,
+          "capture": "2x"
+        },
+        {
+          "case": "same-url-oriented",
+          "natural": [
+            24,
+            20
+          ],
+          "before": 3278,
+          "after": 105,
+          "capture": "2x"
+        }
+      ]
+    }
+  ],
+  "controls": "Odd-sized and EXIF-rotated variants retain the descriptor. For edge differences also observed with a distinct fallback URL, the exact current and control package output hashes agree. Tiny and near-1x overlaps keep the ordinary src; a clone author can still replace the image.",
+  "verification": {
+    "localInstrumentedSourceTests": 624,
+    "builtEsmAndUmdTests": 24,
+    "lintAndBrowserTypes": "passed",
+    "tarballEntries": "passed",
+    "iphone": "Shared URL and automatic HTTP density still need a physical device replay. Earlier offline evidence is in srcset-and-retained-root-a535519.json."
+  },
+  "rawSHA256": {
+    "nativePair": "1e40f7d69e0ce720a7fa2b9a58168c26ba443e66964bcf56f103ec65f8ee4c15",
+    "builtReplays": "3e64297719cd6f7464de7b62249bc5470eb7eba4f466add47a829017859f965f",
+    "baselineBuiltFailure": "a7c00a2a60426c13032346a61b4d61678ed5033b9b4009ba8d7f8adf5bbf21e7"
+  }
+}

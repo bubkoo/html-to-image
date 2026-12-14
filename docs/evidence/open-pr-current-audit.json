@@ -1044,7 +1044,7 @@
       "prs": [
         504
       ],
-      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照，离线密度通过 iPhone。固定盒 sizes=auto scale-down 已覆盖桌面静态 HTTP PNG 与真机 data PNG。分数布局、整层透明度、有裁切的衬层、auto 的 none 固有密度及真机 HTTP 仍需验证。",
+      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照，先前离线密度通过 iPhone。共用一份静态 PNG 时保留可由自然尺寸唯一判定的密度。固定盒 sizes=auto scale-down 已覆盖桌面静态 HTTP PNG 与真机 data PNG。分数布局、整层透明度、有裁切的衬层、auto 的 none 固有密度及新增路径的真机复验仍待验证。",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
       "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json",
@@ -1052,7 +1052,8 @@
       "automaticScaleDownSelection": "docs/evidence/pr504-auto-slot-fe57365.json",
       "automaticScaleDownSelectionIPhone": "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
       "standaloneIntrinsicSrcset": "docs/evidence/srcset-and-retained-root-a535519.json",
-      "automaticScaleDownHttp": "docs/evidence/pr504-http-scale-down-dc7ce19.json"
+      "automaticScaleDownHttp": "docs/evidence/pr504-http-scale-down-dc7ce19.json",
+      "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
