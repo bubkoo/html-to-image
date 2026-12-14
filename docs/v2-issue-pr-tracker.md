@@ -10,6 +10,9 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #504 的 Mac WebKit DPR2 图片叠层现在按不透明覆盖范围读回像素。实色根底上的裁切衬层有 20 组整图归零，有额外绘制时的矩形裁切或短衬层有 12 组覆盖区域归零。分数组在双方都落入可判定的设备像素相位，且子图位置与物体偏移对齐时，只修正完整的内部像素。三引擎源码定向 57 项及构建包 12 项通过。[新旧构建原生对照](evidence/pr504-backdrop-clips-fractional-02efbdd.json)
+- #451 的原 SVG 使用同一暂停帧，经默认 Canvas 编码后保持帧内容。圆角对照的 CSS 尺寸 SVG 放大路径在 9,940 个原生不透明像素内差 25,336 个 RGB 通道。按视频局部整数边界重放可还原内区，整图的 424 个边缘通道仍需匹配原生裁切。[同帧采样与边缘回执](evidence/pr451-video-sampling-a85766a.json)
+- #345 的同一冻结 SVG 作为活文档绘制时与原生零差，作为图片时圆角滑块和圆角阴影轨道分别差 54／6 个通道，方角零差。ImageBitmap 和 VideoFrame 路径在解码或读回时被浏览器拒绝。[绘制阶段与读取对照](evidence/pr345-rounded-image-api-a85766a.json)
 - #504 的 Mac WebKit DPR2 局部读回覆盖同尺寸不透明衬层上的 0.5、0.65 和 0.99 整层透明度。9 组均与原生逐像素一致。短衬层、无衬层、半透明衬层和作者改写的对照保留了先前的输出。[透明度回执](evidence/pr504-picture-layer-opacity-1cb5937.json)
 - #659 树外 fixed 子节点的颜色回调在三引擎各差 19,929 个通道。显式写回同值的 CSSOM 与 DOM 变更记录相同，保留显式坐标和归位的原生输出确实不同。继续推进需要可观察的作者写入信号。[树外 fixed 对照](evidence/root659-fixed-node-hook-7ad1a35.json)
 - #504 的 `<picture>` 在选中 URL 唯一时，可按已选描述符保留原生固有尺寸。覆盖有多个候选的 source 与回退 IMG。源码定向 207 项和三引擎 ESM／UMD 18 个测试套件通过，iPhone 四种列表均与原生逐像素一致。[选图回执](evidence/pr504-picture-candidate-lists-e6acb91.json)

@@ -1,0 +1,46 @@
+{
+  "issue": 345,
+  "relatedPR": 408,
+  "tested": {
+    "commit": "a85766ac7529d31ef9d07969269340eb5ac8d8a3",
+    "sourceTree": "e5994bf0554a8531773a7aeec49d78817dfa2f9a",
+    "umdSHA256": "4f3567faf168e75ec6dd671dd8ba941cf47f2b894bfec53a965aed80fa43750e"
+  },
+  "browser": "Chromium",
+  "cases": [
+    {
+      "shape": "rounded thumb",
+      "baselineDifferentPixels": 18,
+      "baselineDifferentRGBA": 54,
+      "sameFrozenSVGLiveDocumentDifferentRGBA": 0,
+      "sameFrozenSVGImageDifferentRGBA": 54,
+      "decodedImage2DDifferentRGBA": 54
+    },
+    {
+      "shape": "square",
+      "baselineDifferentPixels": 0,
+      "baselineDifferentRGBA": 0,
+      "sameFrozenSVGLiveDocumentDifferentRGBA": 0,
+      "sameFrozenSVGImageDifferentRGBA": 0,
+      "decodedImage2DDifferentRGBA": 0
+    },
+    {
+      "shape": "rounded track shadow only",
+      "baselineDifferentPixels": 2,
+      "baselineDifferentRGBA": 6,
+      "sameFrozenSVGLiveDocumentDifferentRGBA": 0,
+      "sameFrozenSVGImageDifferentRGBA": 6,
+      "decodedImage2DDifferentRGBA": 6
+    }
+  ],
+  "alternativeReadback": {
+    "imageBitmap": "SecurityError on canvas readback",
+    "unpremultipliedImageBitmap": "SecurityError on canvas readback",
+    "videoFrame": "SecurityError creating a frame from the image",
+    "svgBlobImageBitmap": "InvalidStateError decoding the source",
+    "svgImageDecoder": "SVG MIME type unavailable"
+  },
+  "legacyAssetCheck": "The raw-byte hash check against the historical PNG files differed. The current same-SVG native/RGBA comparisons completed before that independent check.",
+  "remaining": "A browser-side, origin-clean equivalent raster path for the same frozen SVG, including the thumb or track corner coverage.",
+  "rawLogSHA256": "1f3f6c3da4cf2193e1b9f663b87fbb9f4fbde6cd57d31b7fcaceb9e7e9ac385f"
+}

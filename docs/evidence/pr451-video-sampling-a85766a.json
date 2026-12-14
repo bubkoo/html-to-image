@@ -1,0 +1,532 @@
+{
+  "pr": 451,
+  "tested": {
+    "commit": "a85766ac7529d31ef9d07969269340eb5ac8d8a3",
+    "sourceTree": "e5994bf0554a8531773a7aeec49d78817dfa2f9a",
+    "umdSHA256": "4f3567faf168e75ec6dd671dd8ba941cf47f2b894bfec53a965aed80fa43750e"
+  },
+  "browser": "27.2",
+  "engine": "webkit",
+  "dpr": 2,
+  "frames": [
+    {
+      "name": "aligned-square",
+      "geometry": {
+        "size": [
+          -3,
+          0,
+          105,
+          66
+        ],
+        "ratio": 2,
+        "rect": [
+          17,
+          13,
+          101.5,
+          65.5
+        ]
+      },
+      "radius": 0,
+      "nativeStable": true,
+      "frameSHA": "64352df728eddbfaebfd49f5e95260e862c78b3405dd4c3bc71ef2f1afa27dfe",
+      "publicFrame": {
+        "css": [
+          "101.5px",
+          "65.5px",
+          "17px",
+          "13px",
+          "cover",
+          "83% 19%",
+          ""
+        ],
+        "naturalSize": [
+          160,
+          100
+        ],
+        "sourceNaturalSize": [
+          160,
+          100
+        ],
+        "encodedEqualToCpu": false,
+        "encodedEqualToDefault": true,
+        "differentRGBAMaxFromCpu": 1,
+        "differentRGBAChannelsFromDefault": 0,
+        "differentRGBAChannels": 4892
+      },
+      "rasterDraws": [
+        {
+          "publicSVG": false,
+          "target": [
+            8,
+            8
+          ],
+          "intrinsic": [
+            4,
+            4
+          ],
+          "args": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "context": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": true
+          }
+        },
+        {
+          "publicSVG": false,
+          "target": [
+            8,
+            8
+          ],
+          "intrinsic": [
+            8,
+            8
+          ],
+          "args": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "context": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": true
+          }
+        },
+        {
+          "publicSVG": false,
+          "target": [
+            480,
+            340
+          ],
+          "intrinsic": [
+            480,
+            340
+          ],
+          "args": [
+            0,
+            0,
+            480,
+            340
+          ],
+          "context": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": true
+          }
+        }
+      ],
+      "comparisons": {
+        "actualCapture": {
+          "rgba": 0,
+          "alpha": 0,
+          "insideRgb": 0,
+          "insideSamples": 23668,
+          "insideRect": [
+            39,
+            31,
+            194,
+            122
+          ]
+        },
+        "directCanvas": {
+          "rgba": 0,
+          "alpha": 0,
+          "insideRgb": 0,
+          "insideSamples": 23668,
+          "insideRect": [
+            39,
+            31,
+            194,
+            122
+          ]
+        },
+        "defaultPublicSVG": {
+          "rgba": 66761,
+          "alpha": 0,
+          "insideRgb": 60206,
+          "insideSamples": 23668,
+          "insideRect": [
+            39,
+            31,
+            194,
+            122
+          ]
+        },
+        "stockVsDefaultPublicSVG": {
+          "rgba": 66761,
+          "alpha": 0,
+          "insideRgb": 60206,
+          "insideSamples": 23668,
+          "insideRect": [
+            39,
+            31,
+            194,
+            122
+          ]
+        },
+        "physicalAuthoredFitUsingCpuFrame": {
+          "rgba": 72163,
+          "alpha": 0,
+          "insideRgb": 65516,
+          "insideSamples": 23668,
+          "insideRect": [
+            39,
+            31,
+            194,
+            122
+          ]
+        },
+        "clip-path-fit": {
+          "live": {
+            "rgba": 0,
+            "insideRgb": 0,
+            "insideSamples": 23668
+          },
+          "svg": {
+            "rgba": 0,
+            "insideRgb": 0,
+            "insideSamples": 23668
+          }
+        },
+        "overflow-fit": {
+          "live": {
+            "rgba": 0,
+            "insideRgb": 0,
+            "insideSamples": 23668
+          },
+          "svg": {
+            "rgba": 0,
+            "insideRgb": 0,
+            "insideSamples": 23668
+          }
+        }
+      }
+    },
+    {
+      "name": "aligned-fractional-radius",
+      "geometry": {
+        "size": [
+          -3,
+          0,
+          105,
+          66
+        ],
+        "ratio": 2,
+        "rect": [
+          17,
+          13,
+          101.5,
+          65.5
+        ]
+      },
+      "radius": 13.25,
+      "nativeStable": true,
+      "frameSHA": "64352df728eddbfaebfd49f5e95260e862c78b3405dd4c3bc71ef2f1afa27dfe",
+      "publicFrame": {
+        "css": [
+          "101.5px",
+          "65.5px",
+          "17px",
+          "13px",
+          "cover",
+          "83% 19%",
+          "13.25px"
+        ],
+        "naturalSize": [
+          160,
+          100
+        ],
+        "sourceNaturalSize": [
+          160,
+          100
+        ],
+        "encodedEqualToCpu": false,
+        "encodedEqualToDefault": true,
+        "differentRGBAMaxFromCpu": 1,
+        "differentRGBAChannelsFromDefault": 0,
+        "differentRGBAChannels": 4892
+      },
+      "rasterDraws": [
+        {
+          "publicSVG": true,
+          "target": [
+            480,
+            340
+          ],
+          "intrinsic": [
+            240,
+            170
+          ],
+          "args": [
+            0,
+            0,
+            480,
+            340
+          ],
+          "context": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        }
+      ],
+      "comparisons": {
+        "actualCapture": {
+          "rgba": 65818,
+          "alpha": 222,
+          "insideRgb": 25336,
+          "insideSamples": 9940,
+          "insideRect": [
+            65,
+            57,
+            142,
+            70
+          ]
+        },
+        "directCanvas": {
+          "rgba": 424,
+          "alpha": 204,
+          "insideRgb": 0,
+          "insideSamples": 9940,
+          "insideRect": [
+            65,
+            57,
+            142,
+            70
+          ]
+        },
+        "defaultPublicSVG": {
+          "rgba": 65818,
+          "alpha": 222,
+          "insideRgb": 25336,
+          "insideSamples": 9940,
+          "insideRect": [
+            65,
+            57,
+            142,
+            70
+          ]
+        },
+        "stockVsDefaultPublicSVG": {
+          "rgba": 0,
+          "alpha": 0,
+          "insideRgb": 0,
+          "insideSamples": 9940,
+          "insideRect": [
+            65,
+            57,
+            142,
+            70
+          ]
+        },
+        "physicalAuthoredFitUsingCpuFrame": {
+          "rgba": 71351,
+          "alpha": 204,
+          "insideRgb": 28169,
+          "insideSamples": 9940,
+          "insideRect": [
+            65,
+            57,
+            142,
+            70
+          ]
+        },
+        "clip-path-fit": {
+          "live": {
+            "rgba": 424,
+            "insideRgb": 0,
+            "insideSamples": 9940
+          },
+          "svg": {
+            "rgba": 424,
+            "insideRgb": 0,
+            "insideSamples": 9940
+          }
+        },
+        "overflow-fit": {
+          "live": {
+            "rgba": 424,
+            "insideRgb": 0,
+            "insideSamples": 9940
+          },
+          "svg": {
+            "rgba": 424,
+            "insideRgb": 0,
+            "insideSamples": 9940
+          }
+        }
+      }
+    },
+    {
+      "name": "fractional-origin-square",
+      "geometry": {
+        "size": [
+          -3,
+          0,
+          105,
+          66
+        ],
+        "ratio": 2,
+        "rect": [
+          17.25,
+          13.75,
+          101.5,
+          65.5
+        ]
+      },
+      "radius": 0,
+      "nativeStable": true,
+      "frameSHA": "64352df728eddbfaebfd49f5e95260e862c78b3405dd4c3bc71ef2f1afa27dfe",
+      "publicFrame": {
+        "css": [
+          "101.5px",
+          "65.5px",
+          "17.25px",
+          "13.75px",
+          "cover",
+          "83% 19%",
+          ""
+        ],
+        "naturalSize": [
+          160,
+          100
+        ],
+        "sourceNaturalSize": [
+          160,
+          100
+        ],
+        "encodedEqualToCpu": false,
+        "encodedEqualToDefault": true,
+        "differentRGBAMaxFromCpu": 1,
+        "differentRGBAChannelsFromDefault": 0,
+        "differentRGBAChannels": 4892
+      },
+      "rasterDraws": [
+        {
+          "publicSVG": true,
+          "target": [
+            480,
+            340
+          ],
+          "intrinsic": [
+            240,
+            170
+          ],
+          "args": [
+            0,
+            0,
+            480,
+            340
+          ],
+          "context": {
+            "colorSpace": "srgb",
+            "desynchronized": false,
+            "willReadFrequently": false
+          }
+        }
+      ],
+      "comparisons": {
+        "actualCapture": {
+          "rgba": 76337,
+          "alpha": 668,
+          "insideRgb": 67581,
+          "insideSamples": 23985,
+          "insideRect": [
+            39,
+            32,
+            195,
+            123
+          ]
+        },
+        "directCanvas": {
+          "rgba": 1731,
+          "alpha": 668,
+          "insideRgb": 0,
+          "insideSamples": 23985,
+          "insideRect": [
+            39,
+            32,
+            195,
+            123
+          ]
+        },
+        "defaultPublicSVG": {
+          "rgba": 76337,
+          "alpha": 668,
+          "insideRgb": 67581,
+          "insideSamples": 23985,
+          "insideRect": [
+            39,
+            32,
+            195,
+            123
+          ]
+        },
+        "stockVsDefaultPublicSVG": {
+          "rgba": 0,
+          "alpha": 0,
+          "insideRgb": 0,
+          "insideSamples": 23985,
+          "insideRect": [
+            39,
+            32,
+            195,
+            123
+          ]
+        },
+        "physicalAuthoredFitUsingCpuFrame": {
+          "rgba": 71737,
+          "alpha": 668,
+          "insideRgb": 63398,
+          "insideSamples": 23985,
+          "insideRect": [
+            39,
+            32,
+            195,
+            123
+          ]
+        },
+        "clip-path-fit": {
+          "live": {
+            "rgba": 77301,
+            "insideRgb": 68663,
+            "insideSamples": 23985
+          },
+          "svg": {
+            "rgba": 77301,
+            "insideRgb": 68663,
+            "insideSamples": 23985
+          }
+        },
+        "overflow-fit": {
+          "live": {
+            "rgba": 77301,
+            "insideRgb": 68663,
+            "insideSamples": 23985
+          },
+          "svg": {
+            "rgba": 77301,
+            "insideRgb": 68663,
+            "insideSamples": 23985
+          }
+        }
+      }
+    }
+  ],
+  "conclusion": "The public frame matches a default Canvas encoding of the same paused frame. For the rounded and fractionally positioned samples, the stock path enlarges the CSS-sized SVG image through the default canvas. Using the observed local video rectangle restores opaque interior pixels, while the native media edge still has different coverage.",
+  "coverage": {
+    "macWebKit": "native and independent raster controls",
+    "chromiumAndFirefox": "not started because local report creation hit ENOSPC"
+  },
+  "remaining": "An equivalent edge raster path or an observable native video-clip coverage signal before replacing the complete media raster.",
+  "rawSHA256": {
+    "pathMeasurements": "c7597f0b4680f8be03b76aaad1c7e4ffb542ff98e9deb9c99bc73f7c86c2a48e",
+    "probe": "e15b17335ad8407aa66036d4f597af10c24a854de438c8ac7a099945cabc26d2"
+  }
+}

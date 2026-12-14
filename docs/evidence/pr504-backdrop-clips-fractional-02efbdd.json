@@ -1,0 +1,1434 @@
+{
+  "issue": 504,
+  "baseline": {
+    "commit": "a85766ac7529d31ef9d07969269340eb5ac8d8a3",
+    "sourceTree": "e5994bf0554a8531773a7aeec49d78817dfa2f9a",
+    "umdSHA256": "4f3567faf168e75ec6dd671dd8ba941cf47f2b894bfec53a965aed80fa43750e"
+  },
+  "candidate": {
+    "commit": "02efbdd6176b532d6c832c54a4340c37187a4e53",
+    "sourceTree": "273f4888384636fbfadab98fa588585f3984ccbb",
+    "umdSHA256": "8537f1a28746e13a0242e0a7da5ec4f710587f71f3dfbbd15b018690f1235297"
+  },
+  "platform": "webkit 27.2 on macOS at DPR2",
+  "requirements": [
+    "The source and frozen group must agree on geometry. Integer-origin groups read back the opaque portion of an inset or shorter backdrop. A solid root with exactly two qualified layers also covers the remaining group for the tested inset, circle, ellipse, and polygon clips.",
+    "Fractional group origins must be strictly within half a device pixel of the same whole CSS pixel grid on both axes. Picture origins and bitmap offsets must be whole CSS pixels. A fractional group with a translucent upper layer still needs its original full same-box backdrop.",
+    "Only replace complete device pixels for which the cropped readback is fully opaque. This raster path belongs to the desktop Mac WebKit DPR2 gate."
+  ],
+  "clipped": {
+    "wholeImageExact": 20,
+    "opaqueBackedRectangleExact": 12,
+    "unchangedControls": 4,
+    "rows": [
+      {
+        "mode": "transparent-top",
+        "lower": "shadowed",
+        "clip": "none",
+        "computedClip": "none",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "nativeSHA256": "56a0e7ba6ce9a6dd7845f64a2e8ee90e9b722c1fbd3860b92b9d2f19f90d29b8",
+        "svgSHA256": "5af43aa2e64ed03b1c9ab936aa6f93346a148df9070c8865303c182a2b499e95",
+        "outcome": "unchanged-control",
+        "stockRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 27970
+        },
+        "stockExportSHA256": "b6bb0cf3fc438cd27f1e6febe510cd82a0d5e78396bb062247efd563abc526be",
+        "candidateExportSHA256": "b6bb0cf3fc438cd27f1e6febe510cd82a0d5e78396bb062247efd563abc526be"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "shadowed",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "fda1b6d2c75e18d7df1ae5ec76aeab2d24db4668f7a86812f40787e13b9bea62",
+        "svgSHA256": "181a4084838fed6a52c6ecd5f1df9e442f72a2a42d52106fecb3e6475b82d09d",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 133,
+          "unbacked": 1022,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 1022,
+          "outside": 27970
+        },
+        "stockExportSHA256": "78498c4f78db05704635784232196a1a5a330ba2c54fa9de562cb6a992d186e6",
+        "candidateExportSHA256": "697cc31acf9cbc96b2688f2b5749740977e7b2dd688b09147bf78323550b393f"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "shadowed",
+        "clip": "inset(9px 38px 27px 25px)",
+        "computedClip": "inset(9px 38px 27px 25px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          74,
+          38,
+          14,
+          48
+        ],
+        "nativeSHA256": "a5a3c265c8464966f44dc9af5da984f96a78f90e9de2546dcfb90153caa1491a",
+        "svgSHA256": "22d653a3849ad5c546fb934e25ae1e9dce3a9dd3b74e36904cecff7a8b0c14b7",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 36,
+          "unbacked": 4472,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 4472,
+          "outside": 27970
+        },
+        "stockExportSHA256": "834911b660ead4da98d821ac05eb878beb124a789ad00578a59972553cd4c019",
+        "candidateExportSHA256": "d44a2d2103007abd921c6db7e16881668b48ff0cd604ce6293db6b4e8df4131a"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "shadowed",
+        "clip": "inset(0% 10% 0% 20%)",
+        "computedClip": "inset(0% 10% 0% 20%)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          52,
+          20,
+          98,
+          120
+        ],
+        "nativeSHA256": "1dcd40d4254ae785d82e57a9a39503d9d0876f06246e47c3a4839ca30e16b2eb",
+        "svgSHA256": "45305f3ac08184a745da63c83eed56bdbfc312211425654f6ed025c0280fe682",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 133,
+          "unbacked": 770,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 770,
+          "outside": 27970
+        },
+        "stockExportSHA256": "aabcc08538d71938e921ca2d8231c387094854d1ef5345f130f0e417480b6515",
+        "candidateExportSHA256": "76f7d6458e7b699e703a6b4a55130d4f07a5422ab70e6360dd16af654d21e716"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "shadowed",
+        "clip": "inset(0 0 0 0.25px)",
+        "computedClip": "inset(0px 0px 0px 0.25px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          25,
+          20,
+          139,
+          120
+        ],
+        "nativeSHA256": "24133b2038edc3bffd72e3aae0fb5fa3d6306f5dab4a82b83c84dfbe1df42836",
+        "svgSHA256": "7ba1801e5243818ef393b40f30122b3adcdf1e5fbe518204cd677570134e93e9",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 133,
+          "unbacked": 360,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 360,
+          "outside": 27970
+        },
+        "stockExportSHA256": "075edaba34a7124652e0d594bd385323b72e1daec05fcee972bed6d1934e518c",
+        "candidateExportSHA256": "523f6354db8c9eb8fe6e73ce3bbafdc999146825a7d3ec2a9b3143af0eb41bab"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "shadowed",
+        "clip": "inset(3px 10px 4px 5px round 8px)",
+        "computedClip": "inset(3px 10px 4px 5px round 8px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "0f9e6412abecfd8be9267f607e1cf3f67d0c144883ea3ce2e5e372f44841537e",
+        "svgSHA256": "45d94ecfb2ed2e0245582eb8230e45b33a9858bf7d10e3ff2fd7a99e02b2bd5a",
+        "outcome": "unchanged-control",
+        "stockRGBAChannels": {
+          "backed": 429,
+          "unbacked": 1022,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 429,
+          "unbacked": 1022,
+          "outside": 27970
+        },
+        "stockExportSHA256": "1e97b9b83b0307f7ba610171998692bbf07cf152f8861c9b4bf5dc969cae5e5a",
+        "candidateExportSHA256": "1e97b9b83b0307f7ba610171998692bbf07cf152f8861c9b4bf5dc969cae5e5a"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "shadowed",
+        "clip": "inset(0 36px)",
+        "computedClip": "inset(0px 36px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          96,
+          20,
+          -4,
+          120
+        ],
+        "nativeSHA256": "f1e295877c8fa651bf6677ebe4fc86d77d6086698877daf2aec2ac4a972b50e3",
+        "svgSHA256": "dad46820defb01482a2932d8fd3c32f444d62ba003ca85d6e77650e798d30ca9",
+        "outcome": "unchanged-control",
+        "stockRGBAChannels": {
+          "backed": 0,
+          "unbacked": 4511,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 4511,
+          "outside": 27970
+        },
+        "stockExportSHA256": "6195f73374b0b291debfd85ec3690b3d1fbd6df54ade44a79d2c6e6f155b97e6",
+        "candidateExportSHA256": "6195f73374b0b291debfd85ec3690b3d1fbd6df54ade44a79d2c6e6f155b97e6"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "shadowed",
+        "clip": "none",
+        "computedClip": "none",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "nativeSHA256": "535442541975bd13af217184162ef5f950c6b388b8e5b2881f357e338a29bab7",
+        "svgSHA256": "35937ffb5f6547f1ac23bca85b79f04c252e1a194f1aa35b566582bfc8b0d4c6",
+        "outcome": "unchanged-control",
+        "stockRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 27970
+        },
+        "stockExportSHA256": "72bc56d5f3f2029881b277593258a5d1e8b73407ac845741edf5982b341e95ea",
+        "candidateExportSHA256": "72bc56d5f3f2029881b277593258a5d1e8b73407ac845741edf5982b341e95ea"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "shadowed",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "3fc2476f0b725e97eb77ee4e4ad2b4756822a45142244401411ae463eb6b56f3",
+        "svgSHA256": "15d9f636cfe0a789ddf781e2ab8a7b5c1bc048a31c5e34821d3c7a2e9a84a082",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 10238,
+          "unbacked": 9108,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 9108,
+          "outside": 27970
+        },
+        "stockExportSHA256": "fc03878b7faf18783322cf484be157a1a7580abe7bd42b73a5101af4da7e6016",
+        "candidateExportSHA256": "b53f7d9363870bdfe85e78e45ba47771f261f2ee820421716ebb148cdb12dc90"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "shadowed",
+        "clip": "inset(9px 38px 27px 25px)",
+        "computedClip": "inset(9px 38px 27px 25px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          74,
+          38,
+          14,
+          48
+        ],
+        "nativeSHA256": "d711cdecef894f8f6ba29300ef552bce2c8848ae05afece5892e4c1fca1d840f",
+        "svgSHA256": "ea4c8d06c5abfc9874898eda7a535fccc7441a742e0fb599b5f16a23f6c4c669",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 338,
+          "unbacked": 26189,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 26189,
+          "outside": 27970
+        },
+        "stockExportSHA256": "99a394e50ca5f0ece4154bbb4de1c05019ae5816b81f6c0909ca70baae352163",
+        "candidateExportSHA256": "ce8cfd4706c5bdfef5ab3a6aa7bd44917a8c969415eac10b855a252dc3f3e6b1"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "shadowed",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "3d07d545a2604c0ed00bdc1e02d04b3d958e12a3aae7c6942b6aa8cc27fb3309",
+        "svgSHA256": "bab36cc749cac5200c3d8bc02123ffe7d25c212e87d66feabfca51c998ef0f86",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 1796,
+          "unbacked": 5190,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 5190,
+          "outside": 27970
+        },
+        "stockExportSHA256": "844b24ce90138d9935b6ab82e55b49bfa56760529ce6bddb3ceb613fbc8e752a",
+        "candidateExportSHA256": "84961ae59896ac95ea1ebe4e284ff14d36f5be767ec838eb2e1234c0e5b8203f"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "plain",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "1ad5fe1830f4f6f60107c0a02773ad85c557cab30ae5da0c5df0fe7af874acf9",
+        "svgSHA256": "68f72465315e6de2c951003277bc00354d325c89a430ae191a03f7330e2b62ff",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 133,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "5deed024008741516012324c05efb7a776ac37a7cf1917406e5a127e3a540036",
+        "candidateExportSHA256": "1ad5fe1830f4f6f60107c0a02773ad85c557cab30ae5da0c5df0fe7af874acf9"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "plain",
+        "clip": "inset(9px 38px 27px 25px)",
+        "computedClip": "inset(9px 38px 27px 25px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          74,
+          38,
+          14,
+          48
+        ],
+        "nativeSHA256": "fd1ca4f5b10b67e4a87f269e6ac2827a49141e59d344e99dd3e96812a0ad838d",
+        "svgSHA256": "52a7a31a7ca3b5e573d8d97e5a13d1f37147df86aa20254e08968ec8d6149564",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 36,
+          "unbacked": 165,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "534cb968302a6ce29fda06b19f4d529e664b4f298ffb89c95e437aed40b461b7",
+        "candidateExportSHA256": "fd1ca4f5b10b67e4a87f269e6ac2827a49141e59d344e99dd3e96812a0ad838d"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "plain",
+        "clip": "inset(3px 10px 4px 5px round 8px)",
+        "computedClip": "inset(3px 10px 4px 5px round 8px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "6a9c05f2e80fed97d5f29b5f6d8042e93db90054574682127085659e8456fa39",
+        "svgSHA256": "e8d2503aef85ab6aed37a06de2330976145e132fbb27dd198fb334097653589b",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 381,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "fefa3da4ab7143ec787a4a829633e4a14e722e25fe17e9c179e7556c49170626",
+        "candidateExportSHA256": "6a9c05f2e80fed97d5f29b5f6d8042e93db90054574682127085659e8456fa39"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "plain",
+        "clip": "inset(0px 0px 0px 0.25px)",
+        "computedClip": "inset(0px 0px 0px 0.25px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          25,
+          20,
+          139,
+          120
+        ],
+        "nativeSHA256": "ff2a7b961f668fd901d3bcacd07cf032d77f071cfc7618cac2496e48c90d6cbf",
+        "svgSHA256": "ac4c5cf9d95c557d2609fe2618fb21d5be20266d53b1e2f2a053e3f3a16b4dfe",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 133,
+          "unbacked": 360,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "9de26c06ded584ff02d82898f7d2d27a832a7509af445d9481a3a49cee351576",
+        "candidateExportSHA256": "ff2a7b961f668fd901d3bcacd07cf032d77f071cfc7618cac2496e48c90d6cbf"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "unfilled",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "c3e97c826cddb1cefc883659caf45b64a66d386bd8dcfccfeb7b148d942577fd",
+        "svgSHA256": "cbe6a93d320d9cbc249120629b421091b267bd7b1cfb12a51b26d2319761ce6d",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 133,
+          "unbacked": 20560,
+          "outside": 183424
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 20560,
+          "outside": 183424
+        },
+        "stockExportSHA256": "7069ff27dabf79a84a026ec1ca25b9d3f9c71edc1243e2b271116507b7355d14",
+        "candidateExportSHA256": "506ed52e9c48189d804d225a43aa311a8a17c9efa398b89abea0cfff5d3526f7"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "plain",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "19b0def1d0109d5c12a8a04df8ba2da3f2ab2736d122ea8150fa8758c48014b2",
+        "svgSHA256": "37853ae0b94c87eb5655218dab6f7c70f5cf8ab45631946f2b5c87ab05352453",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 10238,
+          "unbacked": 10280,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "9e7e453fb2a8f012cf61fa239815adb3376c2cece5bb2783fa839cc3f2b21ff8",
+        "candidateExportSHA256": "19b0def1d0109d5c12a8a04df8ba2da3f2ab2736d122ea8150fa8758c48014b2"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "plain",
+        "clip": "inset(9px 38px 27px 25px)",
+        "computedClip": "inset(9px 38px 27px 25px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          74,
+          38,
+          14,
+          48
+        ],
+        "nativeSHA256": "9c56465f9c4a64ad13ec44140a11b6b6a07e3f584b7941feae5e3c1f37845267",
+        "svgSHA256": "4225cc4d070fa38b480b9ba532fcf191df69df8c5647b8d13819f6131cd8fa12",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 338,
+          "unbacked": 30263,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "5a3f6026774b03e4c57f99b900fc715e648630541e509f73b9a50a21d1a2ca29",
+        "candidateExportSHA256": "9c56465f9c4a64ad13ec44140a11b6b6a07e3f584b7941feae5e3c1f37845267"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "disjoint",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "ab9ead7915b9f366001913d22af6a29ce31873c166ee9ceafa1d9285b2db1ae3",
+        "svgSHA256": "922ed4fa160b41ade8cb72459aa94bd28e2cdc95c1f98c0674d90aefba31cc27",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 10238,
+          "unbacked": 10280,
+          "outside": 13388
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 10280,
+          "outside": 13388
+        },
+        "stockExportSHA256": "c42b85f98a59c651b27bb2bc4d93c84db1e4a46e8df14272b7a585a3c6d78af8",
+        "candidateExportSHA256": "4f15e4cdce635ee31828af3b99cedcb5577f78b32e88b7830c239c0e2cdb07da"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "9fa59b6eb00ce30d367e596f93858eb3384a9942db541d67b6bf456c6232705e",
+        "svgSHA256": "801df813eda2cac8893f09126a1b8bfc884715ab750c4ba61fdef38570182ab3",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 1796,
+          "unbacked": 5140,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "00dcb14d0d920186f1626bae2e8d84779c328dfca793babf51a3cbea1d3ad373",
+        "candidateExportSHA256": "9fa59b6eb00ce30d367e596f93858eb3384a9942db541d67b6bf456c6232705e"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "inset(9px 38px 27px 25px)",
+        "computedClip": "inset(9px 38px 27px 25px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          74,
+          38,
+          14,
+          48
+        ],
+        "nativeSHA256": "6947d918c6270263563fd92baee1e8500a00e99d5182fe4f83b8adb996ed71f1",
+        "svgSHA256": "c0a4db2a538e42f4f74d965b6a6ae5e5f06317ba0bf18f42f8087a1e2826a163",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 424,
+          "unbacked": 16029,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "f7e0e17184e02797cf7bd890f17b4dc46325b9b7a27eb67f17e55e18aef9f0d5",
+        "candidateExportSHA256": "6947d918c6270263563fd92baee1e8500a00e99d5182fe4f83b8adb996ed71f1"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "inset(3px 10px 4px 5px round 8px)",
+        "computedClip": "inset(3px 10px 4px 5px round 8px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "088ff75b9b917573dc12405de95aca968a6c8b6c7f8ff12363f28de396794b01",
+        "svgSHA256": "0d0c826568351578936f916b922e81ce21a9c366687926cd8042b97c7d1e2995",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 2204,
+          "unbacked": 5140,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "027e7479c35f20fa50dee7c92f47543fd92b4cc4c6c20d9ebfcbff2f9fd87c75",
+        "candidateExportSHA256": "088ff75b9b917573dc12405de95aca968a6c8b6c7f8ff12363f28de396794b01"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "semi",
+        "clip": "inset(3px 10px 4px 5px)",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "8df3e98af206a2c28cd49b785a48a77a308c172308e65023fa89a6fa09d4ba38",
+        "svgSHA256": "8ac50d3d75dbde25b9d863a5a03d80b97715529ed5a9b5b3993f6d9505ab33f5",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 1796,
+          "unbacked": 20560,
+          "outside": 183424
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 20560,
+          "outside": 183424
+        },
+        "stockExportSHA256": "f4a8c742c3e2561b99bc8fa285add7eb3653e2079dc189d3024e58ab2b3eb954",
+        "candidateExportSHA256": "a1f5af68f6d883d4a00fc3b0d9c7377d093c2eecfee6d7a4f63dc66a93568902"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "shadowed",
+        "clip": "inset(3px 10px 4px 5px) border-box",
+        "computedClip": "inset(3px 10px 4px 5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          34,
+          26,
+          110,
+          106
+        ],
+        "nativeSHA256": "3fc2476f0b725e97eb77ee4e4ad2b4756822a45142244401411ae463eb6b56f3",
+        "svgSHA256": "15d9f636cfe0a789ddf781e2ab8a7b5c1bc048a31c5e34821d3c7a2e9a84a082",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 10238,
+          "unbacked": 9108,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 9108,
+          "outside": 27970
+        },
+        "stockExportSHA256": "fc03878b7faf18783322cf484be157a1a7580abe7bd42b73a5101af4da7e6016",
+        "candidateExportSHA256": "b53f7d9363870bdfe85e78e45ba47771f261f2ee820421716ebb148cdb12dc90"
+      },
+      {
+        "mode": "transparent-top",
+        "lower": "plain",
+        "clip": "inset(1.25px 1px 0.75px 0.25px round 3.25px 8px 11px / 4.75px 10px 1.5px)",
+        "computedClip": "inset(1.25px 1px 0.75px 0.25px round 3.25px 8px 11px / 4.75px 10px 1.5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          25,
+          23,
+          137,
+          115
+        ],
+        "nativeSHA256": "6e9b6c7d0db9c577a5eff033b4e19535b4967df19ef2785f137aa70cedb49e04",
+        "svgSHA256": "f3d937dcd9fc1eb3b3b7e8f6bb2e2d5ea23fc036d5eb2bdfe4a46bfbd5ebe2e2",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 256,
+          "unbacked": 351,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "ca1ad3b9c1b3a31b8660ddf99780c5d4bab1795ab4ab7080b74cfdacb2f9fdd4",
+        "candidateExportSHA256": "6e9b6c7d0db9c577a5eff033b4e19535b4967df19ef2785f137aa70cedb49e04"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "inset(1.25px 1px 0.75px 0.25px round 3.25px 8px 11px / 4.75px 10px 1.5px)",
+        "computedClip": "inset(1.25px 1px 0.75px 0.25px round 3.25px 8px 11px / 4.75px 10px 1.5px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          25,
+          23,
+          137,
+          115
+        ],
+        "nativeSHA256": "ee58a7e6665a1c27c6c7b1d966d211bae7e7e7ec98836782b1297f9dabfd8846",
+        "svgSHA256": "c66e2043f74ece872686e2fc6159d8e87dbe9d5042a1c768d4e02cd5a77667d7",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 2012,
+          "unbacked": 1348,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "809014a53a5aafff433f8eb53f980b33beed3526d044edf3be34e851bbc84c97",
+        "candidateExportSHA256": "ee58a7e6665a1c27c6c7b1d966d211bae7e7e7ec98836782b1297f9dabfd8846"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "inset(5% 17% 32% 29% round 9% / 8%)",
+        "computedClip": "inset(5% 17% 32% 29% round 9% / 8%)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          65,
+          26,
+          75,
+          75
+        ],
+        "nativeSHA256": "b16cdfa97c6dd7e8fe59f71bd7a0790884cf2c31144c074f4ffa8dc3a20c1f50",
+        "svgSHA256": "a842e86a87d866b3bc203ab0889ed8f0140c39846fb490fc6ac15f095e1f1fee",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 1715,
+          "unbacked": 11106,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "42bb472f9299a980352b6d8da27296e2f32fe16cf9fa7bb1a411c81f5d754d0d",
+        "candidateExportSHA256": "b16cdfa97c6dd7e8fe59f71bd7a0790884cf2c31144c074f4ffa8dc3a20c1f50"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "plain",
+        "clip": "inset(-5px 10px -4px 0)",
+        "computedClip": "inset(-5px 10px -4px 0px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          120,
+          120
+        ],
+        "nativeSHA256": "bd55aa59bd35c9405ec4fe800ba822784a826717618e6f3093a9cae44f8147aa",
+        "svgSHA256": "b8119564dcb48bfe8a290d7edacce3125b8be998a3b26674800b4dc97ba5475c",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 12978,
+          "unbacked": 4800,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "984880af88305ec0d277015c2b06147367403c0a04f0038a160e17339b01a3cb",
+        "candidateExportSHA256": "bd55aa59bd35c9405ec4fe800ba822784a826717618e6f3093a9cae44f8147aa"
+      },
+      {
+        "mode": "transparent-top-short-backdrop",
+        "lower": "shadowed",
+        "clip": "none",
+        "computedClip": "none",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          138,
+          120
+        ],
+        "nativeSHA256": "02d093ad2fb2c254748c8802ccd30ee88011dac03c88964b3b204c99845a168c",
+        "svgSHA256": "1bd55c040cb89fbc6f64e150f16aa91bdc041111f1b6b303e87a287036ff0bed",
+        "outcome": "opaque-backed-rectangle-exact",
+        "stockRGBAChannels": {
+          "backed": 133,
+          "unbacked": 36,
+          "outside": 27970
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 36,
+          "outside": 27970
+        },
+        "stockExportSHA256": "73955b0515f612216bc3b46b1f910366f04e5c30b19c378e62d62fe97f341a5f",
+        "candidateExportSHA256": "34cc9e917ba7b30ca0ba2ae98819721a71f481af9d57caed080161af95bc9557"
+      },
+      {
+        "mode": "transparent-top-short-backdrop",
+        "lower": "plain",
+        "clip": "none",
+        "computedClip": "none",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          138,
+          120
+        ],
+        "nativeSHA256": "bb6b41011cc9b8005d183c5aac89ca08fc8627f94f884fbd46d893f843a8ee5d",
+        "svgSHA256": "7f6ed759db187e6c4560eca1dfb8aace9734f0e03b1081c9314453f4b4ca42b6",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 133,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "266628a6d5d9384063095ff5dbd7fd86c0c9408bb953c8e886f1ecc3f3f04194",
+        "candidateExportSHA256": "bb6b41011cc9b8005d183c5aac89ca08fc8627f94f884fbd46d893f843a8ee5d"
+      },
+      {
+        "mode": "short-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "none",
+        "computedClip": "none",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          138,
+          120
+        ],
+        "nativeSHA256": "5d9c48842da5ab57d1b97cac5d76966e629f17e1fb446fa0db8cba6ed61891d1",
+        "svgSHA256": "87b76b4891b396781e5775063725ca7cc6bab18cd9eb5e030e7fc38a2c98e211",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 1796,
+          "unbacked": 240,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "c2d86f09fcc9d99811561a4773ad53fc5d7870b3a6dc9af8a2c00a6dba6fc88d",
+        "candidateExportSHA256": "5d9c48842da5ab57d1b97cac5d76966e629f17e1fb446fa0db8cba6ed61891d1"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "plain",
+        "clip": "inset(0px 0px 0px 1px)",
+        "computedClip": "inset(0px 0px 0px 1px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          26,
+          20,
+          138,
+          120
+        ],
+        "nativeSHA256": "4de1ebc5f46355f3aaed7c4285a1e766e30b3d34d61572d8148e1346e536938f",
+        "svgSHA256": "9d850e084f2d67350dd03cb499a0833c2dc7b1888615a0a632d775c1172e6214",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 15138,
+          "unbacked": 480,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "f92ff81442535bea20f5810288febe8e23b75eeb9dbdeff8a4ef4de02b789e8c",
+        "candidateExportSHA256": "4de1ebc5f46355f3aaed7c4285a1e766e30b3d34d61572d8148e1346e536938f"
+      },
+      {
+        "mode": "solid-backdrop",
+        "lower": "plain",
+        "clip": "inset(0px 0px 0px 0.25px)",
+        "computedClip": "inset(0px 0px 0px 0.25px)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          25,
+          20,
+          139,
+          120
+        ],
+        "nativeSHA256": "69ed0574b3785b4cbb692a87960e8917c710b68f32a3d4904580579d587e1d03",
+        "svgSHA256": "813b6a5f0d449d7d05fba2d0fc0f9055c1ea5a6bb29b02f78e58c94175118608",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 15258,
+          "unbacked": 360,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "df96ae54708cc8fc24439660ece2f19e4f333183a6a851596c3318297d5a989f",
+        "candidateExportSHA256": "69ed0574b3785b4cbb692a87960e8917c710b68f32a3d4904580579d587e1d03"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "circle(50% at 15% 50%)",
+        "computedClip": "circle(50% at 15% 50%)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "nativeSHA256": "0b65a76f1679c884d006f9966eb6e66703b3704f73ee94cb9616785455dec400",
+        "svgSHA256": "4d39313a248aad4fc7f00fa1a1cf38fcf191266665e7e0997c60c61ddc2c3d5e",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 9743,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "5a8e47278097cc40c00f92a435362c3b36c892cb650ddf17be4d94964b16eded",
+        "candidateExportSHA256": "0b65a76f1679c884d006f9966eb6e66703b3704f73ee94cb9616785455dec400"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "polygon(10% 0,100% 15%,70% 100%,0% 90%)",
+        "computedClip": "polygon(10% 0px, 100% 15%, 70% 100%, 0% 90%)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "nativeSHA256": "65b5d2edd884de46c2d10a6c87b943c4e5c5a745f5b5d3a0601ad37bd93776ee",
+        "svgSHA256": "7920977d80f31e3504c577e24efcd08164aad0c9c966495d218661e073e5ea18",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 6768,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "46e6f992813df15222617049c84646b73fb58d090274cc58cbb2979cb4922a48",
+        "candidateExportSHA256": "65b5d2edd884de46c2d10a6c87b943c4e5c5a745f5b5d3a0601ad37bd93776ee"
+      },
+      {
+        "mode": "solid-backdrop-group-opacity",
+        "lower": "plain",
+        "clip": "ellipse(36% 42% at 61% 44%)",
+        "computedClip": "ellipse(36% 42% at 61% 44%)",
+        "region": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "clipped": [
+          24,
+          20,
+          140,
+          120
+        ],
+        "nativeSHA256": "22729bb15c0814065bd222774a8e85e84244c291512111f90db20e0bc9a07739",
+        "svgSHA256": "a8879397a4ab05be06b67b08ce52c4d534512c6981548760e63f98c38720c6db",
+        "outcome": "whole-image-exact",
+        "stockRGBAChannels": {
+          "backed": 11084,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "candidateRGBAChannels": {
+          "backed": 0,
+          "unbacked": 0,
+          "outside": 0
+        },
+        "stockExportSHA256": "6b2c4647480ee56f2f1082a321b4db742da5aaf0db5cfa0e36b258e535a9f5a8",
+        "candidateExportSHA256": "22729bb15c0814065bd222774a8e85e84244c291512111f90db20e0bc9a07739"
+      }
+    ]
+  },
+  "fractional": {
+    "combinedPairedRows": [
+      {
+        "mode": "opaque-top-fractional-inner",
+        "beforeMismatch": 839,
+        "afterMismatch": 0,
+        "outside": 0,
+        "total": 839,
+        "rect": [
+          25,
+          22,
+          139,
+          119
+        ],
+        "svg": true,
+        "live": true
+      },
+      {
+        "mode": "solid-backdrop-fractional-inner",
+        "beforeMismatch": 15119,
+        "afterMismatch": 0,
+        "outside": 0,
+        "total": 15119,
+        "rect": [
+          25,
+          22,
+          139,
+          119
+        ],
+        "svg": true,
+        "live": true
+      },
+      {
+        "mode": "transparent-top-fractional-inner",
+        "beforeMismatch": 133,
+        "afterMismatch": 0,
+        "outside": 0,
+        "total": 133,
+        "rect": [
+          25,
+          22,
+          139,
+          119
+        ],
+        "svg": true,
+        "live": true
+      },
+      {
+        "mode": "short-backdrop-fractional-inner",
+        "beforeMismatch": 15335,
+        "afterMismatch": 15335,
+        "outside": 0,
+        "total": 0,
+        "rect": [
+          25,
+          22,
+          139,
+          119
+        ],
+        "svg": true,
+        "live": true
+      },
+      {
+        "mode": "opaque-top-fractional-half-child",
+        "beforeMismatch": 7563,
+        "afterMismatch": 7563,
+        "outside": 0,
+        "total": 0,
+        "rect": [
+          25,
+          22,
+          139,
+          119
+        ],
+        "svg": true,
+        "live": true
+      },
+      {
+        "mode": "opaque-top-fractional-half-offset",
+        "beforeMismatch": 7563,
+        "afterMismatch": 7563,
+        "outside": 0,
+        "total": 0,
+        "rect": [
+          25,
+          22,
+          139,
+          119
+        ],
+        "svg": true,
+        "live": true
+      },
+      {
+        "mode": "fractional",
+        "beforeMismatch": 7556,
+        "afterMismatch": 7556,
+        "outside": 0,
+        "total": 0,
+        "rect": [
+          25,
+          20,
+          139,
+          120
+        ],
+        "svg": true,
+        "live": true
+      }
+    ],
+    "standalonePhaseMatrix": {
+      "platform": "macOS WebKit 27.2 DPR2",
+      "baseline": {
+        "commit": "a85766ac7529d31ef9d07969269340eb5ac8d8a3",
+        "sourceTree": "e5994bf0554a8531773a7aeec49d78817dfa2f9a",
+        "umdSHA256": "4f3567faf168e75ec6dd671dd8ba941cf47f2b894bfec53a965aed80fa43750e"
+      },
+      "candidate": {
+        "umdSHA256": "c95af11bab7da0ab9d58658a4cd442d48c55ad51821353106fc3ccb028804329",
+        "sourcePatchSHA256": "cc9ba3808731a4b3add46f121210be829a950ba97a6b5ed9fc14382a4956a9aa",
+        "testPatchSHA256": "2ffe76517eefd9e7b298335bbfd32e3cc20d155cc15c6c93f3731605162f86ef"
+      },
+      "eligible": "Keep the existing whole-device-pixel box dimensions and the full opaque fill or complete same-box opaque backdrop. Accept a fractional origin only when both axes are strictly within half a device pixel of a whole CSS pixel. Child origins and image positioning offsets must be whole CSS pixels. Draw only pixels fully inside the group and retain the existing all-alpha guard.",
+      "tested": {
+        "matchedInterior": 52,
+        "unchangedDifferenceCounts": 54,
+        "pairedSamePageRGBA": {
+          "crop": [
+            25,
+            22,
+            139,
+            119
+          ],
+          "allOutsideRGBAUnchanged": true,
+          "publicSVGAndLiveUnchanged": true,
+          "rows": [
+            [
+              "opaque-top-fractional-inner",
+              839,
+              0
+            ],
+            [
+              "solid-backdrop-fractional-inner",
+              15119,
+              0
+            ],
+            [
+              "transparent-top-fractional-inner",
+              133,
+              0
+            ],
+            [
+              "short-backdrop-fractional-inner",
+              15335,
+              15335
+            ],
+            [
+              "opaque-top-fractional-half-child",
+              7563,
+              7563
+            ],
+            [
+              "opaque-top-fractional-half-offset",
+              7563,
+              7563
+            ],
+            [
+              "fractional",
+              7556,
+              7556
+            ]
+          ],
+          "guardImageDataUnchanged": 4
+        },
+        "remaining": "Half-device-pixel geometry produces one-pixel texture misalignment in the interior. Fractional clipping and short backdrops keep their current fallback. This bundle’s Chromium launch was blocked by local ENOSPC; Firefox was not started."
+      },
+      "rawSHA256": {
+        "stock-fractional.json": "1c46ddb212d92a9243b230feee403e04062de239e6e2f449a7c986fa8c0f8b5a",
+        "candidate-fractional.json": "129d3c21c7576f7a79f99a76906081dec4ff3eb7498d57ff85ee357822f85137",
+        "stock-phases.json": "2bacf32513aaf6f57e00d0f766f6b21b4d10b9ddc1770f83cae735ecc6f637e9",
+        "candidate-phases.json": "ad31a30fbd9a8b3945e8ad4d174d8bb2b9e51fa40c4ee9fae0ed25c70740f5b0"
+      }
+    }
+  },
+  "validation": {
+    "sourceAndCoverage": "57 targeted assertions across Chromium, Firefox, and WebKit",
+    "package": "12 ESM and UMD suites across all three engines",
+    "firefoxGeometryControl": {
+      "specified": [
+        12.125,
+        10.875
+      ],
+      "computed": [
+        12.1333,
+        10.8833
+      ],
+      "measured": [
+        12.133331298828125,
+        10.883331298828125
+      ],
+      "selected": false
+    },
+    "publicSVGAndSourcePreserved": true
+  },
+  "reproduction": {
+    "source": "pnpm run test:browser:source test/browser-unit/webkit-fractional-grid.test.ts",
+    "built": "pnpm run build && pnpm run test:browser:package --grep 'contained responsive image preserves the native grid'",
+    "references": [
+      "https://www.w3.org/TR/css-masking-1/#the-clip-path",
+      "https://www.w3.org/TR/css-shapes-1/#funcdef-basic-shape-inset"
+    ]
+  },
+  "rawSHA256": {
+    "stock-expanded-webkit.json": "e8637c024a0b57167d5e312d3b310c6c9cf1a250ddacc1ba6089cecd631bacdd",
+    "candidate-webkit.json": "93574a91b977e7fca5675d59ecddd0861204b6f9f9a9742184469a075d2a1fbf",
+    "ellipse-stock.json": "4d5c72fea4a78df659a018e083b8a9ab7bbb44f212fa5b584599420aa4006cf7",
+    "ellipse-candidate.json": "2e9669f8073b6edfe2b29f8d56dfb42ac87a11ec8dd0ca1e0a3ee5021dec4460",
+    "fractional-paired-combined.json": "64489e45495b95765ca6f0ace1fff075aa2c9c677e2c307a6ad3b36d3727ec9b",
+    "coverage.log": "f425f9a75f1ac642069b00163ea80f7cef53e2ec51d613a4745adc96cafdff48",
+    "package.log": "3370243d03e89476b734b14dad9f58281ce7e09127e492657db872fc98e5bd00"
+  },
+  "remaining": "Fractional origins outside the qualified phase, exposed portions of the group over unrelated lower paint, and complex clips without a solid root remain separate cases."
+}

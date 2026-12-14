@@ -1012,7 +1012,8 @@
         345,
         81
       ],
-      "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。圆角差异在 SVG 图像绘制时已出现。视口的源 CSSOM、宽度和几何可相同，隔离调用页能无副作用地区分并重放，通用导出仍需安全取得相同信号。Mac WebKit 无横向滚动范围的留槽已验证，活动滑块仍需原生绘制状态。",
+      "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。同一冻结 SVG 的活文档与原生零差，图片路径圆角仍有差异，ImageBitmap 和 VideoFrame 读回不可用。视口的源 CSSOM、宽度和几何可相同，隔离调用页能区分并重放，通用导出仍需安全取得相同信号。Mac WebKit 无横向滚动范围的留槽已验证，活动滑块仍需原生绘制状态。",
+      "chromiumRoundedImageReadback": "docs/evidence/pr345-rounded-image-api-a85766a.json",
       "isolatedChromiumViewport": "docs/evidence/pr345-chromium-viewport-752fb48.json",
       "evidence": [
         "docs/evidence/scrollbar-extension-probes.json",
@@ -1049,7 +1050,8 @@
       "prs": [
         504
       ],
-      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照。共用静态 PNG 的密度和固定盒 sizes=auto scale-down 的 HTTP／CORS 通过 iPhone 复验。picture 的唯一候选在倍率列表、固定像素宽度列表及 IMG 回退均有桌面与 iPhone 对照。有同尺寸不透明衬层的整层透明度已通过 Mac WebKit DPR2。分数布局、有裁切的衬层和 auto 的 none 固有密度仍待验证。",
+      "condition": "Mac WebKit 的图片叠层已覆盖整数位置、可校验分数相位、整层透明度，以及矩形裁切和短衬层的实色覆盖区域。实色根底下的圆角、圆形、椭圆和多边形裁切已有整图原生对照。唯一响应式候选、共享静态 PNG 密度和符合条件的 sizes=auto scale-down 已有桌面及真机对照。半设备像素起点、受其他层绘制影响的裸露边缘和 auto 的 none 固有密度仍需验证。",
+      "clippedAndFractionalPictureLayer": "docs/evidence/pr504-backdrop-clips-fractional-02efbdd.json",
       "matchingBackdropGroupOpacity": "docs/evidence/pr504-picture-layer-opacity-1cb5937.json",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
@@ -1082,7 +1084,8 @@
       "prs": [
         451
       ],
-      "condition": "同一公开媒体帧仍不能复现 WebKit 原生的分数圆角和未对齐边缘。尚缺原生裁切与合成次数的可靠信号，或已证明等价的绘制路径。原生无 src 视频海报已复现当前帧边缘，SVG image 的 poster 仍是空白。当前组合也待真机复验。",
+      "condition": "对齐圆角和分数起点的旧 SVG 放大路径仍有同一实际暂停帧的内区取样差异。按局部整数边界重放能归零内区，仍缺可等价复现原生媒体边缘覆盖的绘制路径。原生无 src 视频海报已有同帧边缘对照，SVG image 中海报仍空白。当前组合也待真机复验。",
+      "videoSamplingAndEdge": "docs/evidence/pr451-video-sampling-a85766a.json",
       "currentEvidence": "docs/evidence/pr451-native-edges-939be63.json",
       "posterImageMode": "docs/evidence/pr451-poster-939be63.json",
       "streamNativeReference": "docs/evidence/pr451-stream-native-reference-3dddddc.json"
