@@ -980,7 +980,7 @@
         585,
         427
       ],
-      "condition": "保留当前浏览器实际页面外观。Mac WebKit 的独立 HTTP 图案已有单项与多项指针事件对照。Firefox 活外部实例仍缺实时绘制或激活历史的可读信号。iPhone HTTP use 的紫色回退待设备复验。",
+      "condition": "保留当前浏览器实际页面外观。Mac WebKit 的独立 HTTP 图案已有单项与多项指针事件对照。iPhone 三组 HTTP use 的原页与导出均为紫色。iPhone 已激活的外部原生图案仍需对照，Firefox 活外部实例仍缺实时绘制或激活历史的可读信号。",
       "evidence": [
         "docs/evidence/svg-styles-native-matrix.json",
         "docs/evidence/svg-redirect-native-matrix.json"
@@ -998,7 +998,8 @@
       "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json",
       "isolatedEventLists": "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
       "httpNativeReadiness": "docs/evidence/pr427-http-native-readiness-6bb05c9.json",
-      "externalStyleProbeReadiness": "docs/evidence/pr585-svg-style-probe-readiness-a58e3ef.json"
+      "externalStyleProbeReadiness": "docs/evidence/pr585-svg-style-probe-readiness-a58e3ef.json",
+      "iphoneHttpFallback": "docs/evidence/pr585-iphone-http-156c0f8.json"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1044,7 +1045,7 @@
       "prs": [
         504
       ],
-      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照，先前离线密度通过 iPhone。共用一份静态 PNG 时保留可由自然尺寸唯一判定的密度。固定盒 sizes=auto scale-down 已覆盖桌面静态 HTTP PNG 与真机 data PNG。分数布局、整层透明度、有裁切的衬层、auto 的 none 固有密度及新增路径的真机复验仍待验证。",
+      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照。共用静态 PNG 的密度和固定盒 sizes=auto scale-down 的 HTTP／CORS 通过 iPhone 复验。分数布局、整层透明度、有裁切的衬层和 auto 的 none 固有密度仍待验证。",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
       "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json",

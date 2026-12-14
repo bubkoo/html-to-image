@@ -19,8 +19,9 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
-- #504 的普通 `src` 与 `srcset` 共用一个 PNG URL 时，浏览器仍可能选择不同密度。现用已解码的自然宽高与 PNG 编码尺寸判定能否保留倍率。40×48 样例在 DPR2 的三引擎均从 2,880 个通道差异归零，DPR1 按各浏览器实际的 1x／2x 结果输出。1.5x 也有原生对照。同 URL 多个描述符或 1x 尺寸重合的场景保留原有回退。[共用 URL 的原生对照](evidence/pr504-shared-url-density-783643f.json)
-- #504 的 `sizes=auto`／`scale-down` 也能保留符合条件的 HTTP PNG。Mac WebKit 以活图 Canvas 行确认原图需要缩小，再检查资源请求返回的静态 PNG 尺寸。稳定同源和获授权跨域各请求一次，导出与普通 IMG 零差。响应换成小图、返回 404 或撤回跨域授权时，仍使用原 `src`。普通 IMG 与原生仍差 5,333 个通道，HTTP 真机待验。[HTTP 选图回执](evidence/pr504-http-scale-down-dc7ce19.json)
+- #504 的普通 `src` 与 `srcset` 共用一个 PNG URL 时，浏览器仍可能选择不同密度。现用已解码的自然宽高与 PNG 编码尺寸判定能否保留倍率。40×48 样例在 DPR2 的三引擎均从 2,880 个通道差异归零，在 DPR3 的 iPhone 也与原生像素一致。1.5x 也有原生对照。同 URL 多个描述符或 1x 尺寸重合的场景保留原有回退。[桌面与真机对照](evidence/pr504-shared-url-density-783643f.json)
+- #504 的 `sizes=auto`／`scale-down` 也能保留符合条件的 HTTP PNG。Mac WebKit 以活图 Canvas 行确认原图需要缩小，再检查资源请求返回的静态 PNG 尺寸。iPhone 通过已有 USB 链路完成六项真机用例。同源和获授权跨域各请求一次，导出与普通 IMG 零差。小图、404、未授权或撤回跨域授权均沿用原 `src`。普通 IMG 的桌面导出与原生仍差 5,333 个通道。[桌面回执](evidence/pr504-http-scale-down-dc7ce19.json) · [真机回执](evidence/pr504-shared-url-density-783643f.json)
+- #585／#427 的外部 SVG 单事件、多事件与定时依赖图案已经在 iPhone Safari 上用真实 HTTP 复验。三组的原页与导出均为紫色，逐通道一致。iPhone 原页中已激活的外部图案仍需有效的原生参考。[真机状态与像素回执](evidence/pr585-iphone-http-156c0f8.json)
 - #473 用现有 `filter`、`onCloneNode` 和裁区视口复验原始 40×20000 示例。已知绝对定位节点边界时，两片在三引擎均与预期色带逐通道一致。900 行样例仅序列化交叠的 26 行，Chromium 解码后 SVG 图像资源归账从 24,460,871 降至 733,904 字节。全页百分比渐变仍有差异，阶段采样尚不足以证明任意内容的峰值上界。[区域与分配回执](evidence/pr473-known-regions-dc7ce19.json)
 - #504 的普通 `img` 现保留已选资源的密度描述符。三引擎中，两种显式密度用例及一组隐式 1x 用例从无法导出恢复到原生像素零差。固定 `sizes=10px` 的真实 HTTP 候选从 800 个通道差异归零，导出仅请求一次选中的资源。iPhone 已复验三组密度用例和两个回退对照。自动尺寸的分数内在宽度仍待验证。[选图、构建包和真机回执](evidence/srcset-and-retained-root-a535519.json)
 - #659 的平坦混合定位声明现在也支持克隆回调。只改颜色会去掉原有 24px 横向和 16px 纵向偏移，显式写回 24px 或写入 9px 会保留作者指定的横向偏移。三引擎和 iPhone 的对应原生对照均为零差。回调改书写方向的对照仍保留回退结果。[混合定位与原生回执](evidence/srcset-and-retained-root-a535519.json)

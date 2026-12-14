@@ -166,8 +166,9 @@
     "tarballEntries": "ESM, CJS, UMD and TypeScript 4.9/current passed"
   },
   "physicalIPhone": {
-    "currentHttp": "Pending. Current read-only device inventory reported no USB iPhone or USB network link.",
-    "previousOfflineScope": "docs/evidence/srcset-and-retained-root-a535519.json"
+    "currentHttp": "Six HTTP and CORS cases subsequently passed on iPhone Safari 27.2 at 156c0f8.",
+    "previousOfflineScope": "docs/evidence/srcset-and-retained-root-a535519.json",
+    "currentEvidence": "docs/evidence/pr504-shared-url-density-783643f.json"
   },
   "rawSHA256": {
     "nativeAndUmdPair": "5dbcfdae0231fbb594b91693dd08e19337cbecd47674755820ba6bde964339cb",

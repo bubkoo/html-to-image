@@ -211,11 +211,172 @@
     "builtEsmAndUmdTests": 24,
     "lintAndBrowserTypes": "passed",
     "tarballEntries": "passed",
-    "iphone": "Shared URL and automatic HTTP density still need a physical device replay. Earlier offline evidence is in srcset-and-retained-root-a535519.json."
+    "iphone": "All seven tested cases passed in physical Safari 27.2. The six HTTP cases used the existing USB link."
   },
   "rawSHA256": {
     "nativePair": "1e40f7d69e0ce720a7fa2b9a58168c26ba443e66964bcf56f103ec65f8ee4c15",
     "builtReplays": "3e64297719cd6f7464de7b62249bc5470eb7eba4f466add47a829017859f965f",
     "baselineBuiltFailure": "a7c00a2a60426c13032346a61b4d61678ed5033b9b4009ba8d7f8adf5bbf21e7"
+  },
+  "physicalIPhone": {
+    "head": "156c0f813dae8ce1a18f3c65e201347b6d2db143",
+    "sourceTree": "9d4316acb3128e94ea996dbdc848d3ed5eb29517",
+    "umdSHA256": "cab77a24cfa2d8317d41513c996f6dfb7b8e4518173eac0f493a9daf9b2a228f",
+    "device": {
+      "browserVersion": "27.2",
+      "platformName": "iOS",
+      "safari:platformVersion": "27.2.1",
+      "safari:useSimulator": false
+    },
+    "deviceScaleFactor": 3,
+    "sessionEnded": true,
+    "transport": "USB SafariDriver. Shared URL uses an offline fixture. HTTP uses the existing USB network link.",
+    "cases": [
+      {
+        "case": "same-url-density",
+        "result": "native-rgba-exact",
+        "observations": {
+          "naturalSize": [
+            20,
+            24
+          ],
+          "nativeDifferences": 0,
+          "sourceUnchanged": true
+        }
+      },
+      {
+        "case": "http-stable",
+        "result": "selected-png-matches-ordinary-image",
+        "observations": {
+          "selected": "chosen",
+          "equalCanvas": true,
+          "equalNative": true,
+          "nativeSourceUnchanged": true,
+          "nativeRequests": 1,
+          "captureRequests": [
+            [
+              "chosen",
+              200,
+              false
+            ]
+          ],
+          "requestColumns": [
+            "response variant",
+            "status",
+            "CORS allowed"
+          ]
+        }
+      },
+      {
+        "case": "http-small",
+        "result": "http-resource-policy-fallback",
+        "observations": {
+          "selected": "fallback",
+          "equalCanvas": false,
+          "equalNative": true,
+          "nativeSourceUnchanged": true,
+          "nativeRequests": 1,
+          "captureRequests": [
+            [
+              "small",
+              200,
+              false
+            ]
+          ],
+          "requestColumns": [
+            "response variant",
+            "status",
+            "CORS allowed"
+          ]
+        }
+      },
+      {
+        "case": "http-missing",
+        "result": "http-resource-policy-fallback",
+        "observations": {
+          "selected": "fallback",
+          "equalCanvas": false,
+          "equalNative": true,
+          "nativeSourceUnchanged": true,
+          "nativeRequests": 1,
+          "captureRequests": [
+            [
+              "missing",
+              404,
+              false
+            ]
+          ],
+          "requestColumns": [
+            "response variant",
+            "status",
+            "CORS allowed"
+          ]
+        }
+      },
+      {
+        "case": "http-cors",
+        "result": "selected-png-matches-ordinary-image",
+        "observations": {
+          "selected": "chosen",
+          "equalCanvas": true,
+          "equalNative": true,
+          "nativeSourceUnchanged": true,
+          "nativeRequests": 1,
+          "captureRequests": [
+            [
+              "chosen",
+              200,
+              true
+            ]
+          ],
+          "requestColumns": [
+            "response variant",
+            "status",
+            "CORS allowed"
+          ]
+        }
+      },
+      {
+        "case": "http-cors-denied",
+        "result": "http-resource-policy-fallback",
+        "observations": {
+          "selected": "fallback",
+          "equalCanvas": false,
+          "equalNative": true,
+          "nativeSourceUnchanged": true,
+          "nativeRequests": 1,
+          "captureRequests": [],
+          "requestColumns": [
+            "response variant",
+            "status",
+            "CORS allowed"
+          ]
+        }
+      },
+      {
+        "case": "http-cors-revoked",
+        "result": "http-resource-policy-fallback",
+        "observations": {
+          "selected": "fallback",
+          "equalCanvas": false,
+          "equalNative": true,
+          "nativeSourceUnchanged": true,
+          "nativeRequests": 1,
+          "captureRequests": [
+            [
+              "chosen",
+              200,
+              false
+            ]
+          ],
+          "requestColumns": [
+            "response variant",
+            "status",
+            "CORS allowed"
+          ]
+        }
+      }
+    ],
+    "rawSHA256": "9151477b4f77425a6b1147b8d08ccaff6287f94191b121e37796ffedf33d6d5b"
   }
 }

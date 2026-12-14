@@ -10,8 +10,9 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
-- #504 同一静态 PNG 同时作为 `src` 和 `srcset` 的候选时，导出以原页已解码的自然宽高确认实际倍率。三引擎 DPR2 的 40×48 样例保留 2x 后逐像素吻合。奇数尺寸与 EXIF 转向的边缘差异也与同倍率的普通路径逐通道一致。[密度与取整对照](evidence/pr504-shared-url-density-783643f.json)
-- #504 的自动尺寸 HTTP 选图在桌面 WebKit 先读活图的实际绘制，再确认请求返回的 PNG 仍足以触发缩小。稳定同源和获授权跨域使用已选图，小图、404、跨域拒绝和取消分别保留原资源语义。真实 iPhone 已验上一版离线候选，HTTP 路径仍待真机验收。[HTTP 与资源回执](evidence/pr504-http-scale-down-dc7ce19.json)
+- #504 同一静态 PNG 同时作为 `src` 和 `srcset` 的候选时，导出以原页已解码的自然宽高确认实际倍率。40×48 样例保留 2x 后与三引擎 DPR2 和 iPhone DPR3 的原生截图逐像素吻合。奇数尺寸与 EXIF 转向的边缘差异也与同倍率的普通路径逐通道一致。[密度与取整对照](evidence/pr504-shared-url-density-783643f.json)
+- #504 的自动尺寸 HTTP 选图通过 Mac WebKit 和真实 iPhone Safari 27.2 复验。稳定同源和获授权跨域均保留已选图。小图、404、未授权和撤回授权均保留原 `src`。桌面还验证了解析器异常和取消保留原原因。[桌面回执](evidence/pr504-http-scale-down-dc7ce19.json) · [真机回执](evidence/pr504-shared-url-density-783643f.json)
+- #585／#427 已取得三组外部图案的真机 HTTP 对照。单事件、多事件和定时依赖的原生画面与导出保持相同紫色。已激活的 iPhone 外部绘制实例仍需独立原生参考。[真机 SVG 回执](evidence/pr585-iphone-http-156c0f8.json)
 - #473 已知独立行边界时，可用现有 API 在序列化前裁区。原宽高示例的两片和 900 行样例的两处裁区都经三引擎验证。依赖全页几何的渐变无法等价裁切，通用分片仍需峰值分配上界。[原用例与分配回执](evidence/pr473-known-regions-dc7ce19.json)
 - #504 的 `object-fit:none`／`scale-down` 普通 `img` 在候选 URL 和密度可唯一判定时，保留原页已选图及其固有尺寸。三引擎复验显式倍率、隐式 1x 和固定像素 `sizes` 的 HTTP 选图，真机复验离线倍率及作者和相同 URL 的回退。#350 的原 Next.js／Firebase 应用和 #480 的原图片响应仍缺可重放输入。[选图证据](evidence/srcset-and-retained-root-a535519.json) · [#350](https://github.com/bubkoo/html-to-image/issues/350) · [#480](https://github.com/bubkoo/html-to-image/issues/480)
 - #659 复用已验证的物理边映射，在混合声明的克隆回调前清掉旧 inset。纯颜色变更、显式同值写回、逻辑边改为 9px 均与原生预期一致。真实 iPhone 的测量采用原始设备像素，比较偏移按 DPR3 换算。[回调与真机证据](evidence/srcset-and-retained-root-a535519.json)

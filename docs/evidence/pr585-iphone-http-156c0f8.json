@@ -1,0 +1,83 @@
+{
+  "pullRequests": [
+    585,
+    427
+  ],
+  "head": "156c0f813dae8ce1a18f3c65e201347b6d2db143",
+  "sourceTree": "9d4316acb3128e94ea996dbdc848d3ed5eb29517",
+  "umdSHA256": "cab77a24cfa2d8317d41513c996f6dfb7b8e4518173eac0f493a9daf9b2a228f",
+  "device": {
+    "browserVersion": "27.2",
+    "platformName": "iOS",
+    "safari:platformVersion": "27.2.1",
+    "safari:useSimulator": false
+  },
+  "deviceScaleFactor": 3,
+  "transport": "Two physical SafariDriver USB sessions. The package and SVG assets were served over the existing USB link and the UMD bytes were checked on the phone.",
+  "observed": [
+    {
+      "case": "external-smil-dependency-multi-event",
+      "nativeColor": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exportColor": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "nativeMode": "unpainted",
+      "differentChannels": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "case": "external-smil-dependency-valid-event",
+      "nativeColor": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exportColor": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "nativeMode": "unpainted",
+      "differentChannels": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "case": "external-smil-dependency-timed",
+      "nativeColor": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exportColor": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "nativeMode": "unpainted",
+      "differentChannels": 0,
+      "sourceUnchanged": true
+    }
+  ],
+  "scope": "The source page and the image both used the purple fallback for all three tested external use paint fixtures. This identifies fidelity for those captured states. A paint server proven active in the original iPhone case remains to be compared.",
+  "discardedObservations": [
+    "Two early cases reported a 980 CSS pixel viewport before the mobile viewport applied. Those cases were rejected before pixel capture.",
+    "A separate multi-event native screenshot was entirely white, including the page and file controls. It was rejected by the palette check before capture.",
+    "Attempts to collect two extra stable reference frames later could not establish a new SafariDriver session."
+  ],
+  "rawSHA256": {
+    "viewportAndMultiEvent": "4be274e28fdb0dfc0ccb5b9c7866569ec52f691615dc7b7650c516a25c4863ca",
+    "validEventAndTimed": "c63671783a236d421a5f9a05e68a04d33d95f6178a4f241cdd2345bb7f33aa3b"
+  }
+}
