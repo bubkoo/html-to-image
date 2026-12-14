@@ -289,6 +289,23 @@ test('the source phase measures picture layers in an aligned top-level page', as
   }
 })
 
+// Package tests cover the actual serialized Safari snapshot. Build its
+// portable selected-picture shape for the structural source assertions.
+function freezeStack(root: HTMLElement) {
+  const frozen = root.cloneNode(true) as HTMLElement
+  const top = frozen.lastElementChild as HTMLElement
+  frozen.style.display = top.style.display = 'block'
+  top.querySelectorAll('picture').forEach((picture) => {
+    const [selected, other] = Array.from(picture.querySelectorAll('source'))
+    selected.removeAttribute('media')
+    other.removeAttribute('srcset')
+    const image = picture.querySelector('img')!
+    image.style.position = 'static'
+    image.removeAttribute('src')
+  })
+  return { frozen, top }
+}
+
 test('a frozen stack must preserve the observed opaque top picture layer', async () => {
   const { createStackedPictureScene } = await import(
     /* @vite-ignore */ responsiveFixtureURL
@@ -310,19 +327,7 @@ test('a frozen stack must preserve the observed opaque top picture layer', async
     expect(observe()).toBeUndefined()
     top.style.left = '12px'
 
-    // Exercise the private validation with the same selected PNG candidates in
-    // each engine. Package tests cover the actual serialized Safari snapshot.
-    const frozen = root.cloneNode(true) as HTMLElement
-    const frozenTop = frozen.lastElementChild as HTMLElement
-    frozen.style.display = frozenTop.style.display = 'block'
-    frozenTop.querySelectorAll('picture').forEach((picture) => {
-      const [selected, other] = Array.from(picture.querySelectorAll('source'))
-      selected.removeAttribute('media')
-      other.removeAttribute('srcset')
-      const image = picture.querySelector('img')!
-      image.style.position = 'static'
-      image.removeAttribute('src')
-    })
+    const { frozen, top: frozenTop } = freezeStack(root)
     const selected = (node: HTMLElement) =>
       frozenPictureLayer(node, 178, 88, 2, witness)
     expect(selected(frozen)).toEqual(box)
@@ -385,6 +390,47 @@ test('a frozen stack must preserve the observed opaque top picture layer', async
     frozenTop.style.contain = 'paint'
     frozenTop.querySelector('source')!.media = 'all'
     expect(selected(frozen)).toBeUndefined()
+  } finally {
+    dispose()
+  }
+})
+
+test('a translucent picture layer needs a solid backdrop of the same size', async () => {
+  const { createStackedPictureScene } = await import(
+    /* @vite-ignore */ responsiveFixtureURL
+  )
+  const { root, ordinary, backdrop, dispose } =
+    await createStackedPictureScene('solid-backdrop')
+  try {
+    const observe = () =>
+      observePictureLayer(root, root.getBoundingClientRect(), 2)
+    const witness = observe()!
+    expect(witness?.backdropIndex).toBe(1)
+    const { frozen, top: frozenTop } = freezeStack(root)
+    const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness)
+    expect(selected()).toEqual(witness.box)
+
+    ordinary.style.zIndex = '1'
+    expect(observe()).toBeUndefined()
+    ordinary.style.zIndex = '0'
+    backdrop.style.width = '69px'
+    expect(observe()).toBeUndefined()
+    backdrop.style.width = '70px'
+    backdrop.textContent = 'Backdrop text'
+    expect(observe()).toBeUndefined()
+    backdrop.textContent = ''
+    expect(observe()).toEqual(witness)
+
+    const frozenBackdrop = frozen.children[1] as HTMLElement
+    frozenBackdrop.style.backgroundColor = 'rgba(40,97,161,.74)'
+    expect(selected()).toBeUndefined()
+    frozenBackdrop.style.backgroundColor = '#2861a1'
+    frozenBackdrop.style.width = '69px'
+    expect(selected()).toBeUndefined()
+    frozenBackdrop.style.width = '70px'
+    frozenTop.style.backgroundColor = 'color(display-p3 0.72 0.63 0.48 / 0.65)'
+    expect(frozenTop.style.backgroundColor).toContain('display-p3')
+    expect(selected()).toBeUndefined()
   } finally {
     dispose()
   }

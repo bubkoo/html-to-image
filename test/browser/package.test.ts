@@ -1600,7 +1600,17 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           browserName === 'webkit' && process.platform === 'darwin'
         const pictureModes = ['aligned', 'fractional', 'mixed']
         const stackModes =
-          ratio === 2 ? ['opaque-top', 'raised', 'translucent', 'fractional'] : []
+          ratio === 2
+            ? [
+                'opaque-top',
+                'raised',
+                'translucent',
+                'fractional',
+                'solid-backdrop',
+                'short-backdrop',
+                'translucent-backdrop',
+              ]
+            : []
         const result = await page.evaluate(
           async ({ desktop, format, ratio, pictureModes, stackModes }) => {
             const browser = window as typeof window & {
@@ -1683,7 +1693,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         })
         expect(result.stacks).toHaveLength(stackModes.length)
         result.stacks.forEach((stack, index) => {
-          const readback = desktop && stackModes[index] === 'opaque-top'
+          const readback =
+            desktop && ['opaque-top', 'solid-backdrop'].includes(stackModes[index])
           const draws = [
             { source: true, dimensions: [356, 176], readback: false },
           ]

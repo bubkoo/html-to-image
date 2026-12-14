@@ -346,11 +346,27 @@ export async function createStackedPictureScene(mode) {
     'width:32.5px;height:23.5px;transform:translate(.25px,.5px);opacity:.81'
   ordinary.append(photo, document.createTextNode('Ordinary text'))
 
+  const backdrop = [
+    'solid-backdrop',
+    'short-backdrop',
+    'translucent-backdrop',
+  ].includes(mode)
+    ? document.createElement('div')
+    : undefined
+  if (backdrop) {
+    backdrop.style.cssText =
+      'display:block;contain:paint;position:absolute;left:12px;top:10px;height:60px;z-index:1;' +
+      (mode === 'short-backdrop' ? 'width:69px;' : 'width:70px;') +
+      (mode === 'translucent-backdrop'
+        ? 'background-color:rgba(40,97,161,.74)'
+        : 'background-color:#2861a1')
+  }
   const top = document.createElement('div')
   top.style.cssText =
-    'contain:paint;position:absolute;top:10px;width:70px;height:60px;z-index:1;' +
+    'contain:paint;position:absolute;top:10px;width:70px;height:60px;' +
+    (backdrop ? 'z-index:2;' : 'z-index:1;') +
     (mode === 'fractional' ? 'left:12.25px;' : 'left:12px;') +
-    (mode === 'translucent'
+    (backdrop || mode === 'translucent'
       ? 'background-color:rgba(230,220,202,.65)'
       : 'background-color:#e6dcca')
   const images = [
@@ -373,7 +389,9 @@ export async function createStackedPictureScene(mode) {
     top.append(picture)
     return image
   })
-  root.append(ordinary, top)
+  root.append(ordinary)
+  if (backdrop) root.append(backdrop)
+  root.append(top)
   host.append(root)
   document.body.append(host)
   try {
@@ -381,7 +399,7 @@ export async function createStackedPictureScene(mode) {
       photo.decode(),
       ...images.map((image) => image.decode()),
     ])
-    return { root, top, ordinary, dispose: () => host.remove() }
+    return { root, top, ordinary, backdrop, dispose: () => host.remove() }
   } catch (error) {
     host.remove()
     throw error

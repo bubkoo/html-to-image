@@ -8,6 +8,7 @@ type Styles = (element: HTMLElement) => CSSStyleDeclaration
 
 export interface PictureLayerWitness {
   index: number
+  backdropIndex?: number
   box: Box
   images: { box: Box; bitmap: BitmapSize }[]
 }
@@ -20,6 +21,12 @@ const pixel = (value: string) =>
   /^-?\d+(?:\.\d+)?px$/.test(value) ? parseFloat(value) : NaN
 const transparent = (value: string) =>
   ['', 'transparent', 'rgba(0, 0, 0, 0)'].includes(value)
+const opaqueSRGB =
+  /^rgb\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\)$/
+const translucentSRGB =
+  /^rgba\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*0\.\d+\s*\)$/
+const containsPaint = (style: CSSStyleDeclaration) =>
+  /(?:^|\s)(?:paint|content|strict)(?:\s|$)/.test(style.contain)
 
 function htmlChildren(node: HTMLElement) {
   if (
@@ -194,21 +201,43 @@ function layerShape(
   const style = layers[index]
   const box = positionedBox(style, ratio)
   const pictures = htmlChildren(layer)
-  // An opaque, paint-contained stacking context occludes all lower layers.
-  // Their filters and shadows do not have to fit within their element boxes.
   if (
     layer.localName !== 'div' ||
     !box ||
-    !/(?:^|\s)(?:paint|content|strict)(?:\s|$)/.test(style.contain) ||
-    !/^rgb\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\)$/.test(
-      style.backgroundColor,
-    ) ||
+    !containsPaint(style) ||
     box.x + box.width > width * ratio ||
     box.y + box.height > height * ratio ||
     !pictures?.length ||
     pictures.length > 32
   )
     return
+
+  // A solid fill in the group or immediately behind it occludes lower
+  // painting, including effects that extend beyond another element's box.
+  let backdropIndex: number | undefined
+  if (!opaqueSRGB.test(style.backgroundColor)) {
+    if (!translucentSRGB.test(style.backgroundColor)) return
+    const next = Math.max(
+      ...order.filter((_, candidate) => candidate !== index),
+    )
+    const behind = order.indexOf(next)
+    const backdrop = children[behind]
+    const background = layers[behind]
+    const bounds = positionedBox(background, ratio)
+    if (
+      next < 0 ||
+      behind !== order.lastIndexOf(next) ||
+      backdrop.localName !== 'div' ||
+      htmlChildren(backdrop)?.length !== 0 ||
+      !containsPaint(background) ||
+      !opaqueSRGB.test(background.backgroundColor) ||
+      !bounds ||
+      !sameBox(box, bounds)
+    )
+      return
+    backdropIndex = behind
+  }
+
   const images = pictures.map((picture) => {
     const children = htmlChildren(picture)
     const image = children?.[children.length - 1] as
@@ -248,7 +277,7 @@ function layerShape(
     return { image, sources, box: pictureBox }
   })
   if (!images.every((image) => image !== undefined)) return
-  return { index, box, images }
+  return { index, backdropIndex, box, images }
 }
 
 function sameBox(left: Box, right: Box) {
@@ -258,6 +287,15 @@ function sameBox(left: Box, right: Box) {
     left.width === right.width &&
     left.height === right.height
   )
+}
+
+function deviceBox(bounds: DOMRect, origin: DOMRect, ratio: number) {
+  return {
+    x: (bounds.left - origin.left) * ratio,
+    y: (bounds.top - origin.top) * ratio,
+    width: bounds.width * ratio,
+    height: bounds.height * ratio,
+  }
 }
 
 export function observePictureLayer(
@@ -270,15 +308,12 @@ export function observePictureLayer(
   if (!layout) return
   const layer = root.children[layout.index]
   const measured = readDOMMethod(layer, 'getBoundingClientRect')()
-  if (
-    !sameBox(layout.box, {
-      x: (measured.left - rect.left) * ratio,
-      y: (measured.top - rect.top) * ratio,
-      width: measured.width * ratio,
-      height: measured.height * ratio,
-    })
-  )
-    return
+  if (!sameBox(layout.box, deviceBox(measured, rect, ratio))) return
+  if (layout.backdropIndex !== undefined) {
+    const backdrop = root.children[layout.backdropIndex]
+    const bounds = readDOMMethod(backdrop, 'getBoundingClientRect')()
+    if (!sameBox(layout.box, deviceBox(bounds, rect, ratio))) return
+  }
   const images = layout.images.map(({ image, sources, box }) => {
     if (
       !readDOMProperty(image, 'complete') ||
@@ -290,15 +325,7 @@ export function observePictureLayer(
     )
       return
     const actual = readDOMMethod(image, 'getBoundingClientRect')()
-    if (
-      !sameBox(box, {
-        x: (actual.left - measured.left) * ratio,
-        y: (actual.top - measured.top) * ratio,
-        width: actual.width * ratio,
-        height: actual.height * ratio,
-      })
-    )
-      return
+    if (!sameBox(box, deviceBox(actual, measured, ratio))) return
     return {
       box,
       bitmap: {
@@ -307,9 +334,15 @@ export function observePictureLayer(
       },
     }
   })
-  return images.every((image) => image !== undefined)
-    ? { index: layout.index, box: layout.box, images }
-    : undefined
+  if (!images.every((image) => image !== undefined)) return
+  return {
+    index: layout.index,
+    ...(layout.backdropIndex !== undefined
+      ? { backdropIndex: layout.backdropIndex }
+      : {}),
+    box: layout.box,
+    images,
+  }
 }
 
 export function frozenPictureLayer(
@@ -323,6 +356,7 @@ export function frozenPictureLayer(
   if (
     !layout ||
     layout.index !== witness.index ||
+    layout.backdropIndex !== witness.backdropIndex ||
     !sameBox(layout.box, witness.box) ||
     layout.images.length !== witness.images.length
   )
