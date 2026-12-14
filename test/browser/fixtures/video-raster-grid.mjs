@@ -178,6 +178,19 @@ function compare(expected, actual) {
   )
 }
 
+async function readStableNativeVideo(readSample, waitForFrame) {
+  let previous = await readSample()
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await waitForFrame()
+    // eslint-disable-next-line no-await-in-loop
+    const next = await readSample()
+    if (compare(previous, next) === 0) return next
+    previous = next
+  }
+  throw new Error('The native video raster did not stabilize across frames')
+}
+
 
 function layoutSample(stage, root, node, spec) {
   const {
@@ -271,13 +284,20 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
           x: Math.round(bounds.left * 2),
           y: Math.round(bounds.top * 2),
         }
-        const native = await readImage(
-          'data:image/png;base64,' + (await readNative()),
-          true,
-          outputWidth,
-          outputHeight,
-          crop,
-        )
+        const readSample = async () =>
+          readImage(
+            'data:image/png;base64,' + (await readNative()),
+            true,
+            outputWidth,
+            outputHeight,
+            crop,
+          )
+        // The native raster can change after the decoded pixels are ready.
+        // Establish the reference before capturing with the library.
+        const native =
+          name === 'stream-active'
+            ? await readStableNativeVideo(readSample, input.waitForFrame)
+            : await readSample()
         const options = { pixelRatio: 2, skipFonts: true }
         if (name === 'custom-position') {
           options.onClone = ({ root }) => {
