@@ -1864,7 +1864,10 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-retained-layer-hook-fallback',
     'positioned-retained-logical-horizontal',
     'positioned-retained-logical-upright',
-    'positioned-retained-logical-mixed-fallback',
+    'positioned-retained-mixed-logical-order',
+    'positioned-retained-mixed-auto-fallback',
+    'positioned-retained-mixed-same-value-option',
+    'positioned-retained-mixed-upright-bottom',
     'positioned-fixed-viewport-start',
     'positioned-fixed-viewport-end',
     'positioned-fixed-viewport-auto-size',
@@ -1948,11 +1951,15 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           : kind.startsWith('positioned-zero-')
             ? [0, 0]
             : [24, 16]
-        if (kind === 'positioned-retained-logical-upright') {
-          expect(result.sourceBox).toEqual([124, expect.any(Number), 160, 80])
+        if (
+          kind === 'positioned-retained-logical-upright' ||
+          kind === 'positioned-retained-mixed-upright-bottom'
+        ) {
+          const left = kind === 'positioned-retained-logical-upright' ? 124 : 12
+          expect(result.sourceBox).toEqual([left, expect.any(Number), 160, 80])
           expect([24, 136]).toContain(result.sourceBox[1])
-        } else if (kind === 'positioned-retained-logical-mixed-fallback') {
-          expect(result.sourceBox).toEqual([11, 16, 160, 80])
+        } else if (kind === 'positioned-retained-mixed-auto-fallback') {
+          expect(result.sourceBox).toEqual([0, 16, 160, 80])
         } else expect(result.sourceBox).toEqual([...origin, 160, 80])
         expect(result.nativeDifferentChannels).toBe(0)
         if (kind.includes('fixed'))

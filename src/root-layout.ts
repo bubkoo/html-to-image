@@ -99,7 +99,7 @@ export function normalizeRootInsets(
         Number.isInteger(readDOMProperty(box, key)),
       )
       ? undefined
-      : prepareRetainedInsets(source, clone, styleNodes, options)
+      : prepareRetainedInsets(source, clone, styleNodes, options, computed)
   const offsets = fixed.length
     ? externalFixedOffsets(source, clone, fixed, box, options)
     : []

@@ -331,11 +331,38 @@ const retainedInsetCases = {
     },
     shift: [0, 0],
   },
-  'retained-logical-mixed-fallback': {
+  'retained-mixed-logical-order': {
     sourceRules: [
-      '.retained-position{inset-inline-start:24px;left:11px!important;inset-block-start:16px!important}',
+      '.retained-position{left:auto!important;inset-inline-start:24px!important;inset-block-start:16px!important}',
     ],
-    shift: [11, 16],
+    optionsStyle: { right: '0px' },
+    shift: [0, 0],
+  },
+  'retained-mixed-auto-fallback': {
+    sourceRules: [
+      '.retained-position{inset-inline-start:24px!important;left:auto!important;inset-block-start:16px!important}',
+    ],
+    optionsStyle: { right: '0px' },
+    shift: [0, 16],
+  },
+  'retained-mixed-same-value-option': {
+    sourceRules: [
+      '.retained-position{left:24px;inset-inline-start:24px;inset-block-start:16px}',
+    ],
+    optionsStyle: { insetInlineStart: '24px' },
+    shift: [24, 0],
+  },
+  'retained-mixed-upright-bottom': {
+    sourceRules: [
+      '.retained-position{left:12px;inset-inline-start:24px;inset-block-start:16px}',
+    ],
+    sourceStyle: {
+      direction: 'rtl',
+      writingMode: 'vertical-rl',
+      textOrientation: 'upright',
+    },
+    optionsStyle: { bottom: '24px' },
+    shift: [0, -24],
   },
 }
 

@@ -17,14 +17,26 @@ const logicalSides = [
   'inset-inline-start',
   'inset-inline-end',
 ] as const
-type SideGroup = typeof sides | typeof logicalSides
-type Side = SideGroup[number]
+const mixedSides = [...sides, ...logicalSides] as const
+type SideGroup = typeof sides | typeof logicalSides | typeof mixedSides
+type Side = (typeof mixedSides)[number]
+const flowProperties = [
+  'writing-mode',
+  'direction',
+  'text-orientation',
+] as const
+const insetShorthands = ['inset', 'inset-inline', 'inset-block', 'all']
 const aliases = [...logicalSides, 'inset-block', 'inset-inline', 'all']
 const allInsets = [...sides, 'inset', ...aliases]
 interface RuleScope {
   readonly layers: Map<string, number> | undefined
   readonly allowLogical: boolean
   sideGroup?: SideGroup
+  changesFlow?: boolean
+}
+interface MixedInsetPlan {
+  readonly aliases: ReadonlyMap<Side, Side>
+  readonly flow: readonly string[]
 }
 const copiedInset =
   /^(?:left|right|top|bottom|inset(?:-(?:block|inline)(?:-(?:start|end))?)?)$/
@@ -50,6 +62,7 @@ interface Declaration {
 export interface RetainedInsetPlan {
   readonly layered: boolean
   readonly sideGroup: SideGroup
+  readonly mixed?: MixedInsetPlan
   readonly sourceWinners: ReadonlyMap<Side, Declaration>
   readonly sourceInline: readonly Declaration[]
   readonly baseline: readonly {
@@ -108,10 +121,27 @@ function hasUnresolvedInsets(style: CSSStyleDeclaration) {
   )
 }
 
-function inlineDeclarations(root: HTMLElement, owner: Element = root) {
+function orderedInsets(style: CSSStyleDeclaration) {
+  return copyDOMCollection(style).filter((name): name is Side =>
+    mixedSides.includes(name as Side),
+  )
+}
+
+function inlineDeclarations(
+  root: HTMLElement,
+  owner: Element = root,
+  mixed = false,
+) {
   const style = elementStyle(root)
-  if (hasUnresolvedInsets(style)) return
-  return sides.flatMap((side) => {
+  const value = readDOMMethod(style, 'getPropertyValue')
+  if (
+    mixed
+      ? insetShorthands.some((name) => value(name))
+      : hasUnresolvedInsets(style)
+  )
+    return
+  const declared = mixed ? orderedInsets(style) : sides
+  return declared.flatMap((side) => {
     const declaration = readDeclaration(owner, style, side, '', [1, 0, 0, 0])
     return declaration ? [declaration] : []
   })
@@ -169,20 +199,26 @@ function rulesFor(
     const value = readDOMMethod(style, 'getPropertyValue')
     const logical =
       scope.allowLogical && logicalSides.some((side) => value(side))
-    if (logical) {
-      if (
-        sides.some((side) => value(side)) ||
-        ['inset', 'inset-inline', 'inset-block', 'all'].some((name) =>
-          value(name),
-        )
-      )
-        return
-    } else if (hasUnresolvedInsets(style)) return
-    const group = logical ? logicalSides : sides
+    if (
+      logical
+        ? insetShorthands.some((name) => value(name))
+        : hasUnresolvedInsets(style)
+    )
+      return
+    if (
+      scope.allowLogical &&
+      flowProperties.some((property) => value(property)) &&
+      matches(root, selector)
+    )
+      scope.changesFlow = true
+    const group = logical
+      ? sides.some((side) => value(side))
+        ? mixedSides
+        : logicalSides
+      : sides
     if (!group.some((side) => value(side))) continue
-    // A mixed group needs the browser's used writing mode to identify aliases.
-    if (scope.sideGroup && scope.sideGroup !== group) return
-    scope.sideGroup = group
+    scope.sideGroup =
+      scope.sideGroup && scope.sideGroup !== group ? mixedSides : group
     if (!simpleSelector.test(selector)) return
     if (!matches(root, selector)) continue
     const weight = [
@@ -191,8 +227,10 @@ function rulesFor(
       (selector.match(/\./g) || []).length,
       Number(/^[a-z]/.test(selector)),
     ] as const
-    for (let index = 0; index < group.length; index += 1) {
-      const side = group[index]
+    // Aliases of equal priority use the declaration order in the native CSSOM.
+    const declared = group === mixedSides ? orderedInsets(style) : group
+    for (let index = 0; index < declared.length; index += 1) {
+      const side = declared[index]
       const declaration = readDeclaration(
         owner,
         style,
@@ -242,16 +280,63 @@ function textRules(
   })
 }
 
-function winners(declarations: Declaration[]) {
+function sameFlow(style: CSSStyleDeclaration, flow: readonly string[]) {
+  const value = readDOMMethod(style, 'getPropertyValue')
+  return flowProperties.every((name, index) => value(name) === flow[index])
+}
+
+function mixedInsetPlan(
+  computed: CSSStyleDeclaration,
+  clone: CSSStyleDeclaration,
+): MixedInsetPlan | undefined {
+  const value = readDOMMethod(computed, 'getPropertyValue')
+  const flow = flowProperties.map((name) => value(name))
+  if (!sameFlow(clone, flow)) return
+  const [mode] = flow
+  const x = ['left', 'right'] as const
+  const y = ['top', 'bottom'] as const
+  const axes =
+    mode === 'horizontal-tb'
+      ? [y, x]
+      : /^vertical-(rl|lr)$/.test(mode)
+        ? [x, y]
+        : undefined
+  if (!axes) return
+  const aliases = new Map<Side, Side>()
+  for (let index = 0; index < axes.length; index += 1) {
+    const pair = axes[index]
+    const logical = logicalSides.slice(index * 2, index * 2 + 2)
+    const candidates = [pair, [pair[1], pair[0]]].filter((order) =>
+      order.every((side, i) => {
+        const name = logical[i]
+        const inset = value(name)
+        return (
+          inset &&
+          inset === value(side) &&
+          value(name.replace('inset-', 'padding-')) === value('padding-' + side)
+        )
+      }),
+    )
+    if (candidates.length !== 1) return
+    candidates[0].forEach((side, i) => aliases.set(logical[i], side))
+  }
+  return { aliases, flow }
+}
+
+function winners(
+  declarations: Declaration[],
+  aliases?: ReadonlyMap<Side, Side>,
+) {
   const result = new Map<Side, Declaration>()
   declarations.forEach((item) => {
-    const previous = result.get(item.side)
+    const side = aliases?.get(item.side) || item.side
+    const previous = result.get(side)
     const difference =
       previous &&
       item.rank
         .map((value, index) => value - previous.rank[index])
         .find((value) => value !== 0)
-    if (!difference || difference > 0) result.set(item.side, item)
+    if (!difference || difference > 0) result.set(side, item)
   })
   return result
 }
@@ -281,7 +366,7 @@ function overlaps(
     const value = readDOMMethod(style, 'getPropertyValue')
     const priority = readDOMMethod(style, 'getPropertyPriority')
     const conflicting =
-      scope.sideGroup === logicalSides
+      scope.sideGroup !== sides
         ? allInsets.some((name) => value(name))
         : Array.from(original.values()).some(
             ({ side, priority: importance, rank }) =>
@@ -311,6 +396,7 @@ export function prepareRetainedInsets(
   clone: HTMLElement,
   children: Element[],
   options: Options,
+  computed: CSSStyleDeclaration,
 ): RetainedInsetPlan | undefined {
   const task = getTask(options)
   const owner = nodeProperty(source, 'ownerDocument')!
@@ -361,7 +447,23 @@ export function prepareRetainedInsets(
       sheets.add(sheet)
       declarations.push(...found)
     }
-    const sourceWinners = winners(declarations)
+    const layered = Boolean(scope.layers?.size)
+    const sideGroup = scope.sideGroup || sides
+    const style = elementStyle(clone)
+    let mixed: MixedInsetPlan | undefined
+    if (sideGroup === mixedSides) {
+      if (
+        layered ||
+        scope.changesFlow ||
+        sourceInline.length ||
+        !declarations.some(({ side }) => side.startsWith('inset-')) ||
+        !declarations.some(({ side }) => !side.startsWith('inset-'))
+      )
+        return
+      mixed = mixedInsetPlan(computed, style)
+      if (!mixed) return
+    }
+    const sourceWinners = winners(declarations, mixed?.aliases)
     if (
       !sourceWinners.size ||
       Array.from(sourceWinners.values()).some(
@@ -373,9 +475,7 @@ export function prepareRetainedInsets(
       ...copyDOMCollection(readDocumentProperty(owner, 'styleSheets')),
       ...(readDocumentProperty(owner, 'adoptedStyleSheets') || []),
     ]
-    const layered = Boolean(scope.layers?.size)
-    const sideGroup = scope.sideGroup || sides
-    const logical = sideGroup === logicalSides
+    const logical = sideGroup !== sides
     if (
       logical &&
       (layered ||
@@ -415,7 +515,6 @@ export function prepareRetainedInsets(
       )
     )
       return
-    const style = elementStyle(clone)
     const baseline = copyDOMCollection(style)
       .filter((name) => copiedInset.test(name))
       .map((name) => ({
@@ -424,7 +523,7 @@ export function prepareRetainedInsets(
         priority: readDOMMethod(style, 'getPropertyPriority')(name),
       }))
     clearRootInsetProperties(style)
-    return { layered, sideGroup, sourceWinners, sourceInline, baseline }
+    return { layered, sideGroup, mixed, sourceWinners, sourceInline, baseline }
   } catch {
     // An inaccessible stylesheet leaves source ownership unqualified.
     return
@@ -439,11 +538,12 @@ export function finishRetainedInsets(
   const style = elementStyle(root)
   const set = readDOMMethod(style, 'setProperty')
   try {
-    const authored = inlineDeclarations(root)
+    const { mixed } = plan
+    const authored = inlineDeclarations(root, root, Boolean(mixed))
     const logical = plan.sideGroup === logicalSides
     const scope: RuleScope = {
       layers: plan.layered ? new Map<string, number>() : undefined,
-      allowLogical: logical,
+      allowLogical: logical || Boolean(mixed),
       sideGroup: plan.sideGroup,
     }
     const sheets = styleNodes(root).map((sheet) =>
@@ -462,13 +562,15 @@ export function finishRetainedInsets(
     if (
       authored &&
       declarations &&
+      scope.sideGroup === plan.sideGroup &&
       (!logical || !authored.length) &&
-      (!(plan.layered || logical) ||
+      (!mixed || (!scope.changesFlow && sameFlow(style, mixed.flow))) &&
+      (!(plan.layered || logical || mixed) ||
         declarations.every(
           ({ value }) => value === 'auto' || fixedInset.test(value),
         ))
     ) {
-      const final = winners(declarations)
+      const final = winners(declarations, mixed?.aliases)
       plan.sourceWinners.forEach((old, side) => {
         const winner = final.get(side)
         if (winner && winner.owner === old.owner && winner.key === old.key) {
