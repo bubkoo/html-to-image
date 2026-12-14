@@ -1,3 +1,5 @@
+import { createResourceFixture } from './resource-policy.mjs'
+
 export const artDirectedImageModes = [
   'none',
   'scale-down',
@@ -29,6 +31,15 @@ export const artDirectedImageModes = [
   'width-image-error-hook',
   'width-non-unit-density',
   'width-ambiguous-url',
+]
+
+export const intrinsicSrcsetModes = [
+  'density-root',
+  'density-list',
+  'fixed-width',
+  'implicit-density',
+  'author',
+  'ambiguous',
 ]
 
 const size = 60
@@ -64,6 +75,125 @@ async function screenshotPixels(png) {
   const context = canvas.getContext('2d')
   context.drawImage(image, 0, 0)
   return context.getImageData(0, 0, canvas.width, canvas.height)
+}
+
+export async function checkIntrinsicSrcset(
+  { createRenderer },
+  mode,
+  readNative,
+) {
+  const widthBased = mode === 'fixed-width'
+  const ambiguous = mode === 'ambiguous'
+  const author = mode === 'author'
+  const density =
+    mode === 'implicit-density' ? 1 : mode === 'density-list' ? 1.5 : 2
+  const descriptor = widthBased ? '20w' : `${density}x`
+  const high = swatch('blue', density, false)
+  const fallback = swatch('red', 1)
+  const low = swatch('lime', 0.5)
+  const session = widthBased ? await createResourceFixture() : undefined
+  const selected = session
+    ? new URL(`${session.base}public-image`, location.href).href
+    : high
+  const root = document.createElement('div')
+  const image = document.createElement('img')
+  root.id = `intrinsic-srcset-${mode}`
+  root.style.cssText = `width:${size}px;height:${size}px;background:white`
+  image.style.cssText =
+    `width:${size}px;height:${size}px;display:block;background:white;object-fit:` +
+    (mode === 'density-list' ? 'scale-down' : 'none')
+  if (widthBased || ambiguous) image.src = fallback
+  if (widthBased) image.sizes = '10px'
+  if (ambiguous) image.srcset = `${selected} .5x, ${selected} 1x`
+  else if (widthBased)
+    image.srcset = `${swatch('lime', 0.25)} 5w, ${selected} ${descriptor}`
+  else if (mode === 'density-list')
+    image.srcset = `${low} .5x, ${selected} ${descriptor}`
+  else if (mode === 'implicit-density') image.srcset = `${selected}, ${low} .5x`
+  else image.srcset = `${selected} ${descriptor}`
+  root.append(image)
+  document.body.append(root)
+
+  const requests = []
+  const renderer = createRenderer({
+    skipFonts: true,
+    pixelRatio: 1,
+    fetchRequestInit: session
+      ? { headers: { 'X-HTML-To-Image-Test': 'capture' } }
+      : undefined,
+    onClone: author
+      ? ({ root: copy }) => {
+          const img = copy.querySelector('img')
+          img.srcset = ''
+          img.src = fallback
+        }
+      : undefined,
+    resources: {
+      resolve({ url }) {
+        requests.push(url)
+        return undefined
+      },
+    },
+  })
+  try {
+    await image.decode()
+    if (
+      image.currentSrc !== selected ||
+      image.naturalWidth !== (ambiguous ? 40 : widthBased ? 10 : 20)
+    )
+      throw new Error('Native IMG selected the wrong resource or density')
+    const original = root.outerHTML
+    const native = await screenshotPixels(await readNative(root.id))
+    const capture = await renderer.capture(
+      mode === 'density-root' ? image : root,
+    )
+    try {
+      const actual = await capture.toImageData()
+      const svg = await capture.toSvg()
+      const copied = new DOMParser()
+        .parseFromString(
+          decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+          'image/svg+xml',
+        )
+        .querySelector('img')
+      const srcset = copied.getAttribute('srcset')
+      const httpRequests = session
+        ? (await session.stats()).filter(({ marker }) => marker === 'capture')
+        : []
+      return {
+        width: actual.width,
+        height: actual.height,
+        nativeDifferences: actual.data.reduce(
+          (count, channel, index) =>
+            count + Number(channel !== native.data[index]),
+          0,
+        ),
+        center: Array.from(
+          actual.data.slice((30 * size + 30) * 4, (30 * size + 30) * 4 + 4),
+        ),
+        matchedResource:
+          author || ambiguous
+            ? copied.getAttribute('src') === fallback &&
+              !copied.getAttribute('srcset')
+            : !copied.hasAttribute('src') &&
+              (widthBased
+                ? /^data:image\/svg\+xml;base64,\S+ 20w$/.test(srcset)
+                : srcset === `${high} ${descriptor}`),
+        matchedSizes: !widthBased || copied.getAttribute('sizes') === '10px',
+        expectedRequests:
+          requests.join('\n') === (widthBased ? selected : '') &&
+          httpRequests.length === Number(widthBased),
+        sourceUnchanged:
+          root.outerHTML === original && image.currentSrc === selected,
+      }
+    } finally {
+      capture.dispose()
+    }
+  } finally {
+    renderer.dispose()
+    root.remove()
+    await session?.cleanup()
+  }
 }
 
 export async function checkArtDirectedImage(

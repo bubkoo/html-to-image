@@ -1577,6 +1577,65 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results).toHaveLength(30)
     expect(results.every(Boolean)).toBe(true)
   })
+
+  test(`built ${format} preserves intrinsic IMG size and selection`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('readIntrinsicSrcsetNative', async (id: string) =>
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    const results = await page.evaluate(async (build) => {
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        readIntrinsicSrcsetNative: (id: string) => Promise<string>
+      }
+      const endpoint = '/es/index.js'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      const fixtureURL = '/test/browser/fixtures/art-directed-images.mjs'
+      const { checkIntrinsicSrcset, intrinsicSrcsetModes } = await import(
+        /* @vite-ignore */ fixtureURL
+      )
+      return Promise.all(
+        intrinsicSrcsetModes.map(async (mode: string) => ({
+          mode,
+          result: await checkIntrinsicSrcset(
+            api,
+            mode,
+            browser.readIntrinsicSrcsetNative,
+          ),
+        })),
+      )
+    }, format)
+    expect(results).toHaveLength(6)
+    results.forEach(({ mode, result }: {
+      mode: string
+      result: { nativeDifferences: number }
+    }) => {
+      const fallback = mode === 'author' || mode === 'ambiguous'
+      expect(result).toMatchObject({
+        width: 60,
+        height: 60,
+        center: fallback
+          ? [255, 0, 0, 255]
+          : mode === 'fixed-width'
+            ? [0, 128, 0, 255]
+            : [0, 0, 255, 255],
+        matchedResource: true,
+        matchedSizes: true,
+        expectedRequests: true,
+        sourceUnchanged: true,
+      })
+      if (!fallback) expect(result.nativeDifferences).toBe(0)
+    })
+  })
 })
 
 test.describe('Automatic image sizing at DPR2', () => {

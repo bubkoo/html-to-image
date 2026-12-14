@@ -173,7 +173,7 @@ async function embedStyleRules(
   }
 }
 
-type PictureDensityCandidate = { sourceIndex: number; descriptor: string }
+type ImageDensityCandidate = { sourceIndex?: number; descriptor: string }
 
 const responsiveImages = new WeakMap<
   HTMLImageElement,
@@ -181,7 +181,7 @@ const responsiveImages = new WeakMap<
     url: string
     inputs: string
     unitDensity: boolean
-    densityCandidate?: PictureDensityCandidate
+    densityCandidate?: ImageDensityCandidate
     scaleDownHeight?: string
   }
 >()
@@ -232,6 +232,7 @@ function responsiveInputs(
 
 const singleDensityCandidate =
   /^(\S+)(?:[\t\n\f\r ]+((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)x)?$/
+const fixedSourceSize = /^[\t\n\f\r ]*([1-9]\d*)(?:\.0+)?px[\t\n\f\r ]*$/i
 
 function responsiveSrcset(candidate: HTMLImageElement | HTMLSourceElement) {
   return readDOMProperty(candidate, 'srcset').replace(
@@ -245,9 +246,7 @@ function matchesUnitDensityWidthCandidate(
   srcset: string,
   selected: string,
 ) {
-  const size = /^[\t\n\f\r ]*([1-9]\d*)(?:\.0+)?px[\t\n\f\r ]*$/i.exec(
-    readDOMProperty(candidate, 'sizes'),
-  )?.[1]
+  const size = fixedSourceSize.exec(readDOMProperty(candidate, 'sizes'))?.[1]
   if (!size || !Number.isSafeInteger(Number(size))) return undefined
 
   // Consume complete URL and descriptor pairs. A data URL can contain commas.
@@ -311,7 +310,7 @@ function findPictureDensityCandidate(
   )
     return undefined
 
-  let candidate: PictureDensityCandidate | undefined
+  let candidate: ImageDensityCandidate | undefined
   for (let index = 0; index < sources.length; index += 1) {
     const source = sources[index]
     const token = singleDensityCandidate.exec(responsiveSrcset(source))
@@ -334,6 +333,61 @@ function findPictureDensityCandidate(
   return candidate
 }
 
+function findStandaloneDensityCandidate(
+  image: HTMLImageElement,
+  selected: string,
+): ImageDensityCandidate | undefined {
+  if (
+    !readDOMProperty(image, 'complete') ||
+    readDOMProperty(image, 'src') === selected
+  )
+    return undefined
+
+  const size = fixedSourceSize.exec(readDOMProperty(image, 'sizes'))?.[1]
+  const base = readDOMProperty(image, 'baseURI')
+  let match: string | undefined
+  let widthSet: boolean | undefined
+  let rest = responsiveSrcset(image)
+  try {
+    while (rest) {
+      // HTML ends the URL token at ASCII whitespace, so a comma inside a
+      // data URL is only a separator when it trails the whole token.
+      const url = /^[^\t\n\f\r ]+/.exec(rest)?.[0]
+      if (!url || url.startsWith(',')) return undefined
+      rest = rest.slice(url.length).replace(/^[\t\n\f\r ]+/, '')
+      const bare = url.endsWith(',')
+      const reference = bare ? url.slice(0, -1) : url
+      const token = bare
+        ? ['', '']
+        : /^([^\t\n\f\r ,]*)[\t\n\f\r ]*(?:,[\t\n\f\r ]*|$)/.exec(rest)
+      if (!token || reference.endsWith(',')) return undefined
+      const descriptor = token[1]
+      const width = /^[1-9]\d*w$/.test(descriptor)
+      const number = Number(descriptor.slice(0, -1))
+      if (
+        (widthSet !== undefined && width !== widthSet) ||
+        (width && (!size || !Number.isSafeInteger(Number(size)))) ||
+        (descriptor &&
+          (!Number.isFinite(number) ||
+            number <= 0 ||
+            (!width &&
+              !singleDensityCandidate.test(`${reference} ${descriptor}`))))
+      )
+        return undefined
+      widthSet = width
+      if (new URL(reference, base).href === selected) {
+        // currentSrc alone cannot distinguish repeated URLs at other densities.
+        if (match !== undefined) return undefined
+        match = descriptor || '1x'
+      }
+      rest = rest.slice(token[0].length)
+    }
+  } catch {
+    return undefined
+  }
+  return match ? { descriptor: match } : undefined
+}
+
 export function rememberResponsiveImage(
   source: HTMLImageElement,
   copy: HTMLImageElement,
@@ -348,16 +402,20 @@ export function rememberResponsiveImage(
   const url = readDOMProperty(source, 'currentSrc')
   if (!url) return
   const unitDensity = hasUnitDensitySelection(source, sources, url)
+  let densityCandidate: ImageDensityCandidate | undefined
+  if (!unitDensity) {
+    if (!sources.length)
+      densityCandidate = findStandaloneDensityCandidate(source, url)
+    else if (!isRoot)
+      densityCandidate = findPictureDensityCandidate(source, sources, url)
+  }
   responsiveImages.set(copy, {
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
     unitDensity,
-    densityCandidate:
-      !unitDensity && !isRoot && sources.length
-        ? findPictureDensityCandidate(source, sources, url)
-        : undefined,
+    densityCandidate,
     scaleDownHeight:
-      !unitDensity && !sources.length
+      !unitDensity && !densityCandidate && !sources.length
         ? observedAutoScaleDownHeight(source, url, options)
         : undefined,
   })
@@ -558,7 +616,10 @@ function selectedImage(
     url: snapshot.url,
     sources,
     density: densityCandidate && {
-      source: sources[densityCandidate.sourceIndex],
+      source:
+        densityCandidate.sourceIndex === undefined
+          ? image
+          : sources[densityCandidate.sourceIndex],
       descriptor: densityCandidate.descriptor,
     },
   }
@@ -634,9 +695,9 @@ async function embedImageNode(
   }
   if (image && selection?.density) {
     const { source, descriptor } = selection.density
-    // The active picture source carries the density descriptor, so the
-    // exported image uses the selected candidate's intrinsic size.
-    readDOMMethod(source, 'removeAttribute')('media')
+    // Keep the selected candidate's intrinsic size in the export after
+    // clearing the other candidates. A picture source no longer needs media.
+    if (source !== image) readDOMMethod(source, 'removeAttribute')('media')
     writeDOMProperty(source, 'srcset', `${dataURL} ${descriptor}`)
     readDOMMethod(image, 'removeAttribute')('src')
   }

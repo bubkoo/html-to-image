@@ -5,6 +5,40 @@ import * as api from '../../src'
 const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
 const artDirectionURL = '/test/browser/fixtures/art-directed-images.mjs'
 
+test.each([
+  'density-root',
+  'density-list',
+  'fixed-width',
+  'implicit-density',
+  'author',
+  'ambiguous',
+])(
+  'preserves the intrinsic size of the selected IMG candidate: %s',
+  async (mode) => {
+    const { checkIntrinsicSrcset } = await import(
+      /* @vite-ignore */ artDirectionURL
+    )
+    const result = await checkIntrinsicSrcset(api, mode, (id: string) =>
+      commands.screenshotScrollSource('#' + id),
+    )
+    const fallback = mode === 'author' || mode === 'ambiguous'
+    expect(result).toMatchObject({
+      width: 60,
+      height: 60,
+        center: fallback
+          ? [255, 0, 0, 255]
+          : mode === 'fixed-width'
+            ? [0, 128, 0, 255]
+            : [0, 0, 255, 255],
+      matchedResource: true,
+      matchedSizes: true,
+      expectedRequests: true,
+      sourceUnchanged: true,
+    })
+    if (!fallback) expect(result.nativeDifferences).toBe(0)
+  },
+)
+
 test('exports auto scale-down when the selected PNG is demonstrably scaled down', async () => {
   const { checkAutoScaleDown } = await import(/* @vite-ignore */ fixtureURL)
   const agent = vi
