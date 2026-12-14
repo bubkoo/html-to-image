@@ -121,13 +121,19 @@ function boundaries(text: string, from: number, to: number, wanted: string) {
   return quote || comment || round || square ? undefined : found
 }
 const trivia = (value: string) => value.replace(/\/\*[\s\S]*?\*\//g, '').trim()
+export const rootCascadeKey = (
+  selector: string,
+  property: string,
+  values: readonly string[],
+  priority: string,
+) => [selector, property, ...values, priority].join('\0')
 const keyFor = (selector: string, declaration: Declaration) =>
-  [
+  rootCascadeKey(
     selector,
     declaration.property,
-    ...declaration.values.map(({ value }) => value),
+    declaration.values.map(({ value }) => value),
     declaration.priority,
-  ].join('\0')
+  )
 const scalar = (value: string) => {
   const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(px)?$/i.exec(value)
   const number = match ? Number(match[1]) : NaN
@@ -158,7 +164,10 @@ function parse(text: string): ParsedStyles | undefined {
     return
   }
 }
-function parseRules(text: string): ParsedStyles | undefined {
+export function readRootStyleRules<T>(
+  text: string,
+  read: (rules: CSSRuleList) => T,
+): T | undefined {
   const xml = new DOMParser().parseFromString(
     '<svg xmlns="http://www.w3.org/2000/svg"/>',
     'image/svg+xml',
@@ -171,7 +180,13 @@ function parseRules(text: string): ParsedStyles | undefined {
   readDOMMethod(readDOMProperty(xml, 'documentElement'), 'appendChild')(style)
   try {
     const sheet = readDOMProperty(style, 'sheet')
-    if (!sheet) return
+    if (sheet) return read(readDOMProperty(sheet, 'cssRules'))
+  } finally {
+    readDOMMethod(style, 'remove')()
+  }
+}
+function parseRules(text: string): ParsedStyles | undefined {
+  return readRootStyleRules(text, (nativeRules) => {
     const result: Rule[] = []
     let layered = false,
       nested = false
@@ -390,13 +405,10 @@ function parseRules(text: string): ParsedStyles | undefined {
         !trivia(text.slice(previous, to))
       )
     }
-    return visit(readDOMProperty(sheet, 'cssRules'), 0, text.length) &&
-      !(nested && layered)
+    return visit(nativeRules, 0, text.length) && !(nested && layered)
       ? { rules: result, layered, nested }
       : undefined
-  } finally {
-    readDOMMethod(style, 'remove')()
-  }
+  })
 }
 export function prepareMarginCascade(
   root: HTMLElement,

@@ -32,6 +32,7 @@ import {
   supportsScrollbarReadback,
 } from './webkit-scrollbar-raster.js'
 import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
+import { finishRetainedInsets } from './root-inset-cascade.js'
 import {
   disposeMarginCascade,
   finishMarginCascade,
@@ -171,6 +172,7 @@ export async function createCapture(
       task.stage('serialize')
       finishMarginCascade(rootLayout?.cascade, root)
       finishContentVisibility(rootLayout?.visibility, root)
+      finishRetainedInsets(rootLayout?.retainedInsets, root)
       const preserveInsetOrder = Boolean(
         options.onClone ||
         options.onCloneNode ||

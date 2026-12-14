@@ -10,6 +10,11 @@ import type { DocumentViewport } from './document-viewport.js'
 import type { Options } from './types.js'
 import { externalFixedOffsets } from './root-fixed-origin.js'
 import {
+  clearRootInsetProperties,
+  prepareRetainedInsets,
+  type RetainedInsetPlan,
+} from './root-inset-cascade.js'
+import {
   prepareContentVisibility,
   type ContentVisibilityPlan,
 } from './content-visibility.js'
@@ -38,13 +43,6 @@ interface Facts {
   bottomEdges: boolean
   throughHeight: boolean
   item: boolean
-}
-
-function removeInsets(style: CSSStyleDeclaration) {
-  const remove = readDOMMethod(style, 'removeProperty')
-  remove('inset')
-  remove('inset-block')
-  remove('inset-inline')
 }
 
 export function normalizeRootInsets(
@@ -85,12 +83,9 @@ export function normalizeRootInsets(
       'style,link[rel~="stylesheet" i],[style*="fixed" i]',
     ]),
   )
-  if (
-    descendants.some((node) =>
-      ['style', 'link'].includes(elementProperty(node, 'localName')),
-    )
+  const styleNodes = descendants.filter((node) =>
+    ['style', 'link'].includes(elementProperty(node, 'localName')),
   )
-    return
   const fixed = descendants.filter(
     (node) =>
       (elementProperty(node, 'namespaceURI') === 'http://www.w3.org/1999/xhtml'
@@ -98,6 +93,13 @@ export function normalizeRootInsets(
         : readDOMProperty(node as SVGElement, 'style')
       )?.position === 'fixed',
   )
+  if (styleNodes.length)
+    return fixed.length ||
+      !(['left', 'top', 'width', 'height'] as const).every((key) =>
+        Number.isInteger(readDOMProperty(box, key)),
+      )
+      ? undefined
+      : prepareRetainedInsets(source, clone, styleNodes, options)
   const offsets = fixed.length
     ? externalFixedOffsets(source, clone, fixed, box, options)
     : []
@@ -105,7 +107,7 @@ export function normalizeRootInsets(
   // Rebase all eligible viewport-fixed boxes before moving the root. A failed
   // lookup leaves the whole subtree on the original placement path.
   offsets.forEach(({ style, left, top }) => {
-    removeInsets(style)
+    clearRootInsetProperties(style)
     const set = readDOMMethod(style, 'setProperty')
     set('left', `${left}px`)
     set('top', `${top}px`)
@@ -114,7 +116,7 @@ export function normalizeRootInsets(
   // The snapshot starts at the source border box. The copied insets located
   // that box in its old parent. Auto restores the new origin while preserving
   // positioning for descendants and leaving both sides open to clone authors.
-  removeInsets(elementStyle(clone))
+  clearRootInsetProperties(elementStyle(clone))
 }
 
 // Keys are weak: a plan may cross the clone await, but never owns source nodes.
@@ -125,6 +127,7 @@ export interface RootLayoutPlan {
   readonly documentViewport?: DocumentViewport
   readonly cascade?: MarginCascadePlan
   readonly visibility?: ContentVisibilityPlan
+  retainedInsets?: RetainedInsetPlan
 }
 
 /**

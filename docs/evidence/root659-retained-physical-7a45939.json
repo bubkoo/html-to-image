@@ -1,0 +1,169 @@
+{
+  "issue": 659,
+  "baseline": {
+    "commit": "7a45939610a8f55bd413f189bbcbb72bdddb2143",
+    "sourceTree": "8f01578fb877c6284b1aa0058bf22f95c91ea9fc",
+    "esm": {
+      "files": 47,
+      "moduleManifestSHA256": "87d307a42435d2e635138438197d17764cb9fe2171235faed150e0dbe22e0fc0"
+    },
+    "umdSHA256": "04eee4d792bd1aa67c1f3e50cc7b48784662a0b437906984b22d9bd24204ba78"
+  },
+  "candidate": {
+    "sourceTree": "dc0cc940a05b318dac96efc2fc1a8278655fa0a6",
+    "esm": {
+      "files": 48,
+      "moduleManifestSHA256": "3f7d8806d818b6634f247488acb30df3dbfe2b53e8a604f049446e683cfab877"
+    },
+    "umdSHA256": "5290e285ff296b0e1726b59b06423461e448f9457dd780af5cea6470ae5f9280"
+  },
+  "desktopBrowserVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "scope": ["Ordinary positioned HTML roots with integral border boxes, without fixed descendants, and retained flat styles using simple compound selectors for physical insets.", "Old pixel-valued physical winners are identified by their stylesheet node and declaration, then re-evaluated by priority, specificity and order after clone authors run.", "The clone clears copied insets before author writes. Same-value inline writes over retained styles retain their author identity. Only a still-winning source side is set to auto with its existing priority.", "Original important physical inline declarations support individual options.style writes without clone hooks. Other inline baseline/hook combinations and wholesale cssText replacement retain the existing path."],
+  "sourceTests": {
+    "baselineTargeted": {
+      "passed": 21,
+      "failed": 12
+    },
+    "candidateRootLayoutMarginNestingAndAliases": {
+      "passed": 396,
+      "failed": 0
+    }
+  },
+  "IstanbulRootInsetModule": {
+    "lines": [130, 139],
+    "branches": [104, 125]
+  },
+  "normalPackageTests": {
+    "entries": ["/es/index.js", "/dist/html-to-image.js"],
+    "baseline": {
+      "passed": 42,
+      "failed": 24
+    },
+    "candidate": {
+      "passed": 66,
+      "failed": 0
+    },
+    "nativeSourcePaintUnchanged": true,
+    "differentRGBAChannelsBeforeAndAfterByCase": {
+      "winner-switch": [0, 0],
+      "cascade-old-important": [24508, 0],
+      "cascade-author-important": [0, 0],
+      "cascade-opposite-edges": [29518, 0],
+      "cascade-same-value-inline": [14242, 0],
+      "cascade-inline-options": [29494, 0],
+      "cascade-inline-removal-fallback": [0, 0],
+      "cascade-logical-fallback": [0, 0],
+      "cascade-external-fallback": [0, 0],
+      "cascade-external-nested-fallback": [0, 0],
+      "cascade-css-text-fallback": [0, 0]
+    }
+  },
+  "pairedNativeUMD": {
+    "sourceNativePaintGeometryAndDOMUnchanged": true,
+    "rows": [
+      {
+        "case": "new-normal-loses",
+        "baselineDifferentRGBAChannels": 24508,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": false,
+        "engines": 3
+      },
+      {
+        "case": "new-important-wins",
+        "baselineDifferentRGBAChannels": 0,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": true,
+        "engines": 3
+      },
+      {
+        "case": "identical-text-new-owner",
+        "baselineDifferentRGBAChannels": 0,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": true,
+        "engines": 3
+      },
+      {
+        "case": "new-important-beats-inline",
+        "baselineDifferentRGBAChannels": 0,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": true,
+        "engines": 3
+      },
+      {
+        "case": "old-winner-with-explicit-end",
+        "baselineDifferentRGBAChannels": 29518,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": false,
+        "engines": 3
+      },
+      {
+        "case": "split-axis-new-important-end",
+        "baselineDifferentRGBAChannels": 29518,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": false,
+        "engines": 3
+      },
+      {
+        "case": "split-axis-old-important-end",
+        "baselineDifferentRGBAChannels": 28369,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": false,
+        "engines": 3
+      },
+      {
+        "case": "old-logical-start-new-physical-end",
+        "baselineDifferentRGBAChannels": 29518,
+        "candidateDifferentRGBAChannels": 29518,
+        "baselineAndCandidateBytesEqual": true,
+        "engines": 3
+      },
+      {
+        "case": "new-logical-wins-rtl",
+        "baselineDifferentRGBAChannels": 0,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": true,
+        "engines": 3
+      },
+      {
+        "case": "source-inline-unchanged",
+        "baselineDifferentRGBAChannels": 24370,
+        "candidateDifferentRGBAChannels": 24370,
+        "baselineAndCandidateBytesEqual": true,
+        "engines": 3
+      },
+      {
+        "case": "source-inline-rewritten-same-value",
+        "baselineDifferentRGBAChannels": 14104,
+        "candidateDifferentRGBAChannels": 14104,
+        "baselineAndCandidateBytesEqual": true,
+        "engines": 3
+      },
+      {
+        "case": "source-inline-logical-priority",
+        "baselineDifferentRGBAChannels": 24370,
+        "candidateDifferentRGBAChannels": 24370,
+        "baselineAndCandidateBytesEqual": true,
+        "engines": 3
+      },
+      {
+        "case": "old-normal-winner",
+        "baselineDifferentRGBAChannels": 24370,
+        "candidateDifferentRGBAChannels": 0,
+        "baselineAndCandidateBytesEqual": false,
+        "engines": 3
+      }
+    ],
+    "rawSHA256": "60d5024a77b181b501b498896184a9c668421f954c31790d3efac366d409307b"
+  },
+  "knownBoundaries": {
+    "logicalInsets": "Logical inset aliases are rejected for this physical-only rule.",
+    "externalCascade": "Competing unretained rules and unresolved external CSS can change source ownership. Unchecked nested external declarations produced 24508 different channels per engine before the conservative guard.",
+    "originalInlineHooks": "Pre-clearing original inline CSS before a hook makes an explicit physical delete indistinguishable from untouched absence. A tentative variant incorrectly suppressed the new stylesheet winner on that side (5580 different channels from the intended native output per engine).",
+    "autoSentinel": "A native auto sentinel made deletes and value writes detectable, but all three engines allowed style-attribute selectors to observe it and change paint.",
+    "variableLayer": "Using var(--winner,revert-layer)!important to release priority failed to recover the new important author rule (10716 different channels per engine)."
+  }
+}

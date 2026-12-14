@@ -204,11 +204,64 @@ export async function checkRootLayout(api, name, readNative) {
   }
 }
 
+const retainedInsetCases = {
+  'retained-cascade-old-important': {
+    authorRule: 'left:9px;top:6px',
+    shift: [0, 0],
+  },
+  'retained-cascade-author-important': {
+    authorRule: 'left:9px!important;top:6px!important',
+    authorInline: ['left', '21px'],
+    shift: [9, 6],
+  },
+  'retained-cascade-opposite-edges': {
+    authorRule: 'right:12px!important;bottom:9px',
+    shift: [-12, -9],
+  },
+  'retained-cascade-same-value-inline': {
+    authorInline: ['left', '24px', 'important'],
+    shift: [24, 0],
+  },
+  'retained-cascade-inline-options': {
+    sourceInline: true,
+    optionsStyle: { right: '12px', bottom: '9px' },
+    shift: [-12, -9],
+  },
+  'retained-cascade-css-text-fallback': {
+    sourceInline: true,
+    originalRule: '.retained-position{left:9px;top:6px}',
+    optionsStyle: {
+      cssText:
+        'display:block;position:absolute;width:160px;height:80px;background:#173b73',
+    },
+    shift: [9, 6],
+  },
+  'retained-cascade-inline-removal-fallback': {
+    sourceInline: true,
+    authorRemove: 'left',
+    authorRule: 'left:9px!important',
+    shift: [9, 16],
+  },
+  'retained-cascade-logical-fallback': {
+    authorInline: ['inset-inline-start', '9px'],
+    shift: [24, 16],
+  },
+  'retained-cascade-external-fallback': {
+    outsideRule: 'left:7px!important;top:5px!important',
+    shift: [24, 16],
+  },
+  'retained-cascade-external-nested-fallback': {
+    outsideRule: '.unmatched{color:red}left:7px!important;top:5px!important',
+    shift: [24, 16],
+  },
+}
+
 export async function checkRootInsets(api, kind, readNative) {
   if (kind.startsWith('fixed-') || kind === 'zero-fixed-hook')
     return checkFixedRootInsets(api, kind, readNative)
   const relative = kind === 'external-logical' || kind === 'relative-end'
   const zeroOrigin = kind.startsWith('zero-')
+  const retained = retainedInsetCases[kind]
   const { stage, root } = createScene([
     'positioned-root',
     `display:block;position:${relative ? 'relative' : 'absolute'};background:#173b73`,
@@ -217,7 +270,26 @@ export async function checkRootInsets(api, kind, readNative) {
     'position:absolute;left:29px;top:13px;width:23px;height:17px;background:#e33a5c'
   root.lastElementChild.style.cssText =
     'position:absolute;left:91px;top:33px;width:37px;height:33px;background:#e8cc13'
-  if (kind === 'external-logical') {
+  if (retained) {
+    const sheet = document.createElement('style')
+    sheet.textContent =
+      retained.originalRule ||
+      (retained.sourceInline
+        ? '.retained-position{color:#173b73}'
+        : '.retained-position{left:24px!important;top:16px!important}')
+    root.className = 'retained-position'
+    root.firstElementChild.className = 'retained-position'
+    root.prepend(sheet)
+    if (retained.sourceInline) {
+      root.style.setProperty('left', '24px', 'important')
+      root.style.setProperty('top', '16px', 'important')
+    }
+    if (retained.outsideRule) {
+      const outside = document.createElement('style')
+      outside.textContent = `#${root.id}{${retained.outsideRule}}`
+      stage.prepend(outside)
+    }
+  } else if (kind === 'external-logical') {
     root.style.direction = 'rtl'
     const style = document.createElement('style')
     style.textContent = `#${root.id}{inset-inline-start:-24px;inset-block-start:16px}`
@@ -241,7 +313,22 @@ export async function checkRootInsets(api, kind, readNative) {
   const options = { pixelRatio: 1, skipFonts: true }
   let x = 0
   let y = 0
-  if (kind.endsWith('options-end')) {
+  if (retained) {
+    ;[x, y] = retained.shift
+    options.style = retained.optionsStyle
+    if (retained.authorInline || retained.authorRemove || retained.authorRule)
+      options.onClone = ({ root: copy }) => {
+        if (retained.authorRemove)
+          copy.style.removeProperty(retained.authorRemove)
+        if (retained.authorInline)
+          copy.style.setProperty(...retained.authorInline)
+        if (retained.authorRule) {
+          const style = copy.ownerDocument.createElement('style')
+          style.textContent = `#${copy.id}{${retained.authorRule}}`
+          copy.append(style)
+        }
+      }
+  } else if (kind.endsWith('options-end')) {
     options.style = { right: '12px', bottom: '9px' }
     x = -12
     y = -9

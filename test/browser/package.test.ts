@@ -1803,6 +1803,16 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-zero-clone-logical-end',
     'positioned-node-same-value',
     'positioned-retained-winner-switch',
+    'positioned-retained-cascade-old-important',
+    'positioned-retained-cascade-author-important',
+    'positioned-retained-cascade-opposite-edges',
+    'positioned-retained-cascade-same-value-inline',
+    'positioned-retained-cascade-inline-options',
+    'positioned-retained-cascade-css-text-fallback',
+    'positioned-retained-cascade-inline-removal-fallback',
+    'positioned-retained-cascade-logical-fallback',
+    'positioned-retained-cascade-external-fallback',
+    'positioned-retained-cascade-external-nested-fallback',
     'positioned-fixed-viewport-start',
     'positioned-fixed-viewport-end',
     'positioned-fixed-viewport-auto-size',
@@ -1881,9 +1891,12 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           body: Buffer.from(JSON.stringify({ format, kind, result, requests })),
           contentType: 'application/json',
         })
-        expect(result.sourceBox).toEqual(
-          kind.startsWith('positioned-zero-') ? [0, 0, 160, 80] : [24, 16, 160, 80],
-        )
+        const origin = kind.startsWith('positioned-retained-cascade-external-')
+          ? [7, 5]
+          : kind.startsWith('positioned-zero-')
+            ? [0, 0]
+            : [24, 16]
+        expect(result.sourceBox).toEqual([...origin, 160, 80])
         expect(result.nativeDifferentChannels).toBe(0)
         if (kind.includes('fixed'))
           expect(result.fixedAnchor).toBe(
