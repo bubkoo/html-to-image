@@ -1,0 +1,40 @@
+name: Refresh profile images
+
+on:
+  push:
+    branches:
+      - '**'
+  create:
+  pull_request_target:
+    types: [opened, reopened, closed]
+  issues:
+    types: [opened, reopened, closed]
+  issue_comment:
+    types: [created]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  refresh:
+    if: >-
+      github.actor == 'bubkoo' &&
+      (github.event_name != 'create' || github.event.ref_type == 'branch') &&
+      (github.event_name != 'push' || !github.event.deleted)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request profile image refresh
+        env:
+          GH_TOKEN: ${{ secrets.PROFILE_IMAGE_DISPATCH_TOKEN }}
+        run: |
+          if test -z "$GH_TOKEN"; then
+            echo '::error::The PROFILE_IMAGE_DISPATCH_TOKEN repository secret is missing.'
+            exit 1
+          fi
+          gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            repos/bubkoo/bubkoo/actions/workflows/daily.yml/dispatches \
+            --input - --jq '.html_url' <<'JSON'
+          {"ref":"master","inputs":{"only_if_stale":true}}
+          JSON
