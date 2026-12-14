@@ -96,6 +96,9 @@ test.each([
   'retained-layer-filtered-order',
   'retained-layer-anonymous-fallback',
   'retained-layer-hook-fallback',
+  'retained-logical-horizontal',
+  'retained-logical-upright',
+  'retained-logical-mixed-fallback',
   'fixed-viewport-start',
   'fixed-viewport-end',
   'fixed-viewport-auto-size',
@@ -115,7 +118,12 @@ test.each([
         : kind.startsWith('zero-')
           ? [0, 0]
           : [24, 16]
-    expect(result.sourceBox).toEqual([...origin, 160, 80])
+    if (kind === 'retained-logical-upright') {
+      expect(result.sourceBox).toEqual([124, expect.any(Number), 160, 80])
+      expect([24, 136]).toContain(result.sourceBox[1])
+    } else if (kind === 'retained-logical-mixed-fallback') {
+      expect(result.sourceBox).toEqual([11, 16, 160, 80])
+    } else expect(result.sourceBox).toEqual([...origin, 160, 80])
     expect(result.sourceUnchanged).toBe(true)
     expect(result.nativeDifferentChannels).toBe(0)
     expect(result.differentChannels).toBe(0)

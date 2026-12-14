@@ -216,6 +216,9 @@ const layersWithExternalOrder = [
   '@layer retained-early{.retained-position{left:24px!important;top:16px!important}}',
 ]
 
+const retainedLogicalStarts =
+  '.retained-position{inset-inline-start:24px!important;inset-block-start:16px!important}'
+
 const retainedInsetCases = {
   'retained-cascade-old-important': {
     authorRule: 'left:9px;top:6px',
@@ -276,11 +279,11 @@ const retainedInsetCases = {
     shift: [24, 6],
   },
   'retained-layer-important-order': {
-    layerRules: [retainedInsetLayerOrder, ...retainedImportantLayerRules],
+    sourceRules: [retainedInsetLayerOrder, ...retainedImportantLayerRules],
     shift: [0, 0],
   },
   'retained-layer-normal-order': {
-    layerRules: [
+    sourceRules: [
       retainedInsetLayerOrder,
       '@layer retained-late{.retained-position{left:24px;top:16px}}',
       '@layer retained-early{div.retained-position{left:auto;top:6px}}',
@@ -288,32 +291,51 @@ const retainedInsetCases = {
     shift: [0, 0],
   },
   'retained-layer-explicit-options': {
-    layerRules: [
+    sourceRules: [
       '@layer retained{.retained-position{left:24px;top:16px!important}}',
     ],
     optionsStyle: { left: '9px' },
     shift: [9, 0],
   },
   'retained-layer-external-order': {
-    layerRules: layersWithExternalOrder,
+    sourceRules: layersWithExternalOrder,
     outsideCSS: retainedInsetLayerOrder,
     shift: [9, 6],
   },
   'retained-layer-filtered-order': {
-    layerRules: [retainedInsetLayerOrder, ...layersWithExternalOrder],
+    sourceRules: [retainedInsetLayerOrder, ...layersWithExternalOrder],
     filterFirstSheet: true,
     shift: [9, 6],
   },
   'retained-layer-anonymous-fallback': {
-    layerRules: [
+    sourceRules: [
       '@layer{.retained-position{left:24px!important;top:16px!important}}',
     ],
     shift: [24, 16],
   },
   'retained-layer-hook-fallback': {
-    layerRules: [retainedInsetLayerOrder, ...retainedImportantLayerRules],
+    sourceRules: [retainedInsetLayerOrder, ...retainedImportantLayerRules],
     readLeftInHook: true,
     shift: [24, 16],
+  },
+  'retained-logical-horizontal': {
+    sourceRules: [retainedLogicalStarts],
+    shift: [0, 0],
+  },
+  'retained-logical-upright': {
+    sourceRules: [retainedLogicalStarts],
+    sourceStyle: {
+      direction: 'rtl',
+      writingMode: 'vertical-rl',
+      textOrientation: 'upright',
+    },
+    shift: [0, 0],
+  },
+  'retained-logical-mixed-fallback': {
+    sourceRules: [
+      '.retained-position{inset-inline-start:24px;left:11px!important;inset-block-start:16px!important}',
+    ],
+    shift: [11, 16],
   },
 }
 
@@ -333,7 +355,7 @@ export async function checkRootInsets(api, kind, readNative) {
     'position:absolute;left:91px;top:33px;width:37px;height:33px;background:#e8cc13'
   let filteredSheet
   if (retained) {
-    const rules = retained.layerRules || [
+    const rules = retained.sourceRules || [
       retained.originalRule ||
         (retained.sourceInline
           ? '.retained-position{color:#173b73}'
@@ -345,7 +367,8 @@ export async function checkRootInsets(api, kind, readNative) {
       return sheet
     })
     root.className = 'retained-position'
-    if (!retained.cssomPosition && !retained.layerRules)
+    Object.assign(root.style, retained.sourceStyle)
+    if (!retained.cssomPosition && !retained.sourceRules)
       root.firstElementChild.className = 'retained-position'
     root.prepend(...sheets)
     if (retained.filterFirstSheet) filteredSheet = sheets[0]

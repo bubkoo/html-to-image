@@ -11,16 +11,21 @@ import { getTask } from './task.js'
 import type { Options } from './types.js'
 
 const sides = ['left', 'right', 'top', 'bottom'] as const
-type Side = (typeof sides)[number]
-const aliases = [
+const logicalSides = [
   'inset-block-start',
   'inset-block-end',
   'inset-inline-start',
   'inset-inline-end',
-  'inset-block',
-  'inset-inline',
-  'all',
-]
+] as const
+type SideGroup = typeof sides | typeof logicalSides
+type Side = SideGroup[number]
+const aliases = [...logicalSides, 'inset-block', 'inset-inline', 'all']
+const allInsets = [...sides, 'inset', ...aliases]
+interface RuleScope {
+  readonly layers: Map<string, number> | undefined
+  readonly allowLogical: boolean
+  sideGroup?: SideGroup
+}
 const copiedInset =
   /^(?:left|right|top|bottom|inset(?:-(?:block|inline)(?:-(?:start|end))?)?)$/
 const styleAttribute = /\[\s*(?:[^\]"']*\|)?style(?:\s|[~|^$*]?=|\])/i
@@ -44,6 +49,7 @@ interface Declaration {
 
 export interface RetainedInsetPlan {
   readonly layered: boolean
+  readonly sideGroup: SideGroup
   readonly sourceWinners: ReadonlyMap<Side, Declaration>
   readonly sourceInline: readonly Declaration[]
   readonly baseline: readonly {
@@ -115,11 +121,12 @@ function rulesFor(
   root: Element,
   owner: Element,
   rules: CSSRuleList,
-  layers: Map<string, number> | undefined,
+  scope: RuleScope,
   layer?: Layer,
   keys = new Set<string>(),
 ): Declaration[] | undefined {
   const declarations: Declaration[] = []
+  const { layers } = scope
   for (let index = 0; index < readDOMProperty(rules, 'length'); index += 1) {
     const rule = readDOMProperty(rules, index)
     if (readDOMProperty(rule, 'type') !== 1) {
@@ -142,7 +149,7 @@ function rulesFor(
           root,
           owner,
           children,
-          layers,
+          scope,
           { name, order: layers.get(name)! },
           keys,
         )
@@ -160,8 +167,22 @@ function rulesFor(
       return
     const style = readDOMProperty(styleRule, 'style')
     const value = readDOMMethod(style, 'getPropertyValue')
-    if (hasUnresolvedInsets(style)) return
-    if (!sides.some((side) => value(side))) continue
+    const logical =
+      scope.allowLogical && logicalSides.some((side) => value(side))
+    if (logical) {
+      if (
+        sides.some((side) => value(side)) ||
+        ['inset', 'inset-inline', 'inset-block', 'all'].some((name) =>
+          value(name),
+        )
+      )
+        return
+    } else if (hasUnresolvedInsets(style)) return
+    const group = logical ? logicalSides : sides
+    if (!group.some((side) => value(side))) continue
+    // A mixed group needs the browser's used writing mode to identify aliases.
+    if (scope.sideGroup && scope.sideGroup !== group) return
+    scope.sideGroup = group
     if (!simpleSelector.test(selector)) return
     if (!matches(root, selector)) continue
     const weight = [
@@ -170,8 +191,8 @@ function rulesFor(
       (selector.match(/\./g) || []).length,
       Number(/^[a-z]/.test(selector)),
     ] as const
-    for (let index = 0; index < sides.length; index += 1) {
-      const side = sides[index]
+    for (let index = 0; index < group.length; index += 1) {
+      const side = group[index]
       const declaration = readDeclaration(
         owner,
         style,
@@ -192,7 +213,7 @@ function rulesFor(
 function textRules(
   root: Element,
   owner: Element,
-  layers: Map<string, number> | undefined,
+  scope: RuleScope,
   native?: CSSRuleList,
 ) {
   const text = nodeProperty(owner, 'textContent') || ''
@@ -217,7 +238,7 @@ function textRules(
         ))
     )
       return
-    return rulesFor(root, owner, rules, layers)
+    return rulesFor(root, owner, rules, scope)
   })
 }
 
@@ -239,34 +260,38 @@ function overlaps(
   root: Element,
   rules: CSSRuleList,
   original: ReadonlyMap<Side, Declaration>,
-  layered: boolean,
+  scope: RuleScope,
   nested = false,
 ): boolean {
   return copyDOMCollection(rules).some((rule) => {
     const type = readDOMProperty(rule, 'type')
     if (
       type === 3 ||
-      (layered &&
+      (scope.layers?.size &&
         type !== 1 &&
         layerRule.test(readDOMProperty(rule, 'cssText')))
     )
       return true
     const group = readDOMProperty(rule as CSSGroupingRule, 'cssRules')
-    if (group?.length && overlaps(root, group, original, layered, true))
+    if (group?.length && overlaps(root, group, original, scope, true))
       return true
     const styleRule = rule as CSSStyleRule
     const style = readDOMProperty(styleRule, 'style')
     if (!style) return false
     const value = readDOMMethod(style, 'getPropertyValue')
     const priority = readDOMMethod(style, 'getPropertyPriority')
+    const conflicting =
+      scope.sideGroup === logicalSides
+        ? allInsets.some((name) => value(name))
+        : Array.from(original.values()).some(
+            ({ side, priority: importance, rank }) =>
+              !rank[1] &&
+              [side, 'inset', ...aliases].some(
+                (name) => value(name) && (!importance || priority(name)),
+              ),
+          )
     return (
-      Array.from(original.values()).some(
-        ({ side, priority: importance, rank }) =>
-          !rank[1] &&
-          [side, 'inset', ...aliases].some(
-            (name) => value(name) && (!importance || priority(name)),
-          ),
-      ) &&
+      conflicting &&
       (nested ||
         type !== 1 ||
         matches(root, readDOMProperty(styleRule, 'selectorText')))
@@ -307,7 +332,11 @@ export function prepareRetainedInsets(
   try {
     const sheets = new Set<CSSStyleSheet>()
     // A fallback cannot restore styles that a callback has already read.
-    const layers = hasCloneHooks ? undefined : new Map<string, number>()
+    const scope: RuleScope = {
+      layers: hasCloneHooks ? undefined : new Map<string, number>(),
+      allowLogical: !hasCloneHooks,
+      sideGroup: sourceInline.length ? sides : undefined,
+    }
     const declarations = [...sourceInline]
     for (let index = 0; index < children.length; index += 1) {
       const child = children[index]
@@ -325,7 +354,7 @@ export function prepareRetainedInsets(
       const found = textRules(
         source,
         child,
-        layers,
+        scope,
         readDOMProperty(sheet, 'cssRules'),
       )
       if (!found) return
@@ -344,8 +373,18 @@ export function prepareRetainedInsets(
       ...copyDOMCollection(readDocumentProperty(owner, 'styleSheets')),
       ...(readDocumentProperty(owner, 'adoptedStyleSheets') || []),
     ]
-    const layered = Boolean(layers?.size)
-    if (layered) {
+    const layered = Boolean(scope.layers?.size)
+    const sideGroup = scope.sideGroup || sides
+    const logical = sideGroup === logicalSides
+    if (
+      logical &&
+      (layered ||
+        Array.from(sourceWinners.values()).every(
+          ({ value }) => parseFloat(value) === 0,
+        ))
+    )
+      return
+    if (layered || logical) {
       const retained = Array.from(sheets)
       const ordered = external.filter((sheet) => sheets.has(sheet))
       if (
@@ -371,7 +410,7 @@ export function prepareRetainedInsets(
             source,
             readDOMProperty(sheet, 'cssRules'),
             sourceWinners,
-            layered,
+            scope,
           ),
       )
     )
@@ -385,7 +424,7 @@ export function prepareRetainedInsets(
         priority: readDOMMethod(style, 'getPropertyPriority')(name),
       }))
     clearRootInsetProperties(style)
-    return { layered, sourceWinners, sourceInline, baseline }
+    return { layered, sideGroup, sourceWinners, sourceInline, baseline }
   } catch {
     // An inaccessible stylesheet leaves source ownership unqualified.
     return
@@ -401,9 +440,14 @@ export function finishRetainedInsets(
   const set = readDOMMethod(style, 'setProperty')
   try {
     const authored = inlineDeclarations(root)
-    const layers = plan.layered ? new Map<string, number>() : undefined
+    const logical = plan.sideGroup === logicalSides
+    const scope: RuleScope = {
+      layers: plan.layered ? new Map<string, number>() : undefined,
+      allowLogical: logical,
+      sideGroup: plan.sideGroup,
+    }
     const sheets = styleNodes(root).map((sheet) =>
-      textRules(root, sheet, layers),
+      textRules(root, sheet, scope),
     )
     const declarations =
       authored && sheets.every((sheet) => sheet !== undefined)
@@ -418,7 +462,8 @@ export function finishRetainedInsets(
     if (
       authored &&
       declarations &&
-      (!plan.layered ||
+      (!logical || !authored.length) &&
+      (!(plan.layered || logical) ||
         declarations.every(
           ({ value }) => value === 'auto' || fixedInset.test(value),
         ))
