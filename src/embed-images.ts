@@ -11,7 +11,8 @@ import { Options } from './types.js'
 import { embedResources } from './embed-resources.js'
 import { toArray, isInstanceOfElement, createImage } from './util.js'
 import { getTask } from './task.js'
-import { isDataUrl, resourceToDataURL } from './dataurl.js'
+import { getResourceLoader, isDataUrl, resourceToDataURL } from './dataurl.js'
+import { blobToDataURL, ResourceResolverError } from './resource-loader.js'
 import { getMimeType } from './mimes.js'
 import { getSVGReference, svgNamespace } from './svg-references.js'
 import { isUnchangedPseudoStyle } from './clone-pseudos.js'
@@ -431,11 +432,26 @@ function hasZeroBorderAndPadding(value: (property: string) => string) {
   )
 }
 
+const scaleDownPngAxisLimit = 2048
+const scaleDownDataURLLimit = 1_000_000
+
+function isLargeScaleDownPng(source: string, height: number) {
+  if (source.length > scaleDownDataURLLimit) return false
+  const size = staticPngSize(source)
+  return (
+    size != null &&
+    size.width <= scaleDownPngAxisLimit &&
+    size.height <= scaleDownPngAxisLimit &&
+    Math.min(size.width, size.height) > height
+  )
+}
+
 function observedAutoScaleDownHeight(
   image: HTMLImageElement,
   url: string,
   options: Options,
 ) {
+  const dataPng = url.startsWith('data:image/png;base64,')
   if (
     options.onClone ||
     options.onCloneNode ||
@@ -445,8 +461,9 @@ function observedAutoScaleDownHeight(
     options.plugins?.length ||
     options.filter ||
     Object.keys(options.style || {}).length ||
-    !url.startsWith('data:image/png;base64,') ||
-    url.length > 1_000_000 ||
+    (dataPng
+      ? url.length > scaleDownDataURLLimit
+      : !/^https?:\/\//i.test(url)) ||
     !supportedSafari272()
   )
     return undefined
@@ -456,6 +473,7 @@ function observedAutoScaleDownHeight(
     const platform = navigator.platform
     if (
       !(touch ? platform === 'iPhone' : platform.startsWith('Mac')) ||
+      (!dataPng && readDOMProperty(image, 'src') === url) ||
       !readDOMProperty(image, 'complete') ||
       readDOMProperty(image, 'ownerDocument') !== document ||
       readDOMProperty(image, 'loading') !== 'lazy' ||
@@ -478,17 +496,15 @@ function observedAutoScaleDownHeight(
     )
       return undefined
 
-    const limit = 2048
     const imageHeight = parseFloat(height)
-    const probeWidth = Math.min(limit, Math.ceil(parseFloat(width)))
-    const bitmap = staticPngSize(url)
+    const probeWidth = Math.min(
+      scaleDownPngAxisLimit,
+      Math.ceil(parseFloat(width)),
+    )
     if (
-      !bitmap ||
-      bitmap.width > limit ||
-      bitmap.height > limit ||
       !imageHeight ||
       !probeWidth ||
-      !(Math.min(bitmap.width, bitmap.height) > imageHeight)
+      (dataPng && !isLargeScaleDownPng(url, imageHeight))
     )
       return undefined
 
@@ -615,6 +631,10 @@ function selectedImage(
   return {
     url: snapshot.url,
     sources,
+    scaleDownPngHeight:
+      scaleDownFits && !isDataUrl(snapshot.url)
+        ? snapshot.scaleDownHeight
+        : undefined,
     density: densityCandidate && {
       source:
         densityCandidate.sourceIndex === undefined
@@ -622,6 +642,27 @@ function selectedImage(
           : sources[densityCandidate.sourceIndex],
       descriptor: densityCandidate.descriptor,
     },
+  }
+}
+
+async function loadScaleDownPng(url: string, height: string, options: Options) {
+  const type = getMimeType(url)
+  try {
+    // Recheck the encoded dimensions because the response can differ from
+    // the bitmap that the page had already decoded when we measured it.
+    const blob = await getResourceLoader(options).load(url, 'image', type)
+    if (blob.size > (scaleDownDataURLLimit * 3) / 4) return undefined
+    const dataURL = await blobToDataURL(
+      blob.type || !type ? blob : blob.slice(0, blob.size, type),
+    )
+    if (!isLargeScaleDownPng(dataURL, parseFloat(height))) return undefined
+    await createImage(dataURL, options)
+    return dataURL
+  } catch (error) {
+    const signal = getTask(options)?.context.signal || options.signal
+    if (signal?.aborted) throw signal.reason
+    if (error instanceof ResourceResolverError) throw error
+    return undefined
   }
 }
 
@@ -638,7 +679,16 @@ async function embedImageNode(
     (readDOMProperty(clonedNode, 'namespaceURI') === svgNamespace &&
       readDOMProperty(clonedNode, 'localName') === 'feImage')
   if (!image && !isSVGImage) return
-  const selection = image && selectedImage(image, options, context)
+  let selection = image && selectedImage(image, options, context)
+  let verifiedPng: string | undefined
+  if (selection?.scaleDownPngHeight) {
+    verifiedPng = await loadScaleDownPng(
+      selection.url,
+      selection.scaleDownPngHeight,
+      options,
+    )
+    if (!verifiedPng) selection = undefined
+  }
   let url = image
     ? selection?.url || readDOMProperty(image, 'src')
     : getSVGReference(clonedNode) || ''
@@ -650,9 +700,16 @@ async function embedImageNode(
       // Let the resource loader and image error handler recover invalid URLs.
     }
   }
-  const dataURL = isDataUrl(url)
-    ? url
-    : await resourceToDataURL(url, getMimeType(url), options)
+  const dataURL =
+    verifiedPng ??
+    (isDataUrl(url)
+      ? url
+      : await resourceToDataURL(url, getMimeType(url), options))
+  const activeImage =
+    image &&
+    readDocumentProperty(readDOMProperty(image, 'ownerDocument'), 'defaultView')
+      ? image
+      : undefined
   if (image) {
     writeDOMProperty(image, 'loading', 'eager')
     writeDOMProperty(image, 'srcset', '')
@@ -661,29 +718,15 @@ async function embedImageNode(
     selection?.sources.forEach((source) => {
       writeDOMProperty(source, 'srcset', '')
     })
-    if (
-      !readDocumentProperty(
-        readDOMProperty(image, 'ownerDocument'),
-        'defaultView',
-      )
-    ) {
+    if (!activeImage) {
       writeDOMProperty(image, 'decoding', 'sync')
       writeDOMProperty(image, 'crossOrigin', 'anonymous')
       writeDOMProperty(image, 'src', dataURL)
     }
   }
   try {
-    await createImage(
-      dataURL,
-      options,
-      image &&
-        readDocumentProperty(
-          readDOMProperty(image, 'ownerDocument'),
-          'defaultView',
-        )
-        ? image
-        : undefined,
-    )
+    if (!verifiedPng || activeImage)
+      await createImage(dataURL, options, activeImage)
   } catch (error) {
     getTask(options)?.check()
     if (image) writeDOMProperty(image, 'src', '')

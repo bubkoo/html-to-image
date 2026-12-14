@@ -1,4 +1,5 @@
 import { createResourceFixture } from './resource-policy.mjs'
+import { autoScaleDownPng } from './auto-scale-down-png.mjs'
 
 export const responsiveImageModes = [
   'density',
@@ -65,14 +66,32 @@ function autoPattern(width, height, transparentTail, opaque) {
 
 export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
   const small = mode === 'small'
-  const wide = mode === 'wide'
+  const http = mode.startsWith('http-')
+  const wide = mode === 'wide' || http
   const width = small ? 12 : 41
-  const chosen = autoPattern(
-    width,
-    small ? 24 : 73,
-    mode === 'transparent-tail',
-    small,
-  )
+  const chosen = http
+    ? autoScaleDownPng
+    : autoPattern(width, small ? 24 : 73, mode === 'transparent-tail', small)
+  const session = http ? await createResourceFixture() : undefined
+  const cors =
+    mode === 'http-cors'
+      ? 'allow'
+      : mode === 'http-cors-denied'
+        ? 'deny'
+        : mode === 'http-cors-revoked'
+          ? 'revoke'
+          : undefined
+  let selected = chosen
+  if (session) {
+    const url = new URL(session.base + 'auto-scale-down.png', location.href)
+    if (cors) {
+      url.port = String(Number(url.port) + 1)
+      url.searchParams.set('cors', cors)
+    }
+    if (mode === 'http-small' || mode === 'http-missing')
+      url.searchParams.set('capture', mode.slice(5))
+    selected = url.href
+  }
   const fallback = makeColor('red', 4)
   const authored = makeColor('lime', 4)
   const root = document.createElement('div')
@@ -86,11 +105,12 @@ export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
   if (mode === 'padded') image.style.paddingBottom = '1px'
   image.loading = 'lazy'
   image.sizes = 'auto, 1px'
-  image.srcset = `${chosen} ${width}w`
+  if (cors === 'allow' || cors === 'revoke') image.crossOrigin = 'anonymous'
+  image.srcset = `${selected} ${width}w`
   image.src = fallback
   const loaded = new Promise((resolve, reject) => {
     image.onload = () => {
-      if (image.currentSrc === chosen) resolve()
+      if (image.currentSrc === selected) resolve()
     }
     image.onerror = () => reject(new Error('Native auto image did not load'))
   })
@@ -100,6 +120,10 @@ export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
   const renderer = createRenderer({
     skipFonts: true,
     pixelRatio: 2,
+    fetchRequestInit: session
+      ? { cache: 'no-store', headers: { 'X-HTML-To-Image-Test': 'capture' } }
+      : undefined,
+    imagePlaceholder: mode === 'http-missing' ? chosen : undefined,
     onClone:
       mode === 'author'
         ? ({ root: copy }) => {
@@ -114,7 +138,7 @@ export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
     const original = root.outerHTML
     const native = readNative && (await readNative(root.id))
     const capture = await renderer.capture(root)
-    let actual, selectedSrc, canCompare
+    let actual, selectedSrc, canCompare, diagnostics
     try {
       actual = await capture.toImageData()
       const svg = await capture.toSvg()
@@ -126,11 +150,12 @@ export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
         .querySelector('img')
         .getAttribute('src')
       canCompare = svg === (await capture.toSvg())
+      diagnostics = capture.diagnostics.length
     } finally {
       capture.dispose()
     }
     const unchanged =
-      canCompare && image.currentSrc === chosen && root.outerHTML === original
+      canCompare && image.currentSrc === selected && root.outerHTML === original
     const plain = new Image()
     plain.style.cssText = image.style.cssText
     plain.src = chosen
@@ -145,6 +170,12 @@ export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
     const control = await plainRenderer.capture(root)
     try {
       const ordinary = await control.toImageData()
+      const requests =
+        session &&
+        (await session.stats()).filter(
+          (entry) =>
+            entry.action === 'auto-scale-down.png' && entry.method === 'GET',
+        )
       return {
         selected:
           selectedSrc === chosen
@@ -160,6 +191,17 @@ export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
           actual.data.every((value, index) => value === ordinary.data[index]),
         equalNative: native && native === plainNative,
         unchanged,
+        ...(requests && {
+          diagnostics,
+          nativeRequests: requests.filter(({ marker }) => !marker).length,
+          captureRequests: requests
+            .filter(({ marker }) => marker === 'capture')
+            .map(({ variant, status, corsAllowed }) => [
+              variant,
+              status,
+              corsAllowed,
+            ]),
+        }),
       }
     } finally {
       control.dispose()
@@ -168,6 +210,7 @@ export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
     renderer.dispose()
     plainRenderer.dispose()
     root.remove()
+    await session?.cleanup()
   }
 }
 

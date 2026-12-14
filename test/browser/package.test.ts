@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
+import { autoScaleDownHTTPCases } from './auto-scale-down-http-cases'
 
 ;(
   [
@@ -1655,35 +1656,43 @@ test.describe('Automatic image sizing at DPR2', () => {
         ),
       )
       const desktop = browserName === 'webkit' && process.platform === 'darwin'
-      const results = await page.evaluate(async ({ format, desktop }) => {
-        const browser = window as typeof window & {
-          htmlToImage: typeof import('../../src')
-          readAutoNative: (id: string) => Promise<string>
-        }
-        const endpoint = '/es/index.js'
-        const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
-        const api =
-          format === 'ESM'
-            ? await import(/* @vite-ignore */ endpoint)
-            : browser.htmlToImage
-        const { checkAutoScaleDown } = await import(
-          /* @vite-ignore */ fixtureURL
-        )
-        const modes = ['wide', 'small', 'author']
-        const outcomes = []
-        for (let index = 0; index < modes.length; index += 1) {
-          outcomes.push(
-            // eslint-disable-next-line no-await-in-loop
-            await checkAutoScaleDown(
-              api,
-              modes[index],
-              desktop ? browser.readAutoNative : undefined,
-            ),
+      const modes = [
+        'wide',
+        'small',
+        'author',
+        ...(desktop ? autoScaleDownHTTPCases.map(({ mode }) => mode) : []),
+      ]
+      const results = await page.evaluate(
+        async ({ format, desktop, modes }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readAutoNative: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const { checkAutoScaleDown } = await import(
+            /* @vite-ignore */ fixtureURL
           )
-        }
-        return outcomes
-      }, { format, desktop })
-      expect(results).toEqual([
+          const outcomes = []
+          for (let index = 0; index < modes.length; index += 1) {
+            outcomes.push(
+              // eslint-disable-next-line no-await-in-loop
+              await checkAutoScaleDown(
+                api,
+                modes[index],
+                desktop ? browser.readAutoNative : undefined,
+              ),
+            )
+          }
+          return outcomes
+        },
+        { format, desktop, modes },
+      )
+      expect(results.slice(0, 3)).toEqual([
         {
           selected: desktop ? 'chosen' : 'fallback',
           equalCanvas: desktop,
@@ -1703,6 +1712,18 @@ test.describe('Automatic image sizing at DPR2', () => {
           unchanged: true,
         },
       ])
+      if (desktop)
+        expect(results.slice(3)).toEqual(
+          autoScaleDownHTTPCases.map(({ selected, captureRequests }) => ({
+            selected,
+            equalCanvas: selected === 'chosen',
+            equalNative: true,
+            unchanged: true,
+            diagnostics: 0,
+            nativeRequests: 1,
+            captureRequests,
+          })),
+        )
     })
   })
 })

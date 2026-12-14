@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import * as api from '../../src'
+import { autoScaleDownHTTPCases } from '../browser/auto-scale-down-http-cases'
 
 const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
 const artDirectionURL = '/test/browser/fixtures/art-directed-images.mjs'
@@ -68,6 +69,18 @@ test('exports auto scale-down when the selected PNG is demonstrably scaled down'
         selected,
         equalCanvas,
         unchanged: true,
+      })
+    }
+    for (let index = 0; index < autoScaleDownHTTPCases.length; index += 1) {
+      const { mode, selected, captureRequests } = autoScaleDownHTTPCases[index]
+      // eslint-disable-next-line no-await-in-loop
+      expect(await checkAutoScaleDown(api, mode)).toMatchObject({
+        selected,
+        equalCanvas: selected === 'chosen',
+        unchanged: true,
+        diagnostics: 0,
+        nativeRequests: 1,
+        captureRequests,
       })
     }
     const readPixels = CanvasRenderingContext2D.prototype.getImageData

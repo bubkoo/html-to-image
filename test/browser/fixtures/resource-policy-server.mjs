@@ -1,5 +1,13 @@
 import { readFile } from 'node:fs/promises'
 import { resolve as resolvePath } from 'node:path'
+import {
+  autoScaleDownPng,
+  smallAutoScaleDownPng,
+} from './auto-scale-down-png.mjs'
+
+const asPNG = (url) => Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')
+const autoPNG = asPNG(autoScaleDownPng)
+const smallPNG = asPNG(smallAutoScaleDownPng)
 
 export function resourcePolicyServer(root) {
   const sessions = new Map()
@@ -23,6 +31,7 @@ export function resourcePolicyServer(root) {
     if (action === 'setup') {
       if (sessions.size >= 100) sessions.delete(sessions.keys().next().value)
       sessions.set(id, {
+        origin: request.headers.origin,
         color: 'red',
         cacheable: url.searchParams.get('cache') === '1',
         requests: [],
@@ -122,6 +131,45 @@ export function resourcePolicyServer(root) {
           ),
         )
       } else response.writeHead(404).end()
+      return true
+    }
+    if (action === 'auto-scale-down.png') {
+      const marker = request.headers['x-html-to-image-test'] || ''
+      const capture = marker === 'capture'
+      const cors = url.searchParams.get('cors')
+      const corsAllowed =
+        request.headers.origin === session.origin &&
+        (cors === 'allow' || (cors === 'revoke' && !capture))
+      if (corsAllowed) {
+        response.setHeader('Access-Control-Allow-Origin', session.origin)
+        response.setHeader(
+          'Access-Control-Allow-Headers',
+          'X-HTML-To-Image-Test',
+        )
+        response.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
+      }
+      response.setHeader('Cache-Control', 'no-store')
+      if (request.method === 'OPTIONS') {
+        response.writeHead(204).end()
+        return true
+      }
+      const variant = capture
+        ? url.searchParams.get('capture') || 'chosen'
+        : 'chosen'
+      const status = variant === 'missing' ? 404 : 200
+      session.requests.push({
+        action,
+        method: request.method,
+        marker,
+        status,
+        variant,
+        corsAllowed,
+      })
+      response
+        .writeHead(status, { 'Content-Type': 'image/png' })
+        .end(
+          status === 404 ? undefined : variant === 'small' ? smallPNG : autoPNG,
+        )
       return true
     }
     if (!['image', 'public-image', 'font'].includes(action)) {
