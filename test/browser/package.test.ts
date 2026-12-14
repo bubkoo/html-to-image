@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { autoScaleDownHTTPCases } from './auto-scale-down-http-cases'
@@ -1579,9 +1579,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results.every(Boolean)).toBe(true)
   })
 
-  test(`built ${format} preserves intrinsic IMG size and selection`, async ({
-    page,
-  }) => {
+  const checkIntrinsicSelection = async (page: Page, dpr: 1 | 2) => {
     await page.goto('/test/browser/umd.html')
     if (format === 'UMD')
       await page.addScriptTag({ url: '/dist/html-to-image.js' })
@@ -1590,7 +1588,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         'base64',
       ),
     )
-    const results = await page.evaluate(async (build) => {
+    const results = await page.evaluate(async ({ build, dpr }) => {
       const browser = window as typeof window & {
         htmlToImage: typeof import('../../src')
         readIntrinsicSrcsetNative: (id: string) => Promise<string>
@@ -1604,8 +1602,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
       const { checkIntrinsicSrcset, intrinsicSrcsetModes } = await import(
         /* @vite-ignore */ fixtureURL
       )
+      const modes = dpr === 2 ? ['same-url-density'] : intrinsicSrcsetModes
       return Promise.all(
-        intrinsicSrcsetModes.map(async (mode: string) => ({
+        modes.map(async (mode: string) => ({
           mode,
           result: await checkIntrinsicSrcset(
             api,
@@ -1614,17 +1613,17 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           ),
         })),
       )
-    }, format)
-    expect(results).toHaveLength(7)
+    }, { build: format, dpr })
+    expect(results).toHaveLength(dpr === 2 ? 1 : 9)
     results.forEach(({ mode, result }: {
       mode: string
-      result: { nativeDifferences: number }
+      result: { nativeDifferences: number; naturalSize: number[] }
     }) => {
       const fallback = mode === 'author' || mode === 'ambiguous'
       expect(result).toMatchObject({
         width: 60,
         height: 60,
-        center: fallback
+        center: fallback || mode === 'implicit-default'
           ? [255, 0, 0, 255]
           : mode === 'fixed-width'
             ? [0, 128, 0, 255]
@@ -1635,6 +1634,16 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         sourceUnchanged: true,
       })
       if (!fallback) expect(result.nativeDifferences).toBe(0)
+      if (dpr === 2) expect(result.naturalSize).toEqual([20, 24])
+    })
+  }
+
+  ;([1, 2] as const).forEach((dpr) => {
+    test.describe(`Intrinsic image sizing at DPR${dpr}`, () => {
+      test.use({ deviceScaleFactor: dpr })
+      test(`built ${format} preserves intrinsic IMG size and selection`, ({ page }) =>
+        checkIntrinsicSelection(page, dpr),
+      )
     })
   })
 })

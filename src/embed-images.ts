@@ -231,6 +231,7 @@ function responsiveInputs(
   ])
 }
 
+const responsivePngDataURLLimit = 1_000_000
 const singleDensityCandidate =
   /^(\S+)(?:[\t\n\f\r ]+((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)x)?$/
 const fixedSourceSize = /^[\t\n\f\r ]*([1-9]\d*)(?:\.0+)?px[\t\n\f\r ]*$/i
@@ -334,15 +335,42 @@ function findPictureDensityCandidate(
   return candidate
 }
 
+function readResponsivePngSize(url: string) {
+  if (url.length > responsivePngDataURLLimit) return undefined
+  return staticPngSize(url)
+}
+
+function matchesOnlyPngDensity(
+  image: HTMLImageElement,
+  url: string,
+  density: number,
+) {
+  const size = readResponsivePngSize(url)
+  if (!size) return false
+  const width = readDOMProperty(image, 'naturalWidth')
+  const height = readDOMProperty(image, 'naturalHeight')
+  // Density scales both axes equally, regardless of image orientation.
+  const encodedMax = Math.max(size.width, size.height)
+  const encodedMin = Math.min(size.width, size.height)
+  const naturalMax = Math.max(width, height)
+  const naturalMin = Math.min(width, height)
+  // The implicit 1x candidate remains possible when both dimensions match.
+  if (!naturalMin || (naturalMax === encodedMax && naturalMin === encodedMin))
+    return false
+  // The DOM reports integer dimensions. Allow either rounding of the ratio.
+  const matchesAxis = (natural: number, encoded: number) =>
+    Math.abs(natural - encoded / density) < 1
+  return (
+    matchesAxis(naturalMax, encodedMax) && matchesAxis(naturalMin, encodedMin)
+  )
+}
+
 function findStandaloneDensityCandidate(
   image: HTMLImageElement,
   selected: string,
 ): ImageDensityCandidate | undefined {
-  if (
-    !readDOMProperty(image, 'complete') ||
-    readDOMProperty(image, 'src') === selected
-  )
-    return undefined
+  if (!readDOMProperty(image, 'complete')) return undefined
+  const sharesFallback = readDOMProperty(image, 'src') === selected
 
   const size = fixedSourceSize.exec(readDOMProperty(image, 'sizes'))?.[1]
   const base = readDOMProperty(image, 'baseURI')
@@ -386,7 +414,14 @@ function findStandaloneDensityCandidate(
   } catch {
     return undefined
   }
-  return match ? { descriptor: match } : undefined
+  if (!match) return undefined
+  if (
+    sharesFallback &&
+    (widthSet ||
+      !matchesOnlyPngDensity(image, selected, Number(match.slice(0, -1))))
+  )
+    return undefined
+  return { descriptor: match }
 }
 
 export function rememberResponsiveImage(
@@ -433,11 +468,9 @@ function hasZeroBorderAndPadding(value: (property: string) => string) {
 }
 
 const scaleDownPngAxisLimit = 2048
-const scaleDownDataURLLimit = 1_000_000
 
 function isLargeScaleDownPng(source: string, height: number) {
-  if (source.length > scaleDownDataURLLimit) return false
-  const size = staticPngSize(source)
+  const size = readResponsivePngSize(source)
   return (
     size != null &&
     size.width <= scaleDownPngAxisLimit &&
@@ -462,7 +495,7 @@ function observedAutoScaleDownHeight(
     options.filter ||
     Object.keys(options.style || {}).length ||
     (dataPng
-      ? url.length > scaleDownDataURLLimit
+      ? url.length > responsivePngDataURLLimit
       : !/^https?:\/\//i.test(url)) ||
     !supportedSafari272()
   )
@@ -651,7 +684,7 @@ async function loadScaleDownPng(url: string, height: string, options: Options) {
     // Recheck the encoded dimensions because the response can differ from
     // the bitmap that the page had already decoded when we measured it.
     const blob = await getResourceLoader(options).load(url, 'image', type)
-    if (blob.size > (scaleDownDataURLLimit * 3) / 4) return undefined
+    if (blob.size > (responsivePngDataURLLimit * 3) / 4) return undefined
     const dataURL = await blobToDataURL(
       blob.type || !type ? blob : blob.slice(0, blob.size, type),
     )

@@ -38,7 +38,9 @@ export const intrinsicSrcsetModes = [
   'density-list',
   'fixed-width',
   'implicit-density',
+  'implicit-default',
   'shared-fallback-url',
+  'same-url-density',
   'author',
   'ambiguous',
 ]
@@ -53,9 +55,10 @@ const colors = {
   white: [255, 255, 255, 255],
 }
 
-function swatch(name, density, mark = true) {
+function swatch(name, density, mark = true, height = intrinsicSize * density) {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = intrinsicSize * density
+  canvas.width = intrinsicSize * density
+  canvas.height = height
   const context = canvas.getContext('2d')
   context.fillStyle = name
   context.fillRect(0, 0, canvas.width, canvas.height)
@@ -87,28 +90,44 @@ export async function checkIntrinsicSrcset(
   const ambiguous = mode === 'ambiguous'
   const author = mode === 'author'
   const sharedFallback = mode === 'shared-fallback-url'
+  const sameURLDensity = mode === 'same-url-density'
+  const implicitDefault = mode === 'implicit-default'
   const density =
     mode === 'implicit-density' ? 1 : mode === 'density-list' ? 1.5 : 2
   const descriptor = widthBased ? '20w' : `${density}x`
-  const high = swatch('blue', density, false)
+  const sharedSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="blue"/></svg>'
+  const high = sharedFallback
+    ? 'data:image/svg+xml,' + encodeURIComponent(sharedSvg)
+    : swatch('blue', density, false, sameURLDensity ? 48 : undefined)
   const fallback = swatch('red', 1)
   const low = swatch('lime', 0.5)
   const session = widthBased ? await createResourceFixture() : undefined
-  const selected = session
-    ? new URL(`${session.base}public-image`, location.href).href
-    : high
+  const selected = implicitDefault
+    ? fallback
+    : session
+      ? new URL(`${session.base}public-image`, location.href).href
+      : high
   const root = document.createElement('div')
   const image = document.createElement('img')
+  const loaded = new Promise((resolve, reject) => {
+    image.onload = () => {
+      if (image.currentSrc === selected) resolve()
+    }
+    image.onerror = () =>
+      reject(new Error('Native responsive IMG did not load'))
+  })
   root.id = `intrinsic-srcset-${mode}`
   root.style.cssText = `width:${size}px;height:${size}px;background:white`
   image.style.cssText =
     `width:${size}px;height:${size}px;display:block;background:white;object-fit:` +
     (mode === 'density-list' ? 'scale-down' : 'none')
-  if (widthBased || ambiguous) image.src = fallback
-  if (sharedFallback) image.src = high
+  if (widthBased || ambiguous || implicitDefault) image.src = fallback
+  if (sharedFallback || sameURLDensity) image.src = high
   if (widthBased) image.sizes = '10px'
   if (ambiguous) image.srcset = `${selected} .5x, ${selected} 1x`
   else if (sharedFallback) image.srcset = `${low} .5x, ${selected} 1x`
+  else if (implicitDefault) image.srcset = `${low} .5x`
   else if (widthBased)
     image.srcset = `${swatch('lime', 0.25)} 5w, ${selected} ${descriptor}`
   else if (mode === 'density-list')
@@ -140,11 +159,18 @@ export async function checkIntrinsicSrcset(
     },
   })
   try {
+    await loaded
     await image.decode()
+    const naturalSize = [image.naturalWidth, image.naturalHeight]
+    const liveHalfDensity = naturalSize[0] === 20 && naturalSize[1] === 24
+    const liveUnitDensity = naturalSize[0] === 40 && naturalSize[1] === 48
+    const expectedWidth =
+      ambiguous || sharedFallback ? 40 : widthBased ? 10 : 20
     if (
       image.currentSrc !== selected ||
-      image.naturalWidth !==
-        (ambiguous || sharedFallback ? 40 : widthBased ? 10 : 20)
+      (sameURLDensity
+        ? !liveHalfDensity && !liveUnitDensity
+        : naturalSize[0] !== expectedWidth)
     )
       throw new Error(
         `Native IMG selected an unexpected resource or density for ${mode} (${image.currentSrc === selected}, ${image.naturalWidth}px at DPR ${devicePixelRatio})`,
@@ -167,9 +193,11 @@ export async function checkIntrinsicSrcset(
       const httpRequests = session
         ? (await session.stats()).filter(({ marker }) => marker === 'capture')
         : []
+      const usesDefault = sharedFallback || (sameURLDensity && liveUnitDensity)
       return {
         width: actual.width,
         height: actual.height,
+        naturalSize,
         nativeDifferences: actual.data.reduce(
           (count, channel, index) =>
             count + Number(channel !== native.data[index]),
@@ -179,8 +207,8 @@ export async function checkIntrinsicSrcset(
           actual.data.slice((30 * size + 30) * 4, (30 * size + 30) * 4 + 4),
         ),
         matchedResource:
-          author || ambiguous || sharedFallback
-            ? copied.getAttribute('src') === (sharedFallback ? high : fallback) &&
+          author || ambiguous || implicitDefault || usesDefault
+            ? copied.getAttribute('src') === (usesDefault ? high : fallback) &&
               !srcset
             : !copied.hasAttribute('src') &&
               (widthBased

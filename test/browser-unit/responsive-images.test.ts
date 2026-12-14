@@ -11,7 +11,9 @@ test.each([
   'density-list',
   'fixed-width',
   'implicit-density',
+  'implicit-default',
   'shared-fallback-url',
+  'same-url-density',
   'author',
   'ambiguous',
 ])(
@@ -27,7 +29,7 @@ test.each([
     expect(result).toMatchObject({
       width: 60,
       height: 60,
-      center: fallback
+      center: fallback || mode === 'implicit-default'
         ? [255, 0, 0, 255]
         : mode === 'fixed-width'
           ? [0, 128, 0, 255]
