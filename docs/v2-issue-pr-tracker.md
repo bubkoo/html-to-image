@@ -10,6 +10,8 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #504 的自动尺寸 HTTP 选图在桌面 WebKit 先读活图的实际绘制，再确认请求返回的 PNG 仍足以触发缩小。稳定同源和获授权跨域使用已选图，小图、404、跨域拒绝和取消分别保留原资源语义。真实 iPhone 已验上一版离线候选，HTTP 路径仍待真机验收。[HTTP 与资源回执](evidence/pr504-http-scale-down-dc7ce19.json)
+- #473 已知独立行边界时，可用现有 API 在序列化前裁区。原宽高示例的两片和 900 行样例的两处裁区都经三引擎验证。依赖全页几何的渐变无法等价裁切，通用分片仍需峰值分配上界。[原用例与分配回执](evidence/pr473-known-regions-dc7ce19.json)
 - #504 的 `object-fit:none`／`scale-down` 普通 `img` 在候选 URL 和密度可唯一判定时，保留原页已选图及其固有尺寸。三引擎复验显式倍率、隐式 1x 和固定像素 `sizes` 的 HTTP 选图，真机复验离线倍率及作者和相同 URL 的回退。#350 的原 Next.js／Firebase 应用和 #480 的原图片响应仍缺可重放输入。[选图证据](evidence/srcset-and-retained-root-a535519.json) · [#350](https://github.com/bubkoo/html-to-image/issues/350) · [#480](https://github.com/bubkoo/html-to-image/issues/480)
 - #659 复用已验证的物理边映射，在混合声明的克隆回调前清掉旧 inset。纯颜色变更、显式同值写回、逻辑边改为 9px 均与原生预期一致。真实 iPhone 的测量采用原始设备像素，比较偏移按 DPR3 换算。[回调与真机证据](evidence/srcset-and-retained-root-a535519.json)
 

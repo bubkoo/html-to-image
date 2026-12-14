@@ -1044,14 +1044,15 @@
       "prs": [
         504
       ],
-      "condition": "Mac WebKit 孤立对齐 picture 及有同尺寸实色衬层的透明或半透明图层已有原生对照。固定盒 sizes=auto scale-down 已覆盖能证明两种图片都按 contain 绘制的静态 data PNG。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已通过桌面对照，离线密度用例也通过 iPhone。分数布局、整层透明度、有裁切的衬层、auto 的 none 固有密度及真机 HTTP 仍需验证。",
+      "condition": "Mac WebKit 孤立对齐 picture 及同尺寸实色衬层已有原生对照。普通 img 的显式倍率、隐式 1x 和固定像素 sizes 的 HTTP 选图已有桌面对照，离线密度通过 iPhone。固定盒 sizes=auto scale-down 已覆盖桌面静态 HTTP PNG 与真机 data PNG。分数布局、整层透明度、有裁切的衬层、auto 的 none 固有密度及真机 HTTP 仍需验证。",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
       "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json",
       "transparentTopPictureLayer": "docs/evidence/pr504-transparent-top-d3a5a03.json",
       "automaticScaleDownSelection": "docs/evidence/pr504-auto-slot-fe57365.json",
       "automaticScaleDownSelectionIPhone": "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
-      "standaloneIntrinsicSrcset": "docs/evidence/srcset-and-retained-root-a535519.json"
+      "standaloneIntrinsicSrcset": "docs/evidence/srcset-and-retained-root-a535519.json",
+      "automaticScaleDownHttp": "docs/evidence/pr504-http-scale-down-dc7ce19.json"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
@@ -1064,8 +1065,9 @@
       "prs": [
         473
       ],
-      "condition": "需要三引擎可读、保留布局及合成并限制中间分配的裁区绘制。WebKit 纯色带有限分配的零差路径仍不能保住原 40×20000 接缝和其他纯色裁区。",
-      "currentEvidence": "docs/evidence/pr473-inline-feimage-d3a5a03.json"
+      "condition": "调用方已知独立节点的绘制边界时，现有 filter、onCloneNode 和裁区视口在三引擎保住原 40×20000 接缝和 1024×500 平带，减少了部分阶段测得的资源占用。全页百分比渐变仍有差异，通用裁区缺复杂布局合成等价性及峰值内存上界。",
+      "currentEvidence": "docs/evidence/pr473-known-regions-dc7ce19.json",
+      "fullSourceSvgFilter": "docs/evidence/pr473-inline-feimage-d3a5a03.json"
     },
     {
       "kind": "native-video-edge-compositing",

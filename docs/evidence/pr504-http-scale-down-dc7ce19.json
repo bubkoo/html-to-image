@@ -1,0 +1,177 @@
+{
+  "pullRequest": 504,
+  "baseline": {
+    "head": "dc7ce19eff3f01f1852651599d9e5ba26908e647",
+    "umdSHA256": "da0e28d6d4f55478ec02f2859d51140e312928cb59ccedf89cd9e41ef6e3fe3f"
+  },
+  "candidate": {
+    "head": "f3ec23f9c921785a0d52ee72ba4fbdf4ab44a5a5",
+    "sourceTree": "fb404909a2b5bb16583182d2c00ce84a5c4cc717",
+    "umdSHA256": "3a07a630949340636363129ecad3dd259cef31fb13c1d22e96ef3faef6187f30"
+  },
+  "desktop": {
+    "engine": "Mac WebKit",
+    "version": "27.2",
+    "deviceScaleFactor": 2,
+    "assets": {
+      "chosen": {
+        "sha": "698c0e363a3b2f79f1baa423273c9b04aded887ac8d58a04631cb45602949c68",
+        "size": [
+          41,
+          73
+        ]
+      },
+      "small": {
+        "sha": "29623142bc7de1398614f47dd97eb85e0b2d8a4ab59bf0e90d0101908991d29c",
+        "size": [
+          12,
+          24
+        ]
+      },
+      "fallback": {
+        "sha": "c97e81105ad66ec748df613b69755b6f3deafb5209e8b1fe8088800cb67152ee",
+        "size": [
+          4,
+          4
+        ]
+      }
+    }
+  },
+  "scope": "An already loaded lazy IMG using auto sizes and a fixed scale-down box. A native canvas row proves contain scaling. The usual resource policy must return a decodable static PNG with both dimensions exceeding the box height before the selected URL is frozen.",
+  "measured": [
+    {
+      "case": "data-ordinary",
+      "before": "chosen",
+      "after": "chosen",
+      "captureGETs": 0,
+      "equalsOrdinaryExport": true,
+      "liveOpaqueProbePixels": 17
+    },
+    {
+      "case": "http-ordinary",
+      "before": "chosen",
+      "after": "chosen",
+      "captureGETs": 1,
+      "equalsOrdinaryExport": true,
+      "liveOpaqueProbePixels": 17
+    },
+    {
+      "case": "data-responsive",
+      "before": "chosen",
+      "after": "chosen",
+      "captureGETs": 0,
+      "equalsOrdinaryExport": true,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "http-responsive",
+      "before": "fallback",
+      "after": "chosen",
+      "captureGETs": 1,
+      "equalsOrdinaryExport": true,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "http-changed-small",
+      "before": "fallback",
+      "after": "fallback",
+      "captureGETs": 1,
+      "equalsOrdinaryExport": false,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "cross-origin-opaque",
+      "before": "fallback",
+      "after": "fallback",
+      "captureGETs": 0,
+      "equalsOrdinaryExport": false,
+      "liveCanvasError": "SecurityError"
+    },
+    {
+      "case": "cross-origin-authorized",
+      "before": "fallback",
+      "after": "chosen",
+      "captureGETs": 1,
+      "equalsOrdinaryExport": true,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "cross-origin-late-denial",
+      "before": "fallback",
+      "after": "fallback",
+      "captureGETs": 1,
+      "equalsOrdinaryExport": false,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "http-missing-with-placeholder",
+      "before": "fallback",
+      "after": "fallback",
+      "captureGETs": 1,
+      "equalsOrdinaryExport": false,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "http-custom-small",
+      "before": "fallback",
+      "after": "fallback",
+      "captureGETs": 0,
+      "equalsOrdinaryExport": false,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "http-custom-chosen",
+      "before": "fallback",
+      "after": "chosen",
+      "captureGETs": 0,
+      "equalsOrdinaryExport": true,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "http-resolver-error",
+      "before": "fallback",
+      "after": {
+        "name": "ResourceResolverError",
+        "message": "Custom resource resolver failed",
+        "cause": "custom resolver sentinel"
+      },
+      "captureGETs": 0,
+      "equalsOrdinaryExport": false,
+      "liveOpaqueProbePixels": 18
+    },
+    {
+      "case": "http-resolver-abort",
+      "before": "fallback",
+      "after": {
+        "name": "AbortError",
+        "message": "resource abort sentinel"
+      },
+      "captureGETs": 0,
+      "equalsOrdinaryExport": false,
+      "liveOpaqueProbePixels": 18
+    }
+  ],
+  "nativeRgbaComparison": {
+    "sameNativeAcrossDataAndHttp": true,
+    "sourceChangedDuringProbe": false,
+    "ordinaryExportDifferentChannelsFromNative": 5333,
+    "oldHttpFallbackDifferentChannelsFromNative": 5622,
+    "verifiedHttpDifferentChannelsFromNative": 5333
+  },
+  "checks": {
+    "responsiveSourceTests": 180,
+    "focusedEsmAndUmdPackageTests": 24,
+    "lint": "passed",
+    "browserTypes": "passed",
+    "tarballEntries": "ESM, CJS, UMD and TypeScript 4.9/current passed"
+  },
+  "physicalIPhone": {
+    "currentHttp": "Pending. Current read-only device inventory reported no USB iPhone or USB network link.",
+    "previousOfflineScope": "docs/evidence/srcset-and-retained-root-a535519.json"
+  },
+  "rawSHA256": {
+    "nativeAndUmdPair": "5dbcfdae0231fbb594b91693dd08e19337cbecd47674755820ba6bde964339cb",
+    "baselinePackageFailure": "4fd7a676f3d4af5ddaafa3de9c2736c863190dd9dc39a21a010728a79bdd3967",
+    "packageChecks": "0b1e24b083f6cae5b4bec037f7f3792854230f3a376ae5d838985f80ad757c14"
+  }
+}

@@ -1,0 +1,512 @@
+{
+  "pullRequest": 473,
+  "testedHead": "dc7ce19eff3f01f1852651599d9e5ba26908e647",
+  "umdSHA256": "da0e28d6d4f55478ec02f2859d51140e312928cb59ccedf89cd9e41ef6e3fe3f",
+  "scope": "With known bounds for independent absolutely positioned rows, keep intersecting nodes with filter, translate the retained nodes through onCloneNode, and set both the root and SVG viewport to the requested region.",
+  "pixelReference": "The flat regions use the expected RGBA bands at their original coordinates. The gradient uses a pixel slice from the full built export on the same engine.",
+  "nativePixelReadback": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "regions": [
+        {
+          "name": "historical-flat-40x20000",
+          "requested": [
+            0,
+            0,
+            40,
+            16384
+          ],
+          "svgSize": [
+            40,
+            16384
+          ],
+          "includedChildren": 1,
+          "differentChannels": 0
+        },
+        {
+          "name": "historical-flat-40x20000",
+          "requested": [
+            0,
+            16384,
+            40,
+            3616
+          ],
+          "svgSize": [
+            40,
+            3616
+          ],
+          "includedChildren": 1,
+          "differentChannels": 0
+        },
+        {
+          "name": "flat-band-900",
+          "requested": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "svgSize": [
+            1024,
+            500
+          ],
+          "includedChildren": 26,
+          "differentChannels": 0
+        },
+        {
+          "name": "flat-band-900",
+          "requested": [
+            0,
+            17476,
+            1024,
+            500
+          ],
+          "svgSize": [
+            1024,
+            500
+          ],
+          "includedChildren": 26,
+          "differentChannels": 0
+        },
+        {
+          "name": "whole-height-gradient",
+          "requested": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "svgSize": [
+            40,
+            99
+          ],
+          "includedChildren": 0,
+          "differentChannels": 11735
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "regions": [
+        {
+          "name": "historical-flat-40x20000",
+          "requested": [
+            0,
+            0,
+            40,
+            16384
+          ],
+          "svgSize": [
+            40,
+            16384
+          ],
+          "includedChildren": 1,
+          "differentChannels": 0
+        },
+        {
+          "name": "historical-flat-40x20000",
+          "requested": [
+            0,
+            16384,
+            40,
+            3616
+          ],
+          "svgSize": [
+            40,
+            3616
+          ],
+          "includedChildren": 1,
+          "differentChannels": 0
+        },
+        {
+          "name": "flat-band-900",
+          "requested": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "svgSize": [
+            1024,
+            500
+          ],
+          "includedChildren": 26,
+          "differentChannels": 0
+        },
+        {
+          "name": "flat-band-900",
+          "requested": [
+            0,
+            17476,
+            1024,
+            500
+          ],
+          "svgSize": [
+            1024,
+            500
+          ],
+          "includedChildren": 26,
+          "differentChannels": 0
+        },
+        {
+          "name": "whole-height-gradient",
+          "requested": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "svgSize": [
+            40,
+            99
+          ],
+          "includedChildren": 0,
+          "differentChannels": 11760
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "regions": [
+        {
+          "name": "historical-flat-40x20000",
+          "requested": [
+            0,
+            0,
+            40,
+            16384
+          ],
+          "svgSize": [
+            40,
+            16384
+          ],
+          "includedChildren": 1,
+          "differentChannels": 0
+        },
+        {
+          "name": "historical-flat-40x20000",
+          "requested": [
+            0,
+            16384,
+            40,
+            3616
+          ],
+          "svgSize": [
+            40,
+            3616
+          ],
+          "includedChildren": 1,
+          "differentChannels": 0
+        },
+        {
+          "name": "flat-band-900",
+          "requested": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "svgSize": [
+            1024,
+            500
+          ],
+          "includedChildren": 26,
+          "differentChannels": 0
+        },
+        {
+          "name": "flat-band-900",
+          "requested": [
+            0,
+            17476,
+            1024,
+            500
+          ],
+          "svgSize": [
+            1024,
+            500
+          ],
+          "includedChildren": 26,
+          "differentChannels": 0
+        },
+        {
+          "name": "whole-height-gradient",
+          "requested": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "svgSize": [
+            40,
+            99
+          ],
+          "includedChildren": 0,
+          "differentChannels": 11736
+        }
+      ]
+    }
+  ],
+  "allocationComparison": {
+    "input": "900 absolute-positioned opaque 20 px bands in a 1024×18000 root. Crop is (0, 16384) at 1024×500.",
+    "method": "Cold independent browser process per mode. Identical Canvas2D source-rectangle draw and readback. The bounded input contains only 26 positioned bands. Full and bounded input use the same built API.",
+    "samples": "After serialized SVG preparation, after image decode, after 2D draw, and after reading pixels. Process footprint and labelled allocator or virtual maps are individual samples. Other processes, transient allocations, and the memory bound for arbitrary content are outside these receipts.",
+    "records": [
+      {
+        "engine": "chromium",
+        "mode": "whole-source",
+        "input": {
+          "serializedBytes": 6548227,
+          "serializedChildren": 900,
+          "dimensions": [
+            1024,
+            18000
+          ],
+          "sourceChildren": 900,
+          "crop": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "readbackMode": "2D willReadFrequently"
+        },
+        "intrinsic": [
+          1024,
+          18000
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "readback": {
+          "differentChannels": 0,
+          "bytes": 2048000,
+          "originalUnchanged": true
+        },
+        "canvasSkSurfaceAfterDraw": 2048000,
+        "imageResourceBytesAfterDecode": 24460871
+      },
+      {
+        "engine": "chromium",
+        "mode": "bounded-source",
+        "input": {
+          "serializedBytes": 195178,
+          "serializedChildren": 26,
+          "dimensions": [
+            1024,
+            500
+          ],
+          "sourceChildren": 900,
+          "crop": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "readbackMode": "2D willReadFrequently"
+        },
+        "intrinsic": [
+          1024,
+          500
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "readback": {
+          "differentChannels": 0,
+          "bytes": 2048000,
+          "originalUnchanged": true
+        },
+        "canvasSkSurfaceAfterDraw": 2048000,
+        "imageResourceBytesAfterDecode": 733904
+      },
+      {
+        "engine": "firefox",
+        "mode": "whole-source",
+        "input": {
+          "serializedBytes": 5344426,
+          "serializedChildren": 900,
+          "dimensions": [
+            1024,
+            18000
+          ],
+          "sourceChildren": 900,
+          "crop": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "readbackMode": "2D willReadFrequently"
+        },
+        "intrinsic": [
+          1024,
+          18000
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "readback": {
+          "differentChannels": 0,
+          "bytes": 2048000,
+          "originalUnchanged": true
+        },
+        "physicalFootprintDisplayedByVMMap": {
+          "beforeDecode": "215.0M",
+          "afterDecode": "293.7M",
+          "afterDraw": "287.7M",
+          "afterReadback": "289.8M"
+        },
+        "residentBytesInNewRecordedNonOverlappingMappings": {
+          "afterDecode": [
+            10698752
+          ]
+        }
+      },
+      {
+        "engine": "firefox",
+        "mode": "bounded-source",
+        "input": {
+          "serializedBytes": 158365,
+          "serializedChildren": 26,
+          "dimensions": [
+            1024,
+            500
+          ],
+          "sourceChildren": 900,
+          "crop": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "readbackMode": "2D willReadFrequently"
+        },
+        "intrinsic": [
+          1024,
+          500
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "readback": {
+          "differentChannels": 0,
+          "bytes": 2048000,
+          "originalUnchanged": true
+        },
+        "physicalFootprintDisplayedByVMMap": {
+          "beforeDecode": "78.5M",
+          "afterDecode": "78.2M",
+          "afterDraw": "80.1M",
+          "afterReadback": "82.1M"
+        },
+        "residentBytesInNewRecordedNonOverlappingMappings": {}
+      },
+      {
+        "engine": "webkit",
+        "mode": "whole-source",
+        "input": {
+          "serializedBytes": 6440107,
+          "serializedChildren": 900,
+          "dimensions": [
+            1024,
+            18000
+          ],
+          "sourceChildren": 900,
+          "crop": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "readbackMode": "2D willReadFrequently"
+        },
+        "intrinsic": [
+          1024,
+          18000
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "readback": {
+          "differentChannels": 0,
+          "bytes": 2048000,
+          "originalUnchanged": true
+        },
+        "physicalFootprintDisplayedByVMMap": {
+          "beforeDecode": "203.9M",
+          "afterDecode": "132.2M",
+          "afterDraw": "102.6M",
+          "afterReadback": "103.2M"
+        },
+        "residentBytesInNewRecordedNonOverlappingMappings": {
+          "afterDraw": [
+            2048000
+          ],
+          "afterReadback": [
+            2048000
+          ]
+        }
+      },
+      {
+        "engine": "webkit",
+        "mode": "bounded-source",
+        "input": {
+          "serializedBytes": 191938,
+          "serializedChildren": 26,
+          "dimensions": [
+            1024,
+            500
+          ],
+          "sourceChildren": 900,
+          "crop": [
+            0,
+            16384,
+            1024,
+            500
+          ],
+          "readbackMode": "2D willReadFrequently"
+        },
+        "intrinsic": [
+          1024,
+          500
+        ],
+        "output": [
+          1024,
+          500
+        ],
+        "readback": {
+          "differentChannels": 0,
+          "bytes": 2048000,
+          "originalUnchanged": true
+        },
+        "physicalFootprintDisplayedByVMMap": {
+          "beforeDecode": "70.9M",
+          "afterDecode": "69.3M",
+          "afterDraw": "68.0M",
+          "afterReadback": "70.1M"
+        },
+        "residentBytesInNewRecordedNonOverlappingMappings": {
+          "afterDraw": [
+            2048000
+          ],
+          "afterReadback": [
+            2048000
+          ]
+        }
+      }
+    ]
+  },
+  "remaining": "Full-page percentage background gradients change under a region-sized viewport. Phase-specific allocations do not establish a peak bound for general content. Preserving arbitrary layout, clipping and compositing requires further proof.",
+  "rawSHA256": {
+    "nativeReadback": "b493c1106c672f0cd8b821ee0e0f8607954cbfd9ec87ddee5a8e30cd52fdcc37",
+    "allocation": "859fbbcd085de74b2571e431f0ce0966bd459d6f69aae94e5c0bed6585da2ede"
+  }
+}
