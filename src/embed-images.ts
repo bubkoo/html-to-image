@@ -394,9 +394,10 @@ function observedAutoScaleDownHeight(
     return undefined
 
   try {
+    const touch = CSS.supports('-webkit-touch-callout', 'none')
+    const platform = navigator.platform
     if (
-      !navigator.platform.startsWith('Mac') ||
-      CSS.supports('-webkit-touch-callout', 'none') ||
+      !(touch ? platform === 'iPhone' : platform.startsWith('Mac')) ||
       !readDOMProperty(image, 'complete') ||
       readDOMProperty(image, 'ownerDocument') !== document ||
       readDOMProperty(image, 'loading') !== 'lazy' ||

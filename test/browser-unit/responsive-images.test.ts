@@ -56,6 +56,24 @@ test('exports auto scale-down when the selected PNG is demonstrably scaled down'
     } finally {
       readback.mockRestore()
     }
+
+    agent.mockReturnValue(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1',
+    )
+    support.mockImplementation((property) => property === '-webkit-touch-callout')
+    platform.mockReturnValue('iPhone')
+    expect(await checkAutoScaleDown(api, 'wide')).toMatchObject({
+      selected: 'chosen',
+      equalCanvas: true,
+      unchanged: true,
+    })
+
+    platform.mockReturnValue('iPad')
+    expect(await checkAutoScaleDown(api, 'wide')).toMatchObject({
+      selected: 'fallback',
+      equalCanvas: false,
+      unchanged: true,
+    })
   } finally {
     support.mockRestore()
     platform.mockRestore()
