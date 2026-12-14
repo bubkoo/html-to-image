@@ -10,6 +10,8 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+`3680f9c` 的三引擎源码、构建包和 CodeQL 均通过。新增回归逐像素对照 Windows-1252 页面的 SVG 引用及 #659 根定位的 CSSOM、媒体查询回退。#504 的图片叠层入口覆盖整数对齐、分数偏移、祖先变换和普通元素叠放。iPhone 仍待复验。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49203091200) · [补测记录](open-pr-triage.md#2026-12-14-原用例和桌面渲染复验)
+
 `6fbedd8` 的主线 CI 和 CodeQL 通过。源码回归补测 #451 的流视频帧复用和资源关闭，以及 #504 的无效候选回退。Mac WebKit 的像素保真由原生画面和构建包的成对回放验证。[主线 CI 和覆盖率记录](open-pr-triage.md#2026-12-14-原用例和桌面渲染复验)
 
 - #408 的 Mac WebKit 混向视口按根方向与实际占用恢复为 240×120。纯横轴四组反向 Flex／Grid 的 44,415／48,210 通道差归零，混向双轴另外十二组的 14,070–34,812 通道差归零。覆盖正文 auto 传播、不对称边距及正负滚动极限，作者设定和同方向控制均按原样输出。系统活动滑块仍需原生对照。[混向横轴](evidence/pr408-webkit-mixed-horizontal-9a79c14.json) · [混向双轴](evidence/pr408-webkit-mixed-both-axes-939cc84.json)

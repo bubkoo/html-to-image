@@ -2,7 +2,7 @@
 
 ## 2026-12-14 主线结果与待验收项
 
-原始 28 项的 GitHub 提交和状态已逐项核对。25 项开放，#398、#540、#574 已关闭。#540 的 pbkdf2 已退出当前安装树，#574 的 Rollup 3 已由 Rollup 4.67.4 取代。V1 归档分支已清理，切换前的提交保留在 `master` 历史。各项原需求和剩余验收见[逐项索引](open-pr-triage.md#2026-11-11-剩余-28-项的当前处置索引)。[远端回读和原提交](evidence/open-pr-current-audit.json)
+原始 28 项的 GitHub 提交和状态已逐项核对。25 项开放，#398、#540、#574 已关闭。#540 的 pbkdf2 已退出当前安装树，#574 的 Rollup 3 已由 Rollup 4.67.4 取代。GitHub 远端仅保留 `master`，V1 切换前的提交保留在主线历史。各项原需求和剩余验收见[逐项索引](open-pr-triage.md#2026-11-11-剩余-28-项的当前处置索引)。[远端回读和原提交](evidence/open-pr-current-audit.json)
 
 四组修复随 `eb0caa7` 一并进入主线。真实 iPhone Safari 完成 33 项，含原生像素、MP4 视频和实际 HTTP/CORS。Linux 合流检查覆盖 Chromium、Firefox、WebKit 的源码和构建包。[真机和合流记录](evidence/iphone-usb-master-20261214.json) · [合流 CI](https://github.com/bubkoo/html-to-image/actions/runs/49135913825)
 
@@ -18,6 +18,8 @@
 | [#669](https://github.com/bubkoo/html-to-image/pull/669) | 由主线与窄范围 PR 接续 | 原 24 项源码变更中 20 项已由主线覆盖，另外四项由 #674 接续。原分支与真机证据保留提交身份。[逐提交映射](evidence/pr669-source-mapping-e7.json) |
 
 ## 2026-12-14 原用例和桌面渲染复验
+
+`3680f9c` 的主线 CI 通过 3,299 项覆盖率测试、3,180 项源码测试和 997 项构建包测试，CodeQL 通过。相对 `7a45939` 的补丁覆盖率为 80.70%。随后新增三组回归，覆盖 Windows-1252 页面中的 SVG 片段、根节点样式经 CSSOM 或媒体查询改变，以及叠层图片的顶层位置与变换边界。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49203091200) · [覆盖率](https://app.codecov.io/gh/bubkoo/html-to-image/commit/3680f9c2fc0ef1e6da5361ca3f0fb75744c2b348) · [SVG 回归](../test/browser-unit/svg-paint-url-tokens.test.ts) · [根定位回归](../test/browser-unit/root-layout.test.ts) · [图片叠层回归](../test/browser-unit/webkit-fractional-grid.test.ts)
 
 `6fbedd8` 的主线 CI 完成 3,138 项覆盖率测试、3,019 项源码测试和 834 项构建包测试，CodeQL 通过。Codecov 以 `9a79c14` 为基线，补丁命中 28/39 行，低于 82.13% 门槛。未命中集中在流视频私有位图路径和固定 `sizes` 的无效候选列表回退。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49182518804) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/6fbedd800f2fa4186803f01f7a992144e5ccf7ce)
 
