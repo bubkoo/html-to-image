@@ -1,0 +1,208 @@
+{
+  "head": "8fbaf0e2966a18b39cf00e03ee742a19afefdebb",
+  "sourceTree": "6fb5be1bbc186dd67ed08950f5476495448285c9",
+  "umdSHA256": "b87d1e2ef12c793b02cc49c25b20027e5971776b60e539e09320be1b11ab6fe8",
+  "startedUTC": "2026-12-14T05:29:22.284549+00:00",
+  "network": "offline, exact package bytes supplied via USB SafariDriver",
+  "device": {
+    "browserVersion": "27.2",
+    "platformName": "iOS",
+    "safari:platformVersion": "27.2.1",
+    "safari:useSimulator": false
+  },
+  "cases": [
+    {
+      "group": "native",
+      "case": "padding-shadow",
+      "result": {
+        "fullPixelMatch": true,
+        "sourceUnchanged": true,
+        "differingChannels": 0
+      },
+      "validation": {
+        "status": "native-pass"
+      }
+    },
+    {
+      "group": "root-inset",
+      "case": "retained-logical-horizontal",
+      "result": {
+        "sourceMatchesAuthorMedia": null,
+        "hookLeft": null,
+        "nativeDifferentChannels": 0,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true
+      },
+      "validation": {
+        "status": "native-rgba-exact"
+      }
+    },
+    {
+      "group": "root-inset",
+      "case": "retained-logical-upright",
+      "result": {
+        "sourceMatchesAuthorMedia": null,
+        "hookLeft": null,
+        "nativeDifferentChannels": 0,
+        "sourceBox": [
+          124,
+          136,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true
+      },
+      "validation": {
+        "status": "native-rgba-exact"
+      }
+    },
+    {
+      "group": "root-inset",
+      "case": "retained-mixed-logical-order",
+      "result": {
+        "sourceMatchesAuthorMedia": null,
+        "hookLeft": null,
+        "nativeDifferentChannels": 0,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true
+      },
+      "validation": {
+        "status": "native-rgba-exact"
+      }
+    },
+    {
+      "group": "root-inset",
+      "case": "retained-mixed-same-value-option",
+      "result": {
+        "sourceMatchesAuthorMedia": null,
+        "hookLeft": null,
+        "nativeDifferentChannels": 0,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true
+      },
+      "validation": {
+        "status": "native-rgba-exact"
+      }
+    },
+    {
+      "group": "root-inset",
+      "case": "retained-mixed-ambiguous-alias",
+      "result": {
+        "sourceMatchesAuthorMedia": null,
+        "hookLeft": null,
+        "nativeDifferentChannels": 0,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true
+      },
+      "validation": {
+        "status": "native-rgba-exact"
+      }
+    },
+    {
+      "group": "root-inset",
+      "case": "retained-mixed-changing-flow",
+      "result": {
+        "sourceMatchesAuthorMedia": null,
+        "hookLeft": null,
+        "nativeDifferentChannels": 0,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true
+      },
+      "validation": {
+        "status": "native-rgba-exact"
+      }
+    },
+    {
+      "group": "root-inset",
+      "case": "retained-mixed-upright-bottom",
+      "result": {
+        "sourceMatchesAuthorMedia": null,
+        "hookLeft": null,
+        "nativeDifferentChannels": 0,
+        "sourceBox": [
+          12,
+          136,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true
+      },
+      "validation": {
+        "status": "native-rgba-exact"
+      }
+    },
+    {
+      "group": "auto-scale-down",
+      "case": "wide",
+      "result": {
+        "equalCanvas": false,
+        "selected": "fallback",
+        "equalNative": true,
+        "unchanged": true
+      },
+      "validation": {
+        "status": "ios-selection-preserved"
+      }
+    },
+    {
+      "group": "auto-scale-down",
+      "case": "small",
+      "result": {
+        "equalCanvas": false,
+        "selected": "fallback",
+        "equalNative": false,
+        "unchanged": true
+      },
+      "validation": {
+        "status": "ios-selection-preserved"
+      }
+    },
+    {
+      "group": "auto-scale-down",
+      "case": "author",
+      "result": {
+        "equalCanvas": false,
+        "selected": "author",
+        "equalNative": true,
+        "unchanged": true
+      },
+      "validation": {
+        "status": "ios-selection-preserved"
+      }
+    }
+  ],
+  "sessionEnded": true,
+  "finishedUTC": "2026-12-14T05:29:40.349076+00:00"
+}

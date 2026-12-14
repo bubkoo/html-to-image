@@ -19,9 +19,12 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+`8fbaf0e` 的 Chromium、Firefox、WebKit 通过 3,366 项覆盖率测试、3,248 项源码测试和 1,093 项构建包测试。CodeQL 通过，Codecov 补丁覆盖率为 90.19%。同一 UMD 在 USB iPhone Safari 27.2 上通过内阴影及七组逻辑和混合 inset 的原生像素对照。三项选图对照同时记录了旧版回退和作者选图行为。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49217907503) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/49217907364) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/8fbaf0e2966a18b39cf00e03ee742a19afefdebb) · [真机回执](evidence/iphone-master-8fbaf0e.json)
+
 - #451 的 Mac WebKit 流视频测试先确认连续两张原生截图逐像素一致，再导出。原先的 7,493 个颜色通道差异可由两张先后原生截图复现。刻意提前读取时旧测试 7/12 失败，修正后 12/12 都与稳定原生帧零差。[原生帧回执](evidence/pr451-stream-native-reference-3dddddc.json)
 - #427／#585 的 HTTP 源图案测试按实际时间等待三个原生 `use` 的 20px 几何。将响应延后 1,350ms 后，原 60 帧上限在三引擎均提前结束，新测试三引擎均逐像素一致，真实缺失资源仍报错。[HTTP 就绪对照](evidence/pr427-http-native-readiness-6bb05c9.json)
 - #504 的 Mac WebKit `sizes=auto`／`scale-down` 在固定盒可证明选中静态 PNG 仍按 `contain` 绘制时，保留原页候选。实色由 3,600 个差异通道归零，41×73 纹理图从误选回退图恢复到与普通 IMG 导出逐像素相同。普通 IMG 的 5,852 个栅格差异、`none` 的分数内在尺寸及 HTTP 选图仍有独立边界。[原生选图和构建回执](evidence/pr504-auto-slot-fe57365.json)
+- #504 的同一固定盒在 USB iPhone Safari 27.2 上也可证明按 `contain` 绘制。扩展该路径后保留已选的 41×73 PNG，导出与普通 IMG 逐通道一致，与原生截图的差异从 12,784 降到 3,443。小图和克隆回调的输出与基线逐字节一致。[iPhone 逐帧前后对照](evidence/pr504-auto-slot-iphone-8fbaf0e.json)
 - #451 用同一未预裁的暂停帧作无 `src` 视频的 `poster`。Mac WebKit 的五组实时页面截图与原生视频逐像素一致，内联 SVG 中的海报也保留同帧。放进导出所用的 SVG image 后，确认加载并解码的画布首读和 457ms 后重读都与空视频一致。同 PNG 的 `img` 正常绘制，仍缺能导出原生媒体边缘的栅格路径。[海报与图像读回对照](evidence/pr451-poster-939be63.json)
 
 `fe57365` 的远端 CI、CodeQL 和 Codecov 均通过。三引擎执行 3,344 项覆盖率测试、3,226 项源码测试和 1,056 项构建包测试，补丁覆盖率 88.63%。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49213305228) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/49213305086) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/fe5736514152cd9decf23edd6868f74ee19dfd97)

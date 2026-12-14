@@ -312,7 +312,8 @@
         "docs/evidence/pr504-sampling-d5fc4a0.json",
         "docs/evidence/pr504-unit-art-direction-120f602.json",
         "docs/evidence/pr504-fixed-sizes-9a79c14.json",
-        "docs/evidence/pr504-auto-slot-fe57365.json"
+        "docs/evidence/pr504-auto-slot-fe57365.json",
+        "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json"
       ],
       "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。WebKit 单图采样可对齐，重新插入完整 SVG 树后仍有有色背景、叠放和作者定位差异。 固定盒单一 1x 的 none/scale-down 选图已通过三引擎对照，明确固定 sizes 的单位密度宽度描述符也保留原页选图。桌面 DPR3 与直接 src 的导出逐像素相同，真机离线用例待验。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
@@ -1039,12 +1040,13 @@
       "prs": [
         504
       ],
-      "condition": "Mac WebKit 孤立对齐 picture 及有同尺寸实色衬层的透明或半透明图层已有原生对照。固定盒 sizes=auto 的 scale-down 已覆盖能证明两种图片都按 contain 绘制的静态 data PNG。分数布局、整层透明度、有裁切的衬层、none 的固有密度及 HTTP 候选仍需验证。",
+      "condition": "Mac WebKit 孤立对齐 picture 及有同尺寸实色衬层的透明或半透明图层已有原生对照。Mac WebKit 与 iPhone Safari 的固定盒 sizes=auto scale-down 已覆盖能证明两种图片都按 contain 绘制的静态 data PNG。分数布局、整层透明度、有裁切的衬层、none 的固有密度及 HTTP 候选仍需验证。",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
       "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json",
       "transparentTopPictureLayer": "docs/evidence/pr504-transparent-top-d3a5a03.json",
-      "automaticScaleDownSelection": "docs/evidence/pr504-auto-slot-fe57365.json"
+      "automaticScaleDownSelection": "docs/evidence/pr504-auto-slot-fe57365.json",
+      "automaticScaleDownSelectionIPhone": "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",

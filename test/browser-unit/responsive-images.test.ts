@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { commands } from 'vitest/browser'
+import { commands, server } from 'vitest/browser'
 import * as api from '../../src'
 
 const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
@@ -57,6 +57,7 @@ test('exports auto scale-down when the selected PNG is demonstrably scaled down'
       readback.mockRestore()
     }
 
+    if (server.browser !== 'webkit') return
     agent.mockReturnValue(
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1',
     )

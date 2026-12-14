@@ -1,0 +1,59 @@
+{
+  "pullRequest": 504,
+  "device": {
+    "browserVersion": "27.2",
+    "platformName": "iOS",
+    "safari:platformVersion": "27.2.1",
+    "safari:useSimulator": false
+  },
+  "dpr": 3,
+  "transport": "Offline USB SafariDriver, exact UMD bytes read back from the device.",
+  "before": {
+    "head": "8fbaf0e2966a18b39cf00e03ee742a19afefdebb",
+    "sourceTree": "6fb5be1bbc186dd67ed08950f5476495448285c9",
+    "umdSHA256": "b87d1e2ef12c793b02cc49c25b20027e5971776b60e539e09320be1b11ab6fe8",
+    "receiptSHA256": "dbafd8c95ba75935ece953df4161cca2a766a42e9a4389a0981aa4ee151fe5e0"
+  },
+  "after": {
+    "head": "42af03ec19a8c3e9124e8dc542701d605866876b",
+    "sourceTree": "734d2b3efe3283621547f4335330e662f2f23d3e",
+    "umdSHA256": "d7a7792c5b63aa3e47718f648dd2322e7061eb0ebc5f8ff696c215002b015f3f",
+    "receiptSHA256": "8bcda76ebad00248d05e95356fb1784347579b8a06721d8b91245ff14a5eaab3"
+  },
+  "widePNG": {
+    "intrinsicDimensions": [
+      41,
+      73
+    ],
+    "cssBox": [
+      20.875,
+      30
+    ],
+    "sourceAndOrdinaryNativeMatchInBothRuns": true,
+    "nativeSourceAndExportDifferencesBefore": 12784,
+    "nativeSourceAndExportDifferencesAfter": 3443,
+    "nativeRGBA_SHA256": "36cb27b15925e6a6627da49636071cbb424b16b94c4b972b114d5dac4d301de8",
+    "beforeExportRGBA_SHA256": "968755b27b3e943fcd994d60de6ebaeb972d478edad0be2045233e4ff2ae8afb",
+    "afterExportRGBA_SHA256": "94f75f73e890d06c844ee6878b2236e20bbeb77db2f6b0432bb762fa455b61d6",
+    "matchesOrdinaryImageExportAfter": true
+  },
+  "nativeReadiness": {
+    "control": "Each reference needs two successive unscaled native screenshots containing the selected texture. Repeat the source reference immediately after capture.",
+    "recordedEarlyBlankRawReceiptSHA256": "d157cb277cf468208359aa8442cda94d034c763fc241ecdc7272a333340d228c",
+    "sourcePixelsUnchangedInValidatedCases": true
+  },
+  "negativeControls": [
+    {
+      "case": "small",
+      "selected": "fallback",
+      "exportRGBA_SHA256": "968755b27b3e943fcd994d60de6ebaeb972d478edad0be2045233e4ff2ae8afb",
+      "unchanged": true
+    },
+    {
+      "case": "author",
+      "selected": "author",
+      "exportRGBA_SHA256": "bb5d43cbe72410c702097f55bd0dae72e0879692723167922df4bc22ad9cff75",
+      "unchanged": true
+    }
+  ]
+}
