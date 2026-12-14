@@ -1,0 +1,141 @@
+{
+  "revision": "7a45939610a8f55bd413f189bbcbb72bdddb2143",
+  "pullRequest": 427,
+  "engine": "Firefox",
+  "version": "157.0",
+  "previousInstanceHistory": "pr427-firefox-instance-history-eae49c4.json",
+  "samePageControl": "Original HTTP fixture and a 250ms declarative fill change. Read ordinary content-page APIs while the original and later-created use remain connected. Add three same-origin embeddings outside the captured crop.",
+  "fixtureInputsSHA256": {
+    "fixture": "0b72e2b43cc7000c7f1e1084d43a01bd89c0040cf79c39646724bc3ddf48548e",
+    "timedSource": "d281b03e69b8ea90e01fde11ef36a6d049d557ae7a8f8453189a3fc1ff299bfe",
+    "dependency": "5431c0a9d07213683679262903f6ce4ed470aa9079b37a5d1ea370686922a2eb"
+  },
+  "sourceInstances": {
+    "identicalMarkup": true,
+    "retainedNodeIdentity": true,
+    "earlierAndLaterNativeRGBA": [
+      [
+        0,
+        128,
+        0,
+        255
+      ],
+      [
+        255,
+        0,
+        0,
+        255
+      ]
+    ],
+    "tileDimensions": [
+      20,
+      20
+    ],
+    "differentRGBAChannelsBetweenUniformTiles": 800,
+    "ancestorClockSeconds": [
+      0,
+      0
+    ],
+    "allMeasuredPublicInstanceValuesSameBeforeAndAfter": true,
+    "missingUseProperties": [
+      "instanceRoot",
+      "animatedInstanceRoot",
+      "openOrClosedShadowRoot",
+      "correspondingElement",
+      "correspondingUseElement",
+      "getSVGDocument",
+      "contentDocument"
+    ],
+    "shadowRoot": null,
+    "useAnimationCount": 0,
+    "useSubtreeAnimationCount": 0,
+    "fillMemberExposed": false
+  },
+  "sameOriginDocumentViews": {
+    "objectAndFrameHaveDistinctDocuments": true,
+    "objectAndFrameHaveDistinctAnimationTargets": true,
+    "sourceViews": [
+      {
+        "kind": "object",
+        "sameResourceAsOriginalUse": true,
+        "sameURLIncludingFragmentAsOriginalUse": true,
+        "contentDocumentType": "XMLDocument",
+        "sameOrigin": true,
+        "isConsumerDocument": false,
+        "isConsumerWindow": false,
+        "frameElementIsThisEmbeddingElement": true,
+        "setTargetsThisDocumentDefinition": true,
+        "rootClockSeconds": [
+          0,
+          0.356
+        ],
+        "animationStartSeconds": 0.25,
+        "initialComputedFill": "authored pattern URL with purple fallback",
+        "laterComputedFill": "rgb(255, 0, 0)",
+        "fillMemberExposed": false,
+        "widthAnimVal": 20
+      },
+      {
+        "kind": "standalone",
+        "sameResourceAsOriginalUse": true,
+        "sameURLIncludingFragmentAsOriginalUse": false,
+        "contentDocumentType": "XMLDocument",
+        "sameOrigin": true,
+        "isConsumerDocument": false,
+        "isConsumerWindow": false,
+        "frameElementIsThisEmbeddingElement": true,
+        "setTargetsThisDocumentDefinition": true,
+        "rootClockSeconds": [
+          0,
+          0.33
+        ],
+        "animationStartSeconds": 0.25,
+        "initialComputedFill": "authored pattern URL with purple fallback",
+        "laterComputedFill": "rgb(255, 0, 0)",
+        "fillMemberExposed": false,
+        "widthAnimVal": 20
+      }
+    ],
+    "nestedDependencyFrame": {
+      "separateDocument": true,
+      "computedFill": "rgb(0, 128, 0)",
+      "fillMemberExposed": false
+    }
+  },
+  "sourcePreservation": {
+    "cropDimensions": [
+      60,
+      20
+    ],
+    "unchangedPhasePNGSHA256": "472439d69a72beb81c04f7f774930aaeeed5c04b1e24580f79ccf93ef41a01da",
+    "stages": [
+      "original-fixture",
+      "paired-before",
+      "after-public-api",
+      "with-object",
+      "with-object-and-independent-documents",
+      "after-independent-animation-time",
+      "after-removal",
+      "final-fixture-native"
+    ],
+    "sourceMutations": 0,
+    "differingRGBAChannelsAtReadAndEmbeddingCheckpoints": {
+      "after-public-api": 0,
+      "with-object": 0,
+      "with-object-and-independent-documents": 0,
+      "after-independent-animation-time": 0,
+      "after-removal": 0
+    }
+  },
+  "remainingSignal": "The document embeddings expose their own definition clocks and paint. Ordinary page APIs in this fixture do not expose the current paint or activation history of the existing use instances.",
+  "references": {
+    "svgUseIDL": "https://searchfox.org/firefox-main/source/dom/webidl/SVGUseElement.webidl",
+    "svgRectIDL": "https://searchfox.org/firefox-main/source/dom/webidl/SVGRectElement.webidl"
+  },
+  "localArchive": {
+    "workspaceRelativePath": "output/playwright/pr427-firefox-instance-api-7a45939/pr427-firefox-instance-api-7a45939-raw.tar.gz",
+    "archiveSHA256": "28f5125d4fcd57b394ba33e7eee189bc0aae5d03aeaecd2b5a53d57e0897ff04",
+    "detailedReceiptSHA256": "547f860bb2351835d6f09c59ffe5a0e63b56dfd6e7dcefc1b50f1c47078d8981",
+    "fileCount": 12
+  }
+}

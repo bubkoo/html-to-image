@@ -474,7 +474,8 @@
         "docs/evidence/pr427-674-combined-e99a.json",
         "docs/evidence/pr427-inherited-paint-bd74405.json",
         "docs/evidence/pr427-literal-percent-fragment-a537c01.json",
-        "docs/evidence/pr427-byte-fragments-7a45939.json"
+        "docs/evidence/pr427-byte-fragments-7a45939.json",
+        "docs/evidence/pr427-firefox-instance-api-7a45939.json"
       ],
       "remainingBoundary": "跟随当前浏览器页面外观。静态继承与含非 ASCII 或无效 UTF-8 的片段已通过三引擎原生对照。有效事件、原实例回退和当前构建真机仍待验。",
       "domPropertyLifetimeCandidate": {
@@ -985,6 +986,7 @@
       "byteFragments": "docs/evidence/pr427-byte-fragments-7a45939.json",
       "desktopClickTiming": "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
       "isolatedClickAndFirefoxPair": "docs/evidence/pr427-webkit-isolated-click-ce4abb9.json",
+      "firefoxInstancePaintAPI": "docs/evidence/pr427-firefox-instance-api-7a45939.json",
       "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json"
     },
     {
