@@ -59,3 +59,49 @@ test.each([
   )
   expect(await checkArtDirectedImage(api, mode)).toBe(true)
 })
+
+test('retains intrinsic size when the browser recovers a width candidate after a leading comma', async () => {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 40
+  const context = canvas.getContext('2d')!
+  context.fillStyle = 'blue'
+  context.fillRect(0, 0, 40, 40)
+  const url = canvas.toDataURL()
+
+  const picture = document.createElement('picture')
+  picture.style.cssText =
+    'display:block;width:60px;height:60px;background:white'
+  const source = document.createElement('source')
+  source.srcset = `,${url} 40w`
+  source.sizes = '20px'
+  const image = document.createElement('img')
+  image.style.cssText = 'display:block;width:60px;height:60px;object-fit:none'
+  image.src = url
+  picture.append(source, image)
+  const renderer = api.createRenderer({ skipFonts: true, pixelRatio: 1 })
+  document.body.append(picture)
+  try {
+    await image.decode()
+    expect(image.currentSrc).toBe(url)
+    expect(image.naturalWidth).toBe(20)
+
+    const capture = await renderer.capture(picture)
+    try {
+      const { width, height, data } = await capture.toImageData()
+      expect([width, height]).toEqual([60, 60])
+      const pixel = (x: number, y: number) => {
+        const offset = 4 * (y * width + x)
+        return Array.from(data.subarray(offset, offset + 4))
+      }
+      expect(pixel(20, 30)).toEqual([0, 0, 255, 255])
+      expect(pixel(39, 30)).toEqual([0, 0, 255, 255])
+      expect(pixel(19, 30)).toEqual([255, 255, 255, 255])
+      expect(pixel(40, 30)).toEqual([255, 255, 255, 255])
+    } finally {
+      capture.dispose()
+    }
+  } finally {
+    renderer.dispose()
+    picture.remove()
+  }
+})

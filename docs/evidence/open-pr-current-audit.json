@@ -2109,5 +2109,26 @@
     "verifiedChildRequests": 24,
     "failureReproduced": false,
     "evidence": "docs/evidence/firefox-svg-owner-ack-9a79c14.json"
+  },
+  "streamVideoAndFixedSizesSourceCoverage": {
+    "productionRevision": "6fbedd800f2fa4186803f01f7a992144e5ccf7ce",
+    "productionTree": "ab20f8b231da6cb790c4748c4e501eba38258550",
+    "comparisonBase": "9a79c146b8525c000468878a3dcee8690f6b6037",
+    "productionRevisionChecks": {
+      "ci": 49182518804,
+      "codeQL": 49182518827,
+      "coveragePassed": 3138,
+      "sourcePassed": 3019,
+      "packagePassed": 834,
+      "codecovPatchHit": 28,
+      "codecovPatchTotal": 39,
+      "codecovPatchPercent": 71.79,
+      "codecovProjectPercent": 82.08,
+      "codecovBaselinePercent": 82.13
+    },
+    "sourceTests": [
+      "test/browser-unit/webkit-video-raster.test.ts",
+      "test/browser-unit/responsive-images.test.ts"
+    ]
   }
 }

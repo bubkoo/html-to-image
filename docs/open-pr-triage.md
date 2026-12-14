@@ -19,6 +19,10 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+`6fbedd8` 的主线 CI 完成 3,138 项覆盖率测试、3,019 项源码测试和 834 项构建包测试，CodeQL 通过。Codecov 以 `9a79c14` 为基线，补丁命中 28/39 行，低于 82.13% 门槛。未命中集中在流视频私有位图路径和固定 `sizes` 的无效候选列表回退。[CI](https://github.com/bubkoo/html-to-image/actions/runs/49182518804) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/6fbedd800f2fa4186803f01f7a992144e5ccf7ce)
+
+源码回归用 Chromium 的真实流和帧受控进入预栅格路径，验证两次绘制使用同一帧、编码出错时回退到普通视频，并各关闭帧一次。另一项回归在三引擎核对浏览器容错选中带前导逗号的宽度候选后，导出仍保留 20px 绘制边界。[流视频测试](../test/browser-unit/webkit-video-raster.test.ts) · [候选回退测试](../test/browser-unit/responsive-images.test.ts)
+
 - #408 的 Mac WebKit 混向视口按根方向与实际占用恢复为 240×120。纯横轴四组反向 Flex／Grid 的 44,415／48,210 通道差归零，混向双轴另外十二组的 14,070–34,812 通道差归零。覆盖正文 auto 传播、不对称边距及正负滚动极限，作者设定和同方向控制均按原样输出。系统活动滑块仍需原生对照。[混向横轴](evidence/pr408-webkit-mixed-horizontal-9a79c14.json) · [混向双轴](evidence/pr408-webkit-mixed-both-axes-939cc84.json)
 - #504 的宽度描述符在明确固定 `sizes` 等于原页所选 `w`、同 URL 密度无歧义时保留选中图。三引擎的十二项源码基线失败通过，涵盖只使用 `srcset` 与坏字节。桌面 WebKit DPR3 的导出与直接 `src` 像素相同，二者与原生均差同样 12 个通道。非单位密度仍有独立差异，iPhone 验收待进行。[固定 sizes 回执](evidence/pr504-fixed-sizes-9a79c14.json)
 - #451 的 Mac WebKit DPR2 方角流视频使用同一帧生成公开 SVG 和内部位图。播放、暂停、根与视频偏移相消及捕获后流推进四组对照中，原先的 14,932–18,237 个通道差异均归零。同一原生帧的四轮源码回放逐字节一致。每组均确认两次绘制共用同一个帧对象，并在捕获后关闭。物理像素未对齐的边缘和分数圆角仍待验。[流视频回执](evidence/pr451-webkit-live-frame-9a79c14.json)

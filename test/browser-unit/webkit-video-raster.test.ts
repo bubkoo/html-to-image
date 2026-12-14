@@ -1,0 +1,157 @@
+import { expect, test, vi } from 'vitest'
+import { server } from 'vitest/browser'
+import { cloneNode } from '../../src/clone-node'
+import {
+  matchVideoRaster,
+  selectVideoRaster,
+  takeVideoRaster,
+} from '../../src/webkit-video-raster'
+
+async function pngSamples(source: string) {
+  const image = new Image()
+  image.src = source
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  const width = (canvas.width = image.naturalWidth)
+  const height = (canvas.height = image.naturalHeight)
+  const context = canvas.getContext('2d')!
+  context.drawImage(image, 0, 0)
+  const samples = [0.25, 0.75].map((x) =>
+    Array.from(
+      context.getImageData(Math.floor(x * width), Math.floor(height / 2), 1, 1)
+        .data,
+    ),
+  )
+  return { size: [width, height], samples }
+}
+
+async function withLiveVideo(
+  check: (root: HTMLDivElement, video: HTMLVideoElement) => Promise<void>,
+) {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'position:absolute;left:20px;top:20px;width:80px;height:64px'
+  const video = document.createElement('video')
+  video.muted = true
+  video.playsInline = true
+  video.style.cssText =
+    'position:absolute;display:block;left:8px;top:6px;width:47.5px;height:31.5px;object-fit:fill'
+  root.append(video)
+  const generator = document.createElement('canvas')
+  generator.width = 40
+  generator.height = 24
+  generator.style.cssText = 'position:absolute;left:160px;top:0'
+  const context = generator.getContext('2d')!
+  const stream = generator.captureStream(24)
+  const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[]
+  const paint = () => {
+    track.requestFrame()
+    context.fillStyle = 'lime'
+    context.fillRect(0, 0, 20, 24)
+    context.fillStyle = 'cyan'
+    context.fillRect(20, 0, 20, 24)
+  }
+  document.body.append(root, generator)
+  const timer = window.setInterval(paint, 32)
+  try {
+    video.srcObject = stream
+    paint()
+    await video.play()
+    expect(stream.active).toBe(true)
+    expect(video.readyState).toBeGreaterThanOrEqual(video.HAVE_CURRENT_DATA)
+    expect([video.videoWidth, video.videoHeight]).toEqual([40, 24])
+    const source = video.outerHTML
+    await check(root, video)
+    expect(video.outerHTML).toBe(source)
+    expect(video.srcObject).toBe(stream)
+    expect(video.paused).toBe(false)
+  } finally {
+    clearInterval(timer)
+    video.pause()
+    video.srcObject = null
+    track.stop()
+    root.remove()
+    generator.remove()
+  }
+}
+
+// Exercise the gated implementation with Chromium's real MediaStream,
+// VideoFrame, and canvas codecs. The platform gate alone is substituted here.
+test.runIf(server.browser === 'chromium').each(['success', 'encoding error'])(
+  'uses a single live video frame and releases it after %s',
+  async (mode) => {
+    await withLiveVideo(async (root, video) => {
+      const options = { pixelRatio: 2, skipFonts: true }
+      const NativeFrame = VideoFrame
+      const frames: VideoFrame[] = []
+      const close = vi.fn()
+      class ObservedFrame extends NativeFrame {
+        constructor(source: CanvasImageSource, init?: VideoFrameInit) {
+          super(source, init)
+          frames.push(this)
+        }
+
+        override close() {
+          super.close()
+          close(this)
+        }
+      }
+
+      vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+      vi.spyOn(navigator, 'vendor', 'get').mockReturnValue(
+        'Apple Computer, Inc.',
+      )
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+        'Mozilla/5.0 AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15',
+      )
+      vi.stubGlobal('VideoFrame', ObservedFrame)
+      const draw = vi.spyOn(CanvasRenderingContext2D.prototype, 'drawImage')
+      try {
+        if (mode === 'encoding error') {
+          const encode = HTMLCanvasElement.prototype.toDataURL
+          vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+            .mockImplementationOnce(encode)
+            .mockImplementationOnce(() => {
+              throw new DOMException('Frame encoding refused', 'SecurityError')
+            })
+        }
+        selectVideoRaster(root, options, 80, 64, 2, 2)
+        const copy = await cloneNode(root, options, true)
+        const image = copy!.querySelector('img')!
+        const raster = takeVideoRaster(options)
+        expect(frames).toHaveLength(1)
+        const [frame] = frames
+        expect(draw).toHaveBeenCalledTimes(mode === 'success' ? 2 : 3)
+        expect(draw.mock.calls[0][0]).toBe(frame)
+        expect(draw.mock.calls[1][0]).toBe(frame)
+        if (mode === 'encoding error') expect(draw.mock.calls[2][0]).toBe(video)
+        expect(close).toHaveBeenCalledExactlyOnceWith(frame)
+        expect(() => frame.clone()).toThrow()
+        const published = await pngSamples(image.src)
+        expect(published.size).toEqual([40, 24])
+        const [left, right] = published.samples
+        // Keep the color markers meaningful across MediaStream RGB conversions.
+        expect([left[3], right[3]]).toEqual([255, 255])
+        expect(left[1]).toBeGreaterThan(left[0])
+        expect(right[1]).toBeGreaterThan(right[0])
+        expect(left[1]).toBeGreaterThan(left[2])
+        expect(right[2]).toBeGreaterThan(right[0])
+        expect(right[2]).toBeGreaterThan(left[2])
+        if (mode === 'success') {
+          expect(raster!.source).toBe(image.src)
+          expect(matchVideoRaster(copy!, raster!)).toBe(image)
+          expect(await pngSamples(raster!.bitmap)).toEqual({
+            size: [95, 63],
+            samples: published.samples,
+          })
+        } else {
+          expect(raster).toBeUndefined()
+        }
+      } finally {
+        takeVideoRaster(options)
+        vi.unstubAllGlobals()
+        vi.restoreAllMocks()
+      }
+    })
+  },
+)
