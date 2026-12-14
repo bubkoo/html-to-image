@@ -97,6 +97,7 @@ test.each([
   'retained-layer-anonymous-fallback',
   'retained-layer-hook-fallback',
   'retained-logical-horizontal',
+  'retained-logical-hook-fallback',
   'retained-logical-upright',
   'retained-mixed-logical-order',
   'retained-mixed-auto-fallback',

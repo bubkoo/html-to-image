@@ -11,6 +11,7 @@ test.each([
   'density-list',
   'fixed-width',
   'implicit-density',
+  'shared-fallback-url',
   'author',
   'ambiguous',
 ])(
@@ -26,11 +27,11 @@ test.each([
     expect(result).toMatchObject({
       width: 60,
       height: 60,
-        center: fallback
-          ? [255, 0, 0, 255]
-          : mode === 'fixed-width'
-            ? [0, 128, 0, 255]
-            : [0, 0, 255, 255],
+      center: fallback
+        ? [255, 0, 0, 255]
+        : mode === 'fixed-width'
+          ? [0, 128, 0, 255]
+          : [0, 0, 255, 255],
       matchedResource: true,
       matchedSizes: true,
       expectedRequests: true,
@@ -83,6 +84,67 @@ test('exports auto scale-down when the selected PNG is demonstrably scaled down'
         captureRequests,
       })
     }
+    const cause = new Error('HTTP image resolver failed')
+    const resolverFailure = await checkAutoScaleDown(
+      api,
+      'http-stable',
+      undefined,
+      {
+        resources: {
+          resolve() {
+            throw cause
+          },
+        },
+      },
+    ).then(
+      () => undefined,
+      (error: unknown) => error,
+    )
+    expect(resolverFailure).toMatchObject({ name: 'ResourceResolverError' })
+    expect((resolverFailure as Error & { cause: unknown }).cause).toBe(cause)
+
+    const controller = new AbortController()
+    const reason = new Error('HTTP image capture cancelled during resolution')
+    await expect(
+      checkAutoScaleDown(api, 'http-stable', undefined, {
+        signal: controller.signal,
+        resources: {
+          resolve() {
+            controller.abort(reason)
+            return undefined
+          },
+        },
+      }),
+    ).rejects.toBe(reason)
+
+    const pngURL = '/test/browser/fixtures/auto-scale-down-png.mjs'
+    const { autoScaleDownPng } = await import(/* @vite-ignore */ pngURL)
+    const bitmap = await (await fetch(autoScaleDownPng)).arrayBuffer()
+    const sizes = [750_000, 750_001]
+    for (let index = 0; index < sizes.length; index += 1) {
+      // A readable PNG can exceed the byte budget even with a small bitmap.
+      const blob = new Blob(
+        [bitmap, new Uint8Array(sizes[index] - bitmap.byteLength)],
+        { type: 'image/png' },
+      )
+      const url = URL.createObjectURL(blob)
+      try {
+        const img = new Image()
+        img.src = url
+        // eslint-disable-next-line no-await-in-loop
+        await img.decode()
+        expect(img.naturalHeight).toBe(73)
+        const result =
+          // eslint-disable-next-line no-await-in-loop
+          await checkAutoScaleDown(api, 'http-stable', undefined, {
+            resources: { resolve: () => blob },
+          })
+        expect(result).toMatchObject({ selected: 'fallback', unchanged: true })
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    }
+
     const readPixels = CanvasRenderingContext2D.prototype.getImageData
     const readback = vi
       .spyOn(CanvasRenderingContext2D.prototype, 'getImageData')

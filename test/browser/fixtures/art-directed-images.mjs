@@ -38,6 +38,7 @@ export const intrinsicSrcsetModes = [
   'density-list',
   'fixed-width',
   'implicit-density',
+  'shared-fallback-url',
   'author',
   'ambiguous',
 ]
@@ -85,6 +86,7 @@ export async function checkIntrinsicSrcset(
   const widthBased = mode === 'fixed-width'
   const ambiguous = mode === 'ambiguous'
   const author = mode === 'author'
+  const sharedFallback = mode === 'shared-fallback-url'
   const density =
     mode === 'implicit-density' ? 1 : mode === 'density-list' ? 1.5 : 2
   const descriptor = widthBased ? '20w' : `${density}x`
@@ -103,8 +105,10 @@ export async function checkIntrinsicSrcset(
     `width:${size}px;height:${size}px;display:block;background:white;object-fit:` +
     (mode === 'density-list' ? 'scale-down' : 'none')
   if (widthBased || ambiguous) image.src = fallback
+  if (sharedFallback) image.src = high
   if (widthBased) image.sizes = '10px'
   if (ambiguous) image.srcset = `${selected} .5x, ${selected} 1x`
+  else if (sharedFallback) image.srcset = `${low} .5x, ${selected} 1x`
   else if (widthBased)
     image.srcset = `${swatch('lime', 0.25)} 5w, ${selected} ${descriptor}`
   else if (mode === 'density-list')
@@ -139,9 +143,12 @@ export async function checkIntrinsicSrcset(
     await image.decode()
     if (
       image.currentSrc !== selected ||
-      image.naturalWidth !== (ambiguous ? 40 : widthBased ? 10 : 20)
+      image.naturalWidth !==
+        (ambiguous || sharedFallback ? 40 : widthBased ? 10 : 20)
     )
-      throw new Error('Native IMG selected the wrong resource or density')
+      throw new Error(
+        `Native IMG selected an unexpected resource or density for ${mode} (${image.currentSrc === selected}, ${image.naturalWidth}px at DPR ${devicePixelRatio})`,
+      )
     const original = root.outerHTML
     const native = await screenshotPixels(await readNative(root.id))
     const capture = await renderer.capture(
@@ -172,9 +179,9 @@ export async function checkIntrinsicSrcset(
           actual.data.slice((30 * size + 30) * 4, (30 * size + 30) * 4 + 4),
         ),
         matchedResource:
-          author || ambiguous
-            ? copied.getAttribute('src') === fallback &&
-              !copied.getAttribute('srcset')
+          author || ambiguous || sharedFallback
+            ? copied.getAttribute('src') === (sharedFallback ? high : fallback) &&
+              !srcset
             : !copied.hasAttribute('src') &&
               (widthBased
                 ? /^data:image\/svg\+xml;base64,\S+ 20w$/.test(srcset)

@@ -1615,7 +1615,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         })),
       )
     }, format)
-    expect(results).toHaveLength(6)
+    expect(results).toHaveLength(7)
     results.forEach(({ mode, result }: {
       mode: string
       result: { nativeDifferences: number }
@@ -2012,6 +2012,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-retained-layer-anonymous-fallback',
     'positioned-retained-layer-hook-fallback',
     'positioned-retained-logical-horizontal',
+    'positioned-retained-logical-hook-fallback',
     'positioned-retained-logical-upright',
     'positioned-retained-mixed-logical-order',
     'positioned-retained-mixed-auto-fallback',

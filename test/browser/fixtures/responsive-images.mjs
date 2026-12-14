@@ -64,7 +64,12 @@ function autoPattern(width, height, transparentTail, opaque) {
   return canvas.toDataURL()
 }
 
-export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
+export async function checkAutoScaleDown(
+  { createRenderer },
+  mode,
+  readNative,
+  { resources, signal } = {},
+) {
   const small = mode === 'small'
   const http = mode.startsWith('http-')
   const wide = mode === 'wide' || http
@@ -120,6 +125,8 @@ export async function checkAutoScaleDown({ createRenderer }, mode, readNative) {
   const renderer = createRenderer({
     skipFonts: true,
     pixelRatio: 2,
+    resources,
+    signal,
     fetchRequestInit: session
       ? { cache: 'no-store', headers: { 'X-HTML-To-Image-Test': 'capture' } }
       : undefined,
