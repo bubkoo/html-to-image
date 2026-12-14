@@ -4,6 +4,7 @@ import {
   safeInsetShadowRules,
 } from './inset-shadow-snapshot.js'
 import {
+  canReadbackPictureBitmap,
   canReframeVideoSnapshot,
   canScaleEmbeddedImage,
   canScaleSnapshot,
@@ -49,7 +50,12 @@ function opaqueColor(value: string) {
   )
 }
 
-function coversViewport(root: HTMLElement, width: number, height: number) {
+function coversViewport(
+  root: HTMLElement,
+  width: number,
+  height: number,
+  onlyFixedImage = false,
+) {
   const style = root.style
   const value = (name: string) => style.getPropertyValue(name)
   if (
@@ -81,6 +87,7 @@ function coversViewport(root: HTMLElement, width: number, height: number) {
   // Only independent formatting contexts prevent that descendant movement.
   const isolated =
     root.localName === 'img' ||
+    onlyFixedImage ||
     position === 'absolute' ||
     value('display') === 'flow-root' ||
     ['overflow-x', 'overflow-y'].every((name) =>
@@ -283,6 +290,77 @@ function viewportContents(svg: Element, width: number, height: number) {
   )
     return
   return { foreign, root }
+}
+
+function canReadbackIsolatedPicture(
+  svg: Element,
+  width: number,
+  height: number,
+  ratio: number,
+  natural: { width: number; height: number },
+) {
+  try {
+    if (svg.children.length !== 1) return false
+    const contents = viewportContents(svg, width, height)
+    const root = contents?.root
+    if (
+      !root ||
+      root.localName !== 'picture' ||
+      root.style.position !== 'static' ||
+      !opaqueColor(root.style.backgroundColor) ||
+      !initial(root.style.whiteSpace, 'normal') ||
+      !initial(root.style.boxShadow, 'none') ||
+      !initial(root.style.outlineStyle, 'none') ||
+      ['top', 'right', 'bottom', 'left'].some(
+        (side) => !zero(root.style.getPropertyValue('padding-' + side)),
+      ) ||
+      !coversViewport(root, width, height, true) ||
+      Array.from(root.childNodes).some(
+        (node) =>
+          node.nodeType !== Node.ELEMENT_NODE &&
+          node.nodeType !== Node.COMMENT_NODE &&
+          !(
+            node.nodeType === Node.TEXT_NODE &&
+            /^[\t\n\f\r ]*$/.test(node.textContent || '')
+          ),
+      )
+    )
+      return false
+    const image = root.lastElementChild as HTMLElement | null
+    const sources = Array.from(root.children).slice(0, -1) as HTMLElement[]
+    if (
+      !image ||
+      image.localName !== 'img' ||
+      image.namespaceURI !== htmlNS ||
+      !coversViewport(image, width, height) ||
+      sources.some(
+        (source) =>
+          source.localName !== 'source' ||
+          source.namespaceURI !== htmlNS ||
+          source.childNodes.length ||
+          !['', 'none', 'inline'].includes(source.style.display) ||
+          !initial(source.style.boxShadow, 'none') ||
+          !initial(source.style.outlineStyle, 'none') ||
+          !initial(source.style.filter, 'none'),
+      )
+    )
+      return false
+    const active = sources.filter((source) => source.getAttribute('srcset'))
+    return (
+      active.length === 1 &&
+      !active[0].hasAttribute('media') &&
+      canReadbackPictureBitmap(
+        image,
+        active[0].getAttribute('srcset')!,
+        width,
+        height,
+        ratio,
+        natural,
+      )
+    )
+  } catch {
+    return false
+  }
 }
 
 /** Prove coverage from the final serialized snapshot; never from the source. */
@@ -545,8 +623,20 @@ export function prepareRasterSnapshot(
   }
   let readFrequently =
     !!svg &&
-    gradientCandidate &&
-    hasLinearGradientBackground(svg, desktopSafariGradient)
+    ((gradientCandidate &&
+      hasLinearGradientBackground(svg, desktopSafariGradient)) ||
+      (!!embeddedImagePhase?.alignedPicture &&
+        macSafari &&
+        !touchCallout &&
+        densityEligible &&
+        pixelRatio === nativeRatio &&
+        canReadbackIsolatedPicture(
+          svg,
+          width,
+          height,
+          nativeRatio,
+          embeddedImagePhase.alignedPicture,
+        )))
   const opaque = inspectOpaqueSnapshot(
     coverageEligible ? svg : undefined,
     width,

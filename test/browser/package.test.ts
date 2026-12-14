@@ -1598,8 +1598,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         )
         const desktop =
           browserName === 'webkit' && process.platform === 'darwin'
+        const pictureModes = ['aligned', 'fractional', 'mixed']
         const result = await page.evaluate(
-          async ({ desktop, format, ratio }) => {
+          async ({ desktop, format, ratio, pictureModes }) => {
             const browser = window as typeof window & {
               htmlToImage: typeof import('../../src')
               readResponsiveNative: (id: string) => Promise<string>
@@ -1638,9 +1639,20 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 ...(await fixture.checkScrolledResponsiveFitGrid(api, ratio)),
               )
             }
-            return { solid, warmed }
+            const pictures = []
+            for (let index = 0; index < pictureModes.length; index += 1) {
+              // eslint-disable-next-line no-await-in-loop
+              const picture = await fixture.checkResponsivePictureReadback(
+                api,
+                ratio,
+                browser.readResponsiveNative,
+                pictureModes[index],
+              )
+              pictures.push(picture)
+            }
+            return { solid, warmed, pictures }
           },
-          { desktop, format, ratio },
+          { desktop, format, ratio, pictureModes },
         )
         expect(result.solid.selected).toBe(true)
         expect(result.solid.sourceUnchanged).toBe(true)
@@ -1648,6 +1660,15 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         if (desktop || browserName !== 'webkit')
           expect(result.solid.differentChannels).toBe(0)
         expect(result.solid.sourceIsPublic).toBe(!desktop)
+        expect(result.pictures).toHaveLength(pictureModes.length)
+        result.pictures.forEach((picture, index) => {
+          const readback = desktop && pictureModes[index] === 'aligned'
+          expect(picture.selected).toBe(true)
+          expect(picture.sourceUnchanged).toBe(true)
+          expect(picture.frozenUnchanged).toBe(true)
+          expect(picture.draws).toEqual([{ public: true, readback }])
+          if (readback) expect(picture.differentChannels).toBe(0)
+        })
         expect(result.warmed).toHaveLength(desktop ? 8 : 0)
         result.warmed.forEach((warmed, index) => {
           expect(warmed, `placement ${index}`).toEqual({

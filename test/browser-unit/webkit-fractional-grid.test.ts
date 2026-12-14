@@ -3,6 +3,7 @@ import { server } from 'vitest/browser'
 import * as api from '../../src'
 import { prepareRasterSnapshot } from '../../src/opaque-snapshot'
 import {
+  alignedPictureBitmapSize,
   sourceWebKitRatio,
   supportedSafari272,
 } from '../../src/webkit-fractional-grid'
@@ -47,6 +48,126 @@ test('explicit Safari routing rejects unmeasured versions and alternative brands
   ].forEach((ua) => expect(supportedSafari272(ua, vendor)).toBe(false))
   expect(supportedSafari272(safari, 'Google Inc.')).toBe(false)
   expect(supportedSafari272(safari, '')).toBe(false)
+})
+
+function pictureBitmap() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 40
+  canvas.height = 36
+  const context = canvas.getContext('2d')!
+  context.fillStyle = 'rgba(40, 100, 210, .5)'
+  context.fillRect(0, 0, 40, 36)
+  return canvas.toDataURL()
+}
+
+test('picture readback needs the loaded bitmap to fill an unfiltered capture box', async () => {
+  const picture = document.createElement('picture')
+  picture.style.cssText = 'display:block;width:60px;height:60px'
+  const source = document.createElement('source')
+  source.srcset = pictureBitmap() + ' 2x'
+  const image = document.createElement('img')
+  image.style.cssText = 'display:block;width:60px;height:60px'
+  picture.append(source, image)
+  document.body.append(picture)
+  const overflow = document.documentElement.style.overflow
+  try {
+    await image.decode()
+    const size = () =>
+      alignedPictureBitmapSize(picture, picture.getBoundingClientRect(), 2)
+    expect(size()).toEqual({ width: 40, height: 36 })
+    document.documentElement.style.overflow = 'scroll'
+    expect(size()).toEqual({ width: 40, height: 36 })
+    picture.style.filter = 'blur(1px)'
+    expect(size()).toBeUndefined()
+    picture.style.filter = ''
+    image.style.marginLeft = '1px'
+    expect(size()).toBeUndefined()
+    image.remove()
+    expect(size()).toBeUndefined()
+  } finally {
+    document.documentElement.style.overflow = overflow
+    picture.remove()
+  }
+})
+
+test('only an aligned, isolated picture qualifies for the original SVG readback', () => {
+  const source = pictureBitmap()
+  const markup =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">' +
+    '<foreignObject width="100%" height="100%" x="0" y="0">' +
+    '<picture xmlns="http://www.w3.org/1999/xhtml" style="display:block;position:static;width:60px;height:60px;background-color:white">' +
+    `<source srcset="${source} 2x"/><img style="display:block;position:static;width:60px;height:60px;object-fit:none;object-position:10px 8px"/>` +
+    '</picture></foreignObject></svg>'
+  const phase = { x: 0, y: 0, alignedPicture: { width: 40, height: 36 } }
+  const userAgent = vi
+    .spyOn(navigator, 'userAgent', 'get')
+    .mockReturnValue(safari)
+  const supplier = vi.spyOn(navigator, 'vendor', 'get').mockReturnValue(vendor)
+  const platform = vi
+    .spyOn(navigator, 'platform', 'get')
+    .mockReturnValue('MacIntel')
+  const touch = vi.spyOn(CSS, 'supports').mockReturnValue(false)
+  const frozenUrl = (text: string) =>
+    'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text)
+  const prepare = (text: string, alignment: typeof phase | null = phase) =>
+    prepareRasterSnapshot(
+      frozenUrl(text),
+      60,
+      60,
+      2,
+      60,
+      60,
+      2,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      alignment ?? undefined,
+    )
+  try {
+    expect(prepare(markup)).toEqual({
+      source: frozenUrl(markup),
+      opaque: false,
+      readFrequently: true,
+    })
+    const centered = markup
+      .replace('<source ', '\n <!-- image candidates -->\n <source ')
+      .replace('10px 8px', '50% 50%')
+    expect(prepare(centered).readFrequently).toBe(true)
+    const noAlpha =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAkCAIAAAB0Xu9BAAAAS0lEQVR4nO3NMQHAMBDEsI/RFFgRF1HXHAFnyImA1vN+cwJH1mkswsx2jTV4VWqswatSYw1elRpr8KrUWINXpcYavCo11uBVc3n8A7cdAaY0zkpDAAAAAElFTkSuQmCC'
+    const rejects = [
+      markup.replace('10px 8px', '10.25px 8px'),
+      markup.replace('object-fit:none', 'filter:blur(1px);object-fit:none'),
+      markup.replace('</picture>', '<span>Ordinary text</span></picture>'),
+      markup.replace(
+        'background-color:white',
+        'padding-left:.5px;background-color:white',
+      ),
+      markup.replace(' 2x"', ' 3x"'),
+      markup.replace('<source ', '<source media="all" '),
+      markup.replace(
+        '<foreignObject',
+        '<style>picture {filter: blur(1px)}</style><foreignObject',
+      ),
+      markup.replace(source, noAlpha),
+    ]
+    rejects.forEach((text) => {
+      expect(prepare(text)).toEqual({ source: frozenUrl(text), opaque: false })
+    })
+    expect(
+      prepare(markup, { ...phase, alignedPicture: { width: 42, height: 36 } })
+        .readFrequently,
+    ).toBeUndefined()
+    expect(prepare(markup, null).readFrequently).toBeUndefined()
+    touch.mockReturnValue(true)
+    expect(prepare(markup).readFrequently).toBeUndefined()
+  } finally {
+    touch.mockRestore()
+    platform.mockRestore()
+    supplier.mockRestore()
+    userAgent.mockRestore()
+  }
 })
 
 test('source DPR lookup is synchronous, native-owner based and absent outside Safari', async () => {

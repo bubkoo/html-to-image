@@ -43,10 +43,10 @@ export async function createContainedCandidate(
   }
 }
 
-function translucentTexture() {
+function translucentTexture(width = 97, height = 49) {
   const canvas = document.createElement('canvas')
-  canvas.width = 97
-  canvas.height = 49
+  canvas.width = width
+  canvas.height = height
   const context = canvas.getContext('2d')
   const pixels = context.createImageData(canvas.width, canvas.height)
   for (let y = 0; y < canvas.height; y += 1) {
@@ -169,6 +169,18 @@ export async function checkScrolledResponsiveFitGrid(api, ratio) {
   }
 }
 
+async function readResponsivePixels(id, readNative) {
+  const reference = new Image()
+  reference.src = 'data:image/png;base64,' + (await readNative(id))
+  await reference.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = reference.naturalWidth
+  canvas.height = reference.naturalHeight
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  context.drawImage(reference, 0, 0)
+  return context.getImageData(0, 0, canvas.width, canvas.height)
+}
+
 export async function checkResponsiveFitGrid(api, ratio, readNative) {
   const { image, selected, dispose } = await createContainedCandidate()
   const original = image.outerHTML
@@ -177,15 +189,7 @@ export async function checkResponsiveFitGrid(api, ratio, readNative) {
   let capture
   let sourceIsPublic
   try {
-    const reference = new Image()
-    reference.src = 'data:image/png;base64,' + (await readNative(image.id))
-    await reference.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = reference.naturalWidth
-    canvas.height = reference.naturalHeight
-    const context = canvas.getContext('2d', { willReadFrequently: true })
-    context.drawImage(reference, 0, 0)
-    const native = context.getImageData(0, 0, canvas.width, canvas.height)
+    const native = await readResponsivePixels(image.id, readNative)
     capture = await renderer.capture(image)
     const frozen = await capture.toSvg()
     const originalSVG = decodeURIComponent(
@@ -228,5 +232,98 @@ export async function checkResponsiveFitGrid(api, ratio, readNative) {
     capture?.dispose()
     renderer.dispose()
     dispose()
+  }
+}
+
+export async function checkResponsivePictureReadback(
+  api,
+  ratio,
+  readNative,
+  mode,
+) {
+  const host = document.createElement('div')
+  host.style.cssText = 'position:fixed;left:0;top:0'
+  const picture = document.createElement('picture')
+  picture.style.cssText =
+    'display:block;width:60px;height:60px;background:#e6dcca'
+  const image = document.createElement('img')
+  image.style.cssText =
+    'display:block;width:60px;height:60px;object-fit:none;object-position:' +
+    (mode === 'fractional' ? '10.25px 8px' : '10px 8px')
+  const selected = translucentTexture(20 * ratio, 18 * ratio)
+  const wide = document.createElement('source')
+  wide.media = '(min-width: 300px)'
+  wide.srcset = `${selected} ${ratio}x`
+  const narrow = document.createElement('source')
+  narrow.media = '(max-width: 100px)'
+  narrow.srcset = `${bitmap(20, 18, 'lime')} ${ratio}x`
+  const ready = new Promise((resolve, reject) => {
+    image.onload = () => {
+      if (image.currentSrc === selected) resolve()
+    }
+    image.onerror = () =>
+      reject(new Error('Native picture candidate did not load'))
+  })
+  image.src = bitmap(20, 18, 'red')
+  picture.append(wide, narrow, image)
+  const root = mode === 'mixed' ? document.createElement('div') : picture
+  root.id = `responsive-picture-readback-${mode}`
+  if (mode === 'mixed') {
+    root.style.cssText =
+      'position:relative;width:96px;height:60px;background:#e6dcca'
+    const sibling = document.createElement('span')
+    sibling.style.cssText = 'position:absolute;top:2px;left:65px'
+    sibling.textContent = 'Label'
+    root.append(picture, sibling)
+  }
+  host.append(root)
+  document.body.append(host)
+  const before = root.outerHTML
+  const renderer = api.createRenderer({ pixelRatio: ratio, skipFonts: true })
+  const originalDraw = CanvasRenderingContext2D.prototype.drawImage
+  const draws = []
+  let capture
+  try {
+    await ready
+    const native = await readResponsivePixels(root.id, readNative)
+    capture = await renderer.capture(root)
+    const frozen = await capture.toSvg()
+    const document = new DOMParser().parseFromString(
+      decodeURIComponent(frozen.slice(frozen.indexOf(',') + 1)),
+      'image/svg+xml',
+    )
+    const source = document.querySelector('source')
+    CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+      const input = args[0]
+      if (
+        input instanceof HTMLImageElement &&
+        input.src.startsWith('data:image/svg+xml')
+      ) {
+        draws.push({
+          public: input.src === frozen,
+          readback: Boolean(this.getContextAttributes?.().willReadFrequently),
+        })
+      }
+      return Reflect.apply(originalDraw, this, args)
+    }
+    const actual = await capture.toImageData()
+    if (actual.width !== native.width || actual.height !== native.height)
+      throw new Error('Unexpected picture raster dimensions')
+    return {
+      differentChannels: actual.data.reduce(
+        (sum, value, index) => sum + Number(value !== native.data[index]),
+        0,
+      ),
+      draws,
+      selected: source?.getAttribute('srcset') === `${selected} ${ratio}x`,
+      sourceUnchanged:
+        root.outerHTML === before && image.currentSrc === selected,
+      frozenUnchanged: (await capture.toSvg()) === frozen,
+    }
+  } finally {
+    CanvasRenderingContext2D.prototype.drawImage = originalDraw
+    capture?.dispose()
+    renderer.dispose()
+    host.remove()
   }
 }

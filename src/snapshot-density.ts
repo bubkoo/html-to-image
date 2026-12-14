@@ -352,6 +352,41 @@ export function canReframeVideoSnapshot(
   return hasStableRasterGeometry(root, true, true, false, videoFrame, true)
 }
 
+function stillPng(encoded: string, forReadback = false) {
+  const bytes = atob(encoded)
+  if (!bytes.startsWith('\x89PNG\r\n\x1a\n')) return
+  if (
+    forReadback &&
+    (bytes.slice(12, 16) !== 'IHDR' ||
+      bytes.charCodeAt(24) !== 8 ||
+      ![4, 6].includes(bytes.charCodeAt(25)))
+  )
+    return
+  // APNG's animation control chunk precedes the first image data chunk.
+  for (let offset = 8; offset + 12 <= bytes.length;) {
+    const size = pngInteger(bytes, offset)
+    const type = bytes.slice(offset + 4, offset + 8)
+    offset += 12 + size
+    if (
+      offset > bytes.length ||
+      type === 'acTL' ||
+      (forReadback && ['iCCP', 'cICP', 'gAMA', 'cHRM'].includes(type))
+    )
+      return
+    if (type === 'IDAT') return bytes
+  }
+  return undefined
+}
+
+function pngInteger(bytes: string, offset: number) {
+  return (
+    bytes.charCodeAt(offset) * 0x1000000 +
+    bytes.charCodeAt(offset + 1) * 0x10000 +
+    bytes.charCodeAt(offset + 2) * 0x100 +
+    bytes.charCodeAt(offset + 3)
+  )
+}
+
 function isStillBitmap(source: string) {
   const mime = /^data:image\/(png|jpeg);base64,/i.exec(source)
   if (!mime) return false
@@ -360,25 +395,55 @@ function isStillBitmap(source: string) {
     if (mime[1].toLowerCase() === 'jpeg')
       return atob(encoded.slice(0, 4)) === '\xff\xd8\xff'
 
-    const bytes = atob(encoded)
-    if (!bytes.startsWith('\x89PNG\r\n\x1a\n')) return false
-    // APNG's animation control chunk precedes the first image data chunk.
-    // Keep animated resources on their original decode path.
-    for (let offset = 8; offset + 12 <= bytes.length;) {
-      const size =
-        bytes.charCodeAt(offset) * 0x1000000 +
-        bytes.charCodeAt(offset + 1) * 0x10000 +
-        bytes.charCodeAt(offset + 2) * 0x100 +
-        bytes.charCodeAt(offset + 3)
-      const type = bytes.slice(offset + 4, offset + 8)
-      offset += 12 + size
-      if (offset > bytes.length || type === 'acTL') return false
-      if (type === 'IDAT') return true
-    }
+    return !!stillPng(encoded)
   } catch {
     // Malformed data retains the original decode path.
   }
   return false
+}
+
+export function canReadbackPictureBitmap(
+  image: HTMLElement,
+  srcset: string,
+  width: number,
+  height: number,
+  ratio: number,
+  natural: { width: number; height: number },
+) {
+  const { style } = image
+  const source =
+    /^data:image\/png;base64,([A-Za-z0-9+/=]+) ([\d.eE+-]+)x$/.exec(srcset)
+  const position = style.objectPosition.trim().split(/\s+/)
+  if (
+    !source ||
+    Number(source[2]) !== ratio ||
+    image.hasAttribute('src') ||
+    image.getAttribute('srcset') ||
+    image.childNodes.length ||
+    style.position !== 'static' ||
+    !['none', 'scale-down'].includes(style.objectFit) ||
+    position.length !== 2 ||
+    !initial(style.getPropertyValue('object-view-box'), 'none') ||
+    !initial(style.imageRendering, 'auto') ||
+    !initial(style.outlineStyle, 'none') ||
+    !hasStableRasterGeometry(image, true, false, false)
+  )
+    return false
+
+  const png = stillPng(source[1], true)
+  if (!png) return false
+  const box = [width * ratio, height * ratio]
+  const size = [pngInteger(png, 16), pngInteger(png, 20)]
+  if (size[0] !== natural.width || size[1] !== natural.height) return false
+  return position.every((value, axis) => {
+    const free = box[axis] - size[axis]
+    if (size[axis] <= 0 || free < 0) return false
+    const match = /^(\d+(?:\.\d+)?)(%|px)$/.exec(value)
+    if (!match) return false
+    const number = Number(match[1])
+    const offset = match[2] === '%' ? (number / 100) * free : number * ratio
+    return Number.isInteger(offset) && offset <= free
+  })
 }
 
 export function canScaleEmbeddedImage(root: HTMLElement) {

@@ -67,6 +67,92 @@ export function sourceWebKitRatio(node: CaptureNode) {
 export interface EmbeddedImagePhase {
   x: number
   y: number
+  alignedPicture?: { width: number; height: number }
+}
+
+function hasUntransformedAncestors(node: HTMLElement, picture: boolean) {
+  const getStyle = readDOMMethod(window, 'getComputedStyle')
+  const scrollingRoot = document.scrollingElement
+  let ancestor: Element | null = node
+  while (ancestor) {
+    const style = getStyle(ancestor)
+    const value = readDOMMethod(style, 'getPropertyValue')
+    // The document root clips at the viewport already checked above.
+    const viewportOverflow =
+      ancestor === scrollingRoot && ancestor === document.documentElement
+    if (
+      elementProperty(ancestor, 'assignedSlot') ||
+      elementProperty(ancestor, 'namespaceURI') !==
+        'http://www.w3.org/1999/xhtml' ||
+      [
+        'transform',
+        'translate',
+        'scale',
+        'rotate',
+        'perspective',
+        'offset-path',
+      ].some((name) => !['', 'none'].includes(value(name))) ||
+      !['', '1', 'normal'].includes(value('zoom')) ||
+      (picture &&
+        (!['', '1'].includes(value('opacity')) ||
+          !['', 'normal'].includes(value('mix-blend-mode')) ||
+          !['', 'auto'].includes(value('clip')) ||
+          [
+            'filter',
+            'backdrop-filter',
+            'clip-path',
+            'mask-image',
+            'mask-border-source',
+          ].some((property) => !['', 'none'].includes(value(property))))) ||
+      ['overflow-x', 'overflow-y'].some((name) => {
+        const overflow = value(name)
+        return (
+          overflow !== 'visible' &&
+          !(viewportOverflow && ['auto', 'scroll'].includes(overflow))
+        )
+      })
+    )
+      return false
+    ancestor = nodeProperty(ancestor, 'parentElement')
+  }
+  return true
+}
+
+export function alignedPictureBitmapSize(
+  picture: HTMLElement,
+  rect: DOMRect,
+  ratio: number,
+) {
+  const bitmap = elementProperty(
+    picture,
+    'lastElementChild',
+  ) as HTMLImageElement | null
+  if (
+    !bitmap ||
+    elementProperty(bitmap, 'localName') !== 'img' ||
+    !readDOMProperty(bitmap, 'complete') ||
+    Array.from(readDOMProperty(picture, 'children')).some(
+      (child) =>
+        elementProperty(child, 'localName') === 'source' &&
+        Array.from(readDOMMethod(child, 'getClientRects')()).some(
+          (bounds) => bounds.width !== 0 || bounds.height !== 0,
+        ),
+    )
+  )
+    return
+  const bitmapRect = readDOMMethod(bitmap, 'getBoundingClientRect')()
+  if (
+    bitmapRect.left !== rect.left ||
+    bitmapRect.top !== rect.top ||
+    bitmapRect.width !== rect.width ||
+    bitmapRect.height !== rect.height
+  )
+    return
+  if (!hasUntransformedAncestors(picture, true)) return
+  return {
+    width: readDOMProperty(bitmap, 'naturalWidth') * ratio,
+    height: readDOMProperty(bitmap, 'naturalHeight') * ratio,
+  }
 }
 
 /** Capture the device-pixel origin of a fully visible, untransformed bitmap. */
@@ -77,10 +163,12 @@ export function sourceWebKitImagePhase(
   ratio: number,
 ): EmbeddedImagePhase | undefined {
   try {
+    const name = elementProperty(image, 'localName')
+    const picture = name === 'picture'
     if (
       (ratio !== 2 && ratio !== 3) ||
       ![width, height].every((size) => size > 0 && Number.isInteger(size)) ||
-      elementProperty(image, 'localName') !== 'img' ||
+      (name !== 'img' && !picture) ||
       !navigator.platform.startsWith('Mac') ||
       CSS.supports('-webkit-touch-callout', 'none') ||
       nodeRoot(image) !== document ||
@@ -121,42 +209,13 @@ export function sourceWebKitImagePhase(
       return
     const x = (rect.left * ratio) % 1
     const y = (rect.top * ratio) % 1
-    if (x === 0 && y === 0) return
+    const aligned = x === 0 && y === 0
+    if (picture ? !aligned : aligned) return
 
-    const getStyle = readDOMMethod(window, 'getComputedStyle')
-    const scrollingRoot = document.scrollingElement
-    let ancestor: Element | null = image
-    while (ancestor) {
-      const style = getStyle(ancestor)
-      const value = readDOMMethod(style, 'getPropertyValue')
-      // The document root clips at the viewport already checked above.
-      const viewportOverflow =
-        ancestor === scrollingRoot && ancestor === document.documentElement
-      if (
-        elementProperty(ancestor, 'assignedSlot') ||
-        elementProperty(ancestor, 'namespaceURI') !==
-          'http://www.w3.org/1999/xhtml' ||
-        [
-          'transform',
-          'translate',
-          'scale',
-          'rotate',
-          'perspective',
-          'offset-path',
-        ].some((name) => !['', 'none'].includes(value(name))) ||
-        !['', '1', 'normal'].includes(value('zoom')) ||
-        ['overflow-x', 'overflow-y'].some((name) => {
-          const overflow = value(name)
-          return (
-            overflow !== 'visible' &&
-            !(viewportOverflow && ['auto', 'scroll'].includes(overflow))
-          )
-        })
-      )
-        return
-      ancestor = nodeProperty(ancestor, 'parentElement')
-    }
-    return { x, y }
+    if (!picture)
+      return hasUntransformedAncestors(image, false) ? { x, y } : undefined
+    const alignedPicture = alignedPictureBitmapSize(image, rect, ratio)
+    return alignedPicture && { x, y, alignedPicture }
   } catch {
     // Geometry observation is optional for a capture.
   }
