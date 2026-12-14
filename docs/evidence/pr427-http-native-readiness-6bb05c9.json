@@ -1,0 +1,113 @@
+{
+  "pullRequests": [
+    427,
+    585
+  ],
+  "productionCommit": "6bb05c910fc851a192c47305fd3c28bdb7b01b6c",
+  "umdSHA256": "b87d1e2ef12c793b02cc49c25b20027e5971776b60e539e09320be1b11ab6fe8",
+  "fixture": "test/browser/fixtures/svg-relative-paint.mjs",
+  "fixtureBeforeSHA256": "684882009096a5ee65064d03ffa3d2214d6d0f25c81bd703ec7ae5d28e8480c6",
+  "fixtureAfterSHA256": "caca9909c5ff8dc5b406619fb019d59d89fed82bc618b88c37fefb34da3d1b06",
+  "originalFailure": {
+    "engine": "Firefox",
+    "case": "parent API preserves HTTP source document paint base for inline-important",
+    "causeObserved": "The native geometry check reported an error before capturing the source.",
+    "durationMs": 981,
+    "sourceRunPassed": 762,
+    "sourceRunFailed": 1
+  },
+  "experiment": {
+    "delayMs": 1350,
+    "asset": "test/browser/fixtures/svg-relative-paint/assets/override-sprite.svg",
+    "negativeControl": "The same asset returns HTTP 404.",
+    "condition": "The three native use elements must all have a 20px bounding width. The existing native palette and exact export pixel checks run after readiness.",
+    "replaySHA256": "8bf3376f6e7b329e285406016ca28d78da388127168cf78cf4de1028bbb69e2b",
+    "rawJSONLSHA256": "7e32067fc51697e0cf69dc25c709ddb1ec8d692434da137d0a85e522305b8fc3"
+  },
+  "observations": [
+    {
+      "engine": "chromium",
+      "phase": "before-fast",
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "frameSamples": 2,
+      "durationMs": 229
+    },
+    {
+      "engine": "chromium",
+      "phase": "before-slow",
+      "error": "Error: Native HTTP SVG control geometry did not load within60RAF",
+      "durationMs": 997
+    },
+    {
+      "engine": "chromium",
+      "phase": "after-slow",
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "frameSamples": 83,
+      "durationMs": 4251
+    },
+    {
+      "engine": "chromium",
+      "phase": "after-missing",
+      "error": "Error: Native HTTP SVG geometry did not reach 20px in 3000ms. Last widths: 0, 20, 20",
+      "durationMs": 3016
+    },
+    {
+      "engine": "firefox",
+      "phase": "before-fast",
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "frameSamples": 3,
+      "durationMs": 285
+    },
+    {
+      "engine": "firefox",
+      "phase": "before-slow",
+      "error": "Error: Native HTTP SVG control geometry did not load within60RAF",
+      "durationMs": 503
+    },
+    {
+      "engine": "firefox",
+      "phase": "after-slow",
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "frameSamples": 166,
+      "durationMs": 2829
+    },
+    {
+      "engine": "firefox",
+      "phase": "after-missing",
+      "error": "Error: Native HTTP SVG geometry did not reach 20px in 3000ms. Last widths: 0, 20, 20",
+      "durationMs": 3008
+    },
+    {
+      "engine": "webkit",
+      "phase": "before-fast",
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "frameSamples": 2,
+      "durationMs": 256
+    },
+    {
+      "engine": "webkit",
+      "phase": "before-slow",
+      "error": "Error: Native HTTP SVG control geometry did not load within60RAF",
+      "durationMs": 1145
+    },
+    {
+      "engine": "webkit",
+      "phase": "after-slow",
+      "differentChannels": 0,
+      "sourceUnchanged": true,
+      "frameSamples": 83,
+      "durationMs": 2870
+    },
+    {
+      "engine": "webkit",
+      "phase": "after-missing",
+      "error": "Error: Native HTTP SVG geometry did not reach 20px in 3000ms. Last widths: 0, 20, 20",
+      "durationMs": 3011
+    }
+  ]
+}

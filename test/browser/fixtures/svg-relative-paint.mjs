@@ -112,7 +112,8 @@ function scene(ids) {
 }
 async function ready(uses) {
   const samples = []
-  for (let i = 0; i < 60; i += 1) {
+  const deadline = performance.now() + 3000
+  do {
     const widths = uses.map((use) => {
       try {
         return use.getBBox().width
@@ -122,11 +123,13 @@ async function ready(uses) {
     })
     samples.push(widths)
     if (widths.every((width) => width === 20)) return samples
-    // Resource geometry readiness only; native palette controls below remain independent.
+    // Frame rates vary by engine and display. Keep the resource budget in milliseconds.
     // eslint-disable-next-line no-await-in-loop
     await new Promise((resolve) => requestAnimationFrame(resolve))
-  }
-  throw new Error('Native HTTP SVG control geometry did not load within60RAF')
+  } while (performance.now() < deadline)
+  throw new Error(
+    `Native HTTP SVG geometry did not reach 20px in 3000ms. Last widths: ${samples.at(-1).join(', ')}`,
+  )
 }
 function palette(image, colors, inset = false) {
   if (image.width !== 20 * colors.length || image.height !== 20)
