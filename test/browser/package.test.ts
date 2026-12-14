@@ -2117,7 +2117,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }
       return results
     }, format)
-    expect(result).toHaveLength(11)
+    expect(result).toHaveLength(12)
     expect(
       result.every(
         (item) =>

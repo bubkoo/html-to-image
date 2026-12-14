@@ -11,10 +11,53 @@ export function svgPaintURLTokenServer(request, response) {
     return false
   const variant = url.searchParams.get('variant')
   if (variant === 'fragment-bytes') {
-    response.writeHead(200, {
-      'Content-Type': 'image/svg+xml; charset=utf-8',
-      'Cache-Control': 'no-store',
-    }).end(byteFragmentSprite())
+    response
+      .writeHead(200, {
+        'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Cache-Control': 'no-store',
+      })
+      .end(byteFragmentSprite())
+    return true
+  }
+  if (variant === 'fragment-charset-page') {
+    response
+      .writeHead(200, {
+        'Content-Type': 'text/html; charset=windows-1252',
+        'Cache-Control': 'no-store',
+      })
+      .end(
+        '<!doctype html><body style="margin:0;overflow:hidden">' +
+          '<div id="legacy-fragment-root" style="width:40px;height:20px;background:white">' +
+          '<svg width="40" height="20" style="display:block">' +
+          '<use class="external" href="?variant=fragment-charset-asset#byte-%80"/>' +
+          '<use class="external" x="20" href="?variant=fragment-charset-asset#accent-%C3%A9"/>' +
+          '</svg></div>',
+      )
+    return true
+  }
+  if (variant === 'fragment-charset-asset') {
+    const fragments = [
+      ['byte-\u0080', 'purple'],
+      ['byte-€', 'green'],
+      ['byte-�', 'blue'],
+      ['accent-Ã©', 'orange'],
+      ['accent-é', 'red'],
+    ]
+    response
+      .writeHead(200, {
+        'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Cache-Control': 'no-store',
+      })
+      .end(
+        '<svg xmlns="http://www.w3.org/2000/svg">' +
+          fragments
+            .map(
+              ([id, fill]) =>
+                `<rect id="${id}" width="20" height="20" fill="${fill}"/>`,
+            )
+            .join('') +
+          '</svg>',
+      )
     return true
   }
   if (!['(red)', '(blue)'].includes(variant)) {
