@@ -352,6 +352,19 @@ const retainedInsetCases = {
     optionsStyle: { insetInlineStart: '24px' },
     shift: [24, 0],
   },
+  'retained-mixed-ambiguous-alias': {
+    sourceRules: [
+      '.retained-position{left:24px;right:24px;inset-inline-start:24px;top:16px}',
+    ],
+    shift: [24, 16],
+  },
+  'retained-mixed-changing-flow': {
+    sourceStyle: { writingMode: 'vertical-rl' },
+    sourceRules: [
+      '.retained-position{writing-mode:horizontal-tb!important;left:24px;inset-inline-start:24px;inset-block-start:16px}',
+    ],
+    shift: [24, 16],
+  },
   'retained-mixed-upright-bottom': {
     sourceRules: [
       '.retained-position{left:12px;inset-inline-start:24px;inset-block-start:16px}',

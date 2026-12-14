@@ -101,6 +101,8 @@ test.each([
   'retained-mixed-logical-order',
   'retained-mixed-auto-fallback',
   'retained-mixed-same-value-option',
+  'retained-mixed-ambiguous-alias',
+  'retained-mixed-changing-flow',
   'retained-mixed-upright-bottom',
   'fixed-viewport-start',
   'fixed-viewport-end',

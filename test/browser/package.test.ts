@@ -1867,6 +1867,8 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-retained-mixed-logical-order',
     'positioned-retained-mixed-auto-fallback',
     'positioned-retained-mixed-same-value-option',
+    'positioned-retained-mixed-ambiguous-alias',
+    'positioned-retained-mixed-changing-flow',
     'positioned-retained-mixed-upright-bottom',
     'positioned-fixed-viewport-start',
     'positioned-fixed-viewport-end',
