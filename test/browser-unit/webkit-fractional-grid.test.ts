@@ -177,53 +177,69 @@ test('only an aligned, isolated picture qualifies for the original SVG readback'
 })
 
 test('the source phase measures picture layers in an aligned top-level page', async () => {
-  const page = window.open(
-    'about:blank',
-    `picture-phase-${crypto.randomUUID()}`,
-  ) as (Window & typeof globalThis) | null
+  type Fixture = {
+    createStackedPictureScene(mode: string): Promise<{
+      root: HTMLElement
+      top: HTMLElement
+      ordinary: HTMLElement
+    }>
+  }
+  type Source = typeof import('../../src/webkit-fractional-grid')
+  type LoadModules = (
+    fixture: string,
+    source: string,
+  ) => Promise<[Fixture, Source]>
+  const url = new URL('/test/browser/umd.html', location.href)
+  const page = window.open(url.href, `picture-phase-${crypto.randomUUID()}`) as
+    (Window & typeof globalThis & { loadPicturePhase?: LoadModules }) | null
   if (!page) throw new Error('Failed to open the top-level picture fixture')
 
   try {
-    page.document.open()
-    page.document.write(
-      '<!doctype html><html><head></head><body></body></html>',
-    )
-    page.document.close()
+    await expect
+      .poll(
+        () =>
+          page.location.href === url.href &&
+          page.document.readyState === 'complete',
+        {
+          timeout: 5000,
+          message: 'The top-level picture fixture did not finish loading',
+        },
+      )
+      .toBe(true)
+    page.document.querySelector('#capture')?.remove()
+
     // Instrumented source imported in the popup records its real executions
     // in the coverage map collected by the test runner.
     const coverage = Reflect.get(window, '__VITEST_COVERAGE__')
     if (coverage) Reflect.set(page, '__VITEST_COVERAGE__', coverage)
 
-    type Fixture = {
-      createStackedPictureScene(mode: string): Promise<{
-        root: HTMLElement
-        top: HTMLElement
-        ordinary: HTMLElement
-      }>
-      sourceWebKitImagePhase: typeof import('../../src/webkit-fractional-grid').sourceWebKitImagePhase
-    }
-    const sourceURL = new URL('/src/webkit-fractional-grid.ts', location.origin)
-    const sceneURL = new URL(responsiveFixtureURL, location.origin)
-    const { createStackedPictureScene, sourceWebKitImagePhase } =
-      await new Promise<Fixture>((resolve, reject) => {
-        page.addEventListener(
-          'picture-phase-ready',
-          (event) => resolve((event as CustomEvent<Fixture>).detail),
-          { once: true },
-        )
-        const script = page.document.createElement('script')
-        script.type = 'module'
-        script.textContent = `
-          import { createStackedPictureScene } from ${JSON.stringify(sceneURL.href)}
-          import { sourceWebKitImagePhase } from ${JSON.stringify(sourceURL.href)}
-          dispatchEvent(new CustomEvent('picture-phase-ready', {
-            detail: { createStackedPictureScene, sourceWebKitImagePhase },
-          }))
-        `
-        script.onerror = () =>
-          reject(new Error('Failed to load the picture fixture'))
-        page.document.head.append(script)
-      })
+    // Install the importer synchronously in the loaded top-level realm.
+    const script = page.document.createElement('script')
+    script.textContent =
+      'window.loadPicturePhase = (fixture, source) => Promise.all([import(fixture), import(source)])'
+    page.document.head.append(script)
+    script.remove()
+    const load = page.loadPicturePhase
+    if (!load)
+      throw new Error('Failed to install the top-level picture importer')
+
+    let timer: number | undefined
+    const [{ createStackedPictureScene }, { sourceWebKitImagePhase }] =
+      await Promise.race([
+        load(responsiveFixtureURL, '/src/webkit-fractional-grid.ts').catch(
+          (error) => {
+            throw new Error(
+              `Failed to import the top-level picture modules: ${String(error)}`,
+            )
+          },
+        ),
+        new Promise<never>((_resolve, reject) => {
+          timer = window.setTimeout(
+            () => reject(new Error('The top-level picture imports timed out')),
+            5000,
+          )
+        }),
+      ]).finally(() => window.clearTimeout(timer))
 
     vi.spyOn(page.navigator, 'platform', 'get').mockReturnValue('MacIntel')
     vi.spyOn(page.CSS, 'supports').mockReturnValue(false)
