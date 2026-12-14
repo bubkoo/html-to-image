@@ -10,6 +10,8 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+主线 `d3a5a03` 的 Chromium、Firefox 和 WebKit 通过 3,336 项覆盖率测试、3,216 项源码测试和 1,039 项构建包测试。CodeQL 通过，Codecov 补丁覆盖率为 87.20%，项目覆盖率为 83.98%。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49210002087) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/49210002101) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/d3a5a03c7ffe220d9d20f8b03bc2269287d2e59c)
+
 - #659 在无克隆回调的平坦纯逻辑 inset 规则中，用同名逻辑属性归零旧偏移。横排与 `vertical-rl` 的 `upright` 在三引擎按各自原生坐标出图。18 项 ESM／UMD 对照中，基线 12 项像素失败全部通过。混合物理和逻辑声明继续走已核验的回退。[逻辑属性前后对照](evidence/root659-logical-insets-d3a5a03.json)
 - #504 将背景完全透明的图片层纳入既有实色衬层判据。Mac WebKit DPR2 的 147 个通道差异归零，公开 SVG 和局部读回区域外的像素逐字节一致。衬层缺一列和整层 `opacity` 的对照保持基线输出。[透明叠层回执](evidence/pr504-transparent-top-d3a5a03.json)
 
