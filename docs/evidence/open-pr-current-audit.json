@@ -1062,8 +1062,9 @@
       "prs": [
         451
       ],
-      "condition": "同一公开媒体帧仍不能复现 WebKit 原生的分数圆角和未对齐边缘。尚缺原生裁切与合成次数的可靠信号，或已证明等价的绘制路径。当前组合也待真机复验。",
-      "currentEvidence": "docs/evidence/pr451-native-edges-939be63.json"
+      "condition": "同一公开媒体帧仍不能复现 WebKit 原生的分数圆角和未对齐边缘。尚缺原生裁切与合成次数的可靠信号，或已证明等价的绘制路径。原生无 src 视频海报已复现当前帧边缘，SVG image 的 poster 仍是空白。当前组合也待真机复验。",
+      "currentEvidence": "docs/evidence/pr451-native-edges-939be63.json",
+      "posterImageMode": "docs/evidence/pr451-poster-939be63.json"
     }
   ],
   "candidateExpansion": {

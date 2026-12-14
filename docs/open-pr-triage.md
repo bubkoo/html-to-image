@@ -19,6 +19,10 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #451 用同一未预裁的暂停帧作无 `src` 视频的 `poster`。Mac WebKit 的五组实时页面截图与原生视频逐像素一致，内联 SVG 中的海报也保留同帧。放进导出所用的 SVG image 后，确认加载并解码的画布首读和 457ms 后重读都与空视频一致。同 PNG 的 `img` 正常绘制，仍缺能导出原生媒体边缘的栅格路径。[海报与图像读回对照](evidence/pr451-poster-939be63.json)
+
+`fe57365` 的远端 CI、CodeQL 和 Codecov 均通过。三引擎执行 3,344 项覆盖率测试、3,226 项源码测试和 1,056 项构建包测试，补丁覆盖率 88.63%。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49213305228) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/49213305086) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/fe5736514152cd9decf23edd6868f74ee19dfd97)
+
 - #427／#585 的独立同源 HTTP 图案在 Mac WebKit 27.2 支持仅等待指针事件的多个填充声明和事件列表。五次可信点击、悬停和离开对照各从 1,200 个差异通道归零。独立 SVG 文档能变色，宿主原生像素与按时间触发的蓝色对照保持一致。[事件列表回执](evidence/pr427-webkit-isolated-event-list-fe57365.json)
 - #659 对别名可唯一判定的混合物理／逻辑 inset 按实际 CSSOM 顺序归零旧偏移，保留同值显式设置。三引擎的 18 项构建包像素失败通过。扩展原生对照中 21 组归零，21 组歧义、回调或改轴等回退与基线逐字节一致。[混合声明回执](evidence/root659-mixed-insets-939be63.json)
 - #451 的 Mac WebKit 对齐方角以同一暂停帧复验零差。13.25px 圆角时 Canvas 和 VideoFrame 单次绘制各差 424 通道。分数起点方角去掉重复顶夹后，单次绘制仍差 1,600 通道。五次诊断绘制在这组归零，仍缺原生媒体合成次数或等效路径的可验证判据。[同帧边缘回执](evidence/pr451-native-edges-939be63.json)

@@ -1,0 +1,523 @@
+{
+  "pr": 451,
+  "revision": "939be63879fd587758f9384fcae8eb0b9d701e9a",
+  "engine": "WebKit 27.2 desktop Playwright",
+  "devicePixelRatio": 2,
+  "captureSizePhysicalPixels": [
+    480,
+    340
+  ],
+  "source": {
+    "media": {
+      "path": "grid.mp4",
+      "sha256": "57ac7b62cb3b27981aae094132fd86d3901f8ed0ae573199be91e7272af6f97b",
+      "bytes": 17830
+    },
+    "videoIntrinsicSize": [
+      160,
+      100
+    ],
+    "positionSeconds": 0,
+    "paused": true,
+    "sameSourceFrameRestoredInAllCases": true,
+    "rawPngDataUrlSha256": "64352df728eddbfaebfd49f5e95260e862c78b3405dd4c3bc71ef2f1afa27dfe",
+    "rawPngBytesSha256": "20c5f26ac8b95072d58db8ef6d9631d8be42e15774df63d45e25fca1edf97392"
+  },
+  "method": {
+    "native": "Actual page screenshots. Raw poster and image reuse the unscaled paused frame and the original cover / 83% 19% positioning.",
+    "svgImage": "Actual WebKit SVG image decode and a single Canvas2D draw on a fresh transparent canvas. CSS root is 240 x 170 and physical root is 480 x 340 with XHTML zoom 2.",
+    "inline": "The CSS-sized SVG/foreignObject fixture is inserted in the live page and its original frame pixels are captured with the same screenshot settings.",
+    "connected": "The physical-sized SVG/foreignObject XML is loaded into an attached HTMLImageElement. The first and later Canvas2D samples each draw once on a fresh canvas.",
+    "metric": "Number of differing 8-bit RGBA channels, with the alpha channel count also retained."
+  },
+  "nativeAndDecodedSvg": [
+    {
+      "geometry": {
+        "x": 17,
+        "y": 13,
+        "w": 101.5,
+        "h": 65.5,
+        "radius": 0,
+        "background": "transparent",
+        "name": "aligned-square"
+      },
+      "nativeVideoScreenshotSha256": "5644cacc66d31fba17c1c0ab812c4d57793b69314baa497341e16c741bd84da6",
+      "nativeRawPosterScreenshotSha256": "5644cacc66d31fba17c1c0ab812c4d57793b69314baa497341e16c741bd84da6",
+      "nativeDifferences": {
+        "rawPosterVsvideo": {
+          "rgba": 0,
+          "alpha": 0
+        },
+        "rawImageVsvideo": {
+          "rgba": 72163,
+          "alpha": 0
+        },
+        "fittedPosterVsvideo": {
+          "rgba": 72459,
+          "alpha": 0
+        },
+        "fittedImageVsvideo": {
+          "rgba": 0,
+          "alpha": 0
+        }
+      },
+      "svgImageDifferences": {
+        "css": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 105946,
+            "alpha": 26593
+          },
+          "fittedImageVsempty": {
+            "rgba": 107646,
+            "alpha": 26928
+          }
+        },
+        "physical": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 106026,
+            "alpha": 26593
+          },
+          "fittedImageVsempty": {
+            "rgba": 105946,
+            "alpha": 26593
+          }
+        }
+      }
+    },
+    {
+      "geometry": {
+        "x": 17,
+        "y": 13,
+        "w": 101.5,
+        "h": 65.5,
+        "radius": 13.25,
+        "background": "transparent",
+        "name": "aligned-fractional-radius"
+      },
+      "nativeVideoScreenshotSha256": "f4746cc528d1f1f3d7b17c7358b6526802a83c024ed49e70952c642553b1effd",
+      "nativeRawPosterScreenshotSha256": "f4746cc528d1f1f3d7b17c7358b6526802a83c024ed49e70952c642553b1effd",
+      "nativeDifferences": {
+        "rawPosterVsvideo": {
+          "rgba": 0,
+          "alpha": 0
+        },
+        "rawImageVsvideo": {
+          "rgba": 71351,
+          "alpha": 204
+        },
+        "fittedPosterVsvideo": {
+          "rgba": 72185,
+          "alpha": 0
+        },
+        "fittedImageVsvideo": {
+          "rgba": 32047,
+          "alpha": 204
+        }
+      },
+      "svgImageDifferences": {
+        "css": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 104188,
+            "alpha": 26152
+          },
+          "fittedImageVsempty": {
+            "rgba": 105589,
+            "alpha": 26412
+          }
+        },
+        "physical": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 103974,
+            "alpha": 26077
+          },
+          "fittedImageVsempty": {
+            "rgba": 103901,
+            "alpha": 26077
+          }
+        }
+      }
+    },
+    {
+      "geometry": {
+        "x": 17.25,
+        "y": 13.75,
+        "w": 101.5,
+        "h": 65.5,
+        "radius": 0,
+        "background": "transparent",
+        "name": "fractional-origin-square"
+      },
+      "nativeVideoScreenshotSha256": "be0a39889dd68eeaf08a9ed68dded41fa64de5a7b701efcab21b181850b8c30b",
+      "nativeRawPosterScreenshotSha256": "be0a39889dd68eeaf08a9ed68dded41fa64de5a7b701efcab21b181850b8c30b",
+      "nativeDifferences": {
+        "rawPosterVsvideo": {
+          "rgba": 0,
+          "alpha": 0
+        },
+        "rawImageVsvideo": {
+          "rgba": 71737,
+          "alpha": 668
+        },
+        "fittedPosterVsvideo": {
+          "rgba": 76455,
+          "alpha": 132
+        },
+        "fittedImageVsvideo": {
+          "rgba": 77301,
+          "alpha": 668
+        }
+      },
+      "svgImageDifferences": {
+        "css": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 105998,
+            "alpha": 26520
+          },
+          "fittedImageVsempty": {
+            "rgba": 106014,
+            "alpha": 26520
+          }
+        },
+        "physical": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 106552,
+            "alpha": 26724
+          },
+          "fittedImageVsempty": {
+            "rgba": 105946,
+            "alpha": 26593
+          }
+        }
+      }
+    },
+    {
+      "geometry": {
+        "x": 17.25,
+        "y": 13.75,
+        "w": 101.5,
+        "h": 65.5,
+        "radius": 13.25,
+        "background": "transparent",
+        "name": "fractional-origin-radius"
+      },
+      "nativeVideoScreenshotSha256": "ff6c4370275655e43a24523abae47a49025aa70e0d3297da4e192f8bc884485e",
+      "nativeRawPosterScreenshotSha256": "ff6c4370275655e43a24523abae47a49025aa70e0d3297da4e192f8bc884485e",
+      "nativeDifferences": {
+        "rawPosterVsvideo": {
+          "rgba": 0,
+          "alpha": 0
+        },
+        "rawImageVsvideo": {
+          "rgba": 69254,
+          "alpha": 430
+        },
+        "fittedPosterVsvideo": {
+          "rgba": 74173,
+          "alpha": 0
+        },
+        "fittedImageVsvideo": {
+          "rgba": 74766,
+          "alpha": 430
+        }
+      },
+      "svgImageDifferences": {
+        "css": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 103947,
+            "alpha": 26004
+          },
+          "fittedImageVsempty": {
+            "rgba": 103962,
+            "alpha": 26004
+          }
+        },
+        "physical": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 103981,
+            "alpha": 26077
+          },
+          "fittedImageVsempty": {
+            "rgba": 103901,
+            "alpha": 26077
+          }
+        }
+      }
+    },
+    {
+      "geometry": {
+        "x": 17,
+        "y": 13,
+        "w": 101.5,
+        "h": 65.5,
+        "radius": 13.25,
+        "background": "#258dd5",
+        "name": "aligned-fractional-radius-colored-root"
+      },
+      "nativeVideoScreenshotSha256": "7135b57d4e019afc2ece7a6fbd68bd80811b0b1ce60cf70f4b99ea99de66d85f",
+      "nativeRawPosterScreenshotSha256": "7135b57d4e019afc2ece7a6fbd68bd80811b0b1ce60cf70f4b99ea99de66d85f",
+      "nativeDifferences": {
+        "rawPosterVsvideo": {
+          "rgba": 0,
+          "alpha": 0
+        },
+        "rawImageVsvideo": {
+          "rgba": 71237,
+          "alpha": 0
+        },
+        "fittedPosterVsvideo": {
+          "rgba": 72185,
+          "alpha": 0
+        },
+        "fittedImageVsvideo": {
+          "rgba": 32097,
+          "alpha": 0
+        }
+      },
+      "svgImageDifferences": {
+        "css": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 78239,
+            "alpha": 0
+          },
+          "fittedImageVsempty": {
+            "rgba": 78998,
+            "alpha": 0
+          }
+        },
+        "physical": {
+          "rawPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "fittedPosterVsempty": {
+            "rgba": 0,
+            "alpha": 0
+          },
+          "rawPosterVsrawImage": {
+            "rgba": 78018,
+            "alpha": 0
+          },
+          "fittedImageVsempty": {
+            "rgba": 78016,
+            "alpha": 0
+          }
+        }
+      }
+    }
+  ],
+  "inlineAndConnectedSvgImage": {
+    "geometry": {
+      "x": 17.25,
+      "y": 13.75,
+      "w": 101.5,
+      "h": 65.5,
+      "radius": 13.25,
+      "background": "transparent",
+      "name": "fractional-origin-radius"
+    },
+    "nativeVideoScreenshotSha256": "ff6c4370275655e43a24523abae47a49025aa70e0d3297da4e192f8bc884485e",
+    "nativeInlinePosterScreenshotSha256": "ff6c4370275655e43a24523abae47a49025aa70e0d3297da4e192f8bc884485e",
+    "connectedImageReadbacks": {
+      "rawPoster": {
+        "initial": {
+          "loaded": true,
+          "decodeCompleted": true,
+          "complete": true,
+          "intrinsic": [
+            480,
+            340
+          ],
+          "connected": true
+        },
+        "later": {
+          "differingRGBA": 0,
+          "elapsedMs": 457,
+          "sameImageStillAttached": true,
+          "complete": true
+        },
+        "nativeScreenshotStable": true
+      },
+      "rawImage": {
+        "initial": {
+          "loaded": true,
+          "decodeCompleted": true,
+          "complete": true,
+          "intrinsic": [
+            480,
+            340
+          ],
+          "connected": true
+        },
+        "later": {
+          "differingRGBA": 0,
+          "elapsedMs": 453,
+          "sameImageStillAttached": true,
+          "complete": true
+        },
+        "nativeScreenshotStable": true
+      },
+      "empty": {
+        "initial": {
+          "loaded": true,
+          "decodeCompleted": true,
+          "complete": true,
+          "intrinsic": [
+            480,
+            340
+          ],
+          "connected": true
+        },
+        "later": {
+          "differingRGBA": 0,
+          "elapsedMs": 453,
+          "sameImageStillAttached": true,
+          "complete": true
+        },
+        "nativeScreenshotStable": true
+      }
+    },
+    "nativeDifferences": {
+      "inlineRawPosterVsvideo": {
+        "rgba": 0,
+        "alpha": 0
+      },
+      "inlineRawPosterVsrawPoster": {
+        "rgba": 0,
+        "alpha": 0
+      },
+      "inlineRawImageVsrawImage": {
+        "rgba": 0,
+        "alpha": 0
+      },
+      "connectedRasterRawPosterVsconnectedRasterEmpty": {
+        "rgba": 0,
+        "alpha": 0
+      },
+      "connectedRasterRawPosterLaterVsconnectedRasterRawPoster": {
+        "rgba": 0,
+        "alpha": 0
+      },
+      "connectedRasterRawImageLaterVsconnectedRasterRawImage": {
+        "rgba": 0,
+        "alpha": 0
+      },
+      "connectedRasterEmptyLaterVsconnectedRasterEmpty": {
+        "rgba": 0,
+        "alpha": 0
+      },
+      "connectedRasterRawImageVsconnectedRasterEmpty": {
+        "rgba": 413360,
+        "alpha": 103644
+      }
+    }
+  },
+  "result": "A src-less video poster reproduces all five native WebKit screenshots. In the tested foreignObject SVG image modes it produces the same bitmap as an empty video, even after load, decode and a later read. Live inline SVG and an XHTML img using the same PNG are positive controls.",
+  "setupRetry": "The first supplemental launch timed out preparing the paused source before captures. The archived supplemental receipt used an 8 s setup deadline and verified the same source-frame hash.",
+  "rawEvidence": {
+    "mainReceipt": {
+      "path": "receipt.json",
+      "sha256": "7dec5f0adaf59c6ab92493b3f017aac9add7a9161e9d5a707bb0017daa243b5f",
+      "bytes": 806500
+    },
+    "liveAndConnectedReceipt": {
+      "path": "live-check-receipt.json",
+      "sha256": "f6ccc0d2a6277950e700150d60bf671b3cffa513f98c5c8555ee9312303f9882",
+      "bytes": 54432
+    },
+    "connectedSvgXml": {
+      "rawPoster": {
+        "path": "live-check-rawPoster-physical.svg",
+        "sha256": "80d4f669e582fe12ae2bc59c3e968eca74f12e0b0ed0e8dfc20bd40747244600",
+        "bytes": 35234
+      },
+      "rawImage": {
+        "path": "live-check-rawImage-physical.svg",
+        "sha256": "8e208c5a695ebafffd07fb99dc9ab1ad8a06c5d61cc526d9c08a8523f8583cd7",
+        "bytes": 35209
+      },
+      "empty": {
+        "path": "live-check-empty-physical.svg",
+        "sha256": "727088bccb0d95d4853ae81bfcf502e7c0bf016fdde182feee394b4021e0dc3e",
+        "bytes": 517
+      }
+    },
+    "archive": {
+      "path": "pr451-poster-939be63-raw.tar.gz",
+      "sha256": "ed7ab33cd3964561917fb1d586bc87600f105ce20e6bb231cb4a2fdfc60be26f",
+      "bytes": 4091902,
+      "entries": 98
+    }
+  }
+}
