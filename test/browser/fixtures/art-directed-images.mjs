@@ -10,6 +10,16 @@ export const artDirectedImageModes = [
   'selected-error',
   'image-error-hook',
   'non-unit-density',
+  '2x-scale-down',
+  '2x-srcset-only',
+  '2x-selected-resource',
+  '2x-selected-error',
+  '2x-ambiguous-url',
+  '2x-candidate-list',
+  '2x-clone-node-source',
+  '2x-image-error-hook',
+  '1.5x-none',
+  '3x-none',
   'width-none',
   'width-scale-down',
   'width-srcset-only',
@@ -31,33 +41,60 @@ const colors = {
   white: [255, 255, 255, 255],
 }
 
-function swatch(name, density) {
+function swatch(name, density, mark = true) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = intrinsicSize * density
   const context = canvas.getContext('2d')
   context.fillStyle = name
   context.fillRect(0, 0, canvas.width, canvas.height)
-  if (name === 'blue') {
+  if (name === 'blue' && mark) {
     context.fillStyle = '#0017ff'
     context.fillRect(0, 0, density, density)
   }
   return canvas.toDataURL()
 }
 
-export async function checkArtDirectedImage({ createRenderer }, mode) {
+async function screenshotPixels(png) {
+  const image = new Image()
+  image.src = 'data:image/png;base64,' + png
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const context = canvas.getContext('2d')
+  context.drawImage(image, 0, 0)
+  return context.getImageData(0, 0, canvas.width, canvas.height)
+}
+
+export async function checkArtDirectedImage(
+  { createRenderer },
+  mode,
+  readNative,
+) {
   const widthBased = mode.startsWith('width-')
-  const behavior = widthBased ? mode.slice(6) : mode
-  const density = behavior === 'non-unit-density' ? 2 : 1
-  const ambiguous = behavior === 'ambiguous-url'
+  const densityMode = /^(\d+(?:\.\d+)?)x-(.+)$/.exec(mode)
+  const behavior = widthBased ? mode.slice(6) : (densityMode?.[2] ?? mode)
+  const explicitDensity = Boolean(densityMode) || mode === 'non-unit-density'
+  const density = Number(
+    densityMode?.[1] ?? (behavior === 'non-unit-density' ? 2 : 1),
+  )
+  const ambiguousWidth = widthBased && behavior === 'ambiguous-url'
+  const ambiguousDensity = explicitDensity && behavior === 'ambiguous-url'
+  const candidateList = behavior === 'candidate-list'
   const srcsetOnly = behavior === 'srcset-only'
   const scaleDown = behavior === 'scale-down'
+  const compareNative = explicitDensity && (scaleDown || density !== 2)
   const descriptor = widthBased
     ? ` ${intrinsicSize * density}w`
-    : scaleDown
+    : scaleDown && !explicitDensity
       ? ''
       : ` ${density}x`
   const fallback = swatch('red', 1)
-  const wide = swatch(ambiguous ? 'magenta' : 'blue', density)
+  const wide = swatch(
+    ambiguousWidth ? 'magenta' : 'blue',
+    density,
+    !compareNative,
+  )
   const narrow = swatch('lime', density)
   const authored = swatch('magenta', 1)
   const resource = ['selected-resource', 'selected-error'].includes(behavior)
@@ -65,6 +102,7 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
     : undefined
   const selected = resource ? URL.createObjectURL(resource) : wide
   const root = document.createElement('div')
+  if (compareNative) root.id = 'art-directed-' + mode.replace('.', '-')
   root.style.cssText = `width:${size}px;height:${size}px;background:white`
   const picture = document.createElement('picture')
   const wideSource = document.createElement('source')
@@ -74,10 +112,10 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
     wideSource.srcset = `${swatch('red', 0.5)} 10w, ${wideSource.srcset}`
   const narrowSource = document.createElement('source')
   narrowSource.media = '(max-width: 100px)'
-  narrowSource.srcset = (ambiguous ? selected : narrow) + descriptor
+  narrowSource.srcset = (ambiguousWidth ? selected : narrow) + descriptor
   if (widthBased) {
     wideSource.sizes = `${intrinsicSize}px`
-    narrowSource.sizes = `${ambiguous ? intrinsicSize / 2 : intrinsicSize}px`
+    narrowSource.sizes = `${ambiguousWidth ? intrinsicSize / 2 : intrinsicSize}px`
   }
   const image = document.createElement('img')
   image.style.cssText = `width:${size}px;height:${size}px;display:block;background:white;object-fit:${scaleDown ? 'scale-down' : 'none'}`
@@ -96,6 +134,14 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
     root.append(image)
   } else {
     picture.append(wideSource, narrowSource, image)
+    if (ambiguousDensity || candidateList) {
+      const inactive = document.createElement('source')
+      inactive.media = 'not all'
+      inactive.srcset = ambiguousDensity
+        ? `${selected} 1x`
+        : `${fallback} 1x, ${authored} 3x`
+      picture.insertBefore(inactive, image)
+    }
     root.append(picture)
   }
   if (behavior === 'image-error-hook') {
@@ -161,6 +207,9 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
         'Native art direction selected the wrong image or density',
       )
     const original = root.outerHTML
+    const native = compareNative
+      ? await screenshotPixels(await readNative(root.id))
+      : undefined
     const authoredChange =
       behavior.startsWith('clone-') || behavior === 'image-error-hook'
     const unchanged = () =>
@@ -185,51 +234,70 @@ export async function checkArtDirectedImage({ createRenderer }, mode) {
       if (behavior === 'selected-error')
         throw new Error('Capture accepted an invalid selected art direction')
       const { width, height, data } = await capture.toImageData()
+      const usePinnedDensity =
+        explicitDensity &&
+        !authoredChange &&
+        !ambiguousDensity &&
+        !candidateList
       const expected =
-        changesSizes || density !== 1
+        changesSizes ||
+        ambiguousDensity ||
+        candidateList ||
+        (widthBased && density !== 1)
           ? 'lime'
-          : authoredChange || ambiguous
+          : authoredChange || ambiguousWidth
             ? 'magenta'
             : 'blue'
-      const edge = changesSizes || ambiguous ? 25 : 20
-      if (
-        width !== size ||
-        height !== size ||
-        !data.every((channel, index) => {
-          const x = Math.floor(index / 4) % size
-          const y = Math.floor(index / 4 / size)
-          if (x < edge || x >= size - edge || y < edge || y >= size - edge)
-            return channel === colors.white[index % 4]
-          const pixel =
-            expected === 'blue' && x === 20 && y === 20
-              ? [0, 23, 255, 255]
-              : colors[expected]
-          return channel === pixel[index % 4]
-        })
-      )
+      const edge = changesSizes || ambiguousWidth ? 25 : 20
+      const mismatch = data.findIndex((channel, index) => {
+        if (native) return channel !== native.data[index]
+        const x = Math.floor(index / 4) % size
+        const y = Math.floor(index / 4 / size)
+        if (x < edge || x >= size - edge || y < edge || y >= size - edge)
+          return channel !== colors.white[index % 4]
+        const pixel =
+          expected === 'blue' && x === 20 && y === 20
+            ? [0, 23, 255, 255]
+            : colors[expected]
+        return channel !== pixel[index % 4]
+      })
+      if (width !== size || height !== size || mismatch !== -1) {
+        const pixel = Math.floor(mismatch / 4)
         throw new Error(
-          `${mode} did not preserve the ${expected} art direction and image box`,
+          `${mode} did not preserve the ${expected} art direction and image box. First differing pixel at ${pixel % size}, ${Math.floor(pixel / size)}: ${data.slice(4 * pixel, 4 * pixel + 4)}`,
         )
+      }
       const svg = await capture.toSvg()
       const xml = new DOMParser().parseFromString(
         decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
         'image/svg+xml',
       )
       const copied = xml.querySelector('img')
+      const copiedSource = xml.querySelector('source')
+      const hasOtherSources = Array.from(xml.querySelectorAll('source')).some(
+        (source) => source !== copiedSource && source.getAttribute('srcset'),
+      )
       if (
         !copied ||
         copied.getAttribute('srcset') ||
+        (usePinnedDensity &&
+          (copied.hasAttribute('src') ||
+            copiedSource?.getAttribute('srcset') !== `${wide} ${density}x` ||
+            copiedSource.hasAttribute('media') ||
+            hasOtherSources)) ||
+        ((ambiguousDensity || candidateList) &&
+          (copiedSource?.getAttribute('media') !== wideSource.media ||
+            !hasOtherSources)) ||
         (!authoredChange &&
-          !ambiguous &&
+          !ambiguousWidth &&
           density === 1 &&
           (copied.getAttribute('src') !== wide ||
-            Array.from(xml.querySelectorAll('source')).some((source) =>
-              source.getAttribute('srcset'),
-            ))) ||
+            copiedSource?.getAttribute('srcset') ||
+            hasOtherSources)) ||
         (authoredChange &&
           !changesSizes &&
-          xml.querySelector('source')?.getAttribute('srcset') !== authored) ||
-        ((changesSizes || ambiguous) &&
+          copiedSource?.getAttribute('srcset') !== authored) ||
+        ((changesSizes || ambiguousWidth) &&
           xml.querySelector('source + source')?.getAttribute('sizes') !==
             '10px')
       )

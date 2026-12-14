@@ -1549,27 +1549,32 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     await page.goto('/test/browser/umd.html')
     if (format === 'UMD')
       await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('readArtDirectionNative', async (id: string) =>
+      (
+        await page.locator('#' + id).screenshot({ scale: 'css' })
+      ).toString('base64'),
+    )
     const results = await page.evaluate(async (build) => {
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        readArtDirectionNative: (id: string) => Promise<string>
+      }
       const endpoint = '/es/index.js'
       const api =
         build === 'ESM'
           ? await import(/* @vite-ignore */ endpoint)
-          : (
-              window as typeof window & {
-                htmlToImage: typeof import('../../src')
-              }
-            ).htmlToImage
+          : browser.htmlToImage
       const fixtureURL = '/test/browser/fixtures/art-directed-images.mjs'
       const { checkArtDirectedImage, artDirectedImageModes } = await import(
         /* @vite-ignore */ fixtureURL
       )
       return Promise.all(
         artDirectedImageModes.map((mode: string) =>
-          checkArtDirectedImage(api, mode),
+          checkArtDirectedImage(api, mode, browser.readArtDirectionNative),
         ),
       )
     }, format)
-    expect(results).toHaveLength(20)
+    expect(results).toHaveLength(30)
     expect(results.every(Boolean)).toBe(true)
   })
 })

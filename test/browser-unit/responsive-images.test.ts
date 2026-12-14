@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { commands } from 'vitest/browser'
 import * as api from '../../src'
 
 const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
@@ -44,6 +45,16 @@ test.each([
   'selected-error',
   'image-error-hook',
   'non-unit-density',
+  '2x-scale-down',
+  '2x-srcset-only',
+  '2x-selected-resource',
+  '2x-selected-error',
+  '2x-ambiguous-url',
+  '2x-candidate-list',
+  '2x-clone-node-source',
+  '2x-image-error-hook',
+  '1.5x-none',
+  '3x-none',
   'width-none',
   'width-scale-down',
   'width-srcset-only',
@@ -57,7 +68,11 @@ test.each([
   const { checkArtDirectedImage } = await import(
     /* @vite-ignore */ artDirectionURL
   )
-  expect(await checkArtDirectedImage(api, mode)).toBe(true)
+  expect(
+    await checkArtDirectedImage(api, mode, (id: string) =>
+      commands.screenshotScrollSource('#' + id),
+    ),
+  ).toBe(true)
 })
 
 test('retains intrinsic size when the browser recovers a width candidate after a leading comma', async () => {

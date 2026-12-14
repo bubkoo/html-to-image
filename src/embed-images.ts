@@ -171,9 +171,16 @@ async function embedStyleRules(
   }
 }
 
+type PictureDensityCandidate = { sourceIndex: number; descriptor: string }
+
 const responsiveImages = new WeakMap<
   HTMLImageElement,
-  { url: string; inputs: string; unitDensity: boolean }
+  {
+    url: string
+    inputs: string
+    unitDensity: boolean
+    densityCandidate?: PictureDensityCandidate
+  }
 >()
 
 function pictureSources(image: HTMLImageElement) {
@@ -220,6 +227,16 @@ function responsiveInputs(
   ])
 }
 
+const singleDensityCandidate =
+  /^(\S+)(?:[\t\n\f\r ]+((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)x)?$/
+
+function responsiveSrcset(candidate: HTMLImageElement | HTMLSourceElement) {
+  return readDOMProperty(candidate, 'srcset').replace(
+    /^[\t\n\f\r ]+|[\t\n\f\r ]+$/g,
+    '',
+  )
+}
+
 function matchesUnitDensityWidthCandidate(
   candidate: HTMLImageElement | HTMLSourceElement,
   srcset: string,
@@ -261,12 +278,10 @@ function hasUnitDensitySelection(
   const candidates = [image, ...sources]
   for (let index = 0; index < candidates.length; index += 1) {
     const candidate = candidates[index]
-    const srcset = readDOMProperty(candidate, 'srcset').replace(
-      /^[\t\n\f\r ]+|[\t\n\f\r ]+$/g,
-      '',
-    )
+    const srcset = responsiveSrcset(candidate)
     if (!srcset) continue
-    const token = /^(\S+)(?:[\t\n\f\r ]+1(?:\.0+)?x)?$/.exec(srcset)
+    const token = singleDensityCandidate.exec(srcset)
+    if (token?.[2] && !/^1(?:\.0+)?$/.test(token[2])) return false
     try {
       const match = token
         ? new URL(token[1], readDOMProperty(candidate, 'baseURI')).href ===
@@ -281,6 +296,41 @@ function hasUnitDensitySelection(
   return matches
 }
 
+function findPictureDensityCandidate(
+  image: HTMLImageElement,
+  sources: HTMLSourceElement[],
+  selected: string,
+) {
+  if (
+    !readDOMProperty(image, 'complete') ||
+    readDOMProperty(image, 'src') === selected ||
+    responsiveSrcset(image)
+  )
+    return undefined
+
+  let candidate: PictureDensityCandidate | undefined
+  for (let index = 0; index < sources.length; index += 1) {
+    const source = sources[index]
+    const token = singleDensityCandidate.exec(responsiveSrcset(source))
+    if (!token || token[1].startsWith(',') || token[1].endsWith(','))
+      return undefined
+    const density = Number(token[2] ?? 1)
+    if (!Number.isFinite(density) || density <= 0) return undefined
+    try {
+      if (
+        new URL(token[1], readDOMProperty(source, 'baseURI')).href !== selected
+      )
+        continue
+    } catch {
+      return undefined
+    }
+    // A URL shared with another candidate cannot identify the active source.
+    if (density === 1 || candidate) return undefined
+    candidate = { sourceIndex: index, descriptor: `${token[2]}x` }
+  }
+  return candidate
+}
+
 export function rememberResponsiveImage(
   source: HTMLImageElement,
   copy: HTMLImageElement,
@@ -293,25 +343,33 @@ export function rememberResponsiveImage(
   // Save that choice before the clone hooks run.
   const url = readDOMProperty(source, 'currentSrc')
   if (!url) return
+  const unitDensity = hasUnitDensitySelection(source, sources, url)
   responsiveImages.set(copy, {
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
-    unitDensity: hasUnitDensitySelection(source, sources, url),
+    unitDensity,
+    densityCandidate:
+      !unitDensity && !isRoot && sources.length
+        ? findPictureDensityCandidate(source, sources, url)
+        : undefined,
   })
 }
 
 const pixelSize = /^\d+(?:\.\d+)?px$/
 
-function hasFixedImageBox(image: HTMLImageElement, unitDensity: boolean) {
+function hasFixedImageBox(
+  image: HTMLImageElement,
+  fit: string,
+  preservesIntrinsicSize: boolean,
+) {
   const value = readDOMMethod(
     readDOMProperty(image, 'style'),
     'getPropertyValue',
   )
   const animation = value('animation-name')
-  const fit = value('object-fit')
   if (
     (!['fill', 'contain', 'cover'].includes(fit) &&
-      !(unitDensity && ['none', 'scale-down'].includes(fit))) ||
+      !(preservesIntrinsicSize && ['none', 'scale-down'].includes(fit))) ||
     value('all') ||
     (animation && animation !== 'none') ||
     ['width', 'height'].some((name) => !pixelSize.test(value(name))) ||
@@ -338,7 +396,7 @@ function hasFixedImageBox(image: HTMLImageElement, unitDensity: boolean) {
   // In ordinary flow, the copied pixel dimensions determine the box.
   // Contain and cover fit the selected bitmap by its aspect ratio, which
   // survives the switch to a single embedded image. None and scale-down also
-  // need intrinsic sizing, which a single embedded 1x bitmap retains.
+  // need the selected candidate's intrinsic size.
   let parent = readDOMProperty(image, 'parentElement')
   while (parent) {
     const style = readDOMProperty(parent, 'style')
@@ -361,11 +419,15 @@ function selectedImage(
   const { root } = context
   // An asynchronous recovery callback can restyle sibling images after their
   // resources were embedded, including changing object-fit.
-  if (
-    !root ||
-    options.onImageErrorHandler ||
-    !hasFixedImageBox(image, snapshot.unitDensity)
-  )
+  if (!root || options.onImageErrorHandler) return
+  const fit = readDOMMethod(
+    readDOMProperty(image, 'style'),
+    'getPropertyValue',
+  )('object-fit')
+  const densityCandidate = ['none', 'scale-down'].includes(fit)
+    ? snapshot.densityCandidate
+    : undefined
+  if (!hasFixedImageBox(image, fit, snapshot.unitDensity || !!densityCandidate))
     return
   // The copy is inert. A stylesheet in the snapshot can override the copied
   // box or object-fit when the browser paints the SVG.
@@ -383,7 +445,14 @@ function selectedImage(
   // A filter or clone transform may change the resource inputs. Keep those
   // changes by using the ordinary embedding path for the transformed image.
   if (!sources || snapshot.inputs !== responsiveInputs(image, sources)) return
-  return { url: snapshot.url, sources }
+  return {
+    url: snapshot.url,
+    sources,
+    density: densityCandidate && {
+      source: sources[densityCandidate.sourceIndex],
+      descriptor: densityCandidate.descriptor,
+    },
+  }
 }
 
 async function embedImageNode(
@@ -453,6 +522,14 @@ async function embedImageNode(
       return
     }
     throw error
+  }
+  if (image && selection?.density) {
+    const { source, descriptor } = selection.density
+    // The active picture source carries the density descriptor, so the
+    // exported image uses the selected candidate's intrinsic size.
+    readDOMMethod(source, 'removeAttribute')('media')
+    writeDOMProperty(source, 'srcset', `${dataURL} ${descriptor}`)
+    readDOMMethod(image, 'removeAttribute')('src')
   }
   if (!image) {
     readDOMMethod(clonedNode, 'setAttribute')('href', dataURL)
