@@ -19,6 +19,9 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #504 的普通 `img` 现保留已选资源的密度描述符。三引擎中，两种显式密度用例及一组隐式 1x 用例从无法导出恢复到原生像素零差。固定 `sizes=10px` 的真实 HTTP 候选从 800 个通道差异归零，导出仅请求一次选中的资源。iPhone 已复验三组密度用例和两个回退对照。自动尺寸的分数内在宽度仍待验证。[选图、构建包和真机回执](evidence/srcset-and-retained-root-a535519.json)
+- #659 的平坦混合定位声明现在也支持克隆回调。只改颜色会去掉原有 24px 横向和 16px 纵向偏移，显式写回 24px 或写入 9px 会保留作者指定的横向偏移。三引擎和 iPhone 的对应原生对照均为零差。回调改书写方向的对照仍保留回退结果。[混合定位与原生回执](evidence/srcset-and-retained-root-a535519.json)
+
 `8fbaf0e` 的 Chromium、Firefox、WebKit 通过 3,366 项覆盖率测试、3,248 项源码测试和 1,093 项构建包测试。CodeQL 通过，Codecov 补丁覆盖率为 90.19%。同一 UMD 在 USB iPhone Safari 27.2 上通过内阴影及七组逻辑和混合 inset 的原生像素对照。三项选图对照同时记录了旧版回退和作者选图行为。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49217907503) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/49217907364) · [Codecov](https://app.codecov.io/gh/bubkoo/html-to-image/commit/8fbaf0e2966a18b39cf00e03ee742a19afefdebb) · [真机回执](evidence/iphone-master-8fbaf0e.json)
 
 - #451 的 Mac WebKit 流视频测试先确认连续两张原生截图逐像素一致，再导出。原先的 7,493 个颜色通道差异可由两张先后原生截图复现。刻意提前读取时旧测试 7/12 失败，修正后 12/12 都与稳定原生帧零差。[原生帧回执](evidence/pr451-stream-native-reference-3dddddc.json)

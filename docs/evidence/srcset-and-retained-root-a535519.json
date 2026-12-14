@@ -1,0 +1,608 @@
+{
+  "baseline": {
+    "commit": "a535519b3bd7a243f41446e51b10c1ffa9be1bf0",
+    "umdSHA256": "7d81222c3ad0374212cfc68b16bfe4b80cfae14ddabf4196ff652ef4ab17d8c2"
+  },
+  "candidate": {
+    "imageCommit": "3d2dacdbcb54839ac925af2806e6cc7b4726cb42",
+    "insetCommit": "8059f64eb924079af15b48cadfffd3ced2d7c99b",
+    "sourceTree": "ba96d9a7faaf72a43cc6a5fd940d8cdec04c3d40",
+    "umdSHA256": "da0e28d6d4f55478ec02f2859d51140e312928cb59ccedf89cd9e41ef6e3fe3f",
+    "isolatedInsetUmdSHA256": "b232e89a84cae2e8ab28b1346c288b51ebc39b64c622f8861014f7c97adf630a"
+  },
+  "standaloneImage": {
+    "pullRequest": 504,
+    "issues": [
+      350,
+      480
+    ],
+    "scope": "A fixed image box, object-fit none or scale-down, a loaded URL with unambiguous srcset density, or a width descriptor with a fixed pixel sizes value. Use the normal resource loader and freeze the chosen descriptor in the snapshot.",
+    "nativeReference": "Browser screenshot of the live image in a fixed box at DPR1. The real HTTP 20w candidate uses sizes=10px and the normal resource loader with one marked capture request. Author edits and a URL present at two densities intentionally produce the same fallback pixels as stock.",
+    "desktop": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "nativeDifferentChannelsOrError": [
+          {
+            "case": "density-root",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "density-list",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "fixed-width",
+            "before": 800,
+            "after": 0
+          },
+          {
+            "case": "implicit-density",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "author",
+            "before": 800,
+            "after": 800
+          },
+          {
+            "case": "ambiguous",
+            "before": 3200,
+            "after": 3200
+          }
+        ]
+      },
+      {
+        "engine": "firefox",
+        "version": "157.0",
+        "nativeDifferentChannelsOrError": [
+          {
+            "case": "density-root",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "density-list",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "fixed-width",
+            "before": 800,
+            "after": 0
+          },
+          {
+            "case": "implicit-density",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "author",
+            "before": 800,
+            "after": 800
+          },
+          {
+            "case": "ambiguous",
+            "before": 3200,
+            "after": 3200
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "nativeDifferentChannelsOrError": [
+          {
+            "case": "density-root",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "density-list",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "fixed-width",
+            "before": 800,
+            "after": 0
+          },
+          {
+            "case": "implicit-density",
+            "before": "Image could not be loaded",
+            "after": 0
+          },
+          {
+            "case": "author",
+            "before": 800,
+            "after": 800
+          },
+          {
+            "case": "ambiguous",
+            "before": 3200,
+            "after": 3200
+          }
+        ]
+      }
+    ],
+    "remaining": "Native compositing at fractional coordinates and automatic slot density with object-fit none remain open. The original Next.js/Firebase application and #480 response bytes are unavailable in the issue reports. The HTTP case was exercised on desktop."
+  },
+  "retainedInsets": {
+    "issue": 659,
+    "scope": "Flat mixed physical and logical declarations qualified by existing writing-flow and alias checks. Clear copied inset declarations before clone hooks so that authored writes, including the same value, participate in the final cascade.",
+    "nativeReference": "Rendered root with independently authored expected physical positioning and a common opaque matte. Source geometry, markup and native pixels were checked before and after capture.",
+    "desktop": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "nativeDifferentChannels": [
+          {
+            "case": "mixed-color",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-color-node",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-color-plugin",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-same-physical",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 11859,
+            "after": 0
+          },
+          {
+            "case": "mixed-same-logical",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 11859,
+            "after": 0
+          },
+          {
+            "case": "mixed-new-logical",
+            "expectedShiftCss": [
+              9,
+              0
+            ],
+            "before": 12579,
+            "after": 0
+          },
+          {
+            "case": "mixed-hook-flow-control",
+            "expectedShiftCss": [
+              24,
+              16
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "logical-color-fallback",
+            "expectedShiftCss": [
+              24,
+              16
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "physical-color-control",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "physical-same-control",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 0,
+            "after": 0
+          }
+        ]
+      },
+      {
+        "engine": "firefox",
+        "version": "157.0",
+        "nativeDifferentChannels": [
+          {
+            "case": "mixed-color",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-color-node",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-color-plugin",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-same-physical",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 11859,
+            "after": 0
+          },
+          {
+            "case": "mixed-same-logical",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 11859,
+            "after": 0
+          },
+          {
+            "case": "mixed-new-logical",
+            "expectedShiftCss": [
+              9,
+              0
+            ],
+            "before": 12579,
+            "after": 0
+          },
+          {
+            "case": "mixed-hook-flow-control",
+            "expectedShiftCss": [
+              24,
+              16
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "logical-color-fallback",
+            "expectedShiftCss": [
+              24,
+              16
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "physical-color-control",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "physical-same-control",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 0,
+            "after": 0
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "nativeDifferentChannels": [
+          {
+            "case": "mixed-color",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-color-node",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-color-plugin",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 20205,
+            "after": 0
+          },
+          {
+            "case": "mixed-same-physical",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 11859,
+            "after": 0
+          },
+          {
+            "case": "mixed-same-logical",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 11859,
+            "after": 0
+          },
+          {
+            "case": "mixed-new-logical",
+            "expectedShiftCss": [
+              9,
+              0
+            ],
+            "before": 12579,
+            "after": 0
+          },
+          {
+            "case": "mixed-hook-flow-control",
+            "expectedShiftCss": [
+              24,
+              16
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "logical-color-fallback",
+            "expectedShiftCss": [
+              24,
+              16
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "physical-color-control",
+            "expectedShiftCss": [
+              0,
+              0
+            ],
+            "before": 0,
+            "after": 0
+          },
+          {
+            "case": "physical-same-control",
+            "expectedShiftCss": [
+              24,
+              0
+            ],
+            "before": 0,
+            "after": 0
+          }
+        ]
+      }
+    ],
+    "remaining": "Hook edits that change writing flow use the existing fallback. Logical-only and named-layer hooks, conflicting alias maps, and changed external fixed anchors still require separate evidence."
+  },
+  "physicalIPhone": {
+    "device": {
+      "browserVersion": "27.2",
+      "platformName": "iOS",
+      "safari:platformVersion": "27.2.1",
+      "safari:useSimulator": false
+    },
+    "deviceScaleFactor": 3,
+    "transport": "USB SafariDriver with exact UMD bytes and unscaled native captures",
+    "finishedUTC": "2026-12-14T06:48:34.756726+00:00",
+    "endedSession": true,
+    "cases": [
+      {
+        "case": "density-root",
+        "group": "intrinsic-srcset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "density-list",
+        "group": "intrinsic-srcset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "implicit-density",
+        "group": "intrinsic-srcset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "author",
+        "group": "intrinsic-srcset",
+        "result": "authored-or-ambiguous-selection-guard",
+        "rgbaDifferences": 7200,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "ambiguous",
+        "group": "intrinsic-srcset",
+        "result": "authored-or-ambiguous-selection-guard",
+        "rgbaDifferences": 28800,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "retained-mixed-logical-order",
+        "group": "root-inset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "retained-mixed-same-value-option",
+        "group": "root-inset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "retained-mixed-ambiguous-alias",
+        "group": "root-inset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "retained-mixed-upright-bottom",
+        "group": "root-inset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "retained-mixed-hook-color",
+        "group": "root-inset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "retained-mixed-hook-same-physical",
+        "group": "root-inset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "retained-mixed-hook-same-logical",
+        "group": "root-inset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      },
+      {
+        "case": "retained-mixed-hook-new-logical",
+        "group": "root-inset",
+        "result": "native-rgba-exact",
+        "rgbaDifferences": 0,
+        "sourceUnchanged": true
+      }
+    ],
+    "initialAttempt": "The fixture started naming its reference image reference rather than native. The old device adapter then missed multiplying the reference translation by DPR, while the actual export and archived native screenshot already used unscaled device pixels.",
+    "referenceUnitsReplay": [
+      {
+        "case": "retained-mixed-same-value-option",
+        "cssShift": [
+          24,
+          0
+        ],
+        "deviceRatio": 3,
+        "wrongReferenceDiff": 89280,
+        "correctReferenceDiff": 0
+      },
+      {
+        "case": "retained-mixed-upright-bottom",
+        "cssShift": [
+          0,
+          -24
+        ],
+        "deviceRatio": 3,
+        "wrongReferenceDiff": 135171,
+        "correctReferenceDiff": 0
+      },
+      {
+        "case": "retained-mixed-hook-same-physical",
+        "cssShift": [
+          24,
+          0
+        ],
+        "deviceRatio": 3,
+        "wrongReferenceDiff": 89280,
+        "correctReferenceDiff": 0
+      },
+      {
+        "case": "retained-mixed-hook-same-logical",
+        "cssShift": [
+          24,
+          0
+        ],
+        "deviceRatio": 3,
+        "wrongReferenceDiff": 89280,
+        "correctReferenceDiff": 0
+      },
+      {
+        "case": "retained-mixed-hook-new-logical",
+        "cssShift": [
+          9,
+          0
+        ],
+        "deviceRatio": 3,
+        "wrongReferenceDiff": 33480,
+        "correctReferenceDiff": 0
+      }
+    ],
+    "stockRecheck": "A follow-up USB SafariDriver attempt to replay the preceding package did not create a session. The desktop paired replay uses the exact preceding UMD."
+  },
+  "localChecks": {
+    "sourceTestsPassed": 612,
+    "esmAndUmdBrowserTestsPassed": 324,
+    "lintAndBrowserTypes": "passed",
+    "installedTarballEntryPoints": [
+      "ESM",
+      "CJS",
+      "UMD",
+      "TypeScript 4.9",
+      "current TypeScript"
+    ]
+  },
+  "rawSHA256": {
+    "desktopImage": "bdcd568fd70a88509ac50f89834da08c4edd53737a9a006f742813fc3f9e42ad",
+    "desktopInsets": "d251225cf9fba4146627e19dd3742be73906898214194005b2775eff3c2a087d",
+    "physicalIPhone": "1330273747fc1b8069c0c257f9ae21bededba1b0f7c501371c557c29640242e4",
+    "initialPhysicalReferenceError": "0bf612ff4e10e88b4daae3879bfeb1992bd0b90751bc724261a2ee81808c0d9d",
+    "recomputedReference": "0bfda1b7d006fded954d93010ba610f25c58a9aeee04700458ccc16df0d458f5",
+    "physicalStockSessionUnavailable": "bd4e98861fa6d3ac67953b3cb33652c12e6010c1d9f0bba8e00bf6b35af73b93"
+  }
+}

@@ -10,6 +10,9 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #504 的 `object-fit:none`／`scale-down` 普通 `img` 在候选 URL 和密度可唯一判定时，保留原页已选图及其固有尺寸。三引擎复验显式倍率、隐式 1x 和固定像素 `sizes` 的 HTTP 选图，真机复验离线倍率及作者和相同 URL 的回退。#350 的原 Next.js／Firebase 应用和 #480 的原图片响应仍缺可重放输入。[选图证据](evidence/srcset-and-retained-root-a535519.json) · [#350](https://github.com/bubkoo/html-to-image/issues/350) · [#480](https://github.com/bubkoo/html-to-image/issues/480)
+- #659 复用已验证的物理边映射，在混合声明的克隆回调前清掉旧 inset。纯颜色变更、显式同值写回、逻辑边改为 9px 均与原生预期一致。真实 iPhone 的测量采用原始设备像素，比较偏移按 DPR3 换算。[回调与真机证据](evidence/srcset-and-retained-root-a535519.json)
+
 `8fbaf0e` 的主线 CI、CodeQL 和 Codecov 均通过，补丁覆盖率为 90.19%。同一 UMD 在真实 iPhone Safari 27.2 完成内阴影和七组 inset 原生像素对照。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49217907503) · [真机回执](evidence/iphone-master-8fbaf0e.json)
 
 - #451 流视频测试的 7,493 个颜色通道差异来自原生画面启动阶段。连续原生截图稳定后，两种构建包均与同一帧逐像素对齐。#427／#585 的测试也按实际时间等待 HTTP 原生资源就绪，保留逐像素断言和缺失资源的失败。[视频帧回执](evidence/pr451-stream-native-reference-3dddddc.json) · [HTTP 就绪对照](evidence/pr427-http-native-readiness-6bb05c9.json)
