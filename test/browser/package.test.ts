@@ -1599,8 +1599,10 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         const desktop =
           browserName === 'webkit' && process.platform === 'darwin'
         const pictureModes = ['aligned', 'fractional', 'mixed']
+        const stackModes =
+          ratio === 2 ? ['opaque-top', 'raised', 'translucent', 'fractional'] : []
         const result = await page.evaluate(
-          async ({ desktop, format, ratio, pictureModes }) => {
+          async ({ desktop, format, ratio, pictureModes, stackModes }) => {
             const browser = window as typeof window & {
               htmlToImage: typeof import('../../src')
               readResponsiveNative: (id: string) => Promise<string>
@@ -1650,9 +1652,19 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               )
               pictures.push(picture)
             }
-            return { solid, warmed, pictures }
+            const stacks = []
+            for (let index = 0; index < stackModes.length; index += 1) {
+              // eslint-disable-next-line no-await-in-loop
+              const stack = await fixture.checkStackedPictureReadback(
+                api,
+                browser.readResponsiveNative,
+                stackModes[index],
+              )
+              stacks.push(stack)
+            }
+            return { solid, warmed, pictures, stacks }
           },
-          { desktop, format, ratio, pictureModes },
+          { desktop, format, ratio, pictureModes, stackModes },
         )
         expect(result.solid.selected).toBe(true)
         expect(result.solid.sourceUnchanged).toBe(true)
@@ -1668,6 +1680,20 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           expect(picture.frozenUnchanged).toBe(true)
           expect(picture.draws).toEqual([{ public: true, readback }])
           if (readback) expect(picture.differentChannels).toBe(0)
+        })
+        expect(result.stacks).toHaveLength(stackModes.length)
+        result.stacks.forEach((stack, index) => {
+          const readback = desktop && stackModes[index] === 'opaque-top'
+          const draws = [
+            { source: true, dimensions: [356, 176], readback: false },
+          ]
+          if (readback)
+            draws.push({ source: true, dimensions: [140, 120], readback: true })
+          expect(stack.sourceUnchanged).toBe(true)
+          expect(stack.frozenUnchanged).toBe(true)
+          expect(stack.ordinaryDifferences).toBe(0)
+          expect(stack.draws).toEqual(draws)
+          if (readback) expect(stack.nativeDifferences).toBe(0)
         })
         expect(result.warmed).toHaveLength(desktop ? 8 : 0)
         result.warmed.forEach((warmed, index) => {

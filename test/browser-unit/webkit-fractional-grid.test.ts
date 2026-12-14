@@ -3,6 +3,11 @@ import { server } from 'vitest/browser'
 import * as api from '../../src'
 import { prepareRasterSnapshot } from '../../src/opaque-snapshot'
 import {
+  frozenPictureLayer,
+  observePictureLayer,
+  replaceOpaquePictureLayer,
+} from '../../src/picture-layer-readback'
+import {
   alignedPictureBitmapSize,
   sourceWebKitRatio,
   supportedSafari272,
@@ -168,6 +173,139 @@ test('only an aligned, isolated picture qualifies for the original SVG readback'
     supplier.mockRestore()
     userAgent.mockRestore()
   }
+})
+
+test('a frozen stack must preserve the observed opaque top picture layer', async () => {
+  const url = '/test/browser/fixtures/responsive-fit-grid.mjs'
+  const { createStackedPictureScene } = await import(/* @vite-ignore */ url)
+  const { root, top, ordinary, dispose } =
+    await createStackedPictureScene('opaque-top')
+  try {
+    const observe = () =>
+      observePictureLayer(root, root.getBoundingClientRect(), 2)
+    const witness = observe()!
+    const box = { x: 24, y: 20, width: 140, height: 120 }
+    expect(witness?.box).toEqual(box)
+    ordinary.style.zIndex = '2'
+    expect(observe()).toBeUndefined()
+    ordinary.style.zIndex = '1'
+    expect(observe()).toBeUndefined()
+    ordinary.style.zIndex = '0'
+    top.style.left = '12.25px'
+    expect(observe()).toBeUndefined()
+    top.style.left = '12px'
+
+    // Exercise the private validation with the same selected PNG candidates in
+    // each engine. Package tests cover the actual serialized Safari snapshot.
+    const frozen = root.cloneNode(true) as HTMLElement
+    const frozenTop = frozen.lastElementChild as HTMLElement
+    frozen.style.display = frozenTop.style.display = 'block'
+    frozenTop.querySelectorAll('picture').forEach((picture) => {
+      const [selected, other] = Array.from(picture.querySelectorAll('source'))
+      selected.removeAttribute('media')
+      other.removeAttribute('srcset')
+      const image = picture.querySelector('img')!
+      image.style.position = 'static'
+      image.removeAttribute('src')
+    })
+    const selected = (node: HTMLElement) =>
+      frozenPictureLayer(node, 178, 88, 2, witness)
+    expect(selected(frozen)).toEqual(box)
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue(safari)
+    const supplier = vi
+      .spyOn(navigator, 'vendor', 'get')
+      .mockReturnValue(vendor)
+    const touch = vi.spyOn(CSS, 'supports').mockReturnValue(false)
+    const mark = new XMLSerializer().serializeToString(frozen)
+    const snapshot = (rules = '') =>
+      'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="178" height="88" viewBox="0 0 178 88">' +
+          rules +
+          '<foreignObject width="100%" height="100%" x="0" y="0">' +
+          mark +
+          '</foreignObject></svg>',
+      )
+    const prepare = (source: string, pixelRatio = 2) =>
+      prepareRasterSnapshot(
+        source,
+        178,
+        88,
+        pixelRatio,
+        178,
+        88,
+        2,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        { x: 0, y: 0, pictureLayer: witness },
+      )
+    try {
+      expect(prepare(snapshot())).toEqual({
+        source: snapshot(),
+        opaque: false,
+        pictureLayer: box,
+      })
+      expect(prepare(snapshot(), 1).pictureLayer).toBeUndefined()
+      expect(prepare(snapshot('<style/>')).pictureLayer).toBeUndefined()
+      touch.mockReturnValue(true)
+      expect(prepare(snapshot()).pictureLayer).toBeUndefined()
+    } finally {
+      touch.mockRestore()
+      supplier.mockRestore()
+      agent.mockRestore()
+      platform.mockRestore()
+    }
+    frozenTop.style.backgroundColor = 'rgba(230,220,202,.65)'
+    expect(selected(frozen)).toBeUndefined()
+    frozenTop.style.backgroundColor = '#e6dcca'
+    frozenTop.style.contain = 'none'
+    expect(selected(frozen)).toBeUndefined()
+    frozenTop.style.contain = 'paint'
+    frozenTop.querySelector('source')!.media = 'all'
+    expect(selected(frozen)).toBeUndefined()
+  } finally {
+    dispose()
+  }
+})
+
+test('a local picture readback replaces only its fully opaque rectangle', async () => {
+  const makeCanvas = () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 4
+    canvas.height = 3
+    return canvas.getContext('2d')!
+  }
+  const original = makeCanvas()
+  original.fillStyle = 'red'
+  original.fillRect(0, 0, 4, 3)
+
+  const painted = makeCanvas()
+  painted.fillStyle = 'blue'
+  const decode = async () => {
+    const image = new Image()
+    image.src = painted.canvas.toDataURL()
+    await image.decode()
+    return image
+  }
+  const row = () => Array.from(original.getImageData(0, 1, 4, 1).data)
+  const rectangle = { x: 1, y: 1, width: 2, height: 1 }
+  const before = row()
+  painted.fillRect(1, 1, 1, 1)
+  replaceOpaquePictureLayer(original, await decode(), rectangle)
+  expect(row()).toEqual(before)
+
+  painted.fillRect(2, 1, 1, 1)
+  replaceOpaquePictureLayer(original, await decode(), rectangle)
+  expect(row()).toEqual([
+    255, 0, 0, 255, 0, 0, 255, 255, 0, 0, 255, 255, 255, 0, 0, 255,
+  ])
 })
 
 test('source DPR lookup is synchronous, native-owner based and absent outside Safari', async () => {

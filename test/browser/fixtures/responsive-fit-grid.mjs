@@ -327,3 +327,137 @@ export async function checkResponsivePictureReadback(
     host.remove()
   }
 }
+
+export async function createStackedPictureScene(mode) {
+  const host = document.createElement('div')
+  host.style.cssText = 'position:fixed;left:0;top:0'
+  const root = document.createElement('div')
+  root.id = `stacked-picture-${mode}`
+  root.style.cssText =
+    'position:relative;width:178px;height:88px;background-color:#24364b'
+  const ordinary = document.createElement('aside')
+  ordinary.style.cssText =
+    'position:absolute;left:86px;top:8px;width:86px;height:68px;background:#ecedf1;' +
+    'filter:drop-shadow(-58px 3px 3px rgba(40,120,230,.65));z-index:' +
+    (mode === 'raised' ? '2' : '0')
+  const photo = document.createElement('img')
+  photo.src = translucentTexture(23, 21)
+  photo.style.cssText =
+    'width:32.5px;height:23.5px;transform:translate(.25px,.5px);opacity:.81'
+  ordinary.append(photo, document.createTextNode('Ordinary text'))
+
+  const top = document.createElement('div')
+  top.style.cssText =
+    'contain:paint;position:absolute;top:10px;width:70px;height:60px;z-index:1;' +
+    (mode === 'fractional' ? 'left:12.25px;' : 'left:12px;') +
+    (mode === 'translucent'
+      ? 'background-color:rgba(230,220,202,.65)'
+      : 'background-color:#e6dcca')
+  const images = [
+    [20, 18, 8, 7, 'none'],
+    [18, 20, 19, 14, 'scale-down'],
+  ].map(([width, height, left, vertical, fit]) => {
+    const picture = document.createElement('picture')
+    picture.style.cssText = `display:block;position:absolute;left:${left}px;top:${vertical}px;width:48px;height:40px`
+    const source = document.createElement('source')
+    const chosen = translucentTexture(width * 2, height * 2)
+    source.media = '(min-width: 300px)'
+    source.srcset = `${chosen} 2x`
+    const fallback = document.createElement('source')
+    fallback.media = '(max-width: 100px)'
+    fallback.srcset = bitmap(12, 12, 'lime')
+    const image = document.createElement('img')
+    image.src = bitmap(12, 12, 'red')
+    image.style.cssText = `display:block;width:48px;height:40px;object-fit:${fit};object-position:8px 6px`
+    picture.append(source, fallback, image)
+    top.append(picture)
+    return image
+  })
+  root.append(ordinary, top)
+  host.append(root)
+  document.body.append(host)
+  try {
+    await Promise.all([
+      photo.decode(),
+      ...images.map((image) => image.decode()),
+    ])
+    return { root, top, ordinary, dispose: () => host.remove() }
+  } catch (error) {
+    host.remove()
+    throw error
+  }
+}
+
+export async function checkStackedPictureReadback(api, readNative, mode) {
+  const { root, top, dispose } = await createStackedPictureScene(mode)
+  const renderer = api.createRenderer({ pixelRatio: 2, skipFonts: true })
+  const original = root.outerHTML
+  const originalDraw = CanvasRenderingContext2D.prototype.drawImage
+  const draws = []
+  let capture
+  try {
+    const native = await readResponsivePixels(root.id, readNative)
+    capture = await renderer.capture(root)
+    const frozen = await capture.toSvg()
+    CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+      const input = args[0]
+      if (
+        input instanceof HTMLImageElement &&
+        input.src.startsWith('data:image/svg+xml')
+      ) {
+        draws.push({
+          source: input.src === frozen,
+          dimensions: [this.canvas.width, this.canvas.height],
+          readback: Boolean(this.getContextAttributes?.().willReadFrequently),
+        })
+      }
+      return Reflect.apply(originalDraw, this, args)
+    }
+    const actual = await capture.toImageData()
+    CanvasRenderingContext2D.prototype.drawImage = originalDraw
+    const svg = new Image()
+    svg.decoding = 'sync'
+    svg.src = frozen
+    await svg.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = actual.width
+    canvas.height = actual.height
+    const context = canvas.getContext('2d')
+    context.drawImage(svg, 0, 0, actual.width, actual.height)
+    const standard = context.getImageData(0, 0, actual.width, actual.height)
+    if (native.width !== actual.width || native.height !== actual.height)
+      throw new Error('Unexpected native stacked picture geometry')
+    const group = top.getBoundingClientRect()
+    const position = root.getBoundingClientRect()
+    let nativeDifferences = 0
+    let ordinaryDifferences = 0
+    for (let index = 0; index < actual.data.length; index += 1) {
+      const pixel = Math.floor(index / 4)
+      const x = (pixel % actual.width) / 2 + position.left
+      const y = Math.floor(pixel / actual.width) / 2 + position.top
+      if (
+        x >= group.left &&
+        x < group.right &&
+        y >= group.top &&
+        y < group.bottom
+      ) {
+        nativeDifferences += Number(actual.data[index] !== native.data[index])
+      } else
+        ordinaryDifferences += Number(
+          actual.data[index] !== standard.data[index],
+        )
+    }
+    return {
+      draws,
+      nativeDifferences,
+      ordinaryDifferences,
+      sourceUnchanged: root.outerHTML === original,
+      frozenUnchanged: (await capture.toSvg()) === frozen,
+    }
+  } finally {
+    CanvasRenderingContext2D.prototype.drawImage = originalDraw
+    capture?.dispose()
+    renderer.dispose()
+    dispose()
+  }
+}

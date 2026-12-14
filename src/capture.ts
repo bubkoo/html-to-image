@@ -11,6 +11,7 @@ import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
 import { prepareRasterSnapshot } from './opaque-snapshot.js'
+import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
 import {
   observeFirefoxVideo,
   type FirefoxVideoFrame,
@@ -420,6 +421,16 @@ function fromSnapshot(
             )
             task.check()
             if (pixels) ctx.putImageData(pixels, 0, 0)
+          }
+          if (
+            prepared.pictureLayer &&
+            !prepared.opaque &&
+            !prepared.readFrequently &&
+            rasterSource === source &&
+            !useScrollbarReadback &&
+            attempt + 1 >= attempts
+          ) {
+            replaceOpaquePictureLayer(ctx, image, prepared.pictureLayer)
           }
         }
         return canvas

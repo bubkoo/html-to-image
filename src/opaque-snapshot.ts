@@ -1,4 +1,5 @@
 import { splitCssList } from './css-list.js'
+import { frozenPictureLayer } from './picture-layer-readback.js'
 import {
   normalizeInsetShadows,
   safeInsetShadowRules,
@@ -592,6 +593,24 @@ export function prepareRasterSnapshot(
     coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
+  const layerContents =
+    svg &&
+    embeddedImagePhase?.pictureLayer &&
+    transparentDensity &&
+    svg.children.length === 1 &&
+    !svg.querySelector('style, link')
+      ? viewportContents(svg, width, height)
+      : undefined
+  const pictureLayer =
+    layerContents &&
+    embeddedImagePhase?.pictureLayer &&
+    frozenPictureLayer(
+      layerContents.root,
+      width,
+      height,
+      nativeRatio,
+      embeddedImagePhase.pictureLayer,
+    )
   const boundedPhase = (phase?: EmbeddedImagePhase) =>
     phase &&
     fitsNativeViewport(
@@ -783,5 +802,6 @@ export function prepareRasterSnapshot(
     ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
     ...(denseCrop ? { denseCrop } : {}),
+    ...(pictureLayer ? { pictureLayer } : {}),
   }
 }

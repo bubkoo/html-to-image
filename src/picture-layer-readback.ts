@@ -1,0 +1,375 @@
+import { readDocumentMethod } from './document.js'
+import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import { canReadbackPictureBitmap } from './snapshot-density.js'
+
+type Box = { x: number; y: number; width: number; height: number }
+type BitmapSize = { width: number; height: number }
+type Styles = (element: HTMLElement) => CSSStyleDeclaration
+
+export interface PictureLayerWitness {
+  index: number
+  box: Box
+  images: { box: Box; bitmap: BitmapSize }[]
+}
+
+const html = 'http://www.w3.org/1999/xhtml'
+const zero = (value: string) => !value || /^(?:0(?:px|%)?\s*)+$/.test(value)
+const initial = (value: string, expected: string) =>
+  !value || value === expected
+const pixel = (value: string) =>
+  /^-?\d+(?:\.\d+)?px$/.test(value) ? parseFloat(value) : NaN
+const transparent = (value: string) =>
+  ['', 'transparent', 'rgba(0, 0, 0, 0)'].includes(value)
+
+function htmlChildren(node: HTMLElement) {
+  if (
+    Array.from(node.childNodes).some(
+      (child) =>
+        child.nodeType !== Node.ELEMENT_NODE &&
+        child.nodeType !== Node.COMMENT_NODE &&
+        !(
+          child.nodeType === Node.TEXT_NODE &&
+          /^[\t\n\f\r ]*$/.test(child.textContent || '')
+        ),
+    )
+  )
+    return
+  const children = Array.from(node.children) as HTMLElement[]
+  return children.every((element) => element.namespaceURI === html)
+    ? children
+    : undefined
+}
+
+function stableBox(style: CSSStyleDeclaration) {
+  const value = (name: string) => style.getPropertyValue(name)
+  return (
+    ['block', 'flow-root'].includes(style.display) &&
+    !value('all') &&
+    initial(style.visibility, 'visible') &&
+    initial(style.opacity, '1') &&
+    initial(style.direction, 'ltr') &&
+    initial(style.writingMode, 'horizontal-tb') &&
+    initial(value('float'), 'none') &&
+    initial(value('clear'), 'none') &&
+    initial(value('column-count'), 'auto') &&
+    initial(value('column-width'), 'auto') &&
+    initial(value('transform-style'), 'flat') &&
+    initial(value('will-change'), 'auto') &&
+    ['', 'auto', 'none'].includes(value('appearance')) &&
+    ['', 'normal', 'none'].includes(value('content')) &&
+    initial(value('animation-name'), 'none') &&
+    initial(value('content-visibility'), 'visible') &&
+    initial(value('mix-blend-mode'), 'normal') &&
+    ['', 'auto', 'normal'].includes(value('position-anchor')) &&
+    initial(value('position-area'), 'none') &&
+    initial(value('position-try'), 'none') &&
+    initial(value('position-visibility'), 'anchors-visible') &&
+    initial(value('background-clip'), 'border-box') &&
+    initial(value('-webkit-background-clip'), 'border-box') &&
+    ['', '0px', 'content-box'].includes(value('overflow-clip-margin')) &&
+    ['overflow-x', 'overflow-y'].every((property) =>
+      ['', 'visible', 'hidden', 'clip'].includes(value(property)),
+    ) &&
+    initial(value('outline-style'), 'none') &&
+    initial(value('clip'), 'auto') &&
+    ['', 'normal', '1'].includes(value('zoom')) &&
+    [
+      'background-image',
+      'filter',
+      'backdrop-filter',
+      'box-shadow',
+      'border-image-source',
+      'clip-path',
+      'mask-image',
+      'mask-border-source',
+      '-webkit-mask-box-image-source',
+      '-webkit-box-reflect',
+      'transform',
+      'translate',
+      'scale',
+      'rotate',
+      'perspective',
+      'offset-path',
+    ].every((property) => initial(value(property), 'none')) &&
+    ['mask-border', '-webkit-mask-box-image'].every((property) => {
+      const mask = value(property)
+      return !mask || /^none(?:\s|$)/.test(mask)
+    }) &&
+    ['min-width', 'min-height', 'min-inline-size', 'min-block-size'].every(
+      (property) => ['', 'auto', '0px'].includes(value(property)),
+    ) &&
+    ['max-width', 'max-height', 'max-inline-size', 'max-block-size'].every(
+      (property) => initial(value(property), 'none'),
+    ) &&
+    [
+      'top',
+      'right',
+      'bottom',
+      'left',
+      'inline-start',
+      'inline-end',
+      'block-start',
+      'block-end',
+    ].every((side) =>
+      ['margin-' + side, 'padding-' + side, 'border-' + side + '-width'].every(
+        (property) => zero(value(property)),
+      ),
+    ) &&
+    Array.from(style).every(
+      (property) => !property.includes('radius') || zero(value(property)),
+    )
+  )
+}
+
+function positionedBox(style: CSSStyleDeclaration, ratio: number) {
+  const x = pixel(style.left) * ratio
+  const y = pixel(style.top) * ratio
+  const width = pixel(style.width) * ratio
+  const height = pixel(style.height) * ratio
+  const value = (name: string) => style.getPropertyValue(name)
+  if (
+    style.position !== 'absolute' ||
+    !stableBox(style) ||
+    ![x, y, width, height].every(Number.isInteger) ||
+    x < 0 ||
+    y < 0 ||
+    width <= 0 ||
+    height <= 0 ||
+    !initial(value('inset-inline-start'), style.left) ||
+    !initial(value('inset-block-start'), style.top) ||
+    !initial(value('inline-size'), style.width) ||
+    !initial(value('block-size'), style.height)
+  )
+    return
+  return { x, y, width, height }
+}
+
+function layerShape(
+  root: HTMLElement,
+  styles: Styles,
+  width: number,
+  height: number,
+  ratio: number,
+) {
+  const rootStyle = styles(root)
+  if (
+    root.localName !== 'div' ||
+    rootStyle.position !== 'relative' ||
+    !stableBox(rootStyle) ||
+    pixel(rootStyle.width) !== width ||
+    pixel(rootStyle.height) !== height ||
+    !initial(rootStyle.getPropertyValue('inline-size'), rootStyle.width) ||
+    !initial(rootStyle.getPropertyValue('block-size'), rootStyle.height) ||
+    [
+      'left',
+      'right',
+      'top',
+      'bottom',
+      'inset-inline-start',
+      'inset-inline-end',
+      'inset-block-start',
+      'inset-block-end',
+    ].some(
+      (property) =>
+        !['', 'auto', '0px'].includes(rootStyle.getPropertyValue(property)),
+    ) ||
+    root.querySelector('dialog[open], [popover]')
+  )
+    return
+  const children = htmlChildren(root)
+  if (!children || children.length < 2 || children.length > 32) return
+  const layers = children.map(styles)
+  if (
+    layers.some(
+      (style) => style.position !== 'absolute' || !/^-?\d+$/.test(style.zIndex),
+    )
+  )
+    return
+  const order = layers.map((style) => Number(style.zIndex))
+  if (order.some((level) => level < -0x80000000 || level > 0x7fffffff)) return
+  const top = Math.max(...order)
+  const index = order.indexOf(top)
+  if (top <= 0 || index !== order.lastIndexOf(top)) return
+  const layer = children[index]
+  const style = layers[index]
+  const box = positionedBox(style, ratio)
+  const pictures = htmlChildren(layer)
+  // An opaque, paint-contained stacking context occludes all lower layers.
+  // Their filters and shadows do not have to fit within their element boxes.
+  if (
+    layer.localName !== 'div' ||
+    !box ||
+    !/(?:^|\s)(?:paint|content|strict)(?:\s|$)/.test(style.contain) ||
+    !/^rgb\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\)$/.test(
+      style.backgroundColor,
+    ) ||
+    box.x + box.width > width * ratio ||
+    box.y + box.height > height * ratio ||
+    !pictures?.length ||
+    pictures.length > 32
+  )
+    return
+  const images = pictures.map((picture) => {
+    const children = htmlChildren(picture)
+    const image = children?.[children.length - 1] as
+      HTMLImageElement | undefined
+    const sources = children?.slice(0, -1)
+    const pictureStyle = styles(picture)
+    const pictureBox = positionedBox(pictureStyle, ratio)
+    if (
+      picture.localName !== 'picture' ||
+      !transparent(pictureStyle.backgroundColor) ||
+      !image ||
+      image.localName !== 'img' ||
+      !sources?.length ||
+      sources.some(
+        (source) =>
+          source.localName !== 'source' ||
+          source.childNodes.length ||
+          !['', 'none', 'inline'].includes(styles(source).display) ||
+          !initial(styles(source).boxShadow, 'none') ||
+          !initial(styles(source).filter, 'none') ||
+          !initial(styles(source).outlineStyle, 'none'),
+      ) ||
+      !pictureBox ||
+      pictureBox.x + pictureBox.width > box.width ||
+      pictureBox.y + pictureBox.height > box.height
+    )
+      return
+    const imageStyle = styles(image)
+    if (
+      !stableBox(imageStyle) ||
+      !transparent(imageStyle.backgroundColor) ||
+      imageStyle.position !== 'static' ||
+      pixel(imageStyle.width) * ratio !== pictureBox.width ||
+      pixel(imageStyle.height) * ratio !== pictureBox.height
+    )
+      return
+    return { image, sources, box: pictureBox }
+  })
+  if (!images.every((image) => image !== undefined)) return
+  return { index, box, images }
+}
+
+function sameBox(left: Box, right: Box) {
+  return (
+    left.x === right.x &&
+    left.y === right.y &&
+    left.width === right.width &&
+    left.height === right.height
+  )
+}
+
+export function observePictureLayer(
+  root: HTMLElement,
+  rect: DOMRect,
+  ratio: number,
+) {
+  const style = readDOMMethod(window, 'getComputedStyle')
+  const layout = layerShape(root, style, rect.width, rect.height, ratio)
+  if (!layout) return
+  const layer = root.children[layout.index]
+  const measured = readDOMMethod(layer, 'getBoundingClientRect')()
+  if (
+    !sameBox(layout.box, {
+      x: (measured.left - rect.left) * ratio,
+      y: (measured.top - rect.top) * ratio,
+      width: measured.width * ratio,
+      height: measured.height * ratio,
+    })
+  )
+    return
+  const images = layout.images.map(({ image, sources, box }) => {
+    if (
+      !readDOMProperty(image, 'complete') ||
+      sources.some((source) =>
+        Array.from(readDOMMethod(source, 'getClientRects')()).some(
+          (bounds) => bounds.width !== 0 || bounds.height !== 0,
+        ),
+      )
+    )
+      return
+    const actual = readDOMMethod(image, 'getBoundingClientRect')()
+    if (
+      !sameBox(box, {
+        x: (actual.left - measured.left) * ratio,
+        y: (actual.top - measured.top) * ratio,
+        width: actual.width * ratio,
+        height: actual.height * ratio,
+      })
+    )
+      return
+    return {
+      box,
+      bitmap: {
+        width: readDOMProperty(image, 'naturalWidth') * ratio,
+        height: readDOMProperty(image, 'naturalHeight') * ratio,
+      },
+    }
+  })
+  return images.every((image) => image !== undefined)
+    ? { index: layout.index, box: layout.box, images }
+    : undefined
+}
+
+export function frozenPictureLayer(
+  root: HTMLElement,
+  width: number,
+  height: number,
+  ratio: number,
+  witness: PictureLayerWitness,
+) {
+  const layout = layerShape(root, (node) => node.style, width, height, ratio)
+  if (
+    !layout ||
+    layout.index !== witness.index ||
+    !sameBox(layout.box, witness.box) ||
+    layout.images.length !== witness.images.length
+  )
+    return
+  const unchanged = layout.images.every(({ image, sources, box }, index) => {
+    const original = witness.images[index]
+    const active = sources.filter((source) => source.getAttribute('srcset'))
+    return (
+      sameBox(box, original.box) &&
+      active.length === 1 &&
+      !active[0].hasAttribute('media') &&
+      canReadbackPictureBitmap(
+        image,
+        active[0].getAttribute('srcset')!,
+        box.width / ratio,
+        box.height / ratio,
+        ratio,
+        original.bitmap,
+      )
+    )
+  })
+  return unchanged ? layout.box : undefined
+}
+
+export function replaceOpaquePictureLayer(
+  target: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  { x, y, width, height }: Box,
+) {
+  try {
+    const crop = readDocumentMethod(document, 'createElement')('canvas')
+    writeDOMProperty(crop, 'width', width)
+    writeDOMProperty(crop, 'height', height)
+    const reader = readDOMMethod(crop, 'getContext')('2d', {
+      alpha: true,
+      willReadFrequently: true,
+    })
+    if (!reader) return
+    const { width: outputWidth, height: outputHeight } = target.canvas
+    reader.drawImage(image, -x, -y, outputWidth, outputHeight)
+    const pixels = reader.getImageData(0, 0, width, height)
+    // Only fully painted pixels may replace the normal composition.
+    for (let index = 3; index < pixels.data.length; index += 4) {
+      if (pixels.data[index] !== 255) return
+    }
+    target.putImageData(pixels, x, y)
+  } catch {
+    // Keep the regular raster if the optional readback is unavailable.
+  }
+}

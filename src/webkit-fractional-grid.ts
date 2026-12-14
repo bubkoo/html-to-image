@@ -1,4 +1,8 @@
 import { readDOMMethod, readDOMProperty } from './dom.js'
+import {
+  observePictureLayer,
+  type PictureLayerWitness,
+} from './picture-layer-readback.js'
 import { elementProperty, nodeProperty, nodeRoot } from './style-parent.js'
 import type { CaptureNode } from './types.js'
 
@@ -68,6 +72,7 @@ export interface EmbeddedImagePhase {
   x: number
   y: number
   alignedPicture?: { width: number; height: number }
+  pictureLayer?: PictureLayerWitness
 }
 
 function hasUntransformedAncestors(node: HTMLElement, picture: boolean) {
@@ -165,10 +170,14 @@ export function sourceWebKitImagePhase(
   try {
     const name = elementProperty(image, 'localName')
     const picture = name === 'picture'
+    const layer =
+      ratio === 2 &&
+      name === 'div' &&
+      readDOMMethod(image, 'querySelector')(':scope > div > picture')
     if (
       (ratio !== 2 && ratio !== 3) ||
       ![width, height].every((size) => size > 0 && Number.isInteger(size)) ||
-      (name !== 'img' && !picture) ||
+      (name !== 'img' && !picture && !layer) ||
       !navigator.platform.startsWith('Mac') ||
       CSS.supports('-webkit-touch-callout', 'none') ||
       nodeRoot(image) !== document ||
@@ -210,8 +219,14 @@ export function sourceWebKitImagePhase(
     const x = (rect.left * ratio) % 1
     const y = (rect.top * ratio) % 1
     const aligned = x === 0 && y === 0
-    if (picture ? !aligned : aligned) return
+    if (picture || layer ? !aligned : aligned) return
 
+    if (layer) {
+      if (document.fullscreenElement || !hasUntransformedAncestors(image, true))
+        return
+      const pictureLayer = observePictureLayer(image, rect, ratio)
+      return pictureLayer && { x, y, pictureLayer }
+    }
     if (!picture)
       return hasUntransformedAncestors(image, false) ? { x, y } : undefined
     const alignedPicture = alignedPictureBitmapSize(image, rect, ratio)
