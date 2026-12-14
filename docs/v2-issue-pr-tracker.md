@@ -13,6 +13,7 @@
 `8fbaf0e` 的主线 CI、CodeQL 和 Codecov 均通过，补丁覆盖率为 90.19%。同一 UMD 在真实 iPhone Safari 27.2 完成内阴影和七组 inset 原生像素对照。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49217907503) · [真机回执](evidence/iphone-master-8fbaf0e.json)
 
 - #451 流视频测试的 7,493 个颜色通道差异来自原生画面启动阶段。连续原生截图稳定后，两种构建包均与同一帧逐像素对齐。#427／#585 的测试也按实际时间等待 HTTP 原生资源就绪，保留逐像素断言和缺失资源的失败。[视频帧回执](evidence/pr451-stream-native-reference-3dddddc.json) · [HTTP 就绪对照](evidence/pr427-http-native-readiness-6bb05c9.json)
+- #585 的外部 SVG 样式探针按实际时间等待 Blob 几何完成。延后加载的 UTF‑16 对照在 Chromium UMD 由 800 个通道差异归零，原生前后逐通道一致。Firefox 与 WebKit 的图像零差保持一致，三引擎均消除提前回退诊断。[源码、原生画面与构建回执](evidence/pr585-svg-style-probe-readiness-a58e3ef.json)
 - #504 的固定 `sizes=auto`／`scale-down` 盒以原页已解码图片确认固有高度超过盒高。Mac WebKit 实色图与原生截图逐像素一致。Mac WebKit 和真机 iPhone Safari 27.2 的 41×73 纹理图均与直接 `src` 导出一致，小图和克隆回调沿用已有路径。iPhone 普通图片的 3,443 个通道栅格差异、`object-fit:none` 和 HTTP 候选仍在跟踪。[桌面回执](evidence/pr504-auto-slot-fe57365.json) · [iPhone 回执](evidence/pr504-auto-slot-iphone-8fbaf0e.json)
 - #451 用同一未预裁的暂停帧作无 `src` 视频的 `poster`。Mac WebKit 的五组实时页面截图与原生视频逐像素一致，内联 SVG 中的海报也保留同帧。放进导出所用的 SVG image 后，确认加载并解码的画布首读和 457ms 后重读都与空视频一致。同 PNG 的 `img` 正常绘制，仍缺能导出原生媒体边缘的栅格路径。[海报与图像读回对照](evidence/pr451-poster-939be63.json)
 

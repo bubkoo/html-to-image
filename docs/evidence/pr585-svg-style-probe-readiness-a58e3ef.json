@@ -1,0 +1,71 @@
+{
+  "pullRequest": 585,
+  "before": {
+    "head": "a58e3efdc24db03df66bb6a97973fae635e7b93c",
+    "umdSHA256": "a1e0c7e59ac1503d67031940e6a39e76fc30c385f901bd878cc37514a7371dbd"
+  },
+  "after": {
+    "head": "8a4cf5e2280c67214a63a93c93ae79774c36d891",
+    "sourceTree": "0ad07431de24eb421f2bd645abd0b116f798b52f",
+    "umdSHA256": "7d81222c3ad0374212cfc68b16bfe4b80cfae14ddabf4196ff652ef4ab17d8c2"
+  },
+  "firstObservation": {
+    "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/49223465649",
+    "case": "external SVG data CSS import charset-utf16 preserves native pixels",
+    "browser": "Chromium",
+    "nativeCenter": [
+      0,
+      128,
+      0,
+      255
+    ],
+    "exportCenter": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "differentRGBAChannels": 800,
+    "nativeBeforeAndAfterDifferentChannels": 0,
+    "diagnostic": "External SVG style probe did not become ready",
+    "rawReceiptSHA256": "3c0999295ff25e49c8c338e8f6645ad361f7420537a2b72176a5d73386191955"
+  },
+  "experiment": {
+    "input": "The original HTTP UTF-16 CSS import fixture with a delayed, real Blob use reference in the isolated measurement document.",
+    "control": "Restore the original Blob href after the old 32-read budget. Geometry then comes from the browser's native getBBox.",
+    "newCondition": "All four checks share a monotonic five-second deadline. The fourth check requires its fragment control to become visible.",
+    "umdResults": [
+      {
+        "engine": "Chromium",
+        "before": 800,
+        "after": 0,
+        "geometryReadyRead": 41
+      },
+      {
+        "engine": "Firefox",
+        "before": 0,
+        "after": 0,
+        "geometryReadyRead": 42
+      },
+      {
+        "engine": "WebKit",
+        "before": 0,
+        "after": 0,
+        "geometryReadyRead": 41
+      }
+    ],
+    "sourceRasterChanged": false,
+    "diagnosticsPerEngineBefore": 1,
+    "diagnosticsPerEngineAfter": 0,
+    "replaySHA256": "35cdba1ffed97595b83ac9de5b05ed46d6d10ce76b7307ec325a9a35bfbb2d36",
+    "rawUMDResultsSHA256": "ba7d4a399e55a36c105005ce1ee9a851e11375739238fa3076749eef089a5dc3"
+  },
+  "regression": {
+    "beforeDelayedFileFailures": 3,
+    "candidateTargetedSourcePassed": 250,
+    "candidateBuiltESMAndUMDPassed": 6,
+    "candidateSourceLogSHA256": "38221fc63655eb0a284029737f5619b4e62d2f060a59c608e46619ff2610c946",
+    "candidateBuiltLogSHA256": "eee34b46f879f69fccce0bacc00ce4be9a9028c308585306487e3746e0c55291",
+    "installedPackageSmoke": "ESM, CJS, UMD and TypeScript declarations passed"
+  }
+}

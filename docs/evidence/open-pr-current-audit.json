@@ -997,7 +997,8 @@
       "firefoxInstancePaintAPI": "docs/evidence/pr427-firefox-instance-api-7a45939.json",
       "physicalPairing": "docs/evidence/iphone-088b0a8-pairing-check.json",
       "isolatedEventLists": "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
-      "httpNativeReadiness": "docs/evidence/pr427-http-native-readiness-6bb05c9.json"
+      "httpNativeReadiness": "docs/evidence/pr427-http-native-readiness-6bb05c9.json",
+      "externalStyleProbeReadiness": "docs/evidence/pr585-svg-style-probe-readiness-a58e3ef.json"
     },
     {
       "kind": "native-scrollbar-fidelity",
