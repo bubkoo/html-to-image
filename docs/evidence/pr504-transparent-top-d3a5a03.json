@@ -1,0 +1,273 @@
+{
+  "issue": 504,
+  "base": {
+    "commit": "d3a5a03c7ffe220d9d20f8b03bc2269287d2e59c",
+    "sourceTree": "7e1ffd5fcecfe1511414c6ff3516b19663bb01b2",
+    "umdSHA256": "acc5c7d0cd388f6c2bee051452009ff19169f8f486a94f921b737b639083b225"
+  },
+  "candidate": {
+    "commit": "8e4ad7ef953ce91a04252b53158ca3f7c63f5f2f",
+    "sourceTree": "1bc705e5193f8a52d5c1206cfdbe1c98eb7160ce",
+    "umdSHA256": "cdd73acb96ad7ca6b2c1e5007105d07a8ea36fe8e2ec9bbdea722a68f5c977a2"
+  },
+  "nativeReference": {
+    "platform": "macOS",
+    "engine": "Playwright WebKit",
+    "version": "27.2",
+    "devicePixelRatio": 2
+  },
+  "cases": {
+    "transparent-top-solid-backdrop": {
+      "computedBackground": "rgba(0, 0, 0, 0)",
+      "computedOpacity": "1",
+      "computedBackdropBackground": "rgb(40, 97, 161)",
+      "differenceFromNativeBefore": {
+        "inside": 147,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "differenceFromNativeAfter": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "differenceFromNativeWithForcedCrop": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "differenceInNativeControlWithOrdinaryLayerHidden": {
+        "inside": 0,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropFullyOpaque": true,
+      "candidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        },
+        {
+          "public": true,
+          "size": [
+            140,
+            120
+          ],
+          "readback": true
+        }
+      ],
+      "publicSvgAndOutsideCropIdentical": true,
+      "fullOutputIdentical": false
+    },
+    "alpha-top-solid-backdrop": {
+      "computedBackground": "rgba(230, 220, 202, 0.65)",
+      "computedOpacity": "1",
+      "computedBackdropBackground": "rgb(40, 97, 161)",
+      "differenceFromNativeBefore": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "differenceFromNativeAfter": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "differenceFromNativeWithForcedCrop": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "differenceInNativeControlWithOrdinaryLayerHidden": {
+        "inside": 0,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropFullyOpaque": true,
+      "candidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        },
+        {
+          "public": true,
+          "size": [
+            140,
+            120
+          ],
+          "readback": true
+        }
+      ],
+      "publicSvgAndOutsideCropIdentical": true,
+      "fullOutputIdentical": true
+    },
+    "group-opacity-solid-backdrop": {
+      "computedBackground": "rgb(230, 220, 202)",
+      "computedOpacity": "0.65",
+      "computedBackdropBackground": "rgb(40, 97, 161)",
+      "differenceFromNativeBefore": {
+        "inside": 31176,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "differenceFromNativeAfter": {
+        "inside": 31176,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "differenceFromNativeWithForcedCrop": {
+        "inside": 0,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "differenceInNativeControlWithOrdinaryLayerHidden": {
+        "inside": 0,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 0,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropFullyOpaque": true,
+      "candidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ],
+      "publicSvgAndOutsideCropIdentical": true,
+      "fullOutputIdentical": true
+    },
+    "transparent-top-backdrop-gap": {
+      "computedBackground": "rgba(0, 0, 0, 0)",
+      "computedOpacity": "1",
+      "computedBackdropBackground": "rgb(40, 97, 161)",
+      "differenceFromNativeBefore": {
+        "inside": 183,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "differenceFromNativeAfter": {
+        "inside": 183,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 1,
+        "insideAlphaChannels": 0
+      },
+      "differenceFromNativeWithForcedCrop": {
+        "inside": 488,
+        "outside": 24241,
+        "maxDelta": 123,
+        "maxInsideDelta": 3,
+        "insideAlphaChannels": 14
+      },
+      "differenceInNativeControlWithOrdinaryLayerHidden": {
+        "inside": 720,
+        "outside": 89466,
+        "maxDelta": 212,
+        "maxInsideDelta": 101,
+        "insideAlphaChannels": 0
+      },
+      "forcedCropFullyOpaque": false,
+      "candidateDraws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ],
+      "publicSvgAndOutsideCropIdentical": true,
+      "fullOutputIdentical": true
+    }
+  },
+  "validation": {
+    "source": {
+      "engines": [
+        "Chromium",
+        "Firefox",
+        "WebKit"
+      ],
+      "passed": 48
+    },
+    "package": {
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "baselineRegressionFailures": 1,
+      "candidatePassed": 12
+    },
+    "patchLineCoverage": [
+      2,
+      2
+    ],
+    "patchBranchCoverage": [
+      4,
+      4
+    ],
+    "remoteCIRun": false,
+    "physicalDeviceRun": false
+  },
+  "artifactsSHA256": {
+    "baseline.json": "672393d5fb85003ac99cec067656a432ad2afaf4235c5dd33406fb092f5e7723",
+    "candidate.json": "2efb19f1be50291572c0e63f1004cd503450c0d15fe87294e38082e5bb0423fe",
+    "transparent-top.cjs": "902ededfb9eca332f210e5daec628f238b2523db9c1b209e2c6b9851e1a1fdaf",
+    "seal.py": "8956f42150f57143ec23294e636e15c05416c82d220100f41795591c696d5391",
+    "build.log": "ef740d2d26fe62afee13599d13736b5464dd629b9ee7d62d3380387ef31a9d04",
+    "build-candidate.log": "72f100303640829f6aee99ee3be75c64ea69201bf0d9b7c57aa2ed7425c2be39",
+    "probe.log": "768802b19d919750279ed99ae71d25c9ee5bdb4e50768739d9e30b29290c4455",
+    "probe-candidate.log": "67d67eea76b56fff72cee05732806459fdaf492bec92ffb80d756c6e258fc8f7",
+    "exact-master.js": "acc5c7d0cd388f6c2bee051452009ff19169f8f486a94f921b737b639083b225",
+    "exact-candidate.js": "cdd73acb96ad7ca6b2c1e5007105d07a8ea36fe8e2ec9bbdea722a68f5c977a2",
+    "package-baseline.log": "a6cb0754d82aa911e4b2a9ac266eedf019142178c8ef87d5bfea0792df60ea84",
+    "package.log": "89cac268a940e12dc96b5f05b5b59fc9a952bfbe23a83165207ea8f0cf04191f",
+    "source.log": "4ecea4ec70dc186aa5dfc236832375e09e5287a047f35d1dc81f2f9cbf1d5d04",
+    "coverage/lcov.info": "2de5024b07c2bf10811b0ad05a839f585f847dd629da661a795435941e53d6ae",
+    "alpha-top-solid-backdrop-native-without-ordinary.png": "2dad2445565baa9b97b5fe7b12cc82c4acfb2c6d111df35cff257231bb72fac3",
+    "alpha-top-solid-backdrop-native.png": "029c4948ecff98308e13c379a144fce158766df7bfa520d2350551e4adbfc6c6",
+    "group-opacity-solid-backdrop-native-without-ordinary.png": "51bc85a4c61d1f4c0a0ac4bc96297e8bf5a2346371a2c3bff845e64f4a3473f1",
+    "group-opacity-solid-backdrop-native.png": "8d4c7b3e279c3aaa9e070f6c1be9dbfe715c86f8ec699fe94b88994009a2465c",
+    "transparent-top-backdrop-gap-native-without-ordinary.png": "f751f7d617df11f54c849d026536b68b812e4e2e9265cdbe8b849e5e1caa34d6",
+    "transparent-top-backdrop-gap-native.png": "67d2415e43dcde81acb7246b06f91e51ba1b8418dd68e247881bbb04421d5216",
+    "transparent-top-solid-backdrop-native-without-ordinary.png": "38dd103139d289fdf11033d84e3ef3a34703a893d80a3559b9bcf1b0765435a6",
+    "transparent-top-solid-backdrop-native.png": "4549901aee39b2470730b5e71f16e4191d3cceaea6743ac4655d256b419531be"
+  }
+}

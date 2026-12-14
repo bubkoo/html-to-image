@@ -1,0 +1,394 @@
+{
+  "issue": 659,
+  "versions": {
+    "baseline": {
+      "commit": "d3a5a03c7ffe220d9d20f8b03bc2269287d2e59c",
+      "sourceTree": "7e1ffd5fcecfe1511414c6ff3516b19663bb01b2",
+      "artifactSHA256": {
+        "dist/html-to-image.js": "acc5c7d0cd388f6c2bee051452009ff19169f8f486a94f921b737b639083b225",
+        "es/root-inset-cascade.js": "4a4f9cc31aab504b811748121ccfb7fbb23b82172318cf6436c70c6342abd136"
+      }
+    },
+    "candidate": {
+      "commit": "a91b23f23708a0b3cbe5e6c71d00912815a32ef1",
+      "sourceTree": "250ddf07c9f774673d4dd13d3c3dd3907a771e67",
+      "artifactSHA256": {
+        "dist/html-to-image.js": "1b7ab6946e84a5a990c5cb00469c6831338819f4bde487fc2ae5770a30a2487e",
+        "es/root-inset-cascade.js": "17c38e493ce4d0eec463a3130d62a333d05699270d6954c89fb733ad72ebddbf"
+      }
+    }
+  },
+  "source": {
+    "baselineFocused": {
+      "passed": 3,
+      "failed": 6
+    },
+    "candidateRootInsets": {
+      "passed": 117,
+      "failed": 0
+    }
+  },
+  "packageTotals": {
+    "baseline": {
+      "expected": 6,
+      "unexpected": 12,
+      "flaky": 0,
+      "skipped": 0
+    },
+    "candidate": {
+      "expected": 18,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    }
+  },
+  "packagePixels": {
+    "horizontal": {
+      "baseline": {
+        "chromium/ESM": {
+          "differentChannels": 24301,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 24301,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 24301,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 24301,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 24301,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 24301,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        }
+      },
+      "candidate": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            24,
+            16,
+            160,
+            80
+          ]
+        }
+      }
+    },
+    "upright": {
+      "baseline": {
+        "chromium/ESM": {
+          "differentChannels": 51200,
+          "nativeSourceBox": [
+            124,
+            136,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 51200,
+          "nativeSourceBox": [
+            124,
+            136,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 43889,
+          "nativeSourceBox": [
+            124,
+            24,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 43889,
+          "nativeSourceBox": [
+            124,
+            24,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 51200,
+          "nativeSourceBox": [
+            124,
+            136,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 51200,
+          "nativeSourceBox": [
+            124,
+            136,
+            160,
+            80
+          ]
+        }
+      },
+      "candidate": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            124,
+            136,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            124,
+            136,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            124,
+            24,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            124,
+            24,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            124,
+            136,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            124,
+            136,
+            160,
+            80
+          ]
+        }
+      }
+    },
+    "mixed-fallback": {
+      "baseline": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        }
+      },
+      "candidate": {
+        "chromium/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "chromium/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "firefox/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/ESM": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        },
+        "webkit/UMD": {
+          "differentChannels": 0,
+          "nativeSourceBox": [
+            11,
+            16,
+            160,
+            80
+          ]
+        }
+      }
+    }
+  },
+  "additionalUMDPairs": {
+    "differentBeforeExactAfter": 27,
+    "fallbackUnchanged": 15
+  },
+  "scope": "Flat retained logical longhands without clone hooks or author inset changes. Mixed, external, layered, and unresolved declaration groups preserve the earlier fallback."
+}
