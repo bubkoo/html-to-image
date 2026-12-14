@@ -1575,7 +1575,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         ),
       )
     }, format)
-    expect(results).toHaveLength(30)
+    expect(results).toHaveLength(36)
     expect(results.every(Boolean)).toBe(true)
   })
 

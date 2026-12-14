@@ -300,41 +300,6 @@ function hasUnitDensitySelection(
   return matches
 }
 
-function findPictureDensityCandidate(
-  image: HTMLImageElement,
-  sources: HTMLSourceElement[],
-  selected: string,
-) {
-  if (
-    !readDOMProperty(image, 'complete') ||
-    readDOMProperty(image, 'src') === selected ||
-    responsiveSrcset(image)
-  )
-    return undefined
-
-  let candidate: ImageDensityCandidate | undefined
-  for (let index = 0; index < sources.length; index += 1) {
-    const source = sources[index]
-    const token = singleDensityCandidate.exec(responsiveSrcset(source))
-    if (!token || token[1].startsWith(',') || token[1].endsWith(','))
-      return undefined
-    const density = Number(token[2] ?? 1)
-    if (!Number.isFinite(density) || density <= 0) return undefined
-    try {
-      if (
-        new URL(token[1], readDOMProperty(source, 'baseURI')).href !== selected
-      )
-        continue
-    } catch {
-      return undefined
-    }
-    // A URL shared with another candidate cannot identify the active source.
-    if (density === 1 || candidate) return undefined
-    candidate = { sourceIndex: index, descriptor: `${token[2]}x` }
-  }
-  return candidate
-}
-
 function readResponsivePngSize(url: string) {
   if (url.length > responsivePngDataURLLimit) return undefined
   return staticPngSize(url)
@@ -365,18 +330,15 @@ function matchesOnlyPngDensity(
   )
 }
 
-function findStandaloneDensityCandidate(
-  image: HTMLImageElement,
+function parseSelectedCandidate(
+  source: HTMLImageElement | HTMLSourceElement,
   selected: string,
-): ImageDensityCandidate | undefined {
-  if (!readDOMProperty(image, 'complete')) return undefined
-  const sharesFallback = readDOMProperty(image, 'src') === selected
-
-  const size = fixedSourceSize.exec(readDOMProperty(image, 'sizes'))?.[1]
-  const base = readDOMProperty(image, 'baseURI')
+) {
+  const size = fixedSourceSize.exec(readDOMProperty(source, 'sizes'))?.[1]
+  const base = readDOMProperty(source, 'baseURI')
   let match: string | undefined
   let widthSet: boolean | undefined
-  let rest = responsiveSrcset(image)
+  let rest = responsiveSrcset(source)
   try {
     while (rest) {
       // HTML ends the URL token at ASCII whitespace, so a comma inside a
@@ -414,14 +376,51 @@ function findStandaloneDensityCandidate(
   } catch {
     return undefined
   }
-  if (!match) return undefined
+  return { descriptor: match }
+}
+
+function findStandaloneDensityCandidate(
+  image: HTMLImageElement,
+  selected: string,
+): ImageDensityCandidate | undefined {
+  if (!readDOMProperty(image, 'complete')) return undefined
+  const match = parseSelectedCandidate(image, selected)
+  const descriptor = match?.descriptor
+  if (!descriptor) return undefined
   if (
-    sharesFallback &&
-    (widthSet ||
-      !matchesOnlyPngDensity(image, selected, Number(match.slice(0, -1))))
+    readDOMProperty(image, 'src') === selected &&
+    (descriptor.endsWith('w') ||
+      !matchesOnlyPngDensity(image, selected, Number(descriptor.slice(0, -1))))
   )
     return undefined
-  return { descriptor: match }
+  return { descriptor }
+}
+
+function findPictureDensityCandidate(
+  image: HTMLImageElement,
+  sources: HTMLSourceElement[],
+  selected: string,
+) {
+  if (
+    !readDOMProperty(image, 'complete') ||
+    readDOMProperty(image, 'src') === selected
+  )
+    return undefined
+
+  let candidate: ImageDensityCandidate | undefined
+  const elements = [image, ...sources]
+  for (let index = 0; index < elements.length; index += 1) {
+    const match = parseSelectedCandidate(elements[index], selected)
+    if (!match) return undefined
+    if (!match.descriptor) continue
+    // A URL shared with another candidate cannot identify the active source.
+    if (candidate) return undefined
+    candidate = {
+      sourceIndex: index === 0 ? undefined : index - 1,
+      descriptor: match.descriptor,
+    }
+  }
+  return candidate
 }
 
 export function rememberResponsiveImage(

@@ -18,6 +18,12 @@ export const artDirectedImageModes = [
   '2x-selected-error',
   '2x-ambiguous-url',
   '2x-candidate-list',
+  '2x-repeated-url-in-list',
+  '2x-shared-img-url',
+  '1.5x-source-list',
+  '1.5x-fallback-list',
+  'width-source-list',
+  'width-fallback-list',
   '2x-clone-node-source',
   '2x-image-error-hook',
   '1.5x-none',
@@ -231,11 +237,98 @@ export async function checkIntrinsicSrcset(
   }
 }
 
+async function checkPictureCandidateList(createRenderer, mode, readNative) {
+  const widthBased = mode.startsWith('width-')
+  const imageFallback = mode.endsWith('-fallback-list')
+  const density = widthBased ? 2 : 1.5
+  const descriptor = widthBased ? '40w' : '1.5x'
+  const selected = swatch('blue', density, false, 24 * density)
+  const small = swatch('red', 0.5, false, 12)
+  const root = document.createElement('div')
+  root.id = 'art-directed-' + mode.replace('.', '-')
+  root.style.cssText = `width:${size}px;height:${size}px;background:white`
+  const picture = document.createElement('picture')
+  const image = document.createElement('img')
+  image.style.cssText = `width:${size}px;height:${size}px;display:block;object-fit:none`
+  const wide = document.createElement('source')
+  wide.media = `(min-width: ${Math.floor(innerWidth / 2)}px)`
+  const narrow = document.createElement('source')
+  narrow.media = '(max-width: 100px)'
+  narrow.srcset = swatch('lime', 1)
+  const candidates = imageFallback ? image : wide
+  const ready = new Promise((resolve, reject) => {
+    image.onload = () => {
+      if (image.currentSrc === selected) resolve()
+    }
+    image.onerror = () =>
+      reject(new Error('Native picture could not load its candidate list'))
+  })
+  candidates.srcset = `${small} ${widthBased ? '10w' : '.5x'}, ${selected} ${descriptor}`
+  if (widthBased) candidates.sizes = '20px'
+  if (!imageFallback) picture.append(wide)
+  picture.append(narrow, image)
+  root.append(picture)
+  document.body.append(root)
+  const renderer = createRenderer({ skipFonts: true, pixelRatio: 1 })
+  try {
+    await ready
+    await image.decode()
+    if (
+      image.currentSrc !== selected ||
+      image.naturalWidth !== 20 ||
+      image.naturalHeight !== 24
+    )
+      throw new Error('Native picture selected the wrong candidate or density')
+    const original = root.outerHTML
+    const native = await screenshotPixels(await readNative(root.id))
+    const capture = await renderer.capture(root)
+    try {
+      const actual = await capture.toImageData()
+      const svg = await capture.toSvg()
+      const xml = new DOMParser().parseFromString(
+        decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
+        'image/svg+xml',
+      )
+      const img = xml.querySelector('img')
+      const copy = imageFallback ? img : xml.querySelector('source')
+      if (
+        actual.width !== native.width ||
+        actual.height !== native.height ||
+        colors.blue.some(
+          (channel, index) =>
+            native.data[4 * (30 * native.width + 30) + index] !== channel,
+        ) ||
+        actual.data.some((channel, index) => channel !== native.data[index]) ||
+        copy?.getAttribute('srcset') !== `${selected} ${descriptor}` ||
+        (widthBased && copy.getAttribute('sizes') !== '20px') ||
+        copy.hasAttribute('media') ||
+        img.hasAttribute('src') ||
+        Array.from(xml.querySelectorAll('img, source')).some(
+          (node) => node !== copy && node.getAttribute('srcset'),
+        ) ||
+        image.currentSrc !== selected ||
+        root.outerHTML !== original
+      )
+        throw new Error(
+          'Picture list export differed from the native selection',
+        )
+      return true
+    } finally {
+      capture.dispose()
+    }
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+}
+
 export async function checkArtDirectedImage(
   { createRenderer },
   mode,
   readNative,
 ) {
+  if (mode.endsWith('-source-list') || mode.endsWith('-fallback-list'))
+    return checkPictureCandidateList(createRenderer, mode, readNative)
   const widthBased = mode.startsWith('width-')
   const densityMode = /^(\d+(?:\.\d+)?)x-(.+)$/.exec(mode)
   const behavior = widthBased ? mode.slice(6) : (densityMode?.[2] ?? mode)
@@ -244,11 +337,17 @@ export async function checkArtDirectedImage(
     densityMode?.[1] ?? (behavior === 'non-unit-density' ? 2 : 1),
   )
   const ambiguousWidth = widthBased && behavior === 'ambiguous-url'
-  const ambiguousDensity = explicitDensity && behavior === 'ambiguous-url'
+  const repeatedURL = behavior === 'repeated-url-in-list'
+  const sharedImgURL = behavior === 'shared-img-url'
+  const ambiguousDensity =
+    explicitDensity &&
+    (behavior === 'ambiguous-url' || repeatedURL || sharedImgURL)
   const candidateList = behavior === 'candidate-list'
   const srcsetOnly = behavior === 'srcset-only'
   const scaleDown = behavior === 'scale-down'
-  const compareNative = explicitDensity && (scaleDown || density !== 2)
+  const preserveWidthDensity = widthBased && density !== 1
+  const compareNative =
+    preserveWidthDensity || (explicitDensity && (scaleDown || density !== 2))
   const descriptor = widthBased
     ? ` ${intrinsicSize * density}w`
     : scaleDown && !explicitDensity
@@ -272,7 +371,11 @@ export async function checkArtDirectedImage(
   const picture = document.createElement('picture')
   const wideSource = document.createElement('source')
   wideSource.media = `(min-width: ${Math.floor(innerWidth / 2)}px)`
-  wideSource.srcset = selected + descriptor
+  wideSource.srcset = repeatedURL
+    ? `${selected} .25x, ${selected}${descriptor}`
+    : selected + descriptor
+  if (explicitDensity && behavior === 'clone-node-source')
+    wideSource.srcset = `${swatch('red', 0.5)} .5x, ${wideSource.srcset}`
   if (widthBased && (scaleDown || srcsetOnly))
     wideSource.srcset = `${swatch('red', 0.5)} 10w, ${wideSource.srcset}`
   const narrowSource = document.createElement('source')
@@ -292,6 +395,7 @@ export async function checkArtDirectedImage(
       reject(new Error('Native art direction could not be loaded'))
   })
   if (!srcsetOnly) image.src = fallback
+  if (sharedImgURL) image.srcset = `${selected} 1x`
   if (behavior === 'lazy') image.loading = 'lazy'
   if (widthBased && srcsetOnly) {
     image.srcset = wideSource.srcset
@@ -299,7 +403,7 @@ export async function checkArtDirectedImage(
     root.append(image)
   } else {
     picture.append(wideSource, narrowSource, image)
-    if (ambiguousDensity || candidateList) {
+    if ((explicitDensity && behavior === 'ambiguous-url') || candidateList) {
       const inactive = document.createElement('source')
       inactive.media = 'not all'
       inactive.srcset = ambiguousDensity
@@ -400,15 +504,11 @@ export async function checkArtDirectedImage(
         throw new Error('Capture accepted an invalid selected art direction')
       const { width, height, data } = await capture.toImageData()
       const usePinnedDensity =
-        explicitDensity &&
+        (explicitDensity || preserveWidthDensity) &&
         !authoredChange &&
-        !ambiguousDensity &&
-        !candidateList
+        !ambiguousDensity
       const expected =
-        changesSizes ||
-        ambiguousDensity ||
-        candidateList ||
-        (widthBased && density !== 1)
+        changesSizes || ambiguousDensity
           ? 'lime'
           : authoredChange || ambiguousWidth
             ? 'magenta'
@@ -447,10 +547,12 @@ export async function checkArtDirectedImage(
         copied.getAttribute('srcset') ||
         (usePinnedDensity &&
           (copied.hasAttribute('src') ||
-            copiedSource?.getAttribute('srcset') !== `${wide} ${density}x` ||
+            copiedSource?.getAttribute('srcset') !== wide + descriptor ||
+            (preserveWidthDensity &&
+              copiedSource.getAttribute('sizes') !== '20px') ||
             copiedSource.hasAttribute('media') ||
             hasOtherSources)) ||
-        ((ambiguousDensity || candidateList) &&
+        (ambiguousDensity &&
           (copiedSource?.getAttribute('media') !== wideSource.media ||
             !hasOtherSources)) ||
         (!authoredChange &&
