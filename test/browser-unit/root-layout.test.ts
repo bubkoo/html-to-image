@@ -89,6 +89,13 @@ test.each([
   'retained-cascade-external-nested-fallback',
   'retained-cascade-cssom-edit-fallback',
   'retained-cascade-author-media-fallback',
+  'retained-layer-important-order',
+  'retained-layer-normal-order',
+  'retained-layer-explicit-options',
+  'retained-layer-external-order',
+  'retained-layer-filtered-order',
+  'retained-layer-anonymous-fallback',
+  'retained-layer-hook-fallback',
   'fixed-viewport-start',
   'fixed-viewport-end',
   'fixed-viewport-auto-size',
@@ -114,6 +121,8 @@ test.each([
     expect(result.differentChannels).toBe(0)
     if (kind === 'retained-cascade-author-media-fallback')
       expect(result.sourceMatchesAuthorMedia).toBe(false)
+    if (kind === 'retained-layer-hook-fallback')
+      expect(result.hookLeft).toBe('24px')
     if (kind.includes('fixed')) {
       expect(result.fixedAnchor).toBe(
         kind.startsWith('fixed-external-') ? 'outer' : 'viewport',

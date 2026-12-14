@@ -204,6 +204,18 @@ export async function checkRootLayout(api, name, readNative) {
   }
 }
 
+const retainedInsetLayerOrder = '@layer retained-early, retained-late;'
+const retainedImportantLayerRules = [
+  '@layer retained-late{div.retained-position{left:9px!important;top:auto!important}}',
+  '@layer retained-early{.retained-position{left:auto!important;top:16px!important}}',
+  '@layer retained-early{.retained-position{left:24px!important}}',
+]
+
+const layersWithExternalOrder = [
+  '@layer retained-late{div.retained-position{left:9px!important;top:6px!important}}',
+  '@layer retained-early{.retained-position{left:24px!important;top:16px!important}}',
+]
+
 const retainedInsetCases = {
   'retained-cascade-old-important': {
     authorRule: 'left:9px;top:6px',
@@ -263,6 +275,46 @@ const retainedInsetCases = {
     authorRule: 'right:12px!important;top:6px!important',
     shift: [24, 6],
   },
+  'retained-layer-important-order': {
+    layerRules: [retainedInsetLayerOrder, ...retainedImportantLayerRules],
+    shift: [0, 0],
+  },
+  'retained-layer-normal-order': {
+    layerRules: [
+      retainedInsetLayerOrder,
+      '@layer retained-late{.retained-position{left:24px;top:16px}}',
+      '@layer retained-early{div.retained-position{left:auto;top:6px}}',
+    ],
+    shift: [0, 0],
+  },
+  'retained-layer-explicit-options': {
+    layerRules: [
+      '@layer retained{.retained-position{left:24px;top:16px!important}}',
+    ],
+    optionsStyle: { left: '9px' },
+    shift: [9, 0],
+  },
+  'retained-layer-external-order': {
+    layerRules: layersWithExternalOrder,
+    outsideCSS: retainedInsetLayerOrder,
+    shift: [9, 6],
+  },
+  'retained-layer-filtered-order': {
+    layerRules: [retainedInsetLayerOrder, ...layersWithExternalOrder],
+    filterFirstSheet: true,
+    shift: [9, 6],
+  },
+  'retained-layer-anonymous-fallback': {
+    layerRules: [
+      '@layer{.retained-position{left:24px!important;top:16px!important}}',
+    ],
+    shift: [24, 16],
+  },
+  'retained-layer-hook-fallback': {
+    layerRules: [retainedInsetLayerOrder, ...retainedImportantLayerRules],
+    readLeftInHook: true,
+    shift: [24, 16],
+  },
 }
 
 export async function checkRootInsets(api, kind, readNative) {
@@ -279,20 +331,27 @@ export async function checkRootInsets(api, kind, readNative) {
     'position:absolute;left:29px;top:13px;width:23px;height:17px;background:#e33a5c'
   root.lastElementChild.style.cssText =
     'position:absolute;left:91px;top:33px;width:37px;height:33px;background:#e8cc13'
+  let filteredSheet
   if (retained) {
-    const sheet = document.createElement('style')
-    sheet.textContent =
+    const rules = retained.layerRules || [
       retained.originalRule ||
-      (retained.sourceInline
-        ? '.retained-position{color:#173b73}'
-        : '.retained-position{left:24px!important;top:16px!important}')
+        (retained.sourceInline
+          ? '.retained-position{color:#173b73}'
+          : '.retained-position{left:24px!important;top:16px!important}'),
+    ]
+    const sheets = rules.map((css) => {
+      const sheet = document.createElement('style')
+      sheet.textContent = css
+      return sheet
+    })
     root.className = 'retained-position'
-    if (!retained.cssomPosition)
+    if (!retained.cssomPosition && !retained.layerRules)
       root.firstElementChild.className = 'retained-position'
-    root.prepend(sheet)
+    root.prepend(...sheets)
+    if (retained.filterFirstSheet) filteredSheet = sheets[0]
     if (retained.cssomPosition) {
       const [left, top] = retained.cssomPosition
-      const style = sheet.sheet.cssRules[0].style
+      const style = sheets[0].sheet.cssRules[0].style
       style.setProperty('left', `${left}px`, 'important')
       style.setProperty('top', `${top}px`, 'important')
     }
@@ -300,9 +359,10 @@ export async function checkRootInsets(api, kind, readNative) {
       root.style.setProperty('left', '24px', 'important')
       root.style.setProperty('top', '16px', 'important')
     }
-    if (retained.outsideRule) {
+    if (retained.outsideRule || retained.outsideCSS) {
       const outside = document.createElement('style')
-      outside.textContent = `#${root.id}{${retained.outsideRule}}`
+      outside.textContent =
+        retained.outsideCSS || `#${root.id}{${retained.outsideRule}}`
       stage.prepend(outside)
     }
   } else if (kind === 'external-logical') {
@@ -329,10 +389,25 @@ export async function checkRootInsets(api, kind, readNative) {
   const options = { pixelRatio: 1, skipFonts: true }
   let x = 0
   let y = 0
+  let hookLeft
   if (retained) {
     ;[x, y] = retained.shift
     options.style = retained.optionsStyle
-    if (retained.authorInline || retained.authorRemove || retained.authorRule)
+    if (filteredSheet) options.filter = (node) => node !== filteredSheet
+    if (retained.readLeftInHook) {
+      options.onClone = ({ root: copy }) => {
+        hookLeft = copy.style.left
+        copy.lastElementChild.style.backgroundColor =
+          hookLeft === '24px' ? '#e8cc13' : '#5b2da8'
+        const style = copy.ownerDocument.createElement('style')
+        style.textContent = '@layer{.retained-position{top:6px!important}}'
+        copy.append(style)
+      }
+    } else if (
+      retained.authorInline ||
+      retained.authorRemove ||
+      retained.authorRule
+    )
       options.onClone = ({ root: copy }) => {
         if (retained.authorRemove)
           copy.style.removeProperty(retained.authorRemove)
@@ -386,6 +461,7 @@ export async function checkRootInsets(api, kind, readNative) {
     const after = root.getBoundingClientRect()
     return {
       sourceBox: [rect.x - outer.x, rect.y - outer.y, rect.width, rect.height],
+      hookLeft,
       sourceMatchesAuthorMedia: retained?.authorMedia
         ? matchMedia(retained.authorMedia).matches
         : undefined,

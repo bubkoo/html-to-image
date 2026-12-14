@@ -1850,6 +1850,13 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-retained-cascade-logical-fallback',
     'positioned-retained-cascade-external-fallback',
     'positioned-retained-cascade-external-nested-fallback',
+    'positioned-retained-layer-important-order',
+    'positioned-retained-layer-normal-order',
+    'positioned-retained-layer-explicit-options',
+    'positioned-retained-layer-external-order',
+    'positioned-retained-layer-filtered-order',
+    'positioned-retained-layer-anonymous-fallback',
+    'positioned-retained-layer-hook-fallback',
     'positioned-fixed-viewport-start',
     'positioned-fixed-viewport-end',
     'positioned-fixed-viewport-auto-size',
@@ -1941,6 +1948,8 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           )
         if (kind === 'positioned-zero-fixed-hook')
           expect(result.authorFixedAnchor).toBe(true)
+        if (kind === 'positioned-retained-layer-hook-fallback')
+          expect(result.hookLeft).toBe('24px')
       }
       expect(result.sourceUnchanged).toBe(true)
       expect(result.differentChannels).toBe(0)
