@@ -421,6 +421,7 @@ export function canReadbackPictureBitmap(
   height: number,
   ratio: number,
   natural: { width: number; height: number },
+  positionStep = 1,
 ) {
   const { style } = image
   const source =
@@ -454,7 +455,7 @@ export function canReadbackPictureBitmap(
     if (!match) return false
     const number = Number(match[1])
     const offset = match[2] === '%' ? (number / 100) * free : number * ratio
-    return Number.isInteger(offset) && offset <= free
+    return Number.isInteger(offset / positionStep) && offset <= free
   })
 }
 

@@ -330,7 +330,14 @@ export async function checkResponsivePictureReadback(
 
 export async function createStackedPictureScene(scene) {
   const groupOpacity = scene.endsWith('-group-opacity')
-  const mode = groupOpacity ? scene.slice(0, -'-group-opacity'.length) : scene
+  const fractionalPosition = /-fractional-(inner|half-child|half-offset)$/.exec(
+    scene,
+  )
+  const mode = groupOpacity
+    ? scene.slice(0, -'-group-opacity'.length)
+    : fractionalPosition
+      ? scene.slice(0, fractionalPosition.index)
+      : scene
   const host = document.createElement('div')
   host.style.cssText = 'position:fixed;left:0;top:0'
   const root = document.createElement('div')
@@ -375,12 +382,22 @@ export async function createStackedPictureScene(scene) {
     (mode === 'fractional' ? 'left:12.25px;' : 'left:12px;') +
     `background-color:${fill}`
   if (groupOpacity) top.style.opacity = '0.65'
+  if (fractionalPosition) {
+    top.style.left = '12.125px'
+    top.style.top = '10.875px'
+    if (backdrop) {
+      backdrop.style.left = top.style.left
+      backdrop.style.top = top.style.top
+    }
+  }
   const images = [
     [20, 18, 8, 7, 'none'],
     [18, 20, 19, 14, 'scale-down'],
   ].map(([width, height, left, vertical, fit]) => {
     const picture = document.createElement('picture')
     picture.style.cssText = `display:block;position:absolute;left:${left}px;top:${vertical}px;width:48px;height:40px`
+    if (fractionalPosition?.[1] === 'half-child')
+      picture.style.left = left + 0.5 + 'px'
     const source = document.createElement('source')
     const chosen = translucentTexture(width * 2, height * 2)
     source.media = '(min-width: 300px)'
@@ -391,6 +408,8 @@ export async function createStackedPictureScene(scene) {
     const image = document.createElement('img')
     image.src = bitmap(12, 12, 'red')
     image.style.cssText = `display:block;width:48px;height:40px;object-fit:${fit};object-position:8px 6px`
+    if (fractionalPosition?.[1] === 'half-offset')
+      image.style.objectPosition = '8.5px 6px'
     picture.append(source, fallback, image)
     top.append(picture)
     return image
@@ -413,7 +432,28 @@ export async function createStackedPictureScene(scene) {
 }
 
 export async function checkStackedPictureReadback(api, readNative, mode) {
-  const { root, top, dispose } = await createStackedPictureScene(mode)
+  const clippedBackdrop = {
+    'clipped-backdrop-over-shadow': {
+      mode: 'transparent-top',
+      clipPath: 'inset(3px 10px 4px 5px)',
+      insets: [3, 10, 4, 5],
+    },
+    'rounded-clip-over-shadow': {
+      mode: 'transparent-top',
+      clipPath: 'inset(3px 10px 4px 5px round 8px)',
+    },
+    'rounded-clip-on-solid-root': {
+      mode: 'solid-backdrop-group-opacity',
+      clipPath: 'inset(3px 10px 4px 5px round 8px)',
+      solidRoot: true,
+    },
+  }[mode]
+  const { root, top, ordinary, backdrop, dispose } =
+    await createStackedPictureScene(clippedBackdrop?.mode ?? mode)
+  if (clippedBackdrop) {
+    backdrop.style.clipPath = clippedBackdrop.clipPath
+    if (clippedBackdrop.solidRoot) ordinary.remove()
+  }
   const renderer = api.createRenderer({ pixelRatio: 2, skipFonts: true })
   const original = root.outerHTML
   const originalDraw = CanvasRenderingContext2D.prototype.drawImage
@@ -453,20 +493,25 @@ export async function checkStackedPictureReadback(api, readNative, mode) {
       throw new Error('Unexpected native stacked picture geometry')
     const group = top.getBoundingClientRect()
     const position = root.getBoundingClientRect()
+    const [insetTop, insetRight, insetBottom, insetLeft] =
+      clippedBackdrop?.insets ??
+      (mode.includes('short-backdrop') ? [0, 1, 0, 0] : [0, 0, 0, 0])
+    const left = Math.ceil((group.left - position.left + insetLeft) * 2)
+    const right = Math.floor((group.right - position.left - insetRight) * 2)
+    const upper = Math.ceil((group.top - position.top + insetTop) * 2)
+    const lower = Math.floor((group.bottom - position.top - insetBottom) * 2)
     let nativeDifferences = 0
     let ordinaryDifferences = 0
+    let fullNativeDifferences = 0
     for (let index = 0; index < actual.data.length; index += 1) {
       const pixel = Math.floor(index / 4)
-      const x = (pixel % actual.width) / 2 + position.left
-      const y = Math.floor(pixel / actual.width) / 2 + position.top
-      if (
-        x >= group.left &&
-        x < group.right &&
-        y >= group.top &&
-        y < group.bottom
-      ) {
-        nativeDifferences += Number(actual.data[index] !== native.data[index])
-      } else
+      const x = pixel % actual.width
+      const y = Math.floor(pixel / actual.width)
+      const differsFromNative = Number(actual.data[index] !== native.data[index])
+      fullNativeDifferences += differsFromNative
+      if (x >= left && x < right && y >= upper && y < lower)
+        nativeDifferences += differsFromNative
+      else
         ordinaryDifferences += Number(
           actual.data[index] !== standard.data[index],
         )
@@ -474,7 +519,9 @@ export async function checkStackedPictureReadback(api, readNative, mode) {
     return {
       draws,
       nativeDifferences,
+      fullNativeDifferences,
       ordinaryDifferences,
+      readbackSize: [right - left, lower - upper],
       sourceUnchanged: root.outerHTML === original,
       frozenUnchanged: (await capture.toSvg()) === frozen,
     }

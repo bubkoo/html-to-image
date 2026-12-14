@@ -11,6 +11,7 @@ export interface PictureLayerWitness {
   backdropIndex?: number
   opacity: string
   box: Box
+  readbackBox: Box
   images: { box: Box; bitmap: BitmapSize }[]
 }
 
@@ -27,6 +28,8 @@ const opaqueSRGB =
 const translucentSRGB =
   /^rgba\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*0\.\d+\s*\)$/
 const visibleGroupOpacity = /^(?:1|0\.\d*[1-9]\d*)$/
+const basicBackdropClip =
+  /^(?:border-box\s+)?(inset|circle|ellipse|polygon)\(([^()]+)\)(?:\s+border-box)?$/
 const containsPaint = (style: CSSStyleDeclaration) =>
   /(?:^|\s)(?:paint|content|strict)(?:\s|$)/.test(style.contain)
 
@@ -49,7 +52,11 @@ function htmlChildren(node: HTMLElement) {
     : undefined
 }
 
-function stableBox(style: CSSStyleDeclaration, opacity = '1') {
+function stableBox(
+  style: CSSStyleDeclaration,
+  opacity = '1',
+  clipPath = 'none',
+) {
   const value = (name: string) => style.getPropertyValue(name)
   return (
     ['block', 'flow-root'].includes(style.display) &&
@@ -81,6 +88,8 @@ function stableBox(style: CSSStyleDeclaration, opacity = '1') {
     ) &&
     initial(value('outline-style'), 'none') &&
     initial(value('clip'), 'auto') &&
+    initial(value('clip-path'), clipPath) &&
+    initial(value('-webkit-clip-path'), clipPath) &&
     ['', 'normal', '1'].includes(value('zoom')) &&
     [
       'background-image',
@@ -88,7 +97,6 @@ function stableBox(style: CSSStyleDeclaration, opacity = '1') {
       'backdrop-filter',
       'box-shadow',
       'border-image-source',
-      'clip-path',
       'mask-image',
       'mask-border-source',
       '-webkit-mask-box-image-source',
@@ -133,17 +141,24 @@ function stableBox(style: CSSStyleDeclaration, opacity = '1') {
 function positionedBox(
   style: CSSStyleDeclaration,
   ratio: number,
-  opacity = '1',
+  { opacity = '1', clipPath = 'none', allowFractionalOrigin = false } = {},
 ) {
   const x = pixel(style.left) * ratio
   const y = pixel(style.top) * ratio
   const width = pixel(style.width) * ratio
   const height = pixel(style.height) * ratio
+  const origin = [x, y]
   const value = (name: string) => style.getPropertyValue(name)
   if (
     style.position !== 'absolute' ||
-    !stableBox(style, opacity) ||
-    ![x, y, width, height].every(Number.isInteger) ||
+    !stableBox(style, opacity, clipPath) ||
+    ![width, height].every(Number.isInteger) ||
+    (!origin.every(Number.isInteger) &&
+      (!allowFractionalOrigin ||
+        !origin.every(
+          (offset) =>
+            Math.abs(offset - Math.round(offset / ratio) * ratio) < 0.5,
+        ))) ||
     x < 0 ||
     y < 0 ||
     width <= 0 ||
@@ -155,6 +170,37 @@ function positionedBox(
   )
     return
   return { x, y, width, height }
+}
+
+function opaqueBackdropBox(bounds: Box, clipPath: string, ratio: number) {
+  if (clipPath === 'none') return bounds
+  const match = basicBackdropClip.exec(clipPath)
+  if (!match || match[1] !== 'inset') return
+
+  const values = match[2].trim().split(/\s+/)
+  if (values.length > 4) return
+  const [top, right = top, bottom = top, left = right] = values
+  const inset = (value: string, extent: number) => {
+    const distance = /^-?\d+(?:\.\d+)?%$/.test(value)
+      ? (parseFloat(value) / 100) * extent
+      : pixel(value) * ratio
+    // Read only pixels fully inside both the inset and the background fill.
+    return Math.max(0, Math.ceil(distance))
+  }
+  const x = inset(left, bounds.width)
+  const y = inset(top, bounds.height)
+  const width = bounds.width - x - inset(right, bounds.width)
+  const height = bounds.height - y - inset(bottom, bounds.height)
+  if (width > 0 && height > 0)
+    return { x: bounds.x + x, y: bounds.y + y, width, height }
+}
+
+function intersectBoxes(one: Box, other: Box) {
+  const x = Math.max(one.x, other.x)
+  const y = Math.max(one.y, other.y)
+  const width = Math.min(one.x + one.width, other.x + other.width) - x
+  const height = Math.min(one.y + one.height, other.y + other.height) - y
+  if (width > 0 && height > 0) return { x, y, width, height }
 }
 
 function layerShape(
@@ -207,7 +253,10 @@ function layerShape(
   const style = layers[index]
   const opacity = style.opacity || '1'
   if (!visibleGroupOpacity.test(opacity)) return
-  const box = positionedBox(style, ratio, opacity)
+  const box = positionedBox(style, ratio, {
+    opacity,
+    allowFractionalOrigin: true,
+  })
   const pictures = htmlChildren(layer)
   if (
     layer.localName !== 'div' ||
@@ -229,29 +278,58 @@ function layerShape(
     return
 
   // A translucent group exposes lower painting even if its own fill is solid.
-  let backdropIndex: number | undefined
+  const fractional = ![box.x, box.y].every(Number.isInteger)
+  const x = Math.ceil(box.x)
+  const y = Math.ceil(box.y)
+  let backdrop: { index: number; bounds: Box } | undefined
+  let readbackBox = {
+    x,
+    y,
+    width: Math.floor(box.x + box.width) - x,
+    height: Math.floor(box.y + box.height) - y,
+  }
+  if (readbackBox.width <= 0 || readbackBox.height <= 0) return
   if (!opaqueFill || opacity !== '1') {
     const next = Math.max(
       ...order.filter((_, candidate) => candidate !== index),
     )
     const behind = order.indexOf(next)
-    const backdrop = children[behind]
     const background = layers[behind]
-    const bounds = positionedBox(background, ratio)
+    const clipPath = background.getPropertyValue('clip-path') || 'none'
+    const bounds = positionedBox(background, ratio, {
+      clipPath,
+      allowFractionalOrigin: fractional,
+    })
     if (
       next < 0 ||
       behind !== order.lastIndexOf(next) ||
-      backdrop.localName !== 'div' ||
-      htmlChildren(backdrop)?.length !== 0 ||
+      children[behind].localName !== 'div' ||
+      htmlChildren(children[behind])?.length !== 0 ||
       !containsPaint(background) ||
       !opaqueSRGB.test(background.backgroundColor) ||
-      !bounds ||
-      !sameBox(box, bounds)
+      !bounds
     )
       return
-    backdropIndex = behind
+
+    if (fractional) {
+      if (clipPath !== 'none' || !sameBox(box, bounds)) return
+    } else if (
+      children.length === 2 &&
+      opaqueSRGB.test(rootStyle.backgroundColor)
+    ) {
+      // The root fill covers the group where the backdrop is clipped.
+      if (clipPath !== 'none' && !basicBackdropClip.test(clipPath)) return
+    } else {
+      const covered = opaqueBackdropBox(bounds, clipPath, ratio)
+      const overlap = covered && intersectBoxes(box, covered)
+      if (!overlap) return
+      readbackBox = overlap
+    }
+    backdrop = { index: behind, bounds }
   }
 
+  // For a fractional group, children must share its native CSS-pixel phase.
+  const positionStep = fractional ? ratio : 1
   const images = pictures.map((picture) => {
     const children = htmlChildren(picture)
     const image = children?.[children.length - 1] as
@@ -275,6 +353,8 @@ function layerShape(
           !initial(styles(source).outlineStyle, 'none'),
       ) ||
       !pictureBox ||
+      pictureBox.x % positionStep !== 0 ||
+      pictureBox.y % positionStep !== 0 ||
       pictureBox.x + pictureBox.width > box.width ||
       pictureBox.y + pictureBox.height > box.height
     )
@@ -291,7 +371,7 @@ function layerShape(
     return { image, sources, box: pictureBox }
   })
   if (!images.every((image) => image !== undefined)) return
-  return { index, backdropIndex, opacity, box, images }
+  return { index, backdrop, opacity, box, readbackBox, images, positionStep }
 }
 
 function sameBox(left: Box, right: Box) {
@@ -323,10 +403,10 @@ export function observePictureLayer(
   const layer = root.children[layout.index]
   const measured = readDOMMethod(layer, 'getBoundingClientRect')()
   if (!sameBox(layout.box, deviceBox(measured, rect, ratio))) return
-  if (layout.backdropIndex !== undefined) {
-    const backdrop = root.children[layout.backdropIndex]
+  if (layout.backdrop) {
+    const backdrop = root.children[layout.backdrop.index]
     const bounds = readDOMMethod(backdrop, 'getBoundingClientRect')()
-    if (!sameBox(layout.box, deviceBox(bounds, rect, ratio))) return
+    if (!sameBox(layout.backdrop.bounds, deviceBox(bounds, rect, ratio))) return
   }
   const images = layout.images.map(({ image, sources, box }) => {
     if (
@@ -351,11 +431,10 @@ export function observePictureLayer(
   if (!images.every((image) => image !== undefined)) return
   return {
     index: layout.index,
-    ...(layout.backdropIndex !== undefined
-      ? { backdropIndex: layout.backdropIndex }
-      : {}),
+    ...(layout.backdrop ? { backdropIndex: layout.backdrop.index } : {}),
     opacity: layout.opacity,
     box: layout.box,
+    readbackBox: layout.readbackBox,
     images,
   }
 }
@@ -371,9 +450,10 @@ export function frozenPictureLayer(
   if (
     !layout ||
     layout.index !== witness.index ||
-    layout.backdropIndex !== witness.backdropIndex ||
+    layout.backdrop?.index !== witness.backdropIndex ||
     layout.opacity !== witness.opacity ||
     !sameBox(layout.box, witness.box) ||
+    !sameBox(layout.readbackBox, witness.readbackBox) ||
     layout.images.length !== witness.images.length
   )
     return
@@ -391,10 +471,11 @@ export function frozenPictureLayer(
         box.height / ratio,
         ratio,
         original.bitmap,
+        layout.positionStep,
       )
     )
   })
-  return unchanged ? layout.box : undefined
+  return unchanged ? layout.readbackBox : undefined
 }
 
 export function replaceOpaquePictureLayer(

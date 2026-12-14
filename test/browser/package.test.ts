@@ -1773,6 +1773,14 @@ test.describe('Automatic image sizing at DPR2', () => {
                 'solid-backdrop-group-opacity',
                 'short-backdrop-group-opacity',
                 'opaque-top-group-opacity',
+                'clipped-backdrop-over-shadow',
+                'rounded-clip-over-shadow',
+                'rounded-clip-on-solid-root',
+                'opaque-top-fractional-inner',
+                'solid-backdrop-fractional-inner',
+                'short-backdrop-fractional-inner',
+                'opaque-top-fractional-half-child',
+                'opaque-top-fractional-half-offset',
               ]
             : []
         const result = await page.evaluate(
@@ -1862,20 +1870,29 @@ test.describe('Automatic image sizing at DPR2', () => {
             [
               'opaque-top',
               'solid-backdrop',
+              'short-backdrop',
               'transparent-top',
+              'transparent-top-short-backdrop',
               'transparent-top-group-opacity',
               'solid-backdrop-group-opacity',
+              'short-backdrop-group-opacity',
+              'clipped-backdrop-over-shadow',
+              'rounded-clip-on-solid-root',
+              'opaque-top-fractional-inner',
+              'solid-backdrop-fractional-inner',
             ].includes(stackModes[index])
           const draws = [
             { source: true, dimensions: [356, 176], readback: false },
           ]
           if (readback)
-            draws.push({ source: true, dimensions: [140, 120], readback: true })
+            draws.push({ source: true, dimensions: stack.readbackSize, readback: true })
           expect(stack.sourceUnchanged).toBe(true)
           expect(stack.frozenUnchanged).toBe(true)
           expect(stack.ordinaryDifferences).toBe(0)
           expect(stack.draws).toEqual(draws)
           if (readback) expect(stack.nativeDifferences).toBe(0)
+          if (readback && stackModes[index] === 'rounded-clip-on-solid-root')
+            expect(stack.fullNativeDifferences).toBe(0)
         })
         expect(result.warmed).toHaveLength(desktop ? 8 : 0)
         result.warmed.forEach((warmed, index) => {

@@ -253,6 +253,7 @@ test('the source phase measures picture layers in an aligned top-level page', as
         index: 1,
         opacity: '1',
         box: { x: 24, y: 20, width: 140, height: 120 },
+        readbackBox: { x: 24, y: 20, width: 140, height: 120 },
         images: [
           {
             box: { x: 16, y: 14, width: 96, height: 80 },
@@ -412,7 +413,7 @@ test('a frozen stack must preserve the observed opaque top picture layer', async
   }
 })
 
-test('translucent and transparent picture layers need a solid backdrop of the same size', async () => {
+test('translucent and transparent picture layers use the solid backdrop coverage', async () => {
   const { createStackedPictureScene } = await import(
     /* @vite-ignore */ responsiveFixtureURL
   )
@@ -436,7 +437,7 @@ test('translucent and transparent picture layers need a solid backdrop of the sa
     expect(observe()).toBeUndefined()
     ordinary.style.zIndex = '0'
     backdrop.style.width = '69px'
-    expect(observe()).toBeUndefined()
+    expect(observe()?.readbackBox).toEqual({ x: 24, y: 20, width: 138, height: 120 })
     backdrop.style.width = '70px'
     backdrop.textContent = 'Backdrop text'
     expect(observe()).toBeUndefined()
@@ -486,12 +487,113 @@ test('translucent picture groups need a matching opacity and a solid backdrop', 
     expect(observe()).toBeUndefined()
     backdrop.style.opacity = '1'
     backdrop.style.width = '69px'
-    expect(observe()).toBeUndefined()
+    expect(observe()?.readbackBox).toEqual({ x: 24, y: 20, width: 138, height: 120 })
     backdrop.style.width = '70px'
     top.style.opacity = '0'
     expect(observe()).toBeUndefined()
     top.style.opacity = '0.65'
     backdrop.remove()
+    expect(observe()).toBeUndefined()
+  } finally {
+    dispose()
+  }
+})
+
+test('fractional picture layers only replace whole pixels with aligned bitmap positions', async () => {
+  const { createStackedPictureScene } = await import(
+    /* @vite-ignore */ responsiveFixtureURL
+  )
+  const { root, top, backdrop, dispose } =
+    await createStackedPictureScene('solid-backdrop-fractional-inner')
+  try {
+    const observe = () =>
+      observePictureLayer(root, root.getBoundingClientRect(), 2)
+    const witness = observe()!
+    const source = root.getBoundingClientRect()
+    const layer = top.getBoundingClientRect()
+    // Firefox can round these CSS offsets to a different layout grid.
+    if (layer.left - source.left !== 12.125 || layer.top - source.top !== 10.875) {
+      expect(witness).toBeUndefined()
+      return
+    }
+    expect(witness?.box).toEqual({
+      x: 24.25,
+      y: 21.75,
+      width: 140,
+      height: 120,
+    })
+    const { frozen, top: frozenTop } = freezeStack(root)
+    const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness)
+    expect(selected()).toEqual({ x: 25, y: 22, width: 139, height: 119 })
+
+    const image = frozenTop.querySelector('img')!
+    image.style.objectPosition = '8.5px 6px'
+    expect(selected()).toBeUndefined()
+    image.style.objectPosition = '8px 6px'
+    expect(selected()).toBeDefined()
+
+    const picture = top.querySelector('picture')!
+    picture.style.left = '8.5px'
+    expect(observe()).toBeUndefined()
+    picture.style.left = '8px'
+    top.style.left = backdrop.style.left = '12.25px'
+    expect(observe()).toBeUndefined()
+    top.style.left = backdrop.style.left = '12.125px'
+    backdrop.style.clipPath = 'inset(1px)'
+    expect(observe()).toBeUndefined()
+    backdrop.style.clipPath = 'none'
+    top.style.top = backdrop.style.top = '10.5px'
+    expect(observe()).toBeUndefined()
+  } finally {
+    dispose()
+  }
+})
+
+test('clipped picture backdrops qualify only where paint underneath is opaque', async () => {
+  const { createStackedPictureScene } = await import(
+    /* @vite-ignore */ responsiveFixtureURL
+  )
+  const { root, ordinary, backdrop, dispose } =
+    await createStackedPictureScene('solid-backdrop-group-opacity')
+  try {
+    const observe = () =>
+      observePictureLayer(root, root.getBoundingClientRect(), 2)
+    backdrop.style.clipPath = 'inset(3px 10px 4px 5px)'
+    const witness = observe()!
+    const coverage = { x: 34, y: 26, width: 110, height: 106 }
+    expect(witness?.readbackBox).toEqual(coverage)
+    const { frozen } = freezeStack(root)
+    const frozenBackdrop = frozen.children[1] as HTMLElement
+    const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness)
+    expect(selected()).toEqual(coverage)
+    frozenBackdrop.style.clipPath = 'inset(3px 10px 4px 6px)'
+    expect(selected()).toBeUndefined()
+
+    backdrop.style.clipPath = 'inset(0% 10% 0% 20%)'
+    expect(observe()?.readbackBox).toEqual({ x: 52, y: 20, width: 98, height: 120 })
+    backdrop.style.clipPath = 'inset(-5px 10px -4px 0px)'
+    expect(observe()?.readbackBox).toEqual({ x: 24, y: 20, width: 120, height: 120 })
+    backdrop.style.clipPath = 'inset(0px 0px 0px 0.25px)'
+    expect(observe()?.readbackBox).toEqual({ x: 25, y: 20, width: 139, height: 120 })
+    backdrop.style.clipPath = 'inset(0px 36px)'
+    expect(observe()).toBeUndefined()
+    backdrop.style.clipPath = 'none'
+    backdrop.style.left = '100px'
+    expect(observe()).toBeUndefined()
+    backdrop.style.left = '12px'
+    backdrop.style.clipPath = 'inset(3px 10px 4px 5px round 8px)'
+    expect(observe()).toBeUndefined()
+
+    ordinary.remove()
+    const solid = observe()!
+    expect(solid?.readbackBox).toEqual(solid.box)
+    expect(frozenPictureLayer(freezeStack(root).frozen, 178, 88, 2, solid))
+      .toEqual(solid.box)
+    backdrop.style.clipPath = 'url(#unsupported-clip)'
+    expect(observe()).toBeUndefined()
+    backdrop.style.clipPath = 'circle(50% at 15% 50%)'
+    expect(observe()?.readbackBox).toEqual(solid.box)
+    root.style.backgroundColor = 'transparent'
     expect(observe()).toBeUndefined()
   } finally {
     dispose()
