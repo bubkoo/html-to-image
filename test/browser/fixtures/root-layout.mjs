@@ -254,6 +254,15 @@ const retainedInsetCases = {
     outsideRule: '.unmatched{color:red}left:7px!important;top:5px!important',
     shift: [24, 16],
   },
+  'retained-cascade-cssom-edit-fallback': {
+    cssomPosition: [7, 5],
+    shift: [24, 16],
+  },
+  'retained-cascade-author-media-fallback': {
+    authorMedia: '(max-width: 200px)',
+    authorRule: 'right:12px!important;top:6px!important',
+    shift: [24, 6],
+  },
 }
 
 export async function checkRootInsets(api, kind, readNative) {
@@ -278,8 +287,15 @@ export async function checkRootInsets(api, kind, readNative) {
         ? '.retained-position{color:#173b73}'
         : '.retained-position{left:24px!important;top:16px!important}')
     root.className = 'retained-position'
-    root.firstElementChild.className = 'retained-position'
+    if (!retained.cssomPosition)
+      root.firstElementChild.className = 'retained-position'
     root.prepend(sheet)
+    if (retained.cssomPosition) {
+      const [left, top] = retained.cssomPosition
+      const style = sheet.sheet.cssRules[0].style
+      style.setProperty('left', `${left}px`, 'important')
+      style.setProperty('top', `${top}px`, 'important')
+    }
     if (retained.sourceInline) {
       root.style.setProperty('left', '24px', 'important')
       root.style.setProperty('top', '16px', 'important')
@@ -324,6 +340,7 @@ export async function checkRootInsets(api, kind, readNative) {
           copy.style.setProperty(...retained.authorInline)
         if (retained.authorRule) {
           const style = copy.ownerDocument.createElement('style')
+          if (retained.authorMedia) style.media = retained.authorMedia
           style.textContent = `#${copy.id}{${retained.authorRule}}`
           copy.append(style)
         }
@@ -369,6 +386,9 @@ export async function checkRootInsets(api, kind, readNative) {
     const after = root.getBoundingClientRect()
     return {
       sourceBox: [rect.x - outer.x, rect.y - outer.y, rect.width, rect.height],
+      sourceMatchesAuthorMedia: retained?.authorMedia
+        ? matchMedia(retained.authorMedia).matches
+        : undefined,
       differentChannels: differences(expected, actual),
       nativeDifferentChannels: differences(native, live),
       sourceUnchanged:

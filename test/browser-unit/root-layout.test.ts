@@ -87,6 +87,8 @@ test.each([
   'retained-cascade-logical-fallback',
   'retained-cascade-external-fallback',
   'retained-cascade-external-nested-fallback',
+  'retained-cascade-cssom-edit-fallback',
+  'retained-cascade-author-media-fallback',
   'fixed-viewport-start',
   'fixed-viewport-end',
   'fixed-viewport-auto-size',
@@ -99,15 +101,19 @@ test.each([
   async (kind) => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
     const result = await fixture.checkRootInsets(api, kind, readNative)
-    const origin = kind.startsWith('retained-cascade-external-')
-      ? [7, 5]
-      : kind.startsWith('zero-')
-        ? [0, 0]
-        : [24, 16]
+    const origin =
+      kind.startsWith('retained-cascade-external-') ||
+      kind === 'retained-cascade-cssom-edit-fallback'
+        ? [7, 5]
+        : kind.startsWith('zero-')
+          ? [0, 0]
+          : [24, 16]
     expect(result.sourceBox).toEqual([...origin, 160, 80])
     expect(result.sourceUnchanged).toBe(true)
     expect(result.nativeDifferentChannels).toBe(0)
     expect(result.differentChannels).toBe(0)
+    if (kind === 'retained-cascade-author-media-fallback')
+      expect(result.sourceMatchesAuthorMedia).toBe(false)
     if (kind.includes('fixed')) {
       expect(result.fixedAnchor).toBe(
         kind.startsWith('fixed-external-') ? 'outer' : 'viewport',
