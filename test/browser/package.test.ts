@@ -184,15 +184,24 @@ test.describe('Video raster at native DPR2', () => {
         'horizontal-cover',
         'vertical-cover',
         'contain',
+        'none-large',
+        'scale-down-large',
+        'contain-outside-alignment',
         'fill',
         'transparent',
         'fractional-root-origin',
         'fractional-root-contain',
         'stream-active',
         'stream-paused',
+        'stream-none',
+        'stream-scale-down',
         'stream-fractional-root',
         'stream-advance',
       ]
+      const customPositions = new Map([
+        ['custom-position', '20% 25%'],
+        ['contain-outside-alignment', '-22% 124%'],
+      ])
       for (let index = 0; index < rows.length; index += 1) {
         const row = rows[index]
         expect(row, row.name).toMatchObject({
@@ -205,7 +214,7 @@ test.describe('Video raster at native DPR2', () => {
         expect(row.publicGeometry, row.name).toEqual([
           '0 0 240 170',
           row.name === 'vertical-cover' ? '93.5px' : '131.5px',
-          row.name === 'custom-position' ? '20% 25%' : '83% 19%',
+          customPositions.get(row.name) ?? '83% 19%',
         ])
         if (nativeDesktop && nativeModes.includes(row.name)) {
           expect(row.nativeReplayDifference, row.name).toBeGreaterThan(0)

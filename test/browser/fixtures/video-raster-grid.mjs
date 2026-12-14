@@ -3,6 +3,15 @@ const variants = [
   { name: 'horizontal-cover', fit: 'cover', height: 131.5, top: 13 },
   { name: 'vertical-cover', fit: 'cover', height: 93.5, top: 13.5 },
   { name: 'contain', fit: 'contain', height: 131.5, top: 13 },
+  { name: 'none-large', fit: 'none', height: 131.5, top: 13 },
+  { name: 'scale-down-large', fit: 'scale-down', height: 131.5, top: 13 },
+  {
+    name: 'contain-outside-alignment',
+    fit: 'contain',
+    height: 131.5,
+    top: 13,
+    position: '-22% 124%',
+  },
   { name: 'fill', fit: 'fill', height: 131.5, top: 13 },
   { name: 'transparent', fit: 'cover', height: 131.5, top: 13 },
   { name: 'quarter-pixel-origin', fit: 'cover', height: 131.5, top: 13.25 },
@@ -53,6 +62,8 @@ const variants = [
 const streamVariants = [
   { name: 'stream-active', fit: 'cover', height: 131.5, top: 13 },
   { name: 'stream-paused', fit: 'contain', height: 131.5, top: 13 },
+  { name: 'stream-none', fit: 'none', height: 131.5, top: 13 },
+  { name: 'stream-scale-down', fit: 'scale-down', height: 131.5, top: 13 },
   {
     name: 'stream-fractional-root',
     fit: 'contain',
@@ -169,13 +180,22 @@ function compare(expected, actual) {
 
 
 function layoutSample(stage, root, node, spec) {
-  const { name, fit, height, top, radius, left = 17, origin = [32, 24] } = spec
+  const {
+    name,
+    fit,
+    height,
+    top,
+    radius,
+    left = 17,
+    origin = [32, 24],
+    position = '83% 19%',
+  } = spec
   stage.style.left = origin[0] + 'px'
   stage.style.top = origin[1] + 'px'
   root.style.backgroundColor = name === 'transparent' ? 'transparent' : 'white'
   node.style.cssText =
     `display:block;position:absolute;left:${left}px;top:${top}px;` +
-    `width:197.5px;height:${height}px;object-fit:${fit};object-position:83% 19%;` +
+    `width:197.5px;height:${height}px;object-fit:${fit};object-position:${position};` +
     `border-radius:${radius ?? 0}px;background:rgb(255,0,255)`
 }
 

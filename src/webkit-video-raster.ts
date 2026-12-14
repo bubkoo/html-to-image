@@ -185,7 +185,7 @@ export function freezeVideoRaster(
     if (
       !axes.every((axis) => pixels.test(axis)) ||
       !alignment ||
-      !['cover', 'contain', 'fill'].includes(fit) ||
+      !['cover', 'contain', 'fill', 'none', 'scale-down'].includes(fit) ||
       value('position') !== 'absolute' ||
       value('display') !== 'block' ||
       !ordinaryVideoPaint(value) ||
@@ -240,15 +240,15 @@ export function freezeVideoRaster(
 
     const horizontalAlignment = Number(alignment[1]) / 100
     const verticalAlignment = Number(alignment[2]) / 100
-    if (
-      [horizontalAlignment, verticalAlignment].some(
-        (axis) => axis < 0 || axis > 1,
-      )
-    )
-      return
-    let fitWidth = width
-    let fitHeight = height
-    if (fit !== 'fill') {
+    if (![horizontalAlignment, verticalAlignment].every(Number.isFinite)) return
+    const keepIntrinsicSize =
+      fit === 'none' ||
+      (fit === 'scale-down' &&
+        intrinsicWidth <= width &&
+        intrinsicHeight <= height)
+    let fitWidth = keepIntrinsicSize ? intrinsicWidth : width
+    let fitHeight = keepIntrinsicSize ? intrinsicHeight : height
+    if (!keepIntrinsicSize && fit !== 'fill') {
       const widthLimitsFit =
         width * intrinsicHeight > height * intrinsicWidth === (fit === 'cover')
       if (widthLimitsFit)

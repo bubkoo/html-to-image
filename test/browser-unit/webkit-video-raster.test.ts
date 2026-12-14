@@ -26,6 +26,9 @@ async function pngSamples(source: string) {
 }
 
 async function withLiveVideo(
+  fit: string,
+  position: string,
+  [width, height]: readonly number[],
   check: (root: HTMLDivElement, video: HTMLVideoElement) => Promise<void>,
 ) {
   const root = document.createElement('div')
@@ -35,7 +38,8 @@ async function withLiveVideo(
   video.muted = true
   video.playsInline = true
   video.style.cssText =
-    'position:absolute;display:block;left:8px;top:6px;width:47.5px;height:31.5px;object-fit:fill'
+    'position:absolute;display:block;left:8px;top:6px;' +
+    `width:${width}px;height:${height}px;object-fit:${fit};object-position:${position}`
   root.append(video)
   const generator = document.createElement('canvas')
   generator.width = 40
@@ -77,10 +81,36 @@ async function withLiveVideo(
 
 // Exercise the gated implementation with Chromium's real MediaStream,
 // VideoFrame, and canvas codecs. The platform gate alone is substituted here.
-test.runIf(server.browser === 'chromium').each(['success', 'encoding error'])(
-  'uses a single live video frame and releases it after %s',
-  async (mode) => {
-    await withLiveVideo(async (root, video) => {
+test.runIf(server.browser === 'chromium').each([
+  { name: 'a fill' },
+  {
+    name: 'intrinsic sizing with outside alignment',
+    fit: 'none',
+    position: '-22% 124%',
+    destination: [-2, 9, 40, 24],
+  },
+  {
+    name: 'scale-down with space for the intrinsic frame',
+    fit: 'scale-down',
+    destination: [4, 4, 40, 24],
+  },
+  {
+    name: 'scale-down into a smaller box',
+    fit: 'scale-down',
+    size: [33.5, 17.5],
+    destination: [2, 0, 29, 18],
+  },
+  { name: 'an encoding error', encodingError: true },
+])(
+  'uses a single live video frame and releases it after $name',
+  async ({
+    fit = 'fill',
+    position = '50% 50%',
+    size = [47.5, 31.5],
+    destination = [0, 0, 48, 32],
+    encodingError = false,
+  }) => {
+    await withLiveVideo(fit, position, size, async (root, video) => {
       const options = { pixelRatio: 2, skipFonts: true }
       const NativeFrame = VideoFrame
       const frames: VideoFrame[] = []
@@ -107,7 +137,7 @@ test.runIf(server.browser === 'chromium').each(['success', 'encoding error'])(
       vi.stubGlobal('VideoFrame', ObservedFrame)
       const draw = vi.spyOn(CanvasRenderingContext2D.prototype, 'drawImage')
       try {
-        if (mode === 'encoding error') {
+        if (encodingError) {
           const encode = HTMLCanvasElement.prototype.toDataURL
           vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL')
             .mockImplementationOnce(encode)
@@ -121,10 +151,11 @@ test.runIf(server.browser === 'chromium').each(['success', 'encoding error'])(
         const raster = takeVideoRaster(options)
         expect(frames).toHaveLength(1)
         const [frame] = frames
-        expect(draw).toHaveBeenCalledTimes(mode === 'success' ? 2 : 3)
+        expect(draw).toHaveBeenCalledTimes(encodingError ? 3 : 2)
         expect(draw.mock.calls[0][0]).toBe(frame)
+        expect(draw.mock.calls[0].slice(1)).toEqual(destination)
         expect(draw.mock.calls[1][0]).toBe(frame)
-        if (mode === 'encoding error') expect(draw.mock.calls[2][0]).toBe(video)
+        if (encodingError) expect(draw.mock.calls[2][0]).toBe(video)
         expect(close).toHaveBeenCalledExactlyOnceWith(frame)
         expect(() => frame.clone()).toThrow()
         const published = await pngSamples(image.src)
@@ -137,11 +168,11 @@ test.runIf(server.browser === 'chromium').each(['success', 'encoding error'])(
         expect(left[1]).toBeGreaterThan(left[2])
         expect(right[2]).toBeGreaterThan(right[0])
         expect(right[2]).toBeGreaterThan(left[2])
-        if (mode === 'success') {
+        if (!encodingError) {
           expect(raster!.source).toBe(image.src)
           expect(matchVideoRaster(copy!, raster!)).toBe(image)
           expect(await pngSamples(raster!.bitmap)).toEqual({
-            size: [95, 63],
+            size: size.map((axis) => axis * 2),
             samples: published.samples,
           })
         } else {

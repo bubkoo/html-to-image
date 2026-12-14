@@ -23,9 +23,12 @@
 
 源码回归用 Chromium 的真实流和帧受控进入预栅格路径，验证两次绘制使用同一帧、编码出错时回退到普通视频，并各关闭帧一次。另一项回归在三引擎核对浏览器容错选中带前导逗号的宽度候选后，导出仍保留 20px 绘制边界。[流视频测试](../test/browser-unit/webkit-video-raster.test.ts) · [候选回退测试](../test/browser-unit/responsive-images.test.ts)
 
+`9d12381` 的补测通过主线 CI、CodeQL 和 Codecov。按原基线 `9a79c14` 核对原来 39 行变更，完全命中从 28 行增至 36 行，补丁覆盖率为 92.30%。[主线 CI](https://github.com/bubkoo/html-to-image/actions/runs/49185218398) · [同基线覆盖率](https://api.codecov.io/api/v2/github/bubkoo/repos/html-to-image/compare/?base=9a79c146b8525c000468878a3dcee8690f6b6037&head=9d12381f0d6da4edc4668ce6ac0f443cc20fd484)
+
 - #408 的 Mac WebKit 混向视口按根方向与实际占用恢复为 240×120。纯横轴四组反向 Flex／Grid 的 44,415／48,210 通道差归零，混向双轴另外十二组的 14,070–34,812 通道差归零。覆盖正文 auto 传播、不对称边距及正负滚动极限，作者设定和同方向控制均按原样输出。系统活动滑块仍需原生对照。[混向横轴](evidence/pr408-webkit-mixed-horizontal-9a79c14.json) · [混向双轴](evidence/pr408-webkit-mixed-both-axes-939cc84.json)
 - #504 的宽度描述符在明确固定 `sizes` 等于原页所选 `w`、同 URL 密度无歧义时保留选中图。三引擎的十二项源码基线失败通过，涵盖只使用 `srcset` 与坏字节。桌面 WebKit DPR3 的导出与直接 `src` 像素相同，二者与原生均差同样 12 个通道。非单位密度仍有独立差异，iPhone 验收待进行。[固定 sizes 回执](evidence/pr504-fixed-sizes-9a79c14.json)
 - #451 的 Mac WebKit DPR2 方角流视频使用同一帧生成公开 SVG 和内部位图。播放、暂停、根与视频偏移相消及捕获后流推进四组对照中，原先的 14,932–18,237 个通道差异均归零。同一原生帧的四轮源码回放逐字节一致。每组均确认两次绘制共用同一个帧对象，并在捕获后关闭。物理像素未对齐的边缘和分数圆角仍待验。[流视频回执](evidence/pr451-webkit-live-frame-9a79c14.json)
+- #451 的 Mac WebKit DPR2 方角视频在 `none` 时保留固有画幅，`scale-down` 仅在画幅放不下时按比例缩小。预栅格也按作者给出的负值或超出 100% 的百分比定位。五个暂停文件视频与流视频对照的 4,151–140,640 个通道差异归零。公开 SVG 保留固有帧和作者样式，未对齐的边缘及圆角仍需原生绘制证据。[画幅和定位对照](evidence/pr451-webkit-intrinsic-fit-9d12381.json)
 - Firefox SVG 文档回收在 `9a79c14` 的原版、内容进程观测及等待回执对照均通过 4 项。两轮观测／等待有 24 次目标子进程完成回执，未重现旧失败。旧版本在三次直接内容进程收集后仍有两项失败，待取得失败当次的完成回执与对象引用链。[回收对照](evidence/firefox-svg-owner-ack-9a79c14.json)
 - #659 的根原点在三引擎的新对照中仍会受到源根的定位偏移。绝对或相对定位的 160×130 根在 DPR2 精确右移 44、下移 48 个物理像素，差 24,688 个 alpha 通道。保留定位类型并把偏移移到外层可归零。直接删除 inset 会漏掉源样式表的 `!important`；强制 `auto!important` 会覆盖作者显式设置的偏移。统一处理需要保留后写规则的层叠优先级。[根原点对照](evidence/root659-positioned-root-inset-9a79c14.json) · [作者规则对照](evidence/root659-inset-cascade-9a79c14.json)
 

@@ -1,0 +1,109 @@
+{
+  "pullRequest": 451,
+  "baseCommit": "9d12381f0d6da4edc4668ce6ac0f443cc20fd484",
+  "baseSourceTree": "ab20f8b231da6cb790c4748c4e501eba38258550",
+  "browser": {
+    "engine": "WebKit",
+    "version": "27.2",
+    "platform": "macOS",
+    "devicePixelRatio": 2
+  },
+  "baseUMDSHA256": "4e76bf2065e65d958b1233c4fcf78f129aa9ad15a1bdc9f7310ed5530c255024",
+  "videoFixOnlyUMDSHA256": "393c06b977f08dc85bc35312fe9d4e666dbb4c2d6eb38b753effe134c2261170",
+  "fixture": "test/browser/fixtures/video-raster-grid.mjs",
+  "fixtureSHA256": "3c85d2f490741c7655a39d9d8876aa50bef956eeec855810bc2860ad4afa8789",
+  "measuredFixtureSHA256": "e963abe9278c8956ce630206e28968472affc404627d9869ac46a79bf7734967",
+  "fileClipSHA256": {
+    "mp4": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+    "webm": "c6f8a348953395598a9a73b9bab1676436410797bce9f398f4be1531d6e76dda"
+  },
+  "source": "Actual paused file and Canvas MediaStream on a native DPR2 page. Device screenshots cover the same viewport, and each native library comparison uses the same root crop.",
+  "nativeScreenshotsIdentical": 21,
+  "publicSvgsIdentical": 21,
+  "fixed": [
+    {
+      "case": "none-large",
+      "nativeScreenshotSHA256": "ac9a2c1704a9bc43db061877971506c303f370f9844abd0294fb52256da3edcb",
+      "differentRgbaChannelsBefore": 140640,
+      "differentRgbaChannelsAfter": 0,
+      "beforeRgbaSHA256": "5ba759723e6c2f3a7497a87796a0c1933dba759ff4af37d09357f358feb9e64e",
+      "afterRgbaSHA256": "b782e696eb1b9690ab91f09dfce21e403495b5fa89672017b22b421dc504dcfe",
+      "publicSvgSHA256": "958fb13475eef1d608408e575a8e990588f1e9f02d970aeae7203f2f6199c2fe"
+    },
+    {
+      "case": "scale-down-large",
+      "nativeScreenshotSHA256": "e5a119617564dae3cfd7bdd68db56e7781728096b74b52c70e8ac2602c41038d",
+      "differentRgbaChannelsBefore": 105910,
+      "differentRgbaChannelsAfter": 0,
+      "beforeRgbaSHA256": "a807cb920f7ebafec14243cb0b261e6bb1f5a8d372635b46d925e89f227e691d",
+      "afterRgbaSHA256": "79af945ca5a00a6366b5fb79f4bedd6d94b5173387889211bce68b91b31e5b9d",
+      "publicSvgSHA256": "99a174b0b5be90d67366d159cd7f30f42092e61121e4d3d77d5dc1258fdcccfc"
+    },
+    {
+      "case": "contain-outside-alignment",
+      "nativeScreenshotSHA256": "bbd10553cc1619a890c58849ba673f26b87c1a0d2f020726331e7c6753eb3199",
+      "differentRgbaChannelsBefore": 100846,
+      "differentRgbaChannelsAfter": 0,
+      "beforeRgbaSHA256": "69d21b242a972700fb39128fcc8025e9fe6428697d952ccae148ccbf4740a305",
+      "afterRgbaSHA256": "08176d2e7a976e1ab8856d5e87d2eb238bbf4d0b379f742344ac7021ef7c8eff",
+      "publicSvgSHA256": "f6b2dcfa59dc07c45f91f8e2eb055a4e9e48b16302a58c39dd43014247d4a56d"
+    },
+    {
+      "case": "stream-none",
+      "nativeScreenshotSHA256": "727a46ab523e8a42f1c8cc0f23621be0a905218b9055050d25c4dda784231f9d",
+      "differentRgbaChannelsBefore": 4151,
+      "differentRgbaChannelsAfter": 0,
+      "beforeRgbaSHA256": "299ff959873cf2386ab9230ce5e719c7d91350c4fa17b242f16bed3db392d023",
+      "afterRgbaSHA256": "377a090deaf8033316a888ea98defbb0b3c48520d073081baacdfbbedf4240d6",
+      "publicSvgSHA256": "e079bc9a2c2eb540ddaee627ecd54de577a83358d99802ecd5a9a2155960090b"
+    },
+    {
+      "case": "stream-scale-down",
+      "nativeScreenshotSHA256": "727a46ab523e8a42f1c8cc0f23621be0a905218b9055050d25c4dda784231f9d",
+      "differentRgbaChannelsBefore": 4151,
+      "differentRgbaChannelsAfter": 0,
+      "beforeRgbaSHA256": "299ff959873cf2386ab9230ce5e719c7d91350c4fa17b242f16bed3db392d023",
+      "afterRgbaSHA256": "377a090deaf8033316a888ea98defbb0b3c48520d073081baacdfbbedf4240d6",
+      "publicSvgSHA256": "5d5a804a12199b82606161ca950576263d75f0938df673f594c4a10724109917"
+    }
+  ],
+  "bitwiseIdenticalRgbaControls": [
+    "horizontal-cover",
+    "vertical-cover",
+    "contain",
+    "fill",
+    "transparent",
+    "quarter-pixel-origin",
+    "rounded",
+    "fractional-root-origin",
+    "fractional-root-contain",
+    "fractional-absolute-origin",
+    "ordinary-image",
+    "custom-position",
+    "stream-active",
+    "stream-paused",
+    "stream-fractional-root",
+    "stream-advance"
+  ],
+  "localSource": {
+    "passed": 35,
+    "skipped": 10
+  },
+  "localBrowserPackage": {
+    "passed": 6,
+    "engines": [
+      "Chromium",
+      "Firefox",
+      "WebKit"
+    ],
+    "formats": [
+      "ESM",
+      "UMD"
+    ]
+  },
+  "pairedRawReceiptSHA256": {
+    "baseline.json": "9e7f1a2eadddd52c7d4f58ab203c04b408739d337c3bdd6f262097e4a97d91d9",
+    "candidate.json": "b5cee9dfe656469b118463b226413ae068447d874bf6b400582613a03e7823e6"
+  },
+  "scopeRemaining": "Physically unaligned edges and rounded media compositing retain their separate native counterexamples."
+}

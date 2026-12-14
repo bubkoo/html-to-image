@@ -2129,6 +2129,26 @@
     "sourceTests": [
       "test/browser-unit/webkit-video-raster.test.ts",
       "test/browser-unit/responsive-images.test.ts"
-    ]
+    ],
+    "verifiedFollowup": {
+      "revision": "9d12381f0d6da4edc4668ce6ac0f443cc20fd484",
+      "ci": 49185218398,
+      "codeQL": 49185218177,
+      "coveragePassed": 3144,
+      "sourcePassed": 3025,
+      "packagePassed": 834,
+      "sameBasePatchHit": 36,
+      "sameBasePatchTotal": 39,
+      "sameBasePatchPercent": 92.3,
+      "codecovProjectPercent": 82.94
+    }
+  },
+  "desktopVideoIntrinsicFitFollowup": {
+    "baseline": "9d12381f0d6da4edc4668ce6ac0f443cc20fd484",
+    "nativeExactCases": 5,
+    "nativeAndPublicSvgByteIdenticalPairs": 21,
+    "rgbaIdenticalControls": 16,
+    "evidence": "docs/evidence/pr451-webkit-intrinsic-fit-9d12381.json",
+    "evidenceSHA256": "09b74143b6fa039435dd764f525260aba4bd9d01caf087d64a175979569bd578"
   }
 }
