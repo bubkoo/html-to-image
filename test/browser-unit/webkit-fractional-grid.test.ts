@@ -17,6 +17,7 @@ const safari =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15'
 const vendor = 'Apple Computer, Inc.'
 const fixtureURL = '/test/browser/fixtures/webkit-fractional-grid.mjs'
+const responsiveFixtureURL = '/test/browser/fixtures/responsive-fit-grid.mjs'
 let sequence = 0
 const freshProbe = () =>
   import(
@@ -175,9 +176,123 @@ test('only an aligned, isolated picture qualifies for the original SVG readback'
   }
 })
 
+test('the source phase measures picture layers in an aligned top-level page', async () => {
+  const page = window.open(
+    'about:blank',
+    `picture-phase-${crypto.randomUUID()}`,
+  ) as (Window & typeof globalThis) | null
+  if (!page) throw new Error('Failed to open the top-level picture fixture')
+
+  try {
+    page.document.open()
+    page.document.write(
+      '<!doctype html><html><head></head><body></body></html>',
+    )
+    page.document.close()
+    // Instrumented source imported in the popup records its real executions
+    // in the coverage map collected by the test runner.
+    const coverage = Reflect.get(window, '__VITEST_COVERAGE__')
+    if (coverage) Reflect.set(page, '__VITEST_COVERAGE__', coverage)
+
+    type Fixture = {
+      createStackedPictureScene(mode: string): Promise<{
+        root: HTMLElement
+        top: HTMLElement
+        ordinary: HTMLElement
+      }>
+      sourceWebKitImagePhase: typeof import('../../src/webkit-fractional-grid').sourceWebKitImagePhase
+    }
+    const sourceURL = new URL('/src/webkit-fractional-grid.ts', location.origin)
+    const sceneURL = new URL(responsiveFixtureURL, location.origin)
+    const { createStackedPictureScene, sourceWebKitImagePhase } =
+      await new Promise<Fixture>((resolve, reject) => {
+        page.addEventListener(
+          'picture-phase-ready',
+          (event) => resolve((event as CustomEvent<Fixture>).detail),
+          { once: true },
+        )
+        const script = page.document.createElement('script')
+        script.type = 'module'
+        script.textContent = `
+          import { createStackedPictureScene } from ${JSON.stringify(sceneURL.href)}
+          import { sourceWebKitImagePhase } from ${JSON.stringify(sourceURL.href)}
+          dispatchEvent(new CustomEvent('picture-phase-ready', {
+            detail: { createStackedPictureScene, sourceWebKitImagePhase },
+          }))
+        `
+        script.onerror = () =>
+          reject(new Error('Failed to load the picture fixture'))
+        page.document.head.append(script)
+      })
+
+    vi.spyOn(page.navigator, 'platform', 'get').mockReturnValue('MacIntel')
+    vi.spyOn(page.CSS, 'supports').mockReturnValue(false)
+    const { root, top, ordinary } =
+      await createStackedPictureScene('opaque-top')
+    const phase = (ratio = 2) => sourceWebKitImagePhase(root, 178, 88, ratio)
+    expect(phase()).toEqual({
+      x: 0,
+      y: 0,
+      pictureLayer: {
+        index: 1,
+        box: { x: 24, y: 20, width: 140, height: 120 },
+        images: [
+          {
+            box: { x: 16, y: 14, width: 96, height: 80 },
+            bitmap: { width: 40, height: 36 },
+          },
+          {
+            box: { x: 38, y: 28, width: 96, height: 80 },
+            bitmap: { width: 36, height: 40 },
+          },
+        ],
+      },
+    })
+    expect(phase(3)).toBeUndefined()
+
+    root.style.left = '0.25px'
+    expect(root.getBoundingClientRect().left).toBe(0.25)
+    expect(phase()).toBeUndefined()
+    const image = root.querySelector<HTMLImageElement>('picture img')!
+    image.style.overflow = 'visible'
+    expect(sourceWebKitImagePhase(image, 48, 40, 2)).toEqual({ x: 0.5, y: 0 })
+    image.style.overflow = ''
+
+    root.style.left = '1px'
+    expect(root.getBoundingClientRect().left).toBe(1)
+    expect(phase()).toBeUndefined()
+    root.style.left = ''
+
+    const host = root.parentElement!
+    host.style.transform = 'translateX(1px)'
+    expect(root.getBoundingClientRect().left).toBe(1)
+    expect(phase()).toBeUndefined()
+    host.style.transform = ''
+
+    ordinary.style.zIndex = '2'
+    expect(phase()).toBeUndefined()
+    ordinary.style.zIndex = 'auto'
+    expect(phase()).toBeUndefined()
+    ordinary.style.zIndex = '0'
+
+    const caption = page.document.createElement('span')
+    caption.textContent = 'Picture caption'
+    top.append(caption)
+    expect(phase()).toBeUndefined()
+    caption.remove()
+
+    image.style.width = '47px'
+    expect(image.getBoundingClientRect().width).toBe(47)
+    expect(phase()).toBeUndefined()
+  } finally {
+    page.close()
+  }
+})
+
 test('a frozen stack must preserve the observed opaque top picture layer', async () => {
-  const url = '/test/browser/fixtures/responsive-fit-grid.mjs'
-  const { createStackedPictureScene } = await import(/* @vite-ignore */ url)
+  const { createStackedPictureScene } = await import(
+    /* @vite-ignore */ responsiveFixtureURL
+  )
   const { root, top, ordinary, dispose } =
     await createStackedPictureScene('opaque-top')
   try {
