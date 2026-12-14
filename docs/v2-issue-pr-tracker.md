@@ -15,6 +15,7 @@
 - #408 的 Mac WebKit 混向视口按根方向与实际占用恢复为 240×120。纯横轴四组反向 Flex／Grid 的 44,415／48,210 通道差归零，混向双轴另外十二组的 14,070–34,812 通道差归零。覆盖正文 auto 传播、不对称边距及正负滚动极限，作者设定和同方向控制均按原样输出。系统活动滑块仍需原生对照。[混向横轴](evidence/pr408-webkit-mixed-horizontal-9a79c14.json) · [混向双轴](evidence/pr408-webkit-mixed-both-axes-939cc84.json)
 - #504 的宽度描述符在明确固定 `sizes` 等于原页所选 `w`、同 URL 密度无歧义时保留选中图。三引擎的十二项源码基线失败通过，涵盖只使用 `srcset` 与坏字节。桌面 WebKit DPR3 的导出与直接 `src` 像素相同，二者与原生均差同样 12 个通道。非单位密度仍有独立差异，iPhone 验收待进行。[固定 sizes 回执](evidence/pr504-fixed-sizes-9a79c14.json)
 - #504 的固定盒 `picture` 保留唯一选中来源的密度描述符。1.5x、2x 和 3x 已完成桌面对照。WebKit 半透明图层还差 241 个通道，整图读回会改变图片之外的普通内容。[密度与读回对照](evidence/pr504-picture-density-9d12381.json)
+- #504 的独立全可见 `picture` 在 Mac WebKit DPR2／3 使用与设备像素对齐的原始 PNG。六个底色和不透明度对照复用字节相同的公开 SVG，与原生逐通道一致。混合内容、分数定位和当前 iPhone 仍待验。[独立图片原生对照](evidence/pr504-isolated-picture-readback-d4c796.json)
 - #451 的 Mac WebKit DPR2 方角流视频使用同一帧生成公开 SVG 和内部位图。播放、暂停、根与视频偏移相消及捕获后流推进四组对照中，原先的 14,932–18,237 个通道差异均归零。同一原生帧的四轮源码回放逐字节一致。每组均确认两次绘制共用同一个帧对象，并在捕获后关闭。物理像素未对齐的边缘和分数圆角仍待验。[流视频回执](evidence/pr451-webkit-live-frame-9a79c14.json)
 - #451 的 Mac WebKit DPR2 对齐方角视频补齐 `object-fit:none`、`scale-down` 及超出 0–100% 的定位。文件帧与流帧共五项原生差异归零。圆角和未对齐边缘保留独立验收。[画幅和定位对照](evidence/pr451-webkit-intrinsic-fit-9d12381.json)
 - Firefox SVG 文档回收在 `9a79c14` 的原版、内容进程观测及等待回执对照均通过 4 项。两轮观测／等待有 24 次目标子进程完成回执，未重现旧失败。旧版本在三次直接内容进程收集后仍有两项失败，待取得失败当次的完成回执与对象引用链。[回收对照](evidence/firefox-svg-owner-ack-9a79c14.json)

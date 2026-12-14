@@ -1022,8 +1022,9 @@
     {
       "kind": "selected-picture-density-native-compositing",
       "prs": [504],
-      "condition": "固定盒能从唯一选中 source 保留密度后，WebKit 半透明图片区域仍差 241 个通道。将读回限定到实测图片区域可归零，整张图读回会改变普通区域，仍需验证可安全合成的区域。",
-      "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json"
+      "condition": "Mac WebKit 的孤立且设备像素对齐 picture 可用同一冻结 SVG 一次读回，与 DPR2／3 原生画面一致。混合内容仍有 241 个通道残差，滤镜可能将绘制扩展到盒子外，分数相位仍需原生对照。",
+      "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
+      "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",

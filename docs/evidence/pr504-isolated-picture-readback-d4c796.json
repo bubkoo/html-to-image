@@ -1,0 +1,276 @@
+{
+  "issue": 504,
+  "base": "d4c796190c4aa641b1bd3f40a6560d6ec94b99dc",
+  "baseSourceTree": "03f36e48ee0edaf7af0d6103721266fed5950047",
+  "originalCandidate": "73bb694160bf0178743dbef12d3381a5c4cb48c6",
+  "candidate": "1a5b69d9fb12b5a8ff3a7eb01a1b5ed63e4c8fb5",
+  "mergeTree": "f940d2bb3f6bd7b37f1c623c9bbaef151cf5becd",
+  "sourceTree": "8f01578fb877c6284b1aa0058bf22f95c91ea9fc",
+  "mergeTreeConflicted": false,
+  "unchangedStablePatchId": "acbcd3134c7eaac53f3188e03b7351093a634b7e",
+  "baselineUMDSHA256": "e465d91a5e255814491a1cfb66b77c01eba3dc4d460404296194a5f1b7721e02",
+  "candidateUMDSHA256": "04eee4d792bd1aa67c1f3e50cc7b48784662a0b437906984b22d9bd24204ba78",
+  "desktopWebKit": "27.2",
+  "physicalDeviceRun": false,
+  "scope": "Isolated picture with a fully visible native-density PNG. The same public frozen SVG uses one readback draw on desktop WebKit. The earlier mixed, overlapping, filtering, and fractional controls remain on the default path.",
+  "controls": [
+    {
+      "case": "alternate-picture-background",
+      "dpr": 2,
+      "pngColorType": 6,
+      "inputAlphaRange": [
+        0,
+        255
+      ],
+      "pictureBackground": "rgb(35, 67, 94)",
+      "imageBackground": "rgba(0, 0, 0, 0)",
+      "publicSVGByteIdentical": true,
+      "publicSVGSHA256": "a9a7d00963fd682a97e5071b81bad8bb2fc2f1e7fdb43d17d3f8fec9940e4eef",
+      "baselineDifferingChannels": 81,
+      "candidateDifferingChannels": 0,
+      "candidateDraws": [
+        {
+          "publicSource": true,
+          "readback": true
+        }
+      ]
+    },
+    {
+      "case": "distinct-solid-backgrounds",
+      "dpr": 2,
+      "pngColorType": 6,
+      "inputAlphaRange": [
+        0,
+        255
+      ],
+      "pictureBackground": "rgb(35, 67, 94)",
+      "imageBackground": "rgb(247, 186, 98)",
+      "publicSVGByteIdentical": true,
+      "publicSVGSHA256": "4dacf8f3db2dec7a4b7865087c99dbc5d10a1303b529673fbd93f67c89e72426",
+      "baselineDifferingChannels": 176,
+      "candidateDifferingChannels": 0,
+      "candidateDraws": [
+        {
+          "publicSource": true,
+          "readback": true
+        }
+      ]
+    },
+    {
+      "case": "opaque-rgba",
+      "dpr": 2,
+      "pngColorType": 6,
+      "inputAlphaRange": [
+        255,
+        255
+      ],
+      "pictureBackground": "rgb(35, 67, 94)",
+      "imageBackground": "rgb(247, 186, 98)",
+      "publicSVGByteIdentical": true,
+      "publicSVGSHA256": "a839022b3e37abb3dea07947a4cb9b95bfd06c68190bd58b8f4595f4b3f65d14",
+      "baselineDifferingChannels": 0,
+      "candidateDifferingChannels": 0,
+      "candidateDraws": [
+        {
+          "publicSource": true,
+          "readback": true
+        }
+      ]
+    },
+    {
+      "case": "alternate-picture-background",
+      "dpr": 3,
+      "pngColorType": 6,
+      "inputAlphaRange": [
+        0,
+        255
+      ],
+      "pictureBackground": "rgb(35, 67, 94)",
+      "imageBackground": "rgba(0, 0, 0, 0)",
+      "publicSVGByteIdentical": true,
+      "publicSVGSHA256": "c41c9485a7ab6f3f3e9a047bca19f03ba3aa6bbb208a5df874e1f34e8273d229",
+      "baselineDifferingChannels": 178,
+      "candidateDifferingChannels": 0,
+      "candidateDraws": [
+        {
+          "publicSource": true,
+          "readback": true
+        }
+      ]
+    },
+    {
+      "case": "distinct-solid-backgrounds",
+      "dpr": 3,
+      "pngColorType": 6,
+      "inputAlphaRange": [
+        0,
+        255
+      ],
+      "pictureBackground": "rgb(35, 67, 94)",
+      "imageBackground": "rgb(247, 186, 98)",
+      "publicSVGByteIdentical": true,
+      "publicSVGSHA256": "69dd94e9c175ef914bd0c397c281ac8bd20c8325bc6b501d69b080c44611eb96",
+      "baselineDifferingChannels": 378,
+      "candidateDifferingChannels": 0,
+      "candidateDraws": [
+        {
+          "publicSource": true,
+          "readback": true
+        }
+      ]
+    },
+    {
+      "case": "opaque-rgba",
+      "dpr": 3,
+      "pngColorType": 6,
+      "inputAlphaRange": [
+        255,
+        255
+      ],
+      "pictureBackground": "rgb(35, 67, 94)",
+      "imageBackground": "rgb(247, 186, 98)",
+      "publicSVGByteIdentical": true,
+      "publicSVGSHA256": "54c439a70b13fa13a6152441ebd2b8c070719c1ef1caa6036e68505857515eff",
+      "baselineDifferingChannels": 0,
+      "candidateDifferingChannels": 0,
+      "candidateDraws": [
+        {
+          "publicSource": true,
+          "readback": true
+        }
+      ]
+    }
+  ],
+  "priorBoundaryEvidence": {
+    "base": "a537c01828383c2b82c073567a3375e3497334db",
+    "candidate": "73bb694160bf0178743dbef12d3381a5c4cb48c6",
+    "sha256": "385ace41e21bd86be9cedb8bc4c1ae97afeb28d8a68fefc2a73f3ac5d5d7e99e",
+    "nativeIsolatedPictureBeforeAfter": [
+      {
+        "case": "static-picture-dpr2",
+        "density": 2,
+        "baselineDifferingChannels": 156,
+        "candidateDifferingChannels": 0,
+        "candidateReadbackDraws": [
+          true
+        ],
+        "nativePNGSHA256": "567d0f5592e6a02f1ac2ecc0d817ccf0688af2e0a02f55c409b187c8169da005"
+      },
+      {
+        "case": "static-picture-dpr3",
+        "density": 3,
+        "baselineDifferingChannels": 337,
+        "candidateDifferingChannels": 0,
+        "candidateReadbackDraws": [
+          true
+        ],
+        "nativePNGSHA256": "7e3532fcbac1c4518d475c918f45cdc7ddeba6c02c4ab5bca2ab87e57133b6b0"
+      },
+      {
+        "case": "static-picture-centered",
+        "density": 2,
+        "baselineDifferingChannels": 156,
+        "candidateDifferingChannels": 0,
+        "candidateReadbackDraws": [
+          true
+        ],
+        "nativePNGSHA256": "1d37f07293a4633bb2d3fff5165720b8a0ee281e5324fe7e4855e312fad495e4"
+      }
+    ],
+    "boundaryControls": [
+      {
+        "case": "isolated-picture",
+        "baselineAndCandidateDifferingChannels": 156,
+        "candidateReadbackDraws": [
+          false
+        ],
+        "diagnosticCroppedReadbackDifferingChannels": 0,
+        "diagnosticChangesInsideOrdinarySibling": 0,
+        "diagnosticChangesOutsideBitmap": 0,
+        "diagnosticCropComparedToFullReadbackCrop": 0,
+        "nativePNGSHA256": "567d0f5592e6a02f1ac2ecc0d817ccf0688af2e0a02f55c409b187c8169da005"
+      },
+      {
+        "case": "isolated-fractional-object-position",
+        "baselineAndCandidateDifferingChannels": 4339,
+        "candidateReadbackDraws": [
+          false
+        ],
+        "diagnosticCroppedReadbackDifferingChannels": 4341,
+        "diagnosticChangesInsideOrdinarySibling": 0,
+        "diagnosticChangesOutsideBitmap": 5,
+        "diagnosticCropComparedToFullReadbackCrop": 0,
+        "nativePNGSHA256": "0197e58002c2d8ccf4b369eb2250cc1821b8448c883d43340fa8c0cfc19e0b6e"
+      },
+      {
+        "case": "mixed-disjoint",
+        "baselineAndCandidateDifferingChannels": 9925,
+        "candidateReadbackDraws": [
+          false
+        ],
+        "diagnosticCroppedReadbackDifferingChannels": 9684,
+        "diagnosticChangesInsideOrdinarySibling": 0,
+        "diagnosticChangesOutsideBitmap": 0,
+        "diagnosticCropComparedToFullReadbackCrop": 0,
+        "nativePNGSHA256": "d962def42b741c2e1f88a504f41315f3d9fc5b3cfbbe5d0d0a2f179a31e80085"
+      },
+      {
+        "case": "mixed-overlap",
+        "baselineAndCandidateDifferingChannels": 9745,
+        "candidateReadbackDraws": [
+          false
+        ],
+        "diagnosticCroppedReadbackDifferingChannels": 9009,
+        "diagnosticChangesInsideOrdinarySibling": 8439,
+        "diagnosticChangesOutsideBitmap": 6251,
+        "diagnosticCropComparedToFullReadbackCrop": 0,
+        "nativePNGSHA256": "b4c80cce666a333ba99fde22b4d5762ae1ce9ae8d24c3ec6d8918c0f34e2ce88"
+      },
+      {
+        "case": "disjoint-boxes-with-filter-spill",
+        "baselineAndCandidateDifferingChannels": 30077,
+        "candidateReadbackDraws": [
+          false
+        ],
+        "diagnosticCroppedReadbackDifferingChannels": 38926,
+        "diagnosticChangesInsideOrdinarySibling": 0,
+        "diagnosticChangesOutsideBitmap": 10561,
+        "diagnosticCropComparedToFullReadbackCrop": 0,
+        "nativePNGSHA256": "de743057ec96de6abac452d5581d55dd7882d90f8ecd4f8bd1da6924e66b99f5"
+      },
+      {
+        "case": "disjoint-boxes-with-incompatible-paints",
+        "baselineAndCandidateDifferingChannels": 27025,
+        "candidateReadbackDraws": [
+          false
+        ],
+        "diagnosticCroppedReadbackDifferingChannels": 26692,
+        "diagnosticChangesInsideOrdinarySibling": 0,
+        "diagnosticChangesOutsideBitmap": 655,
+        "diagnosticCropComparedToFullReadbackCrop": 0,
+        "nativePNGSHA256": "5b51c199411e35526f74d14bb981ac99f2d44cda7b2cc6b059bf469e85950fc7"
+      }
+    ],
+    "targetedTests": {
+      "source": {
+        "passed": 307,
+        "failed": 0,
+        "skipped": 5
+      },
+      "package": {
+        "passed": 24,
+        "failed": 0,
+        "formats": [
+          "ESM",
+          "UMD"
+        ]
+      }
+    }
+  },
+  "rawReceiptSHA256": {
+    "native-controls.json": "cbeaff61414ebebf80866733f9abc885047dafa5d7600cb3bf68ba1db67734de",
+    "picture-controls.cjs": "66d719d88ae675be7ba465253db39f1b475abf952e0572995f1609f7fee372af",
+    "build-base.log": "f0e4d0fec76c13e9aba4ede593af84bc8c7cc0e9571546d5184a2f0319d2ebe4",
+    "build-candidate.log": "ef740d2d26fe62afee13599d13736b5464dd629b9ee7d62d3380387ef31a9d04"
+  }
+}
