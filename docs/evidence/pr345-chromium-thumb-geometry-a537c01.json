@@ -1,0 +1,261 @@
+{
+  "revision": "a537c01828383c2b82c073567a3375e3497334db",
+  "tree": "ed75b11e194f3aaa7dd161c6fb699b56e74857fe",
+  "platform": {
+    "os": "macOS",
+    "version": "26.5.2",
+    "machine": "arm64"
+  },
+  "browser": "156.0.8078.4",
+  "deviceScaleFactor": 1,
+  "umdSha256": "a055a06d303d61a0333835456557ecdfab052db27887dee1fe02bd5cb09f70f5",
+  "issues": [
+    "https://github.com/bubkoo/html-to-image/issues/345",
+    "https://github.com/bubkoo/html-to-image/pull/408"
+  ],
+  "blinkInputs": {
+    "thumbRoundingAndBounds": "https://github.com/chromium/chromium/blob/156.0.8078.4/cc/input/scroll_utils.cc#L59-L73",
+    "positionAndTrack": "https://github.com/chromium/chromium/blob/156.0.8078.4/third_party/blink/renderer/core/scroll/scrollbar_theme.cc#L193-L252",
+    "scrollOffsetOrigin": "https://github.com/chromium/chromium/blob/156.0.8078.4/third_party/blink/renderer/core/scroll/scrollbar.cc#L834-L845",
+    "actualButtonsAndTrackMargins": "https://github.com/chromium/chromium/blob/156.0.8078.4/third_party/blink/renderer/core/layout/custom_scrollbar.cc#L283-L343",
+    "actualPartsAndMinimum": "https://github.com/chromium/chromium/blob/156.0.8078.4/third_party/blink/renderer/core/layout/layout_custom_scrollbar_part.cc#L112-L196",
+    "paintOffsetSnapping": "https://github.com/chromium/chromium/blob/156.0.8078.4/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc#L3398-L3409"
+  },
+  "originalStyleOnCurrentEntries": {
+    "differentRGBAChannelsByEntry": {
+      "source": {
+        "baseline": 54,
+        "patchTransparent": 30,
+        "nativeFrozenSvg": 0,
+        "nativeImgSvg": 54
+      },
+      "esm": {
+        "baseline": 54,
+        "patchTransparent": 30,
+        "nativeFrozenSvg": 0,
+        "nativeImgSvg": 54
+      },
+      "umd": {
+        "baseline": 54,
+        "patchTransparent": 30,
+        "nativeFrozenSvg": 0,
+        "nativeImgSvg": 54
+      }
+    },
+    "originalDiff": {
+      "pixels": 18,
+      "alpha": 0,
+      "max": 7
+    },
+    "identicalNativePngSha256AcrossEntries": "eb0227888a98eeca0ed9ec85b6d7ad702a0e2e7026bbc82021d48917f567fde9",
+    "identicalExportPngSha256AcrossEntries": "c93ff142440f7ee8d9a47d06ec1a6a2f59cc9841c5b8dc3b5f4a6032e064cfea"
+  },
+  "geometry": {
+    "reader": "Solid native square thumb with the same layout. Pixel bounds serve as an external check. Candidate estimates use DOM/CSSOM and the Blink formulas. The authored-part control receives the button or piece contributions from its defined CSS.",
+    "fractionalPaintOffsetAtScroll131": {
+      "sourceOriginY": 0.375,
+      "clientHeight": 120,
+      "nativeThumbHeight": 36,
+      "thumbHeightFromIntegerClientAndScrollMetrics": 35
+    },
+    "partGeometryConvention": "[x, y, width, height]",
+    "middlePositionWithButtons": {
+      "native": [
+        220,
+        48,
+        20,
+        19
+      ],
+      "genericOnly": [
+        220,
+        50,
+        20,
+        19
+      ],
+      "usingAuthoredParts": [
+        220,
+        48,
+        20,
+        19
+      ]
+    },
+    "middlePositionWithTrackPieces": {
+      "native": [
+        220,
+        49,
+        20,
+        19
+      ],
+      "genericOnly": [
+        220,
+        50,
+        20,
+        19
+      ],
+      "usingAuthoredParts": [
+        220,
+        49,
+        20,
+        19
+      ]
+    },
+    "buttonsAndTrackPiecePositionsMatchingWithAuthoredInputs": 6,
+    "nativeMinimumChangesWithInternalFlag": [
+      {
+        "variant": "automatic-bar-6:0",
+        "equal": true,
+        "defaultLength": 20,
+        "disabledLength": 15
+      },
+      {
+        "variant": "automatic-bar-20:0",
+        "equal": true,
+        "defaultLength": 20,
+        "disabledLength": 15
+      },
+      {
+        "variant": "automatic-bar-38:0",
+        "equal": true,
+        "defaultLength": 20,
+        "disabledLength": 15
+      }
+    ],
+    "squareThumbGeometryMatchesByLayout": {
+      "base": 4,
+      "explicit": 4,
+      "percent": 3,
+      "ltr": 4,
+      "rtl-vertical": 3,
+      "rtl": 4,
+      "vertical-rl": 3,
+      "fractional": 3,
+      "non-classic": 1
+    }
+  },
+  "partStateCollision": {
+    "publicReadingsEqual": true,
+    "exposedComputedStyleDigestsEqual": true,
+    "stylesheetAndMarkupEqual": true,
+    "eventDispatch": false,
+    "resolvedThumbHeight": "33px",
+    "trackHover": {
+      "pointer": [
+        231,
+        97
+      ],
+      "thumb": {
+        "x": 220,
+        "y": 0,
+        "width": 20,
+        "height": 14,
+        "count": 280
+      },
+      "png": "4f437ed05448b43823b0d9d629d14d5003f28214c1939af86dd04c2d50450362"
+    },
+    "thumbHover": {
+      "pointer": [
+        231,
+        3
+      ],
+      "thumb": {
+        "x": 220,
+        "y": 0,
+        "width": 20,
+        "height": 33,
+        "count": 660
+      },
+      "png": "f520e5cbb848336a2c46b8c3ab970ad7156bd9e523be01c6a765e6af7273294f"
+    }
+  },
+  "isolatedThumbRaster": {
+    "method": "Generate either a full bitmap at the DOM/CSSOM estimated width and length or a nine-slice patch from Canvas roundRect. Attach it to the serialized thumb using background-image or border-image. Let Blink place it.",
+    "decision": "Flattening over an opaque solid track gives exact selected vertical cases. It also introduces mismatches in the independent RTL control. Nine-slice introduces mismatches in a vertical solid control. Transparent sprites retain a residual in the original and regress gradients, textures and inset shadows.",
+    "differentRGBAChannelsByCase": {
+      "umd-flat-r10": {
+        "baseline": 4,
+        "thumbFlattened": 0,
+        "patchTransparent": 51,
+        "patchFlattened": 0
+      },
+      "umd-minimum-455": {
+        "baseline": 7,
+        "thumbFlattened": 0,
+        "patchTransparent": 46,
+        "patchFlattened": 0
+      },
+      "umd-rtl-0": {
+        "baseline": 0,
+        "thumbFlattened": 7,
+        "patchTransparent": 50,
+        "patchFlattened": 29
+      },
+      "umd-rtl--80": {
+        "baseline": 0,
+        "thumbFlattened": 0,
+        "patchTransparent": 46,
+        "patchFlattened": 24
+      },
+      "umd-control-gradient": {
+        "baseline": 0,
+        "patchTransparent": 57
+      },
+      "umd-control-texture": {
+        "baseline": 0,
+        "patchTransparent": 51
+      },
+      "umd-control-shadow": {
+        "baseline": 0,
+        "patchTransparent": 41
+      },
+      "umd-control-track": {
+        "baseline": 0,
+        "patchTransparent": 162
+      },
+      "umd-control-hover": {
+        "baseline": 1295,
+        "patchTransparent": 1318
+      },
+      "umd-control-active": {
+        "baseline": 2350,
+        "patchTransparent": 1788
+      },
+      "umd-control-non-classic": {
+        "baseline": 0
+      },
+      "umd-static-24-12-d22538-55": {
+        "baseline": 0,
+        "thumbFlattened": 0,
+        "patchTransparent": 68,
+        "patchFlattened": 27
+      }
+    }
+  },
+  "status": "The normal page interface omits native part state and effective bounds. Matching the original inset shadow and rounded edge also requires equivalent raster compositing.",
+  "replay": {
+    "workingDirectory": "Isolated checkout at a537c01. Set EVIDENCE_ARCHIVE to the absolute path of this archive before running the commands.",
+    "archive": "pr345-chromium-thumb-geometry-a537c01-raw.tar.gz",
+    "archiveSha256": "b7e585efd297f35c8231b2d76416e2d2d03408a3d2afb7ed3b8be6605b6b8fd3",
+    "archiveFilesSha256": {
+      "geometry.cjs": "c29257820ec46eb1bc0c850bebced3dab7139ac4816a0c7d8a5d017f3fb4eecf",
+      "native-inputs.cjs": "30ea8c94872b98327503d4163a1c0161459debbffdd1eafe81284e8c04dfdd81",
+      "state.cjs": "aa7d51f58c5fe8ad51ba562d490c0cd3e164a39d51280f0d91ee87ca764cfd94",
+      "sprite.cjs": "69fcf14f8caee3cd2bfc3f8867a79d2db0eb2369e2f6866fe1822b5f08ab8a57",
+      "geometry.json": "da78c428e510456fb69b6a7f05879e94d826bcd048f59731f7f88aa594b9c5d7",
+      "native-inputs.json": "ea316df21adcf6c3dffdeaaabf8efdded7d984b6a418b45ba747780d126fe666",
+      "state.json": "f85f138e0b99de2b09ecb5a5901eafafa1fed3f4e4f277771ad7ea7ef8288e23",
+      "sprite.json": "71197bcdd53d4c7baa41fed3728c7e6974ad76ca8c568ddaaec133cb056a2918",
+      "sprite-static-controls.json": "53704d968d171fbc9ecbabecbdb66160aedcb6e101cefd5e021bf29ebc82c55a"
+    },
+    "commands": [
+      "mkdir -p output/playwright/chromium-thumb-geometry-a537c01",
+      "tar -xzf \"$EVIDENCE_ARCHIVE\" -C output/playwright/chromium-thumb-geometry-a537c01",
+      "pnpm run build",
+      "node output/playwright/chromium-thumb-geometry-a537c01/geometry.cjs",
+      "node output/playwright/chromium-thumb-geometry-a537c01/native-inputs.cjs",
+      "node output/playwright/chromium-thumb-geometry-a537c01/state.cjs",
+      "node output/playwright/chromium-thumb-geometry-a537c01/sprite.cjs",
+      "node output/playwright/chromium-thumb-geometry-a537c01/sprite.cjs --falsify"
+    ],
+    "archiveLocation": "Local diagnostic output"
+  }
+}
