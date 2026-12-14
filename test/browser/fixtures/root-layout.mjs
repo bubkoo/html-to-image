@@ -205,6 +205,8 @@ export async function checkRootLayout(api, name, readNative) {
 }
 
 export async function checkRootInsets(api, kind, readNative) {
+  if (kind.startsWith('fixed-') || kind === 'zero-fixed-hook')
+    return checkFixedRootInsets(api, kind, readNative)
   const relative = kind === 'external-logical' || kind === 'relative-end'
   const zeroOrigin = kind.startsWith('zero-')
   const { stage, root } = createScene([
@@ -288,6 +290,102 @@ export async function checkRootInsets(api, kind, readNative) {
         rect.y === after.y &&
         rect.width === after.width &&
         rect.height === after.height,
+    }
+  } finally {
+    stage.remove()
+  }
+}
+
+async function checkFixedRootInsets(api, kind, readNative) {
+  const authorAnchor = kind === 'zero-fixed-hook'
+  const { stage, root } = createScene([
+    'positioned-fixed-root',
+    `display:block;position:absolute;left:${authorAnchor ? 0 : 24}px;top:${authorAnchor ? 0 : 16}px;background:#173b73`,
+  ])
+  const fixed = root.firstElementChild
+  fixed.style.cssText =
+    'position:fixed;width:23px;height:17px;left:90px;top:70px;background:#e33a5c'
+  root.lastElementChild.style.cssText =
+    'position:absolute;left:91px;top:33px;width:37px;height:33px;background:#e8cc13'
+  if (kind === 'fixed-viewport-end')
+    fixed.style.inset = 'auto calc(100% - 112px) calc(100% - 94px) auto'
+  if (kind === 'fixed-viewport-auto-size') {
+    fixed.style.width = fixed.style.height = 'auto'
+    fixed.style.inset = '72px calc(100% - 105px) calc(100% - 92px) 80px'
+  }
+  if (kind === 'fixed-external-contained') {
+    stage.style.contain = 'layout'
+    fixed.style.inset = '10px auto auto 13px'
+    fixed.style.margin = '3px 2px 0 5px'
+  }
+  if (kind === 'fixed-external-translated') {
+    stage.style.transform = 'translate(12px, -5px)'
+    root.style.position = 'relative'
+    fixed.style.inset = 'auto 177px 155px auto'
+  }
+  if (kind === 'fixed-multiple') {
+    const second = fixed.cloneNode()
+    second.style.inset = '98px auto auto 207px'
+    second.style.background = '#a4d759'
+    root.append(second)
+  }
+
+  const options = { pixelRatio: 1, skipFonts: true }
+  try {
+    const native = await readNative(root.id)
+    const before = stage.outerHTML
+    const rect = root.getBoundingClientRect()
+    const outer = stage.getBoundingClientRect()
+    const fixedBox = fixed.getBoundingClientRect()
+    const offsetParent = fixed.offsetParent
+    let expected = native
+    let authorFixedAnchor
+    if (authorAnchor) {
+      options.onClone = ({ root: copy }) => {
+        copy.style.transform = 'translateZ(0)'
+      }
+      const nativeAuthorAnchor = root.cloneNode(true)
+      nativeAuthorAnchor.id += '-author'
+      nativeAuthorAnchor.style.left = '184px'
+      nativeAuthorAnchor.style.transform = 'translateZ(0)'
+      stage.append(nativeAuthorAnchor)
+      try {
+        authorFixedAnchor =
+          nativeAuthorAnchor.firstElementChild.offsetParent ===
+          nativeAuthorAnchor
+        expected = await readNative(nativeAuthorAnchor.id)
+      } finally {
+        nativeAuthorAnchor.remove()
+      }
+    }
+    const actual = await api.toImageData(root, options)
+    const live = await readNative(root.id)
+    const after = root.getBoundingClientRect()
+    const fixedAfter = fixed.getBoundingClientRect()
+    return {
+      sourceBox: [rect.x - outer.x, rect.y - outer.y, rect.width, rect.height],
+      fixedBox: [
+        fixedBox.x - rect.x,
+        fixedBox.y - rect.y,
+        fixedBox.width,
+        fixedBox.height,
+      ],
+      fixedAnchor:
+        offsetParent === stage ? 'outer' : offsetParent ? 'inside' : 'viewport',
+      authorFixedAnchor,
+      differentChannels: differences(expected, actual),
+      nativeDifferentChannels: differences(native, live),
+      sourceUnchanged:
+        stage.outerHTML === before &&
+        rect.x === after.x &&
+        rect.y === after.y &&
+        rect.width === after.width &&
+        rect.height === after.height &&
+        fixedBox.x === fixedAfter.x &&
+        fixedBox.y === fixedAfter.y &&
+        fixedBox.width === fixedAfter.width &&
+        fixedBox.height === fixedAfter.height &&
+        fixed.offsetParent === offsetParent,
     }
   } finally {
     stage.remove()

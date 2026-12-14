@@ -651,7 +651,7 @@ async function decorate<T extends HTMLElement>(
         !options.includeStyleProperties &&
         !options.stylePropertiesForNode
       )
-        normalizeRootInsets(nativeNode, clonedNode, sourceStyle)
+        normalizeRootInsets(nativeNode, clonedNode, sourceStyle, options)
       if (!isRoot && sourceStyle && !selected) {
         preserveNestedBlockSize(
           rootLayout.nestedBlockSize,

@@ -1,0 +1,459 @@
+{
+  "issue": 659,
+  "baseline": {
+    "commit": "a537c01828383c2b82c073567a3375e3497334db",
+    "sourceTree": "35f95390c57378e33b3eb01d01ec114d556d05e1",
+    "esm": {
+      "files": 46,
+      "moduleManifestSHA256": "6cef5bdbda2f8f1bc4a550ca1be67325431807419e933f57e157221bd0c01776"
+    },
+    "umdSHA256": "a055a06d303d61a0333835456557ecdfab052db27887dee1fe02bd5cb09f70f5"
+  },
+  "candidate": {
+    "sourceTree": "f7f63a907fba5f8ffee9191489b78c5f3db4fdda",
+    "esm": {
+      "files": 47,
+      "moduleManifestSHA256": "5c2a407ec2ed9bee78baa62f017838dfbb6a71f2cb38397adc3ee2ad6ad08832"
+    },
+    "umdSHA256": "0a25098ad6d3bd066c899ca334d847107bc3a344755e9a9c81b9df11ccf7ef82"
+  },
+  "browserVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "qualification": ["An ordinary positioned HTML root and direct HTML fixed descendants with a viewport anchor or a native offsetParent outside the root.", "Integral CSS pixel root and child border boxes with unit-scale sources and integral two-dimensional ancestor translations.", "The new reconstruction applies before serialization and keeps position:fixed. A failed lookup leaves every child and the root on the prior placement path."],
+  "sourceTests": {
+    "baselineNewCases": {
+      "passed": 3,
+      "failed": 18
+    },
+    "candidateNewCases": {
+      "passed": 21,
+      "failed": 0
+    },
+    "candidateRootLayoutAndPositionedScroll": {
+      "passed": 474,
+      "failed": 0
+    },
+    "candidateWebKitInsetShadowAndNativeScroll": {
+      "passed": 28,
+      "failed": 0
+    },
+    "candidateMarginContracts": {
+      "color-only": 3,
+      "inline16": 3,
+      "loser-winner": 3
+    }
+  },
+  "builtTests": {
+    "normalEntries": ["/es/index.js", "/dist/html-to-image.js"],
+    "baselineNewCases": {
+      "passed": 6,
+      "failed": 36
+    },
+    "candidateAllRootInsetsCases": {
+      "passed": 102,
+      "failed": 0
+    },
+    "candidateNewCases": {
+      "passed": 42,
+      "failed": 0
+    },
+    "sourceGeometryAndMarkupUnchanged": true,
+    "nativeSourceBeforeAfterDifferentRGBAChannels": 0,
+    "cases": [
+      {
+        "input": "fixed-viewport-start",
+        "sourceFixedBorderBoxRelativeToRoot": [34, 22, 23, 17],
+        "baselineDifferentRGBAChannels": 24025,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "fixed-viewport-end",
+        "sourceFixedBorderBoxRelativeToRoot": [33, 29, 23, 17],
+        "baselineDifferentRGBAChannels": 23542,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "fixed-viewport-auto-size",
+        "sourceFixedBorderBoxRelativeToRoot": [24, 24, 25, 20],
+        "baselineDifferentRGBAChannels": 24262,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "fixed-external-contained",
+        "sourceFixedBorderBoxRelativeToRoot": [-6, -3, 23, 17],
+        "baselineDifferentRGBAChannels": 22723,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "fixed-external-translated",
+        "sourceFixedBorderBoxRelativeToRoot": [76, 52, 23, 17],
+        "baselineDifferentRGBAChannels": 23539,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "fixed-multiple",
+        "sourceFixedBorderBoxRelativeToRoot": [34, 22, 23, 17],
+        "baselineDifferentRGBAChannels": 24433,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6
+      },
+      {
+        "input": "zero-fixed-hook",
+        "sourceFixedBorderBoxRelativeToRoot": [58, 38, 23, 17],
+        "baselineDifferentRGBAChannels": 0,
+        "candidateDifferentRGBAChannels": 0,
+        "engineFormatPairs": 6,
+        "sourceFixedAnchor": "viewport",
+        "nativeAuthorReferenceFixedAnchor": "root"
+      }
+    ]
+  },
+  "independentUmdNativeComparisons": {
+    "fixedPlacements": [
+      {
+        "input": "viewport-dpr2",
+        "devicePixelRatio": 2,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [51, 34, 22, 17]
+        ],
+        "nativeRasterDimensions": [368, 240],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 117508,
+          "firefox": 117508,
+          "webkit": 117508
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "viewport-start",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [51, 34, 22, 17]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 29377,
+          "firefox": 29377,
+          "webkit": 29377
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "viewport-end",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [53, 58, 22, 17]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 29218,
+          "firefox": 29218,
+          "webkit": 29218
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "viewport-auto-size",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [44, 36, 22, 22]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 30148,
+          "firefox": 30148,
+          "webkit": 30148
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "viewport-margins",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [59, 39, 22, 17]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 29020,
+          "firefox": 29020,
+          "webkit": 29020
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "viewport-relative-root",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [51, 34, 22, 17]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 29377,
+          "firefox": 29377,
+          "webkit": 29377
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "external-contain",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["outside"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [65, 47, 22, 17]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 29275,
+          "firefox": 29275,
+          "webkit": 29275
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "external-translate",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["outside"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [79, 52, 22, 17]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 29989,
+          "firefox": 29989,
+          "webkit": 29989
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "external-relative-margin",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["outside"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [54, 40, 22, 17]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 29200,
+          "firefox": 29200,
+          "webkit": 29200
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "external-clipped-start",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["outside"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [-11, -6, 22, 17]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 27711,
+          "firefox": 27711,
+          "webkit": 27711
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      },
+      {
+        "input": "two-fixed",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport", "viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "sourceFixedBorderBoxesRelativeToRoot": [
+          [56, 34, 22, 17],
+          [180, 109, 31, 18]
+        ],
+        "nativeRasterDimensions": [184, 120],
+        "baselineDifferentRGBAChannelsFromNative": {
+          "chromium": 29254,
+          "firefox": 29254,
+          "webkit": 29254
+        },
+        "candidateDifferentRGBAChannelsFromNative": 0
+      }
+    ],
+    "retainedPriorOutcomes": [
+      {
+        "input": "viewport-fractional-origin-dpr2",
+        "devicePixelRatio": 2,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 122028,
+          "firefox": 119928,
+          "webkit": 122328
+        }
+      },
+      {
+        "input": "viewport-fractional-child-dpr2",
+        "devicePixelRatio": 2,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 117304,
+          "firefox": 117508,
+          "webkit": 117406
+        }
+      },
+      {
+        "input": "external-fractional-translate-root-integer",
+        "devicePixelRatio": 2,
+        "sourceFixedAnchors": ["outside"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 117130,
+          "firefox": 115014,
+          "webkit": 117304
+        }
+      },
+      {
+        "input": "root-options-end",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 29377,
+          "firefox": 29377,
+          "webkit": 29377
+        }
+      },
+      {
+        "input": "child-transform-translation",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["outside"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 29632,
+          "firefox": 29632,
+          "webkit": 29632
+        }
+      },
+      {
+        "input": "external-scale",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["outside"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": null,
+          "firefox": null,
+          "webkit": null
+        },
+        "nativeRasterDimensions": [147, 96],
+        "capturedRasterDimensions": [184, 120]
+      },
+      {
+        "input": "root-reanchors",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 29275,
+          "firefox": 29275,
+          "webkit": 29275
+        },
+        "nativeAuthorReferenceFixedAnchors": ["fixture"]
+      },
+      {
+        "input": "mixed-internal-external",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport", "mixed-local"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 32968,
+          "firefox": 32968,
+          "webkit": 32968
+        }
+      },
+      {
+        "input": "local-anchor",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["local"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 30106,
+          "firefox": 30106,
+          "webkit": 30106
+        }
+      },
+      {
+        "input": "retained-rule",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 29122,
+          "firefox": 29122,
+          "webkit": 29122
+        }
+      },
+      {
+        "input": "fixed-animation",
+        "devicePixelRatio": 1,
+        "sourceFixedAnchors": ["viewport"],
+        "beforeAfterNativeSourcePNGUnchangedEachEngine": true,
+        "baselineUMDAndCandidateUMDRGBAByteIdenticalEachEngine": true,
+        "candidateDifferentRGBAChannelsFromNative": {
+          "chromium": 29377,
+          "firefox": 29377,
+          "webkit": 29377
+        }
+      }
+    ]
+  },
+  "paintPhaseNativeOracle": "Full native device screenshots were cropped at the DOMRect coordinates multiplied by the device pixel ratio.",
+  "paintPhaseCounterexamplesWithLooserQualification": [
+    {
+      "input": "viewport-fractional-origin-dpr2",
+      "engine": "chromium",
+      "differentRGBAChannels": 3144,
+      "looserUMDSHA256": "b66c233407336e917d0fc4c5f770f3f059781ccb0bcedc435f6ebdaf7740b664"
+    },
+    {
+      "input": "viewport-fractional-child-dpr2",
+      "engine": "webkit",
+      "differentRGBAChannels": 366,
+      "looserUMDSHA256": "5523dce92af08b6997175b88758ccf5ec73dd58890b90767c99ad41ed3ae8ad6"
+    },
+    {
+      "input": "external-fractional-translate-root-integer",
+      "engine": "chromium",
+      "differentRGBAChannels": 3249,
+      "looserUMDSHA256": "5523dce92af08b6997175b88758ccf5ec73dd58890b90767c99ad41ed3ae8ad6"
+    }
+  ],
+  "remaining": ["Retained inset stylesheet winners and new lower-priority declarations need a separate cascade solution.", "A clone transform can establish a new fixed containing block. Source geometry alone cannot describe the final author layout.", "Inside and nested fixed anchors, root scrolling, animated or independently transformed fixed boxes, fractional paint phases and scaled ancestors use the existing path."]
+}

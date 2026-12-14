@@ -1015,8 +1015,9 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "普通绝对和相对定位根已归到源边框原点。保留样式表时要同时保留未被作者覆盖的级联语义和作者规则的顺序；树外 fixed 后代需要依据回调后的有效定位参照换算。",
-      "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json"
+      "condition": "普通绝对和相对定位根已归到源边框原点。整 CSS 像素的直接 fixed 后代可按视口或树外包含块重定位。保留样式表、回调重锚、内部或嵌套锚点，以及分数位置仍需原生对照。",
+      "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
+      "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json"
     },
     {
       "kind": "selected-picture-density-native-compositing",

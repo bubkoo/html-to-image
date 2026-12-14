@@ -1782,6 +1782,13 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-zero-clone-logical-end',
     'positioned-node-same-value',
     'positioned-retained-winner-switch',
+    'positioned-fixed-viewport-start',
+    'positioned-fixed-viewport-end',
+    'positioned-fixed-viewport-auto-size',
+    'positioned-fixed-external-contained',
+    'positioned-fixed-external-translated',
+    'positioned-fixed-multiple',
+    'positioned-zero-fixed-hook',
   ].forEach((kind) => {
     const insets = kind.startsWith('positioned-')
     test(`built ${format} root ${insets ? 'insets' : 'margin cascade'}: ${kind}`, async ({
@@ -1857,6 +1864,12 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           kind.startsWith('positioned-zero-') ? [0, 0, 160, 80] : [24, 16, 160, 80],
         )
         expect(result.nativeDifferentChannels).toBe(0)
+        if (kind.includes('fixed'))
+          expect(result.fixedAnchor).toBe(
+            kind.startsWith('positioned-fixed-external-') ? 'outer' : 'viewport',
+          )
+        if (kind === 'positioned-zero-fixed-hook')
+          expect(result.authorFixedAnchor).toBe(true)
       }
       expect(result.sourceUnchanged).toBe(true)
       expect(result.differentChannels).toBe(0)

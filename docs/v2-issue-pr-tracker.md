@@ -18,7 +18,8 @@
 - #451 的 Mac WebKit DPR2 方角流视频使用同一帧生成公开 SVG 和内部位图。播放、暂停、根与视频偏移相消及捕获后流推进四组对照中，原先的 14,932–18,237 个通道差异均归零。同一原生帧的四轮源码回放逐字节一致。每组均确认两次绘制共用同一个帧对象，并在捕获后关闭。物理像素未对齐的边缘和分数圆角仍待验。[流视频回执](evidence/pr451-webkit-live-frame-9a79c14.json)
 - #451 的 Mac WebKit DPR2 对齐方角视频补齐 `object-fit:none`、`scale-down` 及超出 0–100% 的定位。文件帧与流帧共五项原生差异归零。圆角和未对齐边缘保留独立验收。[画幅和定位对照](evidence/pr451-webkit-intrinsic-fit-9d12381.json)
 - Firefox SVG 文档回收在 `9a79c14` 的原版、内容进程观测及等待回执对照均通过 4 项。两轮观测／等待有 24 次目标子进程完成回执，未重现旧失败。旧版本在三次直接内容进程收集后仍有两项失败，待取得失败当次的完成回执与对象引用链。[回收对照](evidence/firefox-svg-owner-ack-9a79c14.json)
-- #659 的普通绝对和相对定位根归到源边框原点，保留自动尺寸和回调设置的定位。最终 SVG 的结构和缺省 inset 共同证明绝对定位根的零原点，恢复了六项 WebKit 阴影与滚动对照。保留样式表的级联顺序及树外 `fixed` 的坐标换算仍需处理。[根定位修复对照](evidence/root659-positioned-root-origin-1acae28.json) · [覆盖判据源码对照](../test/browser-unit/opaque-snapshot.test.ts)
+- #659 的普通绝对和相对定位根归到源边框原点，保留自动尺寸和回调设置的定位。最终 SVG 的结构和缺省 inset 共同证明绝对定位根的零原点，恢复了六项 WebKit 阴影与滚动对照。[根定位修复对照](evidence/root659-positioned-root-origin-1acae28.json) · [覆盖判据源码对照](../test/browser-unit/opaque-snapshot.test.ts)
+- #659 为整数坐标的直接 `fixed` 后代恢复原视口或树外包含块位置。18 项源码和 36 项构建包基线失败通过。分数像素绘制、作者重新定锚、内部与嵌套锚点以及保留样式表的级联仍需验证。[固定定位配对回执](evidence/root659-external-fixed-a537c01.json)
 - #345 在原生滑块矩形已知时，Chromium 的九组纯色圆角 Canvas 绘制与实时页面逐像素一致。带阴影轨道和活动状态仍需要原生绘制信号。[几何和交互对照](evidence/pr345-chromium-native-state-9d12381.json)
 - #345／#408 的 Chromium 滑块悬停几何有 14px／33px 两种结果，读取的 DOM 和计算样式一致。默认最小长度也随浏览器内部设置在 20px／15px 间变化。贴图通过部分纯色对照，但会引入 RTL、渐变、纹理与阴影的差异。[原生几何与切片对照](evidence/pr345-chromium-thumb-geometry-a537c01.json)
 

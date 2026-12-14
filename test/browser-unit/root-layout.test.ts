@@ -77,6 +77,13 @@ test.each([
   'zero-clone-logical-end',
   'node-same-value',
   'retained-winner-switch',
+  'fixed-viewport-start',
+  'fixed-viewport-end',
+  'fixed-viewport-auto-size',
+  'fixed-external-contained',
+  'fixed-external-translated',
+  'fixed-multiple',
+  'zero-fixed-hook',
 ])(
   'root insets preserve native layout and author intent for %s',
   async (kind) => {
@@ -88,6 +95,17 @@ test.each([
     expect(result.sourceUnchanged).toBe(true)
     expect(result.nativeDifferentChannels).toBe(0)
     expect(result.differentChannels).toBe(0)
+    if (kind.includes('fixed')) {
+      expect(result.fixedAnchor).toBe(
+        kind.startsWith('fixed-external-') ? 'outer' : 'viewport',
+      )
+      if (kind === 'fixed-viewport-auto-size')
+        expect(result.fixedBox).toEqual([24, 24, 25, 20])
+      if (kind === 'fixed-external-contained')
+        expect(result.fixedBox).toEqual([-6, -3, 23, 17])
+      if (kind === 'zero-fixed-hook')
+        expect(result.authorFixedAnchor).toBe(true)
+    }
   },
 )
 

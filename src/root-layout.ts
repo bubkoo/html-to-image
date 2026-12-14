@@ -7,6 +7,8 @@ import {
 import { readDocumentProperty } from './document.js'
 import type { NestedBlockSizePlan } from './nested-block-size.js'
 import type { DocumentViewport } from './document-viewport.js'
+import type { Options } from './types.js'
+import { externalFixedOffsets } from './root-fixed-origin.js'
 import {
   prepareContentVisibility,
   type ContentVisibilityPlan,
@@ -38,10 +40,18 @@ interface Facts {
   item: boolean
 }
 
+function removeInsets(style: CSSStyleDeclaration) {
+  const remove = readDOMMethod(style, 'removeProperty')
+  remove('inset')
+  remove('inset-block')
+  remove('inset-inline')
+}
+
 export function normalizeRootInsets(
   source: HTMLElement,
   clone: HTMLElement,
   computed: CSSStyleDeclaration,
+  options: Options,
 ) {
   const value = readDOMMethod(computed, 'getPropertyValue')
   const tag = elementProperty(source, 'localName')
@@ -75,31 +85,36 @@ export function normalizeRootInsets(
       'style,link[rel~="stylesheet" i],[style*="fixed" i]',
     ]),
   )
-  // Retained CSS can supply another inset. Viewport-fixed descendants can
-  // share the source viewport and need their own coordinate adjustment.
   if (
-    descendants.some((node) => {
-      const name = elementProperty(node, 'localName')
-      return (
-        name === 'style' ||
-        name === 'link' ||
-        (elementProperty(node, 'namespaceURI') ===
-        'http://www.w3.org/1999/xhtml'
-          ? elementStyle(node as HTMLElement)
-          : readDOMProperty(node as SVGElement, 'style')
-        )?.position === 'fixed'
-      )
-    })
+    descendants.some((node) =>
+      ['style', 'link'].includes(elementProperty(node, 'localName')),
+    )
   )
     return
+  const fixed = descendants.filter(
+    (node) =>
+      (elementProperty(node, 'namespaceURI') === 'http://www.w3.org/1999/xhtml'
+        ? elementStyle(node as HTMLElement)
+        : readDOMProperty(node as SVGElement, 'style')
+      )?.position === 'fixed',
+  )
+  const offsets = fixed.length
+    ? externalFixedOffsets(source, clone, fixed, box, options)
+    : []
+  if (!offsets) return
+  // Rebase all eligible viewport-fixed boxes before moving the root. A failed
+  // lookup leaves the whole subtree on the original placement path.
+  offsets.forEach(({ style, left, top }) => {
+    removeInsets(style)
+    const set = readDOMMethod(style, 'setProperty')
+    set('left', `${left}px`)
+    set('top', `${top}px`)
+  })
 
   // The snapshot starts at the source border box. The copied insets located
   // that box in its old parent. Auto restores the new origin while preserving
   // positioning for descendants and leaving both sides open to clone authors.
-  const remove = readDOMMethod(elementStyle(clone), 'removeProperty')
-  remove('inset')
-  remove('inset-block')
-  remove('inset-inline')
+  removeInsets(elementStyle(clone))
 }
 
 // Keys are weak: a plan may cross the clone await, but never owns source nodes.
