@@ -219,6 +219,9 @@ const layersWithExternalOrder = [
 const retainedLogicalStarts =
   '.retained-position{inset-inline-start:24px!important;inset-block-start:16px!important}'
 
+const retainedMixedInsets =
+  '.retained-position{left:24px;inset-inline-start:24px;inset-block-start:16px}'
+
 const retainedHorizontalInsets =
   '.retained-position{writing-mode:horizontal-tb!important;left:24px;inset-inline-start:24px;inset-block-start:16px}'
 
@@ -349,11 +352,32 @@ const retainedInsetCases = {
     shift: [0, 16],
   },
   'retained-mixed-same-value-option': {
-    sourceRules: [
-      '.retained-position{left:24px;inset-inline-start:24px;inset-block-start:16px}',
-    ],
+    sourceRules: [retainedMixedInsets],
     optionsStyle: { insetInlineStart: '24px' },
     shift: [24, 0],
+  },
+  'retained-mixed-hook-color': {
+    sourceRules: [
+      retainedMixedInsets,
+      '.retained-recolored{background-color:#057864!important}',
+    ],
+    authorClass: 'retained-recolored',
+    shift: [0, 0],
+  },
+  'retained-mixed-hook-same-physical': {
+    sourceRules: [retainedMixedInsets],
+    authorInline: ['left', '24px'],
+    shift: [24, 0],
+  },
+  'retained-mixed-hook-same-logical': {
+    sourceRules: [retainedMixedInsets],
+    authorInline: ['inset-inline-start', '24px'],
+    shift: [24, 0],
+  },
+  'retained-mixed-hook-new-logical': {
+    sourceRules: [retainedMixedInsets],
+    authorInline: ['inset-inline-start', '9px'],
+    shift: [9, 0],
   },
   'retained-mixed-ambiguous-alias': {
     sourceRules: [
@@ -497,11 +521,13 @@ export async function checkRootInsets(api, kind, readNative) {
         copy.append(style)
       }
     } else if (
+      retained.authorClass ||
       retained.authorInline ||
       retained.authorRemove ||
       retained.authorRule
     )
       options.onClone = ({ root: copy }) => {
+        if (retained.authorClass) copy.classList.add(retained.authorClass)
         if (retained.authorRemove)
           copy.style.removeProperty(retained.authorRemove)
         if (retained.authorInline)
@@ -547,7 +573,19 @@ export async function checkRootInsets(api, kind, readNative) {
     canvas.width = native.width
     canvas.height = native.height
     const context = canvas.getContext('2d')
-    context.putImageData(native, x, y)
+    let reference = native
+    if (retained?.authorClass) {
+      const recolored = root.cloneNode(true)
+      recolored.id += '-recolored'
+      recolored.classList.add(retained.authorClass)
+      stage.append(recolored)
+      try {
+        reference = await readNative(recolored.id)
+      } finally {
+        recolored.remove()
+      }
+    }
+    context.putImageData(reference, x, y)
     const expected = context.getImageData(0, 0, native.width, native.height)
     const actual = await api.toImageData(root, options)
     let serializedFlowInsets

@@ -473,13 +473,13 @@ export function prepareRetainedInsets(
   try {
     const sheets = new Set<CSSStyleSheet>()
     const value = readDOMMethod(computed, 'getPropertyValue')
-    const flow = hasCloneHooks
-      ? undefined
-      : new Map<string, string>(flowProperties.map((name) => [name, value(name)]))
+    const flow = new Map<string, string>(
+      flowProperties.map((name) => [name, value(name)]),
+    )
     // A fallback cannot restore styles that a callback has already read.
     const scope: RuleScope = {
       layers: hasCloneHooks ? undefined : new Map<string, number>(),
-      allowLogical: !hasCloneHooks,
+      allowLogical: true,
       flow,
       sideGroup: sourceInline.length ? sides : undefined,
     }
@@ -509,12 +509,13 @@ export function prepareRetainedInsets(
     }
     const layered = Boolean(scope.layers?.size)
     const sideGroup = scope.sideGroup || sides
+    // Only mixed declarations have a verified alias map for callback writes.
+    if (hasCloneHooks && sideGroup === logicalSides) return
     const style = elementStyle(clone)
     let mixed: MixedInsetPlan | undefined
     if (sideGroup === mixedSides) {
       if (
         layered ||
-        !flow ||
         scope.changesFlow ||
         sourceInline.length ||
         !declarations.some(({ side }) => side.startsWith('inset-')) ||
