@@ -1,0 +1,214 @@
+{
+  "issue": 504,
+  "base": {
+    "commit": "7a45939610a8f55bd413f189bbcbb72bdddb2143",
+    "sourceTree": "8f01578fb877c6284b1aa0058bf22f95c91ea9fc",
+    "umdSHA256": "04eee4d792bd1aa67c1f3e50cc7b48784662a0b437906984b22d9bd24204ba78"
+  },
+  "candidate": {
+    "commit": "d56b2b523f4a1a0643c3a1e335d1184aced6571c",
+    "sourceTree": "9bbc0e1597bda828398b20ce5876a1a724414bbb",
+    "umdSHA256": "8c369adf63ff06efd439a0119b70a9367358a8600c149ab1eda29189f7ef5c99"
+  },
+  "nativeReference": {
+    "browser": "Playwright WebKit 27.2",
+    "platform": "macOS",
+    "ratio": 2,
+    "physicalDeviceRun": false
+  },
+  "cases": [
+    {
+      "name": "opaque-top",
+      "differentChannelsAgainstNative": {
+        "before": {
+          "inside": 241,
+          "outside": 24241,
+          "maxDelta": 123
+        },
+        "after": {
+          "inside": 0,
+          "outside": 24241,
+          "maxDelta": 123
+        }
+      },
+      "localReadback": true,
+      "outsideOriginalRasterAndPublicSvgAreIdentical": true,
+      "allRasterChannelsIdentical": false,
+      "nativeOcclusionControl": {
+        "inside": 0,
+        "outside": 89466,
+        "maxDelta": 212
+      },
+      "draws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        },
+        {
+          "public": true,
+          "size": [
+            140,
+            120
+          ],
+          "readback": true
+        }
+      ]
+    },
+    {
+      "name": "ordinary-filter-above",
+      "differentChannelsAgainstNative": {
+        "before": {
+          "inside": 7339,
+          "outside": 24241,
+          "maxDelta": 123
+        },
+        "after": {
+          "inside": 7339,
+          "outside": 24241,
+          "maxDelta": 123
+        }
+      },
+      "localReadback": false,
+      "outsideOriginalRasterAndPublicSvgAreIdentical": true,
+      "allRasterChannelsIdentical": true,
+      "nativeOcclusionControl": {
+        "inside": 42678,
+        "outside": 89466,
+        "maxDelta": 212
+      },
+      "draws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ]
+    },
+    {
+      "name": "translucent-top",
+      "differentChannelsAgainstNative": {
+        "before": {
+          "inside": 27391,
+          "outside": 24241,
+          "maxDelta": 123
+        },
+        "after": {
+          "inside": 27391,
+          "outside": 24241,
+          "maxDelta": 123
+        }
+      },
+      "localReadback": false,
+      "outsideOriginalRasterAndPublicSvgAreIdentical": true,
+      "allRasterChannelsIdentical": true,
+      "nativeOcclusionControl": {
+        "inside": 37627,
+        "outside": 89466,
+        "maxDelta": 212
+      },
+      "draws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ]
+    },
+    {
+      "name": "fractional-top",
+      "differentChannelsAgainstNative": {
+        "before": {
+          "inside": 6899,
+          "outside": 24223,
+          "maxDelta": 237
+        },
+        "after": {
+          "inside": 6899,
+          "outside": 24223,
+          "maxDelta": 237
+        }
+      },
+      "localReadback": false,
+      "outsideOriginalRasterAndPublicSvgAreIdentical": true,
+      "allRasterChannelsIdentical": true,
+      "nativeOcclusionControl": {
+        "inside": 0,
+        "outside": 89106,
+        "maxDelta": 212
+      },
+      "draws": [
+        {
+          "public": true,
+          "size": [
+            356,
+            176
+          ],
+          "readback": false
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "browsers": [
+      "Chromium",
+      "Firefox",
+      "WebKit"
+    ],
+    "packageFormats": [
+      "ESM",
+      "UMD"
+    ],
+    "source": {
+      "passed": 313,
+      "skipped": 5
+    },
+    "package": {
+      "passed": 12
+    },
+    "focusedCoverageCoveredAndInstrumented": {
+      "lines": [
+        103,
+        117
+      ],
+      "branches": [
+        166,
+        203
+      ]
+    },
+    "remoteCIRun": false
+  },
+  "artifactsSHA256": {
+    "baseline.js": "04eee4d792bd1aa67c1f3e50cc7b48784662a0b437906984b22d9bd24204ba78",
+    "build-final.log": "74751ae1e7d1b47c6af175a6fd9b2c1fb8b18830a0367da9bf2bec098a4ca960",
+    "coverage-diff.json": "0bae4e1db14c6a8f4beda799c5c66cad91d6b201faffeb16743c16354ffa45b6",
+    "coverage-diff.py": "7422c3aed88ae2885df03784c7fbebf88748b7b8e26fbdf43d410f50c308adac",
+    "coverage/lcov.info": "ca5faa949742ab84f146e01a56d752bad369c54769b70181344a390834ed383c",
+    "occlusion.cjs": "4caa284f324382933226d770087f8e60ac0e8f1cc29892b8ae63bff6427f0993",
+    "occlusion.json": "cbf0fbdc7e02fa60684f7dd6ffb93ddf7325541234c739d057c9358b2de1d82a",
+    "package-final.log": "1df69536e552a120e91bbd7a9ecb97d5a9670df0e4c74f09c15a96e6a8c0890f",
+    "product-baseline.json": "63b7e294ecc7b2c833616e8248ab1f597b52e08208506efd5f11be88997363a4",
+    "product-candidate.json": "1f3cc01de0630931127408adb971ffbbb2a69c16b3400f3f9cde059777e982ea",
+    "product-check.cjs": "d228a537878153318f13cf6fecbb77fbba06752d95fff08c07e01a13409e7cc4",
+    "product-final.log": "4dde34a1d4ea55874d2b96ea75a38df3a5c79ebca1c99f7c4b51a0676ec41d5b",
+    "source-final.log": "21ab01a99bad492b7bfa0650c18d698b7124cb75daa3fadaf804703c47d01556",
+    "types.log": "10d9a616d58a1e54688f5403e73c0f5cdbc1dcb37fa9c100ecaf6c225659eec4",
+    "fractional-top-native-without-ordinary.png": "c31cf85246633da5dee815e577869d8d3366707f76befdc98384054e2b6e56ba",
+    "fractional-top-native.png": "70cb9f76d50f37635c8e5d264f1e363998391a80a9b6cf9452806a33a0020405",
+    "opaque-top-native-without-ordinary.png": "b580034804484d2ec328b67ee75523ad734e26691c21900a9d3178eea36283bc",
+    "opaque-top-native.png": "07507d8cef19732baa34f47b78b8a9b28760520e4be53f2de81495ba397dc2c1",
+    "ordinary-filter-above-native-without-ordinary.png": "b580034804484d2ec328b67ee75523ad734e26691c21900a9d3178eea36283bc",
+    "ordinary-filter-above-native.png": "a557dde062cec7f50f7fa2926a11c36c70647933060f337258e8f2286512d887",
+    "translucent-top-native-without-ordinary.png": "1f5b3ad20e8bdf760be77b7c6b27d7ee9d798169565a3f5c13277789844c7958",
+    "translucent-top-native.png": "757ae593372c1c0013b091531ace875e49d657f17f71e11c18a0deaac304b3c1"
+  }
+}

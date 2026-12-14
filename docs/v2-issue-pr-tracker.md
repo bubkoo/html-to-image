@@ -16,11 +16,13 @@
 - #504 的宽度描述符在明确固定 `sizes` 等于原页所选 `w`、同 URL 密度无歧义时保留选中图。三引擎的十二项源码基线失败通过，涵盖只使用 `srcset` 与坏字节。桌面 WebKit DPR3 的导出与直接 `src` 像素相同，二者与原生均差同样 12 个通道。非单位密度仍有独立差异，iPhone 验收待进行。[固定 sizes 回执](evidence/pr504-fixed-sizes-9a79c14.json)
 - #504 的固定盒 `picture` 保留唯一选中来源的密度描述符。1.5x、2x 和 3x 已完成桌面对照。WebKit 半透明图层还差 241 个通道，整图读回会改变图片之外的普通内容。[密度与读回对照](evidence/pr504-picture-density-9d12381.json)
 - #504 的独立全可见 `picture` 在 Mac WebKit DPR2／3 使用与设备像素对齐的原始 PNG。六个底色和不透明度对照复用字节相同的公开 SVG，与原生逐通道一致。混合内容、分数定位和当前 iPhone 仍待验。[独立图片原生对照](evidence/pr504-isolated-picture-readback-d4c796.json)
+- #504 对带 `contain: paint` 的不透明最高层在 Mac WebKit DPR2 做局部读回。交叠图片层内 241 个通道差异归零，公开 SVG 与区域外像素同基线逐字节一致。滤镜在上层、半透明或分数位置仍有差异，真机待验。[叠层原生对照](evidence/pr504-stacking-context-7a45939.json)
 - #451 的 Mac WebKit DPR2 方角流视频使用同一帧生成公开 SVG 和内部位图。播放、暂停、根与视频偏移相消及捕获后流推进四组对照中，原先的 14,932–18,237 个通道差异均归零。同一原生帧的四轮源码回放逐字节一致。每组均确认两次绘制共用同一个帧对象，并在捕获后关闭。物理像素未对齐的边缘和分数圆角仍待验。[流视频回执](evidence/pr451-webkit-live-frame-9a79c14.json)
 - #451 的 Mac WebKit DPR2 对齐方角视频补齐 `object-fit:none`、`scale-down` 及超出 0–100% 的定位。文件帧与流帧共五项原生差异归零。圆角和未对齐边缘保留独立验收。[画幅和定位对照](evidence/pr451-webkit-intrinsic-fit-9d12381.json)
 - Firefox SVG 文档回收在 `9a79c14` 的原版、内容进程观测及等待回执对照均通过 4 项。两轮观测／等待有 24 次目标子进程完成回执，未重现旧失败。旧版本在三次直接内容进程收集后仍有两项失败，待取得失败当次的完成回执与对象引用链。[回收对照](evidence/firefox-svg-owner-ack-9a79c14.json)
 - #659 的普通绝对和相对定位根归到源边框原点，保留自动尺寸和回调设置的定位。最终 SVG 的结构和缺省 inset 共同证明绝对定位根的零原点，恢复了六项 WebKit 阴影与滚动对照。[根定位修复对照](evidence/root659-positioned-root-origin-1acae28.json) · [覆盖判据源码对照](../test/browser-unit/opaque-snapshot.test.ts)
 - #659 为整数坐标的直接 `fixed` 后代恢复原视口或树外包含块位置。18 项源码和 36 项构建包基线失败通过。分数像素绘制、作者重新定锚、内部与嵌套锚点以及保留样式表的级联仍需验证。[固定定位配对回执](evidence/root659-external-fixed-a537c01.json)
+- #659 的保留样式表可对仍胜出的旧物理 inset 归零，保留作者胜出声明原有的权重与同值回调写入。15 项原生差异归零，24 个边界对照与基线像素一致。逻辑 inset、整份 `cssText` 替换及未知外部级联仍待验。[保留样式表配对回执](evidence/root659-retained-physical-7a45939.json)
 - #345 在原生滑块矩形已知时，Chromium 的九组纯色圆角 Canvas 绘制与实时页面逐像素一致。带阴影轨道和活动状态仍需要原生绘制信号。[几何和交互对照](evidence/pr345-chromium-native-state-9d12381.json)
 - #345／#408 的 Chromium 滑块悬停几何有 14px／33px 两种结果，读取的 DOM 和计算样式一致。默认最小长度也随浏览器内部设置在 20px／15px 间变化。贴图通过部分纯色对照，但会引入 RTL、渐变、纹理与阴影的差异。[原生几何与切片对照](evidence/pr345-chromium-thumb-geometry-a537c01.json)
 

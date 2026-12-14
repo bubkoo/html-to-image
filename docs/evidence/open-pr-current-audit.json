@@ -1019,16 +1019,18 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "普通绝对和相对定位根已归到源边框原点。整 CSS 像素的直接 fixed 后代可按视口或树外包含块重定位。保留样式表、回调重锚、内部或嵌套锚点，以及分数位置仍需原生对照。",
+      "condition": "普通定位根、整 CSS 像素的树外 fixed 直接后代和平坦样式表的物理 inset 已有三引擎原生对照。原内联与回调并存、逻辑 inset、未知外部级联、重新定锚和分数位置仍需验证。",
       "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
-      "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json"
+      "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
+      "retainedPhysicalInsets": "docs/evidence/root659-retained-physical-7a45939.json"
     },
     {
       "kind": "selected-picture-density-native-compositing",
       "prs": [504],
-      "condition": "Mac WebKit 的孤立且设备像素对齐 picture 可用同一冻结 SVG 一次读回，与 DPR2／3 原生画面一致。混合内容仍有 241 个通道残差，滤镜可能将绘制扩展到盒子外，分数相位仍需原生对照。",
+      "condition": "Mac WebKit 的孤立对齐 picture 与 DPR2／3 原生画面一致。不透明且带绘制隔离的最高层在 DPR2 的 241 个通道差异归零。滤镜置顶、半透明、分数布局及普通内容的层外残差仍需原生对照。",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
-      "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json"
+      "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
+      "opaqueTopPictureLayer": "docs/evidence/pr504-stacking-context-7a45939.json"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
