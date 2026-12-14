@@ -1,0 +1,240 @@
+{
+  "issue": 659,
+  "observedUTC": "2026-12-14T08:27:00.244346+00:00",
+  "device": {
+    "browserVersion": "27.2",
+    "platformName": "iOS",
+    "safari:platformVersion": "27.2.1",
+    "safari:useSimulator": false
+  },
+  "deviceScaleFactor": 3,
+  "transport": "USB SafariDriver; fresh standards-mode data documents with the exact UMD bytes read back on iPhone",
+  "bundles": {
+    "before": {
+      "head": "79248ca04438eee361f417dc7090286d3d852060",
+      "sourceTree": "193199e18fa8f4199f1d42624470e838b2433922",
+      "umdSHA256": "afd64e130c5c359d2302a9bdd52ab78ef3d4d4eae9ec517a5f95027a71290daa"
+    },
+    "after": {
+      "head": "752fb485d5c14b46d633d27d841acd6f33900603",
+      "sourceTree": "9d4316acb3128e94ea996dbdc848d3ed5eb29517",
+      "umdSHA256": "cab77a24cfa2d8317d41513c996f6dfb7b8e4518173eac0f493a9daf9b2a228f"
+    }
+  },
+  "fixture": {
+    "path": "test/browser/fixtures/root-layout.mjs",
+    "entry": "checkRootInsets",
+    "originalSHA256": "b4fce6d067f4468a3e84d652ffd42df58e68d82fec89a7bf7293d63d120abacd",
+    "comparison": "Native screenshot cropped without resizing; expected CSS offsets multiplied by DPR 3. Compare unpremultiplied RGBA, and verify identical source screenshots before and after capture."
+  },
+  "cases": [
+    {
+      "case": "retained-mixed-changing-flow",
+      "validation": "source-origin-pixel-match",
+      "current": {
+        "differentRGBAChannelsFromShiftedNativeReference": 0,
+        "serializedPhysicalInsetsCSS": null,
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          0,
+          0,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "rawReceiptSHA256": "197192a1b4f7d0307fae61785e0626ddacb9e3a8a09142cfeb1a4945949bfe45"
+      },
+      "previous": {
+        "differentRGBAChannelsFromShiftedNativeReference": 218709,
+        "serializedPhysicalInsetsCSS": null,
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          72,
+          48,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "1dd03dc5c51ed3b6af26d1f9e6d0d2009af441cb5de61dcf1d1942dbad647d88",
+        "rawReceiptSHA256": "58a61cfe15e668dbfa79055468c3fe1aea4506f5ebbd182d97276b1ac99581fb"
+      }
+    },
+    {
+      "case": "retained-mixed-serialized-flow",
+      "validation": "writing-flow-fallback-identical-to-previous-build",
+      "current": {
+        "differentRGBAChannelsFromShiftedNativeReference": 287784,
+        "serializedPhysicalInsetsCSS": [
+          "24px",
+          "16px"
+        ],
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          432,
+          72,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "0666a4eede44246fd55715061d15f525c8650773b8bd160155fdca22c91b369d",
+        "rawReceiptSHA256": "91665a8811fe34bb770abd5a257b0190bd6620b0659b5669919b565f55bde4e0"
+      },
+      "previous": {
+        "differentRGBAChannelsFromShiftedNativeReference": 287784,
+        "serializedPhysicalInsetsCSS": [
+          "24px",
+          "16px"
+        ],
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          432,
+          72,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "0666a4eede44246fd55715061d15f525c8650773b8bd160155fdca22c91b369d",
+        "rawReceiptSHA256": "ed6fc3b7108f8a21453f799c13ae75c6796ec18344a7e249a334890ca390feca"
+      }
+    },
+    {
+      "case": "retained-mixed-serialized-flow-webkit",
+      "validation": "writing-flow-fallback-identical-to-previous-build",
+      "current": {
+        "differentRGBAChannelsFromShiftedNativeReference": 287784,
+        "serializedPhysicalInsetsCSS": [
+          "24px",
+          "16px"
+        ],
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          432,
+          72,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "0666a4eede44246fd55715061d15f525c8650773b8bd160155fdca22c91b369d",
+        "rawReceiptSHA256": "f5b71ddda5b4b918e5d23fb12950ed46aa7ec301f059a30da2257dd71163161b"
+      },
+      "previous": {
+        "differentRGBAChannelsFromShiftedNativeReference": 287784,
+        "serializedPhysicalInsetsCSS": [
+          "24px",
+          "16px"
+        ],
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          432,
+          72,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "0666a4eede44246fd55715061d15f525c8650773b8bd160155fdca22c91b369d",
+        "rawReceiptSHA256": "c9e1b4f6d6fd1f2a13f6b018fdfbbee0e6215f646117f245e2023c9319f63fb8"
+      }
+    },
+    {
+      "case": "retained-mixed-authored-flow",
+      "validation": "explicit-flow-expected-pixels",
+      "current": {
+        "differentRGBAChannelsFromShiftedNativeReference": 0,
+        "serializedPhysicalInsetsCSS": null,
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          72,
+          48,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "1dd03dc5c51ed3b6af26d1f9e6d0d2009af441cb5de61dcf1d1942dbad647d88",
+        "rawReceiptSHA256": "f40aa3d10f2303c605b2be612e4cbeffc7d5156d30c6613acb8569e756010963"
+      }
+    },
+    {
+      "case": "retained-mixed-ambiguous-alias",
+      "validation": "source-origin-pixel-match",
+      "current": {
+        "differentRGBAChannelsFromShiftedNativeReference": 0,
+        "serializedPhysicalInsetsCSS": null,
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          0,
+          0,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "rawReceiptSHA256": "90e6d8a2e449e772924b9f774cb1f7856ee3684f6c376d8bf7a24e15008a8e01"
+      }
+    },
+    {
+      "case": "retained-mixed-ambiguous-priority",
+      "validation": "priority-fallback-expected-pixels",
+      "current": {
+        "differentRGBAChannelsFromShiftedNativeReference": 0,
+        "serializedPhysicalInsetsCSS": null,
+        "sourceBoxCSS": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "opaqueBoundsDevicePixels": [
+          72,
+          48,
+          480,
+          240
+        ],
+        "nativeRGBA_SHA256": "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+        "exportRGBA_SHA256": "1dd03dc5c51ed3b6af26d1f9e6d0d2009af441cb5de61dcf1d1942dbad647d88",
+        "rawReceiptSHA256": "62d83b424b529fe4f3380ba46fc6e4bc2ea1aca5ec26ff154c3cc6e9e7dae76f"
+      }
+    }
+  ],
+  "scope": "The two SVG-only selectors change writing flow after wrapping and keep the pre-existing iPhone raster, including its difference from the shifted source reference. The unchanged fallback is a serialization and byte-identity control."
+}

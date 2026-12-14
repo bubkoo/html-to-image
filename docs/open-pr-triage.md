@@ -19,6 +19,10 @@
 
 ## 2026-12-14 原用例和桌面渲染复验
 
+- #659 的平坦纯逻辑 inset 现在也可识别克隆回调写入的定位。只改颜色会归零旧偏移，显式写回 24px 或改为 9px 会保留新设置。三引擎源码和 ESM／UMD 的 27 项旧失败全部通过。iPhone 同一会话的 3 项旧差异全部归零，2 项回退与旧构建逐字节一致。[修复与真机证据](evidence/root659-logical-clone-hooks-66b65d4.json)
+- #659 在 iPhone Safari 27.2 补齐混合 inset 的归零、优先级与书写方向对照。保留原书写方向时，旧构建的 218,709 个通道差异归零。两种只在导出 SVG 中匹配的竖排规则保留原定位值，真机导出与修复前逐字节一致。[真机新旧对照](evidence/root659-iphone-writing-flow-752fb48.json)
+- #345／#408 在 Chromium 上复现了同一 CSSOM 和槽宽下的两种视口画法，原生相差 5,400 个通道。独立同源页面判定画法后，六组只改 SVG 副本的回放全部零差，源页没有 DOM 或滚动变化。自动导出仍需可读取的源视口画法信号。[视口原生对照](evidence/pr345-chromium-viewport-752fb48.json)
+
 - #504 的普通 `src` 与 `srcset` 共用一个 PNG URL 时，浏览器仍可能选择不同密度。现用已解码的自然宽高与 PNG 编码尺寸判定能否保留倍率。40×48 样例在 DPR2 的三引擎均从 2,880 个通道差异归零，在 DPR3 的 iPhone 也与原生像素一致。1.5x 也有原生对照。同 URL 多个描述符或 1x 尺寸重合的场景保留原有回退。[桌面与真机对照](evidence/pr504-shared-url-density-783643f.json)
 - #504 的 `sizes=auto`／`scale-down` 也能保留符合条件的 HTTP PNG。Mac WebKit 以活图 Canvas 行确认原图需要缩小，再检查资源请求返回的静态 PNG 尺寸。iPhone 通过已有 USB 链路完成六项真机用例。同源和获授权跨域各请求一次，导出与普通 IMG 零差。小图、404、未授权或撤回跨域授权均沿用原 `src`。普通 IMG 的桌面导出与原生仍差 5,333 个通道。[桌面回执](evidence/pr504-http-scale-down-dc7ce19.json) · [真机回执](evidence/pr504-shared-url-density-783643f.json)
 - #585／#427 的外部 SVG 单事件、多事件与定时依赖图案已经在 iPhone Safari 上用真实 HTTP 复验。三组的原页与导出均为紫色，逐通道一致。iPhone 原页中已激活的外部图案仍需有效的原生参考。[真机状态与像素回执](evidence/pr585-iphone-http-156c0f8.json)

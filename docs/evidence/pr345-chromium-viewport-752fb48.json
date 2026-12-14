@@ -1,0 +1,244 @@
+{
+  "issue": 345,
+  "relatedPR": 408,
+  "commit": "752fb485d5c14b46d633d27d841acd6f33900603",
+  "sourceTree": "9d4316acb3128e94ea996dbdc848d3ed5eb29517",
+  "umdSHA256": "cab77a24cfa2d8317d41513c996f6dfb7b8e4518173eac0f493a9daf9b2a228f",
+  "browser": "Headless Chromium 156.0.8078.4",
+  "dimensions": {
+    "width": 240,
+    "height": 120
+  },
+  "trials": [
+    {
+      "fixture": "source",
+      "preferDefault": false,
+      "rootAndBodySourceStyleAndGeometrySHA256": "1f29c270c15ab0aaf4aa040516c148744b21ec53667a29936e8ec1661eecd763",
+      "declaredWidths": [
+        "15px",
+        "15px"
+      ],
+      "measuredWidth": 15,
+      "candidatesByWidth": [
+        "root",
+        "body"
+      ],
+      "sourceClient": [
+        225,
+        120
+      ],
+      "sourceScroll": [
+        0,
+        51
+      ],
+      "isolatedProbeGutters": [
+        [
+          15,
+          15
+        ],
+        [
+          23,
+          29
+        ]
+      ],
+      "isolatedPaint": "body",
+      "masterDifferentRGBAChannels": 5400,
+      "isolatedDifferentRGBAChannels": 0,
+      "DOMMutationCount": 0,
+      "scrollEventCount": 0,
+      "sourcePNGUnchanged": true
+    },
+    {
+      "fixture": "source-distinct-width",
+      "preferDefault": false,
+      "rootAndBodySourceStyleAndGeometrySHA256": "3b2edb324ff7532666a2ab4a63e919ce136b4e3953e083db0028f2606ab79352",
+      "declaredWidths": [
+        "11px",
+        "23px"
+      ],
+      "measuredWidth": 23,
+      "candidatesByWidth": [
+        "body"
+      ],
+      "sourceClient": [
+        217,
+        120
+      ],
+      "sourceScroll": [
+        0,
+        51
+      ],
+      "isolatedProbeGutters": [
+        [
+          15,
+          15
+        ],
+        [
+          23,
+          29
+        ]
+      ],
+      "isolatedPaint": "body",
+      "masterDifferentRGBAChannels": 9720,
+      "isolatedDifferentRGBAChannels": 0,
+      "DOMMutationCount": 0,
+      "scrollEventCount": 0,
+      "sourcePNGUnchanged": true
+    },
+    {
+      "fixture": "source",
+      "preferDefault": true,
+      "rootAndBodySourceStyleAndGeometrySHA256": "1f29c270c15ab0aaf4aa040516c148744b21ec53667a29936e8ec1661eecd763",
+      "declaredWidths": [
+        "15px",
+        "15px"
+      ],
+      "measuredWidth": 15,
+      "candidatesByWidth": [
+        "root",
+        "body"
+      ],
+      "sourceClient": [
+        225,
+        120
+      ],
+      "sourceScroll": [
+        0,
+        51
+      ],
+      "isolatedProbeGutters": [
+        [
+          15,
+          15
+        ],
+        [
+          15,
+          15
+        ]
+      ],
+      "isolatedPaint": "default",
+      "masterDifferentRGBAChannels": 5400,
+      "isolatedDifferentRGBAChannels": 0,
+      "DOMMutationCount": 0,
+      "scrollEventCount": 0,
+      "sourcePNGUnchanged": true
+    },
+    {
+      "fixture": "source-distinct-width",
+      "preferDefault": true,
+      "rootAndBodySourceStyleAndGeometrySHA256": "a8c4be3ad558db2a8e74ac7f9e242589fd16cff9f3ba7d350ae94bc8f7c14f70",
+      "declaredWidths": [
+        "11px",
+        "23px"
+      ],
+      "measuredWidth": 15,
+      "candidatesByWidth": [
+        "default"
+      ],
+      "sourceClient": [
+        225,
+        120
+      ],
+      "sourceScroll": [
+        0,
+        51
+      ],
+      "isolatedProbeGutters": [
+        [
+          15,
+          15
+        ],
+        [
+          15,
+          15
+        ]
+      ],
+      "isolatedPaint": "default",
+      "masterDifferentRGBAChannels": 5880,
+      "isolatedDifferentRGBAChannels": 0,
+      "DOMMutationCount": 0,
+      "scrollEventCount": 0,
+      "sourcePNGUnchanged": true
+    },
+    {
+      "fixture": "source-width-collision",
+      "preferDefault": false,
+      "rootAndBodySourceStyleAndGeometrySHA256": "376620200156361031d05ccdec32aab8ba0fd9864a5a3996d601c4fd37142cca",
+      "declaredWidths": [
+        "11px",
+        "15px"
+      ],
+      "measuredWidth": 15,
+      "candidatesByWidth": [
+        "body"
+      ],
+      "sourceClient": [
+        225,
+        120
+      ],
+      "sourceScroll": [
+        0,
+        51
+      ],
+      "isolatedProbeGutters": [
+        [
+          15,
+          15
+        ],
+        [
+          23,
+          29
+        ]
+      ],
+      "isolatedPaint": "body",
+      "masterDifferentRGBAChannels": 5880,
+      "isolatedDifferentRGBAChannels": 0,
+      "DOMMutationCount": 0,
+      "scrollEventCount": 0,
+      "sourcePNGUnchanged": true
+    },
+    {
+      "fixture": "source-width-collision",
+      "preferDefault": true,
+      "rootAndBodySourceStyleAndGeometrySHA256": "376620200156361031d05ccdec32aab8ba0fd9864a5a3996d601c4fd37142cca",
+      "declaredWidths": [
+        "11px",
+        "15px"
+      ],
+      "measuredWidth": 15,
+      "candidatesByWidth": [
+        "body"
+      ],
+      "sourceClient": [
+        225,
+        120
+      ],
+      "sourceScroll": [
+        0,
+        51
+      ],
+      "isolatedProbeGutters": [
+        [
+          15,
+          15
+        ],
+        [
+          15,
+          15
+        ]
+      ],
+      "isolatedPaint": "default",
+      "masterDifferentRGBAChannels": 5880,
+      "isolatedDifferentRGBAChannels": 0,
+      "DOMMutationCount": 0,
+      "scrollEventCount": 0,
+      "sourcePNGUnchanged": true
+    }
+  ],
+  "originalEqualPublicReadback": true,
+  "originalNativeDifferenceAcrossPreferences": 5400,
+  "unequalWidthCollisionEqualPublicReadback": true,
+  "unequalWidthCollisionNativeDifferenceAcrossPreferences": 5400,
+  "sourceOnlySelection": "Equal computed pseudo styles and geometry permit different native viewport paint. Even a unique author width match can coincide with the default width.",
+  "isolatedReplay": "A prearranged same-origin caller used static plain and styled scroll boxes as an independent layout signal, then changed only the serialized SVG copy."
+}

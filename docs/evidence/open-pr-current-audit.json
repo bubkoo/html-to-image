@@ -1012,7 +1012,8 @@
         345,
         81
       ],
-      "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。活页面中的主文档探测可改变作者样式、使滚动从 91px 归零，需保留源状态的信号。Chromium 圆角差异在 SVG 图像绘制时已出现，实时 SVG 文档读数与原生一致。Mac WebKit 无横向滚动范围的留槽已验证，活动滑块仍需原生绘制状态。",
+      "condition": "Chromium 圆角和视口配对仍差 54／5,400 通道。圆角差异在 SVG 图像绘制时已出现。视口的源 CSSOM、宽度和几何可相同，隔离调用页能无副作用地区分并重放，通用导出仍需安全取得相同信号。Mac WebKit 无横向滚动范围的留槽已验证，活动滑块仍需原生绘制状态。",
+      "isolatedChromiumViewport": "docs/evidence/pr345-chromium-viewport-752fb48.json",
       "evidence": [
         "docs/evidence/scrollbar-extension-probes.json",
         "docs/evidence/pr81-original-scroll-preview.json",
@@ -1031,13 +1032,15 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "普通定位根、无回调的平坦纯逻辑声明、别名映射一致的混合声明已有原生对照。平坦混合声明的颜色回调、同值写入与重新定位已通过桌面和 iPhone 对照。归零动作不同、实际改变书写方向、纯逻辑及命名层回调与树外 fixed 的重新定锚仍需验证。",
+      "condition": "平坦纯逻辑和别名动作一致的混合声明已有桌面及 iPhone 原生对照，覆盖颜色回调、显式同值写入和重新定位。真机确认导出 SVG 中才改变书写方向的两个对照保留既有绘制差异。归零动作存在歧义、命名层回调与树外 fixed 的重新定锚仍需验证。",
+      "retainedLogicalCloneHooks": "docs/evidence/root659-logical-clone-hooks-66b65d4.json",
       "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
       "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
       "retainedPhysicalInsets": "docs/evidence/root659-retained-physical-7a45939.json",
       "mixedInsets": "docs/evidence/root659-mixed-insets-939be63.json",
       "mixedInsetAgreement": "docs/evidence/root659-mixed-invariant-4169f04.json",
       "retainedWritingFlow": "docs/evidence/root659-retained-flow-79248ca.json",
+      "retainedWritingFlowIPhone": "docs/evidence/root659-iphone-writing-flow-752fb48.json",
       "retainedMixedCloneHooks": "docs/evidence/srcset-and-retained-root-a535519.json"
     },
     {

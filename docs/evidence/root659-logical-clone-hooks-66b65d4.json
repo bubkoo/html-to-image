@@ -1,0 +1,199 @@
+{
+  "issue": 659,
+  "bundles": {
+    "stock": {
+      "head": "752fb485d5c14b46d633d27d841acd6f33900603",
+      "sourceTree": "9d4316acb3128e94ea996dbdc848d3ed5eb29517",
+      "umdSHA256": "cab77a24cfa2d8317d41513c996f6dfb7b8e4518173eac0f493a9daf9b2a228f"
+    },
+    "candidate": {
+      "head": "66b65d4ecca47c934d62f1aacb9637dcd59c9f68",
+      "sourceTree": "9327f8fcb7ea5b03eb5d9ab347fc9a506d5daf50",
+      "umdSHA256": "868de3b0bf98c17b94380b2bcf963d1968d597cfead53ea48b2afd324578d9cf"
+    }
+  },
+  "fixture": {
+    "path": "test/browser/fixtures/root-layout.mjs",
+    "entry": "checkRootInsets",
+    "originalSHA256": "5987cdd90e472e04a3b388bdafc9771ae49f56ef85e666f73f3a2231c61923f7"
+  },
+  "desktop": {
+    "engines": [
+      "Chromium",
+      "Firefox",
+      "WebKit"
+    ],
+    "stockFourHookSource": {
+      "failed": 9,
+      "passed": 3
+    },
+    "stockFourHookPackageESMAndUMD": {
+      "failed": 18,
+      "passed": 6
+    },
+    "candidateFourHookSourcePassed": 12,
+    "candidateFourHookPackageESMAndUMDPassed": 24,
+    "candidateAllRootSourcePassed": 444,
+    "candidateLogicalPackageESMAndUMDPassed": 36,
+    "changedExecutableLinesCovered": [
+      12,
+      12
+    ]
+  },
+  "iphone": {
+    "observedUTC": "2026-12-14T08:30:39.605679+00:00",
+    "device": {
+      "browserVersion": "27.2",
+      "platformName": "iOS",
+      "safari:platformVersion": "27.2.1",
+      "safari:useSimulator": false
+    },
+    "transport": "USB SafariDriver with both exact UMD bundles in the same physical session",
+    "deviceScaleFactor": 3,
+    "rawReportSHA256": "2f54f30948ce288456b3a5171f85c2f1335a2fcaf5bead94b04f75c98095e50d"
+  },
+  "cases": [
+    {
+      "case": "retained-logical-hook-color",
+      "iphone": {
+        "stock": {
+          "differentRGBAChannels": 218709,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "540dd195b8f4dabdefd93ec4cb6a8296572868b10fd836694ac6cd085b2e64b0",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "d9a761f95408071d617003bcea56c6af831f088a2ceeee40955644df88136935",
+          "rawReceiptSHA256": "5f9ab1c18aef0222e28c8e9bdc1ed04c466aff3f411f4dac5af953e3116c9d56"
+        },
+        "candidate": {
+          "differentRGBAChannels": 0,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "540dd195b8f4dabdefd93ec4cb6a8296572868b10fd836694ac6cd085b2e64b0",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "540dd195b8f4dabdefd93ec4cb6a8296572868b10fd836694ac6cd085b2e64b0",
+          "rawReceiptSHA256": "ef88a81215e3b113216cd9a2d40b238f2bcdd3c1bedf027a136208aa4aaca61b"
+        }
+      },
+      "desktopDifferentRGBAChannelsPerEngineAndFormat": {
+        "stock": 24301,
+        "candidate": 0
+      }
+    },
+    {
+      "case": "retained-logical-hook-same-physical",
+      "iphone": {
+        "stock": {
+          "differentRGBAChannels": 126315,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "1dd03dc5c51ed3b6af26d1f9e6d0d2009af441cb5de61dcf1d1942dbad647d88",
+          "rawReceiptSHA256": "5507b9f5998c2f7b57eea8640769d6ed23ca868183e0086f09d46cf88ca91a0e"
+        },
+        "candidate": {
+          "differentRGBAChannels": 0,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "5051427afda72348502c02594df9a17859451dd644222eeaac608f244bbcae52",
+          "rawReceiptSHA256": "c9a198156b023c0f0b5b6451ca45a67aafd59d0c43945c27f9daf010cc57b17e"
+        }
+      },
+      "desktopDifferentRGBAChannelsPerEngineAndFormat": {
+        "stock": 14035,
+        "candidate": 0
+      }
+    },
+    {
+      "case": "retained-logical-hook-new-logical",
+      "iphone": {
+        "stock": {
+          "differentRGBAChannels": 134955,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "eb4eba92ee34972d6a0a53ad0bd75aaefb211c655bd18e71277b2456b6696b8a",
+          "rawReceiptSHA256": "b3a3762c4e890412f1a38cbefdd3c10a35d6f1f815b9085f06e40a8a64f3b888"
+        },
+        "candidate": {
+          "differentRGBAChannels": 0,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "921ce003c6fd254dc5a9ac3bd7a59143280f3166ec32b98718d4b32d823e0463",
+          "rawReceiptSHA256": "589438ab68f6fce5e3cbfc2f92737d608c7054ea307af2a866705bdd0324240b"
+        }
+      },
+      "desktopDifferentRGBAChannelsPerEngineAndFormat": {
+        "stock": 14995,
+        "candidate": 0
+      }
+    },
+    {
+      "case": "retained-logical-hook-authored-flow",
+      "iphone": {
+        "stock": {
+          "differentRGBAChannels": 0,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "136137481da96fa01157dd07ef1ce140330e1f9f99f898510580184436de87fd",
+          "rawReceiptSHA256": "d196cd88fffbde91667ec27f9d75e6a4471da1bde4d4691b0aa552d269b080b9"
+        },
+        "candidate": {
+          "differentRGBAChannels": 0,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "136137481da96fa01157dd07ef1ce140330e1f9f99f898510580184436de87fd",
+          "rawReceiptSHA256": "b2fe6099cd916bfb879d2bc473546eab1e15201bf26752aa2601e65021928423"
+        }
+      },
+      "desktopDifferentRGBAChannelsPerEngineAndFormat": {
+        "stock": 0,
+        "candidate": 0
+      }
+    },
+    {
+      "case": "retained-layer-hook-fallback",
+      "iphone": {
+        "stock": {
+          "differentRGBAChannels": 0,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "1dd03dc5c51ed3b6af26d1f9e6d0d2009af441cb5de61dcf1d1942dbad647d88",
+          "rawReceiptSHA256": "5d38e583724322a2fac037a4d02ae743e7eaf3720a3afbebadb988e7d245477a"
+        },
+        "candidate": {
+          "differentRGBAChannels": 0,
+          "nativeScreenshotsRGBA_SHA256": [
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4",
+            "830e3adc573abc37e68e1a73e92ff8d1d7da0d12b69be3d21fa34ffdafc155f4"
+          ],
+          "exportRGBA_SHA256": "1dd03dc5c51ed3b6af26d1f9e6d0d2009af441cb5de61dcf1d1942dbad647d88",
+          "rawReceiptSHA256": "5855c77fa01afef92c1e02b4ef9614a6ea3de62b972d17bfea65cd84d8232496"
+        }
+      }
+    }
+  ],
+  "scope": "Flat retained logical longhands can use the existing physical alias proof around clone hooks. The author can reapply the same physical value or set a new logical value. The tested writing-mode change and named-layer filter keep their previous pixel output. Named-layer hooks, differing mappings and external fixed anchors remain separately tracked.",
+  "desktopLogSHA256": {
+    "source-stock-hook-controls.log": "b130f4b76150f8ae9aba44a815056aa2225376dff6ebd9b8b15459184418f92a",
+    "package-stock-hook-controls.log": "50c220b35ebfb868b54f92d92352cfbc509c9a690c3e23f832d34d555db1eca7",
+    "source-candidate-hook-controls.log": "2d722644ed02d792cde64b8d37884e9cd70d217c3727a2b868901d666545b999",
+    "package-candidate-hook-controls.log": "2ecc197e54b56a3ed1f129adcafa5baecb5062ae26e22609c58faf96e8450dec",
+    "source-root-coverage.log": "0d10c89ce0cb0824c686880a62508dcf2662a9976ea206e834510ecc4792299f",
+    "package-logical-hooks.log": "013a37e24762cd80c654cc82d6260e8f6798c5cbf5ec487e298edc63bc75dc0e"
+  }
+}
