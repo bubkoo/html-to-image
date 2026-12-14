@@ -251,6 +251,7 @@ test('the source phase measures picture layers in an aligned top-level page', as
       y: 0,
       pictureLayer: {
         index: 1,
+        opacity: '1',
         box: { x: 24, y: 20, width: 140, height: 120 },
         images: [
           {
@@ -452,6 +453,46 @@ test('translucent and transparent picture layers need a solid backdrop of the sa
     frozenTop.style.backgroundColor = 'color(display-p3 0.72 0.63 0.48 / 0.65)'
     expect(frozenTop.style.backgroundColor).toContain('display-p3')
     expect(selected()).toBeUndefined()
+  } finally {
+    dispose()
+  }
+})
+
+test('translucent picture groups need a matching opacity and a solid backdrop', async () => {
+  const { createStackedPictureScene } = await import(
+    /* @vite-ignore */ responsiveFixtureURL
+  )
+  const { root, top, backdrop, dispose } =
+    await createStackedPictureScene('solid-backdrop')
+  try {
+    const observe = () =>
+      observePictureLayer(root, root.getBoundingClientRect(), 2)
+    top.style.backgroundColor = '#e6dcca'
+    top.style.opacity = '0.65'
+    const witness = observe()!
+    expect(witness).toMatchObject({ opacity: '0.65', backdropIndex: 1 })
+    const { frozen, top: frozenTop } = freezeStack(root)
+    const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness)
+    expect(selected()).toEqual(witness.box)
+
+    frozenTop.style.opacity = '0.5'
+    expect(selected()).toBeUndefined()
+    frozenTop.style.opacity = '1'
+    expect(selected()).toBeUndefined()
+    frozenTop.style.opacity = '0.65'
+    expect(selected()).toEqual(witness.box)
+
+    backdrop.style.opacity = '0.99'
+    expect(observe()).toBeUndefined()
+    backdrop.style.opacity = '1'
+    backdrop.style.width = '69px'
+    expect(observe()).toBeUndefined()
+    backdrop.style.width = '70px'
+    top.style.opacity = '0'
+    expect(observe()).toBeUndefined()
+    top.style.opacity = '0.65'
+    backdrop.remove()
+    expect(observe()).toBeUndefined()
   } finally {
     dispose()
   }

@@ -1769,6 +1769,10 @@ test.describe('Automatic image sizing at DPR2', () => {
                 'translucent-backdrop',
                 'transparent-top',
                 'transparent-top-short-backdrop',
+                'transparent-top-group-opacity',
+                'solid-backdrop-group-opacity',
+                'short-backdrop-group-opacity',
+                'opaque-top-group-opacity',
               ]
             : []
         const result = await page.evaluate(
@@ -1855,9 +1859,13 @@ test.describe('Automatic image sizing at DPR2', () => {
         result.stacks.forEach((stack, index) => {
           const readback =
             desktop &&
-            ['opaque-top', 'solid-backdrop', 'transparent-top'].includes(
-              stackModes[index],
-            )
+            [
+              'opaque-top',
+              'solid-backdrop',
+              'transparent-top',
+              'transparent-top-group-opacity',
+              'solid-backdrop-group-opacity',
+            ].includes(stackModes[index])
           const draws = [
             { source: true, dimensions: [356, 176], readback: false },
           ]

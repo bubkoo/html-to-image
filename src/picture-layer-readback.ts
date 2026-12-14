@@ -9,6 +9,7 @@ type Styles = (element: HTMLElement) => CSSStyleDeclaration
 export interface PictureLayerWitness {
   index: number
   backdropIndex?: number
+  opacity: string
   box: Box
   images: { box: Box; bitmap: BitmapSize }[]
 }
@@ -25,6 +26,7 @@ const opaqueSRGB =
   /^rgb\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\)$/
 const translucentSRGB =
   /^rgba\(\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*,\s*0\.\d+\s*\)$/
+const visibleGroupOpacity = /^(?:1|0\.\d*[1-9]\d*)$/
 const containsPaint = (style: CSSStyleDeclaration) =>
   /(?:^|\s)(?:paint|content|strict)(?:\s|$)/.test(style.contain)
 
@@ -47,13 +49,13 @@ function htmlChildren(node: HTMLElement) {
     : undefined
 }
 
-function stableBox(style: CSSStyleDeclaration) {
+function stableBox(style: CSSStyleDeclaration, opacity = '1') {
   const value = (name: string) => style.getPropertyValue(name)
   return (
     ['block', 'flow-root'].includes(style.display) &&
     !value('all') &&
     initial(style.visibility, 'visible') &&
-    initial(style.opacity, '1') &&
+    initial(style.opacity, opacity) &&
     initial(style.direction, 'ltr') &&
     initial(style.writingMode, 'horizontal-tb') &&
     initial(value('float'), 'none') &&
@@ -128,7 +130,11 @@ function stableBox(style: CSSStyleDeclaration) {
   )
 }
 
-function positionedBox(style: CSSStyleDeclaration, ratio: number) {
+function positionedBox(
+  style: CSSStyleDeclaration,
+  ratio: number,
+  opacity = '1',
+) {
   const x = pixel(style.left) * ratio
   const y = pixel(style.top) * ratio
   const width = pixel(style.width) * ratio
@@ -136,7 +142,7 @@ function positionedBox(style: CSSStyleDeclaration, ratio: number) {
   const value = (name: string) => style.getPropertyValue(name)
   if (
     style.position !== 'absolute' ||
-    !stableBox(style) ||
+    !stableBox(style, opacity) ||
     ![x, y, width, height].every(Number.isInteger) ||
     x < 0 ||
     y < 0 ||
@@ -199,7 +205,9 @@ function layerShape(
   if (top <= 0 || index !== order.lastIndexOf(top)) return
   const layer = children[index]
   const style = layers[index]
-  const box = positionedBox(style, ratio)
+  const opacity = style.opacity || '1'
+  if (!visibleGroupOpacity.test(opacity)) return
+  const box = positionedBox(style, ratio, opacity)
   const pictures = htmlChildren(layer)
   if (
     layer.localName !== 'div' ||
@@ -212,15 +220,17 @@ function layerShape(
   )
     return
 
-  // A solid fill in the group or immediately behind it occludes lower
-  // painting, including effects that extend beyond another element's box.
+  const opaqueFill = opaqueSRGB.test(style.backgroundColor)
+  if (
+    !opaqueFill &&
+    !translucentSRGB.test(style.backgroundColor) &&
+    !transparent(style.backgroundColor)
+  )
+    return
+
+  // A translucent group exposes lower painting even if its own fill is solid.
   let backdropIndex: number | undefined
-  if (!opaqueSRGB.test(style.backgroundColor)) {
-    if (
-      !translucentSRGB.test(style.backgroundColor) &&
-      !transparent(style.backgroundColor)
-    )
-      return
+  if (!opaqueFill || opacity !== '1') {
     const next = Math.max(
       ...order.filter((_, candidate) => candidate !== index),
     )
@@ -281,7 +291,7 @@ function layerShape(
     return { image, sources, box: pictureBox }
   })
   if (!images.every((image) => image !== undefined)) return
-  return { index, backdropIndex, box, images }
+  return { index, backdropIndex, opacity, box, images }
 }
 
 function sameBox(left: Box, right: Box) {
@@ -344,6 +354,7 @@ export function observePictureLayer(
     ...(layout.backdropIndex !== undefined
       ? { backdropIndex: layout.backdropIndex }
       : {}),
+    opacity: layout.opacity,
     box: layout.box,
     images,
   }
@@ -361,6 +372,7 @@ export function frozenPictureLayer(
     !layout ||
     layout.index !== witness.index ||
     layout.backdropIndex !== witness.backdropIndex ||
+    layout.opacity !== witness.opacity ||
     !sameBox(layout.box, witness.box) ||
     layout.images.length !== witness.images.length
   )

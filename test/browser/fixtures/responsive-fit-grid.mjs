@@ -328,11 +328,13 @@ export async function checkResponsivePictureReadback(
   }
 }
 
-export async function createStackedPictureScene(mode) {
+export async function createStackedPictureScene(scene) {
+  const groupOpacity = scene.endsWith('-group-opacity')
+  const mode = groupOpacity ? scene.slice(0, -'-group-opacity'.length) : scene
   const host = document.createElement('div')
   host.style.cssText = 'position:fixed;left:0;top:0'
   const root = document.createElement('div')
-  root.id = `stacked-picture-${mode}`
+  root.id = `stacked-picture-${scene}`
   root.style.cssText =
     'position:relative;width:178px;height:88px;background-color:#24364b'
   const ordinary = document.createElement('aside')
@@ -372,6 +374,7 @@ export async function createStackedPictureScene(mode) {
     (backdrop ? 'z-index:2;' : 'z-index:1;') +
     (mode === 'fractional' ? 'left:12.25px;' : 'left:12px;') +
     `background-color:${fill}`
+  if (groupOpacity) top.style.opacity = '0.65'
   const images = [
     [20, 18, 8, 7, 'none'],
     [18, 20, 19, 14, 'scale-down'],
