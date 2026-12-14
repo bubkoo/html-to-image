@@ -1029,12 +1029,13 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "普通定位根、无回调的平坦纯逻辑声明、别名唯一或全部可能映射算出相同归零动作的混合声明已有原生对照。归零动作不同、改变书写模式、克隆回调和树外 fixed 的重新定锚仍需验证。",
+      "condition": "普通定位根、无回调的平坦纯逻辑声明、别名唯一或全部映射算出相同归零动作的混合声明已有原生对照。保留规则可重述原页书写方向。归零动作不同、实际改变书写方向、克隆回调和树外 fixed 的重新定锚仍需验证。",
       "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
       "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
       "retainedPhysicalInsets": "docs/evidence/root659-retained-physical-7a45939.json",
       "mixedInsets": "docs/evidence/root659-mixed-insets-939be63.json",
-      "mixedInsetAgreement": "docs/evidence/root659-mixed-invariant-4169f04.json"
+      "mixedInsetAgreement": "docs/evidence/root659-mixed-invariant-4169f04.json",
+      "retainedWritingFlow": "docs/evidence/root659-retained-flow-79248ca.json"
     },
     {
       "kind": "selected-picture-density-native-compositing",

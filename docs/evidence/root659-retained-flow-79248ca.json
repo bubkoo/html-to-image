@@ -1,0 +1,36 @@
+{
+  "issue": 659,
+  "before": {
+    "head": "79248ca04438eee361f417dc7090286d3d852060",
+    "umdSHA256": "afd64e130c5c359d2302a9bdd52ab78ef3d4d4eae9ec517a5f95027a71290daa"
+  },
+  "after": {
+    "head": "22e3f605acb02adfd5aeca22865adf054e397d3c",
+    "sourceTree": "75e9e47cdf7b9d26bb1c21f45d888bf2da3d6e0d",
+    "umdSHA256": "a1e0c7e59ac1503d67031940e6a39e76fc30c385f901bd878cc37514a7371dbd"
+  },
+  "scope": {
+    "eligible": "Retained rules can spell out the source's computed writing flow without disqualifying inset normalization. Each present standard or prefixed property must match its own computed source value.",
+    "serializationControl": "A retained *|svg ancestor selector matches only after export. Its inconsistent writing mode leaves the prior physical offsets in place. Chromium also applies the independently declared WebKit prefix.",
+    "inlineControl": "An option that actually changes the copied writing mode leaves the prior fallback. Chromium exposes computed text-orientation as mixed and the corresponding prefixed value as vertical-right.",
+    "physicalDevice": "The earlier paired iPhone run covered the prior implementation. SafariDriver did not establish a later USB session for this candidate."
+  },
+  "regression": {
+    "engines": ["Chromium", "Firefox", "WebKit"],
+    "baselineSource": {"failed": 4, "passed": 8},
+    "baselinePackage": {"failed": 8, "passed": 16},
+    "candidateSource": {"passed": 420},
+    "candidatePackage": {"passed": 276, "formats": ["ESM", "UMD"]},
+    "qualifiedDifferentRGBAChannelsBefore": 24301,
+    "qualifiedDifferentRGBAChannelsAfter": 0,
+    "installedPackageSmoke": "ESM, CJS, UMD and TypeScript declarations passed"
+  },
+  "rawReceiptsSHA256": {
+    "baseline-source.log": "aeeed5c4dde8455ea32c7214443cb3e60229a7811c5c52f49bb56f47022eb255",
+    "baseline-package.log": "21972311564bacbbcae9e75f7ad7dc853b83834be91776e4e6b0caacda6dd337",
+    "final-source-coverage.log": "33c37db4566abbfc8322e6b0166c92f4b35ed64fe42968f03ee302e2449975fc",
+    "final-package.log": "8c2f708a5baf6ca46c51155141f95d4d2d2ffd15d79d60a6e2cde5a77e6b679c",
+    "isolatedStylesheetCounterexamples": "594df18cf4602c2889318eb98515192393f2699d643f13b78d91e81e8556d219",
+    "computedAliasReadback": "dcca6567c924f80c209110f359d772f40eaafd0afced653cdd99d5458642b255"
+  }
+}

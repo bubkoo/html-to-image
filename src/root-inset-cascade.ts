@@ -24,19 +24,23 @@ const flowProperties = [
   'writing-mode',
   'direction',
   'text-orientation',
+  '-webkit-writing-mode',
+  '-webkit-text-orientation',
 ] as const
+type WritingFlow = ReadonlyMap<string, string>
 const insetShorthands = ['inset', 'inset-inline', 'inset-block', 'all']
 const aliases = [...logicalSides, 'inset-block', 'inset-inline', 'all']
 const allInsets = [...sides, 'inset', ...aliases]
 interface RuleScope {
   readonly layers: Map<string, number> | undefined
   readonly allowLogical: boolean
+  readonly flow?: WritingFlow
   sideGroup?: SideGroup
   changesFlow?: boolean
 }
 interface MixedInsetPlan {
   readonly aliases: readonly ReadonlyMap<Side, Side>[]
-  readonly flow: readonly string[]
+  readonly flow: WritingFlow
 }
 const copiedInset =
   /^(?:left|right|top|bottom|inset(?:-(?:block|inline)(?:-(?:start|end))?)?)$/
@@ -67,7 +71,7 @@ interface InsetCascade {
 export interface RetainedInsetPlan {
   readonly layered: boolean
   readonly sideGroup: SideGroup
-  readonly flow?: readonly string[]
+  readonly flow?: WritingFlow
   readonly cascades: readonly InsetCascade[]
   readonly sourceInline: readonly Declaration[]
   readonly baseline: readonly {
@@ -210,12 +214,8 @@ function rulesFor(
         : hasUnresolvedInsets(style)
     )
       return
-    if (
-      scope.allowLogical &&
-      flowProperties.some((property) => value(property)) &&
-      matches(root, selector)
-    )
-      scope.changesFlow = true
+    // A retained rule can begin matching under the generated SVG wrapper.
+    if (scope.flow && !sameFlow(style, scope.flow, true)) scope.changesFlow = true
     const group = logical
       ? sides.some((side) => value(side))
         ? mixedSides
@@ -285,19 +285,30 @@ function textRules(
   })
 }
 
-function sameFlow(style: CSSStyleDeclaration, flow: readonly string[]) {
+function sameFlow(
+  style: CSSStyleDeclaration,
+  flow: WritingFlow,
+  allowMissing = false,
+) {
   const value = readDOMMethod(style, 'getPropertyValue')
-  return flowProperties.every((name, index) => value(name) === flow[index])
+  return Array.from(flow).every(([name, expected]) => {
+    // A prefixed CSSOM value can use different keywords for the same flow.
+    const declared = value(name)
+    return (
+      declared === expected ||
+      (!declared && (allowMissing || name.startsWith('-webkit-')))
+    )
+  })
 }
 
 function mixedInsetPlan(
   computed: CSSStyleDeclaration,
   clone: CSSStyleDeclaration,
+  flow: WritingFlow,
 ): MixedInsetPlan | undefined {
-  const value = readDOMMethod(computed, 'getPropertyValue')
-  const flow = flowProperties.map((name) => value(name))
   if (!sameFlow(clone, flow)) return
-  const [mode] = flow
+  const value = readDOMMethod(computed, 'getPropertyValue')
+  const mode = flow.get('writing-mode') || ''
   const x = ['left', 'right'] as const
   const y = ['top', 'bottom'] as const
   const axes =
@@ -461,10 +472,15 @@ export function prepareRetainedInsets(
     return
   try {
     const sheets = new Set<CSSStyleSheet>()
+    const value = readDOMMethod(computed, 'getPropertyValue')
+    const flow = hasCloneHooks
+      ? undefined
+      : new Map<string, string>(flowProperties.map((name) => [name, value(name)]))
     // A fallback cannot restore styles that a callback has already read.
     const scope: RuleScope = {
       layers: hasCloneHooks ? undefined : new Map<string, number>(),
       allowLogical: !hasCloneHooks,
+      flow,
       sideGroup: sourceInline.length ? sides : undefined,
     }
     const declarations = [...sourceInline]
@@ -498,13 +514,14 @@ export function prepareRetainedInsets(
     if (sideGroup === mixedSides) {
       if (
         layered ||
+        !flow ||
         scope.changesFlow ||
         sourceInline.length ||
         !declarations.some(({ side }) => side.startsWith('inset-')) ||
         !declarations.some(({ side }) => !side.startsWith('inset-'))
       )
         return
-      mixed = mixedInsetPlan(computed, style)
+      mixed = mixedInsetPlan(computed, style, flow)
       if (!mixed) return
     }
     const cascades = (mixed?.aliases || [undefined]).map((aliases) => ({
@@ -597,6 +614,7 @@ export function finishRetainedInsets(
     const scope: RuleScope = {
       layers: plan.layered ? new Map<string, number>() : undefined,
       allowLogical: logical || mixed,
+      flow,
       sideGroup: plan.sideGroup,
     }
     const sheets = styleNodes(root).map((sheet) =>
