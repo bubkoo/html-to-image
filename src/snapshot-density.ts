@@ -352,16 +352,18 @@ export function canReframeVideoSnapshot(
   return hasStableRasterGeometry(root, true, true, false, videoFrame, true)
 }
 
-function stillPng(encoded: string, forReadback = false) {
+function stillPng(encoded: string, color?: 'alpha' | 'opaque') {
   const bytes = atob(encoded)
   if (!bytes.startsWith('\x89PNG\r\n\x1a\n')) return
   if (
-    forReadback &&
+    color &&
     (bytes.slice(12, 16) !== 'IHDR' ||
       bytes.charCodeAt(24) !== 8 ||
-      ![4, 6].includes(bytes.charCodeAt(25)))
+      !(color === 'opaque' ? [2] : [4, 6]).includes(bytes.charCodeAt(25)))
   )
     return
+  // Read all chunks for an opaque size so metadata cannot change the axes.
+  let dataSeen = false
   // APNG's animation control chunk precedes the first image data chunk.
   for (let offset = 8; offset + 12 <= bytes.length;) {
     const size = pngInteger(bytes, offset)
@@ -370,10 +372,16 @@ function stillPng(encoded: string, forReadback = false) {
     if (
       offset > bytes.length ||
       type === 'acTL' ||
-      (forReadback && ['iCCP', 'cICP', 'gAMA', 'cHRM'].includes(type))
+      (color === 'alpha' && ['iCCP', 'cICP', 'gAMA', 'cHRM'].includes(type)) ||
+      (color === 'opaque' && ['tRNS', 'eXIf'].includes(type))
     )
       return
-    if (type === 'IDAT') return bytes
+    if (type === 'IDAT') {
+      if (color !== 'opaque') return bytes
+      dataSeen = true
+    }
+    if (color === 'opaque' && type === 'IEND')
+      return dataSeen ? bytes : undefined
   }
   return undefined
 }
@@ -387,11 +395,14 @@ function pngInteger(bytes: string, offset: number) {
   )
 }
 
-export function staticPngSize(source: string) {
+export function staticPngSize(source: string, opaque = false) {
   const prefix = 'data:image/png;base64,'
   if (!source.startsWith(prefix)) return undefined
   try {
-    const bytes = stillPng(source.slice(prefix.length))
+    const bytes = stillPng(
+      source.slice(prefix.length),
+      opaque ? 'opaque' : undefined,
+    )
     if (!bytes || bytes.slice(12, 16) !== 'IHDR') return undefined
     return { width: pngInteger(bytes, 16), height: pngInteger(bytes, 20) }
   } catch {
@@ -443,7 +454,7 @@ export function canReadbackPictureBitmap(
   )
     return false
 
-  const png = stillPng(source[1], true)
+  const png = stillPng(source[1], 'alpha')
   if (!png) return false
   const box = [width * ratio, height * ratio]
   const size = [pngInteger(png, 16), pngInteger(png, 20)]

@@ -1734,6 +1734,64 @@ test.describe('Automatic image sizing at DPR2', () => {
           })),
         )
     })
+    test(`built ${format} preserves observed automatic image density`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      await page.locator('#capture').evaluate((node) => node.remove())
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      await page.exposeFunction('readAutoNoneNative', async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'device' })).toString(
+          'base64',
+        ),
+      )
+      const desktop = browserName === 'webkit' && process.platform === 'darwin'
+      const results = await page.evaluate(
+        async ({ format, desktop }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readAutoNoneNative: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/responsive-images.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const { autoNoneCases, checkAutoNone } = await import(
+            /* @vite-ignore */ fixtureURL
+          )
+          const rows = []
+          for (let index = 0; index < autoNoneCases.length; index += 1) {
+            const { mode, width } = autoNoneCases[index]
+            // eslint-disable-next-line no-await-in-loop
+            const result = await checkAutoNone(
+              api,
+              mode,
+              desktop && width ? browser.readAutoNoneNative : undefined,
+            )
+            rows.push({ mode, width, result })
+          }
+          return rows
+        },
+        { format, desktop },
+      )
+      results.forEach(({ mode, width, result }) => {
+        const selected = desktop && width
+        expect(result, mode).toEqual({
+          selected: selected
+            ? 'chosen'
+            : mode === 'author'
+              ? 'author'
+              : 'fallback',
+          density: selected ? 41 / width : undefined,
+          nativeDifferentChannels: selected ? 0 : undefined,
+          sourceUnchanged: true,
+        })
+      })
+    })
   })
 })
 

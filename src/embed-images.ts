@@ -333,6 +333,7 @@ function matchesOnlyPngDensity(
 function parseSelectedCandidate(
   source: HTMLImageElement | HTMLSourceElement,
   selected: string,
+  autoSize = false,
 ) {
   const size = fixedSourceSize.exec(readDOMProperty(source, 'sizes'))?.[1]
   const base = readDOMProperty(source, 'baseURI')
@@ -357,7 +358,9 @@ function parseSelectedCandidate(
       const number = Number(descriptor.slice(0, -1))
       if (
         (widthSet !== undefined && width !== widthSet) ||
-        (width && (!size || !Number.isSafeInteger(Number(size)))) ||
+        (width &&
+          !autoSize &&
+          (!size || !Number.isSafeInteger(Number(size)))) ||
         (descriptor &&
           (!Number.isFinite(number) ||
             number <= 0 ||
@@ -444,15 +447,16 @@ export function rememberResponsiveImage(
     else if (!isRoot)
       densityCandidate = findPictureDensityCandidate(source, sources, url)
   }
+  const auto =
+    !unitDensity && !densityCandidate && !sources.length
+      ? observedAutoImage(source, url, options)
+      : undefined
   responsiveImages.set(copy, {
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
     unitDensity,
-    densityCandidate,
-    scaleDownHeight:
-      !unitDensity && !densityCandidate && !sources.length
-        ? observedAutoScaleDownHeight(source, url, options)
-        : undefined,
+    densityCandidate: densityCandidate ?? auto?.densityCandidate,
+    scaleDownHeight: auto?.scaleDownHeight,
   })
 }
 
@@ -466,23 +470,68 @@ function hasZeroBorderAndPadding(value: (property: string) => string) {
   )
 }
 
-const scaleDownPngAxisLimit = 2048
+const autoImagePngAxisLimit = 2048
 
 function isLargeScaleDownPng(source: string, height: number) {
   const size = readResponsivePngSize(source)
   return (
     size != null &&
-    size.width <= scaleDownPngAxisLimit &&
-    size.height <= scaleDownPngAxisLimit &&
+    size.width <= autoImagePngAxisLimit &&
+    size.height <= autoImagePngAxisLimit &&
     Math.min(size.width, size.height) > height
   )
 }
 
-function observedAutoScaleDownHeight(
+function observedAutoNoneDensity(image: HTMLImageElement, url: string) {
+  const size = staticPngSize(url, true)
+  const descriptor = parseSelectedCandidate(image, url, true)?.descriptor
+  const naturalWidth = readDOMProperty(image, 'naturalWidth')
+  const naturalHeight = readDOMProperty(image, 'naturalHeight')
+  if (
+    !size ||
+    readDOMProperty(image, 'src') === url ||
+    descriptor !== size.width + 'w' ||
+    !naturalWidth ||
+    !naturalHeight ||
+    Math.max(size.width, size.height, naturalWidth, naturalHeight) >
+      autoImagePngAxisLimit
+  )
+    return undefined
+
+  // The loaded auto size can predate layout. Read its opaque edge at
+  // WebKit's 1/64 CSS-pixel layout precision, beside the rounded DOM width.
+  const units = 64
+  const length = units * 2
+  const origin = naturalWidth - 1
+  const probe = readDocumentMethod(document, 'createElement')('canvas')
+  writeDOMProperty(probe, 'width', length)
+  writeDOMProperty(probe, 'height', 1)
+  const reader = readDOMMethod(probe, 'getContext')('2d', {
+    willReadFrequently: true,
+  })
+  if (!reader) return undefined
+  reader.setTransform(units, 0, 0, 1, -units * origin, 0)
+  reader.drawImage(image, 0, 0)
+  const { data } = reader.getImageData(0, 0, length, 1)
+  if (readDOMProperty(image, 'currentSrc') !== url) return undefined
+  let edge = 3
+  while (edge < data.length && data[edge] === 255) edge += 4
+  if (edge === 3 || edge >= data.length) return undefined
+  for (let offset = edge; offset < data.length; offset += 4)
+    if (data[offset] !== 0) return undefined
+  const width = origin + (edge - 3) / (units * 4)
+  if (Math.abs((width * size.height) / size.width - naturalHeight) >= 1)
+    return undefined
+  return { descriptor: size.width / width + 'x' }
+}
+
+function observedAutoImage(
   image: HTMLImageElement,
   url: string,
   options: Options,
-) {
+):
+  | { densityCandidate?: ImageDensityCandidate; scaleDownHeight?: string }
+  | undefined {
   const dataPng = url.startsWith('data:image/png;base64,')
   if (
     options.onClone ||
@@ -516,8 +565,9 @@ function observedAutoScaleDownHeight(
     const value = readDOMMethod(style, 'getPropertyValue')
     const height = value('height')
     const width = value('width')
+    const fit = value('object-fit')
     if (
-      value('object-fit') !== 'scale-down' ||
+      (fit !== 'scale-down' && !(fit === 'none' && dataPng && !touch)) ||
       !['', 'none'].includes(value('object-view-box')) ||
       !['', 'normal'].includes(value('content')) ||
       !['', 'from-image'].includes(value('image-orientation')) ||
@@ -528,9 +578,14 @@ function observedAutoScaleDownHeight(
     )
       return undefined
 
+    if (fit === 'none') {
+      const densityCandidate = observedAutoNoneDensity(image, url)
+      return densityCandidate && { densityCandidate }
+    }
+
     const imageHeight = parseFloat(height)
     const probeWidth = Math.min(
-      scaleDownPngAxisLimit,
+      autoImagePngAxisLimit,
       Math.ceil(parseFloat(width)),
     )
     if (
@@ -554,7 +609,7 @@ function observedAutoScaleDownHeight(
     const { data } = reader.getImageData(0, 0, probeWidth, 1)
     if (readDOMProperty(image, 'currentSrc') !== url) return undefined
     for (let offset = 3; offset < data.length; offset += 4)
-      if (data[offset] === 255) return height
+      if (data[offset] === 255) return { scaleDownHeight: height }
   } catch {
     // An unavailable or unreadable canvas leaves the ordinary resource path.
   }

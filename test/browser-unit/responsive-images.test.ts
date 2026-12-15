@@ -194,6 +194,54 @@ test('exports auto scale-down when the selected PNG is demonstrably scaled down'
   }
 })
 
+test.skipIf(server.browser !== 'webkit')(
+  'retains the loaded automatic intrinsic width of an opaque PNG',
+  async () => {
+    const { autoNoneCases, checkAutoNone } = await import(
+      /* @vite-ignore */ fixtureURL
+    )
+    const supports = CSS.supports.bind(CSS)
+    const mocks = [
+      vi
+        .spyOn(navigator, 'userAgent', 'get')
+        .mockReturnValue(
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15',
+        ),
+      vi
+        .spyOn(navigator, 'vendor', 'get')
+        .mockReturnValue('Apple Computer, Inc.'),
+      vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel'),
+      vi
+        .spyOn(CSS, 'supports')
+        .mockImplementation((property, value?: string) => {
+          if (property === '-webkit-touch-callout' && value === 'none')
+            return false
+          return value === undefined
+            ? supports(property)
+            : supports(property, value)
+        }),
+    ]
+    try {
+      for (let index = 0; index < autoNoneCases.length; index += 1) {
+        const { mode, width } = autoNoneCases[index]
+        // eslint-disable-next-line no-await-in-loop
+        const result = await checkAutoNone(api, mode)
+        expect(result, mode).toMatchObject({
+          selected: width
+            ? 'chosen'
+            : mode === 'author'
+              ? 'author'
+              : 'fallback',
+          density: width ? 41 / width : undefined,
+          sourceUnchanged: true,
+        })
+      }
+    } finally {
+      mocks.forEach((mock) => mock.mockRestore())
+    }
+  },
+)
+
 test.each([
   'density',
   'srcset-only',
