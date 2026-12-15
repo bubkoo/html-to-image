@@ -1075,7 +1075,8 @@
       "prs": [
         504
       ],
-      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 在对齐设备网格的静态 PNG 上，原尺寸、放大及整设备像素偏移和裁切的缩小均与原生一致。百分比定位、分数裁切、非设备网格、复杂衬层及缺少可测边缘的旧密度仍待验证。",
+      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 在对齐设备网格的静态 PNG 上，原尺寸、放大及整设备像素偏移和裁切的缩小均与原生一致，包含计算后对齐的百分比定位。分数偏移和裁边、复杂衬层及缺少可测边缘的旧密度仍有边界。",
+      "nativeGridPercentageClips": "docs/evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
       "httpAutoNoneNativeUpscale": "docs/evidence/pr504-native-upscale-92e8dc4-raw.tar.gz",
       "httpAutoNoneNativeDownsample": "docs/evidence/pr504-native-downsample-92e8dc4-raw.tar.gz",

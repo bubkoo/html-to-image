@@ -448,6 +448,11 @@ function isStillBitmap(source: string) {
   return false
 }
 
+function numericObjectOffset(value: string, free: number, ratio: number) {
+  const position = parseFloat(value)
+  return value.endsWith('%') ? (position / 100) * free : position * ratio
+}
+
 export function canReadbackPictureBitmap(
   image: HTMLElement,
   srcset: string,
@@ -485,10 +490,8 @@ export function canReadbackPictureBitmap(
   return position.every((value, axis) => {
     const free = box[axis] - size[axis]
     if (size[axis] <= 0 || free < 0) return false
-    const match = /^(\d+(?:\.\d+)?)(%|px)$/.exec(value)
-    if (!match) return false
-    const number = Number(match[1])
-    const offset = match[2] === '%' ? (number / 100) * free : number * ratio
+    if (!/^(\d+(?:\.\d+)?)(%|px)$/.test(value)) return false
+    const offset = numericObjectOffset(value, free, ratio)
     return Number.isInteger(offset / positionStep) && offset <= free
   })
 }
@@ -548,10 +551,10 @@ export function denseAutoImage(
     // Only painted images participate. Author offsets and any clipped axis
     // must align with the same device grid as the origin of the image box.
     const aligned = [width, height].every((extent, axis) => {
-      if (!pixels.test(position[axis]) || !pixels.test(box[axis])) return false
-      const offset = parseFloat(position[axis])
-      const edge = offset + extent
+      if (!pixels.test(box[axis])) return false
       const limit = parseFloat(box[axis])
+      const offset = numericObjectOffset(position[axis], limit - extent, 1)
+      const edge = offset + extent
       return (
         Number.isInteger(offset * ratio) &&
         Number.isFinite(limit) &&

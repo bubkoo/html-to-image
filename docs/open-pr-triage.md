@@ -1,5 +1,11 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 图片百分比定位
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #504 的静态 PNG 缩小可在百分比计算结果落在整设备像素网格时使用已有的精确裁切路径。Mac WebKit DPR2 的三个原生百分比场景与等价像素坐标一致。旧 ESM／UMD 分别出现 1,259、3,518 和 3,737 个通道差异，新构建均归零。真实 HTTP 对照保留单次带凭据的资源重取。非对齐负控保留既有输出。[原始像素、HTTP 回执和回归结果](evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz)
+
 ## 2026-12-15 固定定位回调与静态图案相位
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

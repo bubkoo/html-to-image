@@ -282,6 +282,14 @@ export const autoNoneCases = [
     deviceGrid: true,
   },
   {
+    mode: 'http-texture-down-percent-aligned',
+    width: 15.5,
+    height: 7.5,
+    position: '-1.5px 31.25%',
+    nativeVariant: 'textureChanged',
+    deviceGrid: true,
+  },
+  {
     mode: 'http-texture-down-fractional',
     width: 20.125,
     height: 3.078125,

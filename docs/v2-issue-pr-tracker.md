@@ -1,5 +1,11 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 图片百分比定位
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #504 的 Mac WebKit DPR2 静态 PNG 缩小现可处理落在整设备像素网格的百分比定位。官方用例的 ESM／UMD 各从 1,259 个差异通道归零。三组实际原生对照、原资源重取和非对齐负控均已复验。[前后对照与回归](evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz)
+
 ## 2026-12-15 固定定位回调与静态图案相位
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
