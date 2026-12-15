@@ -13,6 +13,10 @@ import { CaptureTask } from './task.js'
 import { prepareRasterSnapshot } from './opaque-snapshot.js'
 import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
 import {
+  rasterWithChromiumThumb,
+  readChromiumThumb,
+} from './chromium-scrollbar-thumb.js'
+import {
   observeFirefoxVideo,
   type FirefoxVideoFrame,
 } from './firefox-video-raster.js'
@@ -117,6 +121,25 @@ export async function createCapture(
       }
 
       task.stage('clone')
+      const chromiumThumb =
+        html &&
+        !viewport &&
+        pixelRatio === 1 &&
+        canvasWidth === width &&
+        canvasHeight === height &&
+        width <= 2048 &&
+        height <= 2048 &&
+        options.width == null &&
+        options.height == null &&
+        !options.onClone &&
+        !options.onCloneNode &&
+        !options.plugins?.length &&
+        !options.filter &&
+        !options.includeStyleProperties &&
+        !options.stylePropertiesForNode &&
+        !Object.keys(options.style || {}).length
+          ? readChromiumThumb(source, width, height)
+          : undefined
       task.svgShapeGrid =
         canvasWidth === width &&
         canvasHeight === height &&
@@ -231,6 +254,12 @@ export async function createCapture(
           insetScrollbarShadow: styles.insetScrollbarShadow,
           videoRaster: takeVideoRaster(options),
           firefoxVideoFrame,
+          chromiumThumb:
+            chromiumThumb &&
+            JSON.stringify(chromiumThumb) ===
+              JSON.stringify(readChromiumThumb(source, width, height))
+              ? chromiumThumb
+              : undefined,
         },
         options,
         task,
@@ -263,6 +292,7 @@ interface Snapshot {
   readonly insetScrollbarShadow: boolean
   readonly videoRaster?: VideoRaster
   readonly firefoxVideoFrame?: FirefoxVideoFrame
+  readonly chromiumThumb?: ReturnType<typeof readChromiumThumb>
 }
 
 function fromSnapshot(
@@ -283,6 +313,7 @@ function fromSnapshot(
     svgShapeReadback,
     legacyVideoViewport,
     insetScrollbarShadow,
+    chromiumThumb,
   } = snapshot
   let svg: string | null = snapshot.svg
   let videoRaster = snapshot.videoRaster
@@ -294,7 +325,9 @@ function fromSnapshot(
   const render = () => {
     task.check()
     if (!raster) {
-      const source = svg!
+      const source = chromiumThumb
+        ? rasterWithChromiumThumb(svg!, chromiumThumb)
+        : svg!
       raster = (async () => {
         task.stage('render')
         if (!width || !height || !canvasWidth || !canvasHeight) {

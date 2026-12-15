@@ -32,7 +32,7 @@
         "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
       ],
-      "remainingBoundary": "桌面静态继承和独立同源 HTTP 图案的指针时序已有原生对照。Firefox 历史状态需要原实例实时信号，真机 HTTP use 的紫色回退待设备复验。",
+      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。动态实例、文件样式组合、独立子相位及 iPhone 分数起点仍缺等价的原生绘制依据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -316,7 +316,7 @@
         "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
         "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json"
       ],
-      "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。WebKit 单图采样可对齐，重新插入完整 SVG 树后仍有有色背景、叠放和作者定位差异。 固定盒单一 1x 的 none/scale-down 选图已通过三引擎对照，明确固定 sizes 的单位密度宽度描述符也保留原页选图。桌面 DPR3 与直接 src 的导出逐像素相同，真机离线用例待验。",
+      "remainingBoundary": "固定盒选图已有三引擎和真机分范围证据。Mac WebKit DPR2 的静态 PNG 缩小已覆盖整设备像素裁切和计算后对齐的百分比定位。分数裁边仍有独立差异：原生相邻高度只改变边界一行，现有导出在共同前六行已差 719 个通道。复杂衬层、无可测边缘的旧密度和其余选图组合仍待相应证据。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -380,7 +380,7 @@
         "docs/evidence/pr473-physical-tiles-272b310.json",
         "docs/evidence/pr473-inline-feimage-d3a5a03.json"
       ],
-      "remainingBoundary": "Chromium 的 CanvasPattern 仍需整幅中间分配。WebKit 的源组裁剪使两个 1024×500 纯色裁区零差并限制新分配，但 40×20000 接缝和同尺寸纯色仍有差异。三引擎仍需同时保住原布局像素和中间分配上界。",
+      "remainingBoundary": "独立纯色区域已逐通道对齐。按一条原生色带重放复杂渐变，三引擎仍有像素差异。区域导出仍需保留整图的二维绘制位置，并证实剪裁前的中间分配有界。",
       "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
       "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json",
       "desktopSolidReadbackFollowup": "docs/evidence/native-raster-followup-5e81000.json"
@@ -405,7 +405,7 @@
         "docs/evidence/pr451-native-edges-939be63.json",
         "docs/evidence/pr451-url-poster-history-603ece1.json"
       ],
-      "remainingBoundary": "Mac WebKit 同一暂停帧的单次 Canvas 和 VideoFrame 仍有分数圆角差异。普通 URL 视频的原生海报状态可在相同已记录公开状态和 Canvas 帧下不同。用户确认按可见页面保真，继续自动修复需要可读取的海报显示状态。分数边缘和当前真机仍待验。",
+      "remainingBoundary": "真实 iPhone 已通过合格整数盒的缩放、裁切和圆角对照。分数盒的真实 flower 帧在默认插值下仍差 605 个通道，高质量插值差异更大。按用户确认的页面保真规则处理普通 URL 海报，需要可读取的实际显示状态。",
       "desktopNativeVideoRaster": {
         "head": "edb3a2203a6620ce84a32a598cae39a1499b23b8",
         "base": "d1a533429913aa8a18ee23dc690ec43f1625b0c1",
@@ -485,7 +485,7 @@
         "docs/evidence/pr427-firefox-instance-api-7a45939.json",
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
       ],
-      "remainingBoundary": "桌面三引擎静态继承与片段解码已有原生对照。Mac WebKit 独立 HTTP 图案的多项指针事件已核验。仍缺 Firefox 原实例实时信号和 iPhone 实际回放。",
+      "remainingBoundary": "桌面静态引用、片段解码和指针时序已有原生对照。真实 iPhone 已复验合格同源 HTTP(S) 和 Blob 静态图案。Firefox 原实例的历史绘制、动态文件样式和独立子相位仍需可读取的绘制依据。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -1027,10 +1027,11 @@
         345,
         81
       ],
-      "condition": "公开几何已预测 11 组 Chromium 原生外框，显式最小长度和圆弧遮罩与原生零差。阴影差异已定位为轨道图像阶段的 6 个通道及滑块合成的 45 个通道。自动最小长度、视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
+      "condition": "Mac Chromium 156 DPR1 的合格静态纯色纵向滚动条可保留实际生效的显式滑块最小高度及原生叠放。阴影差异已定位为轨道图像阶段的 6 个通道及滑块合成的 45 个通道。自动最小长度、视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
       "nativeShadowLayers": "docs/evidence/pr345-paint-layers-c533f2d-raw.tar.gz",
       "nativeShadowOffscreenComparison": "docs/evidence/pr345-shadow-offscreen-a39cf03-raw.tar.gz",
       "explicitMinimumPrivateRasterTrial": "docs/evidence/pr345-explicit-minimum-a20933c-raw.tar.gz",
+      "explicitMinimumNativePaint": "docs/evidence/pr345-native-thumb-canvas-a20933c-raw.tar.gz",
       "publicThumbGeometryAndComposition": "docs/evidence/pr345-public-thumb-f3363b4-raw.tar.gz",
       "roundedScrollbarPrimitives": "docs/evidence/pr345-rounded-primitives-423da13-raw.tar.gz",
       "chromiumRoundedImageReadback": "docs/evidence/pr345-rounded-image-api-a85766a.json",
@@ -1053,9 +1054,10 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "真机已复验混合 inset、显式作者覆盖和原书写方向。已按确认的最终定位声明换算合格直接树外 fixed 的原点。真机 ESM／UMD 在颜色回调、同值写入、不同定位和外边距对照中与原生一致。复杂变换、嵌套锚点和保留样式表的定位级联仍有独立边界。",
+      "condition": "真机已复验混合 inset、显式作者覆盖和原书写方向。已按确认的最终定位声明换算合格直接树外 fixed 的原点，真机 ESM／UMD 回调对照与原生一致。有限整数几何的内外固定锚点混排已有三引擎候选，等待真机。复杂变换、深层锚点和保留样式表的定位级联仍有独立边界。",
       "fixedHookFinalDeclarations": "docs/evidence/pr659-fixed-final-a39cf03-raw.tar.gz",
       "fixedHookFinalDeclarationsIPhone": "docs/evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz",
+      "nestedFixedAnchorsDesktopCandidate": "docs/evidence/pr659-nested-fixed-anchor-64b1ca3-raw.tar.gz",
       "mixedInsetsIPhone": "docs/evidence/root659-iphone-insets-3997a85.json",
       "fixedNodeHookAmbiguity": "docs/evidence/root659-fixed-node-hook-7ad1a35.json",
       "fixedNodeHookNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-4f00455.json",
@@ -1077,6 +1079,7 @@
       ],
       "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 在对齐设备网格的静态 PNG 上，原尺寸、放大及整设备像素偏移和裁切的缩小均与原生一致，包含计算后对齐的百分比定位。分数偏移和裁边、复杂衬层及缺少可测边缘的旧密度仍有边界。",
       "nativeGridPercentageClips": "docs/evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz",
+      "fractionalClipSamplingBoundary": "docs/evidence/pr504-fractional-clip-sample-a20933c-raw.tar.gz",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
       "httpAutoNoneNativeUpscale": "docs/evidence/pr504-native-upscale-92e8dc4-raw.tar.gz",
       "httpAutoNoneNativeDownsample": "docs/evidence/pr504-native-downsample-92e8dc4-raw.tar.gz",

@@ -1,0 +1,73 @@
+import { expect, test, vi } from 'vitest'
+import { commands, server } from 'vitest/browser'
+import * as api from '../../src'
+
+const fixtureURL = '/test/browser/fixtures/chromium-scrollbar-thumb.mjs'
+
+test('explicit Chromium scrollbar minima match the native bitmap', async ({
+  skip,
+}) => {
+  const fixture = await import(/* @vite-ignore */ fixtureURL)
+  if (!fixture.supportsChromiumThumbFixture())
+    skip('Requires native DPR1 Chromium 156 on macOS')
+  const rows = await fixture.checkChromiumThumb(api, (id: string) =>
+    commands.screenshotScrollSource(`#${id}`),
+  )
+  expect(rows).toHaveLength(8)
+  fixture.verifyChromiumThumb(rows)
+})
+
+test.skipIf(server.browser !== 'chromium')(
+  'a qualified scrollbar uses a private thumbnail without changing the exported SVG',
+  async () => {
+    const fixture = await import(/* @vite-ignore */ fixtureURL)
+    const scene = fixture.mountChromiumThumb()
+    const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+    // Run the bitmap contract on CI's Chromium without asking Linux to match
+    // macOS native scrollbar paint. The pixel comparison has its own test.
+    const platform = vi.spyOn(navigator, 'platform', 'get')
+    const input = vi.spyOn(HTMLImageElement.prototype, 'src', 'set')
+    const render = async () => {
+      const capture = await renderer.capture(scene.root)
+      try {
+        const svg = await capture.toSvg()
+        expect(decodeURIComponent(svg)).not.toContain('data:image/png;')
+        input.mockClear()
+        expect(await capture.toPng()).toMatch(/^data:image\/png;/)
+        expect(await capture.toSvg()).toBe(svg)
+        const sources = input.mock.calls
+          .map(([src]) => src)
+          .filter((src) => src.startsWith('data:image/svg+xml;'))
+        expect(sources).toHaveLength(1)
+        return decodeURIComponent(sources[0])
+      } finally {
+        capture.dispose()
+      }
+    }
+    try {
+      scene.setup()
+      platform.mockReturnValue('Linux x86_64')
+      expect(await render()).not.toContain('data:image/png;')
+
+      platform.mockReturnValue('MacIntel')
+      const privateSvg = await render()
+      const thumbnail = privateSvg.match(
+        /data:image\/png;base64,[A-Za-z0-9+/=]+/,
+      )
+      expect(thumbnail).not.toBeNull()
+      expect(privateSvg).toContain('border-radius:0!important')
+      const image = new Image()
+      image.src = thumbnail![0]
+      await image.decode()
+      expect([image.naturalWidth, image.naturalHeight]).toEqual([20, 18])
+
+      scene.setup({ minimum: 18.75, scroll: 870, state: true })
+      expect(await render()).not.toContain('data:image/png;')
+    } finally {
+      input.mockRestore()
+      platform.mockRestore()
+      renderer.dispose()
+      scene.remove()
+    }
+  },
+)

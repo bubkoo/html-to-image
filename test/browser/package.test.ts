@@ -876,6 +876,57 @@ cases.forEach((name) => {
   })
 })
 
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} explicit Chromium scrollbar minima match the native bitmap`, async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    test.skip(browserName !== 'chromium' || process.platform !== 'darwin')
+    await page.goto('/test/browser/umd.html')
+    await page.locator('#capture').evaluate((node) => node.remove())
+    await page.mouse.move(500, 300)
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction('readChromiumThumbNative', async (id: string) =>
+      (await page.locator(`#${id}`).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
+    )
+    const report = await page.evaluate(async (format) => {
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        readChromiumThumbNative: (id: string) => Promise<string>
+      }
+      const moduleURL = '/test/browser/fixtures/chromium-scrollbar-thumb.mjs'
+      const fixture = await import(/* @vite-ignore */ moduleURL)
+      if (!fixture.supportsChromiumThumbFixture()) return null
+      const endpoint = '/es/index.js'
+      const api =
+        format === 'UMD' ? browser.htmlToImage : await import(endpoint)
+      const rows = await fixture.checkChromiumThumb(
+        api,
+        browser.readChromiumThumbNative,
+      )
+      try {
+        fixture.verifyChromiumThumb(rows)
+        return { rows, failure: null }
+      } catch (error) {
+        return { rows, failure: String(error) }
+      }
+    }, format)
+    if (!report) {
+      test.skip(true, 'Requires native DPR1 Chromium 156 on macOS')
+      return
+    }
+    await testInfo.attach('chromium-scrollbar-thumb', {
+      body: JSON.stringify(report, null, 2),
+      contentType: 'application/json',
+    })
+    expect(report.rows).toHaveLength(8)
+    expect(report.failure).toBeNull()
+  })
+})
+
 test('the full mobile smoke page completes without a hidden failure', async ({
   page,
 }) => {

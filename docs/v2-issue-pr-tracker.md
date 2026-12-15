@@ -1,10 +1,18 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 显式滚动滑块与嵌套固定锚点
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #345／#408 的 Mac Chromium 156 DPR1 静态显式最小滑块，从 8、6 和 8 个像素通道差异归零，覆盖前景遮挡和 6.5px 圆角。动画、状态式规则、其他平台及轨道阴影仍有独立边界。[原生与公开导出](evidence/pr345-native-thumb-canvas-a20933c-raw.tar.gz)
+- #659 内外固定锚点混排候选已完成三引擎源码和 ESM／UMD 验证。两组桌面原生对照归零，真机验收待完成。[验证回执](evidence/pr659-nested-fixed-anchor-64b1ca3-raw.tar.gz)
+
 ## 2026-12-15 图片百分比定位
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
 
 - #504 的 Mac WebKit DPR2 静态 PNG 缩小现可处理落在整设备像素网格的百分比定位。官方用例的 ESM／UMD 各从 1,259 个差异通道归零。三组实际原生对照、原资源重取和非对齐负控均已复验。[前后对照与回归](evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz)
+- #504 的分数裁边负控已确认，百分比与等价像素坐标的原生结果一致。现有私有 SVG 在相邻裁切样例共同的前六行已差 719 个通道，仍需确定实际源裁窗和采样位置。[原始对照](evidence/pr504-fractional-clip-sample-a20933c-raw.tar.gz)
 
 ## 2026-12-15 固定定位回调与静态图案相位
 
