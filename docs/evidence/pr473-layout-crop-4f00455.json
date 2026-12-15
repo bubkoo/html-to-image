@@ -1,0 +1,269 @@
+{
+  "pr": 473,
+  "testedHead": "4f00455a85d6ac7cd40c6680433d9a200d21b3ea",
+  "sourceTree": "273f4888384636fbfadab98fa588585f3984ccbb",
+  "umdSHA256": "8537f1a28746e13a0242e0a7da5ec4f710587f71f3dfbbd15b018690f1235297",
+  "layoutCssSize": [
+    40,
+    20000
+  ],
+  "reference": "Unmodified full-layout native SVG raster, independently checked against the production toImageData output.",
+  "tileSizeChecked": "Decoded SVG intrinsic dimensions and final Canvas dimensions.",
+  "nextRequirement": "Preserve the full layout and original paint coordinates, then establish a bound on intermediate allocations for the requested source region.",
+  "browsers": {
+    "chromium": {
+      "version": "156.0.8078.4",
+      "layoutRows": [
+        {
+          "scene": "flat",
+          "region": [
+            0,
+            0,
+            40,
+            16384
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 655360,
+          "nativeNonzero": 655360
+        },
+        {
+          "scene": "flat",
+          "region": [
+            0,
+            16384,
+            40,
+            3616
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 144640,
+          "nativeNonzero": 144640
+        },
+        {
+          "scene": "percentage",
+          "region": [
+            0,
+            16296,
+            40,
+            88
+          ],
+          "diff": 6266,
+          "alpha": 0,
+          "nonzero": 3520,
+          "nativeNonzero": 3520
+        },
+        {
+          "scene": "percentage",
+          "region": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "diff": 305,
+          "alpha": 0,
+          "nonzero": 3960,
+          "nativeNonzero": 3960
+        },
+        {
+          "scene": "composited",
+          "region": [
+            0,
+            16296,
+            40,
+            88
+          ],
+          "diff": 895,
+          "alpha": 25,
+          "nonzero": 2075,
+          "nativeNonzero": 2075
+        },
+        {
+          "scene": "composited",
+          "region": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "diff": 1768,
+          "alpha": 30,
+          "nonzero": 3960,
+          "nativeNonzero": 3960
+        }
+      ]
+    },
+    "firefox": {
+      "version": "157.0",
+      "layoutRows": [
+        {
+          "scene": "flat",
+          "region": [
+            0,
+            0,
+            40,
+            16384
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 655360,
+          "nativeNonzero": 655360
+        },
+        {
+          "scene": "flat",
+          "region": [
+            0,
+            16384,
+            40,
+            3616
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 144640,
+          "nativeNonzero": 144640
+        },
+        {
+          "scene": "percentage",
+          "region": [
+            0,
+            16296,
+            40,
+            88
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 3520,
+          "nativeNonzero": 3520
+        },
+        {
+          "scene": "percentage",
+          "region": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 3960,
+          "nativeNonzero": 3960
+        },
+        {
+          "scene": "composited",
+          "region": [
+            0,
+            16296,
+            40,
+            88
+          ],
+          "diff": 2153,
+          "alpha": 546,
+          "nonzero": 2075,
+          "nativeNonzero": 2075
+        },
+        {
+          "scene": "composited",
+          "region": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "diff": 3381,
+          "alpha": 856,
+          "nonzero": 3960,
+          "nativeNonzero": 3960
+        }
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "layoutRows": [
+        {
+          "scene": "flat",
+          "region": [
+            0,
+            0,
+            40,
+            16384
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 655360,
+          "nativeNonzero": 655360
+        },
+        {
+          "scene": "flat",
+          "region": [
+            0,
+            16384,
+            40,
+            3616
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 144640,
+          "nativeNonzero": 144640
+        },
+        {
+          "scene": "percentage",
+          "region": [
+            0,
+            16296,
+            40,
+            88
+          ],
+          "diff": 3418,
+          "alpha": 0,
+          "nonzero": 3520,
+          "nativeNonzero": 3520
+        },
+        {
+          "scene": "percentage",
+          "region": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 3960,
+          "nativeNonzero": 3960
+        },
+        {
+          "scene": "composited",
+          "region": [
+            0,
+            16296,
+            40,
+            88
+          ],
+          "diff": 0,
+          "alpha": 0,
+          "nonzero": 2240,
+          "nativeNonzero": 2240
+        },
+        {
+          "scene": "composited",
+          "region": [
+            0,
+            16384,
+            40,
+            99
+          ],
+          "diff": 3938,
+          "alpha": 821,
+          "nonzero": 3874,
+          "nativeNonzero": 3874
+        }
+      ]
+    }
+  },
+  "archive": {
+    "file": "pr473-layout-crop-4f00455-raw.tar.gz",
+    "sha256": "2720dbfbb2527061e2a7ad075fb97517c16e852bc94f76bd293a760ef05bcec7",
+    "replay": "Build the exact tested commit, set TILE_PROBE_WORKTREE to that checkout, then run node probe.cjs and node layout-probe.cjs from an extracted copy."
+  }
+}

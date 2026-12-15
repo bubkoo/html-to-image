@@ -3,6 +3,8 @@
 ## 2026-12-15 原生状态复验
 
 - #504 的 Mac WebKit 固定盒在 `sizes=auto`／`object-fit:none` 下曾导出红色备用图。对静态不透明 PNG 测量实际已解码尺寸后，`dd8eab7` 保留了八组原页选图和倍率。四组实色差异归零，双色与纹理差异集中在浏览器采样。改宽后的同步调用仍可读到旧尺寸，首个绘制帧随后采用新尺寸。固定旧倍率的加宽原生盒与旧画面逐字节一致。[新旧构建和布局时序](evidence/pr504-auto-none-intrinsic-dd8eab7.json)
+- #504 的正确位图分别在默认及软件 Canvas、独立 SVG 图片上重放。两个尺寸的纹理仍有内区样本差异，最少相差 4,809 和 5,013 个通道。[采样回执](evidence/pr504-auto-none-sampling-98d24f8.json)
+- #473 的 HTML 布局坐标裁切保住原平涂 40×20000 的两片。历史合成输入的 WebKit 后一片恢复了全部 3,874 个非透明像素，颜色和 alpha 仍有差异。已核验解码和输出分片尺寸，浏览器内部中间分配仍待实测。[三引擎分片回执](evidence/pr473-layout-crop-4f00455.json)
 - #451 用同一普通 HTTP 视频复验 41 项，原生截图在每项捕获前后均逐字节一致。三引擎在已解码状态下，初始海报与同步播放、暂停可有相同的已记录公开状态和 Canvas 帧，原生分别显示海报和帧。Mac WebKit 在 `HAVE_NOTHING` 与 `HAVE_METADATA` 也有画面不同的配对。按用户确认的页面保真规则，候选 `603ece1` 保留为诊断，继续修复需要可读取的海报显示状态。[成对数据和复跑材料](evidence/pr451-url-poster-history-603ece1.json)
 - #659 在三个引擎都确认，提前归位把回调读到的 `90px / 70px` 改为 `66px / 54px`。延后归位可让纯颜色回调逐像素吻合，但显式写回原坐标的对照仍差 2,346 个通道。原生 setter 可绕过实例级拦截，同值也没有产生 mutation 记录。[原生对照](evidence/root659-fixed-hook-native-setter-4f00455.json)
 - #534 评论关联的 #558 在 `4f00455` 按原报告的两条相对 `@import` 路径重放。三引擎的 ESM／UMD 正确请求两份 CSS 和相对路径下的替代字库，生成 112×48 JPEG，共 6 项。#534 的原字体和应用仍待取得。[#534 评论](https://github.com/bubkoo/html-to-image/issues/534#issuecomment-3273147572) · [#558 原路径](https://github.com/bubkoo/html-to-image/issues/558)

@@ -1,0 +1,81 @@
+{
+  "pr": 504,
+  "testedHead": "98d24f8f90dc0da2cba189391519aade0823d223",
+  "umdSHA256": "a26b2e487da2ce7aa218ea0115c2764242b9e9e3862057dfb36a64e13844a59a",
+  "webkit": "27.2",
+  "devicePixelRatio": 2,
+  "method": "Native screenshot and stable source. Direct Canvas compares smoothing settings and native/explicit destination size. SVG image changes the image element and interpolation setting.",
+  "rows": [
+    {
+      "image": "solid",
+      "slotCssPixels": 20.125,
+      "foreignObjectDifferentRGBAChannels": 0,
+      "leastDifferentAlternative": {
+        "method": "canvas-false-off-native",
+        "all": 120,
+        "rgbInterior": 0
+      },
+      "qualifiedAlternatives": 20
+    },
+    {
+      "image": "solid",
+      "slotCssPixels": 20.875,
+      "foreignObjectDifferentRGBAChannels": 0,
+      "leastDifferentAlternative": {
+        "method": "canvas-false-off-native",
+        "all": 249,
+        "rgbInterior": 0
+      },
+      "qualifiedAlternatives": 20
+    },
+    {
+      "image": "bands",
+      "slotCssPixels": 20.125,
+      "foreignObjectDifferentRGBAChannels": 280,
+      "leastDifferentAlternative": {
+        "method": "canvas-false-low-native",
+        "all": 360,
+        "rgbInterior": 228
+      },
+      "qualifiedAlternatives": 20
+    },
+    {
+      "image": "bands",
+      "slotCssPixels": 20.875,
+      "foreignObjectDifferentRGBAChannels": 90,
+      "leastDifferentAlternative": {
+        "method": "canvas-false-off-native",
+        "all": 372,
+        "rgbInterior": 117
+      },
+      "qualifiedAlternatives": 20
+    },
+    {
+      "image": "texture",
+      "slotCssPixels": 20.125,
+      "foreignObjectDifferentRGBAChannels": 4326,
+      "leastDifferentAlternative": {
+        "method": "canvas-false-low-native",
+        "all": 4809,
+        "rgbInterior": 4252
+      },
+      "qualifiedAlternatives": 20
+    },
+    {
+      "image": "texture",
+      "slotCssPixels": 20.875,
+      "foreignObjectDifferentRGBAChannels": 5030,
+      "leastDifferentAlternative": {
+        "method": "canvas-true-low-native",
+        "all": 5013,
+        "rgbInterior": 4339
+      },
+      "qualifiedAlternatives": 20
+    }
+  ],
+  "archive": {
+    "file": "pr504-auto-none-sampling-98d24f8-raw.tar.gz",
+    "sha256": "b7ad12157ca1a2e2dd7129c7e291ce6fc99f092a6ed59d1a0b21b306ac18fd98",
+    "replay": "With the checkout Playwright dependency visible to Node, run node sampling.cjs /path/to/dist/html-to-image.js using the tested build."
+  }
+}

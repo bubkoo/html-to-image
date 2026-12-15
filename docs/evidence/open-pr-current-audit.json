@@ -1056,6 +1056,7 @@
       "condition": "Mac WebKit 的图片叠层已覆盖整数位置、可校验分数相位、整层透明度，以及矩形裁切和短衬层的实色覆盖区域。实色根底下的圆角、圆形、椭圆和多边形裁切已有整图原生对照。唯一响应式候选、共享静态 PNG 密度和符合条件的 sizes=auto scale-down 已有桌面及真机对照。Mac WebKit 固定盒中符合条件的自动尺寸静态不透明 PNG 已保留原图和固有尺寸。纹理采样、其他 auto none 来源、半设备像素起点和复杂衬层裸露边缘仍待验证。",
       "clippedAndFractionalPictureLayer": "docs/evidence/pr504-backdrop-clips-fractional-02efbdd.json",
       "automaticNoneIntrinsicDensity": "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json",
+      "automaticNoneSampling": "docs/evidence/pr504-auto-none-sampling-98d24f8.json",
       "matchingBackdropGroupOpacity": "docs/evidence/pr504-picture-layer-opacity-1cb5937.json",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
@@ -1079,8 +1080,9 @@
       "prs": [
         473
       ],
-      "condition": "调用方已知独立节点的绘制边界时，现有 filter、onCloneNode 和裁区视口在三引擎保住原 40×20000 接缝和 1024×500 平带，减少了部分阶段测得的资源占用。全页百分比渐变仍有差异，通用裁区缺复杂布局合成等价性及峰值内存上界。",
+      "condition": "调用方已知独立节点的绘制边界时，现有 filter、onCloneNode 和裁区视口在三引擎保住原 40×20000 接缝和 1024×500 平带。以 HTML 布局坐标预裁到分片尺寸后，平涂例两片在三引擎零差，历史合成输入仍有接缝差异。通用裁区需要保持完整布局和绘制坐标的合成能力，并实测峰值中间位图上界。",
       "currentEvidence": "docs/evidence/pr473-known-regions-dc7ce19.json",
+      "htmlLayoutCrop": "docs/evidence/pr473-layout-crop-4f00455.json",
       "fullSourceSvgFilter": "docs/evidence/pr473-inline-feimage-d3a5a03.json"
     },
     {
