@@ -1,8 +1,58 @@
 import { expect, test, vi } from 'vitest'
-import { commands, server } from 'vitest/browser'
+import { commands, page, server } from 'vitest/browser'
 import * as api from '../../src'
+import { readChromiumThumb } from '../../src/chromium-scrollbar-thumb'
 
 const fixtureURL = '/test/browser/fixtures/chromium-scrollbar-thumb.mjs'
+
+function thumbEligibility(root: HTMLElement, panel: HTMLElement) {
+  const style = getComputedStyle(panel)
+  const sizes = [
+    'width',
+    'height',
+    'border-top-left-radius',
+    'background-color',
+    'background-image',
+    'background-clip',
+  ]
+  const pseudo = (suffix: string) => {
+    const computed = getComputedStyle(panel, `::-webkit-scrollbar${suffix}`)
+    return Object.fromEntries(
+      sizes.map((name) => [name, computed.getPropertyValue(name)]),
+    )
+  }
+  return {
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    dpr: devicePixelRatio,
+    viewportScale: window.visualViewport?.scale,
+    forcedColors: matchMedia('(forced-colors: active)').matches,
+    hover: panel.matches(':hover'),
+    active: panel.matches(':active'),
+    root: root.getBoundingClientRect().toJSON(),
+    panel: panel.getBoundingClientRect().toJSON(),
+    content: panel.firstElementChild?.getBoundingClientRect().toJSON(),
+    scroll: [panel.scrollTop, panel.scrollWidth, panel.scrollHeight],
+    client: [panel.clientWidth, panel.clientHeight],
+    offset: [panel.offsetWidth, panel.offsetHeight],
+    style: [
+      style.transform,
+      style.zoom,
+      style.writingMode,
+      style.direction,
+      style.scrollbarGutter,
+      style.scrollbarColor,
+      style.scrollbarWidth,
+      style.resize,
+      style.overflowY,
+    ],
+    bar: pseudo(''),
+    track: pseudo('-track'),
+    thumb: pseudo('-thumb'),
+    selected:
+      readChromiumThumb(root, root.offsetWidth, root.offsetHeight) ?? null,
+  }
+}
 
 test('explicit Chromium scrollbar minima match the native bitmap', async ({
   skip,
@@ -23,6 +73,13 @@ test.skipIf(server.browser !== 'chromium')(
     const fixture = await import(/* @vite-ignore */ fixtureURL)
     const scene = fixture.mountChromiumThumb()
     const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+    const parking = document.createElement('div')
+    parking.dataset.testid = 'chromium-thumb-pointer-parking'
+    parking.style.cssText =
+      'position:fixed;right:0;bottom:0;width:8px;height:8px;z-index:2147483647'
+    document.body.append(parking)
+    scene.panel.dataset.testid = 'chromium-thumb-pointer-panel'
+    const outside = page.getByTestId('chromium-thumb-pointer-parking')
     // Run the bitmap contract on CI's Chromium without asking Linux to match
     // macOS native scrollbar paint. The pixel comparison has its own test.
     const platform = vi.spyOn(navigator, 'platform', 'get')
@@ -46,18 +103,29 @@ test.skipIf(server.browser !== 'chromium')(
     }
     try {
       scene.setup()
+      await outside.hover()
       platform.mockReturnValue('Linux x86_64')
       expect(await render()).not.toContain('data:image/png;')
 
       platform.mockReturnValue('MacIntel')
+      await page.getByTestId('chromium-thumb-pointer-panel').hover()
+      expect(scene.panel.matches(':hover')).toBe(true)
+      expect(await render()).not.toContain('data:image/png;')
+
+      // The Linux runner can start with its pointer over the origin.
+      await outside.hover()
+      expect(scene.panel.matches(':hover, :active')).toBe(false)
       const privateSvg = await render()
       const thumbnail = privateSvg.match(
         /data:image\/png;base64,[A-Za-z0-9+/=]+/,
       )
-      expect(thumbnail).not.toBeNull()
+      if (!thumbnail)
+        throw new Error(
+          `Missing the private thumb PNG: ${JSON.stringify(thumbEligibility(scene.root, scene.panel))}`,
+        )
       expect(privateSvg).toContain('border-radius:0!important')
       const image = new Image()
-      image.src = thumbnail![0]
+      image.src = thumbnail[0]
       await image.decode()
       expect([image.naturalWidth, image.naturalHeight]).toEqual([20, 18])
 
@@ -67,6 +135,7 @@ test.skipIf(server.browser !== 'chromium')(
       input.mockRestore()
       platform.mockRestore()
       renderer.dispose()
+      parking.remove()
       scene.remove()
     }
   },
