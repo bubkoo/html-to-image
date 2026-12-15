@@ -261,6 +261,39 @@ export const autoNoneCases = [
   { mode: 'http-texture-down', width: 20.125 },
   { mode: 'http-texture-down-strong', width: 15.625 },
   { mode: 'http-texture-down-reload', width: 20.125 },
+  {
+    mode: 'http-texture-down-offset',
+    width: 20,
+    position: '2px 0px',
+    deviceGrid: true,
+  },
+  {
+    mode: 'http-texture-down-clip',
+    width: 20.125,
+    height: 11,
+    deviceGrid: true,
+  },
+  {
+    mode: 'http-texture-down-negative',
+    width: 15.5,
+    height: 7.5,
+    position: '-1.5px -2.5px',
+    nativeVariant: 'textureChanged',
+    deviceGrid: true,
+  },
+  {
+    mode: 'http-texture-down-fractional',
+    width: 20.125,
+    height: 3.078125,
+    position: '25% 25%',
+    deviceGrid: false,
+  },
+  {
+    mode: 'http-texture-down-outside',
+    width: 20,
+    position: '-20px 0px',
+    deviceGrid: false,
+  },
 ]
 
 export async function checkAutoNone(
@@ -269,18 +302,29 @@ export async function checkAutoNone(
   readNative,
   { resources } = {},
 ) {
+  const {
+    width = 20.125,
+    height = 60,
+    position = '0px 0px',
+    nativeVariant,
+    deviceGrid,
+  } = autoNoneCases.find((entry) => entry.mode === mode) || {}
   const texture = mode.startsWith('http-texture')
-  const request = texture ? 'texture' : mode.startsWith('http-') && mode.slice(5)
+  const request = texture
+    ? 'texture'
+    : mode.startsWith('http-') && mode.slice(5)
   const session = request ? await createResourceFixture() : undefined
   const reload = mode.endsWith('-reload')
   const chosen = texture
-    ? httpAutoNonePngs[reload ? 'textureChanged' : 'texture']
+    ? httpAutoNonePngs[reload ? 'textureChanged' : nativeVariant || 'texture']
     : reload
       ? httpAutoNonePngs.changed
       : autoNonePngs[mode] || autoNonePngs.solid
   const url = session
-    ? new URL(session.base + 'auto-none-image?variant=' + request, location.href)
-        .href
+    ? new URL(
+        session.base + 'auto-none-image?variant=' + request,
+        location.href,
+      ).href
     : chosen
   const fallback = makeColor('red', 41)
   const authored = makeColor('lime', 41)
@@ -289,13 +333,8 @@ export async function checkAutoNone(
   root.style.cssText =
     'position:relative;width:48px;height:64px;background-color:white'
   const image = document.createElement('img')
-  const slot =
-    mode === 'http-texture-down-strong'
-      ? 15.625
-      : mode === 'wide' || mode === 'tall' || (texture && !mode.includes('-down'))
-        ? 20.875
-        : 20.125
-  image.style.cssText = `display:block;width:${slot}px;height:60px;object-fit:none;object-position:0px 0px`
+  image.style.cssText = `display:block;width:${width}px;height:${height}px;object-fit:none;object-position:${position}`
+  if (nativeVariant === 'textureChanged') await session.color('green')
   image.loading = 'lazy'
   image.sizes = 'auto, 1px'
   image.srcset = url + (mode === 'different-width' ? ' 43w' : ' 41w')
@@ -354,6 +393,7 @@ export async function checkAutoNone(
       image.style.width = '20.875px'
     const original = root.outerHTML
     const capture = await renderer.capture(root)
+    const draw = CanvasRenderingContext2D.prototype.drawImage
     try {
       const svg = await capture.toSvg()
       const copy = new DOMParser()
@@ -366,6 +406,21 @@ export async function checkAutoNone(
       const selected =
         !copy.hasAttribute('src') && srcset?.startsWith(chosen + ' ')
       const src = copy.getAttribute('src')
+      let deviceGridReadback
+      if (deviceGrid !== undefined) {
+        CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+          const input = args[0]
+          if (
+            input instanceof HTMLImageElement &&
+            input.src.startsWith('data:image/svg+xml') &&
+            input.src.includes(root.id)
+          )
+            deviceGridReadback = decodeURIComponent(input.src).includes(
+              ';hti-device-grid=1;',
+            )
+          return Reflect.apply(draw, this, args)
+        }
+      }
       const actual = await capture.toImageData()
       const nativeDifferentChannels =
         native &&
@@ -395,6 +450,10 @@ export async function checkAutoNone(
         sourceUnchanged:
           root.outerHTML === original && image.currentSrc === url,
         nativeDifferentChannels,
+        ...(deviceGrid !== undefined && {
+          deviceGridReadback,
+          frozenUnchanged: (await capture.toSvg()) === svg,
+        }),
         ...(requests && {
           requests: {
             native: requests
@@ -407,6 +466,8 @@ export async function checkAutoNone(
         }),
       }
     } finally {
+      if (deviceGrid !== undefined)
+        CanvasRenderingContext2D.prototype.drawImage = draw
       capture.dispose()
     }
   } finally {

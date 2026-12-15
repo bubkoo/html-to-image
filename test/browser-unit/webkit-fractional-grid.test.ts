@@ -226,8 +226,11 @@ test('dense auto image readback needs aligned geometry and frozen opaque PNG byt
     const atOrigin = unclipped.replace('3px 25%', '0px 0px')
     expect(prepare(atOrigin).denseImageSmoothingQuality).toBe('high')
     expect(prepare(unclipped).denseSource).toBeUndefined()
+    const clippedAtOrigin = smaller.replace('3px 25%', '0px 0px')
+    expect(prepare(clippedAtOrigin).denseImageSmoothingQuality).toBe('high')
     expect(
-      prepare(smaller.replace('3px 25%', '0px 0px')).denseSource,
+      prepare(clippedAtOrigin.replace('height:17.5px', 'height:17.125px'))
+        .denseSource,
     ).toBeUndefined()
     expect(
       prepare(markup.replace(source, pictureBitmap())).denseSource,

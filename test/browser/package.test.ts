@@ -1812,53 +1812,63 @@ test.describe('Automatic image sizing at DPR2', () => {
           )
           const rows = []
           for (let index = 0; index < autoNoneCases.length; index += 1) {
-            const { mode, width } = autoNoneCases[index]
+            const { mode, width, deviceGrid, nativeVariant } =
+              autoNoneCases[index]
             // eslint-disable-next-line no-await-in-loop
             const result = await checkAutoNone(
               api,
               mode,
-              desktop && width ? browser.readAutoNoneNative : undefined,
+              desktop && width && deviceGrid !== false
+                ? browser.readAutoNoneNative
+                : undefined,
             )
-            rows.push({ mode, width, result })
+            rows.push({ mode, width, deviceGrid, nativeVariant, result })
           }
           return rows
         },
         { format, desktop },
       )
-      results.forEach(({ mode, width, result }) => {
+      results.forEach(({ mode, width, deviceGrid, nativeVariant, result }) => {
         const selected = desktop && width
         const texture = mode.startsWith('http-texture')
         const reload = mode.endsWith('-reload')
-        const nativeVariant = [
-          'http-narrow',
-          'http-transparent',
-          'http-svg',
-          'http-tall',
-        ].includes(mode)
-          ? mode.slice(5)
-          : texture
-            ? 'texture'
-            : 'solid'
+        const requestVariant =
+          nativeVariant ||
+          ([
+            'http-narrow',
+            'http-transparent',
+            'http-svg',
+            'http-tall',
+          ].includes(mode)
+            ? mode.slice(5)
+            : texture
+              ? 'texture'
+              : 'solid')
         const captureVariant = reload
           ? texture
             ? 'textureChanged'
             : 'changed'
-          : nativeVariant
-        expect(result, mode).toEqual({
+          : requestVariant
+        expect.soft(result, mode).toEqual({
           selected: selected
             ? 'chosen'
             : mode === 'author'
               ? 'author'
               : 'fallback',
           density: selected ? 41 / width : undefined,
-          nativeDifferentChannels: selected && !reload ? 0 : undefined,
+          nativeDifferentChannels:
+            selected && !reload && deviceGrid !== false ? 0 : undefined,
           sourceUnchanged: true,
+          ...(deviceGrid !== undefined && {
+            deviceGridReadback: desktop && deviceGrid,
+            frozenUnchanged: true,
+          }),
           ...(mode.startsWith('http-') && {
             requests: {
               native:
                 mode === 'http-resized'
                   ? expect.arrayContaining([['solid', true]])
-                  : [[nativeVariant, true]],
+                  : [[requestVariant, true]],
               capture: selected ? [[captureVariant, true]] : [],
             },
           }),

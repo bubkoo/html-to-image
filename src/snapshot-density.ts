@@ -542,15 +542,27 @@ export function denseAutoImage(
   const width = size.width / density
   const height = size.height / density
   const downsample = density > ratio
-  // The high-quality downsample is measured for a whole, top-left image.
-  // Keep the ordinary private path for author offsets or clipping.
-  if (
-    downsample &&
-    (style.objectPosition !== '0px 0px' ||
-      width > parseFloat(style.width) ||
-      height > parseFloat(style.height))
-  )
-    return undefined
+  if (downsample) {
+    const position = style.objectPosition.split(' ')
+    const box = [style.width, style.height]
+    // Only painted images participate. Author offsets and any clipped axis
+    // must align with the same device grid as the origin of the image box.
+    const aligned = [width, height].every((extent, axis) => {
+      if (!pixels.test(position[axis]) || !pixels.test(box[axis])) return false
+      const offset = parseFloat(position[axis])
+      const edge = offset + extent
+      const limit = parseFloat(box[axis])
+      return (
+        Number.isInteger(offset * ratio) &&
+        Number.isFinite(limit) &&
+        limit > 0 &&
+        offset < limit &&
+        edge > 0 &&
+        ((offset >= 0 && edge <= limit) || Number.isInteger(limit * ratio))
+      )
+    })
+    if (!aligned) return undefined
+  }
   const deviceWidth = Math.ceil(width * ratio)
   const deviceHeight = Math.ceil(height * ratio)
   if (

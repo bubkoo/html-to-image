@@ -1,5 +1,12 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 整设备像素裁切
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #504 在 Mac WebKit 27.2 DPR2 上，静态 PNG 的缩小可使用与设备像素对齐的绝对偏移和裁切边。偏移、单轴裁切和负偏移双轴裁切的构建包对照从 3,945、2,353 和 1,259 个差异通道归零。16 项真实 HTTP 对照验证了原凭据、单次重取和公开 SVG。百分比定位、分数裁切和与盒无交集的图像继续使用原有路径。[原生像素与 HTTP 回执](evidence/pr504-device-aligned-clips-2f12312-raw.tar.gz)
+- #451 的桌面 DPR3 仿真已隔离最终 Canvas 插值质量。高质量设置会改变 flower 的内区像素，grid 在两种设置下逐像素一致。真实 iPhone 的同帧、同裁切两素材对照待设备接入后执行。[材料与复跑脚本](evidence/pr451-iphone-video-final-quality-92e8dc4-raw.tar.gz)
+
 ## 2026-12-15 静态 SVG 图案边缘与验收对照
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
