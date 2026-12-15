@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import { detectCrossFileSVGUse } from '../../src/svg-external-use-paint'
 import {
   createSVGStyleEnvironment,
   detectSVGFragmentPolicy,
@@ -90,4 +91,25 @@ test('a tiny fragment viewport exits without leaking a URL or changing the priva
     environment.dispose()
   }
   expect(Array.from(document.querySelectorAll('iframe'))).toEqual(frames)
+})
+
+test('blocked Blob controls do not qualify a cross-file use fallback', async () => {
+  const environment = createSVGStyleEnvironment(document, undefined, false)
+  try {
+    const target = await environment.getDocument()
+    const markup = target.documentElement.outerHTML
+    const create = vi.spyOn(URL, 'createObjectURL')
+    const revoke = vi.spyOn(URL, 'revokeObjectURL')
+    await expect(
+      detectCrossFileSVGUse(target, () => {}),
+    ).resolves.toBeUndefined()
+    expect(create).toHaveBeenCalledTimes(2)
+    create.mock.results.forEach(({ value }) => {
+      expect(revoke).toHaveBeenCalledWith(value)
+    })
+    expect(target.documentElement.outerHTML).toBe(markup)
+  } finally {
+    vi.restoreAllMocks()
+    environment.dispose()
+  }
 })

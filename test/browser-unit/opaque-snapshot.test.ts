@@ -142,6 +142,57 @@ test.each([
   },
 )
 
+test.each([
+  { name: 'matching geometry', position: '100% 100%', reframe: true },
+  { name: 'a different authored position', position: '0% 0%', reframe: false },
+])('a private integer video crop with $name', async ({ position, reframe }) => {
+  const png = (width: number, color: string) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = 20
+    const context = canvas.getContext('2d')!
+    context.fillStyle = color
+    context.fillRect(0, 0, width, 20)
+    return canvas.toDataURL()
+  }
+  const frame = png(48, 'red')
+  const crop = png(24, 'blue')
+  const input = serializedBox()
+  const content = input.indexOf(',') + 1
+  const markup = decodeURIComponent(input.slice(content))
+  const source =
+    input.slice(0, content) +
+    encodeURIComponent(
+      markup.replace(
+        '<div style="display:block;position:absolute;left:.5px;top:.5px;width:1px;height:1px;background-color:blue"></div>',
+        `<img src="${frame}" style="display:block;position:absolute;left:5px;top:6px;width:24px;height:20px;object-fit:none;object-position:${position}"/>`,
+      ),
+    )
+  const prepared = prepareRasterSnapshot(
+    source,
+    40,
+    40,
+    1,
+    40,
+    40,
+    1,
+    false,
+    undefined,
+    {
+      source: frame,
+      bitmap: crop,
+      nativeCrop: true,
+      geometry: ['24px', '20px', '5px', '6px', 'none', '100% 100%'],
+    },
+  )
+  expect(prepared.source === source).toBe(!reframe)
+  const pixels = await raster(prepared.source, 40)
+  const offset = (8 * 40 + 8) * 4
+  expect(Array.from(pixels.data.slice(offset, offset + 4))).toEqual(
+    reframe ? [0, 0, 255, 255] : [255, 0, 0, 255],
+  )
+})
+
 test('unused gradient text does not change the raster context', () => {
   const gradient = 'repeating-linear-gradient(red 0px, blue 5px, red 10px)'
   const styles = [

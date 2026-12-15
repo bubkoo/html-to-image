@@ -186,3 +186,31 @@ test.runIf(server.browser === 'chromium').each([
     })
   },
 )
+
+test.runIf(server.browser === 'chromium')(
+  'a live stream does not qualify for a private integer video crop',
+  async () => {
+    await withLiveVideo('none', '50% 50%', [32, 20], async (root, video) => {
+      vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+      vi.spyOn(navigator, 'vendor', 'get').mockReturnValue(
+        'Apple Computer, Inc.',
+      )
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+        'Mozilla/5.0 AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15',
+      )
+      const draw = vi.spyOn(CanvasRenderingContext2D.prototype, 'drawImage')
+      const options = { pixelRatio: 1, skipFonts: true }
+      try {
+        selectVideoRaster(root, options, 80, 64, 1, 1)
+        const copy = await cloneNode(root, options, true)
+        expect(takeVideoRaster(options)).toBeUndefined()
+        expect(draw.mock.calls).toEqual([[video, 0, 0, 40, 24]])
+        const published = await pngSamples(copy!.querySelector('img')!.src)
+        expect(published.size).toEqual([40, 24])
+      } finally {
+        takeVideoRaster(options)
+        vi.restoreAllMocks()
+      }
+    })
+  },
+)
