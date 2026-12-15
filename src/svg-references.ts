@@ -1102,7 +1102,7 @@ async function runSVGReferences(state: SVGReferenceState) {
       owner.external &&
       !owner.custom &&
       owner.url === target.href &&
-      target.protocol === 'http:' &&
+      (target.protocol === 'http:' || target.protocol === 'https:') &&
       target.origin === new URL(scope.url).origin &&
       readDOMProperty(definition, 'localName') === 'pattern' &&
       !getSVGReference(definition) &&
