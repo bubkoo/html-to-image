@@ -224,7 +224,7 @@ test.skipIf(server.browser !== 'webkit')(
     const pattern = vi.spyOn(CanvasRenderingContext2D.prototype, 'createPattern')
     try {
       for (let index = 0; index < autoNoneCases.length; index += 1) {
-        const { mode, width } = autoNoneCases[index]
+        const { mode, width, rasterWidth = 41 } = autoNoneCases[index]
         // eslint-disable-next-line no-await-in-loop
         const result = await checkAutoNone(api, mode)
         expect(result, mode).toMatchObject({
@@ -233,7 +233,7 @@ test.skipIf(server.browser !== 'webkit')(
             : mode === 'author'
               ? 'author'
               : 'fallback',
-          density: width ? 41 / width : undefined,
+          density: width ? rasterWidth / width : undefined,
           sourceUnchanged: true,
         })
       }

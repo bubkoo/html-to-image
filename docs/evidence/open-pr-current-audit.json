@@ -30,9 +30,10 @@
         "docs/evidence/pr427-674-combined-e99a.json",
         "docs/evidence/pr427-inherited-paint-bd74405.json",
         "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
-        "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
+        "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
+        "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz"
       ],
-      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 的整点和分数父视口均可保留独立子平移。动态实例、文件样式组合、非对齐子尺寸和 iPhone 分数起点仍缺等价的原生绘制依据。",
+      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 的整点和分数父视口均可保留布局网格内的独立子平移和分数宽高。动态实例、文件样式组合、SVG 内部非网格坐标和 iPhone 分数起点仍缺等价的原生绘制依据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -316,7 +317,7 @@
         "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
         "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json"
       ],
-      "remainingBoundary": "固定盒选图已有三引擎和真机分范围证据。Mac WebKit DPR2 的静态 PNG 缩小已覆盖整设备像素裁切和计算后对齐的百分比定位。分数裁边仍有独立差异：原生相邻高度只改变边界一行，现有导出在共同前六行已差 719 个通道。复杂衬层、无可测边缘的旧密度和其余选图组合仍待相应证据。",
+      "remainingBoundary": "固定盒选图已有三引擎和真机分范围证据。Mac WebKit DPR2 的静态 PNG 缩小覆盖对齐的百分比定位，以及源尺寸可由布局单位精确还原、图像起点对齐时的纵向分数裁边。分数起点、横向分数裁边、复杂衬层、无可测边缘的旧密度和其余选图组合仍需相应证据。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -378,9 +379,10 @@
         "docs/evidence/pr473-platform-regions-bd74405.json",
         "docs/evidence/pr473-nested-pattern-d5fc4a0.json",
         "docs/evidence/pr473-physical-tiles-272b310.json",
-        "docs/evidence/pr473-inline-feimage-d3a5a03.json"
+        "docs/evidence/pr473-inline-feimage-d3a5a03.json",
+        "docs/evidence/pr473-native-gradient-phase-680051c-raw.tar.gz"
       ],
-      "remainingBoundary": "独立纯色区域已逐通道对齐。按一条原生色带重放复杂渐变，三引擎仍有像素差异。区域导出仍需保留整图的二维绘制位置，并证实剪裁前的中间分配有界。",
+      "remainingBoundary": "Chromium 的独立渐变已在两轴八个接缝按原相位复现，双不透明渐变可按原语分别绘制。历史混合输入在 WebKit 对齐，Chromium 和 Firefox 仍有独立合成差异。任意 DOM 区域输出仍缺逐画层等价像素及源侧分配上界。",
       "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
       "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json",
       "desktopSolidReadbackFollowup": "docs/evidence/native-raster-followup-5e81000.json"
@@ -483,9 +485,10 @@
         "docs/evidence/pr427-literal-percent-fragment-a537c01.json",
         "docs/evidence/pr427-byte-fragments-7a45939.json",
         "docs/evidence/pr427-firefox-instance-api-7a45939.json",
-        "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
+        "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
+        "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz"
       ],
-      "remainingBoundary": "桌面静态引用、片段解码和指针时序已有原生对照。真实 iPhone 已复验合格同源 HTTP(S) 和 Blob 静态图案。Firefox 原实例的历史绘制、动态文件样式和未覆盖的子相位组合仍需可读取的绘制依据。",
+      "remainingBoundary": "桌面静态引用、片段解码、指针时序和合格 Mac 的布局网格子宽高已有原生对照。真实 iPhone 已复验合格同源 HTTP(S) 和 Blob 静态图案。Firefox 原实例的历史绘制、动态文件样式和未覆盖的子相位组合仍需可读取的绘制依据。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -545,7 +548,7 @@
         "docs/evidence/pr408-webkit-mixed-both-axes-939cc84.json",
         "docs/evidence/pr345-chromium-native-state-9d12381.json"
       ],
-      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。Mac WebKit 无横向滚动范围的单侧和双侧留槽已通过，同方向且仅横轴占用时，单侧与双侧设置也通过。反向纯横轴四组以及反向双轴十二组的原生内容逐通道一致。Chromium 圆角在 SVG 图像绘制阶段已有 54 个 RGB 通道差异，原生活动滑块仍缺绘制信号。",
+      "remainingBoundary": "原 #81 为纵向滚动。Chromium 的 72 个滚动条通道与 6,420 个按钮悬停通道仍不一致，Firefox/WebKit 整图亦有差异。封闭 shadow 作者样式可在相同 480 项 computed 值下造成 1,500 通道原生差异。Mac WebKit 无横向滚动范围的单侧和双侧留槽已通过，同方向且仅横轴占用时，单侧与双侧设置也通过。反向纯横轴四组以及反向双轴十二组的原生内容逐通道一致。合格 Mac Chromium 的显式和自动圆角滑块已由原生对照核验。阴影、状态选择器及原生活动滑块仍缺等价绘制依据。",
       "relatedIssues": [
         81,
         345
@@ -982,7 +985,7 @@
         585,
         427
       ],
-      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格整点和分数父视口保留独立子平移。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。子尺寸及 SVG 内部坐标偏离设备网格、iPhone 分数起点、样式表及动态实例仍有边界。",
+      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格整点和分数父视口保留布局网格内的独立子平移和分数宽高。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。SVG 内部非网格坐标、iPhone 分数起点、样式表及动态实例仍有边界。",
       "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
       "nativeIndependentChildPositionDpr2": "docs/evidence/pr585-independent-child-phase-4e33649-raw.tar.gz",
       "nativeIndependentChildrenAtAlignedOriginDpr2": "docs/evidence/pr585-zero-phase-svg-viewport-7f42173-raw.tar.gz",
@@ -1016,7 +1019,8 @@
       "isolatedEventLists": "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
       "httpNativeReadiness": "docs/evidence/pr427-http-native-readiness-6bb05c9.json",
       "externalStyleProbeReadiness": "docs/evidence/pr585-svg-style-probe-readiness-a58e3ef.json",
-      "iphoneHttpFallback": "docs/evidence/pr585-iphone-http-156c0f8.json"
+      "iphoneHttpFallback": "docs/evidence/pr585-iphone-http-156c0f8.json",
+      "nativeFractionalChildSizesDpr2": "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1029,11 +1033,12 @@
         345,
         81
       ],
-      "condition": "Mac Chromium 156 DPR1 的合格静态纯色纵向滚动条可保留实际生效的显式滑块最小高度及原生叠放。阴影差异已定位为轨道图像阶段的 6 个通道及滑块合成的 45 个通道。自动最小长度、视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
+      "condition": "Mac Chromium 156 DPR1 的合格静态纯色纵向滚动条保留显式和原生自动最小滑块长度及叠放。外测覆盖原生 20px 与 15px 两种模式。阴影仍有轨道 6 个通道及滑块合成 45 个通道差异，视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
       "nativeShadowLayers": "docs/evidence/pr345-paint-layers-c533f2d-raw.tar.gz",
       "nativeShadowOffscreenComparison": "docs/evidence/pr345-shadow-offscreen-a39cf03-raw.tar.gz",
       "explicitMinimumPrivateRasterTrial": "docs/evidence/pr345-explicit-minimum-a20933c-raw.tar.gz",
       "explicitMinimumNativePaint": "docs/evidence/pr345-native-thumb-canvas-a20933c-raw.tar.gz",
+      "automaticMinimumNativePaint": "docs/evidence/pr345-auto-minimum-680051c-raw.tar.gz",
       "explicitMinimumPointerControls": "docs/evidence/pr345-linux-pointer-7f42173-raw.tar.gz",
       "explicitMinimumFallbackCoverage": "docs/evidence/pr345-renderer-fallback-coverage-e56ca2a-raw.tar.gz",
       "publicThumbGeometryAndComposition": "docs/evidence/pr345-public-thumb-f3363b4-raw.tar.gz",
@@ -1062,6 +1067,13 @@
       "fixedHookFinalDeclarations": "docs/evidence/pr659-fixed-final-a39cf03-raw.tar.gz",
       "fixedHookFinalDeclarationsIPhone": "docs/evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz",
       "nestedFixedAnchorsDesktopCandidate": "docs/evidence/pr659-nested-fixed-anchor-64b1ca3-raw.tar.gz",
+      "nestedFixedAnchorsIPhoneAttempt": {
+        "checkedAt": "2026-12-15T15:04:56Z",
+        "USBDevices": 0,
+        "completedDeviceCases": 0,
+        "driverResult": "SafariDriver could not create an iOS session",
+        "nextCondition": "USB enumeration and a usable iOS SafariDriver session"
+      },
       "mixedInsetsIPhone": "docs/evidence/root659-iphone-insets-3997a85.json",
       "fixedNodeHookAmbiguity": "docs/evidence/root659-fixed-node-hook-7ad1a35.json",
       "fixedNodeHookNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-4f00455.json",
@@ -1081,7 +1093,7 @@
       "prs": [
         504
       ],
-      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 在对齐设备网格的静态 PNG 上，原尺寸、放大及整设备像素偏移和裁切的缩小均与原生一致，包含计算后对齐的百分比定位。分数偏移和裁边、复杂衬层及缺少可测边缘的旧密度仍有边界。",
+      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 静态 PNG 的原尺寸、放大和对齐起点时的缩小各有原生对照，覆盖计算后对齐的百分比定位与合格纵向分数裁边。分数起点、横向分数裁边、复杂衬层及缺少可测边缘的旧密度仍有边界。",
       "nativeGridPercentageClips": "docs/evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz",
       "fractionalClipSamplingBoundary": "docs/evidence/pr504-fractional-clip-sample-a20933c-raw.tar.gz",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
@@ -1103,6 +1115,7 @@
       "automaticScaleDownSelectionIPhone": "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
       "standaloneIntrinsicSrcset": "docs/evidence/srcset-and-retained-root-a535519.json",
       "automaticScaleDownHttp": "docs/evidence/pr504-http-scale-down-dc7ce19.json",
+      "staticPNGAlignedOriginFractionalClipDpr2": "docs/evidence/pr504-fractional-clip-680051c-raw.tar.gz",
       "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json",
       "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json"
     },
@@ -1127,14 +1140,15 @@
       "prs": [
         473
       ],
-      "condition": "独立节点和纯色裁区已有三引擎对照。完整 Canvas 原位裁切也会改变历史渐变的绘制，Chromium 源侧分配仍随源高增长。缩小视口并保留渐变大小和偏移后仍有 Chromium 像素反例。区域绘制要同时保住裁切前的像素与源侧分配上界。",
+      "condition": "独立节点和纯色裁区已有三引擎对照。Chromium 的渐变按每个原语的 8,191px 原生分块保留二维抖动相位，横纵八个接缝和双不透明渐变图层原型归零。Chromium 的圆角阴影随目标画布尺寸切换。Firefox 的长 SVG 在远端坐标改变文字阴影，实际页面保持软阴影。分片背板已量测，复杂内容的逐通道等价及短时中间分配上界仍需核实。",
       "nativeClipAndBackgroundPhase": "docs/evidence/pr473-native-clip-ebd46d0-raw.tar.gz",
       "nativePaintAxisCounterexample": "docs/evidence/pr473-paint-axis-a39cf03-raw.tar.gz",
       "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",
       "compositionPaintOrigin": "docs/evidence/pr473-composition-a895ab2-raw.tar.gz",
       "currentEvidence": "docs/evidence/pr473-known-regions-dc7ce19.json",
       "htmlLayoutCrop": "docs/evidence/pr473-layout-crop-4f00455.json",
-      "fullSourceSvgFilter": "docs/evidence/pr473-inline-feimage-d3a5a03.json"
+      "fullSourceSvgFilter": "docs/evidence/pr473-inline-feimage-d3a5a03.json",
+      "nativeGradientDitherPhase": "docs/evidence/pr473-native-gradient-phase-680051c-raw.tar.gz"
     },
     {
       "kind": "native-video-edge-compositing",

@@ -136,9 +136,14 @@ export function resourcePolicyServer(root) {
     }
     if (action === 'auto-none-image') {
       const requested = url.searchParams.get('variant')
-      const nativeVariant = ['narrow', 'transparent', 'svg', 'tall', 'texture'].includes(
-        requested,
-      )
+      const nativeVariant = [
+        'narrow',
+        'transparent',
+        'svg',
+        'tall',
+        'texture',
+        'textureRect',
+      ].includes(requested)
         ? requested
         : 'solid'
       const variant =

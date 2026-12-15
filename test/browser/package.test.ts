@@ -877,7 +877,7 @@ cases.forEach((name) => {
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
-  test(`built ${format} explicit Chromium scrollbar minima match the native bitmap`, async ({
+  test(`built ${format} Chromium scrollbar minima match the native bitmap`, async ({
     page,
     browserName,
   }, testInfo) => {
@@ -922,7 +922,7 @@ cases.forEach((name) => {
       body: JSON.stringify(report, null, 2),
       contentType: 'application/json',
     })
-    expect(report.rows).toHaveLength(8)
+    expect(report.rows).toHaveLength(10)
     expect(report.failure).toBeNull()
   })
 })
@@ -1863,8 +1863,8 @@ test.describe('Automatic image sizing at DPR2', () => {
           )
           const rows = []
           for (let index = 0; index < autoNoneCases.length; index += 1) {
-            const { mode, width, deviceGrid, nativeVariant } =
-              autoNoneCases[index]
+            const entry = autoNoneCases[index]
+            const { mode, width, deviceGrid } = entry
             // eslint-disable-next-line no-await-in-loop
             const result = await checkAutoNone(
               api,
@@ -1873,13 +1873,15 @@ test.describe('Automatic image sizing at DPR2', () => {
                 ? browser.readAutoNoneNative
                 : undefined,
             )
-            rows.push({ mode, width, deviceGrid, nativeVariant, result })
+            rows.push({ ...entry, result })
           }
           return rows
         },
         { format, desktop },
       )
-      results.forEach(({ mode, width, deviceGrid, nativeVariant, result }) => {
+      results.forEach((row) => {
+        const { mode, width, deviceGrid, nativeVariant, rasterWidth = 41, result } =
+          row
         const selected = desktop && width
         const texture = mode.startsWith('http-texture')
         const reload = mode.endsWith('-reload')
@@ -1906,7 +1908,7 @@ test.describe('Automatic image sizing at DPR2', () => {
             : mode === 'author'
               ? 'author'
               : 'fallback',
-          density: selected ? 41 / width : undefined,
+          density: selected ? rasterWidth / width : undefined,
           nativeDifferentChannels:
             selected && !reload && deviceGrid !== false ? 0 : undefined,
           sourceUnchanged: true,
@@ -3896,6 +3898,7 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           independentChildReadback: false,
           translatedChild: { readback: desktop },
           translatedChildAtAlignedOrigin: { readback: desktop },
+          fractionalChildSize: { readback: desktop },
           textReadback: false,
           mixedReadback: false,
           unchanged: true,
@@ -3904,6 +3907,7 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           expect(result.differentChannels).toBe(0)
           expect(result.translatedChild.differentChannels).toBe(0)
           expect(result.translatedChildAtAlignedOrigin.differentChannels).toBe(0)
+          expect(result.fractionalChildSize.differentChannels).toBe(0)
         }
         expect(result.fractional).toHaveLength(2)
         result.fractional.forEach(

@@ -236,6 +236,21 @@ test('dense auto image readback needs aligned geometry and frozen opaque PNG byt
     ).toBeUndefined()
     const clippedAtOrigin = smaller.replace('3px 25%', '0px 0px')
     expect(prepare(clippedAtOrigin).denseImageSmoothingQuality).toBe('high')
+    const fractionalClip = clippedAtOrigin
+      .replace(
+        'width:21.125px;height:17.5px',
+        'width:20.125px;height:3.125px',
+      )
+      .replace('0px 0px', '0px -4px')
+      .replace('2.01x', `${41 / 20.125}x`)
+    expect(prepare(fractionalClip).denseImageSmoothingQuality).toBe('high')
+    expect(
+      prepare(fractionalClip.replace('width:20.125px', 'width:19.203125px'))
+        .denseSource,
+    ).toBeUndefined()
+    expect(
+      prepare(fractionalClip.replace('0px -4px', '25% 25%')).denseSource,
+    ).toBeUndefined()
     expect(
       prepare(clippedAtOrigin.replace('height:17.5px', 'height:17.125px'))
         .denseSource,
@@ -463,7 +478,10 @@ test('static SVG shapes need a supported source viewport phase', async () => {
       svg.setAttribute('width', '79')
       expect(candidate()).toMatchObject({ x: 0.5, y: 0.5 })
       svg.setAttribute('width', '79.25')
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
+      svg.setAttribute('height', '20.25')
       expect(candidate()).toBeUndefined()
+      svg.setAttribute('height', '20')
       svg.setAttribute('width', '79')
       svg.setAttribute('viewBox', '0.25 0 79 20')
       expect(candidate()).toBeUndefined()
@@ -510,6 +528,9 @@ test('static SVG shapes need a supported source viewport phase', async () => {
       origin.style.left = '0'
       origin.style.top = '0'
       expect(candidate(3)).toEqual({ x: 0, y: 0 })
+      svg.setAttribute('width', '79.25')
+      expect(candidate(3)).toBeUndefined()
+      svg.setAttribute('width', '80')
       expect(candidate(2)).toBeUndefined()
       touch.mockReturnValue(false)
       expect(candidate(3)).toBeUndefined()
@@ -596,14 +617,18 @@ test.runIf(server.browser === 'chromium')(
           .toBe(true)
         const verify = async (
           ratio: 2 | 3,
-          placement: 'aligned' | 'fractional' | 'independent',
+          placement: 'aligned' | 'fractional' | 'independent' | 'fractional-size',
         ) => {
           const shifted = placement === 'fractional'
           const independent = placement === 'independent'
+          const fractionalSize = placement === 'fractional-size'
           origin.style.left = shifted ? '0.25px' : '0'
           origin.style.top = shifted ? '0.375px' : '0'
           const svg = root.querySelector('svg')!
-          svg.setAttribute('width', independent ? '79' : '80')
+          svg.setAttribute(
+            'width',
+            fractionalSize ? '79.25' : independent ? '79' : '80',
+          )
           svg.style.position = independent ? 'relative' : ''
           svg.style.left = independent ? '0.25px' : ''
           const original = root.outerHTML
@@ -647,7 +672,7 @@ test.runIf(server.browser === 'chromium')(
             ])
             expect(software.slice(contexts)).toContain(true)
             expect(rendering.slice(before)).toEqual([
-              shifted || independent
+              shifted || independent || fractionalSize
                 ? { size: shifted ? [162, 42] : [160, 40], destination: [0, 0] }
                 : {
                     size: [80, 20],
@@ -669,6 +694,7 @@ test.runIf(server.browser === 'chromium')(
           if (!phone) {
             await verify(2, 'fractional')
             await verify(2, 'independent')
+            await verify(2, 'fractional-size')
           }
         }
         await commands.topLevelViewport(page.name, false, 2)

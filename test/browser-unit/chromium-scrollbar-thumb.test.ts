@@ -63,7 +63,7 @@ test('explicit Chromium scrollbar minima match the native bitmap', async ({
   const rows = await fixture.checkChromiumThumb(api, (id: string) =>
     commands.screenshotScrollSource(`#${id}`),
   )
-  expect(rows).toHaveLength(8)
+  expect(rows).toHaveLength(10)
   fixture.verifyChromiumThumb(rows)
 })
 
@@ -85,20 +85,33 @@ test.skipIf(server.browser !== 'chromium')(
     // Run the bitmap contract on CI's Chromium without asking Linux to match
     // macOS native scrollbar paint. The pixel comparison has its own test.
     const platform = vi.spyOn(navigator, 'platform', 'get')
-    const input = vi.spyOn(HTMLImageElement.prototype, 'src', 'set')
-    const render = async () => {
+    const imagePrototype = HTMLImageElement.prototype
+    const setSrc = Object.getOwnPropertyDescriptor(imagePrototype, 'src')!.set!
+    const input = vi.spyOn(imagePrototype, 'src', 'set')
+    const assignedSvgImages = () =>
+      input.mock.calls
+        .map(([src]) => src)
+        .filter((src) => src.startsWith('data:image/svg+xml;'))
+    const render = async (imageCount = 1) => {
       const capture = await renderer.capture(scene.root)
       try {
         const svg = await capture.toSvg()
         expect(decodeURIComponent(svg)).not.toContain('data:image/png;')
         input.mockClear()
-        expect(await capture.toPng()).toMatch(/^data:image\/png;/)
+        const [png] = await Promise.all([
+          capture.toPng(),
+          capture.toImageData(),
+        ])
+        expect(png).toMatch(/^data:image\/png;/)
+        expect(await capture.toPng()).toBe(png)
         expect(await capture.toSvg()).toBe(svg)
-        const sources = input.mock.calls
-          .map(([src]) => src)
-          .filter((src) => src.startsWith('data:image/svg+xml;'))
-        expect(sources).toHaveLength(1)
-        return decodeURIComponent(sources[0])
+        const sources = assignedSvgImages()
+        expect(sources).toHaveLength(imageCount)
+        if (imageCount > 1)
+          expect(decodeURIComponent(sources[0])).toContain(
+            'data-hti-scrollbar-minimum',
+          )
+        return decodeURIComponent(sources[sources.length - 1])
       } finally {
         capture.dispose()
       }
@@ -132,6 +145,42 @@ test.skipIf(server.browser !== 'chromium')(
       image.src = thumbnail[0]
       await image.decode()
       expect([image.naturalWidth, image.naturalHeight]).toEqual([20, 18])
+
+      scene.setup({ scroll: 870 })
+      expect(await render(2)).toContain('data:image/png;')
+      const measurement = vi
+        .spyOn(CanvasRenderingContext2D.prototype, 'getImageData')
+        .mockImplementationOnce(() => new ImageData(20, 64))
+      try {
+        expect(await render(2)).not.toContain('data:image/png;')
+        expect(measurement).toHaveBeenNthCalledWith(1, 1, 0, 20, 64)
+      } finally {
+        measurement.mockRestore()
+      }
+
+      const controller = new AbortController()
+      const reason = new DOMException('Scrollbar probe aborted', 'AbortError')
+      const aborted = await renderer.capture(scene.root, {
+        signal: controller.signal,
+      })
+      try {
+        input.mockClear()
+        input.mockImplementationOnce(function (
+          this: HTMLImageElement,
+          src: string,
+        ) {
+          Reflect.apply(setSrc, this, [src])
+          controller.abort(reason)
+        })
+        await expect(aborted.toPng()).rejects.toBe(reason)
+        const sources = assignedSvgImages()
+        expect(sources).toHaveLength(1)
+        expect(decodeURIComponent(sources[0])).toContain(
+          'data-hti-scrollbar-minimum',
+        )
+      } finally {
+        aborted.dispose()
+      }
 
       scene.setup({ minimum: 18.75, scroll: 870, state: true })
       expect(await render()).not.toContain('data:image/png;')

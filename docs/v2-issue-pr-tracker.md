@@ -1,5 +1,15 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 原生栅格与渐变分片
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #345／#408 的 Mac Chromium 156 DPR1 合格静态纵向滑块可读取原生自动最小长度。旧版 18 格中 12 格有像素差，两种最小长度模式下的新 ESM／UMD 各 18 格均归零。并发导出共用测量，取消保留原原因。[原生和回退对照](evidence/pr345-auto-minimum-680051c-raw.tar.gz)
+- #585／#427 的合格 Mac WebKit DPR2 静态 SVG 补齐布局网格内的分数宽高，24 项原生 ESM／UMD 对照均归零。[回放及回归](evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz)
+- #504 的 Mac WebKit DPR2 静态 HTTP PNG 在图像起点对齐时支持合格纵向分数裁边。两种源尺寸的旧 ESM／UMD 分别差 764 和 2,401 个通道，新构建均归零。分数起点和横向分数裁边仍需验证。[原生像素和 HTTP 回放](evidence/pr504-fractional-clip-680051c-raw.tar.gz)
+- #473 在 Chromium 对齐了八个跨原生分块的渐变接缝。另定位了 Chromium 的画布尺寸分界和 Firefox 长 SVG 的文字阴影异常。一般混合内容的逐通道输出和中间分配上界仍待核验。[分片回放与对照](evidence/pr473-native-gradient-phase-680051c-raw.tar.gz)
+- #659 的两个嵌套定位用例仍待真机。Mac 未枚举到 USB iPhone，SafariDriver 未建立会话。
+
 ## 2026-12-15 整点视口与 CI 复验
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

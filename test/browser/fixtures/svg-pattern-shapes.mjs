@@ -179,25 +179,27 @@ export async function checkSVGPatternShapePixels(api, readNative) {
       .slice(independentStart)
       .some(Boolean)
     svg.setAttribute('width', '79')
-    const compareTranslatedChild = async () => {
+    const compareChild = async () => {
       const expected = await readNative(backdrop.id)
       const start = readbacks.length
-      const translated = await api.toImageData(root, options)
+      const image = await api.toImageData(root, options)
       return {
         readback: readbacks.slice(start).some(Boolean),
-        differentChannels: translated.data.reduce(
+        differentChannels: image.data.reduce(
           (count, value, index) => count + Number(value !== expected.data[index]),
           0,
         ),
       }
     }
-    const translatedChild = await compareTranslatedChild()
+    const translatedChild = await compareChild()
     origin.style.left = '0'
     origin.style.top = '0'
-    const translatedChildAtAlignedOrigin = await compareTranslatedChild()
-    svg.setAttribute('width', '80')
+    const translatedChildAtAlignedOrigin = await compareChild()
     svg.style.removeProperty('position')
     svg.style.removeProperty('left')
+    svg.setAttribute('width', '79.25')
+    const fractionalChildSize = await compareChild()
+    svg.setAttribute('width', '80')
     root.append(document.createTextNode('Visible text'))
     const textStart = readbacks.length
     await api.toImageData(root, options)
@@ -222,6 +224,7 @@ export async function checkSVGPatternShapePixels(api, readNative) {
       independentChildReadback,
       translatedChild,
       translatedChildAtAlignedOrigin,
+      fractionalChildSize,
       textReadback,
       mixedReadback,
       unchanged,

@@ -186,7 +186,7 @@ export function sourceWebKitSVGShapeGrid(
       [left, top].every(onLayoutGrid)
     if (fractional && !canUsePrivateViewport) return undefined
     const onGrid = (offset: number) => Number.isInteger(offset * ratio)
-    let independentChildren = false
+    let childrenNeedPrivateViewport = false
     const valid =
       bounds.width === width &&
       bounds.height === height &&
@@ -198,16 +198,20 @@ export function sourceWebKitSVGShapeGrid(
       children.every((element) => {
         const rect = readDOMMethod(element, 'getBoundingClientRect')()
         const matrix = readDOMMethod(element as SVGSVGElement, 'getScreenCTM')()
-        const offsets = [rect.left - left, rect.top - top]
-        const aligned = offsets.every(onGrid)
-        independentChildren ||= !aligned
+        const geometry = [
+          rect.left - left,
+          rect.top - top,
+          rect.width,
+          rect.height,
+        ]
+        const aligned = geometry.every(onGrid)
+        childrenNeedPrivateViewport ||= !aligned
         return (
           rect.left >= bounds.left &&
           rect.top >= bounds.top &&
           rect.right <= bounds.right &&
           rect.bottom <= bounds.bottom &&
-          [rect.width, rect.height].every(onGrid) &&
-          (aligned || (canUsePrivateViewport && offsets.every(onLayoutGrid))) &&
+          (aligned || (canUsePrivateViewport && geometry.every(onLayoutGrid))) &&
           matrix?.a === 1 &&
           matrix.d === 1 &&
           matrix.b === 0 &&
@@ -217,8 +221,10 @@ export function sourceWebKitSVGShapeGrid(
         )
       })
     if (!valid) return undefined
-    // Even an aligned parent needs the private viewport for these children.
-    return independentChildren ? { x, y, svgShapeViewport: true } : { x, y }
+    // The private viewport preserves fractional child positions and sizes.
+    return childrenNeedPrivateViewport
+      ? { x, y, svgShapeViewport: true }
+      : { x, y }
   } catch {
     return undefined
   }

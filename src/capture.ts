@@ -325,14 +325,16 @@ function fromSnapshot(
   const render = () => {
     task.check()
     if (!raster) {
-      const source = chromiumThumb
-        ? rasterWithChromiumThumb(svg!, chromiumThumb)
-        : svg!
+      const serialized = svg!
       raster = (async () => {
         task.stage('render')
         if (!width || !height || !canvasWidth || !canvasHeight) {
           throw new Error('Cannot rasterize a zero-sized capture')
         }
+        const source = chromiumThumb
+          ? await rasterWithChromiumThumb(serialized, chromiumThumb, options)
+          : serialized
+        task.check()
         // Resolve the bitmap size before decoding the private image. Canvas
         // dimensions are integers, so clamping one axis can change the ratio.
         let canvas = readDocumentMethod(document, 'createElement')('canvas')

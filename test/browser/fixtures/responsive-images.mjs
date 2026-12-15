@@ -290,6 +290,22 @@ export const autoNoneCases = [
     deviceGrid: true,
   },
   {
+    mode: 'http-texture-down-fractional-aligned',
+    width: 20.125,
+    height: 3.078125,
+    position: '0px -4px',
+    deviceGrid: true,
+  },
+  {
+    mode: 'http-texture-down-fractional-rect',
+    width: 15.125,
+    height: 13.203125,
+    position: '0px -4px',
+    rasterWidth: 31,
+    nativeVariant: 'textureRect',
+    deviceGrid: true,
+  },
+  {
     mode: 'http-texture-down-fractional',
     width: 20.125,
     height: 3.078125,
@@ -316,10 +332,13 @@ export async function checkAutoNone(
     position = '0px 0px',
     nativeVariant,
     deviceGrid,
+    rasterWidth = 41,
   } = autoNoneCases.find((entry) => entry.mode === mode) || {}
   const texture = mode.startsWith('http-texture')
   const request = texture
-    ? 'texture'
+    ? nativeVariant === 'textureRect'
+      ? nativeVariant
+      : 'texture'
     : mode.startsWith('http-') && mode.slice(5)
   const session = request ? await createResourceFixture() : undefined
   const reload = mode.endsWith('-reload')
@@ -345,7 +364,7 @@ export async function checkAutoNone(
   if (nativeVariant === 'textureChanged') await session.color('green')
   image.loading = 'lazy'
   image.sizes = 'auto, 1px'
-  image.srcset = url + (mode === 'different-width' ? ' 43w' : ' 41w')
+  image.srcset = `${url} ${mode === 'different-width' ? 43 : rasterWidth}w`
   image.src = fallback
   const loaded = new Promise((resolve, reject) => {
     image.onload = () => {

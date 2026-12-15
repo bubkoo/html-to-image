@@ -1,5 +1,7 @@
 import { readDocumentMethod } from './document.js'
-import { readDOMMethod, writeDOMProperty } from './dom.js'
+import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import type { Options } from './types.js'
+import { createImage, uuid } from './util.js'
 
 const scrollbar = '::-webkit-scrollbar'
 const partSelector = /^([#.][\w-]+)?::-webkit-scrollbar(-track|-thumb)?$/
@@ -53,6 +55,7 @@ function hasStaticScrollbarStyles(panel: HTMLElement) {
 interface ChromiumThumb {
   width: number
   height: number
+  autoTrackHeight?: number
   radius: number
   trackColor: string
   thumbColor: string
@@ -116,6 +119,7 @@ export function readChromiumThumb(
     const track = getComputedStyle(panel, `${scrollbar}-track`)
     const thumb = getComputedStyle(panel, `${scrollbar}-thumb`)
     const gutterWidth = width - panel.clientWidth
+    const auto = thumb.height === 'auto'
     if (
       gutterWidth <= 0 ||
       Math.trunc(parseFloat(bar.width)) !== gutterWidth ||
@@ -125,7 +129,7 @@ export function readChromiumThumb(
       thumb.backgroundImage !== 'none' ||
       track.backgroundClip !== 'border-box' ||
       thumb.backgroundClip !== 'border-box' ||
-      !pixels.test(thumb.height) ||
+      (!auto && !pixels.test(thumb.height)) ||
       !pixels.test(thumb.borderTopLeftRadius) ||
       !radiusProperties.every(
         (name) => thumb.getPropertyValue(name) === thumb.borderTopLeftRadius,
@@ -133,20 +137,28 @@ export function readChromiumThumb(
     )
       return
 
-    // Use the author's binding minimum, leaving thumb placement to Blink.
+    // Use Blink's float arithmetic for the proportional length. The theme
+    // minimum for auto is only observable when painting the scrollbar.
     const naturalHeight = Math.round(
       Math.fround(Math.fround(height / panel.scrollHeight) * height),
     )
-    const thumbHeight = Math.trunc(parseFloat(thumb.height))
+    const thumbHeight = auto
+      ? naturalHeight
+      : Math.trunc(parseFloat(thumb.height))
     const radius = Math.min(
       parseFloat(thumb.borderTopLeftRadius),
-      thumbHeight / 2,
       gutterWidth / 2,
     )
-    if (thumbHeight <= naturalHeight || thumbHeight >= height || !radius) return
+    if (
+      (!auto && thumbHeight <= naturalHeight) ||
+      thumbHeight >= height ||
+      !radius
+    )
+      return
     return {
       width: gutterWidth,
       height: thumbHeight,
+      autoTrackHeight: auto ? height : undefined,
       radius,
       trackColor: track.backgroundColor,
       thumbColor: thumb.backgroundColor,
@@ -157,11 +169,71 @@ export function readChromiumThumb(
   }
 }
 
-export function rasterWithChromiumThumb(source: string, thumb: ChromiumThumb) {
+async function readAutomaticMinimum(width: number, options: Options) {
+  const track = 64
+  const imageWidth = width + 1
+  const id = uuid()
+  // A tall child forces the auto thumb to its minimum in a separate SVG image.
+  // This never reads or mutates the source page and avoids a full capture draw.
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${track}" data-hti-scrollbar-minimum=""><foreignObject width="${imageWidth}" height="${track}"><div xmlns="http://www.w3.org/1999/xhtml" id="${id}" style="width:${imageWidth}px;height:${track}px;overflow-y:scroll;overflow-x:hidden;background:white"><style>#${id}${scrollbar}{width:${width}px}#${id}${scrollbar}-track{background:white}#${id}${scrollbar}-thumb{background:red;border-radius:0}</style><div style="height:16384px"/></div></foreignObject></svg>`
+  const probe = await createImage(
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+    options,
+  )
+  if (
+    readDOMProperty(probe, 'naturalWidth') !== imageWidth ||
+    readDOMProperty(probe, 'naturalHeight') !== track
+  )
+    return 0
+  const canvas = readDocumentMethod(document, 'createElement')('canvas')
+  writeDOMProperty(canvas, 'width', imageWidth)
+  writeDOMProperty(canvas, 'height', track)
+  const context = readDOMMethod(canvas, 'getContext')('2d', {
+    willReadFrequently: true,
+  })
+  if (!context) return 0
+  readDOMMethod(context, 'drawImage')(probe, 0, 0)
+  const { data } = readDOMMethod(context, 'getImageData')(1, 0, width, track)
+  const stride = width * 4
+  let minimum = 0
+  for (let y = 0; y < track; y += 1) {
+    const start = y * stride
+    const shade = data[start + 1]
+    if (shade !== 0 && shade !== 255) return 0
+    for (let i = start; i < start + stride; i += 4) {
+      if (
+        data[i] !== 255 ||
+        data[i + 1] !== shade ||
+        data[i + 2] !== shade ||
+        data[i + 3] !== 255
+      )
+        return 0
+    }
+    if (shade === 0) {
+      if (minimum !== y) return 0
+      minimum += 1
+    }
+  }
+  return minimum < track ? minimum : 0
+}
+
+export async function rasterWithChromiumThumb(
+  source: string,
+  thumb: ChromiumThumb,
+  options: Options,
+) {
   const end = encodeURIComponent('</svg>')
   if (!source.endsWith(end)) return source
-  const { width, height, radius, trackColor, thumbColor } = thumb
+  const { width, autoTrackHeight, trackColor, thumbColor } = thumb
   try {
+    let { height } = thumb
+    if (autoTrackHeight !== undefined) {
+      const minimum = await readAutomaticMinimum(width, options)
+      if (!minimum) return source
+      height = Math.max(height, minimum)
+      if (height >= autoTrackHeight) return source
+    }
+    const radius = Math.min(thumb.radius, height / 2)
     const canvas = readDocumentMethod(document, 'createElement')('canvas')
     writeDOMProperty(canvas, 'width', width)
     writeDOMProperty(canvas, 'height', height)

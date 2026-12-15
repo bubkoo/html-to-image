@@ -1,5 +1,15 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 原生栅格与渐变分片
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #345／#408 的 Mac Chromium 156 DPR1 合格静态纵向滑块可读取原生自动最小长度。旧版 18 格中 12 格有像素差，两种最小长度模式下的新 ESM／UMD 各 18 格均归零。并发导出共用测量，取消保留原原因。[原生和回退对照](evidence/pr345-auto-minimum-680051c-raw.tar.gz)
+- #585／#427 的合格 Mac WebKit DPR2 静态 SVG 保留布局网格内的分数宽高。含内部边缘、右侧裁边和双轴裁边的三组原生对照，在外部图案能力开关、白黑底和 ESM／UMD 共 24 项均归零。超出受测 SVG 内部坐标网格时继续走已有路径。[原生对照与回归](evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz)
+- #504 的 Mac WebKit DPR2 静态 HTTP PNG 在图像起点对齐时支持合格纵向分数裁边。两种源尺寸的旧 ESM／UMD 分别差 764 和 2,401 个通道，新构建均归零。分数起点和横向分数裁边仍需验证。[原生像素和 HTTP 回放](evidence/pr504-fractional-clip-680051c-raw.tar.gz)
+- #473 的 Chromium 渐变按原始绘制范围在 8,191px 处分块，8×8 抖动随块重置。保留各块相位后横纵八组接缝全部归零。两层不透明渐变用统一相位至少差 2,835 个通道，按原绘制范围分别合成后归零。长图圆角阴影会随 Chromium 目标画布尺寸切换边缘绘制。Firefox 的长 SVG 文字阴影本身异于页面。独立渐变的 Canvas 背板可从 24 MiB 降至约 514 KiB，仍有一个通道差 1，短时中间分配上界仍待核验。[三引擎回放](evidence/pr473-native-gradient-phase-680051c-raw.tar.gz)
+- #659 的两个嵌套定位用例仍待真机。Mac 未枚举到 USB iPhone，SafariDriver 未建立会话。
+
 ## 2026-12-15 整点视口与 CI 复验
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

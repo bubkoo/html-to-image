@@ -11,7 +11,19 @@ const cases = [
     radius: 6.5,
     fallback: 'native',
   },
-  { name: 'automatic minimum', scroll: 870, fallback: true },
+  { name: 'automatic minimum', scroll: 870, expectedHeight: 20 },
+  {
+    name: 'automatic minimum with a natural eighteen pixels',
+    scroll: 370,
+    contentHeight: 800,
+    expectedHeight: 20,
+  },
+  {
+    name: 'automatic minimum with a longer natural thumb',
+    scroll: 55,
+    contentHeight: 320,
+    expectedHeight: 45,
+  },
   {
     name: 'important paint',
     minimum: 18.75,
@@ -81,6 +93,7 @@ export function mountChromiumThumb() {
     root,
     panel,
     setup(spec = cases[0]) {
+      content.style.height = `${spec.contentHeight ?? 3200}px`
       stylesheet.textContent = `
         #${panel.id}::-webkit-scrollbar{width:20px}
         #${panel.id}::-webkit-scrollbar-track{background:#564a31}

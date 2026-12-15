@@ -548,20 +548,34 @@ export function denseAutoImage(
   if (downsample) {
     const position = style.objectPosition.split(' ')
     const box = [style.width, style.height]
-    // Only painted images participate. Author offsets and any clipped axis
-    // must align with the same device grid as the origin of the image box.
-    const aligned = [width, height].every((extent, axis) => {
+    const layoutWidth = Math.round(width * 64)
+    const layoutHeight = (size.height * layoutWidth) / size.width
+    const exactLayoutSize =
+      density === (size.width * 64) / layoutWidth &&
+      Number.isInteger(layoutHeight)
+    // Avoid treating division roundoff on a proven exact size as clipping.
+    const extents = exactLayoutSize
+      ? [layoutWidth / 64, layoutHeight / 64]
+      : [width, height]
+    // Require a visible image and resolve author offsets on its device grid.
+    const aligned = extents.every((extent, axis) => {
       if (!pixels.test(box[axis])) return false
       const limit = parseFloat(box[axis])
       const offset = numericObjectOffset(position[axis], limit - extent, 1)
       const edge = offset + extent
+      // With an aligned bitmap origin, the private viewport preserves a
+      // fractional lower clip represented exactly in WebKit layout units.
+      const verticalClip =
+        axis === 1 && exactLayoutSize && Number.isInteger(limit * 64)
       return (
         Number.isInteger(offset * ratio) &&
         Number.isFinite(limit) &&
         limit > 0 &&
         offset < limit &&
         edge > 0 &&
-        ((offset >= 0 && edge <= limit) || Number.isInteger(limit * ratio))
+        ((offset >= 0 && edge <= limit) ||
+          Number.isInteger(limit * ratio) ||
+          verticalClip)
       )
     })
     if (!aligned) return undefined
