@@ -504,6 +504,12 @@ test('static SVG shapes need a supported source viewport phase', async () => {
       svg.setAttribute('height', '20')
       svg.setAttribute('width', '79')
       svg.setAttribute('viewBox', '0.25 0 79 20')
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
+      svg.setAttribute('viewBox', '0.1 0 79 20')
+      expect(candidate()).toBeUndefined()
+      svg.setAttribute('viewBox', '0.25 0 78 20')
+      expect(candidate()).toBeUndefined()
+      svg.setAttribute('viewBox', '0.25 0 80 20')
       expect(candidate()).toBeUndefined()
       svg.removeAttribute('viewBox')
       origin.style.left = '0'
@@ -551,6 +557,9 @@ test('static SVG shapes need a supported source viewport phase', async () => {
       svg.setAttribute('width', '79.25')
       expect(candidate(3)).toBeUndefined()
       svg.setAttribute('width', '80')
+      svg.setAttribute('viewBox', '0.25 0 80 20')
+      expect(candidate(3)).toBeUndefined()
+      svg.removeAttribute('viewBox')
       expect(candidate(2)).toBeUndefined()
       touch.mockReturnValue(false)
       expect(candidate(3)).toBeUndefined()
@@ -637,11 +646,17 @@ test.runIf(server.browser === 'chromium')(
           .toBe(true)
         const verify = async (
           ratio: 2 | 3,
-          placement: 'aligned' | 'fractional' | 'independent' | 'fractional-size',
+          placement:
+            | 'aligned'
+            | 'fractional'
+            | 'independent'
+            | 'fractional-size'
+            | 'view-box',
         ) => {
           const shifted = placement === 'fractional'
           const independent = placement === 'independent'
           const fractionalSize = placement === 'fractional-size'
+          const internalTranslation = placement === 'view-box'
           origin.style.left = shifted ? '0.25px' : '0'
           origin.style.top = shifted ? '0.375px' : '0'
           const svg = root.querySelector('svg')!
@@ -651,6 +666,8 @@ test.runIf(server.browser === 'chromium')(
           )
           svg.style.position = independent ? 'relative' : ''
           svg.style.left = independent ? '0.25px' : ''
+          if (internalTranslation) svg.setAttribute('viewBox', '0.125 0 80 20')
+          else svg.removeAttribute('viewBox')
           const original = root.outerHTML
           const requests: string[] = []
           const renderer = popupAPI.createRenderer({
@@ -692,7 +709,7 @@ test.runIf(server.browser === 'chromium')(
             ])
             expect(software.slice(contexts)).toContain(true)
             expect(rendering.slice(before)).toEqual([
-              shifted || independent || fractionalSize
+              shifted || independent || fractionalSize || internalTranslation
                 ? { size: shifted ? [162, 42] : [160, 40], destination: [0, 0] }
                 : {
                     size: [80, 20],
@@ -715,6 +732,7 @@ test.runIf(server.browser === 'chromium')(
             await verify(2, 'fractional')
             await verify(2, 'independent')
             await verify(2, 'fractional-size')
+            await verify(2, 'view-box')
           }
         }
         await commands.topLevelViewport(page.name, false, 2)

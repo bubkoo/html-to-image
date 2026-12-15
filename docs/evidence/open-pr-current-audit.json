@@ -33,7 +33,7 @@
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
         "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz"
       ],
-      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 的整点和分数父视口均可保留布局网格内的独立子平移和分数宽高。动态实例、文件样式组合、SVG 内部非网格坐标和 iPhone 分数起点仍缺等价的原生绘制依据。",
+      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 的整点和分数父视口均可保留布局网格内的独立子平移、分数宽高和单位缩放 viewBox 的起点。动态实例、文件样式组合、SVG 内部非网格坐标和 iPhone 分数起点仍缺等价的原生绘制依据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -985,7 +985,7 @@
         585,
         427
       ],
-      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格整点和分数父视口保留布局网格内的独立子平移和分数宽高。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。SVG 内部非网格坐标、iPhone 分数起点、样式表及动态实例仍有边界。",
+      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格整点和分数父视口保留布局网格内的独立子平移、分数宽高和单位缩放 viewBox 的起点。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。SVG 内部非网格坐标及非单位变换、iPhone 分数起点、样式表及动态实例仍有边界。",
       "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
       "nativeIndependentChildPositionDpr2": "docs/evidence/pr585-independent-child-phase-4e33649-raw.tar.gz",
       "nativeIndependentChildrenAtAlignedOriginDpr2": "docs/evidence/pr585-zero-phase-svg-viewport-7f42173-raw.tar.gz",
@@ -1020,7 +1020,8 @@
       "httpNativeReadiness": "docs/evidence/pr427-http-native-readiness-6bb05c9.json",
       "externalStyleProbeReadiness": "docs/evidence/pr585-svg-style-probe-readiness-a58e3ef.json",
       "iphoneHttpFallback": "docs/evidence/pr585-iphone-http-156c0f8.json",
-      "nativeFractionalChildSizesDpr2": "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz"
+      "nativeFractionalChildSizesDpr2": "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz",
+      "nativeViewBoxTranslationDpr2": "docs/evidence/pr585-static-viewbox-translation-9ecb5fe-raw.tar.gz"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1033,9 +1034,10 @@
         345,
         81
       ],
-      "condition": "Mac Chromium 156 DPR1 的合格静态纯色纵向滚动条保留显式和原生自动最小滑块长度及叠放。外测覆盖原生 20px 与 15px 两种模式。带阴影的轨道仍缺精确透明栅格，滚动条以 8 位预乘先合成透明部件再叠背景时已消除滑块内 45 个差异通道。视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
+      "condition": "Mac Chromium 156 DPR1 的合格静态纯色纵向滚动条保留显式和原生自动最小滑块长度及叠放。外测覆盖原生 20px 与 15px 两种模式。带阴影的静态轨道在局部水平原点可得到原生透明像素。滚动条以 8 位预乘先合成透明部件再叠背景时已消除滑块内 45 个差异通道。生产导出仍需保留滑块定位和覆盖顺序，视口配对及 Mac WebKit 活动滑块仍需原生信号。",
       "nativeShadowLayers": "docs/evidence/pr345-paint-layers-c533f2d-raw.tar.gz",
       "nativeShadowPremultipliedComposition": "docs/evidence/pr345-shadow-composition-3a68a89-raw.tar.gz",
+      "nativeTransparentTrackOrigin": "docs/evidence/pr345-transparent-track-9ecb5fe-raw.tar.gz",
       "nativeShadowOffscreenComparison": "docs/evidence/pr345-shadow-offscreen-a39cf03-raw.tar.gz",
       "explicitMinimumPrivateRasterTrial": "docs/evidence/pr345-explicit-minimum-a20933c-raw.tar.gz",
       "explicitMinimumNativePaint": "docs/evidence/pr345-native-thumb-canvas-a20933c-raw.tar.gz",
@@ -1094,7 +1096,7 @@
       "prs": [
         504
       ],
-      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 静态 PNG 的原尺寸、放大和缩小各有原生对照。缩小覆盖两轴布局网格可精确表达的定位及裁边，包括可精确解析的非零百分比。网格之外的定位、复杂衬层及缺少可测边缘的旧密度仍有边界。",
+      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 静态 PNG 的原尺寸、放大和缩小各有原生对照。缩小覆盖两轴布局网格可精确表达的定位及裁边，包括可精确解析的非零百分比。CSSOM 序列化可能把网格边界两侧的作者值压成同一字符串，仍需能区分实际原生位置的信号。复杂衬层及缺少可测边缘的旧密度也有独立边界。",
       "nativeGridPercentageClips": "docs/evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz",
       "fractionalClipSamplingBoundary": "docs/evidence/pr504-fractional-clip-sample-a20933c-raw.tar.gz",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
@@ -1118,6 +1120,7 @@
       "automaticScaleDownHttp": "docs/evidence/pr504-http-scale-down-dc7ce19.json",
       "staticPNGAlignedOriginFractionalClipDpr2": "docs/evidence/pr504-fractional-clip-680051c-raw.tar.gz",
       "staticPNGFractionalPositionDpr2": "docs/evidence/pr504-both-positions-3a68a89-raw.tar.gz",
+      "objectPositionCSSOMPrecision": "docs/evidence/pr504-object-position-float-9ecb5fe-raw.tar.gz",
       "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json",
       "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json"
     },

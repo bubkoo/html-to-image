@@ -3899,6 +3899,7 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           translatedChild: { readback: desktop },
           translatedChildAtAlignedOrigin: { readback: desktop },
           fractionalChildSize: { readback: desktop },
+          viewBoxTranslation: { readback: desktop },
           textReadback: false,
           mixedReadback: false,
           unchanged: true,
@@ -3908,6 +3909,7 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           expect(result.translatedChild.differentChannels).toBe(0)
           expect(result.translatedChildAtAlignedOrigin.differentChannels).toBe(0)
           expect(result.fractionalChildSize.differentChannels).toBe(0)
+          expect(result.viewBoxTranslation.differentChannels).toBe(0)
         }
         expect(result.fractional).toHaveLength(2)
         result.fractional.forEach(

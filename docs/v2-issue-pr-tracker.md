@@ -1,5 +1,13 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 SVG 内部平移与定位精度
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #585／#427 的 Mac WebKit DPR2 合格静态 SVG 保留单位缩放、布局网格上的 viewBox 内部平移。三个场景在外部图案能力开关、白黑底和 ESM／UMD 共 24 项原生对照归零。旋转、缩放和非网格平移有独立负控。[原生回放](evidence/pr585-static-viewbox-translation-9ecb5fe-raw.tar.gz)
+- #345／#408 的独立局部 SVG 在水平原点还原带阴影轨道的透明像素。只在左侧增加留量会重现已知差异。生产导出仍需把两个部件合在同一图层并保留覆盖顺序。[透明轨道回放](evidence/pr345-transparent-track-9ecb5fe-raw.tar.gz)
+- #504 两组近界像素值和两组百分比值，在 WebKit 的 CSSOM 和 Typed OM 分别读成同一个数，原生位置仍不同。按可读数值导出时，四组向上取值对照归零，向下取值仍有差异，其中一组比旧版多 11 个差异通道。[原生与快照精度回放](evidence/pr504-object-position-float-9ecb5fe-raw.tar.gz)
+
 ## 2026-12-15 图片定位与合成复核
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

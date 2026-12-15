@@ -197,7 +197,10 @@ export function sourceWebKitSVGShapeGrid(
       [bounds.width, bounds.height].every(onGrid) &&
       children.every((element) => {
         const rect = readDOMMethod(element, 'getBoundingClientRect')()
-        const matrix = readDOMMethod(element as SVGSVGElement, 'getScreenCTM')()
+        const svg = element as SVGSVGElement
+        const matrix = readDOMMethod(svg, 'getScreenCTM')()
+        if (matrix?.a !== 1 || matrix.d !== 1 || matrix.b !== 0 || matrix.c !== 0)
+          return false
         const geometry = [
           rect.left - left,
           rect.top - top,
@@ -205,23 +208,36 @@ export function sourceWebKitSVGShapeGrid(
           rect.height,
         ]
         const aligned = geometry.every(onGrid)
-        childrenNeedPrivateViewport ||= !aligned
+        const userX = matrix.e - rect.left
+        const userY = matrix.f - rect.top
+        const translated = !onGrid(userX) || !onGrid(userY)
+        if (translated) {
+          if (!canUsePrivateViewport || ![userX, userY].every(onLayoutGrid))
+            return false
+          // The authored viewBox must account for the entire user-space shift.
+          const viewBox = readDOMProperty(
+            readDOMProperty(svg, 'viewBox'),
+            'baseVal',
+          )
+          if (
+            viewBox.width !== rect.width ||
+            viewBox.height !== rect.height ||
+            viewBox.x !== -userX ||
+            viewBox.y !== -userY
+          )
+            return false
+        }
+        childrenNeedPrivateViewport ||= !aligned || translated
         return (
           rect.left >= bounds.left &&
           rect.top >= bounds.top &&
           rect.right <= bounds.right &&
           rect.bottom <= bounds.bottom &&
-          (aligned || (canUsePrivateViewport && geometry.every(onLayoutGrid))) &&
-          matrix?.a === 1 &&
-          matrix.d === 1 &&
-          matrix.b === 0 &&
-          matrix.c === 0 &&
-          onGrid(matrix.e - rect.left) &&
-          onGrid(matrix.f - rect.top)
+          (aligned || (canUsePrivateViewport && geometry.every(onLayoutGrid)))
         )
       })
     if (!valid) return undefined
-    // The private viewport preserves fractional child positions and sizes.
+    // The private viewport preserves fractional child geometry.
     return childrenNeedPrivateViewport
       ? { x, y, svgShapeViewport: true }
       : { x, y }
