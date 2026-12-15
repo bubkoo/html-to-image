@@ -11,6 +11,7 @@ import {
   canScaleSnapshot,
   hasRoundedSolidFills,
   safeDensityRules,
+  denseAutoImage,
 } from './snapshot-density.js'
 import {
   supportedSafari272,
@@ -527,6 +528,7 @@ export function prepareRasterSnapshot(
 ) {
   let rasterSource = source
   let denseSource: string | undefined
+  let denseImageSmoothingQuality: 'high' | undefined
   let denseCrop: EmbeddedImagePhase | undefined
   let appliedVideoViewport: typeof videoViewport
   let normalizeRaster = false
@@ -719,7 +721,26 @@ export function prepareRasterSnapshot(
     svg.children.length === 1
   ) {
     const contents = viewportContents(svg, width, height)
-    if (
+    const autoImage =
+      embeddedImagePhase?.alignedAutoImage && nativeRatio === 2
+        ? (contents?.root.firstElementChild as HTMLImageElement | null)
+        : null
+    const automatic =
+      contents &&
+      autoImage &&
+      coversViewport(contents.root, width, height, true) &&
+      denseAutoImage(contents.root, autoImage, nativeRatio)
+    if (contents && autoImage && automatic) {
+      // Decode the frozen resource on the source device grid. The dense
+      // path reads it through the CPU surface. Downsampling also needs
+      // WebKit's higher interpolation quality on that drawing context.
+      autoImage.setAttribute(
+        'srcset',
+        automatic.srcset.replace(/;base64,/i, ';hti-device-grid=1;base64,'),
+      )
+      denseSource = scaleViewport(svg, contents.foreign, contents.root)
+      if (automatic.downsample) denseImageSmoothingQuality = 'high'
+    } else if (
       contents &&
       canScaleEmbeddedImage(contents.root) &&
       opaqueColor(contents.root.style.backgroundColor) &&
@@ -834,6 +855,7 @@ export function prepareRasterSnapshot(
     ...(appliedVideoViewport ? { videoViewport: appliedVideoViewport } : {}),
     ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
+    ...(denseImageSmoothingQuality ? { denseImageSmoothingQuality } : {}),
     ...(denseCrop ? { denseCrop } : {}),
     ...(pictureLayer ? { pictureLayer } : {}),
   }

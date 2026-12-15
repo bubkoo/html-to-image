@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 图片采样与定位判定
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- 在设备像素对齐的固定盒内，#504 的静态 `sizes=auto`／`object-fit:none` PNG 在 Mac WebKit 27.2 DPR2 按原生采样绘制。原尺寸和放大的 20 项原生对照归零，覆盖定位、裁切、半透明衬底和 HTTP 响应更新。左上完整图像的缩小另用软件 Canvas 的高质量滤波，两个倍率、两种纹理的 8 项原生对照也归零。旧构建 ESM／UMD 在放大和缩小用例分别各差 5,030 和 4,326 个通道。公开 SVG 和按原策略重取的 HTTP 请求已复验。带偏移或裁切的缩小、非设备网格仍保留原路径。[放大对照](evidence/pr504-native-upscale-92e8dc4-raw.tar.gz) · [缩小对照](evidence/pr504-native-downsample-92e8dc4-raw.tar.gz)
+- #451 的真实 iPhone Safari 27.2 DPR3 分数元素盒对照将背景、采样和媒体裁切分别复演。方角测试图的 649,119 个差异通道归零，第二段纹理视频仍差 605 个通道。两次不同序列的同一目标盒原生读数差 1,797 个通道。同一会话仅切换前一布局的三次对照均一致，仍需可预测采样和裁切的状态。[真机像素与同会话对照](evidence/pr451-iphone-fractional-phase-92e8dc4-raw.tar.gz)
+- #659 在 `8875ad2` 上复验了三个引擎的树外 fixed 回调。原生 setter 写回同值时，克隆定位声明和变更记录与只改颜色一致。建议回调先读到原坐标，完成后以有效定位声明为准。声明相同走原点换算，改变坐标或锚点时保留回调声明。此规则待确认。[三引擎回调对照](evidence/root659-fixed-hook-native-setter-8875ad2-raw.tar.gz)
+
 ## 2026-12-15 Blob 图案的原生回退
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

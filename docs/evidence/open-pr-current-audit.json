@@ -1048,10 +1048,11 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "真机已复验混合 inset、显式作者覆盖和原书写方向。树外 fixed 在提前归位时会改变回调读值，延后归位时会覆盖显式写回的同值。保存的原生 setter 可绕过实例级拦截。该场景仍需可观察的作者写入信号。",
+      "condition": "真机已复验混合 inset、显式作者覆盖和原书写方向。树外 fixed 在提前归位时会改变回调读值。三个引擎均无法从最终 CSS 或变更记录区分纯颜色回调与原生 setter 同值写入。建议按回调后的有效定位声明判断是否换算原点，待确认。",
       "mixedInsetsIPhone": "docs/evidence/root659-iphone-insets-3997a85.json",
       "fixedNodeHookAmbiguity": "docs/evidence/root659-fixed-node-hook-7ad1a35.json",
       "fixedNodeHookNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-4f00455.json",
+      "fixedNodeHookCurrentNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-8875ad2-raw.tar.gz",
       "retainedLogicalCloneHooks": "docs/evidence/root659-logical-clone-hooks-66b65d4.json",
       "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
       "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
@@ -1067,8 +1068,10 @@
       "prs": [
         504
       ],
-      "condition": "固定盒的选图、符合条件的同源 HTTP 位图旧分数密度和部分采样已验证。用原生图案卷回和透明边界区分了相同公开整数尺寸的 PNG 与不可读 SVG。缺少可测边缘的旧密度及分数纹理、复杂衬层仍需可读取的合成依据。",
+      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 在对齐设备网格的静态 PNG 上，原尺寸、放大及左上完整图像的缩小均与原生一致。带偏移或裁切的缩小、非设备网格、复杂衬层及缺少可测边缘的旧密度仍待验证。",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
+      "httpAutoNoneNativeUpscale": "docs/evidence/pr504-native-upscale-92e8dc4-raw.tar.gz",
+      "httpAutoNoneNativeDownsample": "docs/evidence/pr504-native-downsample-92e8dc4-raw.tar.gz",
       "historicalDensitySignals": "docs/evidence/pr504-density-signals-423da13-raw.tar.gz",
       "clippedAndFractionalPictureLayer": "docs/evidence/pr504-backdrop-clips-fractional-02efbdd.json",
       "automaticNoneIntrinsicDensity": "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json",
@@ -1112,8 +1115,9 @@
       "prs": [
         451
       ],
-      "condition": "真实 iPhone 已验收无海报纯音频 URL，并补齐 Safari 27.2 DPR3 整数元素盒的缩放、裁切、圆角和普通流彩色帧。Mac WebKit DPR1 方角整数盒也已对齐。分数元素盒、其他合成和播放状态仍需独立证据，海报需要可读的原生可见状态。",
+      "condition": "真实 iPhone 已验收无海报纯音频 URL，并补齐 Safari 27.2 DPR3 整数元素盒的缩放、裁切、圆角和普通流彩色帧。Mac WebKit DPR1 方角整数盒也已对齐。分数盒已将差异缩小至依内容变化的采样和边缘裁切，同一会话仅切换前一布局未复现跨序列读数差异。海报需要可读的原生可见状态。",
       "iphoneDpr3IntrinsicReadback": "docs/evidence/pr451-iphone-readback-b116cb8-raw.tar.gz",
+      "iphoneFractionalPhase": "docs/evidence/pr451-iphone-fractional-phase-92e8dc4-raw.tar.gz",
       "nativeDpr1VideoFit": "docs/evidence/pr451-video-fit-ebd46d0-raw.tar.gz",
       "nativeIntegerCrop": "docs/evidence/pr451-native-integer-crop-c43cdc2-raw.tar.gz",
       "sameFrameCanvasReadback": "docs/evidence/pr451-frame-copy-f3363b4-raw.tar.gz",

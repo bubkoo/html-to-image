@@ -176,6 +176,70 @@ test('only an aligned, isolated picture qualifies for the original SVG readback'
   }
 })
 
+test('dense auto image readback needs aligned geometry and frozen opaque PNG bytes', async () => {
+  const imagesURL = '/test/browser/fixtures/auto-none-http-images.mjs'
+  const { httpAutoNonePngs } = await import(/* @vite-ignore */ imagesURL)
+  const source = httpAutoNonePngs.texture
+  const markup =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 48 64">' +
+    '<foreignObject width="100%" height="100%" x="0" y="0">' +
+    '<div xmlns="http://www.w3.org/1999/xhtml" style="display:block;position:static;width:48px;height:64px;background-color:rgba(10,55,20,.5)">' +
+    '<img style="display:block;position:static;width:21.125px;height:17.5px;contain:size;object-fit:none;object-position:3px 25%" srcset="' +
+    source +
+    ' 1.94x"/></div></foreignObject></svg>'
+  const mocks = [
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(safari),
+    vi.spyOn(navigator, 'vendor', 'get').mockReturnValue(vendor),
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel'),
+    vi.spyOn(CSS, 'supports').mockReturnValue(false),
+  ]
+  const aligned = { x: 0, y: 0, alignedAutoImage: true as const }
+  const prepare = (text: string, phase: typeof aligned | null = aligned) =>
+    prepareRasterSnapshot(
+      'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text),
+      48,
+      64,
+      2,
+      48,
+      64,
+      2,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      phase ?? undefined,
+    )
+
+  try {
+    const result = prepare(markup)
+    expect(result.denseSource && decodeURIComponent(result.denseSource)).toContain(
+      ';hti-device-grid=1;base64,',
+    )
+    expect(result.source).toBe(
+      'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup),
+    )
+    expect(result.opaque).toBe(false)
+    expect(prepare(markup, null).denseSource).toBeUndefined()
+    expect(result.denseImageSmoothingQuality).toBeUndefined()
+    const smaller = markup.replace('1.94x', '2.01x')
+    const unclipped = smaller.replace('height:17.5px', 'height:24px')
+    const atOrigin = unclipped.replace('3px 25%', '0px 0px')
+    expect(prepare(atOrigin).denseImageSmoothingQuality).toBe('high')
+    expect(prepare(unclipped).denseSource).toBeUndefined()
+    expect(
+      prepare(smaller.replace('3px 25%', '0px 0px')).denseSource,
+    ).toBeUndefined()
+    expect(
+      prepare(markup.replace(source, pictureBitmap())).denseSource,
+    ).toBeUndefined()
+    expect(
+      prepare(markup.replace('contain:size', 'contain:layout')).denseSource,
+    ).toBeUndefined()
+  } finally {
+    mocks.forEach((mock) => mock.mockRestore())
+  }
+})
+
 test('the source phase measures picture layers in an aligned top-level page', async () => {
   type Fixture = {
     createStackedPictureScene(mode: string): Promise<{
@@ -267,6 +331,29 @@ test('the source phase measures picture layers in an aligned top-level page', as
       },
     })
     expect(phase(3)).toBeUndefined()
+
+    const autoRoot = page.document.createElement('div')
+    autoRoot.style.cssText =
+      'position:absolute;left:0.5px;top:1.5px;width:48px;height:64px'
+    const autoImage = page.document.createElement('img')
+    autoImage.style.cssText = 'display:block;width:21px;height:60px'
+    autoImage.loading = 'lazy'
+    autoImage.sizes = 'auto, 1px'
+    autoImage.src = pictureBitmap()
+    autoRoot.append(autoImage)
+    page.document.body.append(autoRoot)
+    await autoImage.decode()
+    expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toEqual({
+      x: 0,
+      y: 0,
+      alignedAutoImage: true,
+    })
+    autoImage.style.marginLeft = '1px'
+    expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toBeUndefined()
+    autoImage.style.marginLeft = ''
+    autoRoot.style.left = '0.25px'
+    expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toBeUndefined()
+    autoRoot.remove()
 
     root.style.left = '0.25px'
     expect(root.getBoundingClientRect().left).toBe(0.25)

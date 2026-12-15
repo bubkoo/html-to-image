@@ -386,6 +386,11 @@ function fromSnapshot(
             prepared.readFrequently ||
               (!prepared.opaque && rasterSource === prepared.denseSource),
           )
+          if (
+            rasterSource === prepared.denseSource &&
+            prepared.denseImageSmoothingQuality
+          )
+            ctx.imageSmoothingQuality = prepared.denseImageSmoothingQuality
           if (options.backgroundColor) {
             ctx.fillStyle = options.backgroundColor
             ctx.fillRect(

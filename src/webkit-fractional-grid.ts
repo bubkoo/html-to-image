@@ -72,6 +72,7 @@ export interface EmbeddedImagePhase {
   x: number
   y: number
   alignedPicture?: { width: number; height: number }
+  alignedAutoImage?: true
   pictureLayer?: PictureLayerWitness
 }
 
@@ -170,6 +171,18 @@ export function sourceWebKitImagePhase(
   try {
     const name = elementProperty(image, 'localName')
     const picture = name === 'picture'
+    const child =
+      ratio === 2 &&
+      name === 'div' &&
+      readDOMProperty(image, 'childElementCount') === 1
+        ? (readDOMProperty(image, 'firstElementChild') as HTMLImageElement)
+        : undefined
+    const autoImage =
+      child &&
+      elementProperty(child, 'localName') === 'img' &&
+      readDOMProperty(child, 'complete') &&
+      readDOMProperty(child, 'loading') === 'lazy' &&
+      /^\s*auto(?:\s*,|\s*$)/i.test(readDOMProperty(child, 'sizes'))
     const layer =
       ratio === 2 &&
       name === 'div' &&
@@ -177,7 +190,7 @@ export function sourceWebKitImagePhase(
     if (
       (ratio !== 2 && ratio !== 3) ||
       ![width, height].every((size) => size > 0 && Number.isInteger(size)) ||
-      (name !== 'img' && !picture && !layer) ||
+      (name !== 'img' && !picture && !layer && !autoImage) ||
       !navigator.platform.startsWith('Mac') ||
       CSS.supports('-webkit-touch-callout', 'none') ||
       nodeRoot(image) !== document ||
@@ -219,7 +232,20 @@ export function sourceWebKitImagePhase(
     const x = (rect.left * ratio) % 1
     const y = (rect.top * ratio) % 1
     const aligned = x === 0 && y === 0
-    if (picture || layer ? !aligned : aligned) return
+    if (picture || layer || autoImage ? !aligned : aligned) return
+
+    if (autoImage && child) {
+      const childRect = readDOMMethod(child, 'getBoundingClientRect')()
+      if (
+        childRect.left === rect.left &&
+        childRect.top === rect.top &&
+        childRect.right <= rect.right &&
+        childRect.bottom <= rect.bottom &&
+        hasUntransformedAncestors(image, true)
+      )
+        return { x, y, alignedAutoImage: true }
+      return
+    }
 
     if (layer) {
       if (document.fullscreenElement || !hasUntransformedAncestors(image, true))

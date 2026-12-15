@@ -1827,6 +1827,23 @@ test.describe('Automatic image sizing at DPR2', () => {
       )
       results.forEach(({ mode, width, result }) => {
         const selected = desktop && width
+        const texture = mode.startsWith('http-texture')
+        const reload = mode.endsWith('-reload')
+        const nativeVariant = [
+          'http-narrow',
+          'http-transparent',
+          'http-svg',
+          'http-tall',
+        ].includes(mode)
+          ? mode.slice(5)
+          : texture
+            ? 'texture'
+            : 'solid'
+        const captureVariant = reload
+          ? texture
+            ? 'textureChanged'
+            : 'changed'
+          : nativeVariant
         expect(result, mode).toEqual({
           selected: selected
             ? 'chosen'
@@ -1834,30 +1851,15 @@ test.describe('Automatic image sizing at DPR2', () => {
               ? 'author'
               : 'fallback',
           density: selected ? 41 / width : undefined,
-          nativeDifferentChannels:
-            selected && mode !== 'http-reload' ? 0 : undefined,
+          nativeDifferentChannels: selected && !reload ? 0 : undefined,
           sourceUnchanged: true,
           ...(mode.startsWith('http-') && {
             requests: {
               native:
                 mode === 'http-resized'
                   ? expect.arrayContaining([['solid', true]])
-                  : [
-                      [
-                        [
-                          'http-narrow',
-                          'http-transparent',
-                          'http-svg',
-                          'http-tall',
-                        ].includes(mode)
-                          ? mode.slice(5)
-                          : 'solid',
-                        true,
-                      ],
-                    ],
-              capture: selected
-                ? [[mode === 'http-reload' ? 'changed' : 'solid', true]]
-                : [],
+                  : [[nativeVariant, true]],
+              capture: selected ? [[captureVariant, true]] : [],
             },
           }),
         })

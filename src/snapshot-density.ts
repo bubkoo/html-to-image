@@ -139,17 +139,21 @@ function hasStableRasterGeometry(
   rulesSafe: boolean,
   transparent: boolean,
   requireFractionalGeometry: boolean,
-  videoFrame?: HTMLImageElement,
-  allowRoundedVideo = false,
+  embeddedImage?: {
+    node: HTMLImageElement
+    rounded?: boolean
+    sizeContainment?: boolean
+  },
   allowStaticRoot = false,
 ) {
+  const bitmap = embeddedImage?.node
   const rootImage = root.localName === 'img'
   if (
     !rulesSafe ||
     (!rootImage &&
       root.style.position !== 'absolute' &&
       !(allowStaticRoot && root.style.position === 'static') &&
-      !((transparent || videoFrame) && root.style.position === 'relative'))
+      !((transparent || bitmap) && root.style.position === 'relative'))
   )
     return false
   let fractionalGeometry = false
@@ -182,7 +186,7 @@ function hasStableRasterGeometry(
       Array.from(style).includes('all') ||
       responsive.test(node.getAttribute('style') || '') ||
       (!image &&
-        node !== videoFrame &&
+        node !== bitmap &&
         ![
           'div',
           'span',
@@ -216,7 +220,10 @@ function hasStableRasterGeometry(
       !initial(value('position-area'), 'none') ||
       !initial(value('will-change'), 'auto') ||
       (!initial(value('contain'), 'none') &&
-        !(image && value('contain') === 'size')) ||
+        !(
+          (image || (node === bitmap && embeddedImage?.sizeContainment)) &&
+          value('contain') === 'size'
+        )) ||
       !initial(value('container-type'), 'normal') ||
       !initial(value('transform-style'), 'flat') ||
       !initial(value('visibility'), 'visible') ||
@@ -259,7 +266,7 @@ function hasStableRasterGeometry(
             !/^(?:0(?:px|%)?\s*)*$/.test(value(name)) &&
             !(
               transparent &&
-              (node !== videoFrame || allowRoundedVideo) &&
+              (node !== bitmap || embeddedImage?.rounded) &&
               index > 0 &&
               radiusPixels.test(value(name))
             )) ||
@@ -344,7 +351,13 @@ export function canScaleSnapshot(
   transparent = false,
   videoFrame?: HTMLImageElement,
 ) {
-  return hasStableRasterGeometry(root, rulesSafe, transparent, true, videoFrame)
+  return hasStableRasterGeometry(
+    root,
+    rulesSafe,
+    transparent,
+    true,
+    videoFrame && { node: videoFrame },
+  )
 }
 
 export function canReframeVideoSnapshot(
@@ -357,8 +370,7 @@ export function canReframeVideoSnapshot(
     true,
     true,
     false,
-    videoFrame,
-    true,
+    { node: videoFrame, rounded: true },
     allowStaticRoot,
   )
 }
@@ -479,6 +491,76 @@ export function canReadbackPictureBitmap(
     const offset = match[2] === '%' ? (number / 100) * free : number * ratio
     return Number.isInteger(offset / positionStep) && offset <= free
   })
+}
+
+export function denseAutoImage(
+  root: HTMLElement,
+  image: HTMLImageElement,
+  ratio: number,
+) {
+  const srcset = image.getAttribute('srcset')
+  if (!srcset) return
+  const png = /^(data:image\/png;base64,[A-Za-z0-9+/=]+) ([\d.eE+-]+)x$/.exec(srcset)
+  const density = Number(png?.[2])
+  const { style } = image
+  if (
+    !png ||
+    !(density > 0 && Number.isFinite(density)) ||
+    root.localName !== 'div' ||
+    root.childNodes.length !== 1 ||
+    image.localName !== 'img' ||
+    image.namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
+    image.hasAttribute('src') ||
+    image.hasAttribute('hidden') ||
+    image.hasAttribute('popover') ||
+    image.childNodes.length ||
+    style.display !== 'block' ||
+    style.position !== 'static' ||
+    style.objectFit !== 'none' ||
+    !/^-?\d+(?:\.\d+)?(?:px|%) -?\d+(?:\.\d+)?(?:px|%)$/.test(
+      style.objectPosition,
+    ) ||
+    !initial(style.getPropertyValue('object-view-box'), 'none') ||
+    !initial(style.imageRendering, 'auto') ||
+    !initial(style.outlineStyle, 'none') ||
+    !initial(root.style.outlineStyle, 'none') ||
+    !initial(root.style.backgroundImage, 'none') ||
+    !initial(style.backgroundImage, 'none') ||
+    !hasStableRasterGeometry(
+      root,
+      true,
+      true,
+      false,
+      { node: image, sizeContainment: true },
+      true,
+    )
+  )
+    return undefined
+
+  const size = staticPngSize(png[1], true)
+  if (!size) return undefined
+  const width = size.width / density
+  const height = size.height / density
+  const downsample = density > ratio
+  // The high-quality downsample is measured for a whole, top-left image.
+  // Keep the ordinary private path for author offsets or clipping.
+  if (
+    downsample &&
+    (style.objectPosition !== '0px 0px' ||
+      width > parseFloat(style.width) ||
+      height > parseFloat(style.height))
+  )
+    return undefined
+  const deviceWidth = Math.ceil(width * ratio)
+  const deviceHeight = Math.ceil(height * ratio)
+  if (
+    deviceWidth > 0 &&
+    deviceHeight > 0 &&
+    deviceWidth <= 2048 &&
+    deviceHeight <= 2048 &&
+    deviceWidth * deviceHeight <= 1024 * 1024
+  )
+    return { srcset, downsample }
 }
 
 export function canScaleEmbeddedImage(root: HTMLElement) {

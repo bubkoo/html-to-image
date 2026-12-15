@@ -256,6 +256,11 @@ export const autoNoneCases = [
   { mode: 'http-tall' },
   { mode: 'http-svg' },
   { mode: 'http-reload', width: 20.125 },
+  { mode: 'http-texture', width: 20.875 },
+  { mode: 'http-texture-reload', width: 20.875 },
+  { mode: 'http-texture-down', width: 20.125 },
+  { mode: 'http-texture-down-strong', width: 15.625 },
+  { mode: 'http-texture-down-reload', width: 20.125 },
 ]
 
 export async function checkAutoNone(
@@ -264,12 +269,15 @@ export async function checkAutoNone(
   readNative,
   { resources } = {},
 ) {
-  const request = mode.startsWith('http-') && mode.slice(5)
+  const texture = mode.startsWith('http-texture')
+  const request = texture ? 'texture' : mode.startsWith('http-') && mode.slice(5)
   const session = request ? await createResourceFixture() : undefined
-  const reload = mode === 'http-reload'
-  const chosen = reload
-    ? httpAutoNonePngs.changed
-    : autoNonePngs[mode] || autoNonePngs.solid
+  const reload = mode.endsWith('-reload')
+  const chosen = texture
+    ? httpAutoNonePngs[reload ? 'textureChanged' : 'texture']
+    : reload
+      ? httpAutoNonePngs.changed
+      : autoNonePngs[mode] || autoNonePngs.solid
   const url = session
     ? new URL(session.base + 'auto-none-image?variant=' + request, location.href)
         .href
@@ -281,7 +289,12 @@ export async function checkAutoNone(
   root.style.cssText =
     'position:relative;width:48px;height:64px;background-color:white'
   const image = document.createElement('img')
-  const slot = mode === 'wide' || mode === 'tall' ? 20.875 : 20.125
+  const slot =
+    mode === 'http-texture-down-strong'
+      ? 15.625
+      : mode === 'wide' || mode === 'tall' || (texture && !mode.includes('-down'))
+        ? 20.875
+        : 20.125
   image.style.cssText = `display:block;width:${slot}px;height:60px;object-fit:none;object-position:0px 0px`
   image.loading = 'lazy'
   image.sizes = 'auto, 1px'
@@ -329,7 +342,7 @@ export async function checkAutoNone(
       const context = canvas.getContext('2d')
       context.drawImage(screenshot, 0, 0)
       native = context.getImageData(0, 0, canvas.width, canvas.height)
-      if (native.data.slice(0, 4).join(',') !== '20,84,213,255')
+      if (!texture && native.data.slice(0, 4).join(',') !== '20,84,213,255')
         throw new Error(
           'Expected the decoded blue image in the native screenshot',
         )

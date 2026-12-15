@@ -136,15 +136,17 @@ export function resourcePolicyServer(root) {
     }
     if (action === 'auto-none-image') {
       const requested = url.searchParams.get('variant')
+      const nativeVariant = ['narrow', 'transparent', 'svg', 'tall', 'texture'].includes(
+        requested,
+      )
+        ? requested
+        : 'solid'
       const variant =
-        requested === 'narrow' ||
-        requested === 'transparent' ||
-        requested === 'svg' ||
-        requested === 'tall'
-          ? requested
-          : session.color === 'green'
+        session.color === 'green' && nativeVariant === 'texture'
+          ? 'textureChanged'
+          : session.color === 'green' && nativeVariant === 'solid'
             ? 'changed'
-            : 'solid'
+            : nativeVariant
       const credential = (request.headers.cookie || '')
         .split(';')
         .some((value) => value.trim() === `hti_policy=${id}`)
