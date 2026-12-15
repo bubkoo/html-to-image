@@ -5,7 +5,7 @@
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
 
 - #585／#427 的 Mac WebKit DPR2 合格整点父视口保留独立子平移。外部图案能力开关、白黑底及两种构建的八组原生对照均归零。[前后对照](evidence/pr585-zero-phase-svg-viewport-7f42173-raw.tar.gz)
-- #345 的模拟平台回归现验证真实指针在滑块内外时的两条路径。Mac 原生像素用例独立运行。[Linux 失败摘录与本地覆盖](evidence/pr345-linux-pointer-7f42173-raw.tar.gz)
+- #345 的模拟平台回归显式控制指针，已通过 Linux 覆盖率测试。新增行为对照覆盖作者样式不适用、样式表不可读和私有画布失败时的回退。[指针与 Linux 记录](evidence/pr345-linux-pointer-7f42173-raw.tar.gz) · [回退用例](evidence/pr345-renderer-fallback-coverage-e56ca2a-raw.tar.gz)
 
 ## 2026-12-15 分数视口中的 SVG 子平移
 

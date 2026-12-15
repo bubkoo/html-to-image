@@ -78,6 +78,8 @@ test.skipIf(server.browser !== 'chromium')(
     parking.style.cssText =
       'position:fixed;right:0;bottom:0;width:8px;height:8px;z-index:2147483647'
     document.body.append(parking)
+    const authored = document.createElement('style')
+    document.head.append(authored)
     scene.panel.dataset.testid = 'chromium-thumb-pointer-panel'
     const outside = page.getByTestId('chromium-thumb-pointer-parking')
     // Run the bitmap contract on CI's Chromium without asking Linux to match
@@ -115,6 +117,8 @@ test.skipIf(server.browser !== 'chromium')(
       // The Linux runner can start with its pointer over the origin.
       await outside.hover()
       expect(scene.panel.matches(':hover, :active')).toBe(false)
+      authored.textContent =
+        '#another-scrollport::-webkit-scrollbar-thumb{box-shadow:inset 0 0 4px black}'
       const privateSvg = await render()
       const thumbnail = privateSvg.match(
         /data:image\/png;base64,[A-Za-z0-9+/=]+/,
@@ -131,10 +135,55 @@ test.skipIf(server.browser !== 'chromium')(
 
       scene.setup({ minimum: 18.75, scroll: 870, state: true })
       expect(await render()).not.toContain('data:image/png;')
+
+      scene.setup()
+      const selector = `#${scene.panel.id}::-webkit-scrollbar`
+      scene.panel.classList.add('123')
+      await [
+        `@media all{${selector}-thumb{background:blue}}`,
+        `#${scene.panel.id}.${CSS.escape('123')}::-webkit-scrollbar-thumb{background:blue}`,
+        `${selector}-thumb{background:blue!important}`,
+        `${selector}-track{background-image:linear-gradient(white, grey)}`,
+      ].reduce(async (previous, rule) => {
+        await previous
+        authored.textContent = rule
+        expect(await render(), rule).not.toContain('data:image/png;')
+      }, Promise.resolve())
+      authored.textContent = ''
+
+      const rules = vi
+        .spyOn(authored.sheet!, 'cssRules', 'get')
+        .mockImplementation(() => {
+          throw new DOMException('Unreadable stylesheet', 'SecurityError')
+        })
+      try {
+        expect(await render()).not.toContain('data:image/png;')
+        expect(rules).toHaveBeenCalled()
+      } finally {
+        rules.mockRestore()
+        authored.remove()
+      }
+
+      scene.setup()
+      const curve = vi
+        .spyOn(CanvasRenderingContext2D.prototype, 'roundRect')
+        .mockImplementationOnce(() => {
+          throw new DOMException(
+            'Private canvas drawing failed',
+            'InvalidStateError',
+          )
+        })
+      try {
+        expect(await render()).not.toContain('data:image/png;')
+        expect(curve).toHaveBeenCalledExactlyOnceWith(0, 0, 20, 18, 9)
+      } finally {
+        curve.mockRestore()
+      }
     } finally {
       input.mockRestore()
       platform.mockRestore()
       renderer.dispose()
+      authored.remove()
       parking.remove()
       scene.remove()
     }
