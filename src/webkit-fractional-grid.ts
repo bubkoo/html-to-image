@@ -77,6 +77,15 @@ export interface EmbeddedImagePhase {
   pictureLayer?: PictureLayerWitness
 }
 
+function hasLocalTransform(value: (name: string) => string) {
+  return (
+    ['transform', 'translate', 'scale', 'rotate', 'perspective', 'offset-path'].some(
+      (name) => !['', 'none'].includes(value(name)),
+    ) ||
+    !['', '1', 'normal'].includes(value('zoom'))
+  )
+}
+
 function hasUntransformedAncestors(node: HTMLElement, picture: boolean) {
   const getStyle = readDOMMethod(window, 'getComputedStyle')
   const scrollingRoot = document.scrollingElement
@@ -91,15 +100,7 @@ function hasUntransformedAncestors(node: HTMLElement, picture: boolean) {
       elementProperty(ancestor, 'assignedSlot') ||
       elementProperty(ancestor, 'namespaceURI') !==
         'http://www.w3.org/1999/xhtml' ||
-      [
-        'transform',
-        'translate',
-        'scale',
-        'rotate',
-        'perspective',
-        'offset-path',
-      ].some((name) => !['', 'none'].includes(value(name))) ||
-      !['', '1', 'normal'].includes(value('zoom')) ||
+      hasLocalTransform(value) ||
       (picture &&
         (!['', '1'].includes(value('opacity')) ||
           !['', 'normal'].includes(value('mix-blend-mode')) ||
@@ -199,7 +200,12 @@ export function sourceWebKitSVGShapeGrid(
         const rect = readDOMMethod(element, 'getBoundingClientRect')()
         const svg = element as SVGSVGElement
         const matrix = readDOMMethod(svg, 'getScreenCTM')()
-        if (matrix?.a !== 1 || matrix.d !== 1 || matrix.b !== 0 || matrix.c !== 0)
+        if (
+          !matrix ||
+          !(matrix.a > 0 && matrix.d > 0) ||
+          matrix.b !== 0 ||
+          matrix.c !== 0
+        )
           return false
         const geometry = [
           rect.left - left,
@@ -208,26 +214,37 @@ export function sourceWebKitSVGShapeGrid(
           rect.height,
         ]
         const aligned = geometry.every(onGrid)
-        const userX = matrix.e - rect.left
-        const userY = matrix.f - rect.top
-        const translated = !onGrid(userX) || !onGrid(userY)
-        if (translated) {
-          if (!canUsePrivateViewport || ![userX, userY].every(onLayoutGrid))
-            return false
-          // The authored viewBox must account for the entire user-space shift.
+        const scaled = matrix.a !== 1 || matrix.d !== 1
+        const needsViewBox =
+          scaled || !onGrid(matrix.e - rect.left) || !onGrid(matrix.f - rect.top)
+        if (needsViewBox) {
+          if (!canUsePrivateViewport) return false
           const viewBox = readDOMProperty(
             readDOMProperty(svg, 'viewBox'),
             'baseVal',
           )
+          // Retain only the measured mapping specified by the authored viewBox.
           if (
-            viewBox.width !== rect.width ||
-            viewBox.height !== rect.height ||
-            viewBox.x !== -userX ||
-            viewBox.y !== -userY
+            !(viewBox.width > 0 && viewBox.height > 0) ||
+            ![viewBox.x, viewBox.y, viewBox.width, viewBox.height].every(
+              onLayoutGrid,
+            ) ||
+            matrix.a !== rect.width / viewBox.width ||
+            matrix.d !== rect.height / viewBox.height ||
+            matrix.e !== rect.left - viewBox.x * matrix.a ||
+            matrix.f !== rect.top - viewBox.y * matrix.d
           )
             return false
+          if (scaled) {
+            const style = readDOMMethod(window, 'getComputedStyle')(svg)
+            if (
+              readDOMMethod(svg, 'hasAttribute')('transform') ||
+              hasLocalTransform(readDOMMethod(style, 'getPropertyValue'))
+            )
+              return false
+          }
         }
-        childrenNeedPrivateViewport ||= !aligned || translated
+        childrenNeedPrivateViewport ||= !aligned || needsViewBox
         return (
           rect.left >= bounds.left &&
           rect.top >= bounds.top &&

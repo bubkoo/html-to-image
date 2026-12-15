@@ -202,6 +202,10 @@ export async function checkSVGPatternShapePixels(api, readNative) {
     svg.setAttribute('width', '80')
     svg.setAttribute('viewBox', '0.125 0 80 20')
     const viewBoxTranslation = await compareChild()
+    svg.setAttribute('viewBox', '0.125 0 81 20')
+    svg.setAttribute('preserveAspectRatio', 'none')
+    const viewBoxScale = await compareChild()
+    svg.removeAttribute('preserveAspectRatio')
     svg.removeAttribute('viewBox')
     root.append(document.createTextNode('Visible text'))
     const textStart = readbacks.length
@@ -229,6 +233,7 @@ export async function checkSVGPatternShapePixels(api, readNative) {
       translatedChildAtAlignedOrigin,
       fractionalChildSize,
       viewBoxTranslation,
+      viewBoxScale,
       textReadback,
       mixedReadback,
       unchanged,

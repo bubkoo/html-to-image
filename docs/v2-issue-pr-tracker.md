@@ -1,5 +1,11 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-16 WebKit 静态 SVG 缩放
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #585／#427 在 Mac WebKit 27.2 DPR2 保留合格静态 SVG 的非单位 `viewBox` 映射。横向缩小、均匀放大、纵向缩小并触及裁边，在外部图案能力开关、白黑底和 ESM／UMD 的 24 组原生对照均归零。带留边、旋转、非布局网格位移及 CSS 缩放的 16 组负控保持原像素。[前后像素和回放](evidence/pr585-static-viewbox-scale-48fbfb3-raw.tar.gz)
+
 ## 2026-12-15 滚动条内阴影与回收复核
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

@@ -33,7 +33,7 @@
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
         "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz"
       ],
-      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 的整点和分数父视口均可保留布局网格内的独立子平移、分数宽高和单位缩放 viewBox 的起点。动态实例、文件样式组合、SVG 内部非网格坐标和 iPhone 分数起点仍缺等价的原生绘制依据。",
+      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 的整点和分数父视口可保留布局网格内的独立子平移、分数宽高和可由显式 viewBox 精确解释的正轴缩放。动态实例、文件样式组合、带留边或非网格坐标的映射、CSS 变换和 iPhone 分数起点仍缺等价的原生绘制依据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -488,7 +488,7 @@
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
         "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz"
       ],
-      "remainingBoundary": "桌面静态引用、片段解码、指针时序和合格 Mac 的布局网格子宽高已有原生对照。真实 iPhone 已复验合格同源 HTTP(S) 和 Blob 静态图案。Firefox 原实例的历史绘制、动态文件样式和未覆盖的子相位组合仍需可读取的绘制依据。",
+      "remainingBoundary": "桌面静态引用、片段解码、指针时序和合格 Mac 的布局网格子宽高及 viewBox 正轴缩放已有原生对照。真实 iPhone 已复验合格同源 HTTP(S) 和 Blob 静态图案。Firefox 原实例的历史绘制、动态文件样式和未覆盖的子相位组合仍需可读取的绘制依据。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -985,7 +985,7 @@
         585,
         427
       ],
-      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格整点和分数父视口保留布局网格内的独立子平移、分数宽高和单位缩放 viewBox 的起点。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。SVG 内部非网格坐标及非单位变换、iPhone 分数起点、样式表及动态实例仍有边界。",
+      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格整点和分数父视口保留布局网格内的独立子平移、分数宽高和可由显式 viewBox 精确解释的正轴缩放。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。带留边的映射、非网格坐标、CSS 变换、iPhone 分数起点、样式表及动态实例仍有边界。",
       "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
       "nativeIndependentChildPositionDpr2": "docs/evidence/pr585-independent-child-phase-4e33649-raw.tar.gz",
       "nativeIndependentChildrenAtAlignedOriginDpr2": "docs/evidence/pr585-zero-phase-svg-viewport-7f42173-raw.tar.gz",
@@ -1021,7 +1021,8 @@
       "externalStyleProbeReadiness": "docs/evidence/pr585-svg-style-probe-readiness-a58e3ef.json",
       "iphoneHttpFallback": "docs/evidence/pr585-iphone-http-156c0f8.json",
       "nativeFractionalChildSizesDpr2": "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz",
-      "nativeViewBoxTranslationDpr2": "docs/evidence/pr585-static-viewbox-translation-9ecb5fe-raw.tar.gz"
+      "nativeViewBoxTranslationDpr2": "docs/evidence/pr585-static-viewbox-translation-9ecb5fe-raw.tar.gz",
+      "nativeViewBoxScaleDpr2": "docs/evidence/pr585-static-viewbox-scale-48fbfb3-raw.tar.gz"
     },
     {
       "kind": "native-scrollbar-fidelity",
