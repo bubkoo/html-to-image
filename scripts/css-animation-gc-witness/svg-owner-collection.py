@@ -8,6 +8,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 
+from firefox_gc_reference_sources import RUNTIME_ENTRY, instrument_reference
+
 
 ARCHIVE_DIGESTS = {
     "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
@@ -65,7 +67,37 @@ def instrument_agent(agent):
         adoptNode: this._adoptNode.bind(this),''')
 
 
-def install(original, destination):
+def record_fixture_frames(agent):
+    anchor = "    this._browserPage.emit('pageNavigationCommitted', {"
+    capture = '''    if (frame.url() === 'about:srcdoc') {
+      const parent = frame.parentFrame();
+      const runner = parent?.url();
+      const location = runner && new URL(runner);
+      if (location && location.searchParams.get('iframeId')?.endsWith('/test/browser-unit/svg-style-source-lifetime.test.ts')) {
+        dump('SVG_OWNER_COLLECTION ' + JSON.stringify({
+          phase: 'fixture-frame-ready',
+          at: Date.now(),
+          pid: Services.appinfo.processID,
+          testerId: String(parent.docShell()?.browsingContext?.id),
+          runner: location.pathname + location.search,
+          frameId: frame.id(),
+          browsingContextId: String(frame.docShell()?.browsingContext?.id),
+        }) + '\\n');
+      }
+    }
+'''
+    return replace_once(agent, anchor, capture + anchor)
+
+
+def record_snapshot_process(runtime):
+    return replace_once(
+        runtime.decode(),
+        '      version: 10,\n      requestID,',
+        '      version: 10,\n      contentPID: Services.appinfo.processID,\n      requestID,',
+    ).encode()
+
+
+def install(original, destination, with_reference=False):
     if original.samefile(destination) or destination.is_symlink():
         raise ValueError("Specify a separate, disposable Firefox copy")
     before = archive_sha(original)
@@ -80,13 +112,24 @@ def install(original, destination):
                 PAGE_HANDLER: instrument_handler(stock.read(PAGE_HANDLER).decode()).encode(),
                 PAGE_AGENT: instrument_agent(stock.read(PAGE_AGENT).decode()).encode(),
             }
+            if with_reference:
+                reference = instrument_reference(stock)
+                if changes.keys() & reference.keys():
+                    raise ValueError("Collection and reference changes overlap")
+                changes[PAGE_AGENT] = record_fixture_frames(changes[PAGE_AGENT].decode()).encode()
+                reference[RUNTIME_ENTRY] = record_snapshot_process(reference[RUNTIME_ENTRY])
+                changes.update(reference)
             for entry in stock.infolist():
                 observed.writestr(copy(entry), changes.get(entry.filename, stock.read(entry)))
-        with ZipFile(staged) as observed:
+        with ZipFile(original) as stock, ZipFile(staged) as observed:
             if observed.testzip() is not None:
                 raise ValueError("Instrumented archive failed its ZIP integrity check")
-            if any(observed.read(name) != data for name, data in changes.items()):
-                raise ValueError("Instrumented Juggler source differs from the patch")
+            if observed.namelist() != stock.namelist():
+                raise ValueError("Browser archive entries changed")
+            for name in stock.namelist():
+                expected = changes[name] if name in changes else stock.read(name)
+                if observed.read(name) != expected:
+                    raise ValueError("Unexpected archive member contents: " + name)
 
         observed_sha = archive_sha(staged)
         staged.replace(destination)
@@ -95,6 +138,7 @@ def install(original, destination):
         return {
             "originalSHA256": before,
             "observedSHA256": observed_sha,
+            "withPostfailureReference": with_reference,
             "entries": {name: sha256(data).hexdigest() for name, data in changes.items()},
         }
     finally:
@@ -105,5 +149,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("original", type=Path)
     parser.add_argument("copy", type=Path)
+    parser.add_argument("--with-reference", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(install(args.original, args.copy), indent=2))
+    print(json.dumps(install(args.original, args.copy, args.with_reference), indent=2))

@@ -1,0 +1,135 @@
+{
+  "testedSource": "48fbfb33cc37bed672a2e78282380ef081416669",
+  "fixtureMode": "Mac untouched focused four cases and separate synthetic known-root controls twice",
+  "macBrowser": {
+    "platform": "macOS 26.5.2 arm64",
+    "playwright": "1.64.1",
+    "firefox": "157.0",
+    "revision": "1555"
+  },
+  "workflowInput": "svg-owner-combined",
+  "patchSha256": "8d127ad187f7d9d122f5976d36334d30ff99cee959250a7b3cfba5507e9eefa5",
+  "combinedFirefox": {
+    "originalSHA256": "167f74eaecd516b31dcb22f6a27eb7fb9306e785f42f02385a1c2331a9af2559",
+    "observedSHA256": "c7740acd216cc49dad5dd61c1ba06dd72cd7e0bfb12aa14cc1e2aeace6915c41",
+    "withPostfailureReference": true,
+    "entries": {
+      "chrome/juggler/content/protocol/PageHandler.js": "ad346cc09df52e60c6049e1347daa001ed34c613646330777304862c28544c37",
+      "chrome/juggler/content/content/PageAgent.js": "e0f87894a796a6f479d55d3afd538dd44f5ae3ad1cd32d0ebde04fc7ea33fcd6",
+      "chrome/juggler/content/content/Runtime.js": "9c6793bdccb2cb52a862b98b2a53a9b6c4d4512dd1d06f887b094cb5ce31b8d7",
+      "chrome/juggler/content/components/Juggler.js": "e6f7541be321e5d8660f844885402bec1092d714e001c49b97fa78859fedfdf4",
+      "chrome/juggler/content/protocol/BrowserHandler.js": "0ec7bd36b53d187518838df41e2378d932b8b14b1d9ae3c7ebdb1559972d0a78"
+    }
+  },
+  "rawArchiveSHA256": "4709dfc2bd5de5cf4fd30fb55a48a6bcfcb376658fe96acbc532db5db681a7d1",
+  "verification": {
+    "unchangedFixture": {
+      "testsPassed": 4,
+      "collectionRequests": 12,
+      "originalSourceAndMeasurementContexts": 10
+    },
+    "positiveControls": [
+      [
+        {
+          "role": "captured",
+          "primary": {
+            "nativeCollected": true,
+            "capturedCollected": false
+          },
+          "requestID": "1797351307534-0-svg-owner-font-false-opened-true-captured",
+          "knownStrongRootEdges": [
+            [
+              "active window global",
+              "__htiSvgOwnerCombinedPositiveControl"
+            ]
+          ],
+          "snapshotSha256": "e8e20d9a7c5304730449ea6dc2649930cf01923aa81bccb4a242de3001e746f5",
+          "contentPID": 48289,
+          "candidateFrameId": "10737418247",
+          "targetIdWithinSnapshot": 66792284324856,
+          "primaryGCRequests": [
+            "6d1e2e2c-0792-4c6e-bb52-83c7923d54a6",
+            "e86be991-14a1-44db-8b66-5503e3f6b705",
+            "018dc1fe-3f2f-4580-b65e-f872a069a1c8"
+          ],
+          "observerAfterLastFenceMs": 13
+        },
+        {
+          "role": "native",
+          "primary": {
+            "nativeCollected": false,
+            "capturedCollected": null
+          },
+          "requestID": "1797351308578-1-svg-owner-font-true-opened-true-native",
+          "knownStrongRootEdges": [
+            [
+              "active window global",
+              "__htiSvgOwnerCombinedPositiveControl"
+            ]
+          ],
+          "snapshotSha256": "5ba2a3e9076f4488e08edc9fceb5878cd983e5e19f795df401cd0bbaf4e02660",
+          "contentPID": 48289,
+          "candidateFrameId": "10737418249",
+          "targetIdWithinSnapshot": 66792284324520,
+          "primaryGCRequests": [
+            "5e8146d2-a1d6-4e74-8295-e20ff41d87da",
+            "532fec78-c5c1-40e4-b727-8c3c8bff6a6c",
+            "e8d37d19-b008-44f6-8d6a-7e28d8cef5ca"
+          ],
+          "observerAfterLastFenceMs": 8
+        }
+      ],
+      [
+        {
+          "role": "captured",
+          "primary": {
+            "nativeCollected": true,
+            "capturedCollected": false
+          },
+          "requestID": "1797351312811-0-svg-owner-font-false-opened-true-captured",
+          "knownStrongRootEdges": [
+            [
+              "active window global",
+              "__htiSvgOwnerCombinedPositiveControl"
+            ]
+          ],
+          "snapshotSha256": "e008bc82e2ffdccc3d80632834f1ae01f50e457a44de9d1a87c1f6be597bcc70",
+          "contentPID": 48374,
+          "candidateFrameId": "8589934599",
+          "targetIdWithinSnapshot": 17066005464056,
+          "primaryGCRequests": [
+            "64f2898c-fb7f-4283-9bac-dd3d2495cbbe",
+            "550aab95-2293-4a21-a7bd-9ea3a36f1389",
+            "b6e5a0c4-9230-4565-bfce-d96248a4f92a"
+          ],
+          "observerAfterLastFenceMs": 9
+        },
+        {
+          "role": "native",
+          "primary": {
+            "nativeCollected": false,
+            "capturedCollected": null
+          },
+          "requestID": "1797351313464-1-svg-owner-font-true-opened-true-native",
+          "knownStrongRootEdges": [
+            [
+              "active window global",
+              "__htiSvgOwnerCombinedPositiveControl"
+            ]
+          ],
+          "snapshotSha256": "bed8b5e8520cfd7bc24eed0eb59caddb8776ddd59a1446b91581c1291559551d",
+          "contentPID": 48374,
+          "candidateFrameId": "8589934601",
+          "targetIdWithinSnapshot": 17066005463720,
+          "primaryGCRequests": [
+            "417c5fbd-10ac-4c76-9ed6-f9e2a0752a3e",
+            "f342c795-5516-447a-a68f-c61040d1759d",
+            "74bbc250-f807-4c3e-8e9c-73052198a0de"
+          ],
+          "observerAfterLastFenceMs": 6
+        }
+      ]
+    ]
+  },
+  "freshLinuxFailureMatched": false
+}

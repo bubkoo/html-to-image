@@ -10,6 +10,7 @@ on:
         options:
           - reference
           - svg-owner
+          - svg-owner-combined
       source_scope:
         description: Production source to diagnose
         type: choice
@@ -86,12 +87,13 @@ jobs:
           if-no-files-found: warn
 
   svg-owner-collections:
-    if: github.event_name == 'workflow_dispatch' && inputs.diagnostic == 'svg-owner'
+    if: github.event_name == 'workflow_dispatch' && (inputs.diagnostic == 'svg-owner' || inputs.diagnostic == 'svg-owner-combined')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       WITNESS_SOURCE_SCOPE: current
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.svg-owner-stock-browsers
+      SVG_OWNER_WITH_REFERENCE: ${{ inputs.diagnostic == 'svg-owner-combined' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -120,12 +122,19 @@ jobs:
           stock_executable=$(node -p 'require("playwright").firefox.executablePath()')
           observed_dir=$(mktemp -d "$RUNNER_TEMP/svg-owner-observed.XXXXXX")
           cp -a "$(dirname "$stock_executable")/." "$observed_dir/"
-          python3 scripts/css-animation-gc-witness/svg-owner-collection.py "$(dirname "$stock_executable")/omni.ja" "$observed_dir/omni.ja" >.vitest/svg-owner-collections/browser.json
+          reference=()
+          if [[ "$SVG_OWNER_WITH_REFERENCE" == 1 ]]; then
+            reference+=(--with-reference)
+          fi
+          python3 scripts/css-animation-gc-witness/svg-owner-collection.py "$(dirname "$stock_executable")/omni.ja" "$observed_dir/omni.ja" "${reference[@]}" >.vitest/svg-owner-collections/browser.json
           cat .vitest/svg-owner-collections/browser.json
           printf 'SVG_OWNER_FIREFOX_EXECUTABLE=%s\n' "$observed_dir/firefox" >> "$GITHUB_ENV"
       - name: Observe Firefox during the original coverage and source suites
         env:
           DEBUG: pw:browser
+          CSS_ANIMATION_GC_WITNESS: ${{ inputs.diagnostic == 'svg-owner-combined' && '1' || '0' }}
+          CSS_ANIMATION_GC_OBSERVER_INSTALLED: ${{ inputs.diagnostic == 'svg-owner-combined' && '1' || '0' }}
+          CSS_ANIMATION_GC_WITNESS_FACTOR: ${{ inputs.diagnostic }}
         run: |
           config=scripts/css-animation-gc-witness/vitest.svg-owner-collection.mts
           evidence=.vitest/svg-owner-collections
@@ -138,8 +147,12 @@ jobs:
           tail -n 32 "$evidence/coverage.log"
           tail -n 32 "$evidence/source.log"
           timing_status=0
+          reference=()
+          if [[ "$SVG_OWNER_WITH_REFERENCE" == 1 ]]; then
+            reference+=(--with-reference)
+          fi
           for suite in coverage source; do
-            python3 scripts/css-animation-gc-witness/read-svg-owner-collections.py "$evidence/$suite.log" >"$evidence/$suite-timing.json" || timing_status=2
+            python3 scripts/css-animation-gc-witness/read-svg-owner-collections.py "$evidence/$suite.log" "${reference[@]}" >"$evidence/$suite-timing.json" || timing_status=2
             cat "$evidence/$suite-timing.json"
           done
           test "$(cat "$evidence/stock.exit")" -eq 0 && test "$coverage_status" -eq 0 && test "$source_status" -eq 0 && test "$timing_status" -eq 0

@@ -5,6 +5,8 @@
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
 
 - #585／#427 在 Mac WebKit 27.2 DPR2 保留合格静态 SVG 的非单位 `viewBox` 映射。横向缩小、均匀放大、纵向缩小并触及裁边，在外部图案能力开关、白黑底和 ESM／UMD 的 24 组原生对照均归零。带留边、旋转、非布局网格位移及 CSS 缩放的 16 组负控保持原像素。[前后像素和回放](evidence/pr585-static-viewbox-scale-48fbfb3-raw.tar.gz)
+- #81 的离线原件在两版 Mac Chromium 中复现了滑块悬停和拖拽的 2,724 个通道差。命中链、滚动条 CSSOM 及元素状态无法区分轨道与滑块悬停。Chrome 159 静止轨道的 72 个差异可由局部绘制归零，半透明前景以及双轴、双侧留槽对照限定了适用范围。[原件、原生事件和像素](evidence/pr81-original-state-48fbfb3-raw.tar.gz)
+- Firefox 的同次诊断可关联原有回收回执、候选 frame 及失败角色的堆引用。Mac 正控在四份快照中读到预先设置的强引用，原样寿命测试的 12 条回执全部关联。真实 CI 失败的持有根待同次采样。[诊断校验](evidence/firefox-owner-combined-48fbfb3.json) · [复跑配置](../scripts/css-animation-gc-witness/README.md)
 
 ## 2026-12-15 滚动条内阴影与回收复核
 
