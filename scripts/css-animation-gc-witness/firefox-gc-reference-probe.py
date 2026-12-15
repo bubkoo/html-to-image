@@ -29,6 +29,7 @@ def sha(data):
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("action", choices=["install", "restore"])
 parser.add_argument("--output", default=".vitest/attachments/gc-reference-probe")
+parser.add_argument("--postfailure-only", action="store_true")
 args = parser.parse_args()
 output = Path(args.output)
 output.mkdir(parents=True, exist_ok=True)
@@ -64,7 +65,7 @@ state.mkdir(exist_ok=True)
 shutil.copyfile(omni, backup)
 with ZipFile(backup) as original:
     original_bytes = {entry.filename: original.read(entry) for entry in original.infolist()}
-    replacements = instrument_reference(original)
+    replacements = instrument_reference(original, postfailure_only=args.postfailure_only)
     patched = state / "patched-omni.ja"
     with ZipFile(patched, "w") as target:
         for entry in original.infolist():
@@ -77,6 +78,7 @@ with ZipFile(backup) as original:
             assert target.read(entry) == replacements.get(entry, data)
     manifest = {
         "diagnosticVersion": 10,
+        "postfailureOnly": args.postfailure_only,
         "postSnapshotGCAndCCRequested": False,
         "originalSHA256": expected_omni,
         "patchedSHA256": sha(patched.read_bytes()),

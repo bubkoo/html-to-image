@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
 import {
-  cssAnimationGCWitnessEnabled,
+  cssAnimationLifetimeWitnessEnabled,
   recordCSSAnimationGCWitness,
 } from './css-animation-gc-witness'
 
@@ -99,7 +99,7 @@ test.runIf(server.browser !== 'webkit')(
         nativeCollected: native.reference.deref() === undefined,
         capturedCollected: captured.reference.deref() === undefined,
       }
-      if (cssAnimationGCWitnessEnabled)
+      if (cssAnimationLifetimeWitnessEnabled)
         await recordCSSAnimationGCWitness('frozen-before-render', diagnosis, {
           native: native.reference,
           captured: captured.reference,
@@ -131,7 +131,7 @@ test.runIf(server.browser !== 'webkit')(
         nativeCollected: native.reference.deref() === undefined,
         capturedCollected: captured.reference.deref() === undefined,
       }
-      if (cssAnimationGCWitnessEnabled)
+      if (cssAnimationLifetimeWitnessEnabled)
         await recordCSSAnimationGCWitness('disposed-capture', diagnosis, {
           native: native.reference,
           captured: captured.reference,

@@ -4,6 +4,7 @@ import { commands, server } from 'vitest/browser'
 import { withinWitnessBudget } from '../browser/gc-witness-budget.mjs'
 
 declare const __CSS_ANIMATION_GC_WITNESS__: boolean
+declare const __SVG_OWNER_GC_WITNESS_ONLY__: boolean
 
 export interface CSSAnimationGCPrimary {
   nativeCollected: boolean
@@ -27,6 +28,8 @@ declare module 'vitest/browser' {
 
 export const cssAnimationGCWitnessEnabled =
   __CSS_ANIMATION_GC_WITNESS__ && server.browser === 'firefox'
+export const cssAnimationLifetimeWitnessEnabled =
+  cssAnimationGCWitnessEnabled && !__SVG_OWNER_GC_WITNESS_ONLY__
 
 let serial = 0
 

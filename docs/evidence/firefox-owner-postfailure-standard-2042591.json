@@ -1,0 +1,118 @@
+{
+  "referenceCommit": "2042591eea7e19db7b6a5f7a35de3afff230fb94",
+  "candidateSHA256": "80c729a6334c548d97fe38a7bb2bd312d0ed5dddcee9460256a122f5f291bbb5",
+  "manualCIInput": "svg_owner_postfailure=true",
+  "naturalFocusedMac": {
+    "ownerPassed": 4,
+    "ownerWitnesses": 0
+  },
+  "positiveMac": {
+    "syntheticFailures": 2,
+    "ordinaryPassingTests": 4,
+    "otherFixtureWitnesses": 0,
+    "roles": {
+      "native": {
+        "verdict": {
+          "nativeCollected": false,
+          "capturedCollected": null
+        },
+        "pid": 63568,
+        "targetNodeID": 11386447037096,
+        "strongRootEdges": [
+          "active window global",
+          "__htiOwnerStandardPositiveControl"
+        ],
+        "snapshotSHA256": "8f834257a9077c5b2e9990fbad40fbff9e609d93650ff60d251fdefea9649b51"
+      },
+      "captured": {
+        "verdict": {
+          "nativeCollected": true,
+          "capturedCollected": false
+        },
+        "pid": 63568,
+        "targetNodeID": 11386447037376,
+        "strongRootEdges": [
+          "active window global",
+          "__htiOwnerStandardPositiveControl"
+        ],
+        "snapshotSHA256": "5ba78506da5a211ca2ba8ffa6fc9d4f9154646f523f0757f893e0e4f2b36e5a7"
+      }
+    },
+    "temporaryPlatformOverride": "Mac-only control outside the candidate patch"
+  },
+  "archiveControl": {
+    "installed": {
+      "diagnosticVersion": 10,
+      "postfailureOnly": true,
+      "postSnapshotGCAndCCRequested": false,
+      "originalSHA256": "167f74eaecd516b31dcb22f6a27eb7fb9306e785f42f02385a1c2331a9af2559",
+      "patchedSHA256": "dbf3bfd7032a584add6ec3ae0ffbed99d3d32da8571a4b1f55bd15138a49c476",
+      "methodSHA256": "9ae081c8f07618bd73880002f523757758d995f749f078214469102e47ca5818",
+      "parentMethodSHA256": "09822e64784966122833a63037986f9470222643d8b1f19bd67cdfcbf07c4677",
+      "installerSHA256": "880e1da384b9268d0a97f0ec5adf3d493a8ca2cb04a2cef223e23125a1b943e7",
+      "originalSourceSHA256": {
+        "chrome/juggler/content/content/Runtime.js": "1c937f34bddea816bc0c7877a89da456071f56232b45d92d1017f36649d9c401",
+        "chrome/juggler/content/components/Juggler.js": "787be0f948bb4c0338a88bd14e943d82d87c028534a60475b1f0ff7771d67a3d",
+        "chrome/juggler/content/protocol/BrowserHandler.js": "8963a31c877509cde244bfb978910775c0d8bef0cf7d0a510aca12727a2bcfa5"
+      },
+      "patchedSourceSHA256": {
+        "chrome/juggler/content/content/Runtime.js": "f8ced17bbd187cd3f91ca414c9bad953c9e20fa456a3b80ff0a06b4cc2dcff44",
+        "chrome/juggler/content/components/Juggler.js": "1e538269eae73f806e60aefd6cae6ab7d6c51a6b569a9663eda9aa4e9f637032"
+      },
+      "executable": "/private/tmp/html-to-image-svg-owner-standard.QkNzNSVH/restore-control-cache/firefox-1555/firefox/Nightly.app/Contents/MacOS/firefox",
+      "platform": "macOS-26.5.2-arm64-arm-64bit",
+      "guard": "Official paired notifyDevToolsOpened/Closed; no security guard removed",
+      "observation": "Existing WeakRef only, after cached failure; original three requests/assertions unchanged"
+    },
+    "restoreCalls": [
+      {
+        "status": "restored",
+        "restored": true,
+        "sha256": "167f74eaecd516b31dcb22f6a27eb7fb9306e785f42f02385a1c2331a9af2559"
+      },
+      {
+        "status": "restored",
+        "restored": true,
+        "sha256": "167f74eaecd516b31dcb22f6a27eb7fb9306e785f42f02385a1c2331a9af2559"
+      }
+    ],
+    "platform": "Mac analogue with same entry hashes"
+  },
+  "static": {
+    "sameSourceAndCoverageSteps": true,
+    "sameSvgOwnerFixture": true,
+    "sameFirefoxGCCommandAndFrameSelector": true,
+    "samePlaywrightPageHandlerAndPageAgentBytes": true,
+    "samePlainGetPropertiesScheduling": true,
+    "historicalDefaultWitnessTransformsEqualToLinux49579902885": true,
+    "targetedLintAndBrowserTypes": true
+  },
+  "fixedBeforeAssertionDifferences": {
+    "standard": 49587506380,
+    "combined": 49587535522,
+    "exactComparisonCommit": "1a9dd9215885a3ab49605b1f197ec7b21dc0ddb7",
+    "actualNode": "24.22.3",
+    "actualRunnerVersion": "2.338.2",
+    "combinedUnmeasuredExtraNodeTokenRoundtrip": true,
+    "combinedExtraContentArmMs": {
+      "coverage": [
+        0,
+        2
+      ],
+      "source": [
+        0,
+        3
+      ]
+    },
+    "combinedCoverPassWitnessesBeforeOwnerMs": [
+      -40740,
+      -40441
+    ],
+    "combinedSourcePassWitnessesAfterLastOwnerSendMs": [
+      12418,
+      12750
+    ],
+    "meaning": "These are precondition differences, not an observed cause of the missing failure."
+  },
+  "remainingBoundary": "The reference handler must be installed at launch. It registers parent messages and checks a marker on property inspection. The heap snapshot itself can perturb or lose the postfailure target. The standard opt-in does not capture child request timings."
+}

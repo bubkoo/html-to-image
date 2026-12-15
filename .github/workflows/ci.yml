@@ -1,6 +1,12 @@
 name: 👷　CI
 on:
   workflow_call:
+  workflow_dispatch:
+    inputs:
+      svg_owner_postfailure:
+        description: Collect a Firefox SVG owner reference only after its original assertion fails
+        type: boolean
+        default: false
   pull_request:
   push:
     branches:
@@ -61,8 +67,21 @@ jobs:
       - name: 🔎　Check browser test types
         run: pnpm run test:browser:types
 
+      - name: Use a disposable browser cache for the SVG owner witness
+        if: ${{ inputs.svg_owner_postfailure }}
+        run: |
+          browser_cache=$(mktemp -d "$RUNNER_TEMP/svg-owner-standard.XXXXXX")
+          printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$browser_cache" >> "$GITHUB_ENV"
+
       - name: 🌐　Install browser engines
         run: pnpm exec playwright install --with-deps
+
+      - name: Install the failure-only SVG owner witness
+        id: svg_owner_witness
+        if: ${{ inputs.svg_owner_postfailure }}
+        run: |
+          python3 scripts/css-animation-gc-witness/firefox-gc-reference-probe.py install --postfailure-only --output .vitest/svg-owner-postfailure/installation
+          printf '%s\n' CSS_ANIMATION_GC_WITNESS=1 CSS_ANIMATION_GC_OBSERVER_INSTALLED=1 SVG_OWNER_GC_WITNESS_ONLY=1 CSS_ANIMATION_GC_WITNESS_FACTOR=svg-owner-standard >> "$GITHUB_ENV"
 
       - name: 🧪　Test and record browser coverage
         id: browser_coverage
@@ -76,14 +95,22 @@ jobs:
         shell: bash
         run: pnpm run test:browser:source 2>&1 | tee .vitest/ci-browser-source.log
 
+      - name: Restore the browser before checking built packages
+        if: ${{ always() && (steps.svg_owner_witness.outcome == 'success' || steps.svg_owner_witness.outcome == 'failure') }}
+        run: |
+          python3 scripts/css-animation-gc-witness/firefox-gc-reference-probe.py restore --output .vitest/svg-owner-postfailure/restoration
+          printf '%s\n' CSS_ANIMATION_GC_WITNESS=0 CSS_ANIMATION_GC_OBSERVER_INSTALLED=0 SVG_OWNER_GC_WITNESS_ONLY=0 >> "$GITHUB_ENV"
+
       - name: 📋　Upload failed browser source logs
-        if: ${{ !cancelled() && (steps.browser_coverage.outcome == 'failure' || steps.browser_source.outcome == 'failure') }}
+        if: ${{ !cancelled() && (inputs.svg_owner_postfailure || steps.browser_coverage.outcome == 'failure' || steps.browser_source.outcome == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: browser-source-failure
           path: |
             .vitest/ci-browser-coverage.log
             .vitest/ci-browser-source.log
+            .vitest/svg-owner-postfailure/
+            .vitest/attachments/css-animation-gc-witness/
           include-hidden-files: true
 
       - name: 📦　Test built package in browsers
@@ -116,7 +143,7 @@ jobs:
           path-to-lcov: ./test/coverage/lcov.info
 
       - name: 💡　Codecov
-        if: ${{ !cancelled() && steps.browser_coverage.outcome == 'success' }}
+        if: ${{ !cancelled() && !inputs.svg_owner_postfailure && steps.browser_coverage.outcome == 'success' }}
         uses: codecov/codecov-action@v6
         with:
           files: ./test/coverage/lcov.info

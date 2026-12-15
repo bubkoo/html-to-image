@@ -1142,6 +1142,7 @@
       "currentCollectionTimingDiagnostic": "https://github.com/bubkoo/html-to-image/actions/runs/49577920069",
       "combinedCollectionAndReferenceControl": "docs/evidence/firefox-owner-combined-48fbfb3.json",
       "combinedCollectionAndReferenceRun": "docs/evidence/firefox-owner-combined-49587535522.json",
+      "standardCIFailureOnlyReferenceControl": "docs/evidence/firefox-owner-postfailure-standard-2042591.json",
       "stockMacOwnerA20933cFailure": "docs/evidence/firefox-source-lifetime-a20933c-local.tar.gz",
       "stockMacOwnerA20933cReplay": "docs/evidence/firefox-svg-owner-postfailure-a20933c-raw.tar.gz",
       "linuxStockOwnerA20933cFailure": "https://github.com/bubkoo/html-to-image/actions/runs/49545250477",

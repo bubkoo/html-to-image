@@ -49,6 +49,9 @@ export default defineConfig({
       process.platform === 'linux' &&
         process.env.CSS_ANIMATION_GC_WITNESS === '1',
     ),
+    __SVG_OWNER_GC_WITNESS_ONLY__: JSON.stringify(
+      process.env.SVG_OWNER_GC_WITNESS_ONLY === '1',
+    ),
     __GC_OBSERVER_DIAGNOSTICS__: JSON.stringify(
       process.env.GC_OBSERVER_DIAGNOSTICS === '1',
     ),
