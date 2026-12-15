@@ -76,26 +76,32 @@ async function cloneCanvasElement(canvas: HTMLCanvasElement, options: Options) {
 
 async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
   const poster = readDOMProperty(video, 'poster')
+  const currentSrc = readDOMProperty(video, 'currentSrc')
   const ready = readDOMProperty(video, 'readyState')
-  if (!poster && ready === readDOMProperty(video, 'HAVE_NOTHING')) {
-    // No media image exists yet; preserve the styled, transparent replaced box.
+  const width = readDOMProperty(video, 'videoWidth')
+  const height = readDOMProperty(video, 'videoHeight')
+  const hasCurrentData = ready >= readDOMProperty(video, 'HAVE_CURRENT_DATA')
+  if (
+    !poster &&
+    (ready === readDOMProperty(video, 'HAVE_NOTHING') ||
+      (currentSrc && hasCurrentData && width === 0 && height === 0))
+  ) {
+    // Pending and audio-only media still have a visible styled box.
     const empty = readDocumentMethod(document, 'createElement')('canvas')
     return createImage(readDOMMethod(empty, 'toDataURL')(), options)
   }
   // A MediaStream can have a decoded frame while currentSrc is empty.
   // Prior playback distinguishes a paused visible frame from the preroll poster.
   if (
-    readDOMProperty(video, 'currentSrc') ||
+    currentSrc ||
     (readDOMProperty(video, 'srcObject') &&
-      ready >= readDOMProperty(video, 'HAVE_CURRENT_DATA') &&
-      readDOMProperty(video, 'videoWidth') > 0 &&
-      readDOMProperty(video, 'videoHeight') > 0 &&
+      hasCurrentData &&
+      width > 0 &&
+      height > 0 &&
       (!poster ||
         !readDOMProperty(video, 'paused') ||
         readDOMProperty(readDOMProperty(video, 'played'), 'length') > 0))
   ) {
-    const width = readDOMProperty(video, 'videoWidth')
-    const height = readDOMProperty(video, 'videoHeight')
     const encodeFrame = (frame: CanvasImageSource) => {
       const canvas = readDocumentMethod(document, 'createElement')('canvas')
       const ctx = readDOMMethod(canvas, 'getContext')('2d')

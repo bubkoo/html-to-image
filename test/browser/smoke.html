@@ -163,7 +163,7 @@
 
     await test('empty video preserves background and border', async () => {
       await loadUMD()
-      for (const mode of ['empty', 'selected', 'play-pause']) {
+      for (const mode of ['empty', 'selected', 'play-pause', 'audio-only']) {
         const fixture = await createEmptyVideoFixture(mode)
         try {
           await fixture.run(toImageData)

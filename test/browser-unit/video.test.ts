@@ -36,17 +36,24 @@ test.each(['video', 'logical'])(
   },
 )
 
-test.each(['empty', 'selected', 'play-pause'])(
+test.each(['empty', 'selected', 'play-pause', 'audio-only'])(
   'a video without a frame or poster preserves its visible background: %s',
   async (mode) => {
     const url = '/test/browser/fixtures/empty-video.mjs'
     const { createEmptyVideoFixture } = await import(/* @vite-ignore */ url)
     const fixture = await createEmptyVideoFixture(mode)
     try {
-      const result = await fixture.run(toImageData)
+      const result = await fixture.run(
+        toImageData,
+        mode === 'audio-only'
+          ? (id: string) => commands.screenshotScrollSource('#' + id)
+          : undefined,
+      )
       expect([result.width, result.height]).toEqual([64, 44])
       expect(result.sourceUnchanged).toBe(true)
-      expect(result.readyState).toBe(0)
+      if (mode === 'audio-only')
+        expect(result.readyState).toBeGreaterThanOrEqual(2)
+      else expect(result.readyState).toBe(0)
       expect(result.selectedSource).toBe(mode !== 'empty')
     } finally {
       fixture.dispose()
