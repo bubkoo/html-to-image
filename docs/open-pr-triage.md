@@ -1,8 +1,15 @@
 # 开放 PR 处理台账
 
-## 2026-12-15 原生状态复验
+## 2026-12-15 嵌套 SVG 与原生绘制复验
 
 当前有 7 条验收待办。每条的缺失条件及最新证据见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #427／#585 的同文件嵌套 use 现在按引用实例冻结样式。相同符号可在两个分支继承不同变量和 currentColor，且文件只解析一次。三引擎旧源码各差 1,400 个通道，修复后归零。iPhone Safari 27.2 在可信 HTTPS 页的同源 Blob 上，旧 UMD 差 18,000 个通道，新 UMD 与模块图均归零。WebKit 跨文件嵌套对照前后仍差 800 个通道。[原生截图和复跑回执](evidence/pr427-nested-contexts-3d58166-raw.tar.gz)
+- #345／#408 的公开几何能预测五组原锚点和六组新对照。显式最小长度、纯色轨道的圆弧合成由 6 个差异通道归零，原阴影控制仍差 51 个通道。相同公开输入下，Chromium 的内部开关使自动最小长度在 15px 和 20px 间变化。[几何与合成对照](evidence/pr345-public-thumb-f3363b4-raw.tar.gz)
+- #473 的 WebGL2 上传三区域小图正对照通过。Chromium 在源高从 8,192px 到 8,193px 时拒绝同一小纹理上传。固定 64×64 目标中源高从 512px 到 8,192px 时，解码后渲染进程峰值增量从 1.34 MiB 到约 20.1 MiB。WebKit 的历史分片仍差 2,346 个 alpha 通道。[区域读回与源侧分配](evidence/pr473-webgl-regions-f3363b4-raw.tar.gz)
+- #451 的 Mac WebKit DPR1 两个无缩放暂停裁片改用只读取帧后，分别从 9,650 和 3,000 个通道差异归零。桌面仿真的 DPR3 contain 同时改变固有帧与最终 Canvas 读回才归零。仍需确定适用几何和真机像素。[同帧读回对照](evidence/pr451-frame-copy-f3363b4-raw.tar.gz)
+
+## 2026-12-15 原生状态复验
 
 - #451 的 `cb54898` 保留了已选 URL、已加载、无海报且固有宽高均为零的媒体盒。三引擎原源码和构建烟雾都复现图片加载错误。真实 iPhone 的旧 UMD 同样失败，修复后 ESM／UMD 均为 192×132，完整像素与原生截图一致。纯音频 `srcObject` 在 Mac WebKit 有独立的盒绘制行为，海报也有同状态反例。[新旧构建与真机回执](evidence/video-audio-and-https-pattern-18a1c80.json) · [原生 URL 对照](evidence/pr451-audio-only-native-423da13-raw.tar.gz) · [音频流对照](evidence/pr451-audio-stream-423da13-raw.tar.gz)
 - #585／#427 的 `fd34d29` 将宿主静态矩形图案的同源判定覆盖到 HTTPS。真机 Safari 27.2 在受信任 HTTPS 页面上的 10,800 个通道差异归零，原生 HTTPS、Blob 及本地正控稳定。三桌面引擎的真实 HTTPS 原生正控均与 ESM／UMD 零差。现存外部 `<use>` 仍需可读取的实例绘制状态。[真机及桌面 HTTPS 回执](evidence/pr585-trusted-https-18a1c80-raw.tar.gz)

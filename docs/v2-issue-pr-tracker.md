@@ -1,8 +1,15 @@
 # V2 Issue / PR 回应台账
 
-## 2026-12-15 原生状态复验
+## 2026-12-15 嵌套 SVG 与原生绘制复验
 
 当前有 7 条验收待办。每条的缺失条件及最新证据见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #427／#585 的外部 SVG 同文件引用按实际的嵌套 use 上下文测量。回归覆盖同符号的兄弟实例、祖先变量及多跳 currentColor，三桌面引擎旧源码各差 1,400 个通道。真实 iPhone 在可信 HTTPS 页上通过同源 Blob 复验，旧 UMD 的 18,000 个通道差异在新 UMD 与模块图归零。WebKit 跨文件和已记录的动态源实例仍有差异。[三引擎与真机回执](evidence/pr427-nested-contexts-3d58166-raw.tar.gz)
+- #345／#408 用公开几何预测出 11 组 Chromium 原生滑块外框。纯色轨道和显式最小长度的圆弧合成归零，阴影轨道仍差 51 个通道。公开输入相同的自动最小长度仍随引擎内部开关变化。[公开几何与原生合成](evidence/pr345-public-thumb-f3363b4-raw.tar.gz)
+- #473 的 WebGL2 区域上传保持小图控制像素。Chromium 在 64×64 目标尺寸下仍出现随整张 SVG 变化的渲染内存分配，超过 8,192px 的源高会提前拒绝。WebKit 在历史分片还改变 alpha，Firefox 的同源裁片可通过解预乘合成到参考。[逐通道及分配回放](evidence/pr473-webgl-regions-f3363b4-raw.tar.gz)
+- #451 的 Mac WebKit 27.2 对照区分了取帧与最终 Canvas。两个 DPR1 原像素裁片仅改取帧即归零。DPR3 桌面 contain 必须同时使用只读取帧和最终只读 Canvas。仍需验证彩色真机边缘和路径适用条件。[两阶段同帧复验](evidence/pr451-frame-copy-f3363b4-raw.tar.gz)
+
+## 2026-12-15 原生状态复验
 
 - #451 的已选纯音频 URL 在旧源码和构建上因固有尺寸 0×0 而编码出空数据地址。`cb54898` 保留无海报、已加载媒体的 CSS 盒。真机 Safari 27.2、DPR3 上，修复后的两种构建均与 192×132 的原生背景和边框逐通道一致。音频流 `srcObject` 和海报按各自的原生绘制边界处理。[源码与真机回执](evidence/video-audio-and-https-pattern-18a1c80.json) · [原生媒体对照](evidence/pr451-audio-only-native-423da13-raw.tar.gz) · [音频流反例](evidence/pr451-audio-stream-423da13-raw.tar.gz)
 - #585／#427 在 iPhone Safari 的可信 HTTPS 页面复现静态宿主图案错用绿色的问题。相同安全上下文里，同源资源和 Blob 的纯色实例有效，两种直接图案都使用真实回退。`fd34d29` 恢复紫色，10,800 个通道差异归零。三桌面引擎的真实 HTTPS 对照及既有资源响应规则均通过。[真机和桌面 HTTPS 回放](evidence/pr585-trusted-https-18a1c80-raw.tar.gz)

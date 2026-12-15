@@ -982,7 +982,8 @@
         585,
         427
       ],
-      "condition": "当前浏览器的页面绘制是导出参考。带回退色的同源宿主静态矩形图案已在 HTTP 和可信 HTTPS 上通过真实 iPhone 原生对照。外部 use 的绝对引用和已激活实例仍缺实际绘制状态。Firefox 同一文档中的外部实例可因创建历史显示不同图案，公开状态无法区分已测配对。",
+      "condition": "同源宿主静态矩形图案已通过 HTTP 和可信 HTTPS 的真机验收。同文件嵌套 use 的变量和 currentColor 已通过三桌面引擎及 iPhone 原生对照。WebKit 跨文件嵌套仍差 800 个通道，外部实例的绝对引用与已激活实例仍缺实时绘制状态。",
+      "sameFileNestedUseContexts": "docs/evidence/pr427-nested-contexts-3d58166-raw.tar.gz",
       "staticDirectPatternHTTPS": "docs/evidence/pr585-trusted-https-18a1c80-raw.tar.gz",
       "iphoneNativeFillCapability": "docs/evidence/pr585-iphone-native-fill-98d24f8.json",
       "evidence": [
@@ -1016,7 +1017,8 @@
         345,
         81
       ],
-      "condition": "Chromium 的五组纯色圆角轨道在已知原生吸附外框时可用圆弧逐通道匹配。原阴影组合仍差 45 个通道，视口配对仍差 5,400 个通道。需要在保留源状态时读到吸附几何、视口样式和原生合成。Mac WebKit 已有留槽对照，活动滑块仍需绘制状态。",
+      "condition": "公开几何已预测 11 组 Chromium 原生外框。纯色轨道和显式最小长度的圆弧合成归零，阴影控制仍差 51 个通道。自动最小长度在公开输入相同时仍变化，视口配对和 Mac WebKit 活动滑块仍需原生信号。",
+      "publicThumbGeometryAndComposition": "docs/evidence/pr345-public-thumb-f3363b4-raw.tar.gz",
       "roundedScrollbarPrimitives": "docs/evidence/pr345-rounded-primitives-423da13-raw.tar.gz",
       "chromiumRoundedImageReadback": "docs/evidence/pr345-rounded-image-api-a85766a.json",
       "isolatedChromiumViewport": "docs/evidence/pr345-chromium-viewport-752fb48.json",
@@ -1088,7 +1090,8 @@
       "prs": [
         473
       ],
-      "condition": "已知独立节点边界的裁区和平涂分片已有三引擎对照。复杂 WebKit 用例在同一解码尺寸和分片下，裁区上缘跨过渐变盒起点 1px 就差 4,679 个通道。继续修复需要保持三引擎的绘制参考，并实测中间位图的分配上界。",
+      "condition": "已知独立节点和纯色裁区已有三引擎对照。复杂渐变仍受原绘制坐标影响。WebGL2 固定小纹理的 Chromium 源侧分配仍随整图增长，WebKit 历史分片仍有 alpha 差异。区域绘制需要保持三引擎合成并限制源表面分配。",
+      "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",
       "compositionPaintOrigin": "docs/evidence/pr473-composition-a895ab2-raw.tar.gz",
       "currentEvidence": "docs/evidence/pr473-known-regions-dc7ce19.json",
       "htmlLayoutCrop": "docs/evidence/pr473-layout-crop-4f00455.json",
@@ -1099,7 +1102,8 @@
       "prs": [
         451
       ],
-      "condition": "已加载、无海报的纯音频 URL 已恢复背景与边框，真实 iPhone 的 ESM／UMD 均逐通道匹配。彩色暂停帧在真机仍有采样和边缘差异。同一 URL 的海报与背景可以拥有相同公开状态和 Canvas 读数。保留实际页面画面仍需可读的海报显示状态。",
+      "condition": "无海报纯音频 URL 已通过真实 iPhone 原生对照。Mac WebKit 两个 DPR1 无缩放暂停帧仅改固有取样即可归零，桌面 DPR3 contain 需同时更改最终 Canvas。继续修复需验证选择条件及真机边缘。海报仍需要可读的原生可见状态。",
+      "sameFrameCanvasReadback": "docs/evidence/pr451-frame-copy-f3363b4-raw.tar.gz",
       "audioURLIPhone": "docs/evidence/video-audio-and-https-pattern-18a1c80.json",
       "videoSamplingAndEdge": "docs/evidence/pr451-video-sampling-a85766a.json",
       "currentEvidence": "docs/evidence/pr451-native-edges-939be63.json",
