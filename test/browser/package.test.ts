@@ -174,6 +174,7 @@ function registerVideoRasterTests(pixelRatio: 1 | 2) {
             '/test/browser/video-raster',
             browser.readNativeVideoGrid,
             pixelRatio,
+            nativeDesktop,
           )
           if (!nativeDesktop || pixelRatio === 1) return media
           const stream = await checkVideoRasterGrid(
@@ -187,7 +188,19 @@ function registerVideoRasterTests(pixelRatio: 1 | 2) {
       )
       const nativeModes =
         pixelRatio === 1
-          ? ['right-crop', 'left-crop', 'center-crop', 'integer-origin-crop']
+          ? [
+              'right-crop',
+              'left-crop',
+              'center-crop',
+              'integer-origin-crop',
+              'fractional-origin-crop',
+              'outside-origin-crop',
+              'fill',
+              'contain',
+              'horizontal-cover',
+              'scale-down',
+              'contain-outside-alignment',
+            ]
           : [
               'horizontal-cover',
               'vertical-cover',
@@ -235,7 +248,11 @@ function registerVideoRasterTests(pixelRatio: 1 | 2) {
           customPositions.get(row.name) ?? '83% 19%',
         ])
         if (nativeDesktop && nativeModes.includes(row.name)) {
-          if (pixelRatio === 2 || row.name === 'right-crop')
+          if (
+            pixelRatio === 2 ||
+            row.name === 'right-crop' ||
+            row.name === 'fill'
+          )
             expect(row.nativeReplayDifference, row.name).toBeGreaterThan(0)
           expect(row.nativeDifference, row.name).toBe(0)
         } else expect(row.replayDifference, row.name).toBe(0)

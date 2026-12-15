@@ -1,5 +1,12 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 视频缩放与分片裁切复验
+
+当前有 7 条验收待办，缺失条件和原始回执见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #451 的 Mac WebKit 27.2 DPR1 暂停视频在方角整数盒内直接绘制到吸附后的坐标。分数定位、越界裁切、缩放以及原尺寸共 14 个新增对照，在旧 ESM 和 UMD 中各差 2,343 至 71,544 个通道，修复后均归零。公开 SVG 保留完整原帧。圆角、媒体流、海报、分数元素盒和真机 DPR3 仍各有独立边界。三引擎通过 12 项相关构建包回归。[截图、源和复跑回执](evidence/pr451-video-fit-ebd46d0-raw.tar.gz)
+- #473 保持完整 SVG 布局与整图 Canvas，只裁到历史 40×99 区域时，WebKit 和 Chromium 分别仍差 3,938 和 3,390 个通道，Firefox 零差。输出固定 256×512 时，Chromium 从 4,096px 高源增至 24,576px，高源原位裁切的解码后进程峰值增量为 17.70 MiB，整画布对照为 17.63 MiB。缩小视口后按完整尺寸和偏移定位渐变，Chromium 仍有差异。[三引擎和进程峰值回执](evidence/pr473-native-clip-ebd46d0-raw.tar.gz)
+
 ## 2026-12-15 嵌套 SVG 与原生绘制复验
 
 当前有 7 条验收待办。每条的缺失条件及最新证据见[待办索引](evidence/open-pr-current-audit.json)。

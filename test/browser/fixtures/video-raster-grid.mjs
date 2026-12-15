@@ -58,14 +58,23 @@ const variants = [
   },
 ]
 
-const integerCropVariants = [
+const nativeDpr1Variants = [
   { name: 'right-crop', position: '100% 100%' },
   { name: 'left-crop', position: '0% 0%' },
   { name: 'center-crop', position: '50% 50%' },
   { name: 'integer-origin-crop', position: '12.5% 62.5%' },
   { name: 'fractional-origin-crop', position: '12.25% 62.5%' },
   { name: 'outside-origin-crop', position: '-12.5% 62.5%' },
-].map((spec) => ({ width: 120, height: 76, top: 13, fit: 'none', ...spec }))
+]
+
+const macDpr1FitVariants = [
+  { name: 'fill', fit: 'fill' },
+  { name: 'contain', fit: 'contain' },
+  { name: 'horizontal-cover', fit: 'cover' },
+  { name: 'scale-down', fit: 'scale-down' },
+  { name: 'contain-outside-alignment', fit: 'contain', position: '-22% 124%' },
+  { name: 'rounded', fit: 'cover', radius: 13 },
+]
 
 const streamVariants = [
   { name: 'stream-active', fit: 'cover', height: 131.5, top: 13 },
@@ -225,6 +234,7 @@ export async function checkVideoRasterGrid(
   videoURL,
   readNative,
   pixelRatio = 2,
+  macWebKit = false,
 ) {
   const stage = document.createElement('div')
   stage.style.position = 'absolute'
@@ -269,7 +279,19 @@ export async function checkVideoRasterGrid(
     await image.decode()
     const originalSource = video.currentSrc
     const rows = []
-    const staticVariants = pixelRatio === 1 ? integerCropVariants : variants
+    const staticVariants =
+      pixelRatio === 1
+        ? [
+            ...nativeDpr1Variants,
+            ...(macWebKit ? macDpr1FitVariants : []),
+          ].map((spec) => ({
+            width: 120,
+            height: 76,
+            top: 13,
+            fit: 'none',
+            ...spec,
+          }))
+        : variants
     await (input ? streamVariants : staticVariants).reduce(
       async (previous, spec) => {
         await previous

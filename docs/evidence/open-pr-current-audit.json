@@ -1092,7 +1092,8 @@
       "prs": [
         473
       ],
-      "condition": "已知独立节点和纯色裁区已有三引擎对照。复杂渐变仍受原绘制坐标影响。WebGL2 固定小纹理的 Chromium 源侧分配仍随整图增长，WebKit 历史分片仍有 alpha 差异。区域绘制需要保持三引擎合成并限制源表面分配。",
+      "condition": "独立节点和纯色裁区已有三引擎对照。完整 Canvas 原位裁切也会改变历史渐变的绘制，Chromium 源侧分配仍随源高增长。缩小视口并保留渐变大小和偏移后仍有 Chromium 像素反例。区域绘制要同时保住裁切前的像素与源侧分配上界。",
+      "nativeClipAndBackgroundPhase": "docs/evidence/pr473-native-clip-ebd46d0-raw.tar.gz",
       "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",
       "compositionPaintOrigin": "docs/evidence/pr473-composition-a895ab2-raw.tar.gz",
       "currentEvidence": "docs/evidence/pr473-known-regions-dc7ce19.json",
@@ -1104,7 +1105,8 @@
       "prs": [
         451
       ],
-      "condition": "真实 iPhone 已验收无海报纯音频 URL。Mac WebKit DPR1 的无缩放整数原帧裁片已逐通道对齐，公开 SVG 保留完整帧。缩放、分数边缘与真机彩色帧仍需等价合成路径，海报仍需要可读的原生可见状态。",
+      "condition": "真实 iPhone 已验收无海报纯音频 URL。Mac WebKit DPR1 的方角整数盒已逐通道对齐原生缩放、分数定位和越界裁切。圆角、分数元素盒与真机彩色帧仍需等价合成，海报仍需要可读的原生可见状态。",
+      "nativeDpr1VideoFit": "docs/evidence/pr451-video-fit-ebd46d0-raw.tar.gz",
       "nativeIntegerCrop": "docs/evidence/pr451-native-integer-crop-c43cdc2-raw.tar.gz",
       "sameFrameCanvasReadback": "docs/evidence/pr451-frame-copy-f3363b4-raw.tar.gz",
       "audioURLIPhone": "docs/evidence/video-audio-and-https-pattern-18a1c80.json",

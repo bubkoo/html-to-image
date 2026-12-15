@@ -249,10 +249,6 @@ export function freezeVideoRaster(
       (media ||
         !readDOMProperty(video, 'currentSrc') ||
         readDOMProperty(video, 'textTracks').length ||
-        fit !== 'none' ||
-        width > intrinsicWidth ||
-        height > intrinsicHeight ||
-        (width === intrinsicWidth && height === intrinsicHeight) ||
         ![
           viewport.left,
           viewport.top,
@@ -304,18 +300,6 @@ export function freezeVideoRaster(
     }
     const fitOffsetX = (width - fitWidth) * horizontalAlignment
     const fitOffsetY = (height - fitHeight) * verticalAlignment
-    const sourceX = -fitOffsetX
-    const sourceY = -fitOffsetY
-    if (
-      nativeCrop &&
-      (![sourceX, sourceY].every(Number.isInteger) ||
-        sourceX < 0 ||
-        sourceY < 0 ||
-        sourceX + width > intrinsicWidth ||
-        sourceY + height > intrinsicHeight)
-    )
-      return
-
     const offsetX = layoutUnit(fitOffsetX)
     const offsetY = layoutUnit(fitOffsetY)
     const snapX = Math.round(offsetX)
