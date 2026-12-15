@@ -982,7 +982,8 @@
         585,
         427
       ],
-      "condition": "静态同文件继承、同源跨文件回退和宿主图案已有真机证据。关闭外部图案能力的 WebKit 上，合格 HTTP(S) use 的显式绝对 pattern 已逐像素对齐，待最终构建的 iPhone 重验。带样式表或动态实例的绘制仍需可读取的源实例状态。",
+      "condition": "静态同文件继承、同源跨文件回退、宿主图案及合格 HTTP(S) use 的显式绝对 pattern 已有真机证据。最后一组的 10 个回放中，新 ESM／UMD 各自与原生逐通道一致。Blob 载体的绝对图案、非矩形、有样式表或动态实例仍缺相应的原生绘制依据。",
+      "absoluteExternalPatternIPhone": "docs/evidence/pr585-absolute-use-iphone-e86af8b-raw.tar.gz",
       "staticExternalAbsolutePattern": "docs/evidence/pr585-absolute-use-279aa07-raw.tar.gz",
       "scopedStaticCrossFilePaint": "docs/evidence/pr427-cross-file-paint-fee9924-raw.tar.gz",
       "nativeCrossFileTransport": "docs/evidence/pr427-cross-file-transport-c43cdc2-raw.tar.gz",
@@ -1063,7 +1064,8 @@
       "prs": [
         504
       ],
-      "condition": "固定盒的已验收选图、静态 PNG 固有尺寸和部分图层合成已进入主线。对于同一 HTTP 候选，两种历史分数密度可以有相同的公开尺寸、Resource Timing 和位图读数，重取同一响应仍需区分旧密度。分数纹理和复杂衬层边缘也缺与原生等价的采样。",
+      "condition": "固定盒的选图、符合条件的同源 HTTP 位图旧分数密度和部分采样已验证。用原生图案卷回和透明边界区分了相同公开整数尺寸的 PNG 与不可读 SVG。缺少可测边缘的旧密度及分数纹理、复杂衬层仍需可读取的合成依据。",
+      "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
       "historicalDensitySignals": "docs/evidence/pr504-density-signals-423da13-raw.tar.gz",
       "clippedAndFractionalPictureLayer": "docs/evidence/pr504-backdrop-clips-fractional-02efbdd.json",
       "automaticNoneIntrinsicDensity": "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json",

@@ -2,7 +2,10 @@
 
 ## 2026-12-15 外部图案和滚动条合成复验
 
-- #585／#427 的同源 HTTP(S) 原生 use 在无文件样式或动态内容的静态 rect 上，按浏览器的外部 pattern 绘制能力保留作者的颜色或 none 回退。系统 WebKit 和关闭该能力的 WebKit 27.2 在 10 个合格场景中，旧 ESM／UMD 各差 38,400 个通道，候选归零。开启能力的对照保持零差，自定义资源、显式请求和原拒绝原因均已核对。最终构建的 iPhone 验收待 USB 设备可用。[同页原生及前后构建回执](evidence/pr585-absolute-use-279aa07-raw.tar.gz)
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #504 的 Mac WebKit 27.2 从符合条件的同源 HTTP 位图读取已加载的 sizes=auto 分数密度。原始普通盒和同任务改盒分别从 8,160、8,488 个差异通道归零。错误宽度、透明尾、同外观 SVG 和 2,049px 高源继续回退。切换同一 HTTP 响应后按现有策略重新加载，解析器覆盖和原拒绝原因均已复验。缺乏可测边缘的旧密度及纹理合成仍待验收。[真实请求和像素对照](evidence/pr504-http-auto-none-c533f2d-raw.tar.gz)
+- #585／#427 的同源 HTTP(S) 原生 use 在无文件样式或动态内容的静态 rect 上，按浏览器的外部 pattern 绘制能力保留作者的颜色或 none 回退。系统 WebKit 和关闭该能力的 WebKit 27.2 在 10 个合格场景中，旧 ESM／UMD 各差 38,400 个通道，候选归零。开启能力的对照保持零差，自定义资源、显式请求和原拒绝原因均已核对。最终构建在真实 iPhone Safari 27.2 的旧 ESM／UMD 各差 86,400 个通道，新版均归零。Blob 载体、非矩形和动态实例仍有独立差异。[桌面回执](evidence/pr585-absolute-use-279aa07-raw.tar.gz) · [USB 真机回执](evidence/pr585-absolute-use-iphone-e86af8b-raw.tar.gz)
 - #345／#408 的纯色轨道、显式最小滑块外框和圆弧遮罩各自逐像素吻合。旧阴影对照的 51 个差异中，6 个位于滑块外的轨道绘制，45 个位于滑块与轨道的合成。相同样式和几何的普通 CSS 盒在实时页面零差，冻结为 SVG 图像后仍差 54 个通道。[轨道与滑块的分层回执](evidence/pr345-paint-layers-c533f2d-raw.tar.gz)
 
 ## 2026-12-15 视频缩放与分片裁切复验

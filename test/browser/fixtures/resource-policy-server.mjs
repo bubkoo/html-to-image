@@ -1,3 +1,4 @@
+import { httpAutoNonePngs } from './auto-none-http-images.mjs'
 import { readFile } from 'node:fs/promises'
 import { resolve as resolvePath } from 'node:path'
 import {
@@ -131,6 +132,38 @@ export function resourcePolicyServer(root) {
           ),
         )
       } else response.writeHead(404).end()
+      return true
+    }
+    if (action === 'auto-none-image') {
+      const requested = url.searchParams.get('variant')
+      const variant =
+        requested === 'narrow' ||
+        requested === 'transparent' ||
+        requested === 'svg' ||
+        requested === 'tall'
+          ? requested
+          : session.color === 'green'
+            ? 'changed'
+            : 'solid'
+      const credential = (request.headers.cookie || '')
+        .split(';')
+        .some((value) => value.trim() === `hti_policy=${id}`)
+      session.requests.push({
+        action,
+        variant,
+        credential,
+        destination: request.headers['sec-fetch-dest'] || '',
+      })
+      response
+        .writeHead(200, {
+          'Content-Type': variant === 'svg' ? 'image/svg+xml' : 'image/png',
+          'Cache-Control': 'no-store',
+        })
+        .end(
+          variant === 'svg'
+            ? '<svg xmlns="http://www.w3.org/2000/svg" width="41" height="41"><rect width="40.74691358024691" height="40.74691358024691" shape-rendering="crispEdges" fill="#1454d5"/></svg>'
+            : asPNG(httpAutoNonePngs[variant]),
+        )
       return true
     }
     if (action === 'auto-scale-down.png') {

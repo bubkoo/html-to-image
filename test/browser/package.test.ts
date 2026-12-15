@@ -1834,8 +1834,29 @@ test.describe('Automatic image sizing at DPR2', () => {
               ? 'author'
               : 'fallback',
           density: selected ? 41 / width : undefined,
-          nativeDifferentChannels: selected ? 0 : undefined,
+          nativeDifferentChannels:
+            selected && mode !== 'http-reload' ? 0 : undefined,
           sourceUnchanged: true,
+          ...(mode.startsWith('http-') && {
+            requests: {
+              native:
+                mode === 'http-resized'
+                  ? expect.arrayContaining([['solid', true]])
+                  : [
+                      [
+                        ['http-narrow', 'http-transparent', 'http-svg', 'http-tall'].includes(
+                          mode,
+                        )
+                          ? mode.slice(5)
+                          : 'solid',
+                        true,
+                      ],
+                    ],
+              capture: selected
+                ? [[mode === 'http-reload' ? 'changed' : 'solid', true]]
+                : [],
+            },
+          }),
         })
       })
     })

@@ -482,27 +482,19 @@ function isLargeScaleDownPng(source: string, height: number) {
   )
 }
 
-function observedAutoNoneDensity(image: HTMLImageElement, url: string) {
-  const size = staticPngSize(url, true)
-  const descriptor = parseSelectedCandidate(image, url, true)?.descriptor
-  const naturalWidth = readDOMProperty(image, 'naturalWidth')
-  const naturalHeight = readDOMProperty(image, 'naturalHeight')
-  if (
-    !size ||
-    readDOMProperty(image, 'src') === url ||
-    descriptor !== size.width + 'w' ||
-    !naturalWidth ||
-    !naturalHeight ||
-    Math.max(size.width, size.height, naturalWidth, naturalHeight) >
-      autoImagePngAxisLimit
-  )
-    return undefined
+const autoImageLayoutUnits = 64
 
+function readOpaqueImageEdge(
+  image: HTMLImageElement,
+  natural: number,
+  axis: 'width' | 'height',
+  raster: boolean,
+) {
   // The loaded auto size can predate layout. Read its opaque edge at
-  // WebKit's 1/64 CSS-pixel layout precision, beside the rounded DOM width.
-  const units = 64
+  // WebKit's 1/64 CSS-pixel layout precision, beside the rounded DOM size.
+  const units = autoImageLayoutUnits
   const length = units * 2
-  const origin = naturalWidth - 1
+  const origin = natural - 1
   const probe = readDocumentMethod(document, 'createElement')('canvas')
   writeDOMProperty(probe, 'width', length)
   writeDOMProperty(probe, 'height', 1)
@@ -510,19 +502,109 @@ function observedAutoNoneDensity(image: HTMLImageElement, url: string) {
     willReadFrequently: true,
   })
   if (!reader) return undefined
-  reader.setTransform(units, 0, 0, 1, -units * origin, 0)
+  if (raster) reader.imageSmoothingEnabled = false
+  if (axis === 'width')
+    reader.setTransform(units, 0, 0, raster ? units : 1, -units * origin, 0)
+  else reader.setTransform(0, units, units, 0, -units * origin, 0)
   reader.drawImage(image, 0, 0)
   const { data } = reader.getImageData(0, 0, length, 1)
-  if (readDOMProperty(image, 'currentSrc') !== url) return undefined
   let edge = 3
   while (edge < data.length && data[edge] === 255) edge += 4
   if (edge === 3 || edge >= data.length) return undefined
-  for (let offset = edge; offset < data.length; offset += 4)
+  for (let offset = edge; offset < data.length; offset += 4) {
     if (data[offset] !== 0) return undefined
-  const width = origin + (edge - 3) / (units * 4)
-  if (Math.abs((width * size.height) / size.width - naturalHeight) >= 1)
+  }
+  return origin + (edge - 3) / (units * 4)
+}
+
+function hasOpaqueRasterBounds(
+  image: HTMLImageElement,
+  width: number,
+  height: number,
+) {
+  const probe = readDocumentMethod(document, 'createElement')('canvas')
+  writeDOMProperty(probe, 'width', 2)
+  writeDOMProperty(probe, 'height', 2)
+  const reader = readDOMMethod(probe, 'getContext')('2d', {
+    willReadFrequently: true,
+  })
+  if (!reader) return false
+  reader.imageSmoothingEnabled = false
+  const x = width - 1
+  const y = height - 1
+  const sample = (repeat: 'repeat' | 'no-repeat') => {
+    const pattern = reader.createPattern(image, repeat)
+    if (!pattern) return undefined
+    reader.setTransform(1, 0, 0, 1, -x, -y)
+    reader.clearRect(x, y, 2, 2)
+    reader.fillStyle = pattern
+    reader.fillRect(x, y, 2, 2)
+    return reader.getImageData(0, 0, 2, 2).data
+  }
+  // The raw raster stops at this corner and wraps to the other three
+  // opaque corners. Padding can look like the edge in the no-repeat draw.
+  const edge = sample('no-repeat')
+  if (edge?.[3] !== 255 || edge[7] || edge[11] || edge[15]) return false
+  const wrap = sample('repeat')
+  return wrap?.[7] === 255 && wrap[11] === 255 && wrap[15] === 255
+}
+
+function observedAutoNoneDensity(
+  image: HTMLImageElement,
+  url: string,
+  dataPng: boolean,
+) {
+  const size = dataPng ? staticPngSize(url, true) : undefined
+  const descriptor = parseSelectedCandidate(image, url, true)?.descriptor
+  if (!descriptor?.endsWith('w') || readDOMProperty(image, 'src') === url)
     return undefined
-  return { descriptor: size.width / width + 'x' }
+  const rasterWidth = Number(descriptor.slice(0, -1))
+  const naturalWidth = readDOMProperty(image, 'naturalWidth')
+  const naturalHeight = readDOMProperty(image, 'naturalHeight')
+  if (
+    !naturalWidth ||
+    !naturalHeight ||
+    Math.max(rasterWidth, size?.height || 0, naturalWidth, naturalHeight) >
+      autoImagePngAxisLimit ||
+    (dataPng
+      ? rasterWidth !== size?.width
+      : new URL(url).origin !== location.origin)
+  )
+    return undefined
+
+  // With a valid width descriptor, even the lowest height allowed by the
+  // rounded DOM dimensions would exceed the raster budget in this case.
+  if (
+    !dataPng &&
+    (naturalHeight - 1) * rasterWidth >
+      (naturalWidth + 1) * autoImagePngAxisLimit
+  )
+    return undefined
+
+  const width = readOpaqueImageEdge(image, naturalWidth, 'width', !dataPng)
+  if (width == null) return undefined
+  if (size) {
+    if (Math.abs((width * size.height) / rasterWidth - naturalHeight) >= 1)
+      return undefined
+  } else {
+    // Test both axes. A transposed native bitmap must not validate against
+    // the CSS width of the orientation-corrected image. Keep the sampling
+    // grid fine enough to distinguish adjacent raster dimensions.
+    const density = rasterWidth / width
+    const height = readOpaqueImageEdge(image, naturalHeight, 'height', true)
+    if (height == null || density > autoImageLayoutUnits / 4) return undefined
+    const rasterHeight = Math.round(height * density)
+    const ratio = rasterHeight / rasterWidth
+    if (
+      rasterHeight < 1 ||
+      rasterHeight > autoImagePngAxisLimit ||
+      Math.abs(height - width * ratio) > (1 + ratio) / autoImageLayoutUnits ||
+      !hasOpaqueRasterBounds(image, rasterWidth, rasterHeight)
+    )
+      return undefined
+  }
+  if (readDOMProperty(image, 'currentSrc') !== url) return undefined
+  return { descriptor: rasterWidth / width + 'x' }
 }
 
 function observedAutoImage(
@@ -567,7 +649,7 @@ function observedAutoImage(
     const width = value('width')
     const fit = value('object-fit')
     if (
-      (fit !== 'scale-down' && !(fit === 'none' && dataPng && !touch)) ||
+      (fit !== 'scale-down' && !(fit === 'none' && !touch)) ||
       !['', 'none'].includes(value('object-view-box')) ||
       !['', 'normal'].includes(value('content')) ||
       !['', 'from-image'].includes(value('image-orientation')) ||
@@ -579,7 +661,7 @@ function observedAutoImage(
       return undefined
 
     if (fit === 'none') {
-      const densityCandidate = observedAutoNoneDensity(image, url)
+      const densityCandidate = observedAutoNoneDensity(image, url, dataPng)
       return densityCandidate && { densityCandidate }
     }
 

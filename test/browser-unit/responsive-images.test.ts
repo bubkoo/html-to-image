@@ -221,6 +221,7 @@ test.skipIf(server.browser !== 'webkit')(
             : supports(property, value)
         }),
     ]
+    const pattern = vi.spyOn(CanvasRenderingContext2D.prototype, 'createPattern')
     try {
       for (let index = 0; index < autoNoneCases.length; index += 1) {
         const { mode, width } = autoNoneCases[index]
@@ -236,7 +237,50 @@ test.skipIf(server.browser !== 'webkit')(
           sourceUnchanged: true,
         })
       }
+      expect(
+        pattern.mock.calls.some(
+          ([source]) =>
+            source instanceof HTMLImageElement &&
+            new URL(source.currentSrc).searchParams.get('variant') === 'tall',
+        ),
+      ).toBe(false)
+      expect(
+        pattern.mock.calls.some(
+          ([source]) =>
+            source instanceof HTMLImageElement &&
+            new URL(source.currentSrc).searchParams.get('variant') === 'solid',
+        ),
+      ).toBe(true)
+      const cause = new Error('Automatic raster image resolver failed')
+      await expect(
+        checkAutoNone(api, 'http-solid', undefined, {
+          resources: {
+            resolve() {
+              throw cause
+            },
+          },
+        }),
+      ).rejects.toMatchObject({ name: 'ResourceResolverError', cause })
+
+      const imagesURL = '/test/browser/fixtures/auto-none-http-images.mjs'
+      const { httpAutoNonePngs } = await import(/* @vite-ignore */ imagesURL)
+      const replacement = await (await fetch(httpAutoNonePngs.changed)).blob()
+      expect(
+        await checkAutoNone(api, 'http-reload', undefined, {
+          resources: {
+            resolve() {
+              return replacement
+            },
+          },
+        }),
+      ).toMatchObject({
+        selected: 'chosen',
+        density: 41 / 20.125,
+        sourceUnchanged: true,
+        requests: { native: [['solid', true]], capture: [] },
+      })
     } finally {
+      pattern.mockRestore()
       mocks.forEach((mock) => mock.mockRestore())
     }
   },

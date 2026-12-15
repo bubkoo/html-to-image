@@ -1,3 +1,4 @@
+import { httpAutoNonePngs } from './auto-none-http-images.mjs'
 import { createResourceFixture } from './resource-policy.mjs'
 import { autoScaleDownPng } from './auto-scale-down-png.mjs'
 
@@ -222,8 +223,7 @@ export async function checkAutoScaleDown(
 }
 
 const autoNonePngs = {
-  solid:
-    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAApCAIAAAAnApehAAAAT0lEQVR4nO3NQRGAQAADsaMakIZ1/PBgaqH72RjIdT/vgYSKjzchyPrz3gtwlvdegLO89wKc5b0X4CzvvQBnee8FOMt7L8BZ3nsBzvI+cx/X3gGPV/1DFAAAAABJRU5ErkJggg==',
+  solid: httpAutoNonePngs.solid,
   tall: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAABJCAIAAAAv9pj7AAAAcklEQVR4nO3NQRGAQAADsaMakIZ1/PBgaqH72RjIdT/vgYSKjzchyPrz3gtwlvdegLO89wKc5b0X4CzvvQBnee8FOMt7L8BZ3nsBzvLeC3CW916As7z3ApzlvRfgLO+9AGd57wU4y3svwFneewHO8j5zHwFzAc87vsolAAAAAElFTkSuQmCC',
   alpha:
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAApCAYAAACoYAD2AAAAaUlEQVR4nNXOMRGAMADAwDQa6gI7yMQOLvBQDgdskF+yZsz9XPzUdWzjqQRIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgARIgAT49cAbN/LGBFKMB02kAAAAAElFTkSuQmCC',
@@ -233,8 +233,7 @@ const autoNonePngs = {
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAApCAIAAAAnApehAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAApAAAAKQAAAAAAAAAAAHgD6AAAfgeAxgAAAE9JREFUeJztzUERgEAAA7GjGpCGdfzwYGqh+9kYyHU/74GEio83Icj6894LcJb3XoCzvPcCnOW9F+As770AZ3nvBTjLey/AWd57Ac7yPnMf194Bj1f9QxQAAAAaZmNUTAAAAAEAAAApAAAAKQAAAAAAAAAAAHgD6AAA5XRqEgAAAFRmZEFUAAAAAnic7c0xEYBAAAPBJy068C8DWxRMLOSaWwN73e9zIKHi400Isv689wKc5b0X4CzvvQBnee8FOMt7L8BZ3nsBzvLeC3CW916As7zP3AdqngFJKobcqwAAAABJRU5ErkJggg==',
   orientation:
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAApCAIAAAAnApehAAAAGmVYSWZNTQAqAAAACAABARIAAwAAAAEABgAAAAAAANZnS2kAAABPSURBVHic7c1BEYBAAAOxoxqQhnX88GBqofvZGMh1P++BhIqPNyHI+vPeC3CW916As7z3ApzlvRfgLO+9AGd57wU4y3svwFneewHO8j5zH9feAY9X/UMUAAAAAElFTkSuQmCC',
-  oversized:
-    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAgBCAIAAAD/El6dAAADf0lEQVR42u3NAQ0AMAgAIH0Go1ndPo/h5qAAWT2x5MUet9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u9037w+xDxE/Vx+dIQAAAABJRU5ErkJggg==',
+  oversized: httpAutoNonePngs.tall,
 }
 
 export const autoNoneCases = [
@@ -250,10 +249,31 @@ export const autoNoneCases = [
   { mode: 'different-width' },
   { mode: 'stylesheet' },
   { mode: 'author' },
+  { mode: 'http-solid', width: 20.125 },
+  { mode: 'http-resized', width: 20.125 },
+  { mode: 'http-narrow' },
+  { mode: 'http-transparent' },
+  { mode: 'http-tall' },
+  { mode: 'http-svg' },
+  { mode: 'http-reload', width: 20.125 },
 ]
 
-export async function checkAutoNone({ createRenderer }, mode, readNative) {
-  const chosen = autoNonePngs[mode] || autoNonePngs.solid
+export async function checkAutoNone(
+  { createRenderer },
+  mode,
+  readNative,
+  { resources } = {},
+) {
+  const request = mode.startsWith('http-') && mode.slice(5)
+  const session = request ? await createResourceFixture() : undefined
+  const reload = mode === 'http-reload'
+  const chosen = reload
+    ? httpAutoNonePngs.changed
+    : autoNonePngs[mode] || autoNonePngs.solid
+  const url = session
+    ? new URL(session.base + 'auto-none-image?variant=' + request, location.href)
+        .href
+    : chosen
   const fallback = makeColor('red', 41)
   const authored = makeColor('lime', 41)
   const root = document.createElement('div')
@@ -265,11 +285,11 @@ export async function checkAutoNone({ createRenderer }, mode, readNative) {
   image.style.cssText = `display:block;width:${slot}px;height:60px;object-fit:none;object-position:0px 0px`
   image.loading = 'lazy'
   image.sizes = 'auto, 1px'
-  image.srcset = chosen + (mode === 'different-width' ? ' 43w' : ' 41w')
+  image.srcset = url + (mode === 'different-width' ? ' 43w' : ' 41w')
   image.src = fallback
   const loaded = new Promise((resolve, reject) => {
     image.onload = () => {
-      if (image.currentSrc === chosen) resolve()
+      if (image.currentSrc === url) resolve()
     }
     image.onerror = () =>
       reject(new Error('Native auto-size image did not load'))
@@ -284,6 +304,7 @@ export async function checkAutoNone({ createRenderer }, mode, readNative) {
   const renderer = createRenderer({
     skipFonts: true,
     pixelRatio: 2,
+    resources,
     onClone:
       mode === 'author'
         ? ({ root: copy }) => {
@@ -295,7 +316,7 @@ export async function checkAutoNone({ createRenderer }, mode, readNative) {
     await loaded
     await image.decode()
     let native
-    if (readNative) {
+    if (readNative && !reload) {
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       )
@@ -315,7 +336,9 @@ export async function checkAutoNone({ createRenderer }, mode, readNative) {
     }
     // The visible bitmap fits both boxes. Resizing in the capture task
     // preserves its old intrinsic width until the next rendered frame.
-    if (mode === 'resized') image.style.width = '20.875px'
+    if (reload) await session.color('green')
+    if (mode === 'resized' || mode === 'http-resized')
+      image.style.width = '20.875px'
     const original = root.outerHTML
     const capture = await renderer.capture(root)
     try {
@@ -340,6 +363,11 @@ export async function checkAutoNone({ createRenderer }, mode, readNative) {
               0,
             )
           : undefined
+      const requests =
+        session &&
+        (await session.stats()).filter(
+          (entry) => entry.action === 'auto-none-image',
+        )
       return {
         selected: selected
           ? 'chosen'
@@ -352,8 +380,18 @@ export async function checkAutoNone({ createRenderer }, mode, readNative) {
           ? Number(srcset.slice(chosen.length + 1, -1))
           : undefined,
         sourceUnchanged:
-          root.outerHTML === original && image.currentSrc === chosen,
+          root.outerHTML === original && image.currentSrc === url,
         nativeDifferentChannels,
+        ...(requests && {
+          requests: {
+            native: requests
+              .filter(({ destination }) => destination === 'image')
+              .map(({ variant, credential }) => [variant, credential]),
+            capture: requests
+              .filter(({ destination }) => destination !== 'image')
+              .map(({ variant, credential }) => [variant, credential]),
+          },
+        }),
       }
     } finally {
       capture.dispose()
@@ -361,6 +399,7 @@ export async function checkAutoNone({ createRenderer }, mode, readNative) {
   } finally {
     renderer.dispose()
     root.remove()
+    await session?.cleanup()
   }
 }
 
