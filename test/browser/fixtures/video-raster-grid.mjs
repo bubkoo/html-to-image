@@ -58,6 +58,14 @@ const variants = [
   },
 ]
 
+const integerCropVariants = [
+  { name: 'right-crop', position: '100% 100%' },
+  { name: 'left-crop', position: '0% 0%' },
+  { name: 'center-crop', position: '50% 50%' },
+  { name: 'integer-origin-crop', position: '12.5% 62.5%' },
+  { name: 'fractional-origin-crop', position: '12.25% 62.5%' },
+  { name: 'outside-origin-crop', position: '-12.5% 62.5%' },
+].map((spec) => ({ width: 120, height: 76, top: 13, fit: 'none', ...spec }))
 
 const streamVariants = [
   { name: 'stream-active', fit: 'cover', height: 131.5, top: 13 },
@@ -191,7 +199,6 @@ async function readStableNativeVideo(readSample, waitForFrame) {
   throw new Error('The native video raster did not stabilize across frames')
 }
 
-
 function layoutSample(stage, root, node, spec) {
   const {
     name,
@@ -199,6 +206,7 @@ function layoutSample(stage, root, node, spec) {
     height,
     top,
     radius,
+    width = 197.5,
     left = 17,
     origin = [32, 24],
     position = '83% 19%',
@@ -208,11 +216,16 @@ function layoutSample(stage, root, node, spec) {
   root.style.backgroundColor = name === 'transparent' ? 'transparent' : 'white'
   node.style.cssText =
     `display:block;position:absolute;left:${left}px;top:${top}px;` +
-    `width:197.5px;height:${height}px;object-fit:${fit};object-position:${position};` +
+    `width:${width}px;height:${height}px;object-fit:${fit};object-position:${position};` +
     `border-radius:${radius ?? 0}px;background:rgb(255,0,255)`
 }
 
-export async function checkVideoRasterGrid(api, videoURL, readNative) {
+export async function checkVideoRasterGrid(
+  api,
+  videoURL,
+  readNative,
+  pixelRatio = 2,
+) {
   const stage = document.createElement('div')
   stage.style.position = 'absolute'
   const root = document.createElement('div')
@@ -256,7 +269,8 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
     await image.decode()
     const originalSource = video.currentSrc
     const rows = []
-    await (input ? streamVariants : variants).reduce(
+    const staticVariants = pixelRatio === 1 ? integerCropVariants : variants
+    await (input ? streamVariants : staticVariants).reduce(
       async (previous, spec) => {
         await previous
         const { name } = spec
@@ -265,8 +279,8 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
         if (name !== 'stream-active') layoutSample(stage, root, node, spec)
         if (name === 'stream-advance') await video.play()
         else if (input && name !== 'stream-active') video.pause()
-        if (input) {
-          // The playing video layer can paint the old box while the renderer
+        if (input || pixelRatio === 1) {
+          // The video layer can paint the old box while the renderer
           // updates. Wait for the updated layout to reach the native layer.
           await new Promise((resolve) =>
             requestAnimationFrame(() => requestAnimationFrame(resolve)),
@@ -277,12 +291,12 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
         const time = video.currentTime
         const sourcePosition = getComputedStyle(node)
         const sourceInsets = [sourcePosition.left, sourcePosition.top]
-        const outputWidth = dimensions[0] * 2
-        const outputHeight = dimensions[1] * 2
+        const outputWidth = dimensions[0] * pixelRatio
+        const outputHeight = dimensions[1] * pixelRatio
         const bounds = root.getBoundingClientRect()
         const crop = {
-          x: Math.round(bounds.left * 2),
-          y: Math.round(bounds.top * 2),
+          x: Math.round(bounds.left * pixelRatio),
+          y: Math.round(bounds.top * pixelRatio),
         }
         const readSample = async () =>
           readImage(
@@ -298,7 +312,7 @@ export async function checkVideoRasterGrid(api, videoURL, readNative) {
           name === 'stream-active'
             ? await readStableNativeVideo(readSample, input.waitForFrame)
             : await readSample()
-        const options = { pixelRatio: 2, skipFonts: true }
+        const options = { pixelRatio, skipFonts: true }
         if (name === 'custom-position') {
           options.onClone = ({ root }) => {
             root.firstElementChild.style.objectPosition = '20% 25%'

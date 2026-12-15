@@ -123,8 +123,8 @@ import { autoScaleDownHTTPCases } from './auto-scale-down-http-cases'
   })
 })
 
-test.describe('Video raster at native DPR2', () => {
-  test.use({ deviceScaleFactor: 2 })
+function registerVideoRasterTests(pixelRatio: 1 | 2) {
+  test.use({ deviceScaleFactor: pixelRatio })
   ;(['ESM', 'UMD'] as const).forEach((format) => {
     test(`built ${format} preserves native video sampling without rewriting SVG`, async ({
       page,
@@ -154,52 +154,65 @@ test.describe('Video raster at native DPR2', () => {
           })
         ).toString('base64'),
       )
-      const rows = await page.evaluate(async ({ format, nativeDesktop }) => {
-        const browser = window as typeof window & {
-          htmlToImage: typeof import('../../src')
-          readNativeVideoGrid: () => Promise<string>
-        }
-        const endpoint = '/es/index.js'
-        const api =
-          format === 'ESM'
-            ? await import(/* @vite-ignore */ endpoint)
-            : browser.htmlToImage
-        const fixtureURL = '/test/browser/fixtures/video-raster-grid.mjs'
-        const { checkVideoRasterGrid } = await import(
-          /* @vite-ignore */ fixtureURL
-        )
-        const media = await checkVideoRasterGrid(
-          api,
-          '/test/browser/video-raster',
-          browser.readNativeVideoGrid,
-        )
-        if (!nativeDesktop) return media
-        const stream = await checkVideoRasterGrid(
-          api,
-          undefined,
-          browser.readNativeVideoGrid,
-        )
-        return [...media, ...stream]
-      }, { format, nativeDesktop })
-      const nativeModes = [
-        'horizontal-cover',
-        'vertical-cover',
-        'contain',
-        'none-large',
-        'scale-down-large',
-        'contain-outside-alignment',
-        'fill',
-        'transparent',
-        'fractional-root-origin',
-        'fractional-root-contain',
-        'stream-active',
-        'stream-paused',
-        'stream-none',
-        'stream-scale-down',
-        'stream-fractional-root',
-        'stream-advance',
-      ]
+      const rows = await page.evaluate(
+        async ({ format, nativeDesktop, pixelRatio }) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readNativeVideoGrid: () => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixtureURL = '/test/browser/fixtures/video-raster-grid.mjs'
+          const { checkVideoRasterGrid } = await import(
+            /* @vite-ignore */ fixtureURL
+          )
+          const media = await checkVideoRasterGrid(
+            api,
+            '/test/browser/video-raster',
+            browser.readNativeVideoGrid,
+            pixelRatio,
+          )
+          if (!nativeDesktop || pixelRatio === 1) return media
+          const stream = await checkVideoRasterGrid(
+            api,
+            undefined,
+            browser.readNativeVideoGrid,
+          )
+          return [...media, ...stream]
+        },
+        { format, nativeDesktop, pixelRatio },
+      )
+      const nativeModes =
+        pixelRatio === 1
+          ? ['right-crop', 'left-crop', 'center-crop', 'integer-origin-crop']
+          : [
+              'horizontal-cover',
+              'vertical-cover',
+              'contain',
+              'none-large',
+              'scale-down-large',
+              'contain-outside-alignment',
+              'fill',
+              'transparent',
+              'fractional-root-origin',
+              'fractional-root-contain',
+              'stream-active',
+              'stream-paused',
+              'stream-none',
+              'stream-scale-down',
+              'stream-fractional-root',
+              'stream-advance',
+            ]
       const customPositions = new Map([
+        ['right-crop', '100% 100%'],
+        ['left-crop', '0% 0%'],
+        ['center-crop', '50% 50%'],
+        ['integer-origin-crop', '12.5% 62.5%'],
+        ['fractional-origin-crop', '12.25% 62.5%'],
+        ['outside-origin-crop', '-12.5% 62.5%'],
         ['custom-position', '20% 25%'],
         ['contain-outside-alignment', '-22% 124%'],
       ])
@@ -214,17 +227,25 @@ test.describe('Video raster at native DPR2', () => {
         })
         expect(row.publicGeometry, row.name).toEqual([
           '0 0 240 170',
-          row.name === 'vertical-cover' ? '93.5px' : '131.5px',
+          pixelRatio === 1
+            ? '76px'
+            : row.name === 'vertical-cover'
+              ? '93.5px'
+              : '131.5px',
           customPositions.get(row.name) ?? '83% 19%',
         ])
         if (nativeDesktop && nativeModes.includes(row.name)) {
-          expect(row.nativeReplayDifference, row.name).toBeGreaterThan(0)
+          if (pixelRatio === 2 || row.name === 'right-crop')
+            expect(row.nativeReplayDifference, row.name).toBeGreaterThan(0)
           expect(row.nativeDifference, row.name).toBe(0)
         } else expect(row.replayDifference, row.name).toBe(0)
       }
     })
   })
-})
+}
+
+test.describe('Video raster at native DPR1', () => registerVideoRasterTests(1))
+test.describe('Video raster at native DPR2', () => registerVideoRasterTests(2))
 
 ;[1, 2].forEach((dpr) => {
   test.describe('Desktop transparent pixel grid at DPR' + dpr, () => {
@@ -1551,9 +1572,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     if (format === 'UMD')
       await page.addScriptTag({ url: '/dist/html-to-image.js' })
     await page.exposeFunction('readArtDirectionNative', async (id: string) =>
-      (
-        await page.locator('#' + id).screenshot({ scale: 'css' })
-      ).toString('base64'),
+      (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+        'base64',
+      ),
     )
     const results = await page.evaluate(async (build) => {
       const browser = window as typeof window & {
@@ -1588,62 +1609,71 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         'base64',
       ),
     )
-    const results = await page.evaluate(async ({ build, dpr }) => {
-      const browser = window as typeof window & {
-        htmlToImage: typeof import('../../src')
-        readIntrinsicSrcsetNative: (id: string) => Promise<string>
-      }
-      const endpoint = '/es/index.js'
-      const api =
-        build === 'ESM'
-          ? await import(/* @vite-ignore */ endpoint)
-          : browser.htmlToImage
-      const fixtureURL = '/test/browser/fixtures/art-directed-images.mjs'
-      const { checkIntrinsicSrcset, intrinsicSrcsetModes } = await import(
-        /* @vite-ignore */ fixtureURL
-      )
-      const modes = dpr === 2 ? ['same-url-density'] : intrinsicSrcsetModes
-      return Promise.all(
-        modes.map(async (mode: string) => ({
-          mode,
-          result: await checkIntrinsicSrcset(
-            api,
+    const results = await page.evaluate(
+      async ({ build, dpr }) => {
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+          readIntrinsicSrcsetNative: (id: string) => Promise<string>
+        }
+        const endpoint = '/es/index.js'
+        const api =
+          build === 'ESM'
+            ? await import(/* @vite-ignore */ endpoint)
+            : browser.htmlToImage
+        const fixtureURL = '/test/browser/fixtures/art-directed-images.mjs'
+        const { checkIntrinsicSrcset, intrinsicSrcsetModes } = await import(
+          /* @vite-ignore */ fixtureURL
+        )
+        const modes = dpr === 2 ? ['same-url-density'] : intrinsicSrcsetModes
+        return Promise.all(
+          modes.map(async (mode: string) => ({
             mode,
-            browser.readIntrinsicSrcsetNative,
-          ),
-        })),
-      )
-    }, { build: format, dpr })
+            result: await checkIntrinsicSrcset(
+              api,
+              mode,
+              browser.readIntrinsicSrcsetNative,
+            ),
+          })),
+        )
+      },
+      { build: format, dpr },
+    )
     expect(results).toHaveLength(dpr === 2 ? 1 : 9)
-    results.forEach(({ mode, result }: {
-      mode: string
-      result: { nativeDifferences: number; naturalSize: number[] }
-    }) => {
-      const fallback = mode === 'author' || mode === 'ambiguous'
-      expect(result).toMatchObject({
-        width: 60,
-        height: 60,
-        center: fallback || mode === 'implicit-default'
-          ? [255, 0, 0, 255]
-          : mode === 'fixed-width'
-            ? [0, 128, 0, 255]
-            : [0, 0, 255, 255],
-        matchedResource: true,
-        matchedSizes: true,
-        expectedRequests: true,
-        sourceUnchanged: true,
-      })
-      if (!fallback) expect(result.nativeDifferences).toBe(0)
-      if (dpr === 2) expect(result.naturalSize).toEqual([20, 24])
-    })
+    results.forEach(
+      ({
+        mode,
+        result,
+      }: {
+        mode: string
+        result: { nativeDifferences: number; naturalSize: number[] }
+      }) => {
+        const fallback = mode === 'author' || mode === 'ambiguous'
+        expect(result).toMatchObject({
+          width: 60,
+          height: 60,
+          center:
+            fallback || mode === 'implicit-default'
+              ? [255, 0, 0, 255]
+              : mode === 'fixed-width'
+                ? [0, 128, 0, 255]
+                : [0, 0, 255, 255],
+          matchedResource: true,
+          matchedSizes: true,
+          expectedRequests: true,
+          sourceUnchanged: true,
+        })
+        if (!fallback) expect(result.nativeDifferences).toBe(0)
+        if (dpr === 2) expect(result.naturalSize).toEqual([20, 24])
+      },
+    )
   }
 
   ;([1, 2] as const).forEach((dpr) => {
     test.describe(`Intrinsic image sizing at DPR${dpr}`, () => {
       test.use({ deviceScaleFactor: dpr })
-      test(`built ${format} preserves intrinsic IMG size and selection`, ({ page }) =>
-        checkIntrinsicSelection(page, dpr),
-      )
+      test(`built ${format} preserves intrinsic IMG size and selection`, ({
+        page,
+      }) => checkIntrinsicSelection(page, dpr))
     })
   })
 })
@@ -1943,7 +1973,11 @@ test.describe('Automatic image sizing at DPR2', () => {
             { source: true, dimensions: [356, 176], readback: false },
           ]
           if (readback)
-            draws.push({ source: true, dimensions: stack.readbackSize, readback: true })
+            draws.push({
+              source: true,
+              dimensions: stack.readbackSize,
+              readback: true,
+            })
           expect(stack.sourceUnchanged).toBe(true)
           expect(stack.frozenUnchanged).toBe(true)
           expect(stack.ordinaryDifferences).toBe(0)
@@ -2219,7 +2253,9 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         expect(result.nativeDifferentChannels).toBe(0)
         if (kind.includes('fixed'))
           expect(result.fixedAnchor).toBe(
-            kind.startsWith('positioned-fixed-external-') ? 'outer' : 'viewport',
+            kind.startsWith('positioned-fixed-external-')
+              ? 'outer'
+              : 'viewport',
           )
         if (kind === 'positioned-zero-fixed-hook')
           expect(result.authorFixedAnchor).toBe(true)
@@ -2228,8 +2264,11 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       }
       expect(result.sourceUnchanged).toBe(true)
       if (kind.startsWith('positioned-retained-mixed-serialized-flow')) {
-        const prefixUnsupported = kind.endsWith('-webkit') && !result.prefixedWritingModeSupported
-        expect(result.serializedFlowInsets).toEqual(prefixUnsupported ? ['auto', 'auto'] : ['24px', '16px'])
+        const prefixUnsupported =
+          kind.endsWith('-webkit') && !result.prefixedWritingModeSupported
+        expect(result.serializedFlowInsets).toEqual(
+          prefixUnsupported ? ['auto', 'auto'] : ['24px', '16px'],
+        )
       } else expect(result.differentChannels).toBe(0)
       if (kind === 'layer-embedded-mask') expect(result.embeddedMask).toBe(true)
       if (kind.endsWith('shorthand-sides')) {

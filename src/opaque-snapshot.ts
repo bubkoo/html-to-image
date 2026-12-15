@@ -769,6 +769,30 @@ export function prepareRasterSnapshot(
   }
   if (
     svg &&
+    videoRaster?.nativeCrop &&
+    nativeRatio === 1 &&
+    pixelRatio === 1 &&
+    sameDimensions &&
+    !normalizeRaster &&
+    !fillScaledViewport &&
+    !videoViewport &&
+    !svg.querySelector('style, link')
+  ) {
+    const contents = viewportContents(svg, width, height)
+    const videoFrame = contents && matchVideoRaster(contents.root, videoRaster)
+    if (
+      contents &&
+      videoFrame &&
+      canReframeVideoSnapshot(contents.root, videoFrame)
+    ) {
+      videoFrame.setAttribute('src', videoRaster.bitmap)
+      videoFrame.style.setProperty('object-fit', 'fill')
+      videoFrame.style.setProperty('object-position', '50% 50%')
+      normalizeRaster = true
+    }
+  }
+  if (
+    svg &&
     firefoxVideoFrame &&
     !normalizeRaster &&
     !fillScaledViewport &&

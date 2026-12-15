@@ -29,10 +29,12 @@ export interface VideoRaster {
   bitmap: string
   geometry: readonly string[]
   phase?: EmbeddedImagePhase
+  nativeCrop?: true
 }
 
 interface VideoRasterCapture {
   target: WeakSet<Element>
+  pixelRatio: number
   raster?: VideoRaster
 }
 
@@ -49,15 +51,15 @@ export function selectVideoRaster(
   pixelRatio: number,
 ) {
   if (
-    nativeRatio !== density ||
-    pixelRatio !== density ||
+    nativeRatio !== pixelRatio ||
+    (pixelRatio !== 1 && pixelRatio !== density) ||
     !supportedSafari272() ||
     !navigator.platform.startsWith('Mac') ||
     CSS.supports('-webkit-touch-callout', 'none') ||
     ![width, height].every(Number.isInteger) ||
-    width * density > 2048 ||
-    height * density > 2048 ||
-    width * height * density * density > 1024 * 1024 ||
+    width * pixelRatio > 2048 ||
+    height * pixelRatio > 2048 ||
+    width * height * pixelRatio * pixelRatio > 1024 * 1024 ||
     options.canvasWidth != null ||
     options.canvasHeight != null ||
     options.width != null ||
@@ -76,7 +78,7 @@ export function selectVideoRaster(
     video &&
     readDOMProperty(video, 'localName') === 'video'
   )
-    candidates.set(options, { target: new WeakSet([video]) })
+    candidates.set(options, { target: new WeakSet([video]), pixelRatio })
 }
 
 // WebKit resolves fit and position in 1/64 CSS-pixel layout units. Its video
@@ -91,11 +93,17 @@ function ordinaryVideoPaint(value: (name: string) => string) {
   )
 }
 
-function videoRootPhase(root: HTMLElement, rect: DOMRect, options: Options) {
+function videoRootPhase(
+  root: HTMLElement,
+  rect: DOMRect,
+  options: Options,
+  video?: HTMLVideoElement,
+) {
   const viewport = window.visualViewport
   if (
     options.filter ||
     options.plugins?.length ||
+    (video && document.visibilityState !== 'visible') ||
     nodeRoot(root) !== document ||
     window !== window.top ||
     window.scrollX !== 0 ||
@@ -113,7 +121,7 @@ function videoRootPhase(root: HTMLElement, rect: DOMRect, options: Options) {
 
   const getStyle = readDOMMethod(window, 'getComputedStyle')
   for (
-    let ancestor: Element | null = root;
+    let ancestor: Element | null = video ?? root;
     ancestor;
     ancestor = nodeProperty(ancestor, 'parentElement')
   ) {
@@ -134,7 +142,19 @@ function videoRootPhase(root: HTMLElement, rect: DOMRect, options: Options) {
       !['', 'auto'].includes(value('clip')) ||
       !['', '1', 'normal'].includes(value('zoom')) ||
       (ancestor !== root &&
-        ['overflow-x', 'overflow-y'].some((name) => value(name) !== 'visible'))
+        ancestor !== video &&
+        ['overflow-x', 'overflow-y'].some(
+          (name) => value(name) !== 'visible',
+        )) ||
+      (video &&
+        (!['', '1'].includes(value('opacity')) ||
+          !['', 'normal'].includes(value('mix-blend-mode')) ||
+          [
+            'filter',
+            'backdrop-filter',
+            'mask-image',
+            '-webkit-mask-box-image-source',
+          ].some((name) => !['', 'none'].includes(value(name)))))
     )
       return
   }
@@ -151,6 +171,8 @@ export function freezeVideoRaster(
 ) {
   const candidate = candidates.get(options)
   if (!candidate?.target.has(video)) return
+  const { pixelRatio } = candidate
+  const nativeCrop = pixelRatio === 1
   let frame: VideoFrame | undefined
   try {
     const media = readDOMProperty(video, 'srcObject')
@@ -208,17 +230,42 @@ export function freezeVideoRaster(
     if (
       width <= 0 ||
       height <= 0 ||
-      width * density > 2048 ||
-      height * density > 2048 ||
-      width * height * density * density > 1024 * 1024 ||
-      [width, height, x, y].every(Number.isInteger) ||
+      width * pixelRatio > 2048 ||
+      height * pixelRatio > 2048 ||
+      width * height * pixelRatio * pixelRatio > 1024 * 1024 ||
+      (!nativeCrop && [width, height, x, y].every(Number.isInteger)) ||
       ![width, height, left, top].every((axis) =>
-        Number.isInteger(axis * density),
+        Number.isInteger(axis * pixelRatio),
       ) ||
       rect.width !== width ||
       rect.height !== height ||
       left - viewport.left !== x ||
       top - viewport.top !== y
+    )
+      return
+
+    if (
+      nativeCrop &&
+      (media ||
+        !readDOMProperty(video, 'currentSrc') ||
+        readDOMProperty(video, 'textTracks').length ||
+        fit !== 'none' ||
+        width > intrinsicWidth ||
+        height > intrinsicHeight ||
+        (width === intrinsicWidth && height === intrinsicHeight) ||
+        ![
+          viewport.left,
+          viewport.top,
+          viewport.width,
+          viewport.height,
+          x,
+          y,
+        ].every(Number.isInteger) ||
+        x < 0 ||
+        y < 0 ||
+        x + width > viewport.width ||
+        y + height > viewport.height ||
+        !videoRootPhase(root, viewport, options, video))
     )
       return
 
@@ -255,8 +302,22 @@ export function freezeVideoRaster(
         fitHeight = layoutUnit((width * intrinsicHeight) / intrinsicWidth)
       else fitWidth = layoutUnit((height * intrinsicWidth) / intrinsicHeight)
     }
-    const offsetX = layoutUnit((width - fitWidth) * horizontalAlignment)
-    const offsetY = layoutUnit((height - fitHeight) * verticalAlignment)
+    const fitOffsetX = (width - fitWidth) * horizontalAlignment
+    const fitOffsetY = (height - fitHeight) * verticalAlignment
+    const sourceX = -fitOffsetX
+    const sourceY = -fitOffsetY
+    if (
+      nativeCrop &&
+      (![sourceX, sourceY].every(Number.isInteger) ||
+        sourceX < 0 ||
+        sourceY < 0 ||
+        sourceX + width > intrinsicWidth ||
+        sourceY + height > intrinsicHeight)
+    )
+      return
+
+    const offsetX = layoutUnit(fitOffsetX)
+    const offsetY = layoutUnit(fitOffsetY)
     const snapX = Math.round(offsetX)
     const snapY = Math.round(offsetY)
     const snapWidth = Math.round(offsetX + fitWidth) - snapX
@@ -264,8 +325,8 @@ export function freezeVideoRaster(
     if (snapWidth <= 0 || snapHeight <= 0) return
 
     const canvas = readDocumentMethod(document, 'createElement')('canvas')
-    writeDOMProperty(canvas, 'width', width * density)
-    writeDOMProperty(canvas, 'height', height * density)
+    writeDOMProperty(canvas, 'width', width * pixelRatio)
+    writeDOMProperty(canvas, 'height', height * pixelRatio)
     const ctx = readDOMMethod(canvas, 'getContext')('2d', {
       willReadFrequently: true,
     })
@@ -274,12 +335,18 @@ export function freezeVideoRaster(
     // public SVG image and the privately resampled bitmap.
     if (media) frame = new VideoFrame(video, { timestamp: 0 })
     const image = frame || video
-    ctx.scale(density, density)
+    ctx.scale(pixelRatio, pixelRatio)
     ctx.drawImage(image, snapX, snapY, snapWidth, snapHeight)
     const bitmap = readDOMMethod(canvas, 'toDataURL')()
     if (!bitmap.startsWith('data:image/png;')) return
     const source = encodeFrame(image)
-    candidate.raster = { source, bitmap, geometry, phase }
+    candidate.raster = {
+      source,
+      bitmap,
+      geometry,
+      phase,
+      ...(nativeCrop ? { nativeCrop: true } : {}),
+    }
     return source
   } catch {
     // Optional private pre-rasterization can fall back to the ordinary frame.
