@@ -1,0 +1,145 @@
+{
+  "runURL": "https://github.com/bubkoo/html-to-image/actions/runs/49587535522/job/152695526024",
+  "conclusion": "success",
+  "testedHead": "1a9dd9215885a3ab49605b1f197ec7b21dc0ddb7",
+  "sourceScope": "current",
+  "sourceTree": "7eb9cdf30f504e7349efa85e29433195b00a1c0e",
+  "productionSourceFilesDigestVerified": 53,
+  "archive": {
+    "artifactID": 16904527216,
+    "sha256": "bacbdc0f25f8fecfc85ae0d120610654592edc9bd128d80ec31aa4e81e149e5c"
+  },
+  "browser": {
+    "originalSHA256": "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3",
+    "observedSHA256": "d1f7c63e0b6bcdf1711d58aed539ada1bbad7c2419ffc3b7eb4462c4fce10cb7",
+    "withPostfailureReference": true,
+    "entries": {
+      "chrome/juggler/content/protocol/PageHandler.js": "ad346cc09df52e60c6049e1347daa001ed34c613646330777304862c28544c37",
+      "chrome/juggler/content/content/PageAgent.js": "e0f87894a796a6f479d55d3afd538dd44f5ae3ad1cd32d0ebde04fc7ea33fcd6",
+      "chrome/juggler/content/content/Runtime.js": "9c6793bdccb2cb52a862b98b2a53a9b6c4d4512dd1d06f887b094cb5ce31b8d7",
+      "chrome/juggler/content/components/Juggler.js": "e6f7541be321e5d8660f844885402bec1092d714e001c49b97fa78859fedfdf4",
+      "chrome/juggler/content/protocol/BrowserHandler.js": "0ec7bd36b53d187518838df41e2378d932b8b14b1d9ae3c7ebdb1559972d0a78"
+    }
+  },
+  "stages": {
+    "stock": {
+      "exitCode": 0,
+      "totals": "Tests  4 passed (4)",
+      "duration": "Duration  3.68s (tests 63%, worker 33%, import 3%)",
+      "ownerCases": [
+        {
+          "line": 4,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=false and opened=false 250ms"
+        },
+        {
+          "line": 5,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=true and opened=false 181ms"
+        },
+        {
+          "line": 6,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=false and opened=true 165ms"
+        },
+        {
+          "line": 7,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=true and opened=true 182ms"
+        }
+      ]
+    },
+    "coverage": {
+      "exitCode": 0,
+      "totals": "Tests  3535 passed | 324 skipped (3859)",
+      "duration": "Duration  321.39s (worker 98%, tests 2%)",
+      "ownerCases": [
+        {
+          "line": 2859,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=false and opened=false 1045ms"
+        },
+        {
+          "line": 2871,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=true and opened=false 336ms"
+        },
+        {
+          "line": 2888,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=false and opened=true 305ms"
+        },
+        {
+          "line": 2903,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=true and opened=true 296ms"
+        }
+      ],
+      "matchedRequests": 12,
+      "frameContexts": 10,
+      "timings": {
+        "before-fence": 11,
+        "after-fence": 1
+      },
+      "lateCallbackOnly": [
+        {
+          "request": "5803a0fa-8392-47cf-b86c-fa4e1091a92d",
+          "timing": "after-fence",
+          "contentPID": 6197,
+          "testerId": "10737418478",
+          "remainingMs": {
+            "gcReturned": 73,
+            "ccCompleted": 2.198,
+            "ccReturned": -1
+          }
+        }
+      ],
+      "contentPID": 6197,
+      "testerId": "10737418478"
+    },
+    "source": {
+      "exitCode": 0,
+      "totals": "Tests  3416 passed | 324 skipped (3740)",
+      "duration": "Duration  191.38s (worker 98%, tests 2%)",
+      "ownerCases": [
+        {
+          "line": 2144,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=false and opened=false 385ms"
+        },
+        {
+          "line": 2182,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=true and opened=false 338ms"
+        },
+        {
+          "line": 2208,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=false and opened=true 297ms"
+        },
+        {
+          "line": 2223,
+          "verdict": "\u2713  firefox  test/browser-unit/svg-style-source-lifetime.test.ts > disposed SVG owner releases source with font=true and opened=true 227ms"
+        }
+      ],
+      "matchedRequests": 12,
+      "frameContexts": 10,
+      "timings": {
+        "before-fence": 11,
+        "after-fence": 1
+      },
+      "lateCallbackOnly": [
+        {
+          "request": "a396afb8-0723-4438-8eda-985e23244440",
+          "timing": "after-fence",
+          "contentPID": 7555,
+          "testerId": "10737418456",
+          "remainingMs": {
+            "gcReturned": 64,
+            "ccCompleted": 1.934,
+            "ccReturned": -1
+          }
+        }
+      ],
+      "contentPID": 7555,
+      "testerId": "10737418456"
+    }
+  },
+  "postfailure": {
+    "svgOwnerWitnesses": 0,
+    "snapshots": 0,
+    "otherPassedPrimarySamples": {
+      "frozen-before-render": 2,
+      "disposed-capture": 2
+    }
+  }
+}

@@ -380,9 +380,11 @@
         "docs/evidence/pr473-nested-pattern-d5fc4a0.json",
         "docs/evidence/pr473-physical-tiles-272b310.json",
         "docs/evidence/pr473-inline-feimage-d3a5a03.json",
-        "docs/evidence/pr473-native-gradient-phase-680051c-raw.tar.gz"
+        "docs/evidence/pr473-native-gradient-phase-680051c-raw.tar.gz",
+        "docs/evidence/pr473-viewbox-regions-48fbfb3-raw.tar.gz",
+        "docs/evidence/pr473-firefox-viewport-peaks-48fbfb3-raw.tar.gz"
       ],
-      "remainingBoundary": "Chromium 的独立渐变已在两轴八个接缝按原相位复现，双不透明渐变可按原语分别绘制。历史混合输入在 WebKit 对齐，Chromium 和 Firefox 仍有独立合成差异。任意 DOM 区域输出仍缺逐画层等价像素及源侧分配上界。",
+      "remainingBoundary": "Chromium 的独立渐变已在两轴八个接缝按原相位复现。缩小外层 SVG 视口的七种长图夹具在 Chromium 加 64px 上下留边后逐通道一致。Firefox 无留边的远端阴影与混合输入对齐，透明合成仍差。WebKit 原有历史混合输入可按另一条路径对齐，新视口路径在重复渐变和混合输入仍有差异。任意 DOM 区域输出仍缺逐画层等价像素及源侧分配上界。",
       "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
       "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json",
       "desktopSolidReadbackFollowup": "docs/evidence/native-raster-followup-5e81000.json"
@@ -1129,12 +1131,14 @@
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "Linux 主线 98d24f8、a20933c 和 64b1ca3 以及两次 macOS 原版运行复现 SVG 来源的两个回收失败。64b1ca3 无字体用例的原生对照已回收、被测来源仍在。有字体用例的原生对照未回收，被测来源未读。9ecb5fe 再次出现这两种分别对应已有来源与原生对照的失败，仍需失败同次的完成回执和持有路径。",
+      "condition": "Linux 主线多次复现打开 SVG owner 后的两个回收失败。1a9dd92 的常规源码阶段再次在无字体用例观察到原生对照已回收、被测来源仍在。有字体用例的原生对照未回收，被测来源未读。同版本联合诊断的覆盖与源码各匹配 12 次请求与 10 个 frame，目标用例通过，失败快照为零。真实失败仍需同次回收回执和持有路径。",
       "standardFailureAndInstrumentedReplay": "docs/evidence/firefox-owner-ci-64b1ca3-4e33649.tar.gz",
-      "latestStandardOpenedFailures": "https://github.com/bubkoo/html-to-image/actions/runs/49575862943/attempts/1",
-      "latestStandardOpenedFailuresEvidence": "docs/evidence/firefox-owner-ci-49575862943-raw.tar.gz",
+      "latestStandardOpenedFailures": "https://github.com/bubkoo/html-to-image/actions/runs/49587506380",
+      "latestStandardOpenedFailuresEvidence": "docs/evidence/firefox-owner-ci-49587506380-raw.tar.gz",
+      "previousStandardOpenedFailuresEvidence": "docs/evidence/firefox-owner-ci-49575862943-raw.tar.gz",
       "currentCollectionTimingDiagnostic": "https://github.com/bubkoo/html-to-image/actions/runs/49577920069",
       "combinedCollectionAndReferenceControl": "docs/evidence/firefox-owner-combined-48fbfb3.json",
+      "combinedCollectionAndReferenceRun": "docs/evidence/firefox-owner-combined-49587535522.json",
       "stockMacOwnerA20933cFailure": "docs/evidence/firefox-source-lifetime-a20933c-local.tar.gz",
       "stockMacOwnerA20933cReplay": "docs/evidence/firefox-svg-owner-postfailure-a20933c-raw.tar.gz",
       "linuxStockOwnerA20933cFailure": "https://github.com/bubkoo/html-to-image/actions/runs/49545250477",
@@ -1151,7 +1155,7 @@
       "prs": [
         473
       ],
-      "condition": "独立节点和纯色裁区已有三引擎对照。Chromium 的渐变按每个原语的 8,191px 原生分块保留二维抖动相位，横纵八个接缝和双不透明渐变图层原型归零。Chromium 的圆角阴影随目标画布尺寸切换。Firefox 的长 SVG 在远端坐标改变文字阴影，实际页面与更正裁区后的短 SVG 一致。共享纯色背景的局部滤镜层通过小夹具。分片背板已量测，复杂内容的逐通道等价及短时中间分配上界仍需核实。",
+      "condition": "独立节点和纯色裁区已有三引擎对照。Chromium 的渐变按每个原语的 8,191px 原生分块保留二维抖动相位，横纵八个接缝和双不透明渐变图层原型归零。完整布局的短 viewBox 在 Chromium 加 64px 上下留边后通过七种输入的 14 个原生对照，Firefox 无留边通过 10 个。Firefox 固定 72×99 输出的混合输入，源高增至 24,576px 时当前整 SVG 与短视口首跑峰值增量分别为 7.88 与 1.31 MiB。WebKit 的重复渐变与复合布局，以及 Firefox 透明合成仍有差异。任意内容的逐层等价和短时中间分配上界仍需核验。",
       "nativeClipAndBackgroundPhase": "docs/evidence/pr473-native-clip-ebd46d0-raw.tar.gz",
       "nativePaintAxisCounterexample": "docs/evidence/pr473-paint-axis-a39cf03-raw.tar.gz",
       "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",
@@ -1159,6 +1163,8 @@
       "currentEvidence": "docs/evidence/pr473-known-regions-dc7ce19.json",
       "htmlLayoutCrop": "docs/evidence/pr473-layout-crop-4f00455.json",
       "fullSourceSvgFilter": "docs/evidence/pr473-inline-feimage-d3a5a03.json",
+      "physicalViewBoxAndFullLayout": "docs/evidence/pr473-viewbox-regions-48fbfb3-raw.tar.gz",
+      "firefoxPhysicalViewBoxAllocations": "docs/evidence/pr473-firefox-viewport-peaks-48fbfb3-raw.tar.gz",
       "nativeGradientDitherPhase": "docs/evidence/pr473-native-gradient-phase-680051c-raw.tar.gz"
     },
     {

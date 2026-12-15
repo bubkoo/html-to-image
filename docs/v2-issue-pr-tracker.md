@@ -1,13 +1,16 @@
 # V2 Issue / PR 回应台账
 
-## 2026-12-16 WebKit 静态 SVG 缩放
+## 2026-12-16 SVG 缩放、长图分片与回收验证
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
 
 - #585／#427 在 Mac WebKit 27.2 DPR2 保留合格静态 SVG 的非单位 `viewBox` 映射。横向缩小、均匀放大、纵向缩小并触及裁边，在外部图案能力开关、白黑底和 ESM／UMD 的 24 组原生对照均归零。带留边、旋转、非布局网格位移及 CSS 缩放的 16 组负控保持原像素。[前后像素和回放](evidence/pr585-static-viewbox-scale-48fbfb3-raw.tar.gz)
 - #81 的离线原件在两版 Mac Chromium 中复现了滑块悬停和拖拽的 2,724 个通道差。命中链、滚动条 CSSOM 及元素状态无法区分轨道与滑块悬停。Chrome 159 静止轨道的 72 个差异可由局部绘制归零，半透明前景以及双轴、双侧留槽对照限定了适用范围。[原件、原生事件和像素](evidence/pr81-original-state-48fbfb3-raw.tar.gz)
 - Firefox 的同次诊断可关联原有回收回执、候选 frame 及失败角色的堆引用。Mac 正控在四份快照中读到预先设置的强引用，原样寿命测试的 12 条回执全部关联。真实 CI 失败的持有根待同次采样。[诊断校验](evidence/firefox-owner-combined-48fbfb3.json) · [复跑配置](../scripts/css-animation-gc-witness/README.md)
+- `1a9dd92` 的常规 CI 再次复现无字体 owner 仍持有来源和有字体原生对照仍存活，构建包及 CodeQL 通过。同版本联合诊断的覆盖和源码各匹配 12 条回执和 10 个 frame，目标断言均通过，失败快照为零。[常规失败日志](evidence/firefox-owner-ci-49587506380-raw.tar.gz) · [联合回执](evidence/firefox-owner-combined-49587535522.json)
 - Chromium 本地覆盖曾在验证 runner iframe 时遇到 Playwright 的 frame-owner 查询失败。同源 runner 可直接读回宿主标记。确定性对照复现原报错，修订后同一 runner 仍完成三次回收和三次回程探测。真实移除 runner 及错误标记仍报错。[前后回执](evidence/chromium-gc-runner-marker-48fbfb3-raw.tar.gz)
+- #473 缩小外层 SVG 视口，保留 `foreignObject` 的完整布局。Chromium 加 64px 上下留边后 14 组原生对照归零。Firefox 无留边的 10 组归零，包含远端文字阴影和混合效果。两组透明合成仍有差异，WebKit 的重复渐变和混合输入差异扩大。[三引擎原生回放](evidence/pr473-viewbox-regions-48fbfb3-raw.tar.gz)
+- #473 的 Firefox 157 进程测量将混合输入从 4,096px 加到 24,576px。固定 72×99 分片的短视口首跑峰值增量为 1.31–1.41 MiB，整尺寸 SVG 只绘分片从 2.16 MiB 增至 7.88 MiB。两种执行顺序与整高 Canvas 正控已复验。高位混合输入相对独立短图仍差 38 通道。[进程与原始像素](evidence/pr473-firefox-viewport-peaks-48fbfb3-raw.tar.gz)
 
 ## 2026-12-15 滚动条内阴影与回收复核
 
