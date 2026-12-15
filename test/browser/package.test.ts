@@ -1844,9 +1844,12 @@ test.describe('Automatic image sizing at DPR2', () => {
                   ? expect.arrayContaining([['solid', true]])
                   : [
                       [
-                        ['http-narrow', 'http-transparent', 'http-svg', 'http-tall'].includes(
-                          mode,
-                        )
+                        [
+                          'http-narrow',
+                          'http-transparent',
+                          'http-svg',
+                          'http-tall',
+                        ].includes(mode)
                           ? mode.slice(5)
                           : 'solid',
                         true,
@@ -2355,7 +2358,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       const fixture = await import(/* @vite-ignore */ fixtureURL)
       return fixture.runDirectPatternPaintCases(api)
     }, format)
-    expect(rows).toHaveLength(7)
+    expect(rows).toHaveLength(9)
     rows.forEach((result: { option?: string; rejection?: boolean }) => {
       const label = JSON.stringify(result)
       expect(result, label).toMatchObject({
@@ -2393,7 +2396,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       const fixture = await import(/* @vite-ignore */ fixtureURL)
       return fixture.runHostedPatternPaintCases(api)
     }, format)
-    expect(rows).toHaveLength(3)
+    expect(rows).toHaveLength(6)
     rows.forEach((result: object) => {
       expect(result, JSON.stringify(result)).toMatchObject({
         dimensions: [60, 20],

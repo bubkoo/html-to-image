@@ -982,7 +982,10 @@
         585,
         427
       ],
-      "condition": "静态同文件继承、同源跨文件回退、宿主图案及合格 HTTP(S) use 的显式绝对 pattern 已有真机证据。最后一组的 10 个回放中，新 ESM／UMD 各自与原生逐通道一致。Blob 载体的绝对图案、非矩形、有样式表或动态实例仍缺相应的原生绘制依据。",
+      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。同源 Blob 载体与直接 Blob 的静态矩形图案也已对齐。非矩形的回退内部一致，边缘仍有栅格差异。样式表或动态实例需要相应的原生绘制依据。",
+      "staticBlobPatternMatrix": "docs/evidence/pr585-blob-pattern-71d6041-raw.tar.gz",
+      "staticBlobPatternIPhone": "docs/evidence/pr585-blob-pattern-iphone-71d6041-raw.tar.gz",
+      "nonRectangularRasterBoundaries": "docs/evidence/pr585-shape-edges-a3f3fbb-raw.tar.gz",
       "absoluteExternalPatternIPhone": "docs/evidence/pr585-absolute-use-iphone-e86af8b-raw.tar.gz",
       "staticExternalAbsolutePattern": "docs/evidence/pr585-absolute-use-279aa07-raw.tar.gz",
       "scopedStaticCrossFilePaint": "docs/evidence/pr427-cross-file-paint-fee9924-raw.tar.gz",

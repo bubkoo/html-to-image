@@ -12,6 +12,8 @@ const directPatternPaintCases = [
   ['missed', 'override'],
   ['missed', 'reject'],
   ['missed', 'request'],
+  ['missed', undefined, 'blob'],
+  ['painted', undefined, 'blob'],
 ]
 
 // Only substitute the new hit-test observation. The real resource loader,
@@ -46,11 +48,13 @@ function simulateProbe(mode) {
   }
 }
 
-async function checkDirectPatternPaint(api, mode, option) {
+async function checkDirectPatternPaint(api, mode, option, transport) {
+  const blob = transport === 'blob' ? patternBlob('paint', 'green') : undefined
   const asset =
-    option === 'request'
+    blob ||
+    (option === 'request'
       ? `/test/browser/svg-paint-url-tokens/${crypto.randomUUID()}/paint.svg?variant=direct-pattern`
-      : '/test/browser/fixtures/svg-relative-paint/assets/sprite.svg'
+      : '/test/browser/fixtures/svg-relative-paint/assets/sprite.svg')
   const root = document.createElement('div')
   root.style.cssText = 'display:block;width:60px;height:20px;background:white'
   const svg = document.createElementNS(namespace, 'svg')
@@ -138,6 +142,7 @@ async function checkDirectPatternPaint(api, mode, option) {
     renderer.dispose()
     sourceUnchanged = root.outerHTML === sourceBefore
     root.remove()
+    if (blob) URL.revokeObjectURL(blob)
   }
   return {
     dimensions,
@@ -156,18 +161,48 @@ async function checkDirectPatternPaint(api, mode, option) {
 export async function runDirectPatternPaintCases(api) {
   const results = []
   for (let i = 0; i < directPatternPaintCases.length; i += 1) {
-    const [mode, option] = directPatternPaintCases[i]
+    const [mode, option, transport] = directPatternPaintCases[i]
     // eslint-disable-next-line no-await-in-loop
-    const result = await checkDirectPatternPaint(api, mode, option)
-    results.push({ mode, option, ...result })
+    const result = await checkDirectPatternPaint(api, mode, option, transport)
+    results.push({ mode, option, transport, ...result })
   }
   return results
 }
 
-async function checkHostedPatternPaint(api, mode) {
+function patternMarkup(id, color) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="${color}"/></pattern>`
+}
+
+function svgBlob(content) {
+  return URL.createObjectURL(
+    new Blob([`<svg xmlns="${namespace}">${content}</svg>`], {
+      type: 'image/svg+xml',
+    }),
+  )
+}
+
+function patternBlob(id, color) {
+  return svgBlob(`<defs>${patternMarkup(id, color)}</defs>`)
+}
+
+async function checkHostedPatternPaint(api, mode, transport) {
   const { readNativeSVGFixturePolicy } = await import('./svg-native-styles.mjs')
   const { page } = await readNativeSVGFixturePolicy()
-  const asset = '/test/browser/fixtures/svg-relative-paint/assets/sprite.svg'
+  const base = '/test/browser/fixtures/svg-relative-paint/'
+  const httpPaint = new URL(base + 'sprite.svg', document.baseURI).href
+  const blobPaint =
+    transport === 'blob' ? patternBlob('paint', 'green') : undefined
+  const carrier = blobPaint
+    ? svgBlob(
+        `<defs>${patternMarkup('local', 'blue')}</defs>
+        <g id="blob"><rect width="20" height="20" fill="url(${blobPaint}#paint) purple"/></g>
+        <g id="http"><rect width="20" height="20" style="fill:url(${httpPaint}#paint) purple"/></g>
+        <g id="fragment"><rect width="20" height="20" fill="url(#local) purple"/></g>`,
+      )
+    : new URL(base + 'assets/sprite.svg', document.baseURI).href
+  const fragments = blobPaint
+    ? ['blob', 'http', 'fragment']
+    : ['absolute-self', 'inherited-explicit-override', 'flat']
   const root = document.createElement('div')
   root.style.cssText = 'display:block;width:60px;height:20px;background:white'
   const svg = document.createElementNS(namespace, 'svg')
@@ -175,15 +210,13 @@ async function checkHostedPatternPaint(api, mode) {
   svg.setAttribute('height', '20')
   svg.style.display = 'block'
   svg.innerHTML =
-    '<use x="0" href="' +
-    asset +
-    '#absolute-self" width="20" height="20"/>' +
-    '<use x="20" href="' +
-    asset +
-    '#inherited-explicit-override" width="20" height="20"/>' +
-    '<use x="40" href="' +
-    asset +
-    '#flat" width="20" height="20"/>'
+    (blobPaint ? `<defs>${patternMarkup('local', 'blue')}</defs>` : '') +
+    fragments
+      .map(
+        (id, i) =>
+          `<use x="${i * 20}" href="${carrier}#${id}" width="20" height="20"/>`,
+      )
+      .join('')
   root.append(svg)
   document.body.append(root)
 
@@ -196,7 +229,7 @@ async function checkHostedPatternPaint(api, mode) {
     skipFonts: true,
     resources: {
       resolve({ url }) {
-        requests.push(new URL(url).pathname)
+        requests.push(url)
       },
     },
   })
@@ -223,7 +256,7 @@ async function checkHostedPatternPaint(api, mode) {
     const colors = [
       fallback ? purple : green,
       fallback ? purple : [255, 0, 0, 255],
-      green,
+      blobPaint ? blue : green,
     ]
     differentChannels = result.data.reduce((count, value, index) => {
       const x = Math.floor(index / 4) % result.width
@@ -235,20 +268,27 @@ async function checkHostedPatternPaint(api, mode) {
     renderer.dispose()
     sourceUnchanged = root.outerHTML === sourceBefore
     root.remove()
+    if (blobPaint) {
+      URL.revokeObjectURL(carrier)
+      URL.revokeObjectURL(blobPaint)
+    }
   }
   return {
     mode,
+    transport,
     dimensions,
     differentChannels,
     measuredAsExpected: measured === !page,
     sourceUnchanged,
     measurementReleased:
       document.getElementsByTagName('iframe').length === framesBefore,
-    usedRequestedAssetsOnce:
-      requests.filter((url) => url === asset).length === 1 &&
-      requests.filter(
-        (url) => url === '/test/browser/fixtures/svg-relative-paint/sprite.svg',
-      ).length === 1,
+    usedRequestedAssetsOnce: [
+      carrier,
+      httpPaint,
+      ...(blobPaint ? [blobPaint] : []),
+    ].every(
+      (url) => requests.filter((requested) => requested === url).length === 1,
+    ),
     requests,
   }
 }
@@ -258,7 +298,9 @@ export async function runHostedPatternPaintCases(api) {
   const modes = ['missed', 'painted', 'unqualified']
   for (let i = 0; i < modes.length; i += 1) {
     // eslint-disable-next-line no-await-in-loop
-    results.push(await checkHostedPatternPaint(api, modes[i]))
+    results.push(await checkHostedPatternPaint(api, modes[i], 'http'))
+    // eslint-disable-next-line no-await-in-loop
+    results.push(await checkHostedPatternPaint(api, modes[i], 'blob'))
   }
   return results
 }

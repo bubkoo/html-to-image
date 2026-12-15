@@ -1,5 +1,12 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 Blob 图案的原生回退
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #585／#427 的静态矩形在同源 Blob 到 Blob、Blob 到 HTTP(S) 及直接 Blob 图案上按浏览器能力保留回退。WebKit 27.2 关闭外部绘制能力时，桌面六格各有 19,200 个差异通道归零，开启时继续零差。实际 iPhone 同源可信 HTTPS 的六格旧 ESM／UMD 各差 50,400 个通道，最终构建均归零。局部片段、自定义资源替换、拒绝原因和显式请求均有对照。[桌面回执](evidence/pr585-blob-pattern-71d6041-raw.tar.gz) · [真机回执](evidence/pr585-blob-pattern-iphone-71d6041-raw.tar.gz)
+- #585／#427 的独立非矩形对照验证了同一回退规则。圆、椭圆和路径等形状的内部达到逐通道一致。启用和关闭外部绘制能力时，原生和冻结图像仍有边缘差异，圆和椭圆的最大差异为 33。[非矩形原生对照](evidence/pr585-shape-edges-a3f3fbb-raw.tar.gz)
+
 ## 2026-12-15 iPhone 暂停视频原生像素复验
 
 当前仍有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

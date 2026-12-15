@@ -26,7 +26,7 @@ test('hosted static absolute patterns use the qualified native paint fallback', 
   const url = '/test/browser/fixtures/svg-direct-pattern-paint.mjs'
   const fixture = await import(/* @vite-ignore */ url)
   const rows = await fixture.runHostedPatternPaintCases(api)
-  expect(rows).toHaveLength(3)
+  expect(rows).toHaveLength(6)
   rows.forEach((result: object) => {
     expect(result, JSON.stringify(result)).toMatchObject({
       dimensions: [60, 20],

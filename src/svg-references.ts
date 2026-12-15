@@ -1153,7 +1153,11 @@ async function runSVGReferences(state: SVGReferenceState) {
       owner.external &&
       !owner.custom &&
       owner.url === target.href &&
-      (target.protocol === 'http:' || target.protocol === 'https:') &&
+      (target.protocol === 'http:' ||
+        target.protocol === 'https:' ||
+        (target.protocol === 'blob:' &&
+          target.origin !== 'null' &&
+          target.href !== scope.url)) &&
       target.origin === new URL(scope.url).origin &&
       readDOMProperty(definition, 'localName') === 'pattern' &&
       !getSVGReference(definition) &&
@@ -1202,6 +1206,7 @@ async function runSVGReferences(state: SVGReferenceState) {
         const native = host && task?.getCloneSource(host)
         const nativeHref = native && getSVGReference(native)
         const owner = state.scopeRoot(scope)
+        const carrier = new URL(scope.url)
         // On a native <use> instance an absolute paint URL is resolved from
         // the page, even when it identifies the file that declared the paint.
         // A fragment-only reference still goes through native SVG scope rules.
@@ -1209,10 +1214,10 @@ async function runSVGReferences(state: SVGReferenceState) {
           !scope.stylePolicy ||
           scope.stylePolicy.page ||
           scope.custom ||
-          !/^https?:/.test(scope.url) ||
-          new URL(scope.url).origin !==
-            new URL(state.sourceScope!.url).origin ||
-          !/^(?:https?:\/\/|\/)/i.test(authored.url) ||
+          !['http:', 'https:', 'blob:'].includes(carrier.protocol) ||
+          carrier.origin === 'null' ||
+          carrier.origin !== new URL(state.sourceScope!.url).origin ||
+          !/^(?:https?:\/\/|blob:|\/)/i.test(authored.url) ||
           !host ||
           !native ||
           !nativeHref ||
