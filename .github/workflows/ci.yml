@@ -64,13 +64,31 @@ jobs:
       - name: 🌐　Install browser engines
         run: pnpm exec playwright install --with-deps
 
-      - name: 🧪　Test migrated regressions and browser behavior
+      - name: 🧪　Test and record browser coverage
+        id: browser_coverage
+        shell: bash
+        run: |
+          mkdir -p .vitest
+          pnpm run test:coverage 2>&1 | tee .vitest/ci-browser-coverage.log
+
+      - name: 🧪　Test browser source
         id: browser_source
-        run: pnpm run test
+        shell: bash
+        run: pnpm run test:browser:source 2>&1 | tee .vitest/ci-browser-source.log
+
+      - name: 📋　Upload failed browser source logs
+        if: ${{ !cancelled() && (steps.browser_coverage.outcome == 'failure' || steps.browser_source.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-source-failure
+          path: |
+            .vitest/ci-browser-coverage.log
+            .vitest/ci-browser-source.log
+          include-hidden-files: true
 
       - name: 📦　Test built package in browsers
-        if: ${{ !cancelled() && (success() || steps.browser_source.outcome == 'failure') }}
-        run: pnpm run test:browser:package
+        if: ${{ !cancelled() && (success() || steps.browser_coverage.outcome == 'failure' || steps.browser_source.outcome == 'failure') }}
+        run: pnpm run test:browser:package --workers=2
 
       - name: 📋　Upload browser report
         if: ${{ !cancelled() }}
@@ -98,6 +116,7 @@ jobs:
           path-to-lcov: ./test/coverage/lcov.info
 
       - name: 💡　Codecov
+        if: ${{ !cancelled() && steps.browser_coverage.outcome == 'success' }}
         uses: codecov/codecov-action@v6
         with:
           files: ./test/coverage/lcov.info

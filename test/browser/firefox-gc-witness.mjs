@@ -141,7 +141,10 @@ export async function recordFirefoxGCWitness(page, request) {
       report.status = 'observer-disabled'
       return
     }
-    if (request.primary.nativeCollected && request.primary.capturedCollected) {
+    if (
+      request.primary.nativeCollected !== false &&
+      request.primary.capturedCollected !== false
+    ) {
       report.status = 'primary-passed-no-heap-requested'
       return
     }
@@ -171,7 +174,7 @@ export async function recordFirefoxGCWitness(page, request) {
     const roles = ['native', 'captured']
     for (let index = 0; index < roles.length; index += 1) {
       const role = roles[index]
-      if (request.primary[`${role}Collected`]) continue
+      if (request.primary[`${role}Collected`] !== false) continue
       const attemptID = `${id}-${role}`
       const attempt = { requestID: attemptID, role, status: 'no-witness' }
       report.attempts.push(attempt)

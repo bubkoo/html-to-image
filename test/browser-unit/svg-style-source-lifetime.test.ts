@@ -84,9 +84,19 @@ test.each([
       // Keep failed assertions from storing the document itself in the test
       // report and retaining it through subsequent collection controls.
       const nativeCollected = native.reference.deref() === undefined
-      expect(nativeCollected).toBe(true)
-      // Preserve native-first short-circuiting: if that control fails, do not
-      // read held or request a heap. Cache held once before any observation.
+      try {
+        expect(nativeCollected).toBe(true)
+      } catch (originalFailure) {
+        if (cssAnimationGCWitnessEnabled && !nativeCollected) {
+          await recordCSSAnimationGCWitness(
+            `svg-owner-font-${font}-opened-${opened}`,
+            { nativeCollected, capturedCollected: null },
+            { native: native.reference },
+          ).catch(() => {})
+        }
+        throw originalFailure
+      }
+      // The held WeakRef is read only after the native assertion succeeds.
       const heldCollected = held.reference.deref() === undefined
       if (cssAnimationGCWitnessEnabled && !heldCollected)
         await recordCSSAnimationGCWitness(

@@ -7,7 +7,7 @@ declare const __CSS_ANIMATION_GC_WITNESS__: boolean
 
 export interface CSSAnimationGCPrimary {
   nativeCollected: boolean
-  capturedCollected: boolean
+  capturedCollected: boolean | null
 }
 
 export interface CSSAnimationGCWitnessRequest {
@@ -35,7 +35,10 @@ let serial = 0
 export async function recordCSSAnimationGCWitness(
   label: string,
   primary: CSSAnimationGCPrimary,
-  references: { native: WeakRef<Document>; captured: WeakRef<Document> },
+  references: {
+    native: WeakRef<Document>
+    captured?: WeakRef<Document>
+  },
 ) {
   if (!cssAnimationGCWitnessEnabled) return
   const deadline = Date.now() + 2000
@@ -43,13 +46,16 @@ export async function recordCSSAnimationGCWitness(
   const globals = globalThis as unknown as Record<string, unknown>
   let registered = false
   try {
-    if (!primary.nativeCollected || !primary.capturedCollected) {
+    if (
+      primary.nativeCollected === false ||
+      primary.capturedCollected === false
+    ) {
       if (Object.prototype.hasOwnProperty.call(globals, key)) return
       Object.defineProperty(globals, key, {
         configurable: true,
         value: Object.freeze({
           native: references.native,
-          captured: references.captured,
+          ...(references.captured ? { captured: references.captured } : {}),
         }),
       })
       registered = true
