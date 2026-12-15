@@ -2,9 +2,13 @@
 
 ## 2026-12-15 原生状态复验
 
+- #451 的已选纯音频 URL 在旧源码和构建上因固有尺寸 0×0 而编码出空数据地址。`cb54898` 保留无海报、已加载媒体的 CSS 盒。真机 Safari 27.2、DPR3 上，修复后的两种构建均与 192×132 的原生背景和边框逐通道一致。音频流 `srcObject` 和海报按各自的原生绘制边界处理。[源码与真机回执](evidence/video-audio-and-https-pattern-18a1c80.json) · [原生媒体对照](evidence/pr451-audio-only-native-423da13-raw.tar.gz) · [音频流反例](evidence/pr451-audio-stream-423da13-raw.tar.gz)
+- #585／#427 在 iPhone Safari 的可信 HTTPS 页面复现静态宿主图案错用绿色的问题。相同安全上下文里，同源资源和 Blob 的纯色实例有效，两种直接图案都使用真实回退。`fd34d29` 恢复紫色，10,800 个通道差异归零。三桌面引擎的真实 HTTPS 对照及既有资源响应规则均通过。[真机和桌面 HTTPS 回放](evidence/pr585-trusted-https-18a1c80-raw.tar.gz)
+- #345 在 Chromium 的五组纯色静态轨道中，给定原生吸附外框的圆弧可以逐通道匹配。带阴影的原组合仍有 45 个通道差异。继续修复需要可靠获取吸附几何，并保留原轨道和滑块合成。[圆角与轨道回执](evidence/pr345-rounded-primitives-423da13-raw.tar.gz)
+- #504 在 WebKit 27.2 的同一个 HTTP 候选上验证了三个公开读取接口。Resource Timing 在旧槽变化时记录相同，VideoFrame 的展示尺寸仍取整数，CSSImageValue 无所选密度。当前图片仍需要独立的旧分数密度信号。[公开信号对照](evidence/pr504-density-signals-423da13-raw.tar.gz)
 - #473 把 WebKit 的分片差异缩小到上缘是否包含 CSS 渐变盒起点。两次保持 40×20000 布局、40×138 解码及相同分片。包含起点时零差，上缘下移 1px 时差 4,679 个通道。去掉圆角、阴影和透明度仍能复现渐变差异。仍需跨引擎保持绘制坐标，并实测逐位图分配。[精确复跑材料](evidence/pr473-composition-a895ab2-raw.tar.gz)
 - #504 在 Mac WebKit 的两个有效 `41w` HTTP 源上，以定向后图像的 1×1 裁片核验原始坐标。裁片和边缘读数均一致，原生对照证明旧密度不同。正常重取同一 PNG 后，两个倍率的公开输出仍不同。23 项回执涵盖透明边、APNG、EXIF 与尺寸变化。[原生密度与资源重取回执](evidence/pr504-http-auto-crops-a895ab2-raw.tar.gz)
-- #585／#427 的三桌面引擎在真实 HTTPS 和 HTTP 上验证了宿主图案的正负对照。HTTPS 页均报告安全上下文，同源 HTTPS 与 Blob 的绿色图案均绘出，原页像素稳定。真实 iPhone 的 HTTPS 画面仍待独立取得。[桌面与 USB 回放夹具](evidence/pr585-https-native-a895ab2-raw.tar.gz)
+- #585／#427 的三桌面引擎在真实 HTTPS 和 HTTP 上验证了宿主图案的正负对照。HTTPS 页均报告安全上下文，同源 HTTPS 与 Blob 的绿色图案均绘出，原页像素稳定。真实 iPhone 的 HTTPS 结果见本节 `fd34d29` 对照。[桌面与 USB 回放夹具](evidence/pr585-https-native-a895ab2-raw.tar.gz)
 - Firefox SVG 来源的回收诊断可对应原三次调用、测试 iframe 与子进程 GC／CC 完成时间。Mac 上两种运行各通过四项，观察版取得 12 个完整配对。`a895ab2` 的 Linux 参考探针完整通过源码和覆盖率，SVG 来源的失败未再出现。归因仍需失败同次的目标进程回执。[本机回执](evidence/firefox-svg-owner-collections-a895ab2.json) · [Linux 参考诊断](https://github.com/bubkoo/html-to-image/actions/runs/49491989482) · [诊断流程](../scripts/css-animation-gc-witness/README.md#svg-owner-collection-timing)
 - #451 在真实 iPhone 上复验彩色 `contain`、对齐方角和圆角、分数起点方角和圆角。`7d5dc97` 的 ESM／UMD 十项输出均与 `98d24f8` 逐通道相同，原生截图稳定。边缘和帧采样仍与原生存在差异。另一组带海报的同一 HTTP 视频在 `currentSrc` 已选、`readyState=0`、宽高为零时，两次导出都报图片加载失败。原生首帧未到，画面从黄色海报切到背景。两次公开状态和 Canvas 读数相同。[真机像素和异常对照](evidence/pr451-iphone-native-video-7d5dc97.json)
 - #585／#427 的 `76d2cfa` 依据浏览器实际能力导出宿主静态矩形上带明确回退值的同源 HTTP `fill`。真实 iPhone 恢复原生紫色，1,200 个通道差异归零。自定义 Blob 输出及 resolver 原始异常原因均保持一致。三桌面引擎真实 HTTP 正负对照零差。外部 `<use>` 的绝对引用仍有 1,200 个通道差异，独立 HTTP 和 Blob 载体仍缺等效的资源身份和源实例绘制状态。[三引擎与物理设备对照](evidence/pr585-direct-pattern-paint-3997a85.json)

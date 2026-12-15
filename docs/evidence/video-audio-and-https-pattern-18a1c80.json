@@ -1,0 +1,138 @@
+{
+  "baseline": "423da13e7fa9fbdc353c195ee00d9904d66ccb8e",
+  "audioFix": "cb54898a1b13e7a9f75712bd140a2c3ef9326085",
+  "httpsFix": "fd34d29a42dd29330fda3188b2a30f2252c9c78b",
+  "testedSourceTree": "27b8a8cee8eacbb533a8184df752055913572ea0",
+  "testedUMDSHA256": "18a1c80c81ebcf2fcf6cbc1742307ac301f53b8855bf72c7224dc732703c98d7",
+  "localChecks": {
+    "coveragePassed": 3533,
+    "browserSourcePassed": 3414,
+    "focusedPackagePassed": 15,
+    "beforeAudioSourceFailures": 3,
+    "beforeAudioPackageSmokeFailures": 3,
+    "installedTarball": [
+      "ESM",
+      "CJS",
+      "UMD",
+      "TypeScript 4.9",
+      "current TypeScript"
+    ]
+  },
+  "audio": {
+    "device": {
+      "browser": "27.2",
+      "iOS": "27.2.1",
+      "simulator": false
+    },
+    "metadata": {
+      "cssBox": [
+        64,
+        44
+      ],
+      "paused": true,
+      "time": 0,
+      "visible": "visible",
+      "dpr": 3,
+      "hasBlobSource": true,
+      "intrinsic": [
+        0,
+        0
+      ],
+      "ready": 4,
+      "scale": 1
+    },
+    "results": {
+      "observed": {
+        "esm": {
+          "width": 192,
+          "differentChannels": 0,
+          "height": 132
+        },
+        "umd": {
+          "width": 192,
+          "differentChannels": 0,
+          "height": 132
+        }
+      },
+      "referenceColors": {
+        "0,0,255,255": 21600,
+        "255,255,0,255": 3744
+      },
+      "ratio": 3,
+      "sourceUnchanged": true,
+      "baselineError": "Error: Image could not be loaded"
+    },
+    "nativeScreenshotStable": true,
+    "nativePNG_SHA256": "f383b704f02dfaa47f7fa350f539b3151a346971f7629b0275d30ee60405f0e5",
+    "transport": "USB SafariDriver on HTTP",
+    "baselineUMDSHA256": "3997a850f58579d209a28f83f556325cfe4f030c2539138769b2e338574a4570",
+    "candidateUMDSHA256": "18a1c80c81ebcf2fcf6cbc1742307ac301f53b8855bf72c7224dc732703c98d7",
+    "sourceFixtureSHA256": "d5f738e421b1ffdf95131efd4691cfec17df873197aa86914bcdb3a92f4c5c9a"
+  },
+  "https": {
+    "physicalNativeRGBA": [
+      128,
+      0,
+      128,
+      255
+    ],
+    "physicalBeforeRGBA": [
+      0,
+      128,
+      0,
+      255
+    ],
+    "physicalAfterRGBA": [
+      128,
+      0,
+      128,
+      255
+    ],
+    "physicalDifferentChannels": [
+      10800,
+      0
+    ],
+    "nativeScreenshotStable": true,
+    "desktop": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "baselineQualifiedFallbackDifference": 2400,
+        "candidateCaseCounts": {
+          "ESM": 7,
+          "UMD": 7
+        },
+        "candidateNativeScreenshotDifferentChannels": {
+          "ESM": 0,
+          "UMD": 0
+        }
+      },
+      {
+        "engine": "firefox",
+        "version": "157.0",
+        "baselineQualifiedFallbackDifference": 2400,
+        "candidateCaseCounts": {
+          "ESM": 7,
+          "UMD": 7
+        },
+        "candidateNativeScreenshotDifferentChannels": {
+          "ESM": 0,
+          "UMD": 0
+        }
+      },
+      {
+        "engine": "webkit",
+        "version": "27.2",
+        "baselineQualifiedFallbackDifference": 2400,
+        "candidateCaseCounts": {
+          "ESM": 7,
+          "UMD": 7
+        },
+        "candidateNativeScreenshotDifferentChannels": {
+          "ESM": 0,
+          "UMD": 0
+        }
+      }
+    ]
+  }
+}
