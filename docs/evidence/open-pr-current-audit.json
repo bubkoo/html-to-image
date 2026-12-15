@@ -982,7 +982,8 @@
         585,
         427
       ],
-      "condition": "静态同源图案及同文件嵌套 use 已通过对应真机原生验收。Mac 和 iPhone WebKit 的跨文件嵌套在直接资源已能绘制时仍保持原底色或空白。合成隔离探针能验证就绪正控，外部实例的绝对引用、已激活绘制及跨文件能力仍需对应源码路径。",
+      "condition": "同源宿主静态图案、同文件嵌套 use 和 Safari 27.2 的合格同源静态跨文件回退已有三引擎和真机证据。资源覆盖与拒绝原因已复验。外部实例的绝对引用和已激活动态绘制仍需要可读取的源实例状态。",
+      "scopedStaticCrossFilePaint": "docs/evidence/pr427-cross-file-paint-fee9924-raw.tar.gz",
       "nativeCrossFileTransport": "docs/evidence/pr427-cross-file-transport-c43cdc2-raw.tar.gz",
       "sameFileNestedUseContexts": "docs/evidence/pr427-nested-contexts-3d58166-raw.tar.gz",
       "staticDirectPatternHTTPS": "docs/evidence/pr585-trusted-https-18a1c80-raw.tar.gz",
