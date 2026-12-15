@@ -2,6 +2,8 @@
 
 ## 2026-12-15 原生状态复验
 
+当前有 7 条验收待办。每条的缺失条件及最新证据见[待办索引](evidence/open-pr-current-audit.json)。
+
 - #451 的已选纯音频 URL 在旧源码和构建上因固有尺寸 0×0 而编码出空数据地址。`cb54898` 保留无海报、已加载媒体的 CSS 盒。真机 Safari 27.2、DPR3 上，修复后的两种构建均与 192×132 的原生背景和边框逐通道一致。音频流 `srcObject` 和海报按各自的原生绘制边界处理。[源码与真机回执](evidence/video-audio-and-https-pattern-18a1c80.json) · [原生媒体对照](evidence/pr451-audio-only-native-423da13-raw.tar.gz) · [音频流反例](evidence/pr451-audio-stream-423da13-raw.tar.gz)
 - #585／#427 在 iPhone Safari 的可信 HTTPS 页面复现静态宿主图案错用绿色的问题。相同安全上下文里，同源资源和 Blob 的纯色实例有效，两种直接图案都使用真实回退。`fd34d29` 恢复紫色，10,800 个通道差异归零。三桌面引擎的真实 HTTPS 对照及既有资源响应规则均通过。[真机和桌面 HTTPS 回放](evidence/pr585-trusted-https-18a1c80-raw.tar.gz)
 - #345 在 Chromium 的五组纯色静态轨道中，给定原生吸附外框的圆弧可以逐通道匹配。带阴影的原组合仍有 45 个通道差异。继续修复需要可靠获取吸附几何，并保留原轨道和滑块合成。[圆角与轨道回执](evidence/pr345-rounded-primitives-423da13-raw.tar.gz)
