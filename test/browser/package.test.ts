@@ -3894,11 +3894,15 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           exactRejection: true,
           selectedReadback: desktop,
           independentChildReadback: false,
+          translatedChild: { readback: desktop },
           textReadback: false,
           mixedReadback: false,
           unchanged: true,
         })
-        if (desktop) expect(result.differentChannels).toBe(0)
+        if (desktop) {
+          expect(result.differentChannels).toBe(0)
+          expect(result.translatedChild.differentChannels).toBe(0)
+        }
         expect(result.fractional).toHaveLength(2)
         result.fractional.forEach(
           (row: {

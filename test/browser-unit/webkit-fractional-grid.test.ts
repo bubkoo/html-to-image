@@ -428,7 +428,7 @@ const patternGridFixture = '/test/browser/fixtures/svg-pattern-shapes.mjs'
 const gridSource = '/src/webkit-fractional-grid.ts'
 type GridSource = typeof import('../../src/webkit-fractional-grid')
 
-test('static SVG shapes need a common, supported source viewport phase', async () => {
+test('static SVG shapes need a supported source viewport phase', async () => {
   await withTopLevelGrid('shape-grid', async (page, load) => {
     const [{ createSVGPatternShapes }, { sourceWebKitSVGShapeGrid }] =
       await Promise.all([
@@ -460,6 +460,20 @@ test('static SVG shapes need a common, supported source viewport phase', async (
       svg.style.position = 'relative'
       svg.style.left = '0.25px'
       expect(candidate()).toBeUndefined()
+      svg.setAttribute('width', '79')
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5 })
+      svg.setAttribute('width', '79.25')
+      expect(candidate()).toBeUndefined()
+      svg.setAttribute('width', '79')
+      svg.setAttribute('viewBox', '0.25 0 79 20')
+      expect(candidate()).toBeUndefined()
+      svg.removeAttribute('viewBox')
+      origin.style.left = '0'
+      origin.style.top = '0'
+      expect(candidate()).toBeUndefined()
+      origin.style.left = '0.25px'
+      origin.style.top = '0.25px'
+      svg.setAttribute('width', '80')
       svg.style.position = ''
       svg.style.left = ''
       origin.style.left = '-1px'

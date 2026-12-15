@@ -177,21 +177,18 @@ export function sourceWebKitSVGShapeGrid(
     const { left, top } = bounds
     const x = (left * ratio) % 1
     const y = (top * ratio) % 1
+    const fractional = x !== 0 || y !== 0
+    const onLayoutGrid = (offset: number) => Number.isInteger(offset * 64)
     if (
-      (x !== 0 || y !== 0) &&
+      fractional &&
       (!desktop ||
         ![width, height].every(Number.isInteger) ||
-        ![left, top].every((offset) => Number.isInteger(offset * 64)))
+        ![left, top].every(onLayoutGrid))
     )
       return undefined
     const onGrid = (offset: number) => Number.isInteger(offset * ratio)
-    const aligned = (rect: DOMRect) =>
-      [
-        rect.left - left,
-        rect.top - top,
-        rect.right - left,
-        rect.bottom - top,
-      ].every(onGrid)
+    // The private desktop viewport preserves independent layout offsets.
+    const childOffset = fractional ? onLayoutGrid : onGrid
     const valid =
       bounds.width === width &&
       bounds.height === height &&
@@ -199,7 +196,7 @@ export function sourceWebKitSVGShapeGrid(
       bounds.top >= 0 &&
       bounds.right <= viewport.width &&
       bounds.bottom <= viewport.height &&
-      aligned(bounds) &&
+      [bounds.width, bounds.height].every(onGrid) &&
       children.every((element) => {
         const rect = readDOMMethod(element, 'getBoundingClientRect')()
         const matrix = readDOMMethod(element as SVGSVGElement, 'getScreenCTM')()
@@ -208,13 +205,15 @@ export function sourceWebKitSVGShapeGrid(
           rect.top >= bounds.top &&
           rect.right <= bounds.right &&
           rect.bottom <= bounds.bottom &&
-          aligned(rect) &&
+          [rect.width, rect.height].every(onGrid) &&
+          childOffset(rect.left - left) &&
+          childOffset(rect.top - top) &&
           matrix?.a === 1 &&
           matrix.d === 1 &&
           matrix.b === 0 &&
           matrix.c === 0 &&
-          onGrid(matrix.e - left) &&
-          onGrid(matrix.f - top)
+          onGrid(matrix.e - rect.left) &&
+          onGrid(matrix.f - rect.top)
         )
       })
     return valid ? { x, y } : undefined

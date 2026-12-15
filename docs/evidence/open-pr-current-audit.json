@@ -32,7 +32,7 @@
         "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
       ],
-      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。动态实例、文件样式组合、独立子相位及 iPhone 分数起点仍缺等价的原生绘制依据。",
+      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 分数父视口可保留独立子平移。动态实例、文件样式组合、整点父视口的独立子平移及 iPhone 分数起点仍缺等价的原生绘制依据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -485,7 +485,7 @@
         "docs/evidence/pr427-firefox-instance-api-7a45939.json",
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
       ],
-      "remainingBoundary": "桌面静态引用、片段解码和指针时序已有原生对照。真实 iPhone 已复验合格同源 HTTP(S) 和 Blob 静态图案。Firefox 原实例的历史绘制、动态文件样式和独立子相位仍需可读取的绘制依据。",
+      "remainingBoundary": "桌面静态引用、片段解码和指针时序已有原生对照。真实 iPhone 已复验合格同源 HTTP(S) 和 Blob 静态图案。Firefox 原实例的历史绘制、动态文件样式和未覆盖的子相位组合仍需可读取的绘制依据。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -982,8 +982,9 @@
         585,
         427
       ],
-      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。同源 Blob 载体和直接 Blob 的静态矩形已对齐。Mac Safari DPR2 的静态形状在整点和合格共享分数相位均与原生一致。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。独立子相位、iPhone 分数起点、样式表及动态实例仍有边界。",
+      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格分数父视口保留共享相位以及独立子平移。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。整点父视口的独立子平移、子尺寸偏离设备网格、iPhone 分数起点、样式表及动态实例仍有边界。",
       "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
+      "nativeIndependentChildPositionDpr2": "docs/evidence/pr585-independent-child-phase-4e33649-raw.tar.gz",
       "nativeShapeCanvasDpr2": "docs/evidence/pr585-shape-canvas-b059e85-raw.tar.gz",
       "nativeShapeCanvasIPhoneDpr3": "docs/evidence/pr585-shape-iphone-b059e85-raw.tar.gz",
       "staticBlobPatternMatrix": "docs/evidence/pr585-blob-pattern-71d6041-raw.tar.gz",

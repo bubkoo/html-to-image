@@ -1,5 +1,11 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 分数视口中的 SVG 子平移
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #585／#427 的 Mac WebKit DPR2 分数父视口可表达静态 SVG 子元素的独立平移。图案能力开关、白黑底和两种构建的 16 组原生对照均归零。整点父视口或子尺寸偏离设备网格的负控保持既有栅格。[两版回归与原生对照](evidence/pr585-independent-child-phase-4e33649-raw.tar.gz)
+
 ## 2026-12-15 显式滚动滑块与嵌套固定锚点
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
