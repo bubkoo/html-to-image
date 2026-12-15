@@ -1,0 +1,135 @@
+{
+  "productionBase": "a895ab28258423b25487339a4dab15bad615d4e1",
+  "fixture": "test/browser-unit/svg-style-source-lifetime.test.ts",
+  "platform": "macOS arm64",
+  "browser": "Playwright 1.64.1 Firefox 157.0 revision 1555",
+  "testOrder": [
+    [
+      false,
+      false
+    ],
+    [
+      true,
+      false
+    ],
+    [
+      false,
+      true
+    ],
+    [
+      true,
+      true
+    ]
+  ],
+  "stockPassed": 4,
+  "observedPassed": 4,
+  "matchingReceiptsBeforeOriginalBarrier": 12,
+  "keptNativeFirst": true,
+  "scope": "Focused source suite. The tested marker matched the runner, the target PID, the tester browsing context, and the child operation timestamps. The observed run added a round trip for the marker and another for arming.",
+  "receipts": [
+    {
+      "requestOrder": 1,
+      "caseIndex": 0,
+      "gcReturned": 21,
+      "ccCompleted": 8.426,
+      "ccReturned": 9
+    },
+    {
+      "requestOrder": 2,
+      "caseIndex": 0,
+      "gcReturned": 11,
+      "ccCompleted": 3.453,
+      "ccReturned": 4
+    },
+    {
+      "requestOrder": 3,
+      "caseIndex": 0,
+      "gcReturned": 11,
+      "ccCompleted": 2.905,
+      "ccReturned": 3
+    },
+    {
+      "requestOrder": 4,
+      "caseIndex": 1,
+      "gcReturned": 11,
+      "ccCompleted": 1.556,
+      "ccReturned": 2
+    },
+    {
+      "requestOrder": 5,
+      "caseIndex": 1,
+      "gcReturned": 11,
+      "ccCompleted": 2.314,
+      "ccReturned": 3
+    },
+    {
+      "requestOrder": 6,
+      "caseIndex": 1,
+      "gcReturned": 11,
+      "ccCompleted": 2.011,
+      "ccReturned": 2
+    },
+    {
+      "requestOrder": 7,
+      "caseIndex": 2,
+      "gcReturned": 11,
+      "ccCompleted": 2.392,
+      "ccReturned": 3
+    },
+    {
+      "requestOrder": 8,
+      "caseIndex": 2,
+      "gcReturned": 12,
+      "ccCompleted": 1.903,
+      "ccReturned": 2
+    },
+    {
+      "requestOrder": 9,
+      "caseIndex": 2,
+      "gcReturned": 11,
+      "ccCompleted": 2.569,
+      "ccReturned": 3
+    },
+    {
+      "requestOrder": 10,
+      "caseIndex": 3,
+      "gcReturned": 11,
+      "ccCompleted": 1.807,
+      "ccReturned": 2
+    },
+    {
+      "requestOrder": 11,
+      "caseIndex": 3,
+      "gcReturned": 10,
+      "ccCompleted": 2.064,
+      "ccReturned": 2
+    },
+    {
+      "requestOrder": 12,
+      "caseIndex": 3,
+      "gcReturned": 11,
+      "ccCompleted": 2.912,
+      "ccReturned": 3
+    }
+  ],
+  "archive": {
+    "originalSHA256": "167f74eaecd516b31dcb22f6a27eb7fb9306e785f42f02385a1c2331a9af2559",
+    "observedSHA256": "699f3f2b62d5d8c6b84f07bb35c63ece0e319023bae743321b473382a5f7153d",
+    "entries": {
+      "chrome/juggler/content/protocol/PageHandler.js": "ad346cc09df52e60c6049e1347daa001ed34c613646330777304862c28544c37",
+      "chrome/juggler/content/content/PageAgent.js": "af1cb854bc65b70506c19b89ac04f2d62f255a9e91927242c4ba2ee728d9c0f6"
+    }
+  },
+  "logSHA256": {
+    "stock": "60b8001f0075192ca6c456c0ea928bf9a9a41ab6b7df58c73b8d6a9c01ec7178",
+    "observed": "f3d15c8992e4792e575f01b460ecf4fdd4243b983a3f639c60293dc4889eab33"
+  },
+  "referenceLinuxRun": {
+    "id": 49491989482,
+    "sha": "a895ab28258423b25487339a4dab15bad615d4e1",
+    "coverage": "3466 passed | 315 skipped (3781)",
+    "source": "3348 passed | 314 skipped (3662)",
+    "svgOwnerFailureObserved": false,
+    "summarySHA256": "e4e9787cb5e683acfcf1c2e746bdc09954c48c4129907e71519ad85adab888c9"
+  }
+}

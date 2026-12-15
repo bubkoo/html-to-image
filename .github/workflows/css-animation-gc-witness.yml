@@ -3,6 +3,13 @@ name: CSS animation GC reference witness (diagnostic)
 on:
   workflow_dispatch:
     inputs:
+      diagnostic:
+        description: Collection evidence to record
+        type: choice
+        default: reference
+        options:
+          - reference
+          - svg-owner
       source_scope:
         description: Production source to diagnose
         type: choice
@@ -16,7 +23,7 @@ permissions:
 
 jobs:
   linux-firefox-witness:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.diagnostic == 'reference'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -77,3 +84,75 @@ jobs:
             .vitest/css-animation-gc-onehost/
             .vitest/attachments/
           if-no-files-found: warn
+
+  svg-owner-collections:
+    if: github.event_name == 'workflow_dispatch' && inputs.diagnostic == 'svg-owner'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WITNESS_SOURCE_SCOPE: current
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.svg-owner-stock-browsers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+      - name: Install frozen dependencies and browsers
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec playwright install --with-deps
+      - name: Record exact inputs and baseline assertions
+        env:
+          TEST_BROWSER: firefox
+        run: |
+          node scripts/record-css-animation-gc-witness-inputs.mjs
+          mkdir -p .vitest/svg-owner-collections
+          stock_status=0
+          pnpm exec vitest run --config vitest.browser.config.mts --reporter=verbose test/browser-unit/svg-style-source-lifetime.test.ts >.vitest/svg-owner-collections/stock.log 2>&1 || stock_status=$?
+          printf '%s\n' "$stock_status" >.vitest/svg-owner-collections/stock.exit
+          cat .vitest/svg-owner-collections/stock.log
+      - name: Install the collection observer in a separate Firefox copy
+        run: |
+          stock_executable=$(node -p 'require("playwright").firefox.executablePath()')
+          observed_dir=$(mktemp -d "$RUNNER_TEMP/svg-owner-observed.XXXXXX")
+          cp -a "$(dirname "$stock_executable")/." "$observed_dir/"
+          python3 scripts/css-animation-gc-witness/svg-owner-collection.py "$(dirname "$stock_executable")/omni.ja" "$observed_dir/omni.ja" >.vitest/svg-owner-collections/browser.json
+          cat .vitest/svg-owner-collections/browser.json
+          printf 'SVG_OWNER_FIREFOX_EXECUTABLE=%s\n' "$observed_dir/firefox" >> "$GITHUB_ENV"
+      - name: Observe Firefox during the original coverage and source suites
+        env:
+          DEBUG: pw:browser
+        run: |
+          config=scripts/css-animation-gc-witness/vitest.svg-owner-collection.mts
+          evidence=.vitest/svg-owner-collections
+          coverage_status=0
+          TEST_SUITE=coverage pnpm exec vitest run --config "$config" --coverage --reporter=verbose >"$evidence/coverage.log" 2>&1 || coverage_status=$?
+          source_status=0
+          pnpm exec vitest run --config "$config" --reporter=verbose >"$evidence/source.log" 2>&1 || source_status=$?
+          printf '%s\n' "$coverage_status" >"$evidence/coverage.exit"
+          printf '%s\n' "$source_status" >"$evidence/source.exit"
+          tail -n 32 "$evidence/coverage.log"
+          tail -n 32 "$evidence/source.log"
+          timing_status=0
+          for suite in coverage source; do
+            python3 scripts/css-animation-gc-witness/read-svg-owner-collections.py "$evidence/$suite.log" >"$evidence/$suite-timing.json" || timing_status=2
+            cat "$evidence/$suite-timing.json"
+          done
+          test "$(cat "$evidence/stock.exit")" -eq 0 && test "$coverage_status" -eq 0 && test "$source_status" -eq 0 && test "$timing_status" -eq 0
+      - name: Preserve original assertions and process receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: svg-owner-collections
+          include-hidden-files: true
+          path: |
+            .vitest/svg-owner-collections/
+            .vitest/attachments/
+          if-no-files-found: warn
+      - name: Verify source and fixtures after the observations
+        if: always()
+        run: git diff HEAD --exit-code -- src test vitest.browser.config.mts

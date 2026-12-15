@@ -1,0 +1,90 @@
+// Run in the Vitest runner's content process. Retain primitive identifiers and
+// receipt callbacks only. The original test owns all document references.
+const svgOwnerRequests = new Map();
+const svgOwnerGCTopic = 'child-gc-request';
+const svgOwnerCCTopic = 'child-cc-request';
+const svgOwnerCompletionTopic = 'cycle-collection-statistics';
+const svgOwnerTopics = [svgOwnerGCTopic, svgOwnerCCTopic, svgOwnerCompletionTopic];
+
+function svgOwnerFinishReceipt(state) {
+  if (!state.gcReturned || !state.ccCompleted || !state.ccReturned) return;
+  state.resolve({
+    pid: Services.appinfo.processID,
+    testerId: state.testerId,
+    runner: state.runner,
+    gcStarted: state.gcStarted,
+    gcReturned: state.gcReturned,
+    ccStarted: state.ccStarted,
+    ccCompleted: state.ccCompleted,
+    ccReturned: state.ccReturned,
+  });
+}
+
+const svgOwnerObserver = {
+  observe(_subject, topic, data) {
+    const requests = Array.from(svgOwnerRequests.values());
+    if (topic === svgOwnerGCTopic) {
+      const state = requests.find(request => !request.gcStarted);
+      if (!state) return;
+      state.gcStarted = Date.now();
+      // ContentChild runs DOM_IPC GC synchronously after the notification.
+      Services.tm.dispatchToMainThread(() => {
+        state.gcReturned = Date.now();
+        svgOwnerFinishReceipt(state);
+      });
+    } else if (topic === svgOwnerCCTopic) {
+      const state = requests.find(request => request.gcStarted && !request.ccStarted);
+      if (!state) return;
+      state.ccStarted = Date.now();
+      Services.tm.dispatchToMainThread(() => {
+        state.ccReturned = Date.now();
+        svgOwnerFinishReceipt(state);
+      });
+    } else {
+      const { timestamp } = JSON.parse(data);
+      const state = requests.find(request => request.ccStarted && !request.ccCompleted && timestamp >= request.ccStarted * 1000);
+      if (!state) return;
+      state.ccCompleted = timestamp / 1000;
+      svgOwnerFinishReceipt(state);
+    }
+  },
+};
+
+function svgOwnerCollectionArm(frameTree) {
+  const window = frameTree.mainFrame().domWindow();
+  const tester = window?.document.querySelector('iframe[data-vitest="true"]');
+  if (!tester?.contentWindow?.docShell) return null;
+  const location = tester.contentWindow.location;
+  const spec = new URLSearchParams(location.search).get('iframeId');
+  if (!spec?.endsWith('/test/browser-unit/svg-style-source-lifetime.test.ts')) return null;
+  const request = Object.getOwnPropertyDescriptor(tester.contentWindow.wrappedJSObject, '__htiSvgOwnerCollection')?.value;
+  if (typeof request !== 'string' || svgOwnerRequests.has(request)) return null;
+  const frame = tester.contentWindow.docShell.browsingContext;
+  const runner = location.pathname + location.search;
+  const state = { testerId: String(frame.id), runner };
+  if (!svgOwnerRequests.size) {
+    for (const topic of svgOwnerTopics) obs.addObserver(svgOwnerObserver, topic);
+  }
+  state.promise = new Promise(resolve => { state.resolve = resolve; });
+  svgOwnerRequests.set(request, state);
+  return { pid: Services.appinfo.processID, testerId: state.testerId, runner, request };
+}
+
+async function svgOwnerCollectionReceipt(request) {
+  const state = svgOwnerRequests.get(request);
+  if (!state) throw new Error('Collection observer was not armed');
+  const { setTimeout, clearTimeout } = ChromeUtils.importESModule('resource://gre/modules/Timer.sys.mjs');
+  let timer;
+  try {
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Collection receipt deadline expired: ' + JSON.stringify(state))), 1800);
+    });
+    return await Promise.race([state.promise, timeout]);
+  } finally {
+    clearTimeout(timer);
+    svgOwnerRequests.delete(request);
+    if (!svgOwnerRequests.size) {
+      for (const topic of svgOwnerTopics) obs.removeObserver(svgOwnerObserver, topic);
+    }
+  }
+}

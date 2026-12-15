@@ -2,6 +2,10 @@
 
 ## 2026-12-15 原生状态复验
 
+- #473 的 WebKit 历史场景在相同 40×138 解码尺寸下复验了同一 40×99 分片。裁区包含 CSS 渐变盒上缘时逐像素一致，仅把 1px 留量从上方移到下方就差 4,679 个通道。无圆角和无阴影的方角渐变也能复现，单色对照归零。三引擎仍需在分片尺寸内保留完整的渐变绘制参考，并测出中间表面的实际分配。[三引擎复跑包](evidence/pr473-composition-a895ab2-raw.tar.gz)
+- #504 的 23 项 HTTP 对照验证了 1×1 位图裁片。两个有效 `41w` 旧源的公开尺寸、裁片、20.125px 边缘读数和重取图一致，原生显式倍率对照却区分出 20.125px 与 20.25px。相同新 PNG 用两个倍率会生成不同像素。继续修复要先取得独立于透明度的旧密度，再用原资源策略重取。[HTTP 裁片与倍率回执](evidence/pr504-http-auto-crops-a895ab2-raw.tar.gz)
+- #585／#427 在 Chromium、Firefox 和 WebKit 复验非安全 HTTP、回环 HTTP 和 HTTPS。27 个色块共 43,200 个 RGBA 通道零差，HTTPS 的同源直接图案与 Blob 图案均呈绿色。真实 iPhone 的生产验收覆盖 HTTP。扩展至 HTTPS 前仍需该设备的安全上下文和绘制对照。[桌面 HTTPS 与真机复跑材料](evidence/pr585-https-native-a895ab2-raw.tar.gz)
+- Firefox 回收诊断新增可手动运行的 `svg-owner` 模式。Mac 上原版和观察版各通过四项，12 次 GC／CC 均匹配同一目标进程和原帧往返。`a895ab2` 的另一个 Linux 诊断完整通过 3,466 项覆盖率测试与 3,348 项源码测试，未触发 SVG 来源的失败观察。归因仍需同一次失败的回执。[本机回执](evidence/firefox-svg-owner-collections-a895ab2.json) · [Linux 参考诊断](https://github.com/bubkoo/html-to-image/actions/runs/49491989482) · [诊断流程](../scripts/css-animation-gc-witness/README.md#svg-owner-collection-timing)
 - #451 的 `7d5dc97` 补齐真实 iPhone Safari 27.2 的五组彩色暂停帧。在同一 DPR3 原生截图下，ESM 和 UMD 的输出与 `98d24f8` 逐通道相同。`contain` 保留上下留白，整帧及分数边缘仍与原生有差异。相同 HTTP 视频在同一 `HAVE_NOTHING` 状态下由黄色海报切到蓝色背景，前后记录到的公开状态与 Canvas 像素一致。两版都因零尺寸帧编码而拒绝导出，原生截图各自稳定。海报修复仍需有可读取的实际显示状态。[真机配对回执](evidence/pr451-iphone-native-video-7d5dc97.json)
 - #585／#427 的 `76d2cfa` 修复了合格的宿主静态矩形对同源 HTTP 外部图案的直接引用。真机 Safari 27.2 同页对照恢复原生紫色，1,200 个通道差异归零。本地图案和纯色对照零差，调用方的资源覆盖和拒绝原因均保留。三桌面引擎的真实 HTTP 正负对照共 9,600 个通道零差。外部 `<use>` 的绝对引用仍差 1,200 个通道，动态实例仍缺可读取的源绘制状态。[三引擎与真机回执](evidence/pr585-direct-pattern-paint-3997a85.json)
 - #659 补齐混合 inset 同值、优先级、原书写方向和作者覆盖的真机对照。ESM／UMD 共 12 项与 `98d24f8` 输出逐通道相同。八项与原生参考零差，四项 SVG 内才生效的书写方向控制保持 `24px / 16px`，保留原栅格差异。树外 fixed 回调的显式同值定位仍需要写入意图信号。[真机回执](evidence/root659-iphone-insets-3997a85.json)

@@ -23,3 +23,9 @@ Snapshots and Debugger wrappers/DevTools registration can alter the graph. This 
 The workflow restores the exact original archive in an `always()` step and uploads the restoration receipt alongside the original test exit code/log. If a worker is forcibly lost, neither that step nor an in-process `finally` can promise completion; this is why the cache is job-owned. Standard `ci.yml` and all production sources are unchanged.
 
 The default `source_scope=historical` requires the production tree at `b4d8e74568791e76045f9f0542d3abd0bd2444c9`. Select `source_scope=current` when dispatching a separate experiment on master. The recorder requires the exact workflow SHA in current mode and verifies the tracked source bytes before and after the experiment. Each receipt names its scope and reference commit.
+
+## SVG owner collection timing
+
+Select `diagnostic=svg-owner` on the same manual workflow to record the current source. It first runs the unmodified SVG owner fixture with stock Firefox. It then runs the normal coverage and source suites with an instrumented Firefox copy. The stock browser archive and production source stay available for an identity check.
+
+The timing reports match each `SVG_OWNER_COLLECTION` child receipt to its parent request and the original frame fence. They require the same request token, runner URL, tester browsing context and content PID. The observer records the existing GC and CC operations without requesting extra collection or waiting on the receipt before the original frame fence. Setting the token and arming the observer add round trips before collection and may affect reproduction. Overlap, missing receipts and passing runs leave the cause of the historical failures unresolved. A still-live target after completed collection needs a separate retained-root witness.
