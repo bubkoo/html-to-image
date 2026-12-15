@@ -39,6 +39,7 @@ import {
   type SVGPatternSetPolicy,
 } from './svg-smil-policy.js'
 import { supportedSafari272 } from './webkit-fractional-grid.js'
+import { detectCrossFileSVGUse } from './svg-external-use-paint.js'
 import {
   decodeSVGFragment,
   encodeLocalSVGFragment,
@@ -169,6 +170,7 @@ class SVGReferenceState {
   fragmentDecoding?: Promise<SVGFragmentDecoding>
   stylesheetPaintPolicy?: Promise<boolean | undefined>
   directPatternPaint?: Promise<boolean | undefined>
+  crossFileUsePaint?: Promise<boolean | undefined>
   externalSetPaint?: Promise<SVGPatternSetPolicy | undefined>
   styledScopes = new Map<string, Scope>()
   fragmentRoots = new WeakMap<Node, number>()
@@ -260,6 +262,7 @@ class SVGReferenceState {
     this.fragmentDecoding = undefined
     this.stylesheetPaintPolicy = undefined
     this.directPatternPaint = undefined
+    this.crossFileUsePaint = undefined
     this.externalSetPaint = undefined
     this.pageStyles = undefined
     return this.cleanupFailure
@@ -485,6 +488,28 @@ async function runSVGReferences(state: SVGReferenceState) {
       return undefined
     })
     return state.directPatternPaint
+  }
+  const nativeCrossFileUsePaint = () => {
+    state.check()
+    state.crossFileUsePaint ??= (async () => {
+      const probe = createSVGStyleEnvironment(
+        readDOMProperty(state.source, 'ownerDocument'),
+        task?.context.signal,
+        false,
+      )
+      try {
+        const document = state.afterAwait(await probe.getDocument(true))
+        return state.afterAwait(
+          await detectCrossFileSVGUse(document, () => state.check()),
+        )
+      } finally {
+        probe.dispose()
+      }
+    })().catch(() => {
+      state.check()
+      return undefined
+    })
+    return state.crossFileUsePaint
   }
   const withoutHash = (value: string) => {
     state.check()
@@ -1098,6 +1123,31 @@ async function runSVGReferences(state: SVGReferenceState) {
       // A previous iframe pass may already have localized this reference.
       return value
     }
+    // A file loaded for <use> may expand local fragments while declining a
+    // second file. Retain the resolver result for explicitly supplied content.
+    if (
+      instance &&
+      scope.external &&
+      scope.stylePolicy &&
+      owner.external &&
+      owner.url !== scope.url &&
+      owner.url === target.href &&
+      !scope.custom &&
+      !owner.custom &&
+      ['http:', 'https:', 'blob:'].includes(target.protocol) &&
+      target.origin === new URL(scope.url).origin &&
+      target.origin === new URL(state.sourceScope!.url).origin &&
+      supportedSafari272() &&
+      !state.options.onClone &&
+      !state.options.onCloneNode &&
+      !state.options.fetchRequestInit &&
+      !state.options.cacheBust &&
+      state.options.includeQueryParams !== false &&
+      !state.options.plugins?.some(({ transformClone }) => transformClone) &&
+      !readDocumentMethod(state.scopeRoot(scope), 'querySelector')(svgMotion) &&
+      state.afterAwait(await nativeCrossFileUsePaint()) === false
+    )
+      return ''
     if (
       directFill &&
       owner.external &&

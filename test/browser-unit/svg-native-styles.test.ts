@@ -22,6 +22,7 @@ const cases = [
   'nested-style-plain',
   'nested-simple',
   'nested-external',
+  'nested-cross-file-paint',
   'late-page-css',
   'unreadable-sheet',
   'page-paint',

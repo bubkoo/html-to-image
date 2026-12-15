@@ -19,6 +19,7 @@ export const svgNativeStyleCases = [
   'nested-style-plain',
   'nested-simple',
   'nested-external',
+  'nested-cross-file-paint',
   'late-page-css',
   'unreadable-sheet',
   'page-paint',
@@ -173,7 +174,7 @@ async function nativeFixturePolicy() {
   }
 }
 
-async function authoredPixelReference(name) {
+async function authoredPixelReference(name, nestedFileExpanded) {
   const policy = await readNativeSVGFixturePolicy()
   const green = [0, 128, 0, 255],
     blue = [0, 0, 255, 255],
@@ -223,10 +224,17 @@ async function authoredPixelReference(name) {
   }
   if (name === 'whole-style' && !policy.whole) left = white
   const nestedContexts = name === 'host-nested-contexts'
+  const nestedFile = name === 'nested-cross-file-paint'
+  if (nestedFile) {
+    const lime = [0, 255, 0, 255]
+    left = nestedFileExpanded ? lime : [128, 0, 128, 255]
+    right = lime
+  }
   const reference = new ImageData(60, 20)
   for (let y = 0; y < 20; y++) {
     for (let x = 0; x < 60; x++) {
       const clipped =
+        (nestedFile && !nestedFileExpanded && x < 20 && x >= 2) ||
         (name === 'dependencies' && policy.file && x < 20 && x >= 12) ||
         (name === 'page-paint' && policy.page && x < 40 && x % 20 >= 12)
       const tile = nestedContexts
@@ -302,6 +310,13 @@ export async function checkSVGNativeStyles(api, name, readNative, record) {
     root.querySelector('style').remove()
   if (['nested-style-plain', 'nested-simple'].includes(name))
     root.querySelector('style').remove()
+  if (name === 'nested-cross-file-paint')
+    root
+      .querySelectorAll('use')[1]
+      .setAttribute(
+        'href',
+        '/test/browser/fixtures/svg-styles/nested-file-paint.svg#leaf',
+      )
   if (name === 'whole-style')
     root
       .querySelector('use')
@@ -516,10 +531,14 @@ export async function checkSVGNativeStyles(api, name, readNative, record) {
     )
     const source = root.outerHTML
     const rect = root.getBoundingClientRect()
+    const nestedFileExpanded =
+      name === 'nested-cross-file-paint' && uses[0].getBBox().width === 20
     const native = readNative
       ? await readNative(root.id)
-      : await authoredPixelReference(name)
-    const reference = readNative ? await authoredPixelReference(name) : native
+      : await authoredPixelReference(name, nestedFileExpanded)
+    const reference = readNative
+      ? await authoredPixelReference(name, nestedFileExpanded)
+      : native
     const point = (data, x) =>
       Array.from(data.data.slice((10 * 60 + x) * 4, (10 * 60 + x) * 4 + 4))
     if (
