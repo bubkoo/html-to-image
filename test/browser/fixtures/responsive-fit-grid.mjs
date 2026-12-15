@@ -390,7 +390,7 @@ export async function createStackedPictureScene(scene) {
       backdrop.style.top = top.style.top
     }
   }
-  const images = [
+  const imageLoads = [
     [20, 18, 8, 7, 'none'],
     [18, 20, 19, 14, 'scale-down'],
   ].map(([width, height, left, vertical, fit]) => {
@@ -404,15 +404,28 @@ export async function createStackedPictureScene(scene) {
     source.srcset = `${chosen} 2x`
     const fallback = document.createElement('source')
     fallback.media = '(max-width: 100px)'
-    fallback.srcset = bitmap(12, 12, 'lime')
+    const narrow = bitmap(12, 12, 'lime')
+    fallback.srcset = narrow
     const image = document.createElement('img')
-    image.src = bitmap(12, 12, 'red')
+    const defaultSource = bitmap(12, 12, 'red')
+    const loaded = new Promise((resolve, reject) => {
+      image.onload = () => {
+        const selected = matchMedia(source.media).matches
+          ? chosen
+          : matchMedia(fallback.media).matches
+            ? narrow
+            : defaultSource
+        if (image.currentSrc === selected) resolve()
+      }
+      image.onerror = () => reject(new Error('Stacked picture image did not load'))
+    })
+    image.src = defaultSource
     image.style.cssText = `display:block;width:48px;height:40px;object-fit:${fit};object-position:8px 6px`
     if (fractionalPosition?.[1] === 'half-offset')
       image.style.objectPosition = '8.5px 6px'
     picture.append(source, fallback, image)
     top.append(picture)
-    return image
+    return loaded.then(() => image.decode())
   })
   root.append(ordinary)
   if (backdrop) root.append(backdrop)
@@ -420,10 +433,7 @@ export async function createStackedPictureScene(scene) {
   host.append(root)
   document.body.append(host)
   try {
-    await Promise.all([
-      photo.decode(),
-      ...images.map((image) => image.decode()),
-    ])
+    await Promise.all([photo.decode(), ...imageLoads])
     return { root, top, ordinary, backdrop, dispose: () => host.remove() }
   } catch (error) {
     host.remove()

@@ -124,6 +124,92 @@ function hasUntransformedAncestors(node: HTMLElement, picture: boolean) {
   return true
 }
 
+/** Measure a paint-only SVG row on the source's device grid. */
+export function sourceWebKitSVGShapeGrid(
+  root: HTMLElement,
+  width: number,
+  height: number,
+  ratio: number,
+) {
+  if (
+    (ratio !== 2 && ratio !== 3) ||
+    readDOMProperty(root, 'namespaceURI') !== 'http://www.w3.org/1999/xhtml' ||
+    readDOMProperty(root, 'localName') !== 'div' ||
+    nodeRoot(root) !== document ||
+    window !== window.top
+  )
+    return false
+  const touchCallout = CSS.supports('-webkit-touch-callout', 'none')
+  const desktop =
+    ratio === 2 && navigator.platform.startsWith('Mac') && !touchCallout
+  const iPhone = ratio === 3 && navigator.platform === 'iPhone' && touchCallout
+  if (!desktop && !iPhone) return false
+  try {
+    const children = Array.from(readDOMProperty(root, 'children'))
+    if (
+      !children.length ||
+      children.length > 64 ||
+      children.some(
+        (element) =>
+          readDOMProperty(element, 'namespaceURI') !==
+            'http://www.w3.org/2000/svg' ||
+          readDOMProperty(element, 'localName') !== 'svg' ||
+          readDOMMethod(element, 'querySelector')('text,foreignObject'),
+      ) ||
+      Array.from(readDOMProperty(root, 'childNodes')).some(
+        (node) =>
+          readDOMProperty(node, 'nodeType') === Node.TEXT_NODE &&
+          readDOMProperty(node, 'textContent')?.trim(),
+      )
+    )
+      return false
+
+    const viewport = window.visualViewport
+    if (
+      !viewport ||
+      viewport.scale !== 1 ||
+      viewport.offsetLeft !== 0 ||
+      viewport.offsetTop !== 0 ||
+      !hasUntransformedAncestors(root, true)
+    )
+      return false
+    const aligned = (rect: DOMRect) =>
+      [rect.left, rect.top, rect.right, rect.bottom].every((coordinate) =>
+        Number.isInteger(coordinate * ratio),
+      )
+    const bounds = readDOMMethod(root, 'getBoundingClientRect')()
+    return (
+      bounds.width === width &&
+      bounds.height === height &&
+      bounds.left >= 0 &&
+      bounds.top >= 0 &&
+      bounds.right <= viewport.width &&
+      bounds.bottom <= viewport.height &&
+      aligned(bounds) &&
+      children.every((element) => {
+        const rect = readDOMMethod(element, 'getBoundingClientRect')()
+        const matrix = readDOMMethod(element as SVGSVGElement, 'getScreenCTM')()
+        return (
+          rect.left >= bounds.left &&
+          rect.top >= bounds.top &&
+          rect.right <= bounds.right &&
+          rect.bottom <= bounds.bottom &&
+          aligned(rect) &&
+          matrix?.a === 1 &&
+          matrix.d === 1 &&
+          matrix.b === 0 &&
+          matrix.c === 0 &&
+          [matrix.e, matrix.f].every((coordinate) =>
+            Number.isInteger(coordinate * ratio),
+          )
+        )
+      })
+    )
+  } catch {
+    return false
+  }
+}
+
 export function alignedPictureBitmapSize(
   picture: HTMLElement,
   rect: DOMRect,

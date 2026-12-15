@@ -294,6 +294,92 @@ function viewportContents(svg: Element, width: number, height: number) {
   return { foreign, root }
 }
 
+function canReadbackPatternShapes(svg: Element, width: number, height: number) {
+  const root = viewportContents(svg, width, height)?.root
+  if (!root || root.localName !== 'div' || svg.children.length !== 1)
+    return false
+  const shapes = [
+    'rect',
+    'circle',
+    'ellipse',
+    'path',
+    'polygon',
+    'polyline',
+    'svg',
+    'use',
+    'g',
+    'defs',
+    'pattern',
+    'symbol',
+  ]
+  const elements = Array.from(root.querySelectorAll('*'))
+  if (
+    elements.length > 128 ||
+    elements.some(
+      (element) =>
+        element.namespaceURI !== svgNS || !shapes.includes(element.localName),
+    ) ||
+    Array.from(root.childNodes).some(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+    )
+  )
+    return false
+  const effects = [
+    ['opacity', '1'],
+    ['fill-opacity', '1'],
+    ['stroke', 'none'],
+    ['filter', 'none'],
+    ['clip', 'auto'],
+    ['clip-path', 'none'],
+    ['mask-image', 'none'],
+    ['background-image', 'none'],
+    ['box-shadow', 'none'],
+    ['mix-blend-mode', 'normal'],
+    ['animation-name', 'none'],
+    ['transform', 'none'],
+  ]
+  return [root, ...elements].every((element) => {
+    const { style } = element as HTMLElement | SVGElement
+    if (
+      effects.some(
+        ([property, expected]) =>
+          !initial(style.getPropertyValue(property), expected) ||
+          (property !== 'transform' &&
+            !initial(element.getAttribute(property) || '', expected)),
+      )
+    )
+      return false
+    if (element === root)
+      return (
+        initial(style.backgroundColor, 'rgba(0, 0, 0, 0)') ||
+        opaqueColor(style.backgroundColor)
+      )
+    const name = element.localName
+    const transform = element.getAttribute('transform')
+    if (transform && !/^translate\(-?\d+(?:[ ,]+-?\d+)?\)$/.test(transform))
+      return false
+    if (name !== 'pattern') return true
+    const tile = element.firstElementChild
+    const fill =
+      (tile as SVGElement | null)?.style.fill || tile?.getAttribute('fill')
+    return (
+      element.childElementCount === 1 &&
+      element.getAttribute('patternUnits') === 'userSpaceOnUse' &&
+      !element.hasAttribute('patternTransform') &&
+      onlyAttributes(element, ['id', 'width', 'height', 'patternUnits']) &&
+      tile?.localName === 'rect' &&
+      zero(tile.getAttribute('x') || '') &&
+      zero(tile.getAttribute('y') || '') &&
+      !tile.hasAttribute('rx') &&
+      !tile.hasAttribute('ry') &&
+      tile.getAttribute('width') === element.getAttribute('width') &&
+      tile.getAttribute('height') === element.getAttribute('height') &&
+      !!fill &&
+      opaqueColor(fill)
+    )
+  })
+}
+
 function canReadbackIsolatedPicture(
   svg: Element,
   width: number,
@@ -525,6 +611,7 @@ export function prepareRasterSnapshot(
   videoRaster?: VideoRaster,
   firefoxVideoFrame?: FirefoxVideoFrame,
   embeddedImagePhase?: EmbeddedImagePhase,
+  svgShapeReadback = false,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
@@ -645,8 +732,12 @@ export function prepareRasterSnapshot(
   }
   let readFrequently =
     !!svg &&
-    ((gradientCandidate &&
-      hasLinearGradientBackground(svg, desktopSafariGradient)) ||
+    ((svgShapeReadback &&
+      eligible &&
+      boundedNativeViewport &&
+      canReadbackPatternShapes(svg, width, height)) ||
+      (gradientCandidate &&
+        hasLinearGradientBackground(svg, desktopSafariGradient)) ||
       (!!embeddedImagePhase?.alignedPicture &&
         macSafari &&
         !touchCallout &&

@@ -3759,3 +3759,67 @@ const documentViewportCases = [
     })
   })
 })
+
+test.describe('Aligned SVG pattern edges at DPR2', () => {
+  test.use({ deviceScaleFactor: 2 })
+  ;(['ESM', 'UMD'] as const).forEach((format) => {
+    test(
+      'built ' + format + ' preserves native SVG pattern shape edges',
+      async ({ page, browserName }) => {
+        await page.goto('/test/browser/umd.html')
+        await page.locator('#capture').evaluate((node) => node.remove())
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction(
+          'readNativePatternShape',
+          async (id: string) =>
+            (
+              await page.locator('#' + id).screenshot({ scale: 'device' })
+            ).toString('base64'),
+        )
+        const result = await page.evaluate(async (format) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readNativePatternShape: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const fixtureURL = '/test/browser/fixtures/svg-pattern-shapes.mjs'
+          const api =
+            format === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          const fixture = await import(/* @vite-ignore */ fixtureURL)
+          return fixture.checkSVGPatternShapePixels(api, async (id: string) => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' +
+              (await browser.readNativePatternShape(id))
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = image.naturalWidth
+            canvas.height = image.naturalHeight
+            const context = canvas.getContext('2d')!
+            context.drawImage(image, 0, 0)
+            return context.getImageData(0, 0, canvas.width, canvas.height)
+          })
+        }, format)
+        const desktop =
+          browserName === 'webkit' && process.platform === 'darwin'
+        expect(result).toMatchObject({
+          dimensions: [160, 40],
+          nativeDimensions: [160, 40],
+          originalPaint: true,
+          positiveControl: true,
+          overrides: true,
+          exactRejection: true,
+          selectedReadback: desktop,
+          fractionalReadback: false,
+          textReadback: false,
+          mixedReadback: false,
+          unchanged: true,
+        })
+        if (desktop) expect(result.differentChannels).toBe(0)
+      },
+    )
+  })
+})

@@ -54,6 +54,10 @@ export class CaptureTask {
     return this.cssAnimations.transform(svg, () => this.check())
   }
 
+  svgShapeGrid = false
+
+  svgShapePaint = false
+
   readonly controller = new AbortController()
 
   readonly context: ExtensionContext

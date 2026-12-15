@@ -339,10 +339,19 @@ test('the source phase measures picture layers in an aligned top-level page', as
     autoImage.style.cssText = 'display:block;width:21px;height:60px'
     autoImage.loading = 'lazy'
     autoImage.sizes = 'auto, 1px'
-    autoImage.src = pictureBitmap()
+    const autoSource = pictureBitmap()
+    autoImage.src = autoSource
     autoRoot.append(autoImage)
     page.document.body.append(autoRoot)
-    await autoImage.decode()
+    await expect
+      .poll(
+        () =>
+          autoImage.currentSrc === autoSource &&
+          autoImage.complete &&
+          autoImage.naturalWidth > 0,
+        { timeout: 5000, message: 'The automatic image source did not load' },
+      )
+      .toBe(true)
     expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toEqual({
       x: 0,
       y: 0,

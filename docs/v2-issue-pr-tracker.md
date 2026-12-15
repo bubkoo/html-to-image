@@ -1,5 +1,15 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 静态 SVG 图案边缘与验收对照
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #585／#427 在 Mac Safari 27.2 DPR2 的对齐静态 SVG 上，按外部绘制能力选择图案或回退，并用读回型 Canvas 还原原生边缘。同源 HTTP 载体、Blob 载体及直接 Blob 的 6 种形状逐通道一致。真实 iPhone Safari 27.2 DPR3 的圆和椭圆覆盖三条来源路径，白底和黑底旧 ESM／UMD 各差 42,264 和 42,272 个通道，新构建均归零。分数起点、样式表和动态实例仍有独立条件。[桌面原生对照](evidence/pr585-shape-canvas-b059e85-raw.tar.gz) · [真机 ESM／UMD 配对](evidence/pr585-shape-iphone-b059e85-raw.tar.gz)
+- #504 在远端 WebKit 源码用例遇到图片来源切换中断解码。夹具等待实际候选载入，再核验对齐图片层。`a39cf03` 的远端构建包 1,201 项通过。另有分数裁切负控，放宽缩小资格后在同一原生参考下出现 838 个差异通道。[远端 CI](https://github.com/bubkoo/html-to-image/actions/runs/49536689761) · [缩小定位与裁切回执](evidence/pr504-downsample-position-and-clip-a39cf03-raw.tar.gz)
+- #345／#408 的实时 CSS 盒与两种原生滚动条阴影逐像素一致。相同 SVG 图像和实验性 DOM Canvas 离屏绘制各差 54 和 78 个通道，两条离屏路径的像素一致。仍需等价于页面合成的轨道阴影读数。[两式阴影与画布回执](evidence/pr345-shadow-offscreen-a39cf03-raw.tar.gz)
+- #473 保留完整布局并只解码 1×125 渐变色带时，WebKit 和 Chromium 分别差 249 和 183 个通道。直接读取整图原生色带后按梯度投影复用，三引擎仍有差异。区域导出仍需复现二维绘制相位，并证实剪裁前的中间分配有界。[三引擎色带回执](evidence/pr473-paint-axis-a39cf03-raw.tar.gz)
+- Firefox 在 `a39cf03` 的本地原版源码测试中复现两个回收失败。一组原生对照已释放而被测文档仍在，另一组在原生对照处失败。42 次带回执的通过对照以及匹配并发拓扑的原版复验均未重现，仍需失败同次的回收与保活链证据。[本地带回执对照](evidence/firefox-svg-owner-window-a39cf03-raw.tar.gz) · [原版复验](evidence/firefox-svg-owner-postfailure-a39cf03-raw.tar.gz) · [Linux 诊断](https://github.com/bubkoo/html-to-image/actions/runs/49540558150)
+
 ## 2026-12-15 图片采样与定位判定
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

@@ -1161,10 +1161,17 @@ async function runSVGReferences(state: SVGReferenceState) {
       target.origin === new URL(scope.url).origin &&
       readDOMProperty(definition, 'localName') === 'pattern' &&
       !getSVGReference(definition) &&
-      !readDocumentMethod(state.scopeRoot(owner), 'querySelector')(svgMotion) &&
-      state.afterAwait(await nativeDirectPatternPaint()) === false
-    )
-      return ''
+      !readDocumentMethod(state.scopeRoot(owner), 'querySelector')(svgMotion)
+    ) {
+      const nativePaint = state.afterAwait(await nativeDirectPatternPaint())
+      if (
+        nativePaint !== undefined &&
+        task?.svgShapeGrid &&
+        readDOMProperty(original, 'localName') !== 'rect'
+      )
+        task.svgShapePaint = true
+      if (nativePaint === false) return ''
+    }
     // Context-specific copies still share a reserved identity on a cyclic path.
     if (instance) state.activeUses.set(edgeKey, definition)
     try {
@@ -1176,9 +1183,14 @@ async function runSVGReferences(state: SVGReferenceState) {
   }
   const patternFillFallback = (value: string, paint: SVGPaintInput) => {
     const { original, scope } = state.read(paint)
+    const name = readDOMProperty(original, 'localName')
     if (
       readDOMProperty(original, 'namespaceURI') !== svgNamespace ||
-      readDOMProperty(original, 'localName') !== 'rect' ||
+      (name !== 'rect' &&
+        (!task?.svgShapeGrid ||
+          !['circle', 'ellipse', 'path', 'polygon', 'polyline'].includes(
+            name,
+          ))) ||
       state.options.onClone ||
       state.options.onCloneNode ||
       state.options.style?.fill !== undefined ||
@@ -1190,7 +1202,7 @@ async function runSVGReferences(state: SVGReferenceState) {
       return undefined
     const fill = explicitSVGFill(value)
     if (!fill || fill.url.startsWith('#')) return undefined
-    const style = readDOMProperty(original as SVGRectElement, 'style')
+    const style = readDOMProperty(original as SVGElement, 'style')
     const authored = explicitSVGFill(
       readDOMMethod(style, 'getPropertyValue')('fill') ||
         readDOMMethod(original, 'getAttribute')('fill') ||

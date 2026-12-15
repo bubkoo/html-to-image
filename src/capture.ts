@@ -23,6 +23,7 @@ import {
 } from './webkit-video-raster.js'
 import {
   sourceWebKitImagePhase,
+  sourceWebKitSVGShapeGrid,
   sourceWebKitRatio,
   useWebKitGrid,
   type EmbeddedImagePhase,
@@ -112,6 +113,16 @@ export async function createCapture(
       }
 
       task.stage('clone')
+      task.svgShapeGrid =
+        canvasWidth === width &&
+        canvasHeight === height &&
+        pixelRatio === nativeRatio &&
+        !options.onClone &&
+        !options.onCloneNode &&
+        !options.plugins?.length &&
+        !options.includeStyleProperties &&
+        !Object.keys(options.style || {}).length &&
+        sourceWebKitSVGShapeGrid(source, width, height, nativeRatio)
       const embeddedImagePhase =
         pixelRatio === nativeRatio &&
         canvasWidth === width &&
@@ -204,6 +215,7 @@ export async function createCapture(
           pixelRatio,
           nativeRatio,
           embeddedImagePhase,
+          svgShapeReadback: task.svgShapeGrid && task.svgShapePaint,
           legacyVideoViewport: preserveInsetOrder
             ? undefined
             : dimensions.legacyVideoViewport,
@@ -237,6 +249,7 @@ interface Snapshot {
   readonly pixelRatio: number
   readonly nativeRatio: number
   readonly embeddedImagePhase?: EmbeddedImagePhase
+  readonly svgShapeReadback: boolean
   readonly legacyVideoViewport?: { width: number; height: number }
   readonly insetScrollbarShadow: boolean
   readonly videoRaster?: VideoRaster
@@ -258,6 +271,7 @@ function fromSnapshot(
     pixelRatio,
     nativeRatio,
     embeddedImagePhase,
+    svgShapeReadback,
     legacyVideoViewport,
     insetScrollbarShadow,
   } = snapshot
@@ -327,6 +341,7 @@ function fromSnapshot(
           autoScaled ? undefined : videoRaster,
           autoScaled ? undefined : firefoxVideoFrame,
           autoScaled ? undefined : embeddedImagePhase,
+          svgShapeReadback && !autoScaled,
         )
         videoRaster = undefined
         firefoxVideoFrame = undefined

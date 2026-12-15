@@ -771,3 +771,49 @@ test('opaque classification is lazy and runs once across retries and cached expo
     source.viewport.remove()
   }
 })
+
+test('aligned SVG pattern edges use the bounded readback context', () => {
+  const svg = (effects = '', contents = '', text = '') =>
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">' +
+        '<foreignObject width="100%" height="100%" x="0" y="0"><div xmlns="http://www.w3.org/1999/xhtml">' +
+        text +
+        '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">' +
+        '<defs><pattern id="paint" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="green"/></pattern></defs>' +
+        '<circle cx="10" cy="10" r="10" fill="url(#paint)" ' +
+        effects +
+        '/>' +
+        '<ellipse cx="30" cy="10" rx="10" ry="6" fill="green"/>' +
+        contents +
+        '</svg></div></foreignObject></svg>',
+    )
+  const prepare = (source: string, qualified = true, outputWidth = 40) =>
+    prepareRasterSnapshot(
+      source,
+      40,
+      40,
+      2,
+      outputWidth,
+      40,
+      2,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      qualified,
+    )
+  const source = svg()
+  expect(prepare(source)).toMatchObject({ source, readFrequently: true })
+  expect(prepare(source, false).readFrequently).toBeUndefined()
+  expect(prepare(source, true, 41).readFrequently).toBeUndefined()
+  expect(prepare(svg('filter="url(#filter)"')).readFrequently).toBeUndefined()
+  expect(
+    prepare(svg('', '<text>Mixed content</text>')).readFrequently,
+  ).toBeUndefined()
+  expect(prepare(svg('', '', 'Visible text')).readFrequently).toBeUndefined()
+  expect(
+    prepare(svg('', '<circle xmlns="urn:other"/>')).readFrequently,
+  ).toBeUndefined()
+})
