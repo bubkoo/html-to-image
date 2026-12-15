@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="variable" viewBox="0 0 20 20" preserveAspectRatio="none">
+      <rect width="20" height="20" fill="var(--tile, purple)"/>
+    </symbol>
+    <symbol id="current-color" viewBox="0 0 20 20" preserveAspectRatio="none">
+      <rect width="20" height="20" fill="currentColor"/>
+    </symbol>
+    <symbol id="middle" viewBox="0 0 20 20" preserveAspectRatio="none">
+      <use href="#current-color" width="20" height="20"/>
+    </symbol>
+  </defs>
+  <symbol id="icon" viewBox="0 0 20 20">
+    <use href="#variable" width="10" height="20" style="--tile:green"/>
+    <g style="--tile:blue">
+      <use href="#variable" x="10" width="10" height="20"/>
+    </g>
+  </symbol>
+  <symbol id="two-hops" viewBox="0 0 20 20">
+    <use href="#middle" width="10" height="20" style="color:green"/>
+    <use href="#middle" x="10" width="10" height="20" style="color:blue"/>
+  </symbol>
+</svg>

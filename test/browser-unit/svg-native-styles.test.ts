@@ -12,6 +12,7 @@ const cases = [
   'host-contexts',
   'host-inherit-no-page',
   'host-vars',
+  'host-nested-contexts',
   'main-id',
   'page-outside',
   'page-ancestor',

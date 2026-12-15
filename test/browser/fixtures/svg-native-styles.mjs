@@ -9,6 +9,7 @@ export const svgNativeStyleCases = [
   'host-contexts',
   'host-inherit-no-page',
   'host-vars',
+  'host-nested-contexts',
   'main-id',
   'page-outside',
   'page-ancestor',
@@ -221,13 +222,21 @@ async function authoredPixelReference(name) {
     if (name === 'page-paint') left = right = blue
   }
   if (name === 'whole-style' && !policy.whole) left = white
+  const nestedContexts = name === 'host-nested-contexts'
   const reference = new ImageData(60, 20)
   for (let y = 0; y < 20; y++) {
     for (let x = 0; x < 60; x++) {
       const clipped =
         (name === 'dependencies' && policy.file && x < 20 && x >= 12) ||
         (name === 'page-paint' && policy.page && x < 40 && x % 20 >= 12)
-      const color = x >= 40 ? yellow : clipped ? white : x >= 20 ? right : left
+      const tile = nestedContexts
+        ? x % 20 < 10
+          ? green
+          : blue
+        : x >= 20
+          ? right
+          : left
+      const color = x >= 40 ? yellow : clipped ? white : tile
       reference.data.set(color, (y * 60 + x) * 4)
     }
   }
@@ -282,7 +291,14 @@ export async function checkSVGNativeStyles(api, name, readNative, record) {
     '<svg xmlns="' +
     namespace +
     '" width="20" height="20"><rect class="shared" fill="yellow" width="20" height="20"/></svg>'
-  if (['plain', 'host-inherit-no-page', 'host-vars'].includes(name))
+  if (
+    [
+      'plain',
+      'host-inherit-no-page',
+      'host-vars',
+      'host-nested-contexts',
+    ].includes(name)
+  )
     root.querySelector('style').remove()
   if (['nested-style-plain', 'nested-simple'].includes(name))
     root.querySelector('style').remove()
@@ -345,7 +361,10 @@ export async function checkSVGNativeStyles(api, name, readNative, record) {
   }
   if (name.startsWith('host-')) {
     const uses = root.querySelectorAll('use')
-    uses[1].setAttribute('href', uses[0].getAttribute('href'))
+    let sibling = uses[0].getAttribute('href')
+    if (name === 'host-nested-contexts')
+      sibling = sibling.replace('#icon', '#two-hops')
+    uses[1].setAttribute('href', sibling)
     uses[1].setAttribute('fill', 'blue')
     if (name === 'host-vars') {
       uses[0].parentElement.style.setProperty('--tile', 'green')

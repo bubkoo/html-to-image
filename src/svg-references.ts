@@ -1030,7 +1030,8 @@ async function runSVGReferences(state: SVGReferenceState) {
         : target.href === state.sourceScope!.url
           ? state.sourceScope!
           : state.afterAwait(await loadScope(target.href))
-      if (owner.external && instance && owner !== scope) {
+      // Nested instances can inherit different styles within the same SVG file.
+      if (owner.external && instance) {
         const policy = state.afterAwait(await nativeStylePolicy())
         if (policy) {
           const fragmentScope = scope.external
