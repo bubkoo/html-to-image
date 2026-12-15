@@ -441,8 +441,44 @@ export async function createStackedPictureScene(scene) {
   }
 }
 
+export const radialPictureBackdrop =
+  'radial-gradient(ellipse at 47% 41%, rgba(240,30,55,.7) 10%, transparent 58%, rgba(30,210,60,.8) 100%)'
+
 export async function checkStackedPictureReadback(api, readNative, mode) {
   const clippedBackdrop = {
+    'radial-backdrop': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+    },
+    'radial-group': {
+      mode: 'solid-backdrop-group-opacity',
+      backgroundImage: radialPictureBackdrop,
+    },
+    'radial-clipped': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      clipPath: 'inset(3px 10px 4px 5px)',
+      insets: [3, 10, 4, 5],
+    },
+    'radial-layers': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop + ', radial-gradient(white, blue)',
+    },
+    'radial-blend': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      backgroundBlendMode: 'multiply',
+    },
+    'radial-background-clip': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      backgroundClip: 'content-box',
+    },
+    'radial-translucent-base': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      backgroundColor: 'rgba(40,97,161,.74)',
+    },
     'clipped-backdrop-over-shadow': {
       mode: 'transparent-top',
       clipPath: 'inset(3px 10px 4px 5px)',
@@ -461,8 +497,9 @@ export async function checkStackedPictureReadback(api, readNative, mode) {
   const { root, top, ordinary, backdrop, dispose } =
     await createStackedPictureScene(clippedBackdrop?.mode ?? mode)
   if (clippedBackdrop) {
-    backdrop.style.clipPath = clippedBackdrop.clipPath
-    if (clippedBackdrop.solidRoot) ordinary.remove()
+    const { mode, insets, solidRoot, ...styles } = clippedBackdrop
+    Object.assign(backdrop.style, styles)
+    if (solidRoot) ordinary.remove()
   }
   const renderer = api.createRenderer({ pixelRatio: 2, skipFonts: true })
   const original = root.outerHTML

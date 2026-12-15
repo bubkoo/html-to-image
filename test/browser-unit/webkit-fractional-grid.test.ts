@@ -920,6 +920,54 @@ test('translucent and transparent picture layers use the solid backdrop coverage
   }
 })
 
+test('a single local radial gradient preserves an otherwise opaque picture backdrop', async () => {
+  const { createStackedPictureScene, radialPictureBackdrop } = await import(
+    /* @vite-ignore */ responsiveFixtureURL
+  )
+  const { root, backdrop, dispose } =
+    await createStackedPictureScene('transparent-top')
+  try {
+    backdrop.style.backgroundImage = radialPictureBackdrop
+    const observe = () =>
+      observePictureLayer(root, root.getBoundingClientRect(), 2)
+    const witness = observe()
+    const box = { x: 24, y: 20, width: 140, height: 120 }
+    expect(witness?.readbackBox).toEqual(box)
+
+    const { frozen } = freezeStack(root)
+    const frozenBackdrop = frozen.children[1] as HTMLElement
+    const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness!)
+    expect(selected()).toEqual(box)
+
+    ;[
+      [
+        'background-image',
+        radialPictureBackdrop + ', radial-gradient(white, blue)',
+      ],
+      [
+        'background-image',
+        'radial-gradient(circle at calc(40% + 4px) center, red, blue)',
+      ],
+      ['background-blend-mode', 'multiply'],
+      ['background-clip', 'content-box'],
+      ['background-color', 'rgba(40,97,161,.74)'],
+    ].forEach(([property, value]) => {
+      const sourceValue = backdrop.style.getPropertyValue(property)
+      backdrop.style.setProperty(property, value)
+      expect(observe(), property).toBeUndefined()
+      backdrop.style.setProperty(property, sourceValue)
+      const frozenValue = frozenBackdrop.style.getPropertyValue(property)
+      frozenBackdrop.style.setProperty(property, value)
+      expect(selected(), property).toBeUndefined()
+      frozenBackdrop.style.setProperty(property, frozenValue)
+    })
+    expect(observe()).toEqual(witness)
+    expect(selected()).toEqual(box)
+  } finally {
+    dispose()
+  }
+})
+
 test('translucent picture groups need a matching opacity and a solid backdrop', async () => {
   const { createStackedPictureScene } = await import(
     /* @vite-ignore */ responsiveFixtureURL

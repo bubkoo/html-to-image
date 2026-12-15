@@ -1,3 +1,4 @@
+import { splitCssList } from './css-list.js'
 import { readDocumentMethod } from './document.js'
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { canReadbackPictureBitmap } from './snapshot-density.js'
@@ -52,10 +53,44 @@ function htmlChildren(node: HTMLElement) {
     : undefined
 }
 
+function stableRadialBackdrop(style: CSSStyleDeclaration) {
+  const [layer, ...otherLayers] = splitCssList(style.backgroundImage)
+  const gradient = /^radial-gradient\((.+)\)$/i.exec(layer)
+  if (!gradient || otherLayers.length) return false
+
+  // Resolve the gradient against this box using only local lengths and sRGB.
+  const hasLocalStops = gradient[1]
+    .replace(/rgba?\([\d.,%/+\s-]+\)/gi, '')
+    .split(/[\s,]+/)
+    .every(
+      (token) =>
+        !token ||
+        /^(?:ellipse|circle|at|center|left|right|top|bottom|closest-side|closest-corner|farthest-side|farthest-corner|transparent)$/i.test(
+          token,
+        ) ||
+        /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:%|px)?$/.test(token),
+    )
+  const value = (name: string) => style.getPropertyValue(name)
+  return (
+    hasLocalStops &&
+    initial(value('background-attachment'), 'scroll') &&
+    initial(value('background-blend-mode'), 'normal') &&
+    initial(value('background-origin'), 'padding-box') &&
+    ['', 'repeat', 'repeat repeat'].includes(value('background-repeat')) &&
+    ['', 'auto', 'auto auto'].includes(value('background-size')) &&
+    [
+      'background-position',
+      'background-position-x',
+      'background-position-y',
+    ].every((property) => zero(value(property)))
+  )
+}
+
 function stableBox(
   style: CSSStyleDeclaration,
   opacity = '1',
   clipPath = 'none',
+  allowRadialGradient = false,
 ) {
   const value = (name: string) => style.getPropertyValue(name)
   return (
@@ -91,8 +126,9 @@ function stableBox(
     initial(value('clip-path'), clipPath) &&
     initial(value('-webkit-clip-path'), clipPath) &&
     ['', 'normal', '1'].includes(value('zoom')) &&
+    (initial(value('background-image'), 'none') ||
+      (allowRadialGradient && stableRadialBackdrop(style))) &&
     [
-      'background-image',
       'filter',
       'backdrop-filter',
       'box-shadow',
@@ -141,7 +177,12 @@ function stableBox(
 function positionedBox(
   style: CSSStyleDeclaration,
   ratio: number,
-  { opacity = '1', clipPath = 'none', allowFractionalOrigin = false } = {},
+  {
+    opacity = '1',
+    clipPath = 'none',
+    allowFractionalOrigin = false,
+    allowRadialGradient = false,
+  } = {},
 ) {
   const x = pixel(style.left) * ratio
   const y = pixel(style.top) * ratio
@@ -151,7 +192,7 @@ function positionedBox(
   const value = (name: string) => style.getPropertyValue(name)
   if (
     style.position !== 'absolute' ||
-    !stableBox(style, opacity, clipPath) ||
+    !stableBox(style, opacity, clipPath, allowRadialGradient) ||
     ![width, height].every(Number.isInteger) ||
     (!origin.every(Number.isInteger) &&
       (!allowFractionalOrigin ||
@@ -299,6 +340,7 @@ function layerShape(
     const bounds = positionedBox(background, ratio, {
       clipPath,
       allowFractionalOrigin: fractional,
+      allowRadialGradient: true,
     })
     if (
       next < 0 ||

@@ -315,9 +315,10 @@
         "docs/evidence/pr504-fixed-sizes-9a79c14.json",
         "docs/evidence/pr504-auto-slot-fe57365.json",
         "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
-        "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json"
+        "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json",
+        "docs/evidence/pr504-radial-backdrop-48fbfb3-raw.tar.gz"
       ],
-      "remainingBoundary": "固定盒选图已有三引擎和真机分范围证据。Mac WebKit DPR2 的静态 PNG 缩小覆盖两轴布局网格可精确表达的分数定位和裁边，包含可精确解析的百分比。网格之外的定位、复杂衬层、无可测边缘的旧密度和其余选图组合仍需相应证据。",
+      "remainingBoundary": "固定盒选图已有三引擎和真机分范围证据。Mac WebKit DPR2 的静态 PNG 缩小覆盖两轴布局网格可精确表达的分数定位和裁边，包含可精确解析的百分比。合格不透明衬底支持单层局部径向渐变。网格之外的定位、其余复杂衬层、无可测边缘的旧密度和其余选图组合仍需相应证据。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -1101,7 +1102,7 @@
       "prs": [
         504
       ],
-      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 静态 PNG 的原尺寸、放大和缩小各有原生对照。缩小覆盖两轴布局网格可精确表达的定位及裁边，包括可精确解析的非零百分比。CSSOM 序列化可能把网格边界两侧的作者值压成同一字符串，仍需能区分实际原生位置的信号。复杂衬层及缺少可测边缘的旧密度也有独立边界。",
+      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 静态 PNG 的原尺寸、放大和缩小各有原生对照。缩小覆盖两轴布局网格可精确表达的定位及裁边，包括可精确解析的非零百分比。合格不透明衬底支持单层局部径向渐变。CSSOM 序列化可能把网格边界两侧的作者值压成同一字符串，仍需能区分实际原生位置的信号。多层或半透明衬底及缺少可测边缘的旧密度也有独立边界。",
       "nativeGridPercentageClips": "docs/evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz",
       "fractionalClipSamplingBoundary": "docs/evidence/pr504-fractional-clip-sample-a20933c-raw.tar.gz",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
@@ -1126,6 +1127,7 @@
       "staticPNGAlignedOriginFractionalClipDpr2": "docs/evidence/pr504-fractional-clip-680051c-raw.tar.gz",
       "staticPNGFractionalPositionDpr2": "docs/evidence/pr504-both-positions-3a68a89-raw.tar.gz",
       "objectPositionCSSOMPrecision": "docs/evidence/pr504-object-position-float-9ecb5fe-raw.tar.gz",
+      "opaqueRadialBackdropDpr2": "docs/evidence/pr504-radial-backdrop-48fbfb3-raw.tar.gz",
       "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json",
       "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json"
     },
