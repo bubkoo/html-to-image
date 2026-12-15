@@ -6,6 +6,7 @@
 
 - #585／#427 在 Mac WebKit 27.2 DPR2 保留合格静态 SVG 的非单位 `viewBox` 映射。横向缩小、均匀放大、纵向缩小并触及裁边，在外部图案能力开关、白黑底和 ESM／UMD 的 24 组原生对照均归零。带留边、旋转、非布局网格位移及 CSS 缩放的 16 组负控保持原像素。[前后像素和回放](evidence/pr585-static-viewbox-scale-48fbfb3-raw.tar.gz)
 - #81 的离线原件在两版 Mac Chromium 中复现了滑块悬停和拖拽的 2,724 个通道差。命中链、滚动条 CSSOM 及元素状态无法区分轨道与滑块悬停。Chrome 159 静止轨道的 72 个差异可由局部绘制归零，半透明前景以及双轴、双侧留槽对照限定了适用范围。[原件、原生事件和像素](evidence/pr81-original-state-48fbfb3-raw.tar.gz)
+- Chrome 159 的合格静止经典滚动条从已解码 SVG 读取 15×180 的不透明条带。#81 原页的静止、指针离开、Tab 聚焦和可信点击在 ESM／UMD 中各从 72 个差异通道归零。半透明前景、半透明祖先、活动滑块、双轴和双侧留槽均有原生对照。[原生像素和失败回退](evidence/pr81-default-scrollbar-34cc991-raw.tar.gz)
 - Firefox 的同次诊断可关联原有回收回执、候选 frame 及失败角色的堆引用。Mac 正控在四份快照中读到预先设置的强引用，原样寿命测试的 12 条回执全部关联。真实 CI 失败的持有根待同次采样。[诊断校验](evidence/firefox-owner-combined-48fbfb3.json) · [复跑配置](../scripts/css-animation-gc-witness/README.md)
 - `1a9dd92` 的常规 CI 再次复现无字体 owner 仍持有来源和有字体原生对照仍存活，构建包及 CodeQL 通过。同版本联合诊断的覆盖和源码各匹配 12 条回执和 10 个 frame，目标断言均通过，失败快照为零。[常规失败日志](evidence/firefox-owner-ci-49587506380-raw.tar.gz) · [联合回执](evidence/firefox-owner-combined-49587535522.json)
 - Chromium 本地覆盖曾在验证 runner iframe 时遇到 Playwright 的 frame-owner 查询失败。同源 runner 可直接读回宿主标记。确定性对照复现原报错，修订后同一 runner 仍完成三次回收和三次回程探测。真实移除 runner 及错误标记仍报错。[前后回执](evidence/chromium-gc-runner-marker-48fbfb3-raw.tar.gz)

@@ -68,6 +68,111 @@ test('explicit Chromium scrollbar minima match the native bitmap', async ({
 })
 
 test.skipIf(server.browser !== 'chromium')(
+  'an idle classic text scrollbar copies only its software-painted gutter',
+  async () => {
+    const root = document.createElement('div')
+    root.style.cssText =
+      'position:absolute;left:16px;top:16px;width:250px;height:190px'
+    const wrapper = document.createElement('div')
+    const panel = document.createElement('p')
+    panel.dataset.testid = 'default-classic-scrollport'
+    panel.style.cssText = 'width:250px;height:180px;overflow:auto;margin:0'
+    panel.textContent = 'A regular paragraph with a classic scrollbar. '.repeat(
+      40,
+    )
+    wrapper.append(panel)
+    root.append(wrapper)
+    const parking = document.createElement('div')
+    parking.dataset.testid = 'default-classic-pointer-parking'
+    parking.style.cssText =
+      'position:fixed;right:0;bottom:0;width:8px;height:8px;z-index:2147483647'
+    document.body.append(root, parking)
+    // Exercise the newer macOS path on the pinned Chromium in CI.
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Chrome/159.0.0.0')
+    const focused = vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    const input = vi.spyOn(HTMLImageElement.prototype, 'src', 'set')
+    const write = vi.spyOn(CanvasRenderingContext2D.prototype, 'putImageData')
+    const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+    const render = async () => {
+      const capture = await renderer.capture(root)
+      try {
+        const svg = await capture.toSvg()
+        input.mockClear()
+        write.mockClear()
+        await capture.toImageData()
+        expect(await capture.toSvg()).toBe(svg)
+        const sources = input.mock.calls
+          .map(([value]) => value)
+          .filter((value) => value.startsWith('data:image/svg+xml;'))
+        expect(sources).toEqual([svg])
+        return write.mock.calls.map(([image, x, y]) => [
+          x,
+          y,
+          image.width,
+          image.height,
+        ])
+      } finally {
+        capture.dispose()
+      }
+    }
+    try {
+      await page.getByTestId('default-classic-pointer-parking').hover()
+      expect(panel.offsetWidth).toBeGreaterThan(panel.clientWidth)
+      panel.scrollTop = 90
+      const source = root.outerHTML
+      const gutter = panel.offsetWidth - panel.clientWidth
+      expect(await render()).toEqual([[panel.clientWidth, 0, gutter, 180]])
+      const partial = vi
+        .spyOn(CanvasRenderingContext2D.prototype, 'getImageData')
+        .mockImplementationOnce(() => {
+          const pixels = new ImageData(gutter, 180)
+          pixels.data.fill(255)
+          pixels.data[3] = 254
+          return pixels
+        })
+      try {
+        expect(await render()).toEqual([])
+        expect(partial).toHaveBeenNthCalledWith(1, 0, 0, gutter, 180)
+      } finally {
+        partial.mockRestore()
+      }
+      const second = panel.cloneNode(true)
+      wrapper.append(second)
+      try {
+        expect(await render()).toEqual([])
+      } finally {
+        wrapper.removeChild(second)
+      }
+      await page.getByTestId('default-classic-scrollport').hover()
+      expect(panel.matches(':hover')).toBe(true)
+      expect(await render()).toEqual([])
+      await page.getByTestId('default-classic-pointer-parking').hover()
+      focused.mockReturnValue(false)
+      expect(await render()).toEqual([])
+      focused.mockReturnValue(true)
+      agent.mockReturnValue('Chrome/156.0.0.0')
+      expect(await render()).toEqual([])
+      expect(root.outerHTML).toBe(source)
+      expect(panel.scrollTop).toBe(90)
+    } finally {
+      input.mockRestore()
+      write.mockRestore()
+      focused.mockRestore()
+      agent.mockRestore()
+      platform.mockRestore()
+      renderer.dispose()
+      root.remove()
+      parking.remove()
+    }
+  },
+)
+
+test.skipIf(server.browser !== 'chromium')(
   'a qualified scrollbar uses a private thumbnail without changing the exported SVG',
   async () => {
     const fixture = await import(/* @vite-ignore */ fixtureURL)

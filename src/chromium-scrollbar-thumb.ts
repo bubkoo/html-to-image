@@ -18,7 +18,7 @@ const radiusProperties = [
 
 // Native part states are not exposed through getComputedStyle. Only qualify
 // scrollbars whose complete authored rules declare supported static paint.
-function hasStaticScrollbarStyles(panel: HTMLElement) {
+function hasStaticScrollbarStyles(panel: HTMLElement, partCount = 3) {
   const parts = new Set<string>()
   const sheets = Array.from(document.styleSheets).concat(
     document.adoptedStyleSheets,
@@ -54,7 +54,7 @@ function hasStaticScrollbarStyles(panel: HTMLElement) {
         parts.add(part)
         return true
       }),
-    ) && parts.size === 3
+    ) && parts.size === partCount
   )
 }
 
@@ -73,6 +73,116 @@ interface ChromiumShadowScrollbar {
   width: number
   frameWidth: number
   height: number
+}
+
+interface ChromiumDefaultScrollbar {
+  kind: 'default-readback'
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+function readDefaultScrollbar(
+  root: HTMLElement,
+  frameWidth: number,
+  frameHeight: number,
+): ChromiumDefaultScrollbar | undefined {
+  if (!document.hasFocus()) return
+  // The verified case uses inline overflow. Inspect that cheap signal before
+  // reading layout for a potential scrollport.
+  const candidates = [
+    root,
+    ...Array.from(root.querySelectorAll('[style*="overflow" i]')),
+  ]
+  const scrollable = ['auto', 'scroll']
+  let panel: HTMLElement | undefined
+  for (let index = 0; index < candidates.length; index += 1) {
+    const element = candidates[index]
+    if (
+      !(element instanceof HTMLElement) ||
+      ![element.style.overflowX, element.style.overflowY].some((value) =>
+        scrollable.includes(value),
+      )
+    )
+      continue
+    const style = getComputedStyle(element)
+    const vertical =
+      scrollable.includes(style.overflowY) &&
+      element.scrollHeight > element.clientHeight &&
+      element.offsetWidth > element.clientWidth
+    const horizontal =
+      scrollable.includes(style.overflowX) &&
+      element.scrollWidth > element.clientWidth &&
+      element.offsetHeight > element.clientHeight
+    if (!vertical && !horizontal) continue
+    if (panel) return
+    panel = element
+  }
+  if (
+    !panel ||
+    panel.childElementCount ||
+    panel.matches(':hover, :active') ||
+    panel.assignedSlot ||
+    panel.getRootNode() !== document ||
+    panel.clientLeft ||
+    panel.clientTop ||
+    panel.offsetHeight !== panel.clientHeight ||
+    panel.scrollWidth !== panel.clientWidth
+  )
+    return
+  const style = getComputedStyle(panel)
+  if (
+    style.appearance !== 'none' ||
+    style.borderWidth !== '0px' ||
+    style.direction !== 'ltr' ||
+    style.visibility !== 'visible' ||
+    style.writingMode !== 'horizontal-tb' ||
+    style.resize !== 'none' ||
+    style.zoom !== '1' ||
+    style.scrollbarWidth !== 'auto' ||
+    style.scrollbarColor !== 'auto' ||
+    style.scrollbarGutter !== 'auto' ||
+    !hasStaticScrollbarStyles(panel, 0)
+  )
+    return
+  for (
+    let element: Element | null = panel;
+    element;
+    element = element.parentElement
+  ) {
+    const computed = getComputedStyle(element)
+    if (
+      element.assignedSlot ||
+      [
+        computed.transform,
+        computed.translate,
+        computed.rotate,
+        computed.scale,
+        computed.perspective,
+        computed.offsetPath,
+      ].some((value) => value !== 'none') ||
+      computed.zoom !== '1'
+    )
+      return
+  }
+  const rect = panel.getBoundingClientRect()
+  const frame = root.getBoundingClientRect()
+  const width = panel.offsetWidth - panel.clientWidth
+  const { height } = rect
+  const left = rect.right - frame.left - width
+  const top = rect.top - frame.top
+  if (
+    ![frame.left, frame.top, rect.left, left, top, width, height].every(
+      Number.isInteger,
+    ) ||
+    left < 0 ||
+    top < 0 ||
+    left + width > frameWidth ||
+    top + height > frameHeight
+  )
+    return
+  return { kind: 'default-readback', left, top, width, height }
 }
 
 function canIsolateScrollbar(node: HTMLElement, style: CSSStyleDeclaration) {
@@ -104,18 +214,24 @@ export function readChromiumThumb(
   root: HTMLElement,
   width: number,
   height: number,
-): ChromiumThumb | ChromiumShadowScrollbar | undefined {
+):
+  | ChromiumThumb
+  | ChromiumShadowScrollbar
+  | ChromiumDefaultScrollbar
+  | undefined {
   try {
+    const chrome = /Chrome\/(156|159)\./.exec(navigator.userAgent)
     if (
-      !/Chrome\/156\./.test(navigator.userAgent) ||
+      !chrome ||
       !navigator.platform.startsWith('Mac') ||
       devicePixelRatio !== 1 ||
       window.visualViewport?.scale !== 1 ||
       matchMedia('(forced-colors: active)').matches ||
-      root.getRootNode() !== document ||
-      root.childElementCount !== 1
+      root.getRootNode() !== document
     )
       return
+    if (chrome[1] === '159') return readDefaultScrollbar(root, width, height)
+    if (root.childElementCount !== 1) return
     const panel = root.firstElementChild
     if (
       !(panel instanceof HTMLDivElement) ||
@@ -381,5 +497,32 @@ export async function rasterWithChromiumThumb(
     )
   } catch {
     return source
+  }
+}
+
+export function replaceDefaultScrollbar(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  area: ChromiumDefaultScrollbar,
+) {
+  try {
+    const { left, top, width, height } = area
+    const canvas = readDocumentMethod(document, 'createElement')('canvas')
+    writeDOMProperty(canvas, 'width', width)
+    writeDOMProperty(canvas, 'height', height)
+    const reader = readDOMMethod(canvas, 'getContext')('2d', {
+      willReadFrequently: true,
+    })
+    if (!reader) return
+    // Read only the gutter from the same image. A readback-oriented canvas
+    // changes glyph compositing outside the gutter in Chromium 159.
+    readDOMMethod(reader, 'drawImage')(image, -left, -top)
+    const pixels = readDOMMethod(reader, 'getImageData')(0, 0, width, height)
+    if (
+      pixels.data.every((channel, index) => index % 4 !== 3 || channel === 255)
+    )
+      readDOMMethod(context, 'putImageData')(pixels, left, top)
+  } catch {
+    // Keep the default-context raster when a gutter readback is unavailable.
   }
 }

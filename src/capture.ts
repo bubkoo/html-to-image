@@ -15,6 +15,7 @@ import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
 import {
   rasterWithChromiumThumb,
   readChromiumThumb,
+  replaceDefaultScrollbar,
 } from './chromium-scrollbar-thumb.js'
 import {
   observeFirefoxVideo,
@@ -331,9 +332,10 @@ function fromSnapshot(
         if (!width || !height || !canvasWidth || !canvasHeight) {
           throw new Error('Cannot rasterize a zero-sized capture')
         }
-        const source = chromiumThumb
-          ? await rasterWithChromiumThumb(serialized, chromiumThumb, options)
-          : serialized
+        const source =
+          chromiumThumb && chromiumThumb.kind !== 'default-readback'
+            ? await rasterWithChromiumThumb(serialized, chromiumThumb, options)
+            : serialized
         task.check()
         // Resolve the bitmap size before decoding the private image. Canvas
         // dimensions are integers, so clamping one axis can change the ratio.
@@ -471,6 +473,17 @@ function fromSnapshot(
               viewport ? viewport.height * pixelRatio : outputHeight,
             )
           }
+          if (
+            chromiumThumb?.kind === 'default-readback' &&
+            !prepared.opaque &&
+            !prepared.readFrequently &&
+            !options.backgroundColor &&
+            !autoScaled &&
+            !denseCrop &&
+            !viewport &&
+            rasterSource === source
+          )
+            replaceDefaultScrollbar(ctx, image, chromiumThumb)
           if (
             useScrollbarReadback &&
             (prepared.opaque || isOpaqueScrollbarRaster(ctx))
