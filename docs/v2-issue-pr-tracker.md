@@ -4,6 +4,8 @@
 
 当前有 7 条验收待办。每条的缺失条件及最新证据见[待办索引](evidence/open-pr-current-audit.json)。
 
+- #451 为 Mac Safari 27.2 DPR1 的暂停 URL 视频在原帧内生成整数原像素裁片。左上、居中、右下和算出整数源起点的分数百分比均与原生逐通道一致。正式构建包的旧 ESM／UMD 在右下对照各差 2,175 个通道。新位图使用只读 Canvas 的裁片，公开 SVG 保留完整帧。缩放、分数源起点、父级变换和海报继续沿用原路径。[构建包与像素回执](evidence/pr451-native-integer-crop-c43cdc2-raw.tar.gz)
+- #427／#585 的桌面 WebKit 中，跨文件嵌套在 HTTP 和 Blob 组合下都留空。真实 iPhone 的 HTTPS 最外层实例保留绿色底层，内层资源作为直接引用时显示蓝色。隔离探针的同文件叶和直接资源正控有效，load 事件缺少可区分的就绪语义。[真机与桌面回放](evidence/pr427-cross-file-transport-c43cdc2-raw.tar.gz) · [隔离探针回放](evidence/pr427-nested-ready-c43cdc2-raw.tar.gz)
 - #427／#585 的外部 SVG 同文件引用按实际的嵌套 use 上下文测量。回归覆盖同符号的兄弟实例、祖先变量及多跳 currentColor，三桌面引擎旧源码各差 1,400 个通道。真实 iPhone 在可信 HTTPS 页上通过同源 Blob 复验，旧 UMD 的 18,000 个通道差异在新 UMD 与模块图归零。WebKit 跨文件和已记录的动态源实例仍有差异。[三引擎与真机回执](evidence/pr427-nested-contexts-3d58166-raw.tar.gz)
 - #345／#408 用公开几何预测出 11 组 Chromium 原生滑块外框。纯色轨道和显式最小长度的圆弧合成归零，阴影轨道仍差 51 个通道。公开输入相同的自动最小长度仍随引擎内部开关变化。[公开几何与原生合成](evidence/pr345-public-thumb-f3363b4-raw.tar.gz)
 - #473 的 WebGL2 区域上传保持小图控制像素。Chromium 在 64×64 目标尺寸下仍出现随整张 SVG 变化的渲染内存分配，超过 8,192px 的源高会提前拒绝。WebKit 在历史分片还改变 alpha，Firefox 的同源裁片可通过解预乘合成到参考。[逐通道及分配回放](evidence/pr473-webgl-regions-f3363b4-raw.tar.gz)

@@ -982,7 +982,8 @@
         585,
         427
       ],
-      "condition": "同源宿主静态矩形图案已通过 HTTP 和可信 HTTPS 的真机验收。同文件嵌套 use 的变量和 currentColor 已通过三桌面引擎及 iPhone 原生对照。WebKit 跨文件嵌套仍差 800 个通道，外部实例的绝对引用与已激活实例仍缺实时绘制状态。",
+      "condition": "静态同源图案及同文件嵌套 use 已通过对应真机原生验收。Mac 和 iPhone WebKit 的跨文件嵌套在直接资源已能绘制时仍保持原底色或空白。合成隔离探针能验证就绪正控，外部实例的绝对引用、已激活绘制及跨文件能力仍需对应源码路径。",
+      "nativeCrossFileTransport": "docs/evidence/pr427-cross-file-transport-c43cdc2-raw.tar.gz",
       "sameFileNestedUseContexts": "docs/evidence/pr427-nested-contexts-3d58166-raw.tar.gz",
       "staticDirectPatternHTTPS": "docs/evidence/pr585-trusted-https-18a1c80-raw.tar.gz",
       "iphoneNativeFillCapability": "docs/evidence/pr585-iphone-native-fill-98d24f8.json",
@@ -1102,7 +1103,8 @@
       "prs": [
         451
       ],
-      "condition": "无海报纯音频 URL 已通过真实 iPhone 原生对照。Mac WebKit 两个 DPR1 无缩放暂停帧仅改固有取样即可归零，桌面 DPR3 contain 需同时更改最终 Canvas。继续修复需验证选择条件及真机边缘。海报仍需要可读的原生可见状态。",
+      "condition": "真实 iPhone 已验收无海报纯音频 URL。Mac WebKit DPR1 的无缩放整数原帧裁片已逐通道对齐，公开 SVG 保留完整帧。缩放、分数边缘与真机彩色帧仍需等价合成路径，海报仍需要可读的原生可见状态。",
+      "nativeIntegerCrop": "docs/evidence/pr451-native-integer-crop-c43cdc2-raw.tar.gz",
       "sameFrameCanvasReadback": "docs/evidence/pr451-frame-copy-f3363b4-raw.tar.gz",
       "audioURLIPhone": "docs/evidence/video-audio-and-https-pattern-18a1c80.json",
       "videoSamplingAndEdge": "docs/evidence/pr451-video-sampling-a85766a.json",

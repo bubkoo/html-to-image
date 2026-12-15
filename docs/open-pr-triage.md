@@ -4,6 +4,8 @@
 
 当前有 7 条验收待办。每条的缺失条件及最新证据见[待办索引](evidence/open-pr-current-audit.json)。
 
+- #451 的 Mac Safari 27.2 DPR1 暂停视频在未缩放时可以生成原像素裁片。完整裁窗需在固有帧内，源起点需落在整数像素。正式构建包的旧 ESM／UMD 各差 2,175 个通道，修复后归零。六组有效几何与七组负对照在两种构建中均通过，公开 SVG 继续保留完整视频帧。DPR3、分数源起点和媒体边缘仍各有独立条件。[生产入口与原生对照](evidence/pr451-native-integer-crop-c43cdc2-raw.tar.gz)
+- #427／#585 的 Mac WebKit 跨文件嵌套 use 在 HTTP 和 Blob 两种资源间均不展开，预热内层资源也不影响结果。真实 iPhone 的直接引用与同文件嵌套有效，跨文件的覆盖控制保留原底色。隔离测量可用两份资源的几何和命中正控区分资源未就绪与合成场景中的空叶。[桌面及真机绘制回执](evidence/pr427-cross-file-transport-c43cdc2-raw.tar.gz) · [隔离就绪回执](evidence/pr427-nested-ready-c43cdc2-raw.tar.gz)
 - #427／#585 的同文件嵌套 use 现在按引用实例冻结样式。相同符号可在两个分支继承不同变量和 currentColor，且文件只解析一次。三引擎旧源码各差 1,400 个通道，修复后归零。iPhone Safari 27.2 在可信 HTTPS 页的同源 Blob 上，旧 UMD 差 18,000 个通道，新 UMD 与模块图均归零。WebKit 跨文件嵌套对照前后仍差 800 个通道。[原生截图和复跑回执](evidence/pr427-nested-contexts-3d58166-raw.tar.gz)
 - #345／#408 的公开几何能预测五组原锚点和六组新对照。显式最小长度、纯色轨道的圆弧合成由 6 个差异通道归零，原阴影控制仍差 51 个通道。相同公开输入下，Chromium 的内部开关使自动最小长度在 15px 和 20px 间变化。[几何与合成对照](evidence/pr345-public-thumb-f3363b4-raw.tar.gz)
 - #473 的 WebGL2 上传三区域小图正对照通过。Chromium 在源高从 8,192px 到 8,193px 时拒绝同一小纹理上传。固定 64×64 目标中源高从 512px 到 8,192px 时，解码后渲染进程峰值增量从 1.34 MiB 到约 20.1 MiB。WebKit 的历史分片仍差 2,346 个 alpha 通道。[区域读回与源侧分配](evidence/pr473-webgl-regions-f3363b4-raw.tar.gz)
