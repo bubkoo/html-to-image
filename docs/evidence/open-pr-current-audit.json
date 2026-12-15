@@ -982,7 +982,8 @@
         585,
         427
       ],
-      "condition": "保留当前浏览器实际页面外观。Mac WebKit 的独立 HTTP 图案已有单项与多项指针事件对照。iPhone 三组 HTTP use 的原页与导出均为紫色。iPhone 已激活的外部原生图案仍需对照，Firefox 活外部实例仍缺实时绘制或激活历史的可读信号。",
+      "condition": "保留当前浏览器实际页面外观。Mac WebKit 已有独立 HTTP 图案的指针事件对照。当前 iPhone 九格 HTTP 对照中有六格从原生紫色回退导出成红或绿。两种真实来源协议的宿主直接填充在 iPhone 留白、在 Mac WebKit 上色。需要用可核验能力保留当前原生状态。已激活的 iPhone 外部实例和 Firefox 实例的实时绘制信号仍待确认。",
+      "iphoneNativeFillCapability": "docs/evidence/pr585-iphone-native-fill-98d24f8.json",
       "evidence": [
         "docs/evidence/svg-styles-native-matrix.json",
         "docs/evidence/svg-redirect-native-matrix.json"
@@ -1056,6 +1057,7 @@
       "condition": "Mac WebKit 的图片叠层已覆盖整数位置、可校验分数相位、整层透明度，以及矩形裁切和短衬层的实色覆盖区域。实色根底下的圆角、圆形、椭圆和多边形裁切已有整图原生对照。唯一响应式候选、共享静态 PNG 密度和符合条件的 sizes=auto scale-down 已有桌面及真机对照。Mac WebKit 固定盒中符合条件的自动尺寸静态不透明 PNG 已保留原图和固有尺寸。纹理采样、其他 auto none 来源、半设备像素起点和复杂衬层裸露边缘仍待验证。",
       "clippedAndFractionalPictureLayer": "docs/evidence/pr504-backdrop-clips-fractional-02efbdd.json",
       "automaticNoneIntrinsicDensity": "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json",
+      "automaticNonePhysicalBaselinePair": "docs/evidence/pr504-auto-none-ios-98d24f8.json",
       "automaticNoneSampling": "docs/evidence/pr504-auto-none-sampling-98d24f8.json",
       "matchingBackdropGroupOpacity": "docs/evidence/pr504-picture-layer-opacity-1cb5937.json",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
@@ -1071,7 +1073,8 @@
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "当前主线 Firefox 的严格配对未复现历史保留链差异。7a45939 的 SVG 文档回收观察已匹配 48 次目标内容进程 GC 和 CC 完成事件。历史失败缺同次完成回执。",
+      "condition": "98d24f8 首轮 Linux Firefox 重现 SVG 来源回收的历史失败，其中一项在原生对照退出。Mac 原版与只读观察版均通过，12 次目标进程 GC 和 CC 在原断言前完成。Linux 仍需失败同次的目标完成回执和被保留对象的持有路径。",
+      "exactHeadFirefoxOwnerReadback": "docs/evidence/svg-owner-lifetime-mac-98d24f8.json",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "svgOwnerCurrent": "docs/evidence/firefox-svg-owner-ack-7a45939.json"
     },

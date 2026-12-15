@@ -1,0 +1,103 @@
+{
+  "remoteMaster": "98d24f8f90dc0da2cba189391519aade0823d223",
+  "sourceTree": "dc190382caa581824c4f62556b81f0c5b90cdf25",
+  "previousUMD": "8537f1a28746e13a0242e0a7da5ec4f710587f71f3dfbbd15b018690f1235297",
+  "currentUMD": "a26b2e487da2ce7aa218ea0115c2764242b9e9e3862057dfb36a64e13844a59a",
+  "fixtureSHA256": "85840acac71ff6c8141198a7d5c92249f42c366b240d7d49eb891256ab2f4b9d",
+  "device": {
+    "browser": "Safari 27.2",
+    "system": "iOS 27.2.1",
+    "simulator": false,
+    "transport": "USB SafariDriver"
+  },
+  "result": {
+    "dpr": 3,
+    "visibility": "visible",
+    "touch": true,
+    "ready": true,
+    "cases": [
+      {
+        "before": "chosen",
+        "changedRGBA": 0,
+        "mode": "wide",
+        "sourceUnchanged": true,
+        "after": "chosen",
+        "fit": "scale-down",
+        "sameLength": true,
+        "directSrcControl": true
+      },
+      {
+        "before": "fallback",
+        "changedRGBA": 0,
+        "mode": "small",
+        "sourceUnchanged": true,
+        "after": "fallback",
+        "fit": "scale-down",
+        "sameLength": true,
+        "directSrcControl": false
+      },
+      {
+        "before": "fallback",
+        "changedRGBA": 0,
+        "mode": "padded",
+        "sourceUnchanged": true,
+        "after": "fallback",
+        "fit": "scale-down",
+        "sameLength": true,
+        "directSrcControl": false
+      },
+      {
+        "before": "author",
+        "changedRGBA": 0,
+        "mode": "author",
+        "sourceUnchanged": true,
+        "after": "author",
+        "fit": "scale-down",
+        "sameLength": true,
+        "directSrcControl": false
+      },
+      {
+        "before": "fallback",
+        "changedRGBA": 0,
+        "mode": "short",
+        "sourceUnchanged": true,
+        "after": "fallback",
+        "fit": "none",
+        "sameLength": true,
+        "directSrcControl": null
+      },
+      {
+        "before": "fallback",
+        "changedRGBA": 0,
+        "mode": "wide",
+        "sourceUnchanged": true,
+        "after": "fallback",
+        "fit": "none",
+        "sameLength": true,
+        "directSrcControl": null
+      },
+      {
+        "before": "fallback",
+        "changedRGBA": 0,
+        "mode": "alpha",
+        "sourceUnchanged": true,
+        "after": "fallback",
+        "fit": "none",
+        "sameLength": true,
+        "directSrcControl": null
+      },
+      {
+        "before": "author",
+        "changedRGBA": 0,
+        "mode": "author",
+        "sourceUnchanged": true,
+        "after": "author",
+        "fit": "none",
+        "sameLength": true,
+        "directSrcControl": null
+      }
+    ]
+  },
+  "fixture": "test/browser/fixtures/responsive-images.mjs",
+  "scope": "The older and current UMD were executed over a real USB SafariDriver session with an offline document. Eight image-selection and RGBA comparisons compare the two builds. The wide scale-down case also matches the ordinary direct src export."
+}

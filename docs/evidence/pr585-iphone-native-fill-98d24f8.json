@@ -1,0 +1,247 @@
+{
+  "prs": [
+    585,
+    427
+  ],
+  "testedHead": "98d24f8f90dc0da2cba189391519aade0823d223",
+  "sourceTree": "dc190382caa581824c4f62556b81f0c5b90cdf25",
+  "umdSHA256": "a26b2e487da2ce7aa218ea0115c2764242b9e9e3862057dfb36a64e13844a59a",
+  "device": {
+    "browser": "Safari 27.2",
+    "iOS": "27.2.1",
+    "simulator": false,
+    "transport": "USB SafariDriver, real HTTP over existing USB link"
+  },
+  "devicePixelRatio": 3,
+  "nativeScreenshotDevicePixels": [
+    540,
+    60
+  ],
+  "nativeScreenshotStableThroughCapture": true,
+  "sourceMarkupUnchanged": true,
+  "sameCaptureWithBaseline": {
+    "revision": "4f00455a85d6ac7cd40c6680433d9a200d21b3ea",
+    "umdSHA256": "8537f1a28746e13a0242e0a7da5ec4f710587f71f3dfbbd15b018690f1235297"
+  },
+  "sameRGBAInBaselineAndCurrent": true,
+  "rows": [
+    {
+      "id": "inline-control",
+      "native": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "exported": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differing": 0
+    },
+    {
+      "id": "file-flat",
+      "native": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "exported": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differing": 0
+    },
+    {
+      "id": "relative-pattern",
+      "native": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exported": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differing": 800
+    },
+    {
+      "id": "inline-relative-pattern",
+      "native": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exported": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differing": 800
+    },
+    {
+      "id": "absolute-pattern",
+      "native": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exported": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differing": 1200
+    },
+    {
+      "id": "host-direct-pattern",
+      "native": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exported": [
+        0,
+        128,
+        0,
+        255
+      ],
+      "differing": 1200
+    },
+    {
+      "id": "external-timed",
+      "native": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exported": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differing": 800
+    },
+    {
+      "id": "external-click",
+      "native": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exported": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "differing": 800
+    },
+    {
+      "id": "external-local-fragment",
+      "native": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "exported": [
+        128,
+        0,
+        128,
+        255
+      ],
+      "differing": 0
+    }
+  ],
+  "directFillCapability": {
+    "context": "Same non-secure HTTP source page for both browsers. Both resources include a visible standalone use control.",
+    "iPhoneExternalHTTPAndBlobHit": [
+      false,
+      false
+    ],
+    "macWebKitExternalHTTPAndBlobHit": [
+      true,
+      true
+    ],
+    "iPhoneControls": [
+      [
+        0,
+        128,
+        0,
+        255
+      ],
+      [
+        0,
+        128,
+        0,
+        255
+      ],
+      [
+        0,
+        128,
+        0,
+        255
+      ],
+      [
+        255,
+        255,
+        255,
+        255
+      ]
+    ],
+    "macWebKitControls": [
+      [
+        0,
+        128,
+        0,
+        255
+      ],
+      [
+        0,
+        128,
+        0,
+        255
+      ],
+      [
+        0,
+        128,
+        0,
+        255
+      ],
+      [
+        255,
+        255,
+        255,
+        255
+      ]
+    ]
+  },
+  "boundary": "The timed and click-labelled fixtures exercised existing painted states. The only recorded input event was a trusted touchstart. Dynamic click activation and other HTTP settings remain separate.",
+  "archive": {
+    "file": "pr585-iphone-native-fill-98d24f8-raw.tar.gz",
+    "sha256": "1966d11ee1f076fefe140fdd3b329c5e0027cf789ce78377bc1046d2ffa7abd2",
+    "members": [
+      "ios-external-svg-98d24f8.json",
+      "ios-svg-paint-capability.json",
+      "ios-svg-paint-baseline-pair.json",
+      "ios-http-blob-paint.json"
+    ]
+  }
+}

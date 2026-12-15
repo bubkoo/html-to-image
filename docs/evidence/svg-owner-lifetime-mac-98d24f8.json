@@ -1,0 +1,169 @@
+{
+  "head": "98d24f8f90dc0da2cba189391519aade0823d223",
+  "fixture": "test/browser-unit/svg-style-source-lifetime.test.ts",
+  "includedInputsByRevision": {
+    "40deabb": {
+      "environmentFactory": "bba2d5da5cd5fa94fb04bbda858a9b3a61be84515803364e345396283967da1f",
+      "domReads": "c0d5e75f6dc4f09bbdf7358b3bf7439f990d3312dce4d83ac04d3fb3d69475c3",
+      "documentReads": "1fd5b92f5e3a32932d27e43017bc9b7a91e35367957453c014d4a27f2ff4905c",
+      "test": "541c4eb923e4e5f7910110ff6a21926749d43da0a0c467ed8aa37f747196cb15",
+      "gcCommand": "83e942b578b2c99089abc3c596aa8834c10097e41105940ecf47026067fff037",
+      "frameLookup": "ad69c92188d98c93e39872c937fe91406320d90084052b45505995b2c41a0632"
+    },
+    "9a79c14": {
+      "environmentFactory": "bba2d5da5cd5fa94fb04bbda858a9b3a61be84515803364e345396283967da1f",
+      "domReads": "c0d5e75f6dc4f09bbdf7358b3bf7439f990d3312dce4d83ac04d3fb3d69475c3",
+      "documentReads": "1fd5b92f5e3a32932d27e43017bc9b7a91e35367957453c014d4a27f2ff4905c",
+      "test": "541c4eb923e4e5f7910110ff6a21926749d43da0a0c467ed8aa37f747196cb15",
+      "gcCommand": "83e942b578b2c99089abc3c596aa8834c10097e41105940ecf47026067fff037",
+      "frameLookup": "ad69c92188d98c93e39872c937fe91406320d90084052b45505995b2c41a0632"
+    },
+    "7a45939": {
+      "environmentFactory": "bba2d5da5cd5fa94fb04bbda858a9b3a61be84515803364e345396283967da1f",
+      "domReads": "c0d5e75f6dc4f09bbdf7358b3bf7439f990d3312dce4d83ac04d3fb3d69475c3",
+      "documentReads": "1fd5b92f5e3a32932d27e43017bc9b7a91e35367957453c014d4a27f2ff4905c",
+      "test": "541c4eb923e4e5f7910110ff6a21926749d43da0a0c467ed8aa37f747196cb15",
+      "gcCommand": "83e942b578b2c99089abc3c596aa8834c10097e41105940ecf47026067fff037",
+      "frameLookup": "ad69c92188d98c93e39872c937fe91406320d90084052b45505995b2c41a0632"
+    },
+    "98d24f8": {
+      "environmentFactory": "bba2d5da5cd5fa94fb04bbda858a9b3a61be84515803364e345396283967da1f",
+      "domReads": "c0d5e75f6dc4f09bbdf7358b3bf7439f990d3312dce4d83ac04d3fb3d69475c3",
+      "documentReads": "1fd5b92f5e3a32932d27e43017bc9b7a91e35367957453c014d4a27f2ff4905c",
+      "test": "541c4eb923e4e5f7910110ff6a21926749d43da0a0c467ed8aa37f747196cb15",
+      "gcCommand": "83e942b578b2c99089abc3c596aa8834c10097e41105940ecf47026067fff037",
+      "frameLookup": "5f8594a34931984b7739da38440e0492d9e2589fff8f824560010d6288a34cd7"
+    }
+  },
+  "remoteFirstAttempt": {
+    "run": 49480083490,
+    "coveragePassed": 3464,
+    "sourcePassed": 3343,
+    "logSHA256": "b5b527ba8b7ae34515322785938c83ee9282a5d187b4281e0bdc0b3900d36845",
+    "failures": [
+      {
+        "font": false,
+        "opened": true,
+        "assertionLine": 97,
+        "nativeCollected": true,
+        "heldCollected": false
+      },
+      {
+        "font": true,
+        "opened": true,
+        "assertionLine": 87,
+        "nativeCollected": false,
+        "heldCollected": null
+      }
+    ],
+    "matchingTargetGCAndCCReceipt": false
+  },
+  "priorSameFailureSignature": {
+    "linuxPR653Run": 45488840651,
+    "historyDirectChildGC": "40deabb (same signature, without request-specific child completion timeline)",
+    "desktopHistory": "docs/evidence/firefox-svg-owner-ack-7a45939.json"
+  },
+  "macOSExactTargetReplay": {
+    "platform": "macOS arm64 26.5.2",
+    "playwright": "1.64.1",
+    "firefox": "157.0 revision 1555",
+    "stockPassed": 4,
+    "observePassed": 4,
+    "scope": "only the four unchanged uninstrumented source tests",
+    "matchedRequests": 12,
+    "mode": "existing scoped observe-only browser; no additional GC or delay before the original checks",
+    "observeOmniSHA256": "d99da02dad6f2c1d3cae232d02f3d9b9c582b785f712e17dc025e7235048f4d0",
+    "stockLogSHA256": "cd0b469bb25b692b4251c878b40d1c5bc884e8fb1ec232ac1a994aa651286fd5",
+    "observeLogSHA256": "f92333607009e311a40b582fc319def10f49ce1f162c11939d8f0e88b06dc032",
+    "byRequest": [
+      {
+        "triplet": 1,
+        "request": 1,
+        "gcReturnedBeforeFenceMs": 31,
+        "ccCompletedBeforeFenceMs": 14.494,
+        "ccCompletedBeforeProtocolReturnMs": 10.494
+      },
+      {
+        "triplet": 1,
+        "request": 2,
+        "gcReturnedBeforeFenceMs": 18,
+        "ccCompletedBeforeFenceMs": 8.016,
+        "ccCompletedBeforeProtocolReturnMs": 2.016
+      },
+      {
+        "triplet": 1,
+        "request": 3,
+        "gcReturnedBeforeFenceMs": 10,
+        "ccCompletedBeforeFenceMs": 4.029,
+        "ccCompletedBeforeProtocolReturnMs": 1.029
+      },
+      {
+        "triplet": 2,
+        "request": 4,
+        "gcReturnedBeforeFenceMs": 11,
+        "ccCompletedBeforeFenceMs": 2.152,
+        "ccCompletedBeforeProtocolReturnMs": 0.152
+      },
+      {
+        "triplet": 2,
+        "request": 5,
+        "gcReturnedBeforeFenceMs": 11,
+        "ccCompletedBeforeFenceMs": 2.086,
+        "ccCompletedBeforeProtocolReturnMs": 0.086
+      },
+      {
+        "triplet": 2,
+        "request": 6,
+        "gcReturnedBeforeFenceMs": 13,
+        "ccCompletedBeforeFenceMs": 3.674,
+        "ccCompletedBeforeProtocolReturnMs": 0.674
+      },
+      {
+        "triplet": 3,
+        "request": 7,
+        "gcReturnedBeforeFenceMs": 9,
+        "ccCompletedBeforeFenceMs": 2.105,
+        "ccCompletedBeforeProtocolReturnMs": 0.105
+      },
+      {
+        "triplet": 3,
+        "request": 8,
+        "gcReturnedBeforeFenceMs": 10,
+        "ccCompletedBeforeFenceMs": 2.282,
+        "ccCompletedBeforeProtocolReturnMs": 0.282
+      },
+      {
+        "triplet": 3,
+        "request": 9,
+        "gcReturnedBeforeFenceMs": 12,
+        "ccCompletedBeforeFenceMs": 3.377,
+        "ccCompletedBeforeProtocolReturnMs": 0.377
+      },
+      {
+        "triplet": 4,
+        "request": 10,
+        "gcReturnedBeforeFenceMs": 11,
+        "ccCompletedBeforeFenceMs": 1.869,
+        "ccCompletedBeforeProtocolReturnMs": -0.131
+      },
+      {
+        "triplet": 4,
+        "request": 11,
+        "gcReturnedBeforeFenceMs": 12,
+        "ccCompletedBeforeFenceMs": 3.267,
+        "ccCompletedBeforeProtocolReturnMs": 1.267
+      },
+      {
+        "triplet": 4,
+        "request": 12,
+        "gcReturnedBeforeFenceMs": 11,
+        "ccCompletedBeforeFenceMs": 2.343,
+        "ccCompletedBeforeProtocolReturnMs": 1.343
+      }
+    ]
+  },
+  "neededForAttribution": [
+    "Same failing Linux run and tester browsing context/content PID. Pair the three existing requests with child GC and CC completion relative to the existing frame fence.",
+    "If the original failed target persists after matching completion, identify its post-failure retaining path without another collection. Keep native-first short-circuiting and the original boolean result."
+  ]
+}

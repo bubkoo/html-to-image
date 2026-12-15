@@ -2,6 +2,9 @@
 
 ## 2026-12-15 原生状态复验
 
+- #504 的主线 `98d24f8` 在真实 iPhone Safari 上完成八组新旧构建对照。选图、回调结果、源页面与全部 RGBA 像素一致。[USB 真机回执](evidence/pr504-auto-none-ios-98d24f8.json)
+- #585／#427 在真实 iPhone 的九格 HTTP 对照中，六格原生使用紫色回退，导出分别使用红或绿。主线 `98d24f8` 与 `4f00455` 的这组导出逐像素一致。同一 HTTP 页中，宿主直接引用 HTTP 或 Blob 外部填充在 iPhone 都无绘制，Mac WebKit 两种都能绘制。[真机像素及命中对照](evidence/pr585-iphone-native-fill-98d24f8.json)
+- Linux 主线 CI 首轮的完整构建包通过 1,182 项。Firefox 源码回收的两个 opened 用例失败，其中有字体用例停在原生对照。Mac 对应主线的原版与观察版各通过四项，仍缺失败同次的目标进程回执。[首轮 CI](https://github.com/bubkoo/html-to-image/actions/runs/49480083490/attempts/1) · [回收对照](evidence/svg-owner-lifetime-mac-98d24f8.json)
 - #504 的 Mac WebKit 固定盒现在保留符合条件的 `sizes=auto`／`object-fit:none` 原图和已解码尺寸。两个原本导出备用图的槽实测为 20.125px 和 20.875px。四组实色和两组相同标记的尺寸历史对照逐像素一致，纹理合成仍有差异。三引擎 265 项定向源码测试、12 项构建包测试通过。[选图、尺寸和原生对照](evidence/pr504-auto-none-intrinsic-dd8eab7.json)
 - #504 的纹理对照继续比较了直接 Canvas 和独立 SVG 图片的 20 种绘制设置。两个槽的最低差异分别为 4,809 和 5,013 个通道，且内区仍有差异。源页面截图全程稳定。[采样对照](evidence/pr504-auto-none-sampling-98d24f8.json)
 - #473 把完整 40×20000 布局按 HTML 坐标放入分片大小的外层 SVG。原平涂的两块在三引擎均逐像素一致。历史合成用例中，WebKit 的接缝前一块归零，后一块仍差 3,938 个通道。通用方案还需保住绘制坐标并实测中间位图分配。[接缝对照](evidence/pr473-layout-crop-4f00455.json)
