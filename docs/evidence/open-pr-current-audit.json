@@ -1292,7 +1292,8 @@
     "parentMaster": "8d4991e3fb399ac5a7e7c823bc06009944032ed8",
     "parentMasterCIFailed": 43661748647,
     "newRemoteGates": "pending",
-    "originalPRStatesNotRefreshed": true
+    "originalPRStatesNotRefreshed": true,
+    "chromiumRunnerOwnerLookup": "docs/evidence/chromium-gc-runner-marker-48fbfb3-raw.tar.gz"
   },
   "previousRemoteRevalidation": {
     "checkedAt": "2026-11-24T12:39:54.233Z",

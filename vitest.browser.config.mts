@@ -225,7 +225,10 @@ export default defineConfig({
           return captureGCFailureHeap(page, record)
         },
         async collectGarbage({ page }) {
-          const target = await getGCRunnerFrame(page)
+          const target = await getGCRunnerFrame(
+            page,
+            page.context().browser()?.browserType().name() === 'chromium',
+          )
           await page.requestGC()
           // Firefox's parent-process GC request can finish before child GC/CC.
           // Round-trip through the test frame before resuming its assertions.
