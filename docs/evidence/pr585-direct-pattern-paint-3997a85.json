@@ -1,0 +1,908 @@
+{
+  "base": "98d24f8f90dc0da2cba189391519aade0823d223",
+  "candidateUMDSHA256": "3997a850f58579d209a28f83f556325cfe4f030c2539138769b2e338574a4570",
+  "patchSHA256": "c41d54cec7e3984423fd56bca3168c0f12c2340e596fe7375d49b8f9c84b7828",
+  "desktop": {
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "oldDiagnosticDifferentRGBAChannels": [
+      2400,
+      2400,
+      2400
+    ],
+    "candidateDifferentRGBAChannels": [
+      0,
+      0,
+      0
+    ],
+    "nativeProbe": {
+      "chromium": true,
+      "firefox": null,
+      "webkit": true
+    },
+    "focusedSourcePassed": 163,
+    "focusedPackagePassed": 6,
+    "priorSameUMDCombinedPackagePassed": 12,
+    "logSHA256": {
+      "baseline-source.log": "3dcb5d94bdc249b82a75a23756527d4d64072dde7a7c279ddfab7d118d211109",
+      "final-source.log": "2b0380f032bfb121096ed258c5f2261c5e786106e82b486c90543b1d6cd21a68",
+      "final-package.log": "1647166fac1600a17205250ee6647092bb6bfb35000fa5f0b84268b5bb5c0fda",
+      "focused-package.log": "df19ba310945c73b6641792d66da7827f5d5485c42900a04b43226efe7861c4b"
+    },
+    "actualHTTP": {
+      "base": "98d24f8f90dc0da2cba189391519aade0823d223",
+      "umdSHA256": "3997a850f58579d209a28f83f556325cfe4f030c2539138769b2e338574a4570",
+      "proxyScope": "unintercepted browser HTTP through a private loopback fixture server",
+      "rows": [
+        {
+          "engine": "chromium",
+          "version": "156.0.8078.4",
+          "nonSecureHTTP": true,
+          "dpr": 1,
+          "dimensions": [
+            40,
+            20
+          ],
+          "assetSHA256": "71174abeec3565ddda3f2e470dff851f27dbd0f797400c3417ff608ce621b97f",
+          "nativeBlobProbe": true,
+          "sourceUnchanged": true,
+          "nativeSolidRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "successfulPatternID": {
+            "comparedChannels": 1600,
+            "differentChannels": 0,
+            "sourceDifferentChannels": 0,
+            "nativeRGBA": [
+              0,
+              128,
+              0,
+              255
+            ],
+            "exportedRGBA": [
+              0,
+              128,
+              0,
+              255
+            ]
+          },
+          "missingPatternID": {
+            "comparedChannels": 1600,
+            "differentChannels": 0,
+            "sourceDifferentChannels": 0,
+            "nativeRGBA": [
+              128,
+              0,
+              128,
+              255
+            ],
+            "exportedRGBA": [
+              128,
+              0,
+              128,
+              255
+            ]
+          },
+          "sourceFills": [
+            "url(\"http://native-svg-pattern.test/paint.svg#paint\") rgb(128, 0, 128)",
+            "url(\"http://native-svg-pattern.test/paint.svg#absent\") rgb(128, 0, 128)"
+          ],
+          "exportedFillRetainedURL": [
+            true,
+            true
+          ],
+          "captureHTTPPaths": [
+            "/paint.svg"
+          ],
+          "pngSHA256": [
+            "213cca3fd02cd066069bd17b9a9b49e6dd610a137e862ca534fd71ac1c03008b",
+            "213cca3fd02cd066069bd17b9a9b49e6dd610a137e862ca534fd71ac1c03008b",
+            "980e8cbd271fc1f0354f099ee2c7dd6f5846d864b0b19971d5763af99d59d2d3"
+          ]
+        },
+        {
+          "engine": "firefox",
+          "version": "157.0",
+          "nonSecureHTTP": true,
+          "dpr": 1,
+          "dimensions": [
+            40,
+            20
+          ],
+          "assetSHA256": "71174abeec3565ddda3f2e470dff851f27dbd0f797400c3417ff608ce621b97f",
+          "nativeBlobProbe": null,
+          "sourceUnchanged": true,
+          "nativeSolidRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "successfulPatternID": {
+            "comparedChannels": 1600,
+            "differentChannels": 0,
+            "sourceDifferentChannels": 0,
+            "nativeRGBA": [
+              0,
+              128,
+              0,
+              255
+            ],
+            "exportedRGBA": [
+              0,
+              128,
+              0,
+              255
+            ]
+          },
+          "missingPatternID": {
+            "comparedChannels": 1600,
+            "differentChannels": 0,
+            "sourceDifferentChannels": 0,
+            "nativeRGBA": [
+              128,
+              0,
+              128,
+              255
+            ],
+            "exportedRGBA": [
+              128,
+              0,
+              128,
+              255
+            ]
+          },
+          "sourceFills": [
+            "url(\"http://native-svg-pattern.test/paint.svg#paint\") rgb(128, 0, 128)",
+            "url(\"http://native-svg-pattern.test/paint.svg#absent\") rgb(128, 0, 128)"
+          ],
+          "exportedFillRetainedURL": [
+            true,
+            true
+          ],
+          "captureHTTPPaths": [
+            "/paint.svg"
+          ],
+          "pngSHA256": [
+            "db76d31c248c50be00e5b2649791d580dc40a444c8bfb6501ce062bc7077bb34",
+            "db76d31c248c50be00e5b2649791d580dc40a444c8bfb6501ce062bc7077bb34",
+            "0b2586fe2ede1de033f47f97b9ce67c0f21344fdc03fecd0a6b58ec5782202a3"
+          ]
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "nonSecureHTTP": true,
+          "dpr": 1,
+          "dimensions": [
+            40,
+            20
+          ],
+          "assetSHA256": "71174abeec3565ddda3f2e470dff851f27dbd0f797400c3417ff608ce621b97f",
+          "nativeBlobProbe": true,
+          "sourceUnchanged": true,
+          "nativeSolidRGBA": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "successfulPatternID": {
+            "comparedChannels": 1600,
+            "differentChannels": 0,
+            "sourceDifferentChannels": 0,
+            "nativeRGBA": [
+              0,
+              128,
+              0,
+              255
+            ],
+            "exportedRGBA": [
+              0,
+              128,
+              0,
+              255
+            ]
+          },
+          "missingPatternID": {
+            "comparedChannels": 1600,
+            "differentChannels": 0,
+            "sourceDifferentChannels": 0,
+            "nativeRGBA": [
+              128,
+              0,
+              128,
+              255
+            ],
+            "exportedRGBA": [
+              128,
+              0,
+              128,
+              255
+            ]
+          },
+          "sourceFills": [
+            "url(\"http://native-svg-pattern.test/paint.svg#paint\") rgb(128, 0, 128)",
+            "url(\"http://native-svg-pattern.test/paint.svg#absent\") rgb(128, 0, 128)"
+          ],
+          "exportedFillRetainedURL": [
+            true,
+            true
+          ],
+          "captureHTTPPaths": [
+            "/paint.svg"
+          ],
+          "pngSHA256": [
+            "2a38bb4ffb2cf0ec4f5493087d0ece81df77bf7c7c9e1d757a8f8934f9f63ce7",
+            "2a38bb4ffb2cf0ec4f5493087d0ece81df77bf7c7c9e1d757a8f8934f9f63ce7",
+            "9f2cf856280830bc2c3d92e750569879ace5ab50c41b3c3004bb66d3bbfbd308"
+          ]
+        }
+      ]
+    }
+  },
+  "physical": {
+    "runningBrowser": "Safari 27.2",
+    "runningPlatform": "iOS 27.2.1",
+    "rawSHA256": "00a242c9e1d0a04039daa8007dd3c2673d1f4c03961dbdfaca9ac16211236c74",
+    "nativeAndSourceStable": true,
+    "tiles": {
+      "host-paint": [
+        1200,
+        0
+      ],
+      "inline-paint": [
+        0,
+        0
+      ],
+      "external-absolute": [
+        1200,
+        1200
+      ],
+      "external-flat": [
+        0,
+        0
+      ]
+    },
+    "preservedResolverRejectionAndCause": true,
+    "replay": {
+      "base": "98d24f8f90dc0da2cba189391519aade0823d223",
+      "umdBefore": "a26b2e487da2ce7aa218ea0115c2764242b9e9e3862057dfb36a64e13844a59a",
+      "umdAfter": "3997a850f58579d209a28f83f556325cfe4f030c2539138769b2e338574a4570",
+      "device": {
+        "browser": "27.2",
+        "iOS": "27.2.1",
+        "simulator": false,
+        "transport": "USB SafariDriver + HTTP"
+      },
+      "context": {
+        "dpr": 3,
+        "viewport": 402,
+        "visible": "visible"
+      },
+      "stable": true,
+      "rejectionBefore": {
+        "rejected": true,
+        "name": "ResourceResolverError",
+        "sameCause": true
+      },
+      "rejectionAfter": {
+        "rejected": true,
+        "name": "ResourceResolverError",
+        "sameCause": true
+      },
+      "tiles": [
+        {
+          "beforeDifference": 1200,
+          "native": [
+            128,
+            0,
+            128,
+            255
+          ],
+          "before": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "name": "host-paint",
+          "after": [
+            128,
+            0,
+            128,
+            255
+          ],
+          "afterDifference": 0
+        },
+        {
+          "beforeDifference": 0,
+          "native": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "before": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "name": "inline-paint",
+          "after": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "afterDifference": 0
+        },
+        {
+          "beforeDifference": 1200,
+          "native": [
+            128,
+            0,
+            128,
+            255
+          ],
+          "before": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "name": "external-absolute",
+          "after": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "afterDifference": 1200
+        },
+        {
+          "beforeDifference": 0,
+          "native": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "before": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "name": "external-flat",
+          "after": [
+            0,
+            128,
+            0,
+            255
+          ],
+          "afterDifference": 0
+        }
+      ],
+      "customBefore": {
+        "rgba": [
+          255,
+          165,
+          0,
+          255
+        ],
+        "calls": [
+          "image"
+        ]
+      },
+      "sourceUnchanged": true,
+      "customAfter": {
+        "rgba": [
+          255,
+          165,
+          0,
+          255
+        ],
+        "calls": [
+          "image"
+        ]
+      }
+    }
+  },
+  "scope": "Direct authored same-origin HTTP fills with an explicit fallback and a resolved static pattern. The probe uses an isolated synthetic Blob. Custom resource resolution and authored request options continue through the existing path. Existing external use instances need an independent native paint signal.",
+  "hostedUse": {
+    "ios": {
+      "dpr": 3,
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "names": [
+        "http-external-url",
+        "http-local-url",
+        "http-solid",
+        "http-none",
+        "blob-external-url",
+        "blob-local-url",
+        "blob-solid",
+        "blob-none"
+      ],
+      "secure": false,
+      "widths": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "colors": [
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          255,
+          255,
+          255,
+          255
+        ]
+      ]
+    },
+    "mac": {
+      "widths": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "hits": [
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "dpr": 2,
+      "secure": false,
+      "names": [
+        "http-external-url",
+        "http-local-url",
+        "http-solid",
+        "http-none",
+        "blob-external-url",
+        "blob-local-url",
+        "blob-solid",
+        "blob-none"
+      ],
+      "colors": [
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          0,
+          128,
+          0,
+          255
+        ],
+        [
+          255,
+          255,
+          255,
+          255
+        ]
+      ]
+    },
+    "fixture": "<svg xmlns=\"http://www.w3.org/2000/svg\"><defs><pattern id=\"qualification-paint\" patternUnits=\"userSpaceOnUse\" width=\"20\" height=\"20\"><rect width=\"20\" height=\"20\" fill=\"green\"/></pattern></defs><g id=\"external\"><rect width=\"20\" height=\"20\" fill=\"url(/test/browser/fixtures/svg-relative-paint/assets/phone-use-paint-qualifications.svg#qualification-paint) none\"/></g><g id=\"local\"><rect width=\"20\" height=\"20\" fill=\"url(#qualification-paint) none\"/></g><g id=\"solid\"><rect width=\"20\" height=\"20\" fill=\"green\"/></g><g id=\"none\"><rect width=\"20\" height=\"20\" fill=\"none\"/></g></svg>",
+    "scope": "Hosted static use, explicit none fallback, tested independently of source instance playback. WebKit 27.2 on iOS and macOS.",
+    "limitation": "With the Blob carrier the absolute-path paint URL still loads the HTTP asset. That edge is same-file on the HTTP carrier and cross-document on the Blob carrier. This tests actual paint on two independently loaded instances, without observing the anonymous instance of a caller.",
+    "resourceIdentity": {
+      "scope": "Distinct HTTP green, Blob-local blue and isolated Blob dependency yellow. No page-local paint definition.",
+      "rows": [
+        {
+          "engine": "chromium",
+          "version": "156.0.8078.4",
+          "secure": false,
+          "tiles": [
+            {
+              "name": "http-self",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "http-local",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-to-http",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-local",
+              "rgba": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-to-blob",
+              "rgba": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-dependency-solid",
+              "rgba": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-consumer-solid",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "none",
+              "rgba": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "hit": false,
+              "fill": "rgb(0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "engine": "firefox",
+          "version": "157.0",
+          "secure": false,
+          "tiles": [
+            {
+              "name": "http-self",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "http-local",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-to-http",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-local",
+              "rgba": [
+                0,
+                0,
+                255,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-to-blob",
+              "rgba": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-dependency-solid",
+              "rgba": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-consumer-solid",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "none",
+              "rgba": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "hit": false,
+              "fill": "rgb(0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "secure": false,
+          "tiles": [
+            {
+              "name": "http-self",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "http-local",
+              "rgba": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "hit": false,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-to-http",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-local",
+              "rgba": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "hit": false,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-to-blob",
+              "rgba": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-dependency-solid",
+              "rgba": [
+                255,
+                255,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "blob-consumer-solid",
+              "rgba": [
+                0,
+                128,
+                0,
+                255
+              ],
+              "hit": true,
+              "fill": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "none",
+              "rgba": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "hit": false,
+              "fill": "rgb(0, 0, 0)"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "localPackage": {
+    "installedTarball": [
+      "ESM",
+      "CJS",
+      "UMD",
+      "TypeScript 4.9",
+      "current TypeScript"
+    ],
+    "engines": {
+      "chromium": 415,
+      "firefox": 385,
+      "webkit": 457
+    },
+    "coverageTestsPassed": 3530,
+    "sourceTestsPassed": 3411,
+    "nativeReadinessRepeat": {
+      "concurrentSource": {
+        "failedBeforeLibraryCapture": 4,
+        "engine": "firefox"
+      },
+      "affectedAndDirectPatternFocusedRepeatPassed": 51,
+      "isolatedFullSourcePassed": 3411
+    }
+  },
+  "fixCommit": "76d2cfa77ab3fc184a2e2db82bc42f0281875503"
+}

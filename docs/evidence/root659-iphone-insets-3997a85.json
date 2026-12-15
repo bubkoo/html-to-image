@@ -1,0 +1,311 @@
+{
+  "browser": "27.2",
+  "platform": "27.2.1",
+  "simulator": false,
+  "transport": "USB SafariDriver and source-aligned screenshots",
+  "baselineUMDSHA256": "a26b2e487da2ce7aa218ea0115c2764242b9e9e3862057dfb36a64e13844a59a",
+  "artifact": {
+    "umdSHA256": "3997a850f58579d209a28f83f556325cfe4f030c2539138769b2e338574a4570",
+    "esmEntrySHA256": "6c92edeb2f63da15a8212a9f4c8f22f9969682f0b998df837ee1651db2e379d8"
+  },
+  "setup": {
+    "dpr": 3,
+    "status": "visible",
+    "actualViewport": 402,
+    "scale": 1
+  },
+  "captureMode": "element",
+  "rows": [
+    {
+      "format": "ESM",
+      "name": "retained-mixed-ambiguous-alias",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": null,
+        "serializedFlowInsets": null,
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "ESM",
+      "name": "retained-mixed-ambiguous-priority",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": null,
+        "serializedFlowInsets": null,
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "ESM",
+      "name": "retained-mixed-changing-flow",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": null,
+        "serializedFlowInsets": null,
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "ESM",
+      "name": "retained-mixed-serialized-flow",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 31976,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": true,
+        "serializedFlowInsets": [
+          "24px",
+          "16px"
+        ],
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "ESM",
+      "name": "retained-mixed-serialized-flow-webkit",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 31976,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": true,
+        "serializedFlowInsets": [
+          "24px",
+          "16px"
+        ],
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "ESM",
+      "name": "retained-mixed-authored-flow",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": null,
+        "serializedFlowInsets": null,
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "UMD",
+      "name": "retained-mixed-ambiguous-alias",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": null,
+        "serializedFlowInsets": null,
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "UMD",
+      "name": "retained-mixed-ambiguous-priority",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": null,
+        "serializedFlowInsets": null,
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "UMD",
+      "name": "retained-mixed-changing-flow",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": null,
+        "serializedFlowInsets": null,
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "UMD",
+      "name": "retained-mixed-serialized-flow",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 31976,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": true,
+        "serializedFlowInsets": [
+          "24px",
+          "16px"
+        ],
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "UMD",
+      "name": "retained-mixed-serialized-flow-webkit",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 31976,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": true,
+        "serializedFlowInsets": [
+          "24px",
+          "16px"
+        ],
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    },
+    {
+      "format": "UMD",
+      "name": "retained-mixed-authored-flow",
+      "samples": 2,
+      "result": {
+        "hookLeft": null,
+        "sourceBox": [
+          24,
+          16,
+          160,
+          80
+        ],
+        "differentChannels": 0,
+        "sourceUnchanged": true,
+        "sourceMatchesAuthorMedia": null,
+        "prefixedWritingModeSupported": null,
+        "serializedFlowInsets": null,
+        "nativeDifferentChannels": 0
+      },
+      "sample": null,
+      "error": null,
+      "baselineEqual": true
+    }
+  ],
+  "baselineCommit": "98d24f8f90dc0da2cba189391519aade0823d223",
+  "fixture": "test/browser/fixtures/root-layout.mjs",
+  "assertionScope": "The 160x80 CSS-scale source screenshots before and after are identical. The two SVG-only writing-flow controls preserve the positional serialization and the baseline raster. Those controls have a measured pixel difference from the shifted source reference."
+}
