@@ -68,11 +68,17 @@ export function sourceWebKitRatio(node: CaptureNode) {
   }
 }
 
+export interface WebKitAutoObjectPosition {
+  serialized: string
+  values: [number, number]
+}
+
 export interface EmbeddedImagePhase {
   x: number
   y: number
   alignedPicture?: { width: number; height: number }
   alignedAutoImage?: true
+  autoObjectPosition?: WebKitAutoObjectPosition
   svgShapeViewport?: true
   pictureLayer?: PictureLayerWitness
 }
@@ -300,12 +306,58 @@ export function alignedPictureBitmapSize(
   }
 }
 
+interface WebKitCSSPositionValue {
+  length: number
+  item(index: number): {
+    primitiveType: number
+    getFloatValue(unit: number): number
+  } | null
+}
+
+function webKitAutoObjectPosition(image: HTMLElement) {
+  try {
+    const style = readDOMMethod(window, 'getComputedStyle')(
+      image,
+    ) as CSSStyleDeclaration & {
+      getPropertyCSSValue(name: string): WebKitCSSPositionValue | null
+    }
+    if (readDOMProperty(style, 'objectFit') !== 'none') return
+    const serialized = readDOMProperty(style, 'objectPosition')
+    const parts = serialized.split(' ')
+    if (
+      parts.length !== 2 ||
+      !parts.every((part) => /^-?\d+(?:\.\d+)?(?:px|%)$/.test(part))
+    )
+      return
+    const list = readDOMMethod(style, 'getPropertyCSSValue')('object-position')
+    if (!list || readDOMProperty(list, 'length') !== 2) return
+    const item = readDOMMethod(list, 'item')
+    const readAxis = (index: number) => {
+      const primitive = item(index)
+      // These are the legacy CSSPrimitiveValue.CSS_PERCENTAGE and CSS_PX.
+      const unit = parts[index].endsWith('%') ? 2 : 5
+      if (!primitive || readDOMProperty(primitive, 'primitiveType') !== unit)
+        return
+      const value = readDOMMethod(primitive, 'getFloatValue')(unit)
+      return Number.isFinite(value) ? value : undefined
+    }
+    const x = readAxis(0)
+    const y = readAxis(1)
+    if (x !== undefined && y !== undefined)
+      return { serialized, values: [x, y] } satisfies WebKitAutoObjectPosition
+  } catch {
+    // Engines without the legacy CSS API keep the serialized position.
+  }
+  return undefined
+}
+
 /** Capture the device-pixel origin of a fully visible, untransformed bitmap. */
 export function sourceWebKitImagePhase(
   image: HTMLElement,
   width: number,
   height: number,
   ratio: number,
+  observeAutoPosition = true,
 ): EmbeddedImagePhase | undefined {
   try {
     const name = elementProperty(image, 'localName')
@@ -381,8 +433,18 @@ export function sourceWebKitImagePhase(
         childRect.right <= rect.right &&
         childRect.bottom <= rect.bottom &&
         hasUntransformedAncestors(image, true)
-      )
-        return { x, y, alignedAutoImage: true }
+      ) {
+        const autoObjectPosition =
+          observeAutoPosition && supportedSafari272()
+            ? webKitAutoObjectPosition(child)
+            : undefined
+        return {
+          x,
+          y,
+          alignedAutoImage: true,
+          ...(autoObjectPosition ? { autoObjectPosition } : {}),
+        }
+      }
       return
     }
 

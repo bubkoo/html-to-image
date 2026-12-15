@@ -160,7 +160,13 @@ export async function createCapture(
         !options.onCloneNode &&
         !options.plugins?.length &&
         !Object.keys(options.style || {}).length
-          ? sourceWebKitImagePhase(source, width, height, nativeRatio)
+          ? sourceWebKitImagePhase(
+              source,
+              width,
+              height,
+              nativeRatio,
+              !options.includeStyleProperties && !options.stylePropertiesForNode,
+            )
           : undefined
       selectVideoRaster(source, options, width, height, nativeRatio, pixelRatio)
       if (html && !viewport && canvasWidth === width && canvasHeight === height)

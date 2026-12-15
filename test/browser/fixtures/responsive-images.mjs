@@ -290,6 +290,36 @@ export const autoNoneCases = [
     deviceGrid: true,
   },
   {
+    mode: 'http-texture-down-position-px-below',
+    width: 20.125,
+    height: 18.046875,
+    position: '0px 0.2499996px',
+    deviceGrid: true,
+  },
+  {
+    mode: 'http-texture-down-position-px-above',
+    width: 20.125,
+    height: 18.046875,
+    position: '0px 0.25000039px',
+    deviceGrid: true,
+  },
+  {
+    mode: 'http-texture-down-position-percent-below',
+    width: 20.125,
+    height: 36.125,
+    position: '0px 4.68749952%',
+    positionInStylesheet: true,
+    deviceGrid: true,
+  },
+  {
+    mode: 'http-texture-down-position-percent-above',
+    width: 20.125,
+    height: 36.125,
+    position: '0px 4.68750048%',
+    positionInStylesheet: true,
+    deviceGrid: true,
+  },
+  {
     mode: 'http-texture-down-fractional-aligned',
     width: 20.125,
     height: 3.078125,
@@ -378,6 +408,7 @@ export async function checkAutoNone(
     width = 20.125,
     height = 60,
     position = '0px 0px',
+    positionInStylesheet,
     nativeVariant,
     deviceGrid,
     rasterWidth = 41,
@@ -408,7 +439,15 @@ export async function checkAutoNone(
   root.style.cssText =
     'position:relative;width:48px;height:64px;background-color:white'
   const image = document.createElement('img')
-  image.style.cssText = `display:block;width:${width}px;height:${height}px;object-fit:none;object-position:${position}`
+  image.style.cssText = `display:block;width:${width}px;height:${height}px;object-fit:none`
+  let positionRules
+  if (positionInStylesheet) {
+    positionRules = document.createElement('style')
+    positionRules.textContent = `#${root.id} > img { object-position: ${position} }`
+    document.head.append(positionRules)
+  } else {
+    image.style.objectPosition = position
+  }
   if (nativeVariant === 'textureChanged') await session.color('green')
   image.loading = 'lazy'
   image.sizes = 'auto, 1px'
@@ -548,6 +587,7 @@ export async function checkAutoNone(
   } finally {
     renderer.dispose()
     root.remove()
+    positionRules?.remove()
     await session?.cleanup()
   }
 }

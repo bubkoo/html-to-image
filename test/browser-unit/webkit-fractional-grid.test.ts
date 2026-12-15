@@ -11,6 +11,7 @@ import {
   alignedPictureBitmapSize,
   sourceWebKitRatio,
   supportedSafari272,
+  type EmbeddedImagePhase,
 } from '../../src/webkit-fractional-grid'
 
 const safari =
@@ -194,7 +195,7 @@ test('dense auto image readback needs aligned geometry and frozen opaque PNG byt
     vi.spyOn(CSS, 'supports').mockReturnValue(false),
   ]
   const aligned = { x: 0, y: 0, alignedAutoImage: true as const }
-  const prepare = (text: string, phase: typeof aligned | null = aligned) =>
+  const prepare = (text: string, phase: EmbeddedImagePhase | null = aligned) =>
     prepareRasterSnapshot(
       'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text),
       48,
@@ -261,6 +262,47 @@ test('dense auto image readback needs aligned geometry and frozen opaque PNG byt
     expect(decodeURIComponent(positionedBoth.denseSource!)).toContain(
       '-0.515625px -4.25px',
     )
+    const precisePixels = fractionalClip.replace('0px -4px', '0.25px 0px')
+    const offset = {
+      ...aligned,
+      autoObjectPosition: {
+        serialized: '0.25px 0px',
+        values: [Math.fround(0.2499996), 0] as [number, number],
+      },
+    }
+    const rasterPosition = (text: string, phase?: EmbeddedImagePhase) => {
+      const dense = prepare(text, phase).denseSource
+      if (!dense) return
+      return new DOMParser()
+        .parseFromString(
+          decodeURIComponent(dense.slice(dense.indexOf(',') + 1)),
+          'image/svg+xml',
+        )
+        .querySelector('img')?.style.objectPosition
+    }
+    expect(rasterPosition(precisePixels, offset)).toBe('0.234375px 0px')
+    expect(
+      rasterPosition(precisePixels.replace('0.25px 0px', '2px 0px'), offset),
+    ).toBe('2px 0px')
+    const precisePercentage = fractionalClip
+      .replace('height:3.125px', 'height:36.125px')
+      .replace('0px -4px', '0px 4.6875%')
+    const percentageWitness = {
+      ...aligned,
+      autoObjectPosition: {
+        serialized: '0px 4.6875%',
+        values: [0, Math.fround(4.68749952)] as [number, number],
+      },
+    }
+    expect(rasterPosition(precisePercentage, percentageWitness)).toBe(
+      '0px 0.734375px',
+    )
+    expect(
+      rasterPosition(
+        precisePercentage.replace('0px 4.6875%', '0px 30%'),
+        percentageWitness,
+      ),
+    ).toBeUndefined()
     expect(
       prepare(fractionalClip.replace('0px -4px', '0px 0.515625px'))
         .denseImageSmoothingQuality,
@@ -401,11 +443,47 @@ test('the source phase measures picture layers in an aligned top-level page', as
         { timeout: 5000, message: 'The automatic image source did not load' },
       )
       .toBe(true)
-    expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toEqual({
-      x: 0,
-      y: 0,
-      alignedAutoImage: true,
-    })
+    const alignedAuto = { x: 0, y: 0, alignedAutoImage: true }
+    expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toEqual(alignedAuto)
+
+    // A legacy CSS value supplies numbers that its CSSOM string rounded.
+    const ua = vi.spyOn(page.navigator, 'userAgent', 'get').mockReturnValue(safari)
+    const supplier = vi
+      .spyOn(page.navigator, 'vendor', 'get')
+      .mockReturnValue(vendor)
+    const item = vi.fn((axis: number) => ({
+      primitiveType: axis === 0 ? 5 : 2,
+      getFloatValue: () => Math.fround(axis === 0 ? 0.2499996 : 4.68749952),
+    }))
+    const browserStyle = page.getComputedStyle.bind(page)
+    const style = vi.spyOn(page, 'getComputedStyle').mockImplementation(
+      (node, pseudo) =>
+        node === autoImage
+          ? ({
+              objectFit: 'none',
+              objectPosition: '0.25px 4.6875%',
+              getPropertyCSSValue: () => ({ length: 2, item }),
+            } as unknown as CSSStyleDeclaration)
+          : browserStyle(node, pseudo),
+    )
+    try {
+      expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toEqual({
+        ...alignedAuto,
+        autoObjectPosition: {
+          serialized: '0.25px 4.6875%',
+          values: [Math.fround(0.2499996), Math.fround(4.68749952)],
+        },
+      })
+      expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2, false)).toEqual(
+        alignedAuto,
+      )
+      item.mockReturnValueOnce({ primitiveType: 5, getFloatValue: () => NaN })
+      expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toEqual(alignedAuto)
+    } finally {
+      style.mockRestore()
+      supplier.mockRestore()
+      ua.mockRestore()
+    }
     autoImage.style.marginLeft = '1px'
     expect(sourceWebKitImagePhase(autoRoot, 48, 64, 2)).toBeUndefined()
     autoImage.style.marginLeft = ''

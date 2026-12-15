@@ -847,7 +847,12 @@ export function prepareRasterSnapshot(
       contents &&
       autoImage &&
       coversViewport(contents.root, width, height, true) &&
-      denseAutoImage(contents.root, autoImage, nativeRatio)
+      denseAutoImage(
+        contents.root,
+        autoImage,
+        nativeRatio,
+        embeddedImagePhase?.autoObjectPosition,
+      )
     if (contents && autoImage && automatic) {
       // Decode the frozen resource on the source device grid. The dense
       // path reads it through the CPU surface. Downsampling also needs

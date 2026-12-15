@@ -1,4 +1,5 @@
 import { splitCssList } from './css-list.js'
+import type { WebKitAutoObjectPosition } from './webkit-fractional-grid.js'
 
 const geometry = [
   'width',
@@ -500,6 +501,7 @@ export function denseAutoImage(
   root: HTMLElement,
   image: HTMLImageElement,
   ratio: number,
+  sourcePosition?: WebKitAutoObjectPosition,
 ) {
   const srcset = image.getAttribute('srcset')
   if (!srcset) return
@@ -548,6 +550,10 @@ export function denseAutoImage(
   let rasterPosition: string | undefined
   if (downsample) {
     const position = style.objectPosition.split(' ')
+    const precision =
+      sourcePosition?.serialized === style.objectPosition
+        ? sourcePosition.values
+        : undefined
     const box = [style.width, style.height]
     const layoutWidth = Math.round(width * 64)
     const layoutHeight = (size.height * layoutWidth) / size.width
@@ -563,13 +569,33 @@ export function denseAutoImage(
       if (!pixels.test(box[axis])) return false
       const limit = parseFloat(box[axis])
       const value = position[axis]
-      let offset = numericObjectOffset(value, limit - extent, 1)
+      const free = limit - extent
+      let offset = numericObjectOffset(value, free, 1)
       const exactClip = exactLayoutSize && Number.isInteger(limit * 64)
-      if (!Number.isInteger(offset * ratio)) {
-        // Resolve exactly representable positions in the unzoomed
-        // LayoutUnit grid before the private viewport applies its device zoom.
-        const fraction = value.endsWith('%') ? parseFloat(value) / 100 : offset
-        if (!exactClip || !Number.isInteger(fraction * 64)) return false
+      const percentage = value.endsWith('%')
+      const serialized = parseFloat(value)
+      let resolve = !Number.isInteger(offset * ratio)
+      if (
+        resolve &&
+        (!exactClip ||
+          !Number.isInteger((percentage ? serialized / 100 : offset) * 64))
+      )
+        return false
+
+      const precise = exactClip ? precision?.[axis] : undefined
+      if (precise !== undefined && precise !== Math.fround(serialized)) {
+        // WebKit applies percentage arithmetic in float before truncating to
+        // the unzoomed LayoutUnit grid. The CSSOM string may hide which side
+        // of a grid line the source used.
+        const sourceOffset = percentage
+          ? Math.fround(Math.fround(precise * free) / 100)
+          : precise
+        if (Math.trunc(sourceOffset * 64) !== Math.trunc(offset * 64)) {
+          offset = sourceOffset
+          resolve = true
+        }
+      }
+      if (resolve) {
         offset = Math.trunc(offset * 64) / 64
         position[axis] = `${offset}px`
         resolvedPosition = true

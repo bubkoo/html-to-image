@@ -14,6 +14,7 @@
 - #473 缩小外层 SVG 视口，保留 `foreignObject` 的完整布局。Chromium 加 64px 上下留边后 14 组原生对照归零。Firefox 无留边的 10 组归零，包含远端文字阴影和混合效果。两组透明合成仍有差异，WebKit 的重复渐变和混合输入差异扩大。[三引擎原生回放](evidence/pr473-viewbox-regions-48fbfb3-raw.tar.gz)
 - #473 的 Firefox 157 进程测量将混合输入从 4,096px 加到 24,576px。固定 72×99 分片的短视口首跑峰值增量为 1.31–1.41 MiB，整尺寸 SVG 只绘分片从 2.16 MiB 增至 7.88 MiB。两种执行顺序与整高 Canvas 正控已复验。高位混合输入相对独立短图仍差 38 通道。[进程与原始像素](evidence/pr473-firefox-viewport-peaks-48fbfb3-raw.tar.gz)
 - #504 在 Mac WebKit 27.2 DPR2 支持合格不透明衬底上的单层径向渐变。透明上层、组透明度和短裁切的旧构建各差 25,061、22,877、17,114 个通道，新 ESM／UMD 均归零。区外像素及公开 SVG 一致。多层、混合模式、背景裁边和半透明底继续走原路径。[原生回放和构建包测试](evidence/pr504-radial-backdrop-48fbfb3-raw.tar.gz)
+- #504 在同一 Mac WebKit 路径读取浏览器保留的精确 `object-position` 数值。CSSOM 字符串相同的像素和百分比位置在私有栅格中按来源布局单位落格。36 组原生像素差归零，36 组原已一致，8 组普通百分比和作者回调的像素、请求对照通过。[像素、冻结 SVG 和源码回放](evidence/pr504-webkit-native-position-2042591-raw.tar.gz)
 
 ## 2026-12-15 滚动条内阴影与回收复核
 
