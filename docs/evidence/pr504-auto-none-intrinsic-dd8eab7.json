@@ -1,0 +1,144 @@
+{
+  "pr": 504,
+  "baseline": {
+    "revision": "4f00455a85d6ac7cd40c6680433d9a200d21b3ea",
+    "umdSHA256": "8537f1a28746e13a0242e0a7da5ec4f710587f71f3dfbbd15b018690f1235297"
+  },
+  "candidate": {
+    "revision": "dd8eab739bd9bd65c7b95120e74a64061f88c13b",
+    "sourceTree": "dc190382caa581824c4f62556b81f0c5b90cdf25",
+    "umdSHA256": "a26b2e487da2ce7aa218ea0115c2764242b9e9e3862057dfb36a64e13844a59a"
+  },
+  "scope": "Mac WebKit 27.2. Standalone loaded sizes=auto/object-fit:none static opaque RGB PNG data candidates, with matching width descriptor and a fixed clone box.",
+  "nativeDevicePixelRatio": 2,
+  "nativeResults": [
+    {
+      "image": "solid",
+      "slotCssPixels": 20.125,
+      "loadedIntrinsicWidthCssPixels": 20.125,
+      "beforeDifferentRGBAChannels": 8160,
+      "afterDifferentRGBAChannels": 0,
+      "directDensityControlDifferentRGBAChannels": 0
+    },
+    {
+      "image": "solid",
+      "slotCssPixels": 20.875,
+      "loadedIntrinsicWidthCssPixels": 20.875,
+      "beforeDifferentRGBAChannels": 8652,
+      "afterDifferentRGBAChannels": 0,
+      "directDensityControlDifferentRGBAChannels": 0
+    },
+    {
+      "image": "bands",
+      "slotCssPixels": 20.125,
+      "loadedIntrinsicWidthCssPixels": 20.125,
+      "beforeDifferentRGBAChannels": 8160,
+      "afterDifferentRGBAChannels": 280,
+      "directDensityControlDifferentRGBAChannels": 280
+    },
+    {
+      "image": "bands",
+      "slotCssPixels": 20.875,
+      "loadedIntrinsicWidthCssPixels": 20.875,
+      "beforeDifferentRGBAChannels": 8652,
+      "afterDifferentRGBAChannels": 90,
+      "directDensityControlDifferentRGBAChannels": 90
+    },
+    {
+      "image": "texture",
+      "slotCssPixels": 20.125,
+      "loadedIntrinsicWidthCssPixels": 20.125,
+      "beforeDifferentRGBAChannels": 8120,
+      "afterDifferentRGBAChannels": 4326,
+      "directDensityControlDifferentRGBAChannels": 4326
+    },
+    {
+      "image": "texture",
+      "slotCssPixels": 20.875,
+      "loadedIntrinsicWidthCssPixels": 20.875,
+      "beforeDifferentRGBAChannels": 8649,
+      "afterDifferentRGBAChannels": 5030,
+      "directDensityControlDifferentRGBAChannels": 5030
+    },
+    {
+      "image": "tall",
+      "slotCssPixels": 20.125,
+      "loadedIntrinsicWidthCssPixels": 20.125,
+      "beforeDifferentRGBAChannels": 9440,
+      "afterDifferentRGBAChannels": 0,
+      "directDensityControlDifferentRGBAChannels": 0
+    },
+    {
+      "image": "tall",
+      "slotCssPixels": 20.875,
+      "loadedIntrinsicWidthCssPixels": 20.875,
+      "beforeDifferentRGBAChannels": 9996,
+      "afterDifferentRGBAChannels": 0,
+      "directDensityControlDifferentRGBAChannels": 0
+    }
+  ],
+  "selectionHistory": {
+    "sameMarkupAndRoundedNaturalWidth": true,
+    "loadedWidthsCssPixels": [
+      20.125,
+      20.875
+    ],
+    "actualComparedToPinnedNativeBefore": [
+      8488,
+      8652
+    ],
+    "actualComparedToPinnedNativeAfter": [
+      0,
+      0
+    ],
+    "widerNativeBoxPinnedToOldDensityMatchesOldFrame": true,
+    "firstScreenshotUsesNewDensity": true
+  },
+  "guards": [
+    "alpha PNG",
+    "PNG transparency key",
+    "animated PNG",
+    "Exif orientation",
+    "intrinsic axis over 2048",
+    "descriptor unequal to encoded width",
+    "retained stylesheet",
+    "author changes"
+  ],
+  "validation": {
+    "baseSourceRegressionsFailed": 1,
+    "baseBuiltRegressionsFailed": 2,
+    "candidateTargetedSourcePassed": 265,
+    "candidateTargetedSourceSkipped": 2,
+    "candidateTargetedBuiltPassed": 12,
+    "changedExecutableLines": {
+      "src/embed-images.ts": {
+        "hit": 33,
+        "total": 34,
+        "missed": [
+          524
+        ]
+      },
+      "src/snapshot-density.ts": {
+        "hit": 8,
+        "total": 8,
+        "missed": []
+      }
+    },
+    "lintTypesBuildInstalledPackagePassed": true
+  },
+  "remaining": "Texture and two-band sampling differences match an independently rebuilt image with the same source and density. External resources, iPhone, non-opaque inputs and other auto contexts retain their existing paths.",
+  "archive": {
+    "file": "pr504-auto-none-intrinsic-dd8eab7-raw.tar.gz",
+    "sha256": "19cedca3f6fca9570046c7317d1d72f75fb4f51ac4294bbb1c188392d766400d",
+    "members": [
+      "geometry.cjs",
+      "transient.cjs",
+      "baseline.json",
+      "candidate.json",
+      "transient.json",
+      "coverage.json"
+    ],
+    "pillowVersion": "11.3.0",
+    "replay": "Build each exact revision, then run node geometry.cjs /path/to/dist/html-to-image.js with the checkout Playwright dependency available to Node. Run node transient.cjs for the unmodified WebKit bitmap timing controls."
+  }
+}

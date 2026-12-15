@@ -295,7 +295,7 @@
       "reviewedHead": "c9d4b5f192a1ee6868d130697fd268945c165525",
       "observedState": "open",
       "requirement": "图片解码、SVG/HTML 图片处理、异步错误恢复",
-      "disposition": "V2 独立实现保留。#619 等待异步错误回调，#680 修复普通流固定 fill 尺寸的原页面候选选择。",
+      "disposition": "#619 等待异步错误回调，#680 修复普通流固定 fill 尺寸的原页面候选选择。Mac WebKit 固定盒的自动固有尺寸在符合条件的静态不透明 PNG 下也已保留。",
       "evidence": [
         "test/browser-unit/image-errors.test.ts",
         "test/spec/renderer.test.ts",
@@ -313,7 +313,8 @@
         "docs/evidence/pr504-unit-art-direction-120f602.json",
         "docs/evidence/pr504-fixed-sizes-9a79c14.json",
         "docs/evidence/pr504-auto-slot-fe57365.json",
-        "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json"
+        "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
+        "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json"
       ],
       "remainingBoundary": "#680 固定 fill 盒的真机对照已通过。固定 contain/cover 盒已通过 36 组选图对照。Mac WebKit 静态 contain 已验证冷、热缓存、分数起点及整设备像素根窗口滚动。越界裁切、祖先变换和克隆回调沿用原路径。自动盒、固有密度和 contain/cover 选图真机仍有独立验收。WebKit 单图采样可对齐，重新插入完整 SVG 树后仍有有色背景、叠放和作者定位差异。 固定盒单一 1x 的 none/scale-down 选图已通过三引擎对照，明确固定 sizes 的单位密度宽度描述符也保留原页选图。桌面 DPR3 与直接 src 的导出逐像素相同，真机离线用例待验。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
@@ -401,9 +402,10 @@
         "docs/evidence/pr451-webkit-fractional-root-088b0a8.json",
         "docs/evidence/pr451-webkit-edge-compositing-ce4abb9.json",
         "docs/evidence/pr451-webkit-live-frame-9a79c14.json",
-        "docs/evidence/pr451-native-edges-939be63.json"
+        "docs/evidence/pr451-native-edges-939be63.json",
+        "docs/evidence/pr451-url-poster-history-603ece1.json"
       ],
-      "remainingBoundary": "Mac WebKit 同一暂停帧的单次 Canvas 和 VideoFrame 仍有分数圆角差异。诊断重绘不能证明原生裁切与合成资格。分数边缘和当前真机仍待验。",
+      "remainingBoundary": "Mac WebKit 同一暂停帧的单次 Canvas 和 VideoFrame 仍有分数圆角差异。普通 URL 视频的原生海报状态可在相同已记录公开状态和 Canvas 帧下不同。用户确认按可见页面保真，继续自动修复需要可读取的海报显示状态。分数边缘和当前真机仍待验。",
       "desktopNativeVideoRaster": {
         "head": "edb3a2203a6620ce84a32a598cae39a1499b23b8",
         "base": "d1a533429913aa8a18ee23dc690ec43f1625b0c1",
@@ -1033,8 +1035,9 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "平坦纯逻辑和别名动作一致的混合声明已有桌面及 iPhone 原生对照，覆盖颜色回调、显式同值写入和重新定位。真机确认导出 SVG 中才改变书写方向的两个对照保留既有绘制差异。归零动作存在歧义和命名层回调仍待验证。树外 fixed 的三引擎回调对照无法区分只改颜色和显式写回同值，缺少可观察的作者坐标写入信号。",
+      "condition": "平坦纯逻辑和别名动作一致的混合声明已有桌面及 iPhone 原生对照，覆盖颜色回调、显式同值写入和重新定位。真机确认导出 SVG 中才改变书写方向的两个对照保留既有绘制差异。树外 fixed 的三引擎对照显示，提前归位会改变回调读值，延后归位会覆盖显式写回的同值。保存的原生 setter 可绕过实例级拦截。待取得可观察的作者坐标写入信号，归零动作存在歧义和命名层回调仍待验证。",
       "fixedNodeHookAmbiguity": "docs/evidence/root659-fixed-node-hook-7ad1a35.json",
+      "fixedNodeHookNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-4f00455.json",
       "retainedLogicalCloneHooks": "docs/evidence/root659-logical-clone-hooks-66b65d4.json",
       "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
       "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
@@ -1050,8 +1053,9 @@
       "prs": [
         504
       ],
-      "condition": "Mac WebKit 的图片叠层已覆盖整数位置、可校验分数相位、整层透明度，以及矩形裁切和短衬层的实色覆盖区域。实色根底下的圆角、圆形、椭圆和多边形裁切已有整图原生对照。唯一响应式候选、共享静态 PNG 密度和符合条件的 sizes=auto scale-down 已有桌面及真机对照。半设备像素起点、受其他层绘制影响的裸露边缘和 auto 的 none 固有密度仍需验证。",
+      "condition": "Mac WebKit 的图片叠层已覆盖整数位置、可校验分数相位、整层透明度，以及矩形裁切和短衬层的实色覆盖区域。实色根底下的圆角、圆形、椭圆和多边形裁切已有整图原生对照。唯一响应式候选、共享静态 PNG 密度和符合条件的 sizes=auto scale-down 已有桌面及真机对照。Mac WebKit 固定盒中符合条件的自动尺寸静态不透明 PNG 已保留原图和固有尺寸。纹理采样、其他 auto none 来源、半设备像素起点和复杂衬层裸露边缘仍待验证。",
       "clippedAndFractionalPictureLayer": "docs/evidence/pr504-backdrop-clips-fractional-02efbdd.json",
+      "automaticNoneIntrinsicDensity": "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json",
       "matchingBackdropGroupOpacity": "docs/evidence/pr504-picture-layer-opacity-1cb5937.json",
       "currentEvidence": "docs/evidence/pr504-picture-density-9d12381.json",
       "isolatedPicture": "docs/evidence/pr504-isolated-picture-readback-d4c796.json",
@@ -1084,10 +1088,11 @@
       "prs": [
         451
       ],
-      "condition": "对齐圆角和分数起点的旧 SVG 放大路径仍有同一实际暂停帧的内区取样差异。按局部整数边界重放能归零内区，仍缺可等价复现原生媒体边缘覆盖的绘制路径。原生无 src 视频海报已有同帧边缘对照，SVG image 中海报仍空白。当前组合也待真机复验。",
+      "condition": "对齐圆角和分数起点的旧 SVG 放大路径仍有同一实际暂停帧的内区取样差异。局部重放能归零内区，边缘需要原生媒体覆盖的可等价绘制路径。已选 URL 视频的海报可见状态在三个引擎存在已记录公开值和 Canvas 帧相同、原生画面不同的配对。用户要求保留实际画面，海报候选只作诊断，需可读状态再修复。当前组合待真机复验。",
       "videoSamplingAndEdge": "docs/evidence/pr451-video-sampling-a85766a.json",
       "currentEvidence": "docs/evidence/pr451-native-edges-939be63.json",
       "posterImageMode": "docs/evidence/pr451-poster-939be63.json",
+      "posterDisplayHistory": "docs/evidence/pr451-url-poster-history-603ece1.json",
       "streamNativeReference": "docs/evidence/pr451-stream-native-reference-3dddddc.json"
     }
   ],

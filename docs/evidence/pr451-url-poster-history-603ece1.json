@@ -1,0 +1,300 @@
+{
+  "pr": 451,
+  "candidateBase": "4f00455a85d6ac7cd40c6680433d9a200d21b3ea",
+  "candidate": "603ece12c282a9ea99c5dec130db6ce1d63211b6",
+  "sourceTree": "6e14159d7fce0587fd397eac16eec44e723b981e",
+  "umdSHA256": "8c2d437c547fb6779d4a92dcd6fe25b1b0d4d002ae3bab12ca15b3c7b9126de5",
+  "mp4SHA256": "dc829e17ba8cc4674928a2e610f7dead890b036d72b3d09995e24889c2e5cae9",
+  "nativeStableRows": 41,
+  "decision": "保留当前浏览器的实际画面。等待能区分原生海报显示状态的信号。",
+  "observed": "The same 64x48 video in each browser was screenshotted before and after a UMD capture. All 41 native screenshot pairs were byte-identical. The two recorded RGBA pixels are (32,24) and (12,24), and channel counts are over all 64x48x4 channels. State equality is over the explicit public property list in probe.cjs, not over private renderer state.",
+  "device": "USB iPhone unavailable during this desktop replay.",
+  "browsers": [
+    {
+      "name": "webkit",
+      "version": "27.2",
+      "metadataSetup": "HAVE_METADATA with no decodable bytes",
+      "pairs": [
+        {
+          "phase": "pending",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            38,
+            70,
+            232,
+            255
+          ],
+          "differentRGBAChannelsBefore": 0,
+          "differentRGBAChannelsAfter": 9216
+        },
+        {
+          "phase": "metadata",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            38,
+            70,
+            232,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 0
+        },
+        {
+          "phase": "decoded",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            56,
+            225,
+            71,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 3072
+        },
+        {
+          "phase": "seek-zero",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            56,
+            225,
+            71,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 3072
+        },
+        {
+          "phase": "seek-back-zero",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            56,
+            225,
+            71,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 3072
+        }
+      ]
+    },
+    {
+      "name": "chromium",
+      "version": "156.0.8078.4",
+      "metadataSetup": "Timed out at HAVE_NOTHING with the same held prefix. No HAVE_METADATA verdict for this engine.",
+      "pairs": [
+        {
+          "phase": "pending",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": true,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "differentRGBAChannelsBefore": 0,
+          "differentRGBAChannelsAfter": 0
+        },
+        {
+          "phase": "decoded",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            0,
+            224,
+            65,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 0
+        },
+        {
+          "phase": "seek-zero",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            0,
+            224,
+            65,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 0
+        },
+        {
+          "phase": "seek-back-zero",
+          "sameRecordedPublicState": false,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            0,
+            224,
+            65,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 0
+        }
+      ]
+    },
+    {
+      "name": "firefox",
+      "version": "157.0",
+      "metadataSetup": "Timed out at HAVE_NOTHING with the same held prefix. No HAVE_METADATA verdict for this engine.",
+      "pairs": [
+        {
+          "phase": "pending",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": true,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "differentRGBAChannelsBefore": 0,
+          "differentRGBAChannelsAfter": 0
+        },
+        {
+          "phase": "decoded",
+          "sameRecordedPublicState": true,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            0,
+            193,
+            65,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 0
+        },
+        {
+          "phase": "seek-zero",
+          "sameRecordedPublicState": false,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            0,
+            193,
+            65,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 0
+        },
+        {
+          "phase": "seek-back-zero",
+          "sameRecordedPublicState": false,
+          "sameDirectCanvasFrame": true,
+          "nativeScreenshotEqual": false,
+          "nativeCenterBefore": [
+            224,
+            48,
+            128,
+            255
+          ],
+          "nativeCenterAfter": [
+            0,
+            193,
+            65,
+            255
+          ],
+          "differentRGBAChannelsBefore": 9216,
+          "differentRGBAChannelsAfter": 0
+        }
+      ]
+    }
+  ],
+  "archive": {
+    "file": "pr451-url-poster-history-603ece1-raw.tar.gz",
+    "sha256": "a276f3252f2a62f3aac9f5413587aabec1ef087548216c6e0b79df5666eb5bbc",
+    "replay": "REPLAY.md"
+  }
+}

@@ -1,5 +1,11 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 原生状态复验
+
+- #504 的 Mac WebKit 固定盒现在保留符合条件的 `sizes=auto`／`object-fit:none` 原图和已解码尺寸。两个原本导出备用图的槽实测为 20.125px 和 20.875px。四组实色和两组相同标记的尺寸历史对照逐像素一致，纹理合成仍有差异。三引擎 265 项定向源码测试、12 项构建包测试通过。[选图、尺寸和原生对照](evidence/pr504-auto-none-intrinsic-dd8eab7.json)
+- #451 的海报候选 `603ece1` 保留为诊断。Mac WebKit 在未收到媒体字节时，预览与同步播放、暂停的公开状态及直接 Canvas 读数相同，原生画面分别是海报和背景。候选在后一组差 9,216 个通道。用户确认导出应跟随原生页面，自动切换待取得可读的海报显示状态。[三引擎回放](evidence/pr451-url-poster-history-603ece1.json)
+- #659 的树外 fixed 回调在三引擎复验。提前归位会改变回调读到的坐标，晚归位会覆盖显式写回的同值。实例级拦截无法捕捉对原生 setter 的直接调用。继续修复需要能报告显式写入意图的信号。[回调和原生像素对照](evidence/root659-fixed-hook-native-setter-4f00455.json)
+
 ## 2026-12-14 主线结果与待验收项
 
 原始 28 项的 GitHub 提交和状态已逐项核对。25 项开放，#398、#540、#574 已关闭。#540 的 pbkdf2 已退出当前安装树，#574 的 Rollup 3 已由 Rollup 4.67.4 取代。GitHub 远端仅保留 `master`，V1 切换前的提交保留在主线历史。各项原需求和剩余验收见[逐项索引](open-pr-triage.md#2026-11-11-剩余-28-项的当前处置索引)。[远端回读和原提交](evidence/open-pr-current-audit.json) · [本轮 GitHub 回读](evidence/old-pr-current-readback-fe57365.json)

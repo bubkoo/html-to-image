@@ -1,0 +1,155 @@
+{
+  "issue": 659,
+  "head": "4f00455a85d6ac7cd40c6680433d9a200d21b3ea",
+  "sourceTree": "273f4888384636fbfadab98fa588585f3984ccbb",
+  "umdSHA256": "8537f1a28746e13a0242e0a7da5ec4f710587f71f3dfbbd15b018690f1235297",
+  "scope": "A viewport-fixed child in a positioned capture, onCloneNode callback reads the copied insets and changes only the background; control explicitly reauthors the same left using the unmodified native setter.",
+  "rows": [
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "originalGeometry": [
+        [
+          24,
+          16,
+          160,
+          80
+        ],
+        [
+          90,
+          70,
+          23,
+          17
+        ]
+      ],
+      "sourceUnchanged": true,
+      "sameValueNativeMutationRecords": 0,
+      "differentValueNativeMutationRecords": 1,
+      "sameValueNativeMatchesColorCSSOM": true,
+      "instanceObservesOrdinaryMethod": true,
+      "instanceObservesOrdinaryProperty": true,
+      "instanceObservesNativeMethod": false,
+      "instanceIdentity": {
+        "sameNode": true,
+        "sameStyle": true,
+        "globalSetterUnchanged": true,
+        "instanceMethodUnchanged": false
+      },
+      "reads": {
+        "baseline": [
+          "90px",
+          "70px"
+        ],
+        "early": [
+          "66px",
+          "54px"
+        ]
+      },
+      "baselineColorDifferentChannels": 21577,
+      "lateColorDifferentChannels": 0,
+      "lateExplicitSameLeftDifferentChannels": 2346,
+      "earlyColorDifferentChannels": 1173
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0",
+      "originalGeometry": [
+        [
+          24,
+          16,
+          160,
+          80
+        ],
+        [
+          90,
+          70,
+          23,
+          17
+        ]
+      ],
+      "sourceUnchanged": true,
+      "sameValueNativeMutationRecords": 0,
+      "differentValueNativeMutationRecords": 1,
+      "sameValueNativeMatchesColorCSSOM": true,
+      "instanceObservesOrdinaryMethod": true,
+      "instanceObservesOrdinaryProperty": true,
+      "instanceObservesNativeMethod": false,
+      "instanceIdentity": {
+        "sameNode": true,
+        "sameStyle": true,
+        "globalSetterUnchanged": true,
+        "instanceMethodUnchanged": false
+      },
+      "reads": {
+        "baseline": [
+          "90px",
+          "70px"
+        ],
+        "early": [
+          "66px",
+          "54px"
+        ]
+      },
+      "baselineColorDifferentChannels": 21577,
+      "lateColorDifferentChannels": 0,
+      "lateExplicitSameLeftDifferentChannels": 2346,
+      "earlyColorDifferentChannels": 1173
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "originalGeometry": [
+        [
+          24,
+          16,
+          160,
+          80
+        ],
+        [
+          90,
+          70,
+          23,
+          17
+        ]
+      ],
+      "sourceUnchanged": true,
+      "sameValueNativeMutationRecords": 0,
+      "differentValueNativeMutationRecords": 1,
+      "sameValueNativeMatchesColorCSSOM": true,
+      "instanceObservesOrdinaryMethod": true,
+      "instanceObservesOrdinaryProperty": true,
+      "instanceObservesNativeMethod": false,
+      "instanceIdentity": {
+        "sameNode": true,
+        "sameStyle": true,
+        "globalSetterUnchanged": true,
+        "instanceMethodUnchanged": false
+      },
+      "reads": {
+        "baseline": [
+          "90px",
+          "70px"
+        ],
+        "early": [
+          "66px",
+          "54px"
+        ]
+      },
+      "baselineColorDifferentChannels": 21577,
+      "lateColorDifferentChannels": 0,
+      "lateExplicitSameLeftDifferentChannels": 2346,
+      "earlyColorDifferentChannels": 1173
+    }
+  ],
+  "observation": "A same-value direct native write leaves the same DOM, CSSOM and mutation records as the color-only callback. Instance-only interception cannot capture a call to the saved native method and modifies the exposed method identity.",
+  "remainingCondition": "A signal for explicit same-value author ownership is needed to distinguish these outcomes while preserving the original callback-visible values.",
+  "rawEvidence": {
+    "archive": "root659-fixed-hook-native-setter-4f00455-raw.tar.gz",
+    "sha256": "3b437a4d472d1c3b78400eea53bd6bda90413bf914c3a3282f3b97905138f1a9",
+    "members": [
+      "probe.cjs",
+      "receipt.json"
+    ],
+    "replay": "Build the tested commit and extract the archive into a temporary directory. Copy the verified UMD to dist/html-to-image.js and expose the checkout Playwright dependency to Node. Run node probe.cjs."
+  }
+}
