@@ -1,5 +1,13 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 图片定位与合成复核
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #504 在 Mac WebKit DPR2 的合格静态 HTTP PNG 上，按原布局单位处理横纵两轴的分数定位与裁边。两种源尺寸覆盖正负偏移、非零百分比、等价像素和双轴叠加，16 组原生对照均归零。资源重取与公开 SVG 也已核验。[两轴回放](evidence/pr504-both-positions-3a68a89-raw.tar.gz)
+- #345／#408 在 Mac Chromium DPR1 先合成透明轨道和滑块，再叠到白底，整段与原生一致。先叠轨道背景则精确重现旧版 45 个通道的差异。带阴影轨道的透明原生像素仍缺生产读取路径。[逐像素回放](evidence/pr345-shadow-composition-3a68a89-raw.tar.gz)
+- #473 把 Firefox 对照的短图加高后，两处原生截图与短 SVG 均逐通道一致。先前短图的 480 个通道差来自越界读取。高位完整 SVG 仍差 2,319 个通道，局部滤镜层把文字与已知纯色背景一起绘制时，小夹具恢复一致。[更正及局部滤镜对照](evidence/pr473-native-gradient-phase-680051c-raw.tar.gz)
+
 ## 2026-12-15 原生栅格与渐变分片
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

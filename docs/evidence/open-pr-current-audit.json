@@ -317,7 +317,7 @@
         "docs/evidence/pr504-auto-slot-iphone-8fbaf0e.json",
         "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json"
       ],
-      "remainingBoundary": "固定盒选图已有三引擎和真机分范围证据。Mac WebKit DPR2 的静态 PNG 缩小覆盖对齐的百分比定位，以及源尺寸可由布局单位精确还原、图像起点对齐时的纵向分数裁边。分数起点、横向分数裁边、复杂衬层、无可测边缘的旧密度和其余选图组合仍需相应证据。",
+      "remainingBoundary": "固定盒选图已有三引擎和真机分范围证据。Mac WebKit DPR2 的静态 PNG 缩小覆盖两轴布局网格可精确表达的分数定位和裁边，包含可精确解析的百分比。网格之外的定位、复杂衬层、无可测边缘的旧密度和其余选图组合仍需相应证据。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -1033,8 +1033,9 @@
         345,
         81
       ],
-      "condition": "Mac Chromium 156 DPR1 的合格静态纯色纵向滚动条保留显式和原生自动最小滑块长度及叠放。外测覆盖原生 20px 与 15px 两种模式。阴影仍有轨道 6 个通道及滑块合成 45 个通道差异，视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
+      "condition": "Mac Chromium 156 DPR1 的合格静态纯色纵向滚动条保留显式和原生自动最小滑块长度及叠放。外测覆盖原生 20px 与 15px 两种模式。带阴影的轨道仍缺精确透明栅格，滚动条以 8 位预乘先合成透明部件再叠背景时已消除滑块内 45 个差异通道。视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
       "nativeShadowLayers": "docs/evidence/pr345-paint-layers-c533f2d-raw.tar.gz",
+      "nativeShadowPremultipliedComposition": "docs/evidence/pr345-shadow-composition-3a68a89-raw.tar.gz",
       "nativeShadowOffscreenComparison": "docs/evidence/pr345-shadow-offscreen-a39cf03-raw.tar.gz",
       "explicitMinimumPrivateRasterTrial": "docs/evidence/pr345-explicit-minimum-a20933c-raw.tar.gz",
       "explicitMinimumNativePaint": "docs/evidence/pr345-native-thumb-canvas-a20933c-raw.tar.gz",
@@ -1093,7 +1094,7 @@
       "prs": [
         504
       ],
-      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 静态 PNG 的原尺寸、放大和对齐起点时的缩小各有原生对照，覆盖计算后对齐的百分比定位与合格纵向分数裁边。分数起点、横向分数裁边、复杂衬层及缺少可测边缘的旧密度仍有边界。",
+      "condition": "固定盒的选图及符合条件的同源 HTTP 位图旧分数密度已验证。Mac WebKit DPR2 静态 PNG 的原尺寸、放大和缩小各有原生对照。缩小覆盖两轴布局网格可精确表达的定位及裁边，包括可精确解析的非零百分比。网格之外的定位、复杂衬层及缺少可测边缘的旧密度仍有边界。",
       "nativeGridPercentageClips": "docs/evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz",
       "fractionalClipSamplingBoundary": "docs/evidence/pr504-fractional-clip-sample-a20933c-raw.tar.gz",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
@@ -1116,6 +1117,7 @@
       "standaloneIntrinsicSrcset": "docs/evidence/srcset-and-retained-root-a535519.json",
       "automaticScaleDownHttp": "docs/evidence/pr504-http-scale-down-dc7ce19.json",
       "staticPNGAlignedOriginFractionalClipDpr2": "docs/evidence/pr504-fractional-clip-680051c-raw.tar.gz",
+      "staticPNGFractionalPositionDpr2": "docs/evidence/pr504-both-positions-3a68a89-raw.tar.gz",
       "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json",
       "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json"
     },
@@ -1140,7 +1142,7 @@
       "prs": [
         473
       ],
-      "condition": "独立节点和纯色裁区已有三引擎对照。Chromium 的渐变按每个原语的 8,191px 原生分块保留二维抖动相位，横纵八个接缝和双不透明渐变图层原型归零。Chromium 的圆角阴影随目标画布尺寸切换。Firefox 的长 SVG 在远端坐标改变文字阴影，实际页面保持软阴影。分片背板已量测，复杂内容的逐通道等价及短时中间分配上界仍需核实。",
+      "condition": "独立节点和纯色裁区已有三引擎对照。Chromium 的渐变按每个原语的 8,191px 原生分块保留二维抖动相位，横纵八个接缝和双不透明渐变图层原型归零。Chromium 的圆角阴影随目标画布尺寸切换。Firefox 的长 SVG 在远端坐标改变文字阴影，实际页面与更正裁区后的短 SVG 一致。共享纯色背景的局部滤镜层通过小夹具。分片背板已量测，复杂内容的逐通道等价及短时中间分配上界仍需核实。",
       "nativeClipAndBackgroundPhase": "docs/evidence/pr473-native-clip-ebd46d0-raw.tar.gz",
       "nativePaintAxisCounterexample": "docs/evidence/pr473-paint-axis-a39cf03-raw.tar.gz",
       "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",

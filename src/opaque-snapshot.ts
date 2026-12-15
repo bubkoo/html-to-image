@@ -856,6 +856,8 @@ export function prepareRasterSnapshot(
         'srcset',
         automatic.srcset.replace(/;base64,/i, ';hti-device-grid=1;base64,'),
       )
+      if (automatic.rasterPosition)
+        autoImage.style.setProperty('object-position', automatic.rasterPosition)
       denseSource = scaleViewport(svg, contents.foreign, contents.root)
       if (automatic.downsample) denseImageSmoothingQuality = 'high'
     } else if (

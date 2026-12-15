@@ -545,6 +545,7 @@ export function denseAutoImage(
   const width = size.width / density
   const height = size.height / density
   const downsample = density > ratio
+  let rasterPosition: string | undefined
   if (downsample) {
     const position = style.objectPosition.split(' ')
     const box = [style.width, style.height]
@@ -557,28 +558,35 @@ export function denseAutoImage(
     const extents = exactLayoutSize
       ? [layoutWidth / 64, layoutHeight / 64]
       : [width, height]
-    // Require a visible image and resolve author offsets on its device grid.
-    const aligned = extents.every((extent, axis) => {
+    let resolvedPosition = false
+    const visible = extents.every((extent, axis) => {
       if (!pixels.test(box[axis])) return false
       const limit = parseFloat(box[axis])
-      const offset = numericObjectOffset(position[axis], limit - extent, 1)
+      const value = position[axis]
+      let offset = numericObjectOffset(value, limit - extent, 1)
+      const exactClip = exactLayoutSize && Number.isInteger(limit * 64)
+      if (!Number.isInteger(offset * ratio)) {
+        // Resolve exactly representable positions in the unzoomed
+        // LayoutUnit grid before the private viewport applies its device zoom.
+        const fraction = value.endsWith('%') ? parseFloat(value) / 100 : offset
+        if (!exactClip || !Number.isInteger(fraction * 64)) return false
+        offset = Math.trunc(offset * 64) / 64
+        position[axis] = `${offset}px`
+        resolvedPosition = true
+      }
       const edge = offset + extent
-      // With an aligned bitmap origin, the private viewport preserves a
-      // fractional lower clip represented exactly in WebKit layout units.
-      const verticalClip =
-        axis === 1 && exactLayoutSize && Number.isInteger(limit * 64)
       return (
-        Number.isInteger(offset * ratio) &&
         Number.isFinite(limit) &&
         limit > 0 &&
         offset < limit &&
         edge > 0 &&
         ((offset >= 0 && edge <= limit) ||
           Number.isInteger(limit * ratio) ||
-          verticalClip)
+          exactClip)
       )
     })
-    if (!aligned) return undefined
+    if (!visible) return undefined
+    if (resolvedPosition) rasterPosition = position.join(' ')
   }
   const deviceWidth = Math.ceil(width * ratio)
   const deviceHeight = Math.ceil(height * ratio)
@@ -589,7 +597,7 @@ export function denseAutoImage(
     deviceHeight <= 2048 &&
     deviceWidth * deviceHeight <= 1024 * 1024
   )
-    return { srcset, downsample }
+    return { srcset, downsample, rasterPosition }
 }
 
 export function canScaleEmbeddedImage(root: HTMLElement) {

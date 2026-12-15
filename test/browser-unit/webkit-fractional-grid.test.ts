@@ -245,11 +245,31 @@ test('dense auto image readback needs aligned geometry and frozen opaque PNG byt
       .replace('2.01x', `${41 / 20.125}x`)
     expect(prepare(fractionalClip).denseImageSmoothingQuality).toBe('high')
     expect(
-      prepare(fractionalClip.replace('width:20.125px', 'width:19.203125px'))
-        .denseSource,
+      prepare(fractionalClip.replace('width:20.125px', 'width:19.1875px'))
+        .denseImageSmoothingQuality,
+    ).toBe('high')
+    const fractionalPosition = fractionalClip
+      .replace('height:3.125px', 'height:3.09375px')
+      .replace('0px -4px', '25% 25%')
+    const positioned = prepare(fractionalPosition)
+    expect(positioned.denseImageSmoothingQuality).toBe('high')
+    expect(decodeURIComponent(positioned.denseSource!)).toContain('-4.25px')
+    expect(decodeURIComponent(positioned.source)).toContain('25% 25%')
+    const positionedBoth = prepare(
+      fractionalPosition.replace('width:20.125px', 'width:18.0625px'),
+    )
+    expect(decodeURIComponent(positionedBoth.denseSource!)).toContain(
+      '-0.515625px -4.25px',
+    )
+    expect(
+      prepare(fractionalClip.replace('0px -4px', '0px 0.515625px'))
+        .denseImageSmoothingQuality,
+    ).toBe('high')
+    expect(
+      prepare(fractionalClip.replace('0px -4px', '0.51171875px -4px')).denseSource,
     ).toBeUndefined()
     expect(
-      prepare(fractionalClip.replace('0px -4px', '25% 25%')).denseSource,
+      prepare(clippedAtOrigin.replace('0px 0px', '0px 0.515625px')).denseSource,
     ).toBeUndefined()
     expect(
       prepare(clippedAtOrigin.replace('height:17.5px', 'height:17.125px'))
