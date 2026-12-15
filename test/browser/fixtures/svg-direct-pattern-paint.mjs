@@ -163,3 +163,102 @@ export async function runDirectPatternPaintCases(api) {
   }
   return results
 }
+
+async function checkHostedPatternPaint(api, mode) {
+  const { readNativeSVGFixturePolicy } = await import('./svg-native-styles.mjs')
+  const { page } = await readNativeSVGFixturePolicy()
+  const asset = '/test/browser/fixtures/svg-relative-paint/assets/sprite.svg'
+  const root = document.createElement('div')
+  root.style.cssText = 'display:block;width:60px;height:20px;background:white'
+  const svg = document.createElementNS(namespace, 'svg')
+  svg.setAttribute('width', '60')
+  svg.setAttribute('height', '20')
+  svg.style.display = 'block'
+  svg.innerHTML =
+    '<use x="0" href="' +
+    asset +
+    '#absolute-self" width="20" height="20"/>' +
+    '<use x="20" href="' +
+    asset +
+    '#inherited-explicit-override" width="20" height="20"/>' +
+    '<use x="40" href="' +
+    asset +
+    '#flat" width="20" height="20"/>'
+  root.append(svg)
+  document.body.append(root)
+
+  const sourceBefore = root.outerHTML
+  const framesBefore = document.getElementsByTagName('iframe').length
+  const requests = []
+  const stop = simulateProbe(mode)
+  const renderer = api.createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    resources: {
+      resolve({ url }) {
+        requests.push(new URL(url).pathname)
+      },
+    },
+  })
+  let capture
+  let differentChannels
+  let dimensions
+  let measured
+  let sourceUnchanged
+  try {
+    const uses = [...svg.querySelectorAll('use')]
+    const deadline = performance.now() + 3000
+    while (uses.some((use) => use.getBBox().width !== 20)) {
+      if (performance.now() >= deadline)
+        throw new Error(
+          'Hosted pattern paint SVG geometry did not become ready',
+        )
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    capture = await renderer.capture(root)
+    const result = await capture.toImageData()
+    dimensions = [result.width, result.height]
+    const fallback = mode === 'missed' && !page
+    const colors = [
+      fallback ? purple : green,
+      fallback ? purple : [255, 0, 0, 255],
+      green,
+    ]
+    differentChannels = result.data.reduce((count, value, index) => {
+      const x = Math.floor(index / 4) % result.width
+      return count + Number(value !== colors[Math.floor(x / 20)][index % 4])
+    }, 0)
+  } finally {
+    measured = stop() > 0
+    capture?.dispose()
+    renderer.dispose()
+    sourceUnchanged = root.outerHTML === sourceBefore
+    root.remove()
+  }
+  return {
+    mode,
+    dimensions,
+    differentChannels,
+    measuredAsExpected: measured === !page,
+    sourceUnchanged,
+    measurementReleased:
+      document.getElementsByTagName('iframe').length === framesBefore,
+    usedRequestedAssetsOnce:
+      requests.filter((url) => url === asset).length === 1 &&
+      requests.filter(
+        (url) => url === '/test/browser/fixtures/svg-relative-paint/sprite.svg',
+      ).length === 1,
+    requests,
+  }
+}
+
+export async function runHostedPatternPaintCases(api) {
+  const results = []
+  const modes = ['missed', 'painted', 'unqualified']
+  for (let i = 0; i < modes.length; i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    results.push(await checkHostedPatternPaint(api, modes[i]))
+  }
+  return results
+}

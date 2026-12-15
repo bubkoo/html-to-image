@@ -1170,13 +1170,11 @@ async function runSVGReferences(state: SVGReferenceState) {
       if (instance) state.activeUses.delete(edgeKey)
     }
   }
-  const directFillFallback = (value: string, paint: SVGPaintInput) => {
+  const patternFillFallback = (value: string, paint: SVGPaintInput) => {
     const { original, scope } = state.read(paint)
     if (
-      scope.external ||
       readDOMProperty(original, 'namespaceURI') !== svgNamespace ||
       readDOMProperty(original, 'localName') !== 'rect' ||
-      !readDOMProperty(original, 'isConnected') ||
       state.options.onClone ||
       state.options.onCloneNode ||
       state.options.style?.fill !== undefined ||
@@ -1188,22 +1186,6 @@ async function runSVGReferences(state: SVGReferenceState) {
       return undefined
     const fill = explicitSVGFill(value)
     if (!fill || fill.url.startsWith('#')) return undefined
-    const document = readDOMProperty(original, 'ownerDocument')
-    const view = readDocumentProperty(document, 'defaultView')
-    const getAnimations = readDOMProperty(original, 'getAnimations')
-    if (
-      !view ||
-      document !== readDOMProperty(state.source, 'ownerDocument') ||
-      document !== state.scopeRoot(scope) ||
-      readDOMMethod(
-        original,
-        'closest',
-      )('defs,symbol,pattern,mask,marker,clipPath') ||
-      typeof getAnimations !== 'function' ||
-      Reflect.apply(getAnimations, original, []).length !== 0 ||
-      readDocumentMethod(document, 'querySelector')(svgMotion)
-    )
-      return undefined
     const style = readDOMProperty(original as SVGRectElement, 'style')
     const authored = explicitSVGFill(
       readDOMMethod(style, 'getPropertyValue')('fill') ||
@@ -1211,18 +1193,73 @@ async function runSVGReferences(state: SVGReferenceState) {
         '',
     )
     if (!authored || authored.url.startsWith('#')) return undefined
-    const computed = explicitSVGFill(
-      readDOMMethod(
-        readDOMMethod(view, 'getComputedStyle')(original),
-        'getPropertyValue',
-      )('fill'),
-    )
-    if (!computed || computed.url.startsWith('#')) return undefined
     try {
       const base = baseFor(original, scope)
       const href = new URL(fill.url, base).href
+      if (new URL(authored.url, base).href !== href) return undefined
+      if (scope.external) {
+        const host = scope.styleHost
+        const native = host && task?.getCloneSource(host)
+        const nativeHref = native && getSVGReference(native)
+        const owner = state.scopeRoot(scope)
+        // On a native <use> instance an absolute paint URL is resolved from
+        // the page, even when it identifies the file that declared the paint.
+        // A fragment-only reference still goes through native SVG scope rules.
+        if (
+          !scope.stylePolicy ||
+          scope.stylePolicy.page ||
+          scope.custom ||
+          !/^https?:/.test(scope.url) ||
+          new URL(scope.url).origin !==
+            new URL(state.sourceScope!.url).origin ||
+          !/^(?:https?:\/\/|\/)/i.test(authored.url) ||
+          !host ||
+          !native ||
+          !nativeHref ||
+          !nativeInstance(host, nativeHref) ||
+          withoutHash(
+            new URL(nativeHref, readDOMProperty(native, 'baseURI')).href,
+          ) !== scope.url ||
+          readDOMMethod(original, 'closest')('pattern,mask,marker,clipPath') ||
+          readDocumentMethod(
+            owner,
+            'querySelector',
+          )(svgMotion + ',style,link') ||
+          copyDOMCollection(readDOMProperty(owner, 'childNodes')).some(
+            (node) =>
+              readDOMProperty(node, 'nodeType') ===
+              Node.PROCESSING_INSTRUCTION_NODE,
+          )
+        )
+          return undefined
+        return fill.fallback
+      }
+      const document = readDOMProperty(original, 'ownerDocument')
+      const view = readDocumentProperty(document, 'defaultView')
+      const getAnimations = readDOMProperty(original, 'getAnimations')
       if (
-        new URL(authored.url, base).href === href &&
+        !view ||
+        !readDOMProperty(original, 'isConnected') ||
+        document !== readDOMProperty(state.source, 'ownerDocument') ||
+        document !== state.scopeRoot(scope) ||
+        readDOMMethod(
+          original,
+          'closest',
+        )('defs,symbol,pattern,mask,marker,clipPath') ||
+        typeof getAnimations !== 'function' ||
+        Reflect.apply(getAnimations, original, []).length !== 0 ||
+        readDocumentMethod(document, 'querySelector')(svgMotion)
+      )
+        return undefined
+      const computed = explicitSVGFill(
+        readDOMMethod(
+          readDOMMethod(view, 'getComputedStyle')(original),
+          'getPropertyValue',
+        )('fill'),
+      )
+      if (
+        computed &&
+        !computed.url.startsWith('#') &&
         new URL(computed.url, base).href === href
       )
         return fill.fallback
@@ -1248,7 +1285,7 @@ async function runSVGReferences(state: SVGReferenceState) {
     state.check()
     try {
       const fallback =
-        property === 'fill' ? directFillFallback(value, paint) : undefined
+        property === 'fill' ? patternFillFallback(value, paint) : undefined
       let frozenFill: string | undefined
       const resolvedValue = state.afterAwait(
         await rewriteSVGStyleURLsAsync(value, async (url) => {

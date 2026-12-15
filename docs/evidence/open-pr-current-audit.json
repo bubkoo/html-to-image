@@ -982,7 +982,8 @@
         585,
         427
       ],
-      "condition": "同源宿主静态图案、同文件嵌套 use 和 Safari 27.2 的合格同源静态跨文件回退已有三引擎和真机证据。资源覆盖与拒绝原因已复验。外部实例的绝对引用和已激活动态绘制仍需要可读取的源实例状态。",
+      "condition": "静态同文件继承、同源跨文件回退和宿主图案已有真机证据。关闭外部图案能力的 WebKit 上，合格 HTTP(S) use 的显式绝对 pattern 已逐像素对齐，待最终构建的 iPhone 重验。带样式表或动态实例的绘制仍需可读取的源实例状态。",
+      "staticExternalAbsolutePattern": "docs/evidence/pr585-absolute-use-279aa07-raw.tar.gz",
       "scopedStaticCrossFilePaint": "docs/evidence/pr427-cross-file-paint-fee9924-raw.tar.gz",
       "nativeCrossFileTransport": "docs/evidence/pr427-cross-file-transport-c43cdc2-raw.tar.gz",
       "sameFileNestedUseContexts": "docs/evidence/pr427-nested-contexts-3d58166-raw.tar.gz",
@@ -1019,7 +1020,8 @@
         345,
         81
       ],
-      "condition": "公开几何已预测 11 组 Chromium 原生外框。纯色轨道和显式最小长度的圆弧合成归零，阴影控制仍差 51 个通道。自动最小长度在公开输入相同时仍变化，视口配对和 Mac WebKit 活动滑块仍需原生信号。",
+      "condition": "公开几何已预测 11 组 Chromium 原生外框，显式最小长度和圆弧遮罩与原生零差。阴影差异已定位为轨道图像阶段的 6 个通道及滑块合成的 45 个通道。自动最小长度、视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
+      "nativeShadowLayers": "docs/evidence/pr345-paint-layers-c533f2d-raw.tar.gz",
       "publicThumbGeometryAndComposition": "docs/evidence/pr345-public-thumb-f3363b4-raw.tar.gz",
       "roundedScrollbarPrimitives": "docs/evidence/pr345-rounded-primitives-423da13-raw.tar.gz",
       "chromiumRoundedImageReadback": "docs/evidence/pr345-rounded-image-api-a85766a.json",

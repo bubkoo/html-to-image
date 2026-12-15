@@ -2352,6 +2352,39 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 
+  test(`built ${format} uses the qualified native paint fallback on hosted static absolute patterns`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const rows = await page.evaluate(async (format) => {
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/svg-direct-pattern-paint.mjs'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.runHostedPatternPaintCases(api)
+    }, format)
+    expect(rows).toHaveLength(3)
+    rows.forEach((result: object) => {
+      expect(result, JSON.stringify(result)).toMatchObject({
+        dimensions: [60, 20],
+        differentChannels: 0,
+        measuredAsExpected: true,
+        sourceUnchanged: true,
+        measurementReleased: true,
+        usedRequestedAssetsOnce: true,
+      })
+    })
+  })
+
   test(`built ${format} parent API preserves the source SVG paint base`, async ({
     page,
   }, testInfo) => {
