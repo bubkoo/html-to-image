@@ -2259,6 +2259,43 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format} keeps direct SVG pattern fallback and resource contracts`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const rows = await page.evaluate(async (format) => {
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/svg-direct-pattern-paint.mjs'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.runDirectPatternPaintCases(api)
+    }, format)
+    expect(rows).toHaveLength(7)
+    rows.forEach((result: { option?: string; rejection?: boolean }) => {
+      const label = JSON.stringify(result)
+      expect(result, label).toMatchObject({
+        sourceUnchanged: true,
+        measurementReleased: true,
+        usedRequestedAssetOnce: true,
+        measured: !result.option,
+      })
+      if (result.option === 'reject') expect(result.rejection, label).toBe(true)
+      else
+        expect(result, label).toMatchObject({
+          dimensions: [60, 20],
+          differentChannels: 0,
+        })
+    })
+  })
+
   test(`built ${format} parent API preserves the source SVG paint base`, async ({
     page,
   }, testInfo) => {

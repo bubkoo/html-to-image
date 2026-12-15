@@ -28,6 +28,10 @@ import {
 } from './svg-style-scope.js'
 import { detectStylesheetPaint } from './svg-stylesheet-paint.js'
 import {
+  detectDirectSVGPatternPaint,
+  explicitSVGFill,
+} from './svg-pattern-paint.js'
+import {
   detectExternalConstantFillSet,
   hasExternalConstantFillSet,
   safeConstantFillDependency,
@@ -80,6 +84,8 @@ const paintProperties = [
   '-webkit-mask-image',
 ]
 const paintPropertySet = new Set(paintProperties)
+const svgMotion =
+  'animate,animateColor,animateMotion,animateTransform,set,discard'
 const definitionLinks = new Set([
   'use',
   'linearGradient',
@@ -162,6 +168,7 @@ class SVGReferenceState {
   stylePolicy?: Promise<SVGStylePolicy | undefined>
   fragmentDecoding?: Promise<SVGFragmentDecoding>
   stylesheetPaintPolicy?: Promise<boolean | undefined>
+  directPatternPaint?: Promise<boolean | undefined>
   externalSetPaint?: Promise<SVGPatternSetPolicy | undefined>
   styledScopes = new Map<string, Scope>()
   fragmentRoots = new WeakMap<Node, number>()
@@ -252,6 +259,7 @@ class SVGReferenceState {
     this.stylePolicy = undefined
     this.fragmentDecoding = undefined
     this.stylesheetPaintPolicy = undefined
+    this.directPatternPaint = undefined
     this.externalSetPaint = undefined
     this.pageStyles = undefined
     return this.cleanupFailure
@@ -455,6 +463,28 @@ async function runSVGReferences(state: SVGReferenceState) {
       return undefined
     })
     return state.stylesheetPaintPolicy
+  }
+  const nativeDirectPatternPaint = () => {
+    state.check()
+    state.directPatternPaint ??= (async () => {
+      const probe = createSVGStyleEnvironment(
+        readDOMProperty(state.source, 'ownerDocument'),
+        task?.context.signal,
+        false,
+      )
+      try {
+        const document = state.afterAwait(await probe.getDocument(true))
+        return state.afterAwait(
+          await detectDirectSVGPatternPaint(document, () => state.check()),
+        )
+      } finally {
+        probe.dispose()
+      }
+    })().catch(() => {
+      state.check()
+      return undefined
+    })
+    return state.directPatternPaint
   }
   const withoutHash = (value: string) => {
     state.check()
@@ -926,7 +956,10 @@ async function runSVGReferences(state: SVGReferenceState) {
     )
     return state.afterAwait(await state.fragmentDecoding)[kind]
   }
-  const localReference = async (id: string, kind: keyof SVGFragmentDecoding) => {
+  const localReference = async (
+    id: string,
+    kind: keyof SVGFragmentDecoding,
+  ) => {
     const escaped = encodeURIComponent(id)
     if (escaped === id) return '#' + escaped
     return '#' + encodeLocalSVGFragment(id, escaped, await fragmentMode(kind))
@@ -936,6 +969,7 @@ async function runSVGReferences(state: SVGReferenceState) {
     original: Element,
     scope: Scope,
     link?: Element,
+    directFill = false,
   ) => {
     state.check()
     if (!value.trim()) return value
@@ -975,8 +1009,7 @@ async function runSVGReferences(state: SVGReferenceState) {
       return value
     }
     if (id === undefined) return value
-    if (!target.hash && !instance)
-      return scope.external ? target.href : value
+    if (!target.hash && !instance) return scope.external ? target.href : value
     target.hash = ''
     const local = value.startsWith('#') || target.href === scope.url
     const edgeKey = JSON.stringify([target.href, id])
@@ -1064,6 +1097,19 @@ async function runSVGReferences(state: SVGReferenceState) {
       // A previous iframe pass may already have localized this reference.
       return value
     }
+    if (
+      directFill &&
+      owner.external &&
+      !owner.custom &&
+      owner.url === target.href &&
+      target.protocol === 'http:' &&
+      target.origin === new URL(scope.url).origin &&
+      readDOMProperty(definition, 'localName') === 'pattern' &&
+      !getSVGReference(definition) &&
+      !readDocumentMethod(state.scopeRoot(owner), 'querySelector')(svgMotion) &&
+      state.afterAwait(await nativeDirectPatternPaint()) === false
+    )
+      return ''
     // Context-specific copies still share a reserved identity on a cyclic path.
     if (instance) state.activeUses.set(edgeKey, definition)
     try {
@@ -1072,6 +1118,67 @@ async function runSVGReferences(state: SVGReferenceState) {
     } finally {
       if (instance) state.activeUses.delete(edgeKey)
     }
+  }
+  const directFillFallback = (value: string, paint: SVGPaintInput) => {
+    const { original, scope } = state.read(paint)
+    if (
+      scope.external ||
+      readDOMProperty(original, 'namespaceURI') !== svgNamespace ||
+      readDOMProperty(original, 'localName') !== 'rect' ||
+      !readDOMProperty(original, 'isConnected') ||
+      state.options.onClone ||
+      state.options.onCloneNode ||
+      state.options.style?.fill !== undefined ||
+      state.options.fetchRequestInit ||
+      state.options.cacheBust ||
+      state.options.includeQueryParams === false ||
+      state.options.plugins?.some(({ transformClone }) => transformClone)
+    )
+      return undefined
+    const fill = explicitSVGFill(value)
+    if (!fill || fill.url.startsWith('#')) return undefined
+    const document = readDOMProperty(original, 'ownerDocument')
+    const view = readDocumentProperty(document, 'defaultView')
+    const getAnimations = readDOMProperty(original, 'getAnimations')
+    if (
+      !view ||
+      document !== readDOMProperty(state.source, 'ownerDocument') ||
+      document !== state.scopeRoot(scope) ||
+      readDOMMethod(
+        original,
+        'closest',
+      )('defs,symbol,pattern,mask,marker,clipPath') ||
+      typeof getAnimations !== 'function' ||
+      Reflect.apply(getAnimations, original, []).length !== 0 ||
+      readDocumentMethod(document, 'querySelector')(svgMotion)
+    )
+      return undefined
+    const style = readDOMProperty(original as SVGRectElement, 'style')
+    const authored = explicitSVGFill(
+      readDOMMethod(style, 'getPropertyValue')('fill') ||
+        readDOMMethod(original, 'getAttribute')('fill') ||
+        '',
+    )
+    if (!authored || authored.url.startsWith('#')) return undefined
+    const computed = explicitSVGFill(
+      readDOMMethod(
+        readDOMMethod(view, 'getComputedStyle')(original),
+        'getPropertyValue',
+      )('fill'),
+    )
+    if (!computed || computed.url.startsWith('#')) return undefined
+    try {
+      const base = baseFor(original, scope)
+      const href = new URL(fill.url, base).href
+      if (
+        new URL(authored.url, base).href === href &&
+        new URL(computed.url, base).href === href
+      )
+        return fill.fallback
+    } catch {
+      // The ordinary reference path handles unresolvable paint URLs.
+    }
+    return undefined
   }
   function paintValue(
     value: string,
@@ -1089,7 +1196,10 @@ async function runSVGReferences(state: SVGReferenceState) {
   ) {
     state.check()
     try {
-      return state.afterAwait(
+      const fallback =
+        property === 'fill' ? directFillFallback(value, paint) : undefined
+      let frozenFill: string | undefined
+      const resolvedValue = state.afterAwait(
         await rewriteSVGStyleURLsAsync(value, async (url) => {
           state.check()
           let resolved = url
@@ -1110,12 +1220,16 @@ async function runSVGReferences(state: SVGReferenceState) {
                   ? state.read(paint).scope.fragmentScope ||
                       state.read(paint).scope
                   : state.read(paint).scope,
+                undefined,
+                fallback !== undefined,
               ),
             )
+            if (resolved === '') frozenFill = fallback
           }
           return resolved === url ? undefined : resolved
         }),
       )
+      return frozenFill ?? resolvedValue
     } finally {
       state.release(paint)
     }
@@ -1134,14 +1248,7 @@ async function runSVGReferences(state: SVGReferenceState) {
       if (href && definitionLinks.has(readDOMProperty(node, 'localName')))
         setSVGReference(
           node,
-          state.afterAwait(
-            await reference(
-              href,
-              original,
-              scope,
-              node,
-            ),
-          ),
+          state.afterAwait(await reference(href, original, scope, node)),
         )
       else if (
         href &&

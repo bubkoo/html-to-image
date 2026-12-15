@@ -10,6 +10,21 @@ export function svgPaintURLTokenServer(request, response) {
   )
     return false
   const variant = url.searchParams.get('variant')
+  if (variant === 'direct-pattern') {
+    const color =
+      request.headers['x-html-to-image-test'] === 'direct-pattern'
+        ? 'magenta'
+        : 'green'
+    response
+      .writeHead(200, {
+        'Content-Type': 'image/svg+xml',
+        'Cache-Control': 'no-store',
+      })
+      .end(
+        `<svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paint" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="${color}"/></pattern></defs></svg>`,
+      )
+    return true
+  }
   if (variant === 'fragment-bytes') {
     response
       .writeHead(200, {
