@@ -530,6 +530,7 @@ export function prepareRasterSnapshot(
   let denseCrop: EmbeddedImagePhase | undefined
   let appliedVideoViewport: typeof videoViewport
   let normalizeRaster = false
+  let videoReadback = false
   const serialize = (svg: Element) =>
     source.slice(0, source.indexOf(',') + 1) +
     encodeURIComponent(new XMLSerializer().serializeToString(svg))
@@ -769,9 +770,9 @@ export function prepareRasterSnapshot(
   }
   if (
     svg &&
-    videoRaster?.nativeCrop &&
-    nativeRatio === 1 &&
-    pixelRatio === 1 &&
+    (videoRaster?.nativeCrop || videoRaster?.intrinsicReadback) &&
+    pixelRatio === nativeRatio &&
+    pixelRatio === (videoRaster.intrinsicReadback ? 3 : 1) &&
     sameDimensions &&
     !normalizeRaster &&
     !fillScaledViewport &&
@@ -783,11 +784,18 @@ export function prepareRasterSnapshot(
     if (
       contents &&
       videoFrame &&
-      canReframeVideoSnapshot(contents.root, videoFrame)
+      canReframeVideoSnapshot(
+        contents.root,
+        videoFrame,
+        videoRaster.intrinsicReadback,
+      )
     ) {
       videoFrame.setAttribute('src', videoRaster.bitmap)
-      videoFrame.style.setProperty('object-fit', 'fill')
-      videoFrame.style.setProperty('object-position', '50% 50%')
+      if (!videoRaster.intrinsicReadback) {
+        videoFrame.style.setProperty('object-fit', 'fill')
+        videoFrame.style.setProperty('object-position', '50% 50%')
+      }
+      videoReadback = !!videoRaster.intrinsicReadback
       normalizeRaster = true
     }
   }
@@ -814,6 +822,7 @@ export function prepareRasterSnapshot(
   if (svg && normalizeRaster) {
     try {
       rasterSource = serialize(svg)
+      if (videoReadback) readFrequently = true
     } catch {
       // Keep the saved SVG if private raster preparation fails.
       appliedVideoViewport = undefined

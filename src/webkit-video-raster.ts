@@ -30,6 +30,7 @@ export interface VideoRaster {
   geometry: readonly string[]
   phase?: EmbeddedImagePhase
   nativeCrop?: true
+  intrinsicReadback?: true
 }
 
 interface VideoRasterCapture {
@@ -52,10 +53,7 @@ export function selectVideoRaster(
 ) {
   if (
     nativeRatio !== pixelRatio ||
-    (pixelRatio !== 1 && pixelRatio !== density) ||
     !supportedSafari272() ||
-    !navigator.platform.startsWith('Mac') ||
-    CSS.supports('-webkit-touch-callout', 'none') ||
     ![width, height].every(Number.isInteger) ||
     width * pixelRatio > 2048 ||
     height * pixelRatio > 2048 ||
@@ -68,6 +66,15 @@ export function selectVideoRaster(
     options.onCloneNode ||
     options.plugins?.some(({ transformClone }) => transformClone) ||
     Object.keys(options.style || {}).length
+  )
+    return
+  const touchCallout = CSS.supports('-webkit-touch-callout', 'none')
+  if (
+    pixelRatio === 3
+      ? !touchCallout || navigator.platform !== 'iPhone'
+      : (pixelRatio !== 1 && pixelRatio !== density) ||
+        !navigator.platform.startsWith('Mac') ||
+        touchCallout
   )
     return
   const video = readDOMProperty(root, 'firstElementChild')
@@ -105,7 +112,7 @@ function videoRootPhase(
     options.plugins?.length ||
     (video && document.visibilityState !== 'visible') ||
     nodeRoot(root) !== document ||
-    window !== window.top ||
+    window !== readDOMProperty(window, 'top') ||
     window.scrollX !== 0 ||
     window.scrollY !== 0 ||
     !viewport ||
@@ -167,7 +174,7 @@ function videoRootPhase(
 export function freezeVideoRaster(
   video: HTMLVideoElement,
   options: Options,
-  encodeFrame: (frame: CanvasImageSource) => string,
+  encodeFrame: (frame: CanvasImageSource, readFrequently?: boolean) => string,
 ) {
   const candidate = candidates.get(options)
   if (!candidate?.target.has(video)) return
@@ -198,9 +205,59 @@ export function freezeVideoRaster(
     const intrinsicWidth = readDOMProperty(video, 'videoWidth')
     const intrinsicHeight = readDOMProperty(video, 'videoHeight')
     if (!intrinsicWidth || !intrinsicHeight) return
+    if (
+      pixelRatio !== density &&
+      (media ||
+        !readDOMProperty(video, 'currentSrc') ||
+        readDOMProperty(video, 'textTracks').length)
+    )
+      return
     const style = readDOMMethod(window, 'getComputedStyle')(video)
     const value = readDOMMethod(style, 'getPropertyValue')
     const geometry = properties.map(value)
+    if (pixelRatio === 3) {
+      const root = readDOMProperty(video, 'parentElement')
+      const position = value('position')
+      if (
+        !root ||
+        value('display') !== 'block' ||
+        !['static', 'absolute'].includes(position) ||
+        (position === 'absolute' && readDOMProperty(video, 'offsetParent') !== root) ||
+        !ordinaryVideoPaint(value) ||
+        intrinsicWidth > 2048 ||
+        intrinsicHeight > 2048 ||
+        intrinsicWidth * intrinsicHeight > 1024 * 1024
+      )
+        return
+      const rect = readDOMMethod(video, 'getBoundingClientRect')()
+      const viewport = readDOMMethod(root, 'getBoundingClientRect')()
+      if (
+        ![
+          viewport.left,
+          viewport.top,
+          viewport.right,
+          viewport.bottom,
+          rect.left,
+          rect.top,
+          rect.right,
+          rect.bottom,
+        ].every(Number.isInteger) ||
+        rect.width <= 0 ||
+        rect.height <= 0 ||
+        rect.left < viewport.left ||
+        rect.top < viewport.top ||
+        rect.right > viewport.right ||
+        rect.bottom > viewport.bottom ||
+        !videoRootPhase(root, viewport, options, video)
+      )
+        return
+      // Retain the intrinsic frame and let SVG paint the author's media box.
+      const bitmap = encodeFrame(video, true)
+      if (!bitmap.startsWith('data:image/png;')) return
+      const source = encodeFrame(video)
+      candidate.raster = { source, bitmap, geometry, intrinsicReadback: true }
+      return source
+    }
     const [cssWidth, cssHeight, cssX, cssY, fit, position] = geometry
     const axes = [cssWidth, cssHeight, cssX, cssY]
     const alignment = percentages.exec(position)
@@ -246,10 +303,7 @@ export function freezeVideoRaster(
 
     if (
       nativeCrop &&
-      (media ||
-        !readDOMProperty(video, 'currentSrc') ||
-        readDOMProperty(video, 'textTracks').length ||
-        ![
+      (![
           viewport.left,
           viewport.top,
           viewport.width,

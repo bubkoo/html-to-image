@@ -141,12 +141,14 @@ function hasStableRasterGeometry(
   requireFractionalGeometry: boolean,
   videoFrame?: HTMLImageElement,
   allowRoundedVideo = false,
+  allowStaticRoot = false,
 ) {
   const rootImage = root.localName === 'img'
   if (
     !rulesSafe ||
     (!rootImage &&
       root.style.position !== 'absolute' &&
+      !(allowStaticRoot && root.style.position === 'static') &&
       !((transparent || videoFrame) && root.style.position === 'relative'))
   )
     return false
@@ -348,8 +350,17 @@ export function canScaleSnapshot(
 export function canReframeVideoSnapshot(
   root: HTMLElement,
   videoFrame: HTMLImageElement,
+  allowStaticRoot = false,
 ) {
-  return hasStableRasterGeometry(root, true, true, false, videoFrame, true)
+  return hasStableRasterGeometry(
+    root,
+    true,
+    true,
+    false,
+    videoFrame,
+    true,
+    allowStaticRoot,
+  )
 }
 
 function stillPng(encoded: string, color?: 'alpha' | 'opaque') {

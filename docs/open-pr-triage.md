@@ -1,5 +1,11 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 iPhone 暂停视频原生像素复验
+
+当前仍有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #451 的 iPhone Safari 27.2 DPR3 在合格暂停 URL 视频中使用原尺寸私有帧和只读栅格。两段真实视频的 12 个整数盒对照覆盖缩放、裁切、圆角和普通流，旧 ESM／UMD 各有 6,835,160 个差异通道。新版 ESM／UMD 的 PNG、Canvas 和 ImageData 各自归零。公开 SVG 逐字节相同，四个分数元素盒对照保持原结果。真实 iPhone 的外部 SVG 绝对图案也已用同一最终构建复验。[构建、真机截图和复跑回执](evidence/pr451-iphone-readback-b116cb8-raw.tar.gz)
+
 ## 2026-12-15 外部图案和滚动条合成复验
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

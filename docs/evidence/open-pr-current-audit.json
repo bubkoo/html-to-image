@@ -1109,7 +1109,8 @@
       "prs": [
         451
       ],
-      "condition": "真实 iPhone 已验收无海报纯音频 URL。Mac WebKit DPR1 的方角整数盒已逐通道对齐原生缩放、分数定位和越界裁切。圆角、分数元素盒与真机彩色帧仍需等价合成，海报仍需要可读的原生可见状态。",
+      "condition": "真实 iPhone 已验收无海报纯音频 URL，并补齐 Safari 27.2 DPR3 整数元素盒的缩放、裁切、圆角和普通流彩色帧。Mac WebKit DPR1 方角整数盒也已对齐。分数元素盒、其他合成和播放状态仍需独立证据，海报需要可读的原生可见状态。",
+      "iphoneDpr3IntrinsicReadback": "docs/evidence/pr451-iphone-readback-b116cb8-raw.tar.gz",
       "nativeDpr1VideoFit": "docs/evidence/pr451-video-fit-ebd46d0-raw.tar.gz",
       "nativeIntegerCrop": "docs/evidence/pr451-native-integer-crop-c43cdc2-raw.tar.gz",
       "sameFrameCanvasReadback": "docs/evidence/pr451-frame-copy-f3363b4-raw.tar.gz",

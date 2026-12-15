@@ -102,9 +102,13 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
         !readDOMProperty(video, 'paused') ||
         readDOMProperty(readDOMProperty(video, 'played'), 'length') > 0))
   ) {
-    const encodeFrame = (frame: CanvasImageSource) => {
+    const encodeFrame = (frame: CanvasImageSource, readFrequently = false) => {
       const canvas = readDocumentMethod(document, 'createElement')('canvas')
-      const ctx = readDOMMethod(canvas, 'getContext')('2d')
+      const context = readDOMMethod(canvas, 'getContext')
+      const ctx = readFrequently
+        ? context('2d', { willReadFrequently: true })
+        : context('2d')
+      if (readFrequently && !ctx) return ''
       writeDOMProperty(canvas, 'width', width)
       writeDOMProperty(canvas, 'height', height)
       ctx?.drawImage(frame, 0, 0, width, height)
