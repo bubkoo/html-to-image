@@ -229,19 +229,47 @@ export function sourceWebKitSVGShapeGrid(
             readDOMProperty(svg, 'viewBox'),
             'baseVal',
           )
+          const widthScale = rect.width / viewBox.width
+          const heightScale = rect.height / viewBox.height
+          const aspect =
+            widthScale !== heightScale
+              ? readDOMProperty(
+                  readDOMProperty(svg, 'preserveAspectRatio'),
+                  'baseVal',
+                )
+              : undefined
+          const centeredMeet =
+            aspect &&
+            readDOMProperty(aspect, 'align') ===
+              SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMID &&
+            readDOMProperty(aspect, 'meetOrSlice') ===
+              SVGPreserveAspectRatio.SVG_MEETORSLICE_MEET
+          const scaleX = centeredMeet
+            ? Math.min(widthScale, heightScale)
+            : widthScale
+          const scaleY = centeredMeet ? scaleX : heightScale
+          // Resolve the unused extent in viewBox units before applying scale.
+          const centerX =
+            centeredMeet && heightScale < widthScale
+              ? (rect.width / scaleX - viewBox.width) / 2
+              : 0
+          const centerY =
+            centeredMeet && widthScale < heightScale
+              ? (rect.height / scaleY - viewBox.height) / 2
+              : 0
           // Retain only the measured mapping specified by the authored viewBox.
           if (
             !(viewBox.width > 0 && viewBox.height > 0) ||
             ![viewBox.x, viewBox.y, viewBox.width, viewBox.height].every(
               onLayoutGrid,
             ) ||
-            matrix.a !== rect.width / viewBox.width ||
-            matrix.d !== rect.height / viewBox.height ||
-            matrix.e !== rect.left - viewBox.x * matrix.a ||
-            matrix.f !== rect.top - viewBox.y * matrix.d
+            matrix.a !== scaleX ||
+            matrix.d !== scaleY ||
+            matrix.e !== rect.left + (centerX - viewBox.x) * scaleX ||
+            matrix.f !== rect.top + (centerY - viewBox.y) * scaleY
           )
             return false
-          if (scaled) {
+          if (scaled || centeredMeet) {
             const style = readDOMMethod(window, 'getComputedStyle')(svg)
             if (
               readDOMMethod(svg, 'hasAttribute')('transform') ||
