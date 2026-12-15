@@ -1,0 +1,1005 @@
+{
+  "source": "7d5dc9723ec86ae73513ad30d63427db21d9fa23",
+  "device": {
+    "browser": "27.2",
+    "iOS": "27.2.1",
+    "simulator": false
+  },
+  "setup": {
+    "dpr": 3,
+    "size": 1128375,
+    "width": 402,
+    "visible": "visible"
+  },
+  "artifact": {
+    "umdSHA256": "3997a850f58579d209a28f83f556325cfe4f030c2539138769b2e338574a4570",
+    "beforeSHA256": "a26b2e487da2ce7aa218ea0115c2764242b9e9e3862057dfb36a64e13844a59a",
+    "clipSHA256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451"
+  },
+  "ratio": "WebDriver element screenshot at the reported natural pixel ratio",
+  "rows": [
+    {
+      "name": "contain",
+      "source": {
+        "intrinsic": [
+          960,
+          540
+        ],
+        "paused": true,
+        "time": 0,
+        "ready": 2
+      },
+      "nativeStable": true,
+      "compared": {
+        "ESM": {
+          "dimensions": [
+            720,
+            480
+          ],
+          "nativeDimensions": [
+            720,
+            480
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                0,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                0,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                215,
+                118,
+                118,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                209,
+                107,
+                107,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                0,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                0,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                137,
+                109,
+                35,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                126,
+                99,
+                32,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 852961
+        },
+        "UMD": {
+          "dimensions": [
+            720,
+            480
+          ],
+          "nativeDimensions": [
+            720,
+            480
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                0,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                0,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                215,
+                118,
+                118,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                209,
+                107,
+                107,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                0,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                0,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                137,
+                109,
+                35,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                126,
+                99,
+                32,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 852961
+        }
+      }
+    },
+    {
+      "name": "aligned-square",
+      "source": {
+        "intrinsic": [
+          960,
+          540
+        ],
+        "paused": true,
+        "time": 0,
+        "ready": 2
+      },
+      "nativeStable": true,
+      "compared": {
+        "ESM": {
+          "dimensions": [
+            720,
+            510
+          ],
+          "nativeDimensions": [
+            720,
+            510
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                105,
+                111,
+                21,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                95,
+                102,
+                23,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 177437
+        },
+        "UMD": {
+          "dimensions": [
+            720,
+            510
+          ],
+          "nativeDimensions": [
+            720,
+            510
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                105,
+                111,
+                21,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                95,
+                102,
+                23,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 177437
+        }
+      }
+    },
+    {
+      "name": "aligned-radius",
+      "source": {
+        "intrinsic": [
+          960,
+          540
+        ],
+        "paused": true,
+        "time": 0,
+        "ready": 4
+      },
+      "nativeStable": true,
+      "compared": {
+        "ESM": {
+          "dimensions": [
+            720,
+            510
+          ],
+          "nativeDimensions": [
+            720,
+            510
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                105,
+                112,
+                21,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                95,
+                102,
+                23,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 173580
+        },
+        "UMD": {
+          "dimensions": [
+            720,
+            510
+          ],
+          "nativeDimensions": [
+            720,
+            510
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                105,
+                112,
+                21,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                95,
+                102,
+                23,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 173580
+        }
+      }
+    },
+    {
+      "name": "fractional-square",
+      "source": {
+        "intrinsic": [
+          960,
+          540
+        ],
+        "paused": true,
+        "time": 0,
+        "ready": 2
+      },
+      "nativeStable": true,
+      "compared": {
+        "ESM": {
+          "dimensions": [
+            720,
+            510
+          ],
+          "nativeDimensions": [
+            720,
+            510
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                86,
+                86,
+                15,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                71,
+                75,
+                19,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 177246
+        },
+        "UMD": {
+          "dimensions": [
+            720,
+            510
+          ],
+          "nativeDimensions": [
+            720,
+            510
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                86,
+                86,
+                15,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                71,
+                75,
+                19,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 177246
+        }
+      }
+    },
+    {
+      "name": "fractional-radius",
+      "source": {
+        "intrinsic": [
+          960,
+          540
+        ],
+        "paused": true,
+        "time": 0,
+        "ready": 2
+      },
+      "nativeStable": true,
+      "compared": {
+        "ESM": {
+          "dimensions": [
+            720,
+            510
+          ],
+          "nativeDimensions": [
+            720,
+            510
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                86,
+                86,
+                15,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                71,
+                75,
+                19,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 173390
+        },
+        "UMD": {
+          "dimensions": [
+            720,
+            510
+          ],
+          "nativeDimensions": [
+            720,
+            510
+          ],
+          "sampled": [
+            {
+              "y": 3,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 80,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 156,
+              "native": [
+                255,
+                255,
+                255,
+                255
+              ],
+              "x": 120,
+              "capture": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            {
+              "y": 40,
+              "native": [
+                86,
+                86,
+                15,
+                255
+              ],
+              "x": 67,
+              "capture": [
+                71,
+                75,
+                19,
+                255
+              ]
+            }
+          ],
+          "baselineDifferentChannels": 0,
+          "screenshotPixelRatio": 3,
+          "rootUnchanged": true,
+          "nativeDifferentChannels": 173390
+        }
+      }
+    }
+  ],
+  "history": [
+    {
+      "name": "never-played",
+      "state": {
+        "paused": true,
+        "videoWidth": 0,
+        "currentTime": 0,
+        "played": 0,
+        "selected": "/test/browser/fixtures/video-pending.mp4",
+        "seeking": false,
+        "frameSample": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "networkState": 2,
+        "readyState": 0,
+        "videoHeight": 0,
+        "markupSHA256": "e88c346d45531f5fa210418510add16d9458fc7d9b0894836ee76fcde7d2ebc0"
+      },
+      "afterState": {
+        "paused": true,
+        "videoWidth": 0,
+        "currentTime": 0,
+        "played": 0,
+        "selected": "/test/browser/fixtures/video-pending.mp4",
+        "seeking": false,
+        "frameSample": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "networkState": 2,
+        "readyState": 0,
+        "videoHeight": 0,
+        "markupSHA256": "e88c346d45531f5fa210418510add16d9458fc7d9b0894836ee76fcde7d2ebc0"
+      },
+      "nativeUnchanged": true,
+      "nativePNG": "81de8036062c4e0a3e265c9f934e922dacd59cc8fd7f2c31b4841bfdfdfecf3e",
+      "result": {
+        "error": "Error: Image could not be loaded",
+        "baselineError": "Error: Image could not be loaded",
+        "native": [
+          255,
+          255,
+          0,
+          255
+        ]
+      }
+    },
+    {
+      "name": "play-then-pause",
+      "state": {
+        "paused": true,
+        "videoWidth": 0,
+        "currentTime": 0,
+        "played": 0,
+        "selected": "/test/browser/fixtures/video-pending.mp4",
+        "seeking": false,
+        "frameSample": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "networkState": 2,
+        "readyState": 0,
+        "videoHeight": 0,
+        "markupSHA256": "e88c346d45531f5fa210418510add16d9458fc7d9b0894836ee76fcde7d2ebc0"
+      },
+      "afterState": {
+        "paused": true,
+        "videoWidth": 0,
+        "currentTime": 0,
+        "played": 0,
+        "selected": "/test/browser/fixtures/video-pending.mp4",
+        "seeking": false,
+        "frameSample": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "networkState": 2,
+        "readyState": 0,
+        "videoHeight": 0,
+        "markupSHA256": "e88c346d45531f5fa210418510add16d9458fc7d9b0894836ee76fcde7d2ebc0"
+      },
+      "nativeUnchanged": true,
+      "nativePNG": "13972c57e683eda3e8103b213cb101be70e586747f4878ff64ea61806557241f",
+      "result": {
+        "error": "Error: Image could not be loaded",
+        "baselineError": "Error: Image could not be loaded",
+        "native": [
+          37,
+          141,
+          213,
+          255
+        ]
+      }
+    }
+  ],
+  "rawSHA256": "89ac712534775d06a8da1297fcb82214ac0739eccc39272e012ebd9685d4b8eb",
+  "baselineCommit": "98d24f8f90dc0da2cba189391519aade0823d223",
+  "historyComparator": "One original video element and one selected HTTP URL. The playback history changed with synchronous play and pause after the first native screenshot and library attempt. The payload is held, the video never received dimensions or frame bytes, and each native screenshot pair is stable.",
+  "captureErrorSource": "The affected currentSrc path encodes a 0×0 canvas and passes its data:, URL to the image loader. This pair does not identify which poster was visible."
+}

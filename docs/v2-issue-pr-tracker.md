@@ -2,13 +2,14 @@
 
 ## 2026-12-15 原生状态复验
 
+- #451 在真实 iPhone 上复验彩色 `contain`、对齐方角和圆角、分数起点方角和圆角。`7d5dc97` 的 ESM／UMD 十项输出均与 `98d24f8` 逐通道相同，原生截图稳定。边缘和帧采样仍与原生存在差异。另一组带海报的同一 HTTP 视频在 `currentSrc` 已选、`readyState=0`、宽高为零时，两次导出都报图片加载失败。原生首帧未到，画面从黄色海报切到背景。两次公开状态和 Canvas 读数相同。[真机像素和异常对照](evidence/pr451-iphone-native-video-7d5dc97.json)
 - #585／#427 的 `76d2cfa` 依据浏览器实际能力导出宿主静态矩形上带明确回退值的同源 HTTP `fill`。真实 iPhone 恢复原生紫色，1,200 个通道差异归零。自定义 Blob 输出及 resolver 原始异常原因均保持一致。三桌面引擎真实 HTTP 正负对照零差。外部 `<use>` 的绝对引用仍有 1,200 个通道差异，独立 HTTP 和 Blob 载体仍缺等效的资源身份和源实例绘制状态。[三引擎与物理设备对照](evidence/pr585-direct-pattern-paint-3997a85.json)
 - #659 的真机 ESM／UMD 各六项均与 `98d24f8` 输出逐通道相同。八项与对应的原生参考零差。两种 SVG 内写法在两种构建包均保留 `24px / 16px`，每项仍有 31,976 个通道的既有参考差异。树外 fixed 同值回调的独立边界见下文。[真机配对回执](evidence/root659-iphone-insets-3997a85.json)
 - #504 复现 `sizes=auto` 与 `object-fit:none` 的 HTTP 选图差异。同 URL 响应换色后，原页面及解码位图保留旧图，导出仍取备用图。只改 APNG 首帧 alpha 会使现有固有尺寸探针失效，同时原生和当前位图不变。同一 renderer 两次默认捕获复验了 HTTP 重取。无需显式策略，原页保持旧图时，导出仍可使用更新的 HTTP 响应。[真实 HTTP 请求与像素回执](evidence/pr504-http-auto-none-formats-98d24f8-raw.tar.gz)
 - #473 的 Chromium／WebKit 进程对照中，固定 256×512 分片在三档源高共 36 次逐通道吻合。显式绘制整图 Canvas 的正控随尺寸抬升进程最高水位。进程指标无法归因到单张中间位图，复杂 DOM 接缝仍有独立反例。[两引擎回执与复跑材料](evidence/pr473-process-peaks-4f00455-raw.tar.gz)
 - #504 的 `98d24f8` 与 `4f00455` 在真实 iPhone Safari 27.2 上复验了四组 `scale-down` 和四组 `none`。八组选择结果与像素一致，其中宽版 `scale-down` 也与直接 `src` 控制一致。[真机原始回执](evidence/pr504-auto-none-ios-98d24f8.json)
 - #585／#427 的修复前真机构建在九格 HTTP 对照中有六项差异。普通相对引用和两种动画夹具的现有状态由紫色导出为红色，绝对引用及宿主直接引用由紫色导出为绿色。两版导出字节一致。HTTP 和 Blob 的同资源正控均加载，iPhone 上两种外部填充均未上色，Mac WebKit 均显示绿色。[真机与桌面能力对照](evidence/pr585-iphone-native-fill-98d24f8.json)
-- `98d24f8` 首轮 Linux Firefox 的 SVG 来源回收用例中，无字体的原生来源已回收，库侧来源仍存活。有字体用例的原生对照先失败，库侧断言未执行。Mac Firefox 的 12 次目标进程 GC 和 CC 均在原断言前完成。Linux 仍需失败同次的完成回执或保留路径。[远端首轮](https://github.com/bubkoo/html-to-image/actions/runs/49480083490/attempts/1) · [Mac 目标进程对照](evidence/svg-owner-lifetime-mac-98d24f8.json)
+- `98d24f8` 首轮 Linux Firefox 的 SVG 来源回收用例中，无字体的原生来源已回收，库侧来源仍存活。有字体用例的原生对照先失败，库侧断言未执行。同一提交的第二轮源码和 1,183 项构建包通过，CodeQL 和 Codecov 通过。Mac Firefox 的 12 次目标进程 GC 和 CC 均在原断言前完成。Linux 仍需失败同次的完成回执或保留路径。[远端首轮](https://github.com/bubkoo/html-to-image/actions/runs/49480083490/attempts/1) · [远端第二轮](https://github.com/bubkoo/html-to-image/actions/runs/49480083490/attempts/2) · [Mac 目标进程对照](evidence/svg-owner-lifetime-mac-98d24f8.json)
 - #504 的 Mac WebKit 固定盒在 `sizes=auto`／`object-fit:none` 下曾导出红色备用图。对静态不透明 PNG 测量实际已解码尺寸后，`dd8eab7` 保留了八组原页选图和倍率。四组实色差异归零，双色与纹理差异集中在浏览器采样。改宽后的同步调用仍可读到旧尺寸，首个绘制帧随后采用新尺寸。固定旧倍率的加宽原生盒与旧画面逐字节一致。[新旧构建和布局时序](evidence/pr504-auto-none-intrinsic-dd8eab7.json)
 - #504 的正确位图分别在默认及软件 Canvas、独立 SVG 图片上重放。两个尺寸的纹理仍有内区样本差异，最少相差 4,809 和 5,013 个通道。[采样回执](evidence/pr504-auto-none-sampling-98d24f8.json)
 - #473 的 HTML 布局坐标裁切保住原平涂 40×20000 的两片。历史合成输入的 WebKit 后一片恢复了全部 3,874 个非透明像素，颜色和 alpha 仍有差异。已核验解码和输出分片尺寸，浏览器内部中间分配仍待实测。[三引擎分片回执](evidence/pr473-layout-crop-4f00455.json)
