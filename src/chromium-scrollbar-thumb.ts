@@ -4,9 +4,11 @@ import type { Options } from './types.js'
 import { createImage, uuid } from './util.js'
 
 const scrollbar = '::-webkit-scrollbar'
+const scrollportSelector = ':root > foreignObject > :first-child > :first-child'
 const partSelector = /^([#.][\w-]+)?::-webkit-scrollbar(-track|-thumb)?$/
 const opaqueColor = /^rgb\(\d+, \d+, \d+\)$/
 const pixels = /^\d+(?:\.\d+)?px$/
+const insetShadow = /^rgba?\([^()]+\)(?: -?\d+(?:\.\d+)?px){4} inset$/
 const radiusProperties = [
   'border-top-left-radius',
   'border-top-right-radius',
@@ -15,7 +17,7 @@ const radiusProperties = [
 ]
 
 // Native part states are not exposed through getComputedStyle. Only qualify
-// scrollbars whose complete authored rules declare static solid paint.
+// scrollbars whose complete authored rules declare supported static paint.
 function hasStaticScrollbarStyles(panel: HTMLElement) {
   const parts = new Set<string>()
   const sheets = Array.from(document.styleSheets).concat(
@@ -41,7 +43,11 @@ function hasStaticScrollbarStyles(panel: HTMLElement) {
               rule.style.getPropertyPriority(name) ||
               (name !== length &&
                 !name.startsWith('background-') &&
-                !(part === '-thumb' && radiusProperties.includes(name))),
+                !(
+                  (part === '-thumb' || part === '-track') &&
+                  radiusProperties.includes(name)
+                ) &&
+                !(part === '-track' && name === 'box-shadow')),
           )
         )
           return false
@@ -53,6 +59,7 @@ function hasStaticScrollbarStyles(panel: HTMLElement) {
 }
 
 interface ChromiumThumb {
+  kind: 'solid'
   width: number
   height: number
   autoTrackHeight?: number
@@ -61,11 +68,43 @@ interface ChromiumThumb {
   thumbColor: string
 }
 
+interface ChromiumShadowScrollbar {
+  kind: 'inset-shadow'
+  width: number
+  frameWidth: number
+  height: number
+}
+
+function canIsolateScrollbar(node: HTMLElement, style: CSSStyleDeclaration) {
+  return (
+    style.transform === 'none' &&
+    style.translate === 'none' &&
+    style.rotate === 'none' &&
+    style.scale === 'none' &&
+    style.filter === 'none' &&
+    style.backdropFilter === 'none' &&
+    style.mixBlendMode === 'normal' &&
+    style.clipPath === 'none' &&
+    style.maskImage === 'none' &&
+    style.opacity === '1' &&
+    style.visibility === 'visible' &&
+    style.borderWidth === '0px' &&
+    radiusProperties.every((name) => style.getPropertyValue(name) === '0px') &&
+    ['::before', '::after'].every((part) =>
+      ['none', 'normal'].includes(getComputedStyle(node, part).content),
+    ) &&
+    Array.from(node.childNodes).every(
+      (child) =>
+        child.nodeType !== Node.TEXT_NODE || !child.textContent?.trim(),
+    )
+  )
+}
+
 export function readChromiumThumb(
   root: HTMLElement,
   width: number,
   height: number,
-): ChromiumThumb | undefined {
+): ChromiumThumb | ChromiumShadowScrollbar | undefined {
   try {
     if (
       !/Chrome\/156\./.test(navigator.userAgent) ||
@@ -123,7 +162,6 @@ export function readChromiumThumb(
     if (
       gutterWidth <= 0 ||
       Math.trunc(parseFloat(bar.width)) !== gutterWidth ||
-      !opaqueColor.test(track.backgroundColor) ||
       !opaqueColor.test(thumb.backgroundColor) ||
       track.backgroundImage !== 'none' ||
       thumb.backgroundImage !== 'none' ||
@@ -134,6 +172,28 @@ export function readChromiumThumb(
       !radiusProperties.every(
         (name) => thumb.getPropertyValue(name) === thumb.borderTopLeftRadius,
       )
+    )
+      return
+
+    if (track.boxShadow !== 'none') {
+      if (
+        !insetShadow.test(track.boxShadow) ||
+        bar.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+        bar.backgroundImage !== 'none' ||
+        !canIsolateScrollbar(root, getComputedStyle(root)) ||
+        !canIsolateScrollbar(panel, style)
+      )
+        return
+      return {
+        kind: 'inset-shadow',
+        width: gutterWidth,
+        frameWidth: width,
+        height,
+      }
+    }
+    if (
+      !opaqueColor.test(track.backgroundColor) ||
+      radiusProperties.some((name) => track.getPropertyValue(name) !== '0px')
     )
       return
 
@@ -156,6 +216,7 @@ export function readChromiumThumb(
     )
       return
     return {
+      kind: 'solid',
       width: gutterWidth,
       height: thumbHeight,
       autoTrackHeight: auto ? height : undefined,
@@ -217,15 +278,78 @@ async function readAutomaticMinimum(width: number, options: Options) {
   return minimum < track ? minimum : 0
 }
 
+async function rasterShadowScrollbar(
+  source: string,
+  bar: ChromiumShadowScrollbar,
+  options: Options,
+) {
+  const encoded = source.slice(source.indexOf(',') + 1)
+  const doc = new DOMParser().parseFromString(
+    decodeURIComponent(encoded),
+    'image/svg+xml',
+  )
+  const svg = doc.documentElement
+  const foreign = svg.querySelector('foreignObject')
+  const root = foreign?.firstElementChild as HTMLElement | undefined
+  const panel = root?.firstElementChild as HTMLElement | undefined
+  const content = panel?.firstElementChild as HTMLElement | undefined
+  if (!foreign || !root?.style || !panel?.style || !content?.style) return
+
+  const { width, height, frameWidth } = bar
+  svg.setAttribute('data-hti-scrollbar-group', '')
+  svg.setAttribute('width', String(width))
+  svg.setAttribute('height', String(height))
+  svg.setAttribute('viewBox', `${frameWidth - width} 0 ${width} ${height}`)
+  foreign.setAttribute('width', String(frameWidth))
+  foreign.setAttribute('height', String(height))
+  // Keep layout and the frozen scroll anchor. Paint the track and thumb
+  // together at the local origin, leaving foreground paint to the final SVG.
+  ;[root, panel].forEach((box) => {
+    box.style.setProperty('background', 'none', 'important')
+    box.style.setProperty('box-shadow', 'none', 'important')
+    box.style.setProperty('outline', 'none', 'important')
+  })
+  content.style.setProperty('opacity', '0', 'important')
+  const image = await createImage(
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`,
+    options,
+  )
+  if (
+    readDOMProperty(image, 'naturalWidth') !== width ||
+    readDOMProperty(image, 'naturalHeight') !== height
+  )
+    return
+  const canvas = readDocumentMethod(document, 'createElement')('canvas')
+  writeDOMProperty(canvas, 'width', width)
+  writeDOMProperty(canvas, 'height', height)
+  const context = readDOMMethod(canvas, 'getContext')('2d')
+  if (!context) return
+  readDOMMethod(context, 'drawImage')(image, 0, 0)
+  const { data } = readDOMMethod(context, 'getImageData')(0, 0, width, height)
+  if (!data.some((channel, index) => index % 4 === 3 && channel !== 0)) return
+  const url = readDOMMethod(canvas, 'toDataURL')('image/png')
+  if (!url.startsWith('data:image/png;')) return
+  const selector = scrollportSelector + scrollbar
+  return `${selector}-track{box-shadow:none!important;border-radius:0!important;background:transparent url("${url}") 0 0/${width}px ${height}px no-repeat!important}${selector}-thumb{background:transparent!important}`
+}
+
 export async function rasterWithChromiumThumb(
   source: string,
-  thumb: ChromiumThumb,
+  thumb: ChromiumThumb | ChromiumShadowScrollbar,
   options: Options,
 ) {
   const end = encodeURIComponent('</svg>')
   if (!source.endsWith(end)) return source
-  const { width, autoTrackHeight, trackColor, thumbColor } = thumb
   try {
+    if (thumb.kind === 'inset-shadow') {
+      const rule = await rasterShadowScrollbar(source, thumb, options)
+      return rule
+        ? source.slice(0, -end.length) +
+            encodeURIComponent(`<style>${rule}</style>`) +
+            end
+        : source
+    }
+    const { width, autoTrackHeight, trackColor, thumbColor } = thumb
     let { height } = thumb
     if (autoTrackHeight !== undefined) {
       const minimum = await readAutomaticMinimum(width, options)
@@ -249,7 +373,7 @@ export async function rasterWithChromiumThumb(
     if (!url.startsWith('data:image/png;')) return source
     // Blend over the track before embedding the image in the native thumb.
     // Nested SVG images sample fractional corner coverage differently.
-    const rule = `:root > foreignObject > :first-child > :first-child${scrollbar}-thumb{border-radius:0!important;background:transparent url("${url}") 0 0/${width}px ${height}px no-repeat!important}`
+    const rule = `${scrollportSelector}${scrollbar}-thumb{border-radius:0!important;background:transparent url("${url}") 0 0/${width}px ${height}px no-repeat!important}`
     return (
       source.slice(0, -end.length) +
       encodeURIComponent(`<style>${rule}</style>`) +

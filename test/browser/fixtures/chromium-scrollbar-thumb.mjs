@@ -25,6 +25,37 @@ const cases = [
     expectedHeight: 45,
   },
   {
+    name: 'inset shadow at the start',
+    minimum: 8.75,
+    scroll: 0,
+    contentHeight: 320,
+    trackStyle: 'box-shadow:inset 0 0 5px grey;border-radius:10px',
+  },
+  {
+    name: 'inset shadow underneath foreground paint',
+    minimum: 8.75,
+    scroll: 55,
+    contentHeight: 320,
+    trackStyle: 'box-shadow:inset 0 0 5px grey;border-radius:10px',
+    overlay: true,
+  },
+  {
+    name: 'offset colored inset shadow',
+    minimum: 8.75,
+    scroll: 55,
+    contentHeight: 320,
+    trackStyle:
+      'background:#e9dcc0;box-shadow:inset 1px 2px 4px rgb(25 90 180 / .46);border-radius:7px',
+  },
+  {
+    name: 'outset shadow falls back',
+    minimum: 8.75,
+    scroll: 55,
+    contentHeight: 320,
+    trackStyle: 'background:#564a31;box-shadow:0 0 5px grey',
+    fallback: true,
+  },
+  {
     name: 'important paint',
     minimum: 18.75,
     scroll: 870,
@@ -96,7 +127,7 @@ export function mountChromiumThumb() {
       content.style.height = `${spec.contentHeight ?? 3200}px`
       stylesheet.textContent = `
         #${panel.id}::-webkit-scrollbar{width:20px}
-        #${panel.id}::-webkit-scrollbar-track{background:#564a31}
+        #${panel.id}::-webkit-scrollbar-track{${spec.trackStyle ?? 'background:#564a31'}}
         #${panel.id}::-webkit-scrollbar-thumb{background:red${spec.important ? '!important' : ''};border-radius:${spec.radius ?? 10}px;${spec.minimum ? `height:${spec.minimum}px` : ''}}
         ${spec.state ? `#${panel.id}::-webkit-scrollbar-thumb:hover{background:#b30000}` : ''}
         ${spec.overlay ? `#${panel.id}>div::after{content:"";position:fixed;left:216px;top:24px;width:24px;height:12px;background:lime;z-index:1;pointer-events:none}` : ''}

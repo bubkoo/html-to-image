@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 滚动条内阴影与回收复核
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #345／#408 的 Mac Chromium 156 DPR1 合格静态纵向滚动条在原生位置绘制轨道和滑块的透明合层。首部、中部、末部、前景遮挡和异色偏移对照均归零。辅助位图全透明时继续使用原 SVG。[原生与回退对照](evidence/pr345-grouped-shadow-9ecb5fe-raw.tar.gz)
+- 自动滑块回归补齐错误解码尺寸、不可用画布、异常读回像素、过短轨道和方角回退。图片、PNG 与像素读回复用同一次栅格化。
+- 9ecb5fe 的 Firefox 源码阶段重复两种打开 SVG owner 的寿命失败。无字体用例的原生对照已回收，持有 owner 的源文档仍活着。有字体用例先在原生对照失败。原始断言和对应源码已归档。[早期失败证据](evidence/firefox-owner-ci-49575862943-raw.tar.gz) · [当前版本诊断](https://github.com/bubkoo/html-to-image/actions/runs/49577920069)
+
 ## 2026-12-15 SVG 内部平移与定位精度
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

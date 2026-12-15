@@ -63,7 +63,7 @@ test('explicit Chromium scrollbar minima match the native bitmap', async ({
   const rows = await fixture.checkChromiumThumb(api, (id: string) =>
     commands.screenshotScrollSource(`#${id}`),
   )
-  expect(rows).toHaveLength(10)
+  expect(rows).toHaveLength(14)
   fixture.verifyChromiumThumb(rows)
 })
 
@@ -92,7 +92,10 @@ test.skipIf(server.browser !== 'chromium')(
       input.mock.calls
         .map(([src]) => src)
         .filter((src) => src.startsWith('data:image/svg+xml;'))
-    const render = async (imageCount = 1) => {
+    const render = async (
+      imageCount = 1,
+      probe = 'data-hti-scrollbar-minimum',
+    ) => {
       const capture = await renderer.capture(scene.root)
       try {
         const svg = await capture.toSvg()
@@ -108,9 +111,7 @@ test.skipIf(server.browser !== 'chromium')(
         const sources = assignedSvgImages()
         expect(sources).toHaveLength(imageCount)
         if (imageCount > 1)
-          expect(decodeURIComponent(sources[0])).toContain(
-            'data-hti-scrollbar-minimum',
-          )
+          expect(decodeURIComponent(sources[0])).toContain(probe)
         return decodeURIComponent(sources[sources.length - 1])
       } finally {
         capture.dispose()
@@ -158,6 +159,82 @@ test.skipIf(server.browser !== 'chromium')(
         measurement.mockRestore()
       }
 
+      const expectBitmapSizeFallback = async (probe?: string) => {
+        const wrongWidth = vi
+          .spyOn(imagePrototype, 'naturalWidth', 'get')
+          .mockReturnValueOnce(19)
+        try {
+          expect(await render(2, probe)).not.toContain('data:image/png;')
+          expect(wrongWidth).toHaveBeenCalled()
+        } finally {
+          wrongWidth.mockRestore()
+        }
+      }
+      await expectBitmapSizeFallback()
+
+      const noContext = vi
+        .spyOn(HTMLCanvasElement.prototype, 'getContext')
+        .mockReturnValueOnce(null)
+      try {
+        expect(await render(2)).not.toContain('data:image/png;')
+        expect(noContext).toHaveBeenNthCalledWith(1, '2d', {
+          willReadFrequently: true,
+        })
+      } finally {
+        noContext.mockRestore()
+      }
+
+      const pixelsWithRedRows = (rows: ReadonlySet<number>) => {
+        const pixels = new ImageData(20, 64)
+        pixels.data.fill(255)
+        rows.forEach((row) => {
+          for (let channel = row * 80; channel < (row + 1) * 80; channel += 4) {
+            pixels.data[channel + 1] = 0
+            pixels.data[channel + 2] = 0
+          }
+        })
+        return pixels
+      }
+      const grayEdge = pixelsWithRedRows(new Set([0]))
+      grayEdge.data[1] = 128
+      const disconnectedRows = pixelsWithRedRows(new Set([0, 2]))
+      const noTrack = pixelsWithRedRows(
+        new Set(Array.from({ length: 64 }, (_, row) => row)),
+      )
+      const rejectedPixels = vi.spyOn(
+        CanvasRenderingContext2D.prototype,
+        'getImageData',
+      )
+      try {
+        await [grayEdge, disconnectedRows, noTrack].reduce(
+          async (previous, rejected) => {
+            await previous
+            rejectedPixels.mockReturnValueOnce(rejected)
+            expect(await render(2)).not.toContain('data:image/png;')
+          },
+          Promise.resolve(),
+        )
+        const measuredProbes = rejectedPixels.mock.calls.filter(
+          ([x, y, width, height]) =>
+            x === 1 && y === 0 && width === 20 && height === 64,
+        )
+        expect(measuredProbes).toHaveLength(3)
+      } finally {
+        rejectedPixels.mockRestore()
+      }
+
+      const originalHeight = scene.root.style.height
+      scene.root.style.height = '12px'
+      try {
+        expect(await render(2)).not.toContain('data:image/png;')
+      } finally {
+        scene.root.style.height = originalHeight
+      }
+
+      scene.setup({ radius: 0 })
+      expect(await render()).not.toContain('data:image/png;')
+      scene.setup({ scroll: 870 })
+
       const controller = new AbortController()
       const reason = new DOMException('Scrollbar probe aborted', 'AbortError')
       const aborted = await renderer.capture(scene.root, {
@@ -181,6 +258,51 @@ test.skipIf(server.browser !== 'chromium')(
       } finally {
         aborted.dispose()
       }
+
+      scene.setup({
+        minimum: 8.75,
+        contentHeight: 320,
+        scroll: 55,
+        trackStyle: 'box-shadow:inset 0 0 5px grey;border-radius:10px',
+      })
+      const privateGroup = await render(2, 'data-hti-scrollbar-group')
+      await expectBitmapSizeFallback('data-hti-scrollbar-group')
+      expect(privateGroup).toContain('data:image/png;')
+      expect(privateGroup).toContain(
+        '::-webkit-scrollbar-track{box-shadow:none',
+      )
+      const emptyGroup = vi
+        .spyOn(CanvasRenderingContext2D.prototype, 'getImageData')
+        .mockImplementationOnce(() => new ImageData(20, 120))
+      try {
+        const fallback = await render(2, 'data-hti-scrollbar-group')
+        expect(fallback).not.toContain('data:image/png;')
+        expect(fallback).not.toContain(
+          '::-webkit-scrollbar-track{box-shadow:none',
+        )
+        expect(emptyGroup).toHaveBeenNthCalledWith(1, 0, 0, 20, 120)
+      } finally {
+        emptyGroup.mockRestore()
+      }
+      scene.root.style.opacity = '0.5'
+      try {
+        expect(await render()).not.toContain('data:image/png;')
+      } finally {
+        scene.root.style.removeProperty('opacity')
+      }
+
+      scene.setup({
+        minimum: 18.75,
+        scroll: 870,
+        trackStyle: 'background:transparent',
+      })
+      expect(await render()).not.toContain('data:image/png;')
+      scene.setup({
+        minimum: 18.75,
+        scroll: 870,
+        trackStyle: 'background:#564a31;border-radius:10px',
+      })
+      expect(await render()).not.toContain('data:image/png;')
 
       scene.setup({ minimum: 18.75, scroll: 870, state: true })
       expect(await render()).not.toContain('data:image/png;')
