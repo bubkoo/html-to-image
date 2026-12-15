@@ -1,5 +1,14 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-15 固定定位回调与静态图案相位
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #345 在真实 Mac Chromium DPR1 上复现了显式最小滑块长度的独立差异。18px 和 28px 的最小长度均实际生效，旧位图分别差 8、6 个 RGBA 通道，隔离候选均归零。固定伪元素遮挡等负控证明该路径需要严格资格，候选仍待正式回归入口。[公开导出与原生对照](evidence/pr345-explicit-minimum-a20933c-raw.tar.gz)
+- #659 采用最终定位声明规则。回调读取原坐标，合格直接树外 fixed 的定位声明相同时换算到根原点，改变坐标或锚点时沿用回调结果。真实 iPhone Safari DPR3 上，只改颜色及用原生 setter 写回 `90px` 的旧 ESM／UMD 各差 68,769 个通道，新构建均归零。`110px` 和 `16px` 外边距对照与原生逐通道一致。[三引擎对照](evidence/pr659-fixed-final-a39cf03-raw.tar.gz) · [真机回执](evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz)
+- #585／#427 在 Mac Safari 27.2 DPR2 的合格静态 SVG 共享分数相位时，从原生设备像素起点裁取私有视口。两组相位在能力开／关、白／黑底均与原生一致。旧 Mac ESM／UMD 的正式用例各差 2,228 个通道，新版归零。[分数相位原生对照](evidence/pr585-shape-phase-2e7fddb-raw.tar.gz)
+- #451 在真实 iPhone 上复验同一暂停帧和同一分数布局。方格视频的两种插值质量均零差，flower 的默认质量仍差 605 个通道，设为高质量后增至 280,259。原生截图和同配置重复输出均稳定。[两段视频的真机回执](evidence/pr451-iphone-video-quality-b116cb8-raw.tar.gz)
+
 ## 2026-12-15 整设备像素裁切
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

@@ -5,6 +5,75 @@ import { getTask } from './task.js'
 import type { Options } from './types.js'
 
 const html = 'http://www.w3.org/1999/xhtml'
+const geometry = ['left', 'top', 'width', 'height'] as const
+
+interface FixedBaseline {
+  readonly layout: string
+  readonly box: string
+}
+
+export interface ExternalFixedHooks {
+  readonly baseline: Map<Element, FixedBaseline>
+  root?: { layout: string; sourceBox: string }
+}
+
+export function allowsExternalFixedOffsets(options: Options) {
+  return !(
+    options.plugins?.some(({ transformClone }) => transformClone) ||
+    Object.keys(options.style || {}).length ||
+    options.width != null ||
+    options.height != null
+  )
+}
+
+export function fixedOriginBox(node: Element) {
+  const boxes = Reflect.apply(
+    Element.prototype.getClientRects,
+    node,
+    [],
+  ) as DOMRectList
+  if (readDOMProperty(boxes, 'length') === 1) return readDOMProperty(boxes, 0)
+}
+
+export function fixedOriginBoxKey(box: DOMRect) {
+  return geometry.map((key) => readDOMProperty(box, key)).join(',')
+}
+
+// Keep declaration order and priority, including competing logical aliases.
+// Color-only callbacks can finish without changing the coordinate baseline.
+export function fixedLayoutKey(style: CSSStyleDeclaration) {
+  const order: string[] = []
+  const item = readDOMMethod(style, 'item')
+  const value = readDOMMethod(style, 'getPropertyValue')
+  const priority = readDOMMethod(style, 'getPropertyPriority')
+  const length = readDOMProperty(style, 'length')
+  for (let i = 0; i < length; i += 1) {
+    const name = item(i)
+    if (name === 'color' || name === 'background-color') continue
+    order.push(name, value(name), priority(name))
+  }
+  return JSON.stringify(order)
+}
+
+export function rememberFixedHookBaseline(
+  plan: ExternalFixedHooks,
+  source: HTMLElement,
+  copy: HTMLElement,
+) {
+  if (
+    elementProperty(copy, 'namespaceURI') !== html ||
+    elementProperty(source, 'namespaceURI') !== html
+  )
+    return
+  const style = elementStyle(copy)
+  if (readDOMMethod(style, 'getPropertyValue')('position') !== 'fixed') return
+  const box = fixedOriginBox(source)
+  if (box)
+    plan.baseline.set(copy, {
+      layout: fixedLayoutKey(style),
+      box: fixedOriginBoxKey(box),
+    })
+}
 
 function isTranslation(style: CSSStyleDeclaration, allowTransform: boolean) {
   const value = readDOMMethod(style, 'getPropertyValue')
@@ -21,9 +90,7 @@ function isTranslation(style: CSSStyleDeclaration, allowTransform: boolean) {
 }
 
 function pixelAligned(box: DOMRect) {
-  return (['left', 'top', 'width', 'height'] as const).every((key) =>
-    Number.isInteger(readDOMProperty(box, key)),
-  )
+  return geometry.every((key) => Number.isInteger(readDOMProperty(box, key)))
 }
 
 export function externalFixedOffsets(
@@ -32,20 +99,18 @@ export function externalFixedOffsets(
   children: Element[],
   rootBox: DOMRect,
   options: Options,
+  baseline?: ReadonlyMap<Element, FixedBaseline>,
 ) {
   // Layout coordinates alone lose the paint phase of a fractional origin.
   if (!pixelAligned(rootBox)) return
   if (
-    options.onClone ||
-    options.onCloneNode ||
-    options.plugins?.some(({ transformClone }) => transformClone) ||
-    Object.keys(options.style || {}).length ||
-    options.width != null ||
-    options.height != null ||
+    ((options.onClone || options.onCloneNode) && !baseline) ||
+    !allowsExternalFixedOffsets(options) ||
     readDOMProperty(root, 'scrollLeft') ||
     readDOMProperty(root, 'scrollTop')
   )
     return
+  if (baseline && baseline.size !== children.length) return
   const task = getTask(options)
   const offsetParent = Object.getOwnPropertyDescriptor(
     HTMLElement.prototype,
@@ -90,6 +155,16 @@ export function externalFixedOffsets(
 
     const style = elementStyle(child as HTMLElement)
     const value = readDOMMethod(style, 'getPropertyValue')
+    const original = baseline?.get(child)
+    if (
+      baseline &&
+      (!original ||
+        value('position') !== 'fixed' ||
+        readDOMMethod(computed(source), 'getPropertyValue')('position') !==
+          'fixed' ||
+        original.layout !== fixedLayoutKey(style))
+    )
+      return
     const animations = Element.prototype.getAnimations
     if (
       !isTranslation(style, false) ||
@@ -98,17 +173,13 @@ export function externalFixedOffsets(
       (animations && Reflect.apply(animations, source, []).length)
     )
       return
-    const boxes = Reflect.apply(
-      Element.prototype.getClientRects,
-      source,
-      [],
-    ) as DOMRectList
-    if (readDOMProperty(boxes, 'length') !== 1) return
-    const box = readDOMProperty(boxes, 0)
+    const box = fixedOriginBox(source)
     if (
+      !box ||
       !pixelAligned(box) ||
       !readDOMProperty(box, 'width') ||
-      !readDOMProperty(box, 'height')
+      !readDOMProperty(box, 'height') ||
+      (original && original.box !== fixedOriginBoxKey(box))
     )
       return
     const left =

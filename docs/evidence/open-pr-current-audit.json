@@ -982,7 +982,8 @@
         585,
         427
       ],
-      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。同源 Blob 载体和直接 Blob 的静态矩形已对齐。对齐设备网格的静态形状在 Mac Safari DPR2 的六种形状和真实 iPhone DPR3 的圆形、椭圆上与原生边缘一致。分数起点、样式表及动态实例仍需相应原生绘制依据。",
+      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。同源 Blob 载体和直接 Blob 的静态矩形已对齐。Mac Safari DPR2 的静态形状在整点和合格共享分数相位均与原生一致。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。独立子相位、iPhone 分数起点、样式表及动态实例仍有边界。",
+      "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
       "nativeShapeCanvasDpr2": "docs/evidence/pr585-shape-canvas-b059e85-raw.tar.gz",
       "nativeShapeCanvasIPhoneDpr3": "docs/evidence/pr585-shape-iphone-b059e85-raw.tar.gz",
       "staticBlobPatternMatrix": "docs/evidence/pr585-blob-pattern-71d6041-raw.tar.gz",
@@ -1029,6 +1030,7 @@
       "condition": "公开几何已预测 11 组 Chromium 原生外框，显式最小长度和圆弧遮罩与原生零差。阴影差异已定位为轨道图像阶段的 6 个通道及滑块合成的 45 个通道。自动最小长度、视口配对及 Mac WebKit 活动滑块仍需可读取的原生信号。",
       "nativeShadowLayers": "docs/evidence/pr345-paint-layers-c533f2d-raw.tar.gz",
       "nativeShadowOffscreenComparison": "docs/evidence/pr345-shadow-offscreen-a39cf03-raw.tar.gz",
+      "explicitMinimumPrivateRasterTrial": "docs/evidence/pr345-explicit-minimum-a20933c-raw.tar.gz",
       "publicThumbGeometryAndComposition": "docs/evidence/pr345-public-thumb-f3363b4-raw.tar.gz",
       "roundedScrollbarPrimitives": "docs/evidence/pr345-rounded-primitives-423da13-raw.tar.gz",
       "chromiumRoundedImageReadback": "docs/evidence/pr345-rounded-image-api-a85766a.json",
@@ -1051,7 +1053,9 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "真机已复验混合 inset、显式作者覆盖和原书写方向。树外 fixed 在提前归位时会改变回调读值。三个引擎均无法从最终 CSS 或变更记录区分纯颜色回调与原生 setter 同值写入。建议按回调后的有效定位声明判断是否换算原点，待确认。",
+      "condition": "真机已复验混合 inset、显式作者覆盖和原书写方向。已按确认的最终定位声明换算合格直接树外 fixed 的原点。真机 ESM／UMD 在颜色回调、同值写入、不同定位和外边距对照中与原生一致。复杂变换、嵌套锚点和保留样式表的定位级联仍有独立边界。",
+      "fixedHookFinalDeclarations": "docs/evidence/pr659-fixed-final-a39cf03-raw.tar.gz",
+      "fixedHookFinalDeclarationsIPhone": "docs/evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz",
       "mixedInsetsIPhone": "docs/evidence/root659-iphone-insets-3997a85.json",
       "fixedNodeHookAmbiguity": "docs/evidence/root659-fixed-node-hook-7ad1a35.json",
       "fixedNodeHookNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-4f00455.json",
@@ -1096,7 +1100,10 @@
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "98d24f8 首轮 Linux Firefox 与 a39cf03 本地 macOS Firefox 均复现两项 SVG 来源回收失败。a39cf03 的 42 个已匹配 GC／CC 对照及原版并行复跑均通过，远端独立诊断也通过。归因仍需失败同次的完成回执和对象持有路径。",
+      "condition": "98d24f8 的 Linux Firefox 与 a39cf03、a20933c 的本地 macOS Firefox 均复现两项 SVG 来源回收失败。带回执的对照和原版并行复跑通过，远端独立诊断也通过。归因仍需失败同次的完成回执和对象持有路径。",
+      "stockMacOwnerA20933cFailure": "docs/evidence/firefox-source-lifetime-a20933c-local.tar.gz",
+      "stockMacOwnerA20933cReplay": "docs/evidence/firefox-svg-owner-postfailure-a20933c-raw.tar.gz",
+      "linuxStockOwnerA20933cFailure": "https://github.com/bubkoo/html-to-image/actions/runs/49545250477",
       "stockAndMatchedMacOwnerCollection": "docs/evidence/firefox-svg-owner-window-a39cf03-raw.tar.gz",
       "stockMacOwnerPostfailureReplay": "docs/evidence/firefox-svg-owner-postfailure-a39cf03-raw.tar.gz",
       "linuxCurrentReferenceWitness": "https://github.com/bubkoo/html-to-image/actions/runs/49540558150",
@@ -1124,7 +1131,8 @@
       "prs": [
         451
       ],
-      "condition": "真实 iPhone 已验收无海报纯音频 URL，并补齐 Safari 27.2 DPR3 整数元素盒的缩放、裁切、圆角和普通流彩色帧。Mac WebKit DPR1 方角整数盒也已对齐。分数盒已将差异缩小至依内容变化的采样和边缘裁切，同一会话仅切换前一布局未复现跨序列读数差异。海报需要可读的原生可见状态。",
+      "condition": "真实 iPhone 已验收无海报纯音频 URL，并补齐 Safari 27.2 DPR3 整数元素盒的缩放、裁切、圆角和普通流彩色帧。Mac WebKit DPR1 方角整数盒也已对齐。分数盒仍有依内容变化的采样和边缘裁切差异。真机已复验默认和高质量插值，两段素材对照稳定。海报需要可读的原生可见状态。",
+      "iphoneFractionalQualityNative": "docs/evidence/pr451-iphone-video-quality-b116cb8-raw.tar.gz",
       "iphoneDpr3IntrinsicReadback": "docs/evidence/pr451-iphone-readback-b116cb8-raw.tar.gz",
       "iphoneFractionalPhase": "docs/evidence/pr451-iphone-fractional-phase-92e8dc4-raw.tar.gz",
       "iphoneFractionalQualityProbe": "docs/evidence/pr451-iphone-video-final-quality-92e8dc4-raw.tar.gz",

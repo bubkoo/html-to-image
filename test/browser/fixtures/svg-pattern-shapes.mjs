@@ -3,7 +3,7 @@ const sampleWidth = 80
 const sampleHeight = 20
 const orange = [255, 165, 0, 255]
 
-export async function checkSVGPatternShapePixels(api, readNative) {
+export function createSVGPatternShapes() {
   const asset = '/test/browser/fixtures/svg-relative-paint/assets/sprite.svg'
   const remote = new URL(asset, document.baseURI).href
   const createBlob = (content) =>
@@ -39,7 +39,33 @@ export async function checkSVGPatternShapePixels(api, readNative) {
     paint +
     '#paint) purple"/>' +
     '<rect x="60" width="20" height="20" fill="lime"/></svg>'
-  document.body.append(root)
+  const backdrop = document.createElement('div')
+  backdrop.id = root.id + '-viewport'
+  backdrop.style.cssText =
+    'position:absolute;top:0;left:0;width:80px;height:20px;background:white'
+  const origin = document.createElement('div')
+  origin.style.position = 'relative'
+  origin.append(root)
+  backdrop.append(origin)
+  document.body.append(backdrop)
+  return {
+    root,
+    origin,
+    backdrop,
+    paint,
+    remote,
+    replacement,
+    dispose() {
+      backdrop.remove()
+      URL.revokeObjectURL(carrier)
+      URL.revokeObjectURL(paint)
+    },
+  }
+}
+
+export async function checkSVGPatternShapePixels(api, readNative) {
+  const { root, origin, backdrop, paint, remote, replacement, dispose } =
+    createSVGPatternShapes()
   const uses = Array.from(root.querySelectorAll('use'))
   const method = HTMLCanvasElement.prototype.getContext
   const readbacks = []
@@ -61,9 +87,9 @@ export async function checkSVGPatternShapePixels(api, readNative) {
       await new Promise((resolve) => requestAnimationFrame(resolve))
     }
     const markup = root.outerHTML
-    const native = await readNative(root.id)
+    const native = await readNative(backdrop.id)
     const readbackStart = readbacks.length
-    const options = { skipFonts: true, pixelRatio: 2 }
+    const options = { skipFonts: true, pixelRatio: 2, backgroundColor: 'white' }
     const direct = await api.toImageData(root, options)
     const selectedReadback = readbacks.slice(readbackStart).some(Boolean)
     const at = (image, x) => {
@@ -105,11 +131,57 @@ export async function checkSVGPatternShapePixels(api, readNative) {
         error.name === 'ResourceResolverError' && error.cause === reason
     }
     const unchanged = root.outerHTML === markup
-    root.style.left = '0.25px'
-    const fractionalStart = readbacks.length
+    const fractional = []
+    const offsets = [
+      [0.25, 0.25],
+      [0.125, 0.375],
+    ]
+    for (let index = 0; index < offsets.length; index += 1) {
+      const [left, top] = offsets[index]
+      origin.style.left = left + 'px'
+      origin.style.top = top + 'px'
+      // The native crop remains on the integer viewport, independent of the source offset.
+      // eslint-disable-next-line no-await-in-loop
+      const expected = await readNative(backdrop.id)
+      const start = readbacks.length
+      const renderer = api.createRenderer(options)
+      // eslint-disable-next-line no-await-in-loop
+      const capture = await renderer.capture(root)
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const saved = await capture.toSvg()
+        // eslint-disable-next-line no-await-in-loop
+        const image = await capture.toImageData()
+        // eslint-disable-next-line no-await-in-loop
+        const stored = await capture.toSvg()
+        fractional.push({
+          differentChannels: image.data.reduce(
+            (count, value, at) => count + Number(value !== expected.data[at]),
+            0,
+          ),
+          readback: readbacks.slice(start).some(Boolean),
+          publicStable:
+            saved === stored &&
+            decodeURIComponent(saved).includes('viewBox="0 0 80 20"'),
+        })
+      } finally {
+        capture.dispose()
+        renderer.dispose()
+      }
+    }
+
+    const svg = root.firstElementChild
+    svg.style.position = 'relative'
+    svg.style.left = '0.25px'
+    const independentStart = readbacks.length
     await api.toImageData(root, options)
-    const fractionalReadback = readbacks.slice(fractionalStart).some(Boolean)
-    root.style.left = '0'
+    const independentChildReadback = readbacks
+      .slice(independentStart)
+      .some(Boolean)
+    svg.style.removeProperty('position')
+    svg.style.removeProperty('left')
+    origin.style.left = '0'
+    origin.style.top = '0'
     root.append(document.createTextNode('Visible text'))
     const textStart = readbacks.length
     await api.toImageData(root, options)
@@ -130,15 +202,14 @@ export async function checkSVGPatternShapePixels(api, readNative) {
       overrides: [10, 30, 50].every((x) => same(at(override, x), orange)),
       exactRejection,
       selectedReadback,
-      fractionalReadback,
+      fractional,
+      independentChildReadback,
       textReadback,
       mixedReadback,
       unchanged,
     }
   } finally {
     HTMLCanvasElement.prototype.getContext = method
-    root.remove()
-    URL.revokeObjectURL(carrier)
-    URL.revokeObjectURL(paint)
+    dispose()
   }
 }

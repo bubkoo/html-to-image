@@ -5,7 +5,11 @@ import { supportedSafari272 } from '../../src/webkit-fractional-grid'
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    topLevelViewport: (name: string, resize?: boolean) => Promise<string>
+    topLevelViewport: (
+      name: string,
+      resize?: boolean,
+      shapeRatio?: 2 | 3,
+    ) => Promise<string>
   }
 }
 

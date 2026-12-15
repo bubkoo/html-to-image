@@ -2216,6 +2216,15 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-fixed-external-contained',
     'positioned-fixed-external-translated',
     'positioned-fixed-multiple',
+    'positioned-fixed-hook-node-color',
+    'positioned-fixed-hook-node-same',
+    'positioned-fixed-hook-clone-color',
+    'positioned-fixed-hook-clone-same',
+    'positioned-fixed-hook-node-110',
+    'positioned-fixed-hook-clone-axis',
+    'positioned-fixed-hook-clone-margin',
+    'positioned-fixed-hook-clone-anchor',
+    'positioned-fixed-hook-clone-stylesheet',
     'positioned-zero-fixed-hook',
   ].forEach((kind) => {
     const insets = kind.startsWith('positioned-')
@@ -2310,6 +2319,16 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
               ? 'outer'
               : 'viewport',
           )
+        if (kind.startsWith('positioned-fixed-hook-')) {
+          expect(result.seen).toEqual({
+            root: ['24px', '16px'],
+            fixed: ['90px', '70px'],
+          })
+          expect(
+            result.placementMatches,
+            JSON.stringify(result.placement),
+          ).toBe(true)
+        }
         if (kind === 'positioned-zero-fixed-hook')
           expect(result.authorFixedAnchor).toBe(true)
         if (kind === 'positioned-retained-layer-hook-fallback')
@@ -3823,12 +3842,23 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           overrides: true,
           exactRejection: true,
           selectedReadback: desktop,
-          fractionalReadback: false,
+          independentChildReadback: false,
           textReadback: false,
           mixedReadback: false,
           unchanged: true,
         })
         if (desktop) expect(result.differentChannels).toBe(0)
+        expect(result.fractional).toHaveLength(2)
+        result.fractional.forEach(
+          (row: {
+            readback: boolean
+            publicStable: boolean
+            differentChannels: number
+          }) => {
+            if (desktop) expect(row.differentChannels).toBe(0)
+            expect(row).toMatchObject({ readback: desktop, publicStable: true })
+          },
+        )
       },
     )
   })

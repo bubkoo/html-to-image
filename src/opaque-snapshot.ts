@@ -294,10 +294,11 @@ function viewportContents(svg: Element, width: number, height: number) {
   return { foreign, root }
 }
 
-function canReadbackPatternShapes(svg: Element, width: number, height: number) {
-  const root = viewportContents(svg, width, height)?.root
+function patternShapeViewport(svg: Element, width: number, height: number) {
+  const contents = viewportContents(svg, width, height)
+  const root = contents?.root
   if (!root || root.localName !== 'div' || svg.children.length !== 1)
-    return false
+    return undefined
   const shapes = [
     'rect',
     'circle',
@@ -323,7 +324,7 @@ function canReadbackPatternShapes(svg: Element, width: number, height: number) {
       (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
     )
   )
-    return false
+    return undefined
   const effects = [
     ['opacity', '1'],
     ['fill-opacity', '1'],
@@ -338,7 +339,7 @@ function canReadbackPatternShapes(svg: Element, width: number, height: number) {
     ['animation-name', 'none'],
     ['transform', 'none'],
   ]
-  return [root, ...elements].every((element) => {
+  const valid = [root, ...elements].every((element) => {
     const { style } = element as HTMLElement | SVGElement
     if (
       effects.some(
@@ -378,6 +379,7 @@ function canReadbackPatternShapes(svg: Element, width: number, height: number) {
       opaqueColor(fill)
     )
   })
+  return valid ? contents : undefined
 }
 
 function canReadbackIsolatedPicture(
@@ -611,7 +613,7 @@ export function prepareRasterSnapshot(
   videoRaster?: VideoRaster,
   firefoxVideoFrame?: FirefoxVideoFrame,
   embeddedImagePhase?: EmbeddedImagePhase,
-  svgShapeReadback = false,
+  svgShapeReadback?: EmbeddedImagePhase,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
@@ -730,12 +732,20 @@ export function prepareRasterSnapshot(
     if (phase) denseCrop = { x: Math.round(phase.x), y: Math.round(phase.y) }
     return serialized
   }
+  const fractionalShape =
+    svgShapeReadback && (svgShapeReadback.x !== 0 || svgShapeReadback.y !== 0)
+  const shapeViewport =
+    svg &&
+    svgShapeReadback &&
+    eligible &&
+    pixelRatio === nativeRatio &&
+    (nativeRatio === 2 || !fractionalShape) &&
+    boundedPhase(svgShapeReadback)
+      ? patternShapeViewport(svg, width, height)
+      : undefined
   let readFrequently =
     !!svg &&
-    ((svgShapeReadback &&
-      eligible &&
-      boundedNativeViewport &&
-      canReadbackPatternShapes(svg, width, height)) ||
+    (!!shapeViewport ||
       (gradientCandidate &&
         hasLinearGradientBackground(svg, desktopSafariGradient)) ||
       (!!embeddedImagePhase?.alignedPicture &&
@@ -798,6 +808,20 @@ export function prepareRasterSnapshot(
     transparentDensity || roundedReadback,
     transparentDensity && videoEligible ? videoRaster : undefined,
   )
+  if (svg && shapeViewport && fractionalShape && svgShapeReadback) {
+    denseSource = scaleViewport(
+      svg,
+      shapeViewport.foreign,
+      shapeViewport.root,
+      svgShapeReadback,
+    )
+    // The source window starts at the preceding device pixel. The private
+    // margin already accounts for the remaining subpixel offset.
+    denseCrop = {
+      x: Math.floor(svgShapeReadback.x),
+      y: Math.floor(svgShapeReadback.y),
+    }
+  }
   if (
     svg &&
     coverageEligible &&

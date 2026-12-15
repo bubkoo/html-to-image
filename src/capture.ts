@@ -33,7 +33,11 @@ import {
   isOpaqueScrollbarRaster,
   supportsScrollbarReadback,
 } from './webkit-scrollbar-raster.js'
-import { prepareRootLayout, type RootLayoutPlan } from './root-layout.js'
+import {
+  finishFixedHookInsets,
+  prepareRootLayout,
+  type RootLayoutPlan,
+} from './root-layout.js'
 import { finishRetainedInsets } from './root-inset-cascade.js'
 import {
   disposeMarginCascade,
@@ -121,8 +125,9 @@ export async function createCapture(
         !options.onCloneNode &&
         !options.plugins?.length &&
         !options.includeStyleProperties &&
-        !Object.keys(options.style || {}).length &&
-        sourceWebKitSVGShapeGrid(source, width, height, nativeRatio)
+        !Object.keys(options.style || {}).length
+          ? sourceWebKitSVGShapeGrid(source, width, height, nativeRatio)
+          : undefined
       const embeddedImagePhase =
         pixelRatio === nativeRatio &&
         canvasWidth === width &&
@@ -142,7 +147,9 @@ export async function createCapture(
           height,
           pixelRatio,
         )
-      rootLayout = html ? prepareRootLayout(source, viewport) : undefined
+      rootLayout = html
+        ? prepareRootLayout(source, options, viewport)
+        : undefined
       const root = (await cloneNode(
         source,
         options,
@@ -165,6 +172,8 @@ export async function createCapture(
         // eslint-disable-next-line no-await-in-loop
         await plugins[i].transformClone?.(context)
       }
+      const fixedHooks = rootLayout?.fixedHooks
+      if (fixedHooks) finishFixedHookInsets(fixedHooks, source, root, options)
       task.stage('resources')
       await ensureSVGSymbols(node as HTMLElement, root, options)
       task.clearInheritedStyles()
@@ -215,7 +224,7 @@ export async function createCapture(
           pixelRatio,
           nativeRatio,
           embeddedImagePhase,
-          svgShapeReadback: task.svgShapeGrid && task.svgShapePaint,
+          svgShapeReadback: task.svgShapePaint ? task.svgShapeGrid : undefined,
           legacyVideoViewport: preserveInsetOrder
             ? undefined
             : dimensions.legacyVideoViewport,
@@ -249,7 +258,7 @@ interface Snapshot {
   readonly pixelRatio: number
   readonly nativeRatio: number
   readonly embeddedImagePhase?: EmbeddedImagePhase
-  readonly svgShapeReadback: boolean
+  readonly svgShapeReadback?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
   readonly insetScrollbarShadow: boolean
   readonly videoRaster?: VideoRaster
@@ -341,7 +350,7 @@ function fromSnapshot(
           autoScaled ? undefined : videoRaster,
           autoScaled ? undefined : firefoxVideoFrame,
           autoScaled ? undefined : embeddedImagePhase,
-          svgShapeReadback && !autoScaled,
+          autoScaled ? undefined : svgShapeReadback,
         )
         videoRaster = undefined
         firefoxVideoFrame = undefined

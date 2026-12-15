@@ -8,6 +8,7 @@ import type {
   Options,
 } from './types.js'
 import { ResourceLoader } from './resource-loader.js'
+import type { EmbeddedImagePhase } from './webkit-fractional-grid.js'
 
 const tasks = new WeakMap<Options, CaptureTask>()
 
@@ -54,7 +55,7 @@ export class CaptureTask {
     return this.cssAnimations.transform(svg, () => this.check())
   }
 
-  svgShapeGrid = false
+  svgShapeGrid?: EmbeddedImagePhase
 
   svgShapePaint = false
 

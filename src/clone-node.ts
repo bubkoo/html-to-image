@@ -34,6 +34,7 @@ import {
   normalizeRootLayout,
   type RootLayoutPlan,
 } from './root-layout.js'
+import { rememberFixedHookBaseline } from './root-fixed-origin.js'
 import { getStyleParent } from './style-parent.js'
 import { bindContentVisibility } from './content-visibility.js'
 import {
@@ -666,6 +667,7 @@ async function decorate<T extends HTMLElement>(
           clonedNode,
           sourceStyle,
           options,
+          rootLayout.fixedHooks,
         )
       if (!isRoot && sourceStyle && !selected) {
         preserveNestedBlockSize(
@@ -694,6 +696,8 @@ async function decorate<T extends HTMLElement>(
         width: options.width == null ? viewport.width : undefined,
         height: options.height == null ? viewport.height : undefined,
       })
+    if (!isRoot && rootLayout?.fixedHooks)
+      rememberFixedHookBaseline(rootLayout.fixedHooks, nativeNode, clonedNode)
     options.onCloneNode?.(nativeNode, clonedNode)
   }
 

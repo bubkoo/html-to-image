@@ -122,6 +122,15 @@ test.each([
   'fixed-external-contained',
   'fixed-external-translated',
   'fixed-multiple',
+  'fixed-hook-node-color',
+  'fixed-hook-node-same',
+  'fixed-hook-clone-color',
+  'fixed-hook-clone-same',
+  'fixed-hook-node-110',
+  'fixed-hook-clone-axis',
+  'fixed-hook-clone-margin',
+  'fixed-hook-clone-anchor',
+  'fixed-hook-clone-stylesheet',
   'zero-fixed-hook',
 ])(
   'root insets preserve native layout and author intent for %s',
@@ -165,6 +174,15 @@ test.each([
         expect(result.fixedBox).toEqual([-6, -3, 23, 17])
       if (kind === 'zero-fixed-hook')
         expect(result.authorFixedAnchor).toBe(true)
+      if (kind.startsWith('fixed-hook-')) {
+        expect(result.seen).toEqual({
+          root: ['24px', '16px'],
+          fixed: ['90px', '70px'],
+        })
+        expect(result.placementMatches, JSON.stringify(result.placement)).toBe(
+          true,
+        )
+      }
     }
   },
 )

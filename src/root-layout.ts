@@ -8,7 +8,14 @@ import { readDocumentProperty } from './document.js'
 import type { NestedBlockSizePlan } from './nested-block-size.js'
 import type { DocumentViewport } from './document-viewport.js'
 import type { Options } from './types.js'
-import { externalFixedOffsets } from './root-fixed-origin.js'
+import {
+  allowsExternalFixedOffsets,
+  externalFixedOffsets,
+  fixedLayoutKey,
+  fixedOriginBox,
+  fixedOriginBoxKey,
+  type ExternalFixedHooks,
+} from './root-fixed-origin.js'
 import {
   clearRootInsetProperties,
   prepareRetainedInsets,
@@ -45,11 +52,31 @@ interface Facts {
   item: boolean
 }
 
+function insetDescendants(clone: HTMLElement) {
+  const descendants = copyDOMCollection<Element>(
+    Reflect.apply(Element.prototype.querySelectorAll, clone, [
+      'style,link[rel~="stylesheet" i],[style*="fixed" i]',
+    ]),
+  )
+  const styleNodes = descendants.filter((node) =>
+    ['style', 'link'].includes(elementProperty(node, 'localName')),
+  )
+  const fixed = descendants.filter(
+    (node) =>
+      (elementProperty(node, 'namespaceURI') === 'http://www.w3.org/1999/xhtml'
+        ? elementStyle(node as HTMLElement)
+        : readDOMProperty(node as SVGElement, 'style')
+      )?.position === 'fixed',
+  )
+  return { styleNodes, fixed }
+}
+
 export function normalizeRootInsets(
   source: HTMLElement,
   clone: HTMLElement,
   computed: CSSStyleDeclaration,
   options: Options,
+  fixedHooks?: ExternalFixedHooks,
 ) {
   const value = readDOMMethod(computed, 'getPropertyValue')
   const tag = elementProperty(source, 'localName')
@@ -68,31 +95,12 @@ export function normalizeRootInsets(
     )
   )
     return
-  const boxes = Reflect.apply(
-    Element.prototype.getClientRects,
-    source,
-    [],
-  ) as DOMRectList
-  if (readDOMProperty(boxes, 'length') !== 1) return
-  const box = readDOMProperty(boxes, 0)
-  if (!readDOMProperty(box, 'width') || !readDOMProperty(box, 'height')) return
+  const box = fixedOriginBox(source)
+  if (!box || !readDOMProperty(box, 'width') || !readDOMProperty(box, 'height'))
+    return
   const animations = Element.prototype.getAnimations
   if (animations && Reflect.apply(animations, source, []).length) return
-  const descendants = copyDOMCollection<Element>(
-    Reflect.apply(Element.prototype.querySelectorAll, clone, [
-      'style,link[rel~="stylesheet" i],[style*="fixed" i]',
-    ]),
-  )
-  const styleNodes = descendants.filter((node) =>
-    ['style', 'link'].includes(elementProperty(node, 'localName')),
-  )
-  const fixed = descendants.filter(
-    (node) =>
-      (elementProperty(node, 'namespaceURI') === 'http://www.w3.org/1999/xhtml'
-        ? elementStyle(node as HTMLElement)
-        : readDOMProperty(node as SVGElement, 'style')
-      )?.position === 'fixed',
-  )
+  const { styleNodes, fixed } = insetDescendants(clone)
   if (styleNodes.length)
     return fixed.length ||
       !(['left', 'top', 'width', 'height'] as const).every((key) =>
@@ -100,9 +108,65 @@ export function normalizeRootInsets(
       )
       ? undefined
       : prepareRetainedInsets(source, clone, styleNodes, options, computed)
-  const offsets = fixed.length
-    ? externalFixedOffsets(source, clone, fixed, box, options)
-    : []
+  if (fixedHooks && fixed.length) {
+    if (
+      fixedHooks.baseline.size !== fixed.length ||
+      fixed.some((node) => !fixedHooks.baseline.has(node))
+    )
+      return
+    fixedHooks.root = {
+      layout: fixedLayoutKey(elementStyle(clone)),
+      sourceBox: fixedOriginBoxKey(box),
+    }
+    return
+  }
+  rebaseRootInsets(
+    clone,
+    fixed.length
+      ? externalFixedOffsets(source, clone, fixed, box, options)
+      : [],
+  )
+}
+
+export function finishFixedHookInsets(
+  hooks: ExternalFixedHooks,
+  source: HTMLElement,
+  clone: HTMLElement,
+  options: Options,
+) {
+  const root = hooks.root
+  try {
+    if (!root) return
+    const current = fixedOriginBox(source)
+    if (
+      !current ||
+      root.sourceBox !== fixedOriginBoxKey(current) ||
+      root.layout !== fixedLayoutKey(elementStyle(clone))
+    )
+      return
+    const { styleNodes, fixed } = insetDescendants(clone)
+    if (styleNodes.length) return
+    rebaseRootInsets(
+      clone,
+      externalFixedOffsets(
+        source,
+        clone,
+        fixed,
+        current,
+        options,
+        hooks.baseline,
+      ),
+    )
+  } finally {
+    hooks.root = undefined
+    hooks.baseline.clear()
+  }
+}
+
+function rebaseRootInsets(
+  clone: HTMLElement,
+  offsets: ReturnType<typeof externalFixedOffsets>,
+) {
   if (!offsets) return
   // Rebase all eligible viewport-fixed boxes before moving the root. A failed
   // lookup leaves the whole subtree on the original placement path.
@@ -119,7 +183,7 @@ export function normalizeRootInsets(
   clearRootInsetProperties(elementStyle(clone))
 }
 
-// Keys are weak: a plan may cross the clone await, but never owns source nodes.
+// Source keys are weak. Fixed callback records hold clone children until hooks finish.
 export interface RootLayoutPlan {
   readonly margins: WeakMap<Element, { top?: boolean; bottom?: boolean }>
   readonly independentRoot: boolean
@@ -127,6 +191,7 @@ export interface RootLayoutPlan {
   readonly documentViewport?: DocumentViewport
   readonly cascade?: MarginCascadePlan
   readonly visibility?: ContentVisibilityPlan
+  readonly fixedHooks?: ExternalFixedHooks
   retainedInsets?: RetainedInsetPlan
 }
 
@@ -139,6 +204,7 @@ export interface RootLayoutPlan {
  */
 export function prepareRootLayout(
   source: HTMLElement,
+  options: Options,
   documentViewport?: DocumentViewport,
 ): RootLayoutPlan {
   const margins = new WeakMap<Element, { top?: boolean; bottom?: boolean }>()
@@ -152,10 +218,10 @@ export function prepareRootLayout(
   const view = readDocumentProperty(sourceDocument, 'defaultView') || window
   const computed = (node: Element, pseudo?: string) =>
     readDOMMethod(view, 'getComputedStyle')(node, pseudo)
-  const facts = (node: Element): Facts => {
+  const facts = (node: Element, sourceStyle?: CSSStyleDeclaration): Facts => {
     const saved = cache.get(node)
     if (saved) return saved
-    const style = computed(node)
+    const style = sourceStyle ?? computed(node)
     const value = (name: string) =>
       readDOMMethod(style, 'getPropertyValue')(name)
     const zero = (name: string) => parseFloat(value(name)) === 0
@@ -298,7 +364,8 @@ export function prepareRootLayout(
       }
     }
   }
-  const root = facts(source)
+  const rootStyle = computed(source)
+  const root = facts(source, rootStyle)
   if (source !== readDocumentProperty(sourceDocument, 'documentElement'))
     scan(source)
   const cascade = prepareMarginCascade(
@@ -319,6 +386,18 @@ export function prepareRootLayout(
     },
     cascade,
     visibility: prepareContentVisibility(source),
+    fixedHooks:
+      !documentViewport &&
+      (options.onClone || options.onCloneNode) &&
+      !options.includeStyleProperties &&
+      !options.stylePropertiesForNode &&
+      !options.fontEmbedCSS &&
+      ['absolute', 'relative'].includes(
+        readDOMMethod(rootStyle, 'getPropertyValue')('position'),
+      ) &&
+      allowsExternalFixedOffsets(options)
+        ? { baseline: new Map() }
+        : undefined,
   }
 }
 

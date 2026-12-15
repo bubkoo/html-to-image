@@ -788,24 +788,43 @@ test('aligned SVG pattern edges use the bounded readback context', () => {
         contents +
         '</svg></div></foreignObject></svg>',
     )
-  const prepare = (source: string, qualified = true, outputWidth = 40) =>
+  const prepare = (
+    source: string,
+    qualified = true,
+    outputWidth = 40,
+    phase = { x: 0, y: 0 },
+    nativeRatio = 2,
+  ) =>
     prepareRasterSnapshot(
       source,
       40,
       40,
-      2,
+      nativeRatio,
       outputWidth,
       40,
-      2,
+      nativeRatio,
       false,
       undefined,
       undefined,
       undefined,
       undefined,
-      qualified,
+      qualified ? phase : undefined,
     )
   const source = svg()
   expect(prepare(source)).toMatchObject({ source, readFrequently: true })
+  const phase = { x: 0.5, y: 0.75 }
+  const fractional = prepare(source, true, 40, phase)
+  expect(fractional).toMatchObject({
+    source,
+    readFrequently: true,
+    denseCrop: { x: 0, y: 0 },
+  })
+  const dense = decodeURIComponent(fractional.denseSource!)
+  expect(dense).toContain('viewBox="0 0 82 82"')
+  expect(dense).toContain('margin-left: 0.25px')
+  expect(dense).toContain('margin-top: 0.375px')
+  expect(prepare(source, true, 40, phase, 3).readFrequently).toBeUndefined()
+  expect(prepare(source, true, 41, phase).denseSource).toBeUndefined()
   expect(prepare(source, false).readFrequently).toBeUndefined()
   expect(prepare(source, true, 41).readFrequently).toBeUndefined()
   expect(prepare(svg('filter="url(#filter)"')).readFrequently).toBeUndefined()

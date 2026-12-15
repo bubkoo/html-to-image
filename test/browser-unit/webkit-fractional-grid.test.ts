@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { server } from 'vitest/browser'
+import { commands, server } from 'vitest/browser'
 import * as api from '../../src'
 import { prepareRasterSnapshot } from '../../src/opaque-snapshot'
 import {
@@ -243,23 +243,25 @@ test('dense auto image readback needs aligned geometry and frozen opaque PNG byt
   }
 })
 
-test('the source phase measures picture layers in an aligned top-level page', async () => {
-  type Fixture = {
-    createStackedPictureScene(mode: string): Promise<{
-      root: HTMLElement
-      top: HTMLElement
-      ordinary: HTMLElement
-    }>
+type GridFixtureWindow = Window &
+  typeof globalThis & {
+    loadGridModule?: <T>(url: string) => Promise<T>
+    runSVGShapeCapture?: (ratio: 2 | 3) => Promise<void>
   }
-  type Source = typeof import('../../src/webkit-fractional-grid')
-  type LoadModules = (
-    fixture: string,
-    source: string,
-  ) => Promise<[Fixture, Source]>
+
+async function withTopLevelGrid(
+  name: string,
+  run: (
+    page: GridFixtureWindow,
+    load: NonNullable<GridFixtureWindow['loadGridModule']>,
+  ) => Promise<void>,
+) {
   const url = new URL('/test/browser/umd.html', location.href)
-  const page = window.open(url.href, `picture-phase-${crypto.randomUUID()}`) as
-    (Window & typeof globalThis & { loadPicturePhase?: LoadModules }) | null
-  if (!page) throw new Error('Failed to open the top-level picture fixture')
+  const page = window.open(
+    url.href,
+    name + '-' + crypto.randomUUID(),
+  ) as GridFixtureWindow | null
+  if (!page) throw new Error('Failed to open the top-level grid fixture')
 
   try {
     await expect
@@ -269,7 +271,7 @@ test('the source phase measures picture layers in an aligned top-level page', as
           page.document.readyState === 'complete',
         {
           timeout: 5000,
-          message: 'The top-level picture fixture did not finish loading',
+          message: 'The top-level grid fixture did not finish loading',
         },
       )
       .toBe(true)
@@ -282,32 +284,33 @@ test('the source phase measures picture layers in an aligned top-level page', as
 
     // Install the importer synchronously in the loaded top-level realm.
     const script = page.document.createElement('script')
-    script.textContent =
-      'window.loadPicturePhase = (fixture, source) => Promise.all([import(fixture), import(source)])'
+    script.textContent = 'window.loadGridModule = (url) => import(url)'
     page.document.head.append(script)
     script.remove()
-    const load = page.loadPicturePhase
-    if (!load)
-      throw new Error('Failed to install the top-level picture importer')
+    const load = page.loadGridModule
+    if (!load) throw new Error('Failed to install the top-level grid importer')
+    await run(page, load)
+  } finally {
+    page.close()
+  }
+}
 
-    let timer: number | undefined
+test('the source phase measures picture layers in an aligned top-level page', async () => {
+  type Fixture = {
+    createStackedPictureScene(mode: string): Promise<{
+      root: HTMLElement
+      top: HTMLElement
+      ordinary: HTMLElement
+    }>
+  }
+  await withTopLevelGrid('picture-phase', async (page, load) => {
     const [{ createStackedPictureScene }, { sourceWebKitImagePhase }] =
-      await Promise.race([
-        load(responsiveFixtureURL, '/src/webkit-fractional-grid.ts').catch(
-          (error) => {
-            throw new Error(
-              `Failed to import the top-level picture modules: ${String(error)}`,
-            )
-          },
+      await Promise.all([
+        load<Fixture>(responsiveFixtureURL),
+        load<typeof import('../../src/webkit-fractional-grid')>(
+          '/src/webkit-fractional-grid.ts',
         ),
-        new Promise<never>((_resolve, reject) => {
-          timer = window.setTimeout(
-            () => reject(new Error('The top-level picture imports timed out')),
-            5000,
-          )
-        }),
-      ]).finally(() => window.clearTimeout(timer))
-
+      ])
     vi.spyOn(page.navigator, 'platform', 'get').mockReturnValue('MacIntel')
     vi.spyOn(page.CSS, 'supports').mockReturnValue(false)
     const { root, top, ordinary } =
@@ -401,10 +404,250 @@ test('the source phase measures picture layers in an aligned top-level page', as
     image.style.width = '47px'
     expect(image.getBoundingClientRect().width).toBe(47)
     expect(phase()).toBeUndefined()
-  } finally {
-    page.close()
-  }
+  })
 })
+
+type PatternGridFixture = {
+  createSVGPatternShapes(): {
+    root: HTMLElement
+    origin: HTMLElement
+    paint: string
+    dispose(): void
+  }
+}
+
+const patternGridFixture = '/test/browser/fixtures/svg-pattern-shapes.mjs'
+const gridSource = '/src/webkit-fractional-grid.ts'
+type GridSource = typeof import('../../src/webkit-fractional-grid')
+
+test('static SVG shapes need a common, supported source viewport phase', async () => {
+  await withTopLevelGrid('shape-grid', async (page, load) => {
+    const [{ createSVGPatternShapes }, { sourceWebKitSVGShapeGrid }] =
+      await Promise.all([
+        load<PatternGridFixture>(patternGridFixture),
+        load<GridSource>(gridSource),
+      ])
+    const { root, origin, dispose } = createSVGPatternShapes()
+    const platform = vi.spyOn(page.navigator, 'platform', 'get')
+    const touch = vi.spyOn(page.CSS, 'supports')
+    const candidate = (ratio = 2, width = 80, source = root) =>
+      sourceWebKitSVGShapeGrid(source, width, 20, ratio)
+    try {
+      platform.mockReturnValue('MacIntel')
+      touch.mockReturnValue(false)
+      expect(candidate()).toEqual({ x: 0, y: 0 })
+      expect(candidate(1)).toBeUndefined()
+      expect(candidate(2, 79)).toBeUndefined()
+      expect(
+        candidate(2, 80, root.querySelector('svg') as unknown as HTMLElement),
+      ).toBeUndefined()
+
+      origin.style.left = '0.25px'
+      origin.style.top = '0.25px'
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5 })
+      const svg = root.querySelector('svg')!
+      svg.style.transform = 'scale(.5)'
+      expect(candidate()).toBeUndefined()
+      svg.style.transform = ''
+      svg.style.position = 'relative'
+      svg.style.left = '0.25px'
+      expect(candidate()).toBeUndefined()
+      svg.style.position = ''
+      svg.style.left = ''
+      origin.style.left = '-1px'
+      expect(candidate()).toBeUndefined()
+      origin.style.left = '0.25px'
+
+      const content = page.document.createTextNode('A visible caption')
+      root.append(content)
+      expect(candidate()).toBeUndefined()
+      content.remove()
+      const mixed = page.document.createElement('span')
+      root.append(mixed)
+      expect(candidate()).toBeUndefined()
+      mixed.remove()
+      const text = page.document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'text',
+      )
+      text.textContent = 'Another caption'
+      svg.append(text)
+      expect(candidate()).toBeUndefined()
+      text.remove()
+      origin.style.clipPath = 'inset(1px)'
+      expect(candidate()).toBeUndefined()
+      origin.style.clipPath = ''
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5 })
+
+      platform.mockReturnValue('iPhone')
+      touch.mockReturnValue(true)
+      expect(candidate(3)).toBeUndefined()
+      origin.style.left = '0'
+      origin.style.top = '0'
+      expect(candidate(3)).toEqual({ x: 0, y: 0 })
+      expect(candidate(2)).toBeUndefined()
+      touch.mockReturnValue(false)
+      expect(candidate(3)).toBeUndefined()
+    } finally {
+      touch.mockRestore()
+      platform.mockRestore()
+      dispose()
+    }
+  })
+})
+
+test.runIf(server.browser === 'chromium')(
+  'the qualified source freezes SVG pattern fills and prepares the matching private raster',
+  async () => {
+    await withTopLevelGrid('shape-capture', async (page, load) => {
+      const [{ createSVGPatternShapes }, popupAPI, grid] = await Promise.all([
+        load<PatternGridFixture>(patternGridFixture),
+        load<typeof api>('/src/index.ts'),
+        load<GridSource>(gridSource),
+      ])
+      const { root, origin, paint, dispose } = createSVGPatternShapes()
+      const platform = vi.spyOn(page.navigator, 'platform', 'get')
+      const agent = vi
+        .spyOn(page.navigator, 'userAgent', 'get')
+        .mockReturnValue(safari)
+      const supplier = vi
+        .spyOn(page.navigator, 'vendor', 'get')
+        .mockReturnValue(vendor)
+      const supports = page.CSS.supports
+      let phone = false
+      const touch = vi
+        .spyOn(page.CSS, 'supports')
+        .mockImplementation((...args: string[]) =>
+          args[0] === '-webkit-touch-callout'
+            ? phone
+            : Reflect.apply(supports, page.CSS, args),
+        )
+      const draw = page.CanvasRenderingContext2D.prototype.drawImage
+      const getContext = page.HTMLCanvasElement.prototype.getContext
+      const rendering: { size: number[]; destination: unknown[] }[] = []
+      const software: boolean[] = []
+      page.CanvasRenderingContext2D.prototype.drawImage = function (
+        ...args: unknown[]
+      ) {
+        const image = args[0]
+        if (
+          image instanceof page.HTMLImageElement &&
+          image.src.startsWith('data:image/svg+xml')
+        ) {
+          const data = decodeURIComponent(image.src)
+          const probe = data.match(/data-hti-grid-probe="([^"]+)"/)?.[1]
+          if (probe) {
+            // Replace the tiny calibration surface, never the captured shape.
+            this.fillStyle = 'white'
+            this.fillRect(0, 0, this.canvas.width, this.canvas.height)
+            if (probe === 'candidate') {
+              this.fillStyle = 'blue'
+              this.fillRect(1, 1, 2, 2)
+            }
+            return
+          }
+          rendering.push({
+            size: [image.naturalWidth, image.naturalHeight],
+            destination: args.slice(1).map((value) => value === 0 ? 0 : value),
+          })
+        }
+        Reflect.apply(draw, this, args)
+      } as typeof draw
+      page.HTMLCanvasElement.prototype.getContext = function (
+        type: string,
+        options?: CanvasRenderingContext2DSettings,
+      ) {
+        if (type === '2d' && this.width >= 160 && this.height >= 40)
+          software.push(options?.willReadFrequently === true)
+        return Reflect.apply(getContext, this, [type, options])
+      } as typeof getContext
+      try {
+        await expect
+          .poll(() =>
+            Array.from(root.querySelectorAll('use')).every(
+              (use) => use.getBBox().width === 20,
+            ),
+          )
+          .toBe(true)
+        const verify = async (ratio: 2 | 3, shifted: boolean) => {
+          origin.style.left = shifted ? '0.25px' : '0'
+          origin.style.top = shifted ? '0.375px' : '0'
+          const original = root.outerHTML
+          const requests: string[] = []
+          const renderer = popupAPI.createRenderer({
+            pixelRatio: ratio,
+            skipFonts: true,
+            backgroundColor: 'white',
+            resources: {
+              resolve({ url }) {
+                requests.push(url)
+                return undefined
+              },
+            },
+          })
+          const before = rendering.length
+          const contexts = software.length
+          let capture
+          try {
+            capture = await renderer.capture(root)
+            const saved = await capture.toSvg()
+            const xml = decodeURIComponent(saved.slice(saved.indexOf(',') + 1))
+            const frozen = new page.DOMParser().parseFromString(
+              xml,
+              'image/svg+xml',
+            )
+            expect(frozen.documentElement.getAttribute('viewBox')).toBe(
+              '0 0 80 20',
+            )
+            expect(frozen.querySelector('pattern')).not.toBeNull()
+            expect(xml).not.toContain(paint)
+            expect(requests.filter((url) => url === paint)).toHaveLength(1)
+            const image = await capture.toImageData()
+            expect([image.width, image.height]).toEqual([
+              80 * ratio,
+              20 * ratio,
+            ])
+            const offset = (image.width * 10 * ratio + 50 * ratio) * 4
+            expect(Array.from(image.data.slice(offset, offset + 4))).toEqual([
+              0, 128, 0, 255,
+            ])
+            expect(software.slice(contexts)).toContain(true)
+            expect(rendering.slice(before)).toEqual([
+              shifted
+                ? { size: [162, 42], destination: [0, 0] }
+                : {
+                    size: [80, 20],
+                    destination: [0, 0, 80 * ratio, 20 * ratio],
+                  },
+            ])
+            expect(await capture.toSvg()).toBe(saved)
+            expect(root.outerHTML).toBe(original)
+          } finally {
+            capture?.dispose()
+            renderer.dispose()
+          }
+        }
+        page.runSVGShapeCapture = async (ratio) => {
+          phone = ratio === 3
+          platform.mockReturnValue(phone ? 'iPhone' : 'MacIntel')
+          expect(grid.sourceWebKitRatio(root)).toBe(ratio)
+          await verify(ratio, false)
+          if (!phone) await verify(2, true)
+        }
+        await commands.topLevelViewport(page.name, false, 2)
+        await commands.topLevelViewport(page.name, false, 3)
+      } finally {
+        page.CanvasRenderingContext2D.prototype.drawImage = draw
+        page.HTMLCanvasElement.prototype.getContext = getContext
+        touch.mockRestore()
+        supplier.mockRestore()
+        agent.mockRestore()
+        platform.mockRestore()
+        dispose()
+      }
+    })
+  },
+)
 
 // Package tests cover the actual serialized Safari snapshot. Build its
 // portable selected-picture shape for the structural source assertions.

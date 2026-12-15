@@ -280,7 +280,12 @@ export default defineConfig({
             ) + '\n',
           )
         },
-        async topLevelViewport({ page }, name: string, resize = false) {
+        async topLevelViewport(
+          { page },
+          name: string,
+          resize = false,
+          shapeRatio?: 2 | 3,
+        ) {
           const context = page.context()
           const matches = (candidate: typeof page) =>
             candidate
@@ -298,6 +303,31 @@ export default defineConfig({
               .catch(find))
           if (!target || target === page)
             throw new Error('Top-level viewport fixture not found')
+          if (shapeRatio !== undefined) {
+            const session = await context.newCDPSession(target)
+            try {
+              await session.send('Emulation.setDeviceMetricsOverride', {
+                width: 240,
+                height: 120,
+                deviceScaleFactor: shapeRatio,
+                mobile: false,
+              })
+              await target.evaluate(async (ratio) => {
+                const run = (
+                  window as Window & {
+                    runSVGShapeCapture?: (value: 2 | 3) => Promise<void>
+                  }
+                ).runSVGShapeCapture
+                if (!run) throw new Error('SVG shape capture fixture not ready')
+                await run(ratio)
+              }, shapeRatio)
+              return ''
+            } finally {
+              await session
+                .send('Emulation.clearDeviceMetricsOverride')
+                .finally(() => session.detach())
+            }
+          }
           if (resize) {
             await target.setViewportSize({ width: 240, height: 120 })
             return ''

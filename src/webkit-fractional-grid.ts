@@ -130,7 +130,7 @@ export function sourceWebKitSVGShapeGrid(
   width: number,
   height: number,
   ratio: number,
-) {
+): EmbeddedImagePhase | undefined {
   if (
     (ratio !== 2 && ratio !== 3) ||
     readDOMProperty(root, 'namespaceURI') !== 'http://www.w3.org/1999/xhtml' ||
@@ -138,12 +138,12 @@ export function sourceWebKitSVGShapeGrid(
     nodeRoot(root) !== document ||
     window !== window.top
   )
-    return false
+    return undefined
   const touchCallout = CSS.supports('-webkit-touch-callout', 'none')
   const desktop =
     ratio === 2 && navigator.platform.startsWith('Mac') && !touchCallout
   const iPhone = ratio === 3 && navigator.platform === 'iPhone' && touchCallout
-  if (!desktop && !iPhone) return false
+  if (!desktop && !iPhone) return undefined
   try {
     const children = Array.from(readDOMProperty(root, 'children'))
     if (
@@ -162,7 +162,7 @@ export function sourceWebKitSVGShapeGrid(
           readDOMProperty(node, 'textContent')?.trim(),
       )
     )
-      return false
+      return undefined
 
     const viewport = window.visualViewport
     if (
@@ -172,13 +172,27 @@ export function sourceWebKitSVGShapeGrid(
       viewport.offsetTop !== 0 ||
       !hasUntransformedAncestors(root, true)
     )
-      return false
-    const aligned = (rect: DOMRect) =>
-      [rect.left, rect.top, rect.right, rect.bottom].every((coordinate) =>
-        Number.isInteger(coordinate * ratio),
-      )
+      return undefined
     const bounds = readDOMMethod(root, 'getBoundingClientRect')()
-    return (
+    const { left, top } = bounds
+    const x = (left * ratio) % 1
+    const y = (top * ratio) % 1
+    if (
+      (x !== 0 || y !== 0) &&
+      (!desktop ||
+        ![width, height].every(Number.isInteger) ||
+        ![left, top].every((offset) => Number.isInteger(offset * 64)))
+    )
+      return undefined
+    const onGrid = (offset: number) => Number.isInteger(offset * ratio)
+    const aligned = (rect: DOMRect) =>
+      [
+        rect.left - left,
+        rect.top - top,
+        rect.right - left,
+        rect.bottom - top,
+      ].every(onGrid)
+    const valid =
       bounds.width === width &&
       bounds.height === height &&
       bounds.left >= 0 &&
@@ -199,14 +213,13 @@ export function sourceWebKitSVGShapeGrid(
           matrix.d === 1 &&
           matrix.b === 0 &&
           matrix.c === 0 &&
-          [matrix.e, matrix.f].every((coordinate) =>
-            Number.isInteger(coordinate * ratio),
-          )
+          onGrid(matrix.e - left) &&
+          onGrid(matrix.f - top)
         )
       })
-    )
+    return valid ? { x, y } : undefined
   } catch {
-    return false
+    return undefined
   }
 }
 

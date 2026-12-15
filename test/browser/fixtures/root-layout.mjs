@@ -457,6 +457,8 @@ const retainedInsetCases = {
 }
 
 export async function checkRootInsets(api, kind, readNative) {
+  if (kind.startsWith('fixed-hook-'))
+    return checkFixedRootHooks(api, kind, readNative)
   if (kind.startsWith('fixed-') || kind === 'zero-fixed-hook')
     return checkFixedRootInsets(api, kind, readNative)
   const relative = kind === 'external-logical' || kind === 'relative-end'
@@ -656,6 +658,140 @@ function createFixedRootScene(left = 24, top = 16) {
   root.lastElementChild.style.cssText =
     'position:absolute;left:91px;top:33px;width:37px;height:33px;background:#e8cc13'
   return { stage, root, fixed }
+}
+
+async function checkFixedRootHooks(api, kind, readNative) {
+  const { stage, root, fixed } = createFixedRootScene()
+  fixed.id = root.id + '-fixed'
+  const color = '#0e895b'
+  const background = '#173b73'
+  const rebased = /-(?:color|same)$/.test(kind)
+  const seen = { root: [], fixed: [] }
+  const nativeSet = CSSStyleDeclaration.prototype.setProperty
+  const edit = (layoutRoot, node, stylesheet) => {
+    node.style.backgroundColor = color
+    if (kind.endsWith('-same'))
+      Reflect.apply(nativeSet, node.style, ['left', '90px'])
+    if (kind.endsWith('-110')) node.style.left = '110px'
+    if (kind.endsWith('-axis')) {
+      node.style.left = 'auto'
+      node.style.right = '27px'
+    }
+    if (!layoutRoot) return
+    if (kind.endsWith('-margin')) layoutRoot.style.marginLeft = '16px'
+    if (kind.endsWith('-anchor')) layoutRoot.style.transform = 'translateZ(0)'
+    if (kind.endsWith('-stylesheet')) {
+      if (!stylesheet) node.style.left = '110px'
+      else {
+        const sheet = layoutRoot.ownerDocument.createElement('style')
+        sheet.textContent = `#${node.id}{left:110px!important}`
+        layoutRoot.prepend(sheet)
+      }
+    }
+  }
+  const options = {
+    pixelRatio: 1,
+    skipFonts: true,
+    backgroundColor: background,
+  }
+  if (kind.startsWith('fixed-hook-node-')) {
+    options.onCloneNode = (original, copy) => {
+      if (original === root) seen.root = [copy.style.left, copy.style.top]
+      if (original === fixed) {
+        seen.fixed = [copy.style.left, copy.style.top]
+        edit(undefined, copy, false)
+      }
+    }
+  } else {
+    options.onClone = ({ root: copy }) => {
+      const node = copy.firstElementChild
+      seen.root = [copy.style.left, copy.style.top]
+      seen.fixed = [node.style.left, node.style.top]
+      edit(copy, node, true)
+    }
+  }
+  const renderer = api.createRenderer()
+  let capture
+  try {
+    const before = stage.outerHTML
+    const native = await readNative(root.id)
+    const { x, y, width, height } = root.getBoundingClientRect()
+    const outer = stage.getBoundingClientRect()
+    const box = fixed.getBoundingClientRect()
+    const fixedAnchor = fixed.offsetParent ? 'inside' : 'viewport'
+    let expected
+    if (rebased) {
+      const originalStyle = fixed.getAttribute('style')
+      try {
+        fixed.style.backgroundColor = color
+        expected = await readNative(root.id)
+      } finally {
+        fixed.setAttribute('style', originalStyle)
+      }
+    } else {
+      // A real, cropped containing block renders the fallback at its retained
+      // coordinates, including the root origin and any authored anchor.
+      const viewport = document.createElement('div')
+      viewport.id = root.id + '-expected'
+      viewport.style.cssText =
+        'position:absolute;left:0;top:128px;width:160px;height:80px;overflow:hidden;transform:translateZ(0);background:' +
+        background
+      const reference = root.cloneNode(true)
+      reference.id += '-native'
+      const node = reference.firstElementChild
+      node.id += '-native'
+      edit(reference, node, false)
+      viewport.append(reference)
+      stage.append(viewport)
+      try {
+        expected = await readNative(viewport.id)
+      } finally {
+        viewport.remove()
+      }
+    }
+    capture = await renderer.capture(root, options)
+    const actual = await capture.toImageData()
+    const url = await capture.toSvg()
+    const markup = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+    const doc = new DOMParser().parseFromString(markup, 'image/svg+xml')
+    const rootStyle = doc.getElementById(root.id).style
+    const fixedStyle = doc.getElementById(fixed.id).style
+    const left = kind.endsWith('-110')
+      ? '110px'
+      : kind.endsWith('-axis')
+        ? 'auto'
+        : '90px'
+    const live = await readNative(root.id)
+    const after = root.getBoundingClientRect()
+    return {
+      sourceBox: [x - outer.x, y - outer.y, width, height],
+      fixedAnchor,
+      seen,
+      placement: {
+        root: [rootStyle.left, rootStyle.top, rootStyle.marginLeft],
+        fixed: [fixedStyle.left, fixedStyle.top, fixedStyle.right],
+      },
+      placementMatches:
+        rootStyle.left === (rebased ? '' : '24px') &&
+        rootStyle.top === (rebased ? '' : '16px') &&
+        fixedStyle.left === (rebased ? `${box.x - x}px` : left) &&
+        fixedStyle.top === (rebased ? `${box.y - y}px` : '70px') &&
+        (!kind.endsWith('-axis') || fixedStyle.right === '27px') &&
+        (!kind.endsWith('-margin') || rootStyle.marginLeft === '16px'),
+      differentChannels: differences(expected, actual),
+      nativeDifferentChannels: differences(native, live),
+      sourceUnchanged:
+        stage.outerHTML === before &&
+        x === after.x &&
+        y === after.y &&
+        width === after.width &&
+        height === after.height,
+    }
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    stage.remove()
+  }
 }
 
 async function checkFixedRootInsets(api, kind, readNative) {
