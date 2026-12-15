@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-12-15 整点视口与 CI 复验
+
+当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #585／#427 的合格 Mac WebKit DPR2 整点父视口也可保留子 SVG 的独立平移。能力开关与白黑底的八组原生 ESM／UMD 对照均归零。旧 WebKit 两个正式构建用例失败，新三引擎六项通过。[原生像素和正式回归](evidence/pr585-zero-phase-svg-viewport-7f42173-raw.tar.gz)
+- #345 的 Linux 夹具曾在模拟 Mac 平台时缺失私有滑块位图。真实指针移入和移出在本地分别验证了状态回退和私有位图选择。用例现显式设置指针并记录资格诊断。[失败摘录和修正对照](evidence/pr345-linux-pointer-7f42173-raw.tar.gz)
+- `64b1ca3` 的远端构建包 1,261 项通过，Firefox 源码再次出现两种原有回收失败。`4e33649` 的独立诊断通过，目标失败采样为零。根因仍需同次失败的回收回执与引用链。[原始回执](evidence/firefox-owner-ci-64b1ca3-4e33649.tar.gz)
+
 ## 2026-12-15 分数视口中的 SVG 子平移
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

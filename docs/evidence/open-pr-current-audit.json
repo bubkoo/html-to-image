@@ -32,7 +32,7 @@
         "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json"
       ],
-      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 分数父视口可保留独立子平移。动态实例、文件样式组合、整点父视口的独立子平移及 iPhone 分数起点仍缺等价的原生绘制依据。",
+      "remainingBoundary": "静态继承、合格的同源 HTTP(S) 与 Blob 图案已核验，真实 iPhone 已复验紫色回退和设备网格对齐的圆与椭圆。合格 Mac 的整点和分数父视口均可保留独立子平移。动态实例、文件样式组合、非对齐子尺寸和 iPhone 分数起点仍缺等价的原生绘制依据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -982,9 +982,10 @@
         585,
         427
       ],
-      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格分数父视口保留共享相位以及独立子平移。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。整点父视口的独立子平移、子尺寸偏离设备网格、iPhone 分数起点、样式表及动态实例仍有边界。",
+      "condition": "静态同文件继承、合格同源跨文件的 use、宿主及外部实例的 HTTP(S) 绝对 pattern 已有真机证据。Mac WebKit DPR2 的合格整点和分数父视口保留独立子平移。真实 iPhone DPR3 已复验设备网格对齐的圆形和椭圆。子尺寸及 SVG 内部坐标偏离设备网格、iPhone 分数起点、样式表及动态实例仍有边界。",
       "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
       "nativeIndependentChildPositionDpr2": "docs/evidence/pr585-independent-child-phase-4e33649-raw.tar.gz",
+      "nativeIndependentChildrenAtAlignedOriginDpr2": "docs/evidence/pr585-zero-phase-svg-viewport-7f42173-raw.tar.gz",
       "nativeShapeCanvasDpr2": "docs/evidence/pr585-shape-canvas-b059e85-raw.tar.gz",
       "nativeShapeCanvasIPhoneDpr3": "docs/evidence/pr585-shape-iphone-b059e85-raw.tar.gz",
       "staticBlobPatternMatrix": "docs/evidence/pr585-blob-pattern-71d6041-raw.tar.gz",
@@ -1033,6 +1034,7 @@
       "nativeShadowOffscreenComparison": "docs/evidence/pr345-shadow-offscreen-a39cf03-raw.tar.gz",
       "explicitMinimumPrivateRasterTrial": "docs/evidence/pr345-explicit-minimum-a20933c-raw.tar.gz",
       "explicitMinimumNativePaint": "docs/evidence/pr345-native-thumb-canvas-a20933c-raw.tar.gz",
+      "explicitMinimumPointerControls": "docs/evidence/pr345-linux-pointer-7f42173-raw.tar.gz",
       "publicThumbGeometryAndComposition": "docs/evidence/pr345-public-thumb-f3363b4-raw.tar.gz",
       "roundedScrollbarPrimitives": "docs/evidence/pr345-rounded-primitives-423da13-raw.tar.gz",
       "chromiumRoundedImageReadback": "docs/evidence/pr345-rounded-image-api-a85766a.json",
@@ -1105,7 +1107,8 @@
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "98d24f8 的 Linux Firefox 与 a39cf03、a20933c 的本地 macOS Firefox 均复现两项 SVG 来源回收失败。带回执的对照和原版并行复跑通过，远端独立诊断也通过。归因仍需失败同次的完成回执和对象持有路径。",
+      "condition": "Linux 主线 98d24f8、a20933c 和 64b1ca3 以及两次 macOS 原版运行复现 SVG 来源的两个回收失败。64b1ca3 无字体用例的原生对照已回收、被测来源仍在。有字体用例的原生对照未回收，被测来源未读。4e33649 的独立诊断通过且目标失败采样为零，仍需失败同次的完成回执和持有路径。",
+      "standardFailureAndInstrumentedReplay": "docs/evidence/firefox-owner-ci-64b1ca3-4e33649.tar.gz",
       "stockMacOwnerA20933cFailure": "docs/evidence/firefox-source-lifetime-a20933c-local.tar.gz",
       "stockMacOwnerA20933cReplay": "docs/evidence/firefox-svg-owner-postfailure-a20933c-raw.tar.gz",
       "linuxStockOwnerA20933cFailure": "https://github.com/bubkoo/html-to-image/actions/runs/49545250477",

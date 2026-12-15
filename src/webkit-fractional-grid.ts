@@ -73,6 +73,7 @@ export interface EmbeddedImagePhase {
   y: number
   alignedPicture?: { width: number; height: number }
   alignedAutoImage?: true
+  svgShapeViewport?: true
   pictureLayer?: PictureLayerWitness
 }
 
@@ -179,16 +180,13 @@ export function sourceWebKitSVGShapeGrid(
     const y = (top * ratio) % 1
     const fractional = x !== 0 || y !== 0
     const onLayoutGrid = (offset: number) => Number.isInteger(offset * 64)
-    if (
-      fractional &&
-      (!desktop ||
-        ![width, height].every(Number.isInteger) ||
-        ![left, top].every(onLayoutGrid))
-    )
-      return undefined
+    const canUsePrivateViewport =
+      desktop &&
+      [width, height].every(Number.isInteger) &&
+      [left, top].every(onLayoutGrid)
+    if (fractional && !canUsePrivateViewport) return undefined
     const onGrid = (offset: number) => Number.isInteger(offset * ratio)
-    // The private desktop viewport preserves independent layout offsets.
-    const childOffset = fractional ? onLayoutGrid : onGrid
+    let independentChildren = false
     const valid =
       bounds.width === width &&
       bounds.height === height &&
@@ -200,14 +198,16 @@ export function sourceWebKitSVGShapeGrid(
       children.every((element) => {
         const rect = readDOMMethod(element, 'getBoundingClientRect')()
         const matrix = readDOMMethod(element as SVGSVGElement, 'getScreenCTM')()
+        const offsets = [rect.left - left, rect.top - top]
+        const aligned = offsets.every(onGrid)
+        independentChildren ||= !aligned
         return (
           rect.left >= bounds.left &&
           rect.top >= bounds.top &&
           rect.right <= bounds.right &&
           rect.bottom <= bounds.bottom &&
           [rect.width, rect.height].every(onGrid) &&
-          childOffset(rect.left - left) &&
-          childOffset(rect.top - top) &&
+          (aligned || (canUsePrivateViewport && offsets.every(onLayoutGrid))) &&
           matrix?.a === 1 &&
           matrix.d === 1 &&
           matrix.b === 0 &&
@@ -216,7 +216,9 @@ export function sourceWebKitSVGShapeGrid(
           onGrid(matrix.f - rect.top)
         )
       })
-    return valid ? { x, y } : undefined
+    if (!valid) return undefined
+    // Even an aligned parent needs the private viewport for these children.
+    return independentChildren ? { x, y, svgShapeViewport: true } : { x, y }
   } catch {
     return undefined
   }

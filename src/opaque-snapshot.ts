@@ -732,14 +732,17 @@ export function prepareRasterSnapshot(
     if (phase) denseCrop = { x: Math.round(phase.x), y: Math.round(phase.y) }
     return serialized
   }
-  const fractionalShape =
-    svgShapeReadback && (svgShapeReadback.x !== 0 || svgShapeReadback.y !== 0)
+  const denseShape =
+    svgShapeReadback &&
+    (svgShapeReadback.svgShapeViewport ||
+      svgShapeReadback.x !== 0 ||
+      svgShapeReadback.y !== 0)
   const shapeViewport =
     svg &&
     svgShapeReadback &&
     eligible &&
     pixelRatio === nativeRatio &&
-    (nativeRatio === 2 || !fractionalShape) &&
+    (!denseShape || (nativeRatio === 2 && coverageEligible)) &&
     boundedPhase(svgShapeReadback)
       ? patternShapeViewport(svg, width, height)
       : undefined
@@ -808,7 +811,7 @@ export function prepareRasterSnapshot(
     transparentDensity || roundedReadback,
     transparentDensity && videoEligible ? videoRaster : undefined,
   )
-  if (svg && shapeViewport && fractionalShape && svgShapeReadback) {
+  if (svg && shapeViewport && denseShape && svgShapeReadback) {
     denseSource = scaleViewport(
       svg,
       shapeViewport.foreign,

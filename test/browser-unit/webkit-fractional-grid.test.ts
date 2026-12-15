@@ -461,7 +461,7 @@ test('static SVG shapes need a supported source viewport phase', async () => {
       svg.style.left = '0.25px'
       expect(candidate()).toBeUndefined()
       svg.setAttribute('width', '79')
-      expect(candidate()).toEqual({ x: 0.5, y: 0.5 })
+      expect(candidate()).toMatchObject({ x: 0.5, y: 0.5 })
       svg.setAttribute('width', '79.25')
       expect(candidate()).toBeUndefined()
       svg.setAttribute('width', '79')
@@ -470,7 +470,10 @@ test('static SVG shapes need a supported source viewport phase', async () => {
       svg.removeAttribute('viewBox')
       origin.style.left = '0'
       origin.style.top = '0'
-      expect(candidate()).toBeUndefined()
+      expect(candidate()).toEqual({ x: 0, y: 0, svgShapeViewport: true })
+      root.style.width = '80.5px'
+      expect(candidate(2, 80.5)).toBeUndefined()
+      root.style.width = '80px'
       origin.style.left = '0.25px'
       origin.style.top = '0.25px'
       svg.setAttribute('width', '80')
@@ -591,9 +594,18 @@ test.runIf(server.browser === 'chromium')(
             ),
           )
           .toBe(true)
-        const verify = async (ratio: 2 | 3, shifted: boolean) => {
+        const verify = async (
+          ratio: 2 | 3,
+          placement: 'aligned' | 'fractional' | 'independent',
+        ) => {
+          const shifted = placement === 'fractional'
+          const independent = placement === 'independent'
           origin.style.left = shifted ? '0.25px' : '0'
           origin.style.top = shifted ? '0.375px' : '0'
+          const svg = root.querySelector('svg')!
+          svg.setAttribute('width', independent ? '79' : '80')
+          svg.style.position = independent ? 'relative' : ''
+          svg.style.left = independent ? '0.25px' : ''
           const original = root.outerHTML
           const requests: string[] = []
           const renderer = popupAPI.createRenderer({
@@ -635,8 +647,8 @@ test.runIf(server.browser === 'chromium')(
             ])
             expect(software.slice(contexts)).toContain(true)
             expect(rendering.slice(before)).toEqual([
-              shifted
-                ? { size: [162, 42], destination: [0, 0] }
+              shifted || independent
+                ? { size: shifted ? [162, 42] : [160, 40], destination: [0, 0] }
                 : {
                     size: [80, 20],
                     destination: [0, 0, 80 * ratio, 20 * ratio],
@@ -653,8 +665,11 @@ test.runIf(server.browser === 'chromium')(
           phone = ratio === 3
           platform.mockReturnValue(phone ? 'iPhone' : 'MacIntel')
           expect(grid.sourceWebKitRatio(root)).toBe(ratio)
-          await verify(ratio, false)
-          if (!phone) await verify(2, true)
+          await verify(ratio, 'aligned')
+          if (!phone) {
+            await verify(2, 'fractional')
+            await verify(2, 'independent')
+          }
         }
         await commands.topLevelViewport(page.name, false, 2)
         await commands.topLevelViewport(page.name, false, 3)
