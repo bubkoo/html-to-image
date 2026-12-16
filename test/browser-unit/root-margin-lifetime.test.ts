@@ -3,6 +3,10 @@ import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
 import { createRenderer } from '../../src'
 import { readDOMMethod, readDOMProperty } from '../../src/dom'
+import {
+  cssAnimationGCWitnessEnabled,
+  recordCSSAnimationGCWitness,
+} from './css-animation-gc-witness'
 
 async function importantSource(captured: boolean) {
   const frame = document.createElement('iframe')
@@ -66,6 +70,14 @@ test('holding a margin-cascade snapshot releases its removed source iframe', asy
         nativeCollected: native.reference.deref() === undefined,
         capturedCollected: held.reference.deref() === undefined,
       }
+      if (
+        cssAnimationGCWitnessEnabled &&
+        (!diagnosis.nativeCollected || !diagnosis.capturedCollected)
+      )
+        await recordCSSAnimationGCWitness('root-margin-cascade', diagnosis, {
+          native: native.reference,
+          captured: held.reference,
+        }).catch(() => {})
       expect(diagnosis.nativeCollected, JSON.stringify(diagnosis)).toBe(true)
       expect(diagnosis.capturedCollected, JSON.stringify(diagnosis)).toBe(true)
     }

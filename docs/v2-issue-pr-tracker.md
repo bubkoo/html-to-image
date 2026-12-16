@@ -1,5 +1,12 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-16 Firefox 同高度分片与外边距回收
+
+仍有 7 条验收待办。[待办索引](evidence/open-pr-current-audit.json)
+
+- #473 在 Firefox 157 以相同源高度和截图坐标复验。20,000px 与 24,576px 两档的 72×99 短视口均与各自原生截图逐字节一致。跨高度的 216 个红通道差以及相对独立短 SVG 的 38 个通道差，在原生参考中同样出现。[原生截图和回放](evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz)
+- Firefox 的失败后诊断复现了保留外边距快照时原生对照已回收、被捕获文档仍存活。该用例已接入原三次 GC 后的取证入口。正常路径和人为持有来源文档的失败路径均已验证。真实失败的持有路径待同次采样。[诊断运行](https://github.com/bubkoo/html-to-image/actions/runs/49705807716) · [前后对照](evidence/firefox-root-margin-postfailure-01d017c-raw.tar.gz)
+
 ## 2026-12-16 七条验收的并行复验
 
 七条待办均已缩小范围。具体反例和继续验证所需的条件见[待办索引](evidence/open-pr-current-audit.json)。

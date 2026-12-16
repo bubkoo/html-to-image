@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       svg_owner_postfailure:
-        description: Collect a Firefox SVG owner reference only after its original assertion fails
+        description: Collect a Firefox SVG owner or root margin reference after its original assertion fails
         type: boolean
         default: false
   pull_request:

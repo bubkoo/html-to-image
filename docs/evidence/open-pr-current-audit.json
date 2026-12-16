@@ -1150,7 +1150,7 @@
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "SVG 测量文档释放借入的脚本字体后，保留该文档的 Chromium 和 Firefox 复验中来源可回收，WebKit 的借入字体归零。Linux CI 曾分别出现无字体库侧来源存活、有字体原生对照存活。两种历史失败均需同次原始回收回执和强引用路径。",
+      "condition": "SVG 测量文档释放借入的脚本字体后，保留该文档的 Chromium 和 Firefox 复验中来源可回收，WebKit 的借入字体归零。Linux 常规 CI 复现无字体来源存活和有字体原生对照存活。失败后诊断另复现根外边距快照保留来源，原生对照已回收。三类现场失败仍需分别采集同次强引用路径，根外边距用例已接入取证。",
       "standardFailureAndInstrumentedReplay": "docs/evidence/firefox-owner-ci-64b1ca3-4e33649.tar.gz",
       "latestStandardOpenedFailures": "https://github.com/bubkoo/html-to-image/actions/runs/49587506380",
       "latestStandardOpenedFailuresEvidence": "docs/evidence/firefox-owner-ci-49587506380-raw.tar.gz",
@@ -1171,14 +1171,17 @@
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "svgOwnerCurrent": "docs/evidence/firefox-svg-owner-ack-7a45939.json",
       "scriptedFontFaceLifetime": "docs/evidence/firefox-owner-script-fonts-1263664-raw.tar.gz",
-      "chromiumRunnerDocumentWitness": "docs/evidence/chromium-gc-runner-document-7fb26e7-raw.tar.gz"
+      "chromiumRunnerDocumentWitness": "docs/evidence/chromium-gc-runner-document-7fb26e7-raw.tar.gz",
+      "additionalStandardOwnerFailures": "https://github.com/bubkoo/html-to-image/actions/runs/49704134007",
+      "rootMarginFailureRun": "https://github.com/bubkoo/html-to-image/actions/runs/49705807716",
+      "rootMarginPostfailureControl": "docs/evidence/firefox-root-margin-postfailure-01d017c-raw.tar.gz"
     },
     {
       "kind": "large-raster-allocation",
       "prs": [
         473
       ],
-      "condition": "96×8000、401 节点的透明长图在三引擎省一次完整 XML 解析，RGBA 和 SVG 一致。任意混合内容的分片像素与源侧分配上界待证。Firefox 的高位透明合成以及 WebKit 的重复渐变与复合布局仍有已复现差异。",
+      "condition": "96×8000、401 节点的透明长图在三引擎省一次完整 XML 解析，RGBA 和 SVG 一致。Firefox 157 在 20,000px 与 24,576px 的混合源图中，72×99 短视口与各自同高度的原生截图逐字节一致。已知 Firefox 高位其他透明组合、WebKit 的重复渐变与复合布局，以及多个浏览器的源侧分配上界仍待验证。",
       "nativeClipAndBackgroundPhase": "docs/evidence/pr473-native-clip-ebd46d0-raw.tar.gz",
       "nativePaintAxisCounterexample": "docs/evidence/pr473-paint-axis-a39cf03-raw.tar.gz",
       "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",
@@ -1189,7 +1192,8 @@
       "physicalViewBoxAndFullLayout": "docs/evidence/pr473-viewbox-regions-48fbfb3-raw.tar.gz",
       "firefoxPhysicalViewBoxAllocations": "docs/evidence/pr473-firefox-viewport-peaks-48fbfb3-raw.tar.gz",
       "nativeGradientDitherPhase": "docs/evidence/pr473-native-gradient-phase-680051c-raw.tar.gz",
-      "transparentRasterParseFastPath": "docs/evidence/pr473-transparent-raster-parse-1263664-raw.tar.gz"
+      "transparentRasterParseFastPath": "docs/evidence/pr473-transparent-raster-parse-1263664-raw.tar.gz",
+      "firefoxMatchedHeightNativeRegions": "docs/evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz"
     },
     {
       "kind": "native-video-edge-compositing",
