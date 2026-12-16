@@ -665,6 +665,8 @@ function createFixedRootScene(left = 24, top = 16) {
 async function checkFixedRootHooks(api, kind, readNative) {
   const { stage, root, fixed } = createFixedRootScene()
   fixed.id = root.id + '-fixed'
+  const translated = kind.includes('-translated-')
+  if (translated) fixed.style.transform = 'translate(7px, 4px)'
   const color = '#0e895b'
   const background = '#173b73'
   const rebased = /-(?:color|same)$/.test(kind)
@@ -675,6 +677,7 @@ async function checkFixedRootHooks(api, kind, readNative) {
     if (kind.endsWith('-same'))
       Reflect.apply(nativeSet, node.style, ['left', '90px'])
     if (kind.endsWith('-110')) node.style.left = '110px'
+    if (kind.endsWith('-transform')) node.style.transform = 'translate(9px, -3px)'
     if (kind.endsWith('-axis')) {
       node.style.left = 'auto'
       node.style.right = '27px'
@@ -763,6 +766,8 @@ async function checkFixedRootHooks(api, kind, readNative) {
       : kind.endsWith('-axis')
         ? 'auto'
         : '90px'
+    const transform = translated ? new DOMMatrix(fixedStyle.transform) : undefined
+    const translation = kind.endsWith('-transform') ? [9, -3] : [7, 4]
     const live = await readNative(root.id)
     const after = root.getBoundingClientRect()
     return {
@@ -776,8 +781,9 @@ async function checkFixedRootHooks(api, kind, readNative) {
       placementMatches:
         rootStyle.left === (rebased ? '' : '24px') &&
         rootStyle.top === (rebased ? '' : '16px') &&
-        fixedStyle.left === (rebased ? `${box.x - x}px` : left) &&
-        fixedStyle.top === (rebased ? `${box.y - y}px` : '70px') &&
+        fixedStyle.left === (rebased ? `${box.x - x - (translated ? 7 : 0)}px` : left) &&
+        fixedStyle.top === (rebased ? `${box.y - y - (translated ? 4 : 0)}px` : '70px') &&
+        (!transform || (transform.e === translation[0] && transform.f === translation[1])) &&
         (!kind.endsWith('-axis') || fixedStyle.right === '27px') &&
         (!kind.endsWith('-margin') || rootStyle.marginLeft === '16px'),
       differentChannels: differences(expected, actual),
@@ -816,6 +822,10 @@ async function checkFixedRootInsets(api, kind, readNative) {
     stage.style.transform = 'translate(12px, -5px)'
     root.style.position = 'relative'
     fixed.style.inset = 'auto 177px 155px auto'
+  }
+  if (kind.endsWith('-child-translated')) {
+    if (kind.startsWith('fixed-external-')) stage.style.contain = 'layout'
+    fixed.style.transform = 'translate(7px, 4px)'
   }
   if (kind === 'fixed-multiple') {
     const second = fixed.cloneNode()
@@ -898,7 +908,10 @@ const fixedFallbackStyles = {
   'nested-anchor': {},
   'nested-anchor-only': {},
   'nested-anchor-scaled': {},
-  'child-transform': { fixed: 'transform:translate(7px,4px)' },
+  'child-fractional-transform': {
+    fixed: 'left:89.75px;transform:translate(7.25px,4px)',
+  },
+  'child-scale-transform': { fixed: 'transform:scale(2);transform-origin:0 0' },
 }
 
 export async function checkFixedRootPlacement(api, kind, readNative) {

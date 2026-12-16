@@ -1085,7 +1085,7 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "真机已复验合格直接树外 fixed 的最终定位声明，以及整数几何的局部固定锚点。混排和仅局部两组在整合 ESM／UMD 上归零。树外缩放、固定节点自身变换与分数树外平移仍有反例，仅在 SVG 内匹配的书写方向规则也仍有差异。",
+      "condition": "真机已复验合格直接树外 fixed 的最终定位声明、整数几何的局部固定锚点，以及固定子节点自身的整数平移。树外缩放、树外或子节点自身的分数平移仍有反例，仅在 SVG 内匹配的书写方向规则也仍有差异。",
       "fixedHookFinalDeclarations": "docs/evidence/pr659-fixed-final-a39cf03-raw.tar.gz",
       "fixedHookFinalDeclarationsIPhone": "docs/evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz",
       "nestedFixedAnchorsDesktopCandidate": "docs/evidence/pr659-nested-fixed-anchor-64b1ca3-raw.tar.gz",
@@ -1109,7 +1109,8 @@
       "retainedWritingFlow": "docs/evidence/root659-retained-flow-79248ca.json",
       "retainedWritingFlowIPhone": "docs/evidence/root659-iphone-writing-flow-752fb48.json",
       "retainedMixedCloneHooks": "docs/evidence/srcset-and-retained-root-a535519.json",
-      "nestedFixedAnchorsIPhone": "docs/evidence/pr659-nested-fixed-anchor-iphone-1263664-raw.tar.gz"
+      "nestedFixedAnchorsIPhone": "docs/evidence/pr659-nested-fixed-anchor-iphone-1263664-raw.tar.gz",
+      "fixedNodeIntegerTranslationIPhone": "docs/evidence/pr659-fixed-own-integer-translate-1263664-raw.tar.gz"
     },
     {
       "kind": "selected-picture-density-native-compositing",

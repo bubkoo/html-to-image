@@ -75,18 +75,24 @@ export function rememberFixedHookBaseline(
     })
 }
 
-function isTranslation(style: CSSStyleDeclaration, allowTransform: boolean) {
+function integerTranslation(
+  style: CSSStyleDeclaration,
+  allowTransform: boolean,
+): [number, number] | undefined {
   const value = readDOMMethod(style, 'getPropertyValue')
-  const transform = value('transform')
-  return (
-    (transform === 'none' ||
-      (allowTransform &&
-        /^matrix\(1, 0, 0, 1, -?\d+, -?\d+\)$/.test(transform))) &&
-    ['translate', 'rotate', 'scale', 'perspective', 'offset-path'].every(
-      (name) => ['', 'none'].includes(value(name)),
-    ) &&
-    ['', 'normal', '1'].includes(value('zoom'))
+  if (
+    ['translate', 'rotate', 'scale', 'perspective', 'offset-path'].some(
+      (name) => !['', 'none'].includes(value(name)),
+    ) ||
+    !['', 'normal', '1'].includes(value('zoom'))
   )
+    return
+
+  const transform = value('transform')
+  if (transform === 'none') return [0, 0]
+  if (!allowTransform) return
+  const translation = /^matrix\(1, 0, 0, 1, (-?\d+), (-?\d+)\)$/.exec(transform)
+  if (translation) return [Number(translation[1]), Number(translation[2])]
 }
 
 function pixelAligned(box: DOMRect) {
@@ -107,7 +113,7 @@ function keepsLocalFixedAnchor(
     value('overflow-y') === 'visible' &&
     transform !== 'none' &&
     original('transform') === transform &&
-    isTranslation(copy, true) &&
+    integerTranslation(copy, true) &&
     geometry.every((name) => {
       const length = value(name)
       return /^-?\d+px$/.test(length) && length === original(name)
@@ -152,7 +158,7 @@ export function externalFixedOffsets(
     if (
       elementProperty(node, 'namespaceURI') !== html ||
       elementProperty(node, 'assignedSlot') ||
-      !isTranslation(computed(node), node !== root)
+      !integerTranslation(computed(node), node !== root)
     )
       return
     if (node !== root) outside.add(node)
@@ -212,8 +218,13 @@ export function externalFixedOffsets(
         original.layout !== fixedLayoutKey(style))
     )
       return
+    const translation = integerTranslation(style, true)
+    const transform = value('transform')
     if (
-      !isTranslation(style, false) ||
+      !translation ||
+      (transform !== 'none' &&
+        readDOMMethod(computed(source), 'getPropertyValue')('transform') !==
+          transform) ||
       !/^\d+(?:\.\d+)?px$/.test(value('width')) ||
       !/^\d+(?:\.\d+)?px$/.test(value('height')) ||
       (animations && Reflect.apply(animations, source, []).length)
@@ -228,12 +239,17 @@ export function externalFixedOffsets(
       (original && original.box !== fixedOriginBoxKey(box))
     )
       return
+    // The source box already includes the node's own translation. Retain
+    // the translated transform in the snapshot and rebase the original inset.
+    const [translateX, translateY] = translation
     const left =
       readDOMProperty(box, 'left') -
+      translateX -
       readDOMProperty(rootBox, 'left') -
       parseFloat(value('margin-left'))
     const top =
       readDOMProperty(box, 'top') -
+      translateY -
       readDOMProperty(rootBox, 'top') -
       parseFloat(value('margin-top'))
     if (!Number.isFinite(left) || !Number.isFinite(top)) return
