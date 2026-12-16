@@ -10,6 +10,7 @@
 - #659 的整数外部与局部固定锚点混排、仅有局部固定锚点两组，在真实 iPhone Safari 27.2 DPR3 上分别从 231,939 和 217,818 个差异通道归零。ESM、UMD 的独立补丁和整合版本均复验通过。[真机回执](evidence/pr659-nested-fixed-anchor-iphone-1263664-raw.tar.gz)
 - #659 补齐固定子节点自身的整数平移。真实 iPhone 上，视口锚点、树外包含块及回调写回原值的三组对照分别从 212,931、211,851、65,475 个通道差归零。两种构建均通过位置和变换回调。分数平移对照的 RGBA 和冻结 SVG 与基准一致。[真机和桌面回执](evidence/pr659-fixed-own-integer-translate-1263664-raw.tar.gz)
 - 释放 SVG 测量文档借入的脚本字体。测量文档仍被持有时，Chromium 和 Firefox 的来源文档恢复回收，WebKit 的借入字体从 1 项降到 0。旧 CI 中另外两类间歇失败仍需各自同次回执。[前后回收对照](evidence/firefox-owner-script-fonts-1263664-raw.tar.gz)
+- 本地 Chromium 的 GC 测试复现了测试工具丢失仍在运行的 iframe 记录时的报错。同步改为核对当前会话的同一份 runner 文档后，两项注入故障的用例通过，真实移除、替换和重载仍会失败。[测试桥复验](evidence/chromium-gc-runner-document-7fb26e7-raw.tar.gz)
 - #473 的透明长图省一次完整 XML 解析。401 节点的 96×8000 夹具在三引擎导出相同 RGBA 和 SVG，单次数据量减少 238 万至 292 万字符。轮换对照的渲染中位数从 128.6、67、88ms 降至 70.6、48、59ms，依次对应 Chromium、Firefox、WebKit。[复跑与原始样本](evidence/pr473-transparent-raster-parse-1263664-raw.tar.gz)
 - #451 的 iPhone DPR3 分数方角居中 `contain` 放大，在两段暂停素材上分别从 649,119 和 577,100 个差异通道归零。整合 ESM、UMD 公开 SVG 与基准一致。分数缩小的生产像素保持基准，诊断路径仍有 605 个通道差，海报仍缺原生可见状态。[真机及采样对照](evidence/pr451-iphone-fractional-sampling-1263664-raw.tar.gz)
 

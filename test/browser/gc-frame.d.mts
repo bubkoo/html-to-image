@@ -1,6 +1,8 @@
 import type { Frame, Page } from 'playwright'
 
-export function getGCRunnerFrame(
+export function getGCRunnerFrame(page: Page): Promise<Frame>
+
+export function collectChromiumRunnerGarbage(
   page: Page,
-  readMarkerInFrame?: boolean,
-): Promise<Frame>
+  sessionId: string,
+): Promise<void>

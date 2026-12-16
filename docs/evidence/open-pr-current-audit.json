@@ -1170,7 +1170,8 @@
       "exactHeadFirefoxOwnerReadback": "docs/evidence/svg-owner-lifetime-mac-98d24f8.json",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "svgOwnerCurrent": "docs/evidence/firefox-svg-owner-ack-7a45939.json",
-      "scriptedFontFaceLifetime": "docs/evidence/firefox-owner-script-fonts-1263664-raw.tar.gz"
+      "scriptedFontFaceLifetime": "docs/evidence/firefox-owner-script-fonts-1263664-raw.tar.gz",
+      "chromiumRunnerDocumentWitness": "docs/evidence/chromium-gc-runner-document-7fb26e7-raw.tar.gz"
     },
     {
       "kind": "large-raster-allocation",

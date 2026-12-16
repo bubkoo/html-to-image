@@ -10,7 +10,10 @@ import { playwright } from '@vitest/browser-playwright'
 import { resourcePolicyServer } from './test/browser/fixtures/resource-policy-server.mjs'
 import { scrollbarStyleResourcesServer } from './test/browser/fixtures/scrollbar-style-resources-server.mjs'
 import { captureGCFailureHeap } from './test/browser/gc-failure.mjs'
-import { getGCRunnerFrame } from './test/browser/gc-frame.mjs'
+import {
+  collectChromiumRunnerGarbage,
+  getGCRunnerFrame,
+} from './test/browser/gc-frame.mjs'
 import { recordFirefoxGCWitness } from './test/browser/firefox-gc-witness.mjs'
 import { chromiumLaunchOptions } from './test/browser/chromium-launch-options.mjs'
 
@@ -227,11 +230,10 @@ export default defineConfig({
         async captureGCFailureHeap({ page }, record) {
           return captureGCFailureHeap(page, record)
         },
-        async collectGarbage({ page }) {
-          const target = await getGCRunnerFrame(
-            page,
-            page.context().browser()?.browserType().name() === 'chromium',
-          )
+        async collectGarbage({ page, sessionId }) {
+          if (page.context().browser()?.browserType().name() === 'chromium')
+            return collectChromiumRunnerGarbage(page, sessionId)
+          const target = await getGCRunnerFrame(page)
           await page.requestGC()
           // Firefox's parent-process GC request can finish before child GC/CC.
           // Round-trip through the test frame before resuming its assertions.
