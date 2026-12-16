@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Usage questions (Q&A)"
+    url: https://github.com/bubkoo/html-to-image/discussions/categories/q-a
+    about: Ask for help with using html-to-image.

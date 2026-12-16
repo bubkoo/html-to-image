@@ -572,6 +572,8 @@ This library uses a feature of SVG that allows having arbitrary HTML content ins
 
 ## Contributing
 
+For usage questions, ask in [GitHub Discussions Q&A](https://github.com/bubkoo/html-to-image/discussions/categories/q-a).
+
 Please let us know how can we help. Do check out [issues](https://github.com/bubkoo/html-to-image/issues) for bug reports or suggestions first.
 
 To become a contributor, please follow our [contributing guide](/CONTRIBUTING.md).
