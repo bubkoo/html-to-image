@@ -1,11 +1,107 @@
 import { expect, test, vi } from 'vitest'
 import { server } from 'vitest/browser'
 import { cloneNode } from '../../src/clone-node'
+import { prepareRasterSnapshot } from '../../src/opaque-snapshot'
 import {
   matchVideoRaster,
   selectVideoRaster,
   takeVideoRaster,
+  type VideoRaster,
 } from '../../src/webkit-video-raster'
+
+test.each([
+  { name: 'matching clip and frame', reframe: true },
+  { name: 'moved image', left: '10.5px' },
+  { name: 'transparent root', background: 'transparent' },
+  { name: 'constrained root', rootStyles: 'max-width:300px' },
+  {
+    name: 'visible root text',
+    rootStyles: 'font:16px/20px monospace;white-space:pre',
+    text: 'Title',
+  },
+])(
+  'prepares the private video viewport with $name',
+  ({
+    left = '10.375px',
+    background = 'rgb(252, 2, 170)',
+    rootStyles = '',
+    text = '',
+    reframe = false,
+  }) => {
+    const video: VideoRaster = {
+      source: 'data:image/png;base64,AAAA',
+      bitmap: 'data:image/png;base64,BBBB',
+      geometry: [
+        '197.5px',
+        '131.5px',
+        '10.375px',
+        '9.125px',
+        'contain',
+        '50% 50%',
+      ],
+      intrinsicReadback: true,
+      upsampledContain: {
+        clip: [31.125, 27.375, 623.625, 421.875],
+        frame: [31, 39, 625, 408],
+      },
+    }
+    const source =
+      'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="180" viewBox="0 0 260 180">' +
+          '<foreignObject width="100%" height="100%" x="0" y="0">' +
+          `<div xmlns="http://www.w3.org/1999/xhtml" style="display:block;position:absolute;left:0px;top:0px;width:260px;height:180px;overflow:hidden;background-color:${background};${rootStyles}">${text}` +
+          `<img src="${video.source}" style="display:block;position:absolute;left:${left};top:9.125px;width:197.5px;height:131.5px;object-fit:contain;object-position:50% 50%;background-color:rgb(25, 246, 106)"/>` +
+          '</div></foreignObject></svg>',
+      )
+    const prepared = prepareRasterSnapshot(
+      source,
+      260,
+      180,
+      3,
+      260,
+      180,
+      3,
+      false,
+      undefined,
+      video,
+    )
+    if (!reframe) {
+      expect(prepared.source).toBe(source)
+      expect(prepared.readFrequently).toBeUndefined()
+      return
+    }
+
+    expect(prepared.readFrequently).toBe(true)
+    const svg = new DOMParser().parseFromString(
+      decodeURIComponent(
+        prepared.source.slice(prepared.source.indexOf(',') + 1),
+      ),
+      'image/svg+xml',
+    )
+    expect(svg.documentElement.getAttribute('viewBox')).toBe('0 0 780 540')
+    const frame = svg.querySelector('img')!
+    const { style } = frame.parentElement!
+    expect([style.left, style.top, style.width, style.height]).toEqual([
+      '31px',
+      '27px',
+      '593px',
+      '395px',
+    ])
+    expect([
+      frame.style.left,
+      frame.style.top,
+      frame.style.width,
+      frame.style.height,
+    ]).toEqual(['0px', '12px', '594px', '369px'])
+    expect(frame.style.clipPath).toBe(
+      'inset(-11.625px 1.375px -13.875px 0.125px)',
+    )
+    expect(frame.getAttribute('src')).toBe(
+      'data:image/png;hti-device-grid=1;base64,BBBB',
+    )
+  },
+)
 
 async function pngSamples(source: string) {
   const image = new Image()

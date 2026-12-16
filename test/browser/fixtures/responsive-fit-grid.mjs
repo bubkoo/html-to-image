@@ -464,6 +464,30 @@ export async function checkStackedPictureReadback(api, readNative, mode) {
       mode: 'transparent-top',
       backgroundImage: radialPictureBackdrop + ', radial-gradient(white, blue)',
     },
+    'radial-layers-local': {
+      mode: 'transparent-top',
+      backgroundImage:
+        radialPictureBackdrop +
+        ', radial-gradient(circle at 74% 27%, rgba(30,70,180,.7), transparent)',
+    },
+    'radial-layers-positioned': {
+      mode: 'transparent-top',
+      backgroundImage:
+        radialPictureBackdrop +
+        ', radial-gradient(circle at 74% 27%, rgba(30,70,180,.7), transparent)',
+      backgroundPosition: '0px 0px, 2px 0px',
+    },
+    'translucent-backdrop-on-solid-root': {
+      mode: 'translucent-backdrop',
+      solidRoot: true,
+    },
+    'translucent-radial-on-solid-root': {
+      mode: 'solid-backdrop-group-opacity',
+      backgroundImage: radialPictureBackdrop,
+      clipPath: 'inset(3px 10px 4px 5px round 8px)',
+      backgroundColor: 'rgba(40,97,161,.74)',
+      solidRoot: true,
+    },
     'radial-blend': {
       mode: 'transparent-top',
       backgroundImage: radialPictureBackdrop,

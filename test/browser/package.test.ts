@@ -922,7 +922,7 @@ cases.forEach((name) => {
       body: JSON.stringify(report, null, 2),
       contentType: 'application/json',
     })
-    expect(report.rows).toHaveLength(14)
+    expect(report.rows).toHaveLength(16)
     expect(report.failure).toBeNull()
   })
 })
@@ -1967,6 +1967,10 @@ test.describe('Automatic image sizing at DPR2', () => {
                 'radial-group',
                 'radial-clipped',
                 'radial-layers',
+                'radial-layers-local',
+                'radial-layers-positioned',
+                'translucent-backdrop-on-solid-root',
+                'translucent-radial-on-solid-root',
                 'radial-blend',
                 'radial-background-clip',
                 'radial-translucent-base',
@@ -2077,6 +2081,10 @@ test.describe('Automatic image sizing at DPR2', () => {
               'radial-backdrop',
               'radial-group',
               'radial-clipped',
+              'radial-layers',
+              'radial-layers-local',
+              'translucent-backdrop-on-solid-root',
+              'translucent-radial-on-solid-root',
               'transparent-top-group-opacity',
               'solid-backdrop-group-opacity',
               'short-backdrop-group-opacity',
@@ -2099,7 +2107,7 @@ test.describe('Automatic image sizing at DPR2', () => {
           expect(stack.ordinaryDifferences).toBe(0)
           expect(stack.draws).toEqual(draws)
           if (readback) expect(stack.nativeDifferences).toBe(0)
-          if (readback && stackModes[index] === 'rounded-clip-on-solid-root')
+          if (readback && stackModes[index].endsWith('-on-solid-root'))
             expect(stack.fullNativeDifferences).toBe(0)
         })
         expect(result.warmed).toHaveLength(desktop ? 8 : 0)
@@ -2279,6 +2287,8 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     'positioned-fixed-external-contained',
     'positioned-fixed-external-translated',
     'positioned-fixed-multiple',
+    'positioned-fixed-nested-anchor',
+    'positioned-fixed-nested-anchor-only',
     'positioned-fixed-hook-node-color',
     'positioned-fixed-hook-node-same',
     'positioned-fixed-hook-clone-color',
@@ -2376,12 +2386,20 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
           expect(result.sourceBox).toEqual([0, 16, 160, 80])
         } else expect(result.sourceBox).toEqual([...origin, 160, 80])
         expect(result.nativeDifferentChannels).toBe(0)
-        if (kind.includes('fixed'))
+        if (kind.startsWith('positioned-fixed-nested-anchor')) {
+          expect(result.sourceAnchors).toEqual(
+            kind.endsWith('-only') ? ['nested'] : ['viewport', 'nested'],
+          )
+          expect(result.differentChannels).toBe(0)
+          expect(result.frozenPlacement).toEqual(result.expectedPlacement)
+          expect(result.legacyDifferentChannels).toBeGreaterThan(0)
+        } else if (kind.includes('fixed')) {
           expect(result.fixedAnchor).toBe(
             kind.startsWith('positioned-fixed-external-')
               ? 'outer'
               : 'viewport',
           )
+        }
         if (kind.startsWith('positioned-fixed-hook-')) {
           expect(result.seen).toEqual({
             root: ['24px', '16px'],
@@ -3913,6 +3931,8 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           viewBoxScale: { readback: desktop },
           viewBoxMeet: { readback: desktop },
           viewBoxDefaultMeet: { readback: desktop },
+          viewBoxCornerMeet: { readback: desktop },
+          viewBoxSlice: { readback: desktop },
           textReadback: false,
           mixedReadback: false,
           unchanged: true,
@@ -3926,6 +3946,8 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           expect(result.viewBoxScale.differentChannels).toBe(0)
           expect(result.viewBoxMeet.differentChannels).toBe(0)
           expect(result.viewBoxDefaultMeet.differentChannels).toBe(0)
+          expect(result.viewBoxCornerMeet.differentChannels).toBe(0)
+          expect(result.viewBoxSlice.differentChannels).toBe(0)
         }
         expect(result.fractional).toHaveLength(2)
         result.fractional.forEach(

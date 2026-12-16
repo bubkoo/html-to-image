@@ -63,7 +63,7 @@ test('explicit Chromium scrollbar minima match the native bitmap', async ({
   const rows = await fixture.checkChromiumThumb(api, (id: string) =>
     commands.screenshotScrollSource(`#${id}`),
   )
-  expect(rows).toHaveLength(14)
+  expect(rows).toHaveLength(16)
   fixture.verifyChromiumThumb(rows)
 })
 
@@ -389,12 +389,31 @@ test.skipIf(server.browser !== 'chromium')(
       } finally {
         emptyGroup.mockRestore()
       }
+      scene.setup({
+        minimum: 8.75,
+        contentHeight: 320,
+        scroll: 55,
+        trackStyle:
+          'background:#e9dcc0;box-shadow:-3px 2px 4px rgb(25 90 180 / .46);border-radius:7px',
+      })
+      expect(await render(2, 'data-hti-scrollbar-group')).toContain(
+        'data:image/png;',
+      )
       scene.root.style.opacity = '0.5'
       try {
         expect(await render()).not.toContain('data:image/png;')
       } finally {
         scene.root.style.removeProperty('opacity')
       }
+
+      scene.setup({
+        minimum: 8.75,
+        contentHeight: 320,
+        scroll: 55,
+        trackStyle:
+          'background:#564a31;box-shadow:0 0 5px grey, inset 0 0 2px black',
+      })
+      expect(await render()).not.toContain('data:image/png;')
 
       scene.setup({
         minimum: 18.75,

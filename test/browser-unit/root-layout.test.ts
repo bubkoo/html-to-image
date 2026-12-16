@@ -208,6 +208,18 @@ test.each([
     kind: 'nested-anchor',
     pixelAligned: [true, true, true],
     anchors: ['viewport', 'nested'],
+    rebased: true,
+  },
+  {
+    kind: 'nested-anchor-only',
+    pixelAligned: [true, true],
+    anchors: ['nested'],
+    rebased: true,
+  },
+  {
+    kind: 'nested-anchor-scaled',
+    pixelAligned: [true, true, true],
+    anchors: ['viewport', 'nested'],
   },
   {
     kind: 'child-transform',
@@ -215,16 +227,17 @@ test.each([
     anchors: ['viewport'],
   },
 ])(
-  'fixed inset fallback preserves placement for $kind',
-  async ({ kind, pixelAligned, anchors }) => {
+  'fixed inset placement matches its anchor for $kind',
+  async ({ kind, pixelAligned, anchors, rebased }) => {
     const fixture = await import(/* @vite-ignore */ moduleURL)
-    const result = await fixture.checkFixedRootFallback(api, kind, readNative)
+    const result = await fixture.checkFixedRootPlacement(api, kind, readNative)
     expect(result.pixelAligned).toEqual(pixelAligned)
     expect(result.sourceAnchors).toEqual(anchors)
     expect(result.sourceUnchanged).toBe(true)
     expect(result.nativeDifferentChannels).toBe(0)
-    expect(result.frozenPlacement).toEqual(result.sourcePlacement)
     expect(result.differentChannels).toBe(0)
+    expect(result.frozenPlacement).toEqual(result.expectedPlacement)
+    if (rebased) expect(result.legacyDifferentChannels).toBeGreaterThan(0)
   },
 )
 

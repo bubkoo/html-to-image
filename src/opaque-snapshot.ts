@@ -52,6 +52,18 @@ function opaqueColor(value: string) {
   )
 }
 
+export function mayHaveOpaqueBackground(root: HTMLElement) {
+  try {
+    return (
+      root.namespaceURI === htmlNS &&
+      root.localName === 'div' &&
+      opaqueColor(root.style.backgroundColor)
+    )
+  } catch {
+    return true
+  }
+}
+
 function coversViewport(
   root: HTMLElement,
   width: number,
@@ -292,6 +304,72 @@ function viewportContents(svg: Element, width: number, height: number) {
   )
     return
   return { foreign, root }
+}
+
+function reframeUpsampledContain(
+  svg: Element,
+  contents: NonNullable<ReturnType<typeof viewportContents>>,
+  image: HTMLImageElement,
+  raster: VideoRaster,
+  width: number,
+  height: number,
+) {
+  const { upsampledContain } = raster
+  const { foreign, root } = contents
+  if (
+    !upsampledContain ||
+    !coversViewport(root, width, height, true) ||
+    Array.from(root.childNodes).some(
+      (child) => child.nodeType === Node.TEXT_NODE && child.textContent,
+    ) ||
+    ![root, image].every(
+      ({ style }) =>
+        opaqueColor(style.backgroundColor) &&
+        initial(style.backgroundImage, 'none') &&
+        initial(style.backgroundClip, 'border-box') &&
+        initial(style.getPropertyValue('-webkit-background-clip'), 'border-box') &&
+        initial(style.outlineStyle, 'none'),
+    )
+  )
+    return false
+
+  const [clipLeft, clipTop, clipRight, clipBottom] = upsampledContain.clip
+  const [left, top, right, bottom] = upsampledContain.frame
+  const boxLeft = Math.round(clipLeft)
+  const boxTop = Math.round(clipTop)
+  const clip = root.ownerDocument.createElementNS(htmlNS, 'div') as HTMLElement
+  clip.style.cssText =
+    `display:block;position:absolute;left:${boxLeft}px;top:${boxTop}px;` +
+    `width:${Math.round(clipRight) - boxLeft}px;height:${Math.round(clipBottom) - boxTop}px;` +
+    'overflow:hidden'
+  clip.style.backgroundColor = image.style.backgroundColor
+  image.style.cssText =
+    `display:block;position:absolute;left:${left - boxLeft}px;top:${top - boxTop}px;` +
+    `width:${right - left}px;height:${bottom - top}px;object-fit:fill`
+  // The background uses rounded device edges. Keep the media's authored
+  // fractional clip within that box while sampling the fitted integer frame.
+  image.style.clipPath = `inset(${clipTop - top}px ${right - clipRight}px ${bottom - clipBottom}px ${clipLeft - left}px)`
+  if (!image.style.clipPath) return false
+  image.setAttribute(
+    'src',
+    raster.bitmap.replace(/;base64,/i, ';hti-device-grid=1;base64,'),
+  )
+  image.replaceWith(clip)
+  clip.append(image)
+
+  const deviceWidth = String(width * 3)
+  const deviceHeight = String(height * 3)
+  svg.setAttribute('width', deviceWidth)
+  svg.setAttribute('height', deviceHeight)
+  svg.setAttribute('viewBox', `0 0 ${deviceWidth} ${deviceHeight}`)
+  svg.setAttribute('preserveAspectRatio', 'none')
+  foreign.setAttribute('width', deviceWidth)
+  foreign.setAttribute('height', deviceHeight)
+  root.style.width = `${deviceWidth}px`
+  root.style.height = `${deviceHeight}px`
+  root.style.inlineSize = `${deviceWidth}px`
+  root.style.blockSize = `${deviceHeight}px`
+  return true
 }
 
 function patternShapeViewport(svg: Element, width: number, height: number) {
@@ -614,6 +692,7 @@ export function prepareRasterSnapshot(
   firefoxVideoFrame?: FirefoxVideoFrame,
   embeddedImagePhase?: EmbeddedImagePhase,
   svgShapeReadback?: EmbeddedImagePhase,
+  opaqueBackgroundPossible = true,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
@@ -681,8 +760,18 @@ export function prepareRasterSnapshot(
     safariGradient &&
     (desktopSafariGradient || /repeating-linear-gradient\(/i.test(source)) &&
     !(pixelRatio === 3 && nativeRatio === 3 && touchCallout)
+  // A plain transparent snapshot cannot satisfy the opaque canvas proof.
+  // The private paint paths still inspect the full image when eligible.
+  const needsViewport =
+    coverageEligible &&
+    (opaqueBackgroundPossible ||
+      densityEligible ||
+      roundedReadback ||
+      videoRaster ||
+      firefoxVideoFrame ||
+      svgShapeReadback)
   const svg =
-    coverageEligible || gradientCandidate || fillScaledViewport || videoViewport
+    needsViewport || gradientCandidate || fillScaledViewport || videoViewport
       ? parseSnapshot(source)
       : undefined
   const layerContents =
@@ -936,13 +1025,25 @@ export function prepareRasterSnapshot(
         videoRaster.intrinsicReadback,
       )
     ) {
-      videoFrame.setAttribute('src', videoRaster.bitmap)
-      if (!videoRaster.intrinsicReadback) {
-        videoFrame.style.setProperty('object-fit', 'fill')
-        videoFrame.style.setProperty('object-position', '50% 50%')
+      if (videoRaster.upsampledContain) {
+        normalizeRaster = reframeUpsampledContain(
+          svg,
+          contents,
+          videoFrame,
+          videoRaster,
+          width,
+          height,
+        )
+        videoReadback = normalizeRaster
+      } else {
+        videoFrame.setAttribute('src', videoRaster.bitmap)
+        if (!videoRaster.intrinsicReadback) {
+          videoFrame.style.setProperty('object-fit', 'fill')
+          videoFrame.style.setProperty('object-position', '50% 50%')
+        }
+        videoReadback = !!videoRaster.intrinsicReadback
+        normalizeRaster = true
       }
-      videoReadback = !!videoRaster.intrinsicReadback
-      normalizeRaster = true
     }
   }
   if (

@@ -1,5 +1,17 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-16 七条验收的并行复验
+
+七条待办均已缩小范围。具体反例和继续验证所需的条件见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #585／#427 的合格 Mac WebKit DPR2 静态 SVG 覆盖九种 `preserveAspectRatio` 对齐、`meet`／`slice` 和视口裁切。旧构建在 288 组中有 272 组出现像素差，两个新构建全部归零。CSS 变换和非布局网格坐标的 12 组回退对照通过。[原生回放](evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz)
+- #345／#408 的 Mac Chromium DPR1 静态滚动条支持单个外阴影轨道。圆角、透明、阴影扩展及前景覆盖共八组整图与原生逐通道一致。[原生前后对照](evidence/pr345-outset-track-shadow-1263664-raw.tar.gz)
+- #504 补齐 Mac WebKit DPR2 中合格的不透明多层径向衬底，以及不透明根背景下仅隔一个半透明衬底的图片。多层两组图片裁区归零，半透明两组整图归零。[原生像素与对照](evidence/pr504-complex-picture-backing-1263664-raw.tar.gz)
+- #659 的整数外部与局部固定锚点混排、仅有局部固定锚点两组，在真实 iPhone Safari 27.2 DPR3 上分别从 231,939 和 217,818 个差异通道归零。ESM、UMD 的独立补丁和整合版本均复验通过。[真机回执](evidence/pr659-nested-fixed-anchor-iphone-1263664-raw.tar.gz)
+- 释放 SVG 测量文档借入的脚本字体。测量文档仍被持有时，Chromium 和 Firefox 的来源文档恢复回收，WebKit 的借入字体从 1 项降到 0。旧 CI 中另外两类间歇失败仍需各自同次回执。[前后回收对照](evidence/firefox-owner-script-fonts-1263664-raw.tar.gz)
+- #473 的透明长图省一次完整 XML 解析。401 节点的 96×8000 夹具在三引擎导出相同 RGBA 和 SVG，单次数据量减少 238 万至 292 万字符。轮换对照的渲染中位数从 128.6、67、88ms 降至 70.6、48、59ms，依次对应 Chromium、Firefox、WebKit。[复跑与原始样本](evidence/pr473-transparent-raster-parse-1263664-raw.tar.gz)
+- #451 的 iPhone DPR3 分数方角居中 `contain` 放大，在两段暂停素材上分别从 649,119 和 577,100 个差异通道归零。整合 ESM、UMD 公开 SVG 与基准一致。分数缩小的生产像素保持基准，诊断路径仍有 605 个通道差，海报仍缺原生可见状态。[真机及采样对照](evidence/pr451-iphone-fractional-sampling-1263664-raw.tar.gz)
+
 ## 2026-12-16 SVG 缩放、长图分片与回收验证
 
 当前有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

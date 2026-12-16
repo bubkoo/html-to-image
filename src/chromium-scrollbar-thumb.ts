@@ -8,7 +8,8 @@ const scrollportSelector = ':root > foreignObject > :first-child > :first-child'
 const partSelector = /^([#.][\w-]+)?::-webkit-scrollbar(-track|-thumb)?$/
 const opaqueColor = /^rgb\(\d+, \d+, \d+\)$/
 const pixels = /^\d+(?:\.\d+)?px$/
-const insetShadow = /^rgba?\([^()]+\)(?: -?\d+(?:\.\d+)?px){4} inset$/
+const singleTrackShadow =
+  /^rgba?\([^()]+\)(?: -?\d+(?:\.\d+)?px){4}(?: inset)?$/
 const radiusProperties = [
   'border-top-left-radius',
   'border-top-right-radius',
@@ -69,7 +70,7 @@ interface ChromiumThumb {
 }
 
 interface ChromiumShadowScrollbar {
-  kind: 'inset-shadow'
+  kind: 'track-shadow'
   width: number
   frameWidth: number
   height: number
@@ -293,7 +294,7 @@ export function readChromiumThumb(
 
     if (track.boxShadow !== 'none') {
       if (
-        !insetShadow.test(track.boxShadow) ||
+        !singleTrackShadow.test(track.boxShadow) ||
         bar.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
         bar.backgroundImage !== 'none' ||
         !canIsolateScrollbar(root, getComputedStyle(root)) ||
@@ -301,7 +302,7 @@ export function readChromiumThumb(
       )
         return
       return {
-        kind: 'inset-shadow',
+        kind: 'track-shadow',
         width: gutterWidth,
         frameWidth: width,
         height,
@@ -418,8 +419,9 @@ async function rasterShadowScrollbar(
   svg.setAttribute('viewBox', `${frameWidth - width} 0 ${width} ${height}`)
   foreign.setAttribute('width', String(frameWidth))
   foreign.setAttribute('height', String(height))
-  // Keep layout and the frozen scroll anchor. Paint the track and thumb
-  // together at the local origin, leaving foreground paint to the final SVG.
+  // Blink clips track paint to the gutter. Keep layout and the scroll anchor
+  // while painting the track and thumb together at that origin. The final SVG
+  // then composes the original foreground over the group.
   ;[root, panel].forEach((box) => {
     box.style.setProperty('background', 'none', 'important')
     box.style.setProperty('box-shadow', 'none', 'important')
@@ -457,7 +459,7 @@ export async function rasterWithChromiumThumb(
   const end = encodeURIComponent('</svg>')
   if (!source.endsWith(end)) return source
   try {
-    if (thumb.kind === 'inset-shadow') {
+    if (thumb.kind === 'track-shadow') {
       const rule = await rasterShadowScrollbar(source, thumb, options)
       return rule
         ? source.slice(0, -end.length) +

@@ -466,6 +466,11 @@ async function detectSVGImportPolicy(
   }
 }
 
+type MutableFontFaceSet = FontFaceSet & {
+  add(font: FontFace): FontFaceSet
+  delete(font: FontFace): boolean
+}
+
 // Style evaluation must not activate fetched SVG content in the caller's page.
 // Keep its attributes intact for selectors, but deny automatic loads and scripts.
 export function createSVGStyleEnvironment(
@@ -501,6 +506,7 @@ export function createSVGStyleEnvironment(
     })
   let frame: HTMLIFrameElement | undefined
   let pending: Promise<Document> | undefined
+  let borrowedFontSet: MutableFontFaceSet | undefined
   let cancel: (() => void) | undefined
   let resourcesLocked = false
   let disposed = false
@@ -524,11 +530,21 @@ export function createSVGStyleEnvironment(
     disposed = true
     signal?.removeEventListener('abort', dispose)
     cancel?.()
-    if (frame) readDOMMethod(frame, 'remove')()
+    const currentFrame = frame
+    const fontSet = borrowedFontSet
     frame = undefined
     pending = undefined
-    // Loaded FontFace wrappers can retain their source document after disposal.
-    fonts.length = 0
+    borrowedFontSet = undefined
+    try {
+      if (fontSet) {
+        const removeFont = readDOMMethod(fontSet, 'delete')
+        fonts.forEach((font) => removeFont(font))
+      }
+    } finally {
+      // Borrowed faces can keep their source document alive even after removal.
+      fonts.length = 0
+      if (currentFrame) readDOMMethod(currentFrame, 'remove')()
+    }
   }
   signal?.addEventListener('abort', dispose, { once: true })
   return {
@@ -626,12 +642,13 @@ export function createSVGStyleEnvironment(
               const fontSet = readDocumentProperty(
                 result,
                 'fonts',
-              ) as FontFaceSet & {
-                add(font: FontFace): FontFaceSet
-              }
-              fonts.forEach((font) => {
+              ) as MutableFontFaceSet
+              // Retain the faces added here so disposal removes only those.
+              fonts.splice(0).forEach((font) => {
                 try {
                   readDOMMethod(fontSet, 'add')(font)
+                  fonts.push(font)
+                  borrowedFontSet = fontSet
                 } catch (error) {
                   // Some engines keep CSS-connected faces in their owner document.
                   // Their resource embedding remains with the existing font pipeline.

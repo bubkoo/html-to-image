@@ -48,11 +48,28 @@ const cases = [
       'background:#e9dcc0;box-shadow:inset 1px 2px 4px rgb(25 90 180 / .46);border-radius:7px',
   },
   {
-    name: 'outset shadow falls back',
+    name: 'outset shadow on a square track',
     minimum: 8.75,
     scroll: 55,
     contentHeight: 320,
     trackStyle: 'background:#564a31;box-shadow:0 0 5px grey',
+  },
+  {
+    name: 'offset outset shadow on a rounded track',
+    minimum: 8.75,
+    scroll: 55,
+    contentHeight: 320,
+    overlay: true,
+    trackStyle:
+      'background:#e9dcc0;box-shadow:-3px 2px 4px rgb(25 90 180 / .46);border-radius:7px',
+  },
+  {
+    name: 'multiple track shadows fall back',
+    minimum: 8.75,
+    scroll: 55,
+    contentHeight: 320,
+    trackStyle:
+      'background:#564a31;box-shadow:0 0 5px grey, inset 0 0 2px black',
     fallback: true,
   },
   {

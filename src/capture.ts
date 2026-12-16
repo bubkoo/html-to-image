@@ -10,7 +10,10 @@ import {
 import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import { CaptureTask } from './task.js'
-import { prepareRasterSnapshot } from './opaque-snapshot.js'
+import {
+  mayHaveOpaqueBackground,
+  prepareRasterSnapshot,
+} from './opaque-snapshot.js'
 import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
 import {
   rasterWithChromiumThumb,
@@ -232,13 +235,15 @@ export async function createCapture(
       )
       const firefoxVideoFrame = firefoxVideo?.finish(root)
       firefoxVideo = undefined
+      const rasterRoot = wrapDocumentViewport(root, viewport)
+      const svgTransform = task.getSVGTransform()
       const svg = await nodeToDataURL(
-        wrapDocumentViewport(root, viewport),
+        rasterRoot,
         width,
         height,
         cloneDocument,
         clonedStyles,
-        task.getSVGTransform(),
+        svgTransform,
         preserveInsetOrder,
       )
       task.check()
@@ -247,6 +252,8 @@ export async function createCapture(
       return fromSnapshot(
         {
           svg,
+          opaqueBackgroundPossible:
+            !!svgTransform || mayHaveOpaqueBackground(rasterRoot),
           width,
           height,
           canvasWidth,
@@ -287,6 +294,7 @@ export async function createCapture(
 
 interface Snapshot {
   readonly svg: string
+  readonly opaqueBackgroundPossible: boolean
   readonly width: number
   readonly height: number
   readonly canvasWidth: number
@@ -312,6 +320,7 @@ function fromSnapshot(
   const {
     width,
     height,
+    opaqueBackgroundPossible,
     canvasWidth,
     canvasHeight,
     pixelRatio,
@@ -394,6 +403,7 @@ function fromSnapshot(
           autoScaled ? undefined : firefoxVideoFrame,
           autoScaled ? undefined : embeddedImagePhase,
           autoScaled ? undefined : svgShapeReadback,
+          opaqueBackgroundPossible,
         )
         videoRaster = undefined
         firefoxVideoFrame = undefined

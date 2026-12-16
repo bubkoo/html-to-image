@@ -587,10 +587,9 @@ test('static SVG shapes need a supported source viewport phase', async () => {
       expect(candidate()).toBeUndefined()
       svg.setAttribute('preserveAspectRatio', 'xMinYMin meet')
       svg.setAttribute('viewBox', '0.25 0 78 20')
-      expect(candidate()).toBeUndefined()
-      svg.setAttribute('viewBox', '0.25 0 80 20')
-      expect(candidate()).toBeUndefined()
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
       svg.setAttribute('viewBox', '0.25 0 158 20')
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
       svg.setAttribute('preserveAspectRatio', 'xMidYMid meet')
       expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
       svg.setAttribute('viewBox', '0.25 0 79 40')
@@ -598,9 +597,9 @@ test('static SVG shapes need a supported source viewport phase', async () => {
       svg.removeAttribute('preserveAspectRatio')
       expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
       svg.setAttribute('preserveAspectRatio', 'xMinYMid meet')
-      expect(candidate()).toBeUndefined()
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
       svg.setAttribute('preserveAspectRatio', 'xMidYMid slice')
-      expect(candidate()).toBeUndefined()
+      expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
       svg.setAttribute('viewBox', '0.25 0 158 20')
       svg.setAttribute('preserveAspectRatio', 'none')
       expect(candidate()).toEqual({ x: 0.5, y: 0.5, svgShapeViewport: true })
@@ -1010,7 +1009,7 @@ test('translucent and transparent picture layers use the solid backdrop coverage
   }
 })
 
-test('a single local radial gradient preserves an otherwise opaque picture backdrop', async () => {
+test('local radial gradients preserve an otherwise opaque picture backdrop', async () => {
   const { createStackedPictureScene, radialPictureBackdrop } = await import(
     /* @vite-ignore */ responsiveFixtureURL
   )
@@ -1029,11 +1028,19 @@ test('a single local radial gradient preserves an otherwise opaque picture backd
     const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness!)
     expect(selected()).toEqual(box)
 
+    const single = backdrop.style.backgroundImage
+    const layers =
+      single + ', radial-gradient(rgb(255, 255, 255), rgb(0, 0, 255))'
+    backdrop.style.backgroundImage = layers
+    frozenBackdrop.style.backgroundImage = layers
+    expect(observe()).toEqual(witness)
+    expect(selected()).toEqual(box)
+
     ;[
-      [
-        'background-image',
-        radialPictureBackdrop + ', radial-gradient(white, blue)',
-      ],
+      ['background-image', single + ', conic-gradient(red, blue)'],
+      ['background-position', '0px 0px, 2px 0px'],
+      ['background-blend-mode', 'normal, multiply'],
+      ['background-clip', 'border-box, content-box'],
       [
         'background-image',
         'radial-gradient(circle at calc(40% + 4px) center, red, blue)',
@@ -1053,6 +1060,34 @@ test('a single local radial gradient preserves an otherwise opaque picture backd
     })
     expect(observe()).toEqual(witness)
     expect(selected()).toEqual(box)
+  } finally {
+    dispose()
+  }
+})
+
+test('a translucent backdrop can use the opaque root directly below it', async () => {
+  const { createStackedPictureScene } = await import(
+    /* @vite-ignore */ responsiveFixtureURL
+  )
+  const { root, ordinary, dispose } = await createStackedPictureScene(
+    'translucent-backdrop',
+  )
+  try {
+    const observe = () =>
+      observePictureLayer(root, root.getBoundingClientRect(), 2)
+    expect(observe()).toBeUndefined()
+    ordinary.remove()
+    const witness = observe()
+    const box = { x: 24, y: 20, width: 140, height: 120 }
+    expect(witness?.readbackBox).toEqual(box)
+    const { frozen } = freezeStack(root)
+    const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness!)
+    expect(selected()).toEqual(box)
+
+    frozen.style.backgroundColor = 'rgba(36, 54, 75, 0.5)'
+    expect(selected()).toBeUndefined()
+    root.style.backgroundColor = 'rgba(36, 54, 75, 0.5)'
+    expect(observe()).toBeUndefined()
   } finally {
     dispose()
   }

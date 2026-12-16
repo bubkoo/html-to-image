@@ -459,6 +459,8 @@ const retainedInsetCases = {
 export async function checkRootInsets(api, kind, readNative) {
   if (kind.startsWith('fixed-hook-'))
     return checkFixedRootHooks(api, kind, readNative)
+  if (kind.startsWith('fixed-nested-anchor'))
+    return checkFixedRootPlacement(api, kind.slice('fixed-'.length), readNative)
   if (kind.startsWith('fixed-') || kind === 'zero-fixed-hook')
     return checkFixedRootInsets(api, kind, readNative)
   const relative = kind === 'external-logical' || kind === 'relative-end'
@@ -894,22 +896,29 @@ const fixedFallbackStyles = {
   },
   'root-anchor': { root: 'contain:layout' },
   'nested-anchor': {},
+  'nested-anchor-only': {},
+  'nested-anchor-scaled': {},
   'child-transform': { fixed: 'transform:translate(7px,4px)' },
 }
 
-export async function checkFixedRootFallback(api, kind, readNative) {
+export async function checkFixedRootPlacement(api, kind, readNative) {
   const { stage, root, fixed } = createFixedRootScene()
   const overrides = fixedFallbackStyles[kind]
   stage.style.cssText += ';' + (overrides.stage || '')
   root.style.cssText += ';' + (overrides.root || '')
   fixed.style.cssText += ';' + (overrides.fixed || '')
-  const markers = [fixed]
-  if (kind === 'nested-anchor') {
+  const nestedAnchor = kind.startsWith('nested-anchor')
+  const rebased = nestedAnchor && kind !== 'nested-anchor-scaled'
+  const onlyLocal = kind === 'nested-anchor-only'
+  const markers = onlyLocal ? [] : [fixed]
+  if (nestedAnchor) {
     const local = document.createElement('div')
     local.style.cssText =
       'position:absolute;left:38px;top:16px;width:72px;height:42px;transform:translateZ(0)'
+    if (kind === 'nested-anchor-scaled') local.style.transform = 'scale(2)'
     const nested = fixed.cloneNode()
     nested.style.inset = '9px auto auto 12px'
+    if (onlyLocal) fixed.remove()
     local.append(nested)
     root.append(local)
     markers.push(nested)
@@ -931,7 +940,7 @@ export async function checkFixedRootFallback(api, kind, readNative) {
     ['position', 'left', 'top', 'transform'].map((name) =>
       style.getPropertyValue(name),
     )
-  const options = { pixelRatio: 2, skipFonts: true }
+  const options = { pixelRatio: rebased ? 1 : 2, skipFonts: true }
   const renderer = api.createRenderer()
   let capture
   try {
@@ -956,13 +965,28 @@ export async function checkFixedRootFallback(api, kind, readNative) {
     const legacy = await api.toImageData(root, { ...options, onClone() {} })
     const actual = await capture.toImageData()
     const after = await readNative(root.id)
+    const [x, y, width, height] = sourceGeometry[0]
+    const outer = stage.getBoundingClientRect()
+    const legacyDifferentChannels = differences(legacy, actual)
     return {
+      sourceBox: [x - outer.x, y - outer.y, width, height],
       pixelAligned: sourceGeometry.map((box) => box.every(Number.isInteger)),
       sourceAnchors,
       sourcePlacement,
       frozenPlacement,
+      expectedPlacement: rebased
+        ? sourcePlacement.map((entry, index) => {
+            if (index === 0) return [entry[0], '', '', entry[3]]
+            if (sourceAnchors[index - 1] === 'nested') return entry
+            const [left, top] = sourceGeometry[index]
+            return [entry[0], `${left - x}px`, `${top - y}px`, entry[3]]
+          })
+        : sourcePlacement,
       nativeDifferentChannels: differences(sourceNative, after),
-      differentChannels: differences(legacy, actual),
+      differentChannels: rebased
+        ? differences(sourceNative, actual)
+        : legacyDifferentChannels,
+      legacyDifferentChannels,
       sourceUnchanged:
         stage.outerHTML === before &&
         JSON.stringify(sourceGeometry) === JSON.stringify(geometry()) &&

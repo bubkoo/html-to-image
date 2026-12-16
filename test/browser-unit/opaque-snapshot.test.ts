@@ -772,6 +772,38 @@ test('opaque classification is lazy and runs once across retries and cached expo
   }
 })
 
+test('a transparent snapshot can rasterize without reparsing its SVG', async () => {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'position:relative;width:40px;height:40px;background:transparent;overflow:hidden'
+  const marker = document.createElement('div')
+  marker.style.cssText = 'width:12px;height:12px;background:#136c9d'
+  root.append(marker)
+  document.body.append(root)
+  const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+  const parse = vi.spyOn(DOMParser.prototype, 'parseFromString')
+  let capture
+  try {
+    capture = await renderer.capture(root)
+    const svg = await capture.toSvg()
+    const xml = decodeURIComponent(svg.slice(svg.indexOf(',') + 1))
+    const image = await capture.toImageData()
+    expect(Array.from(image.data.slice(0, 4))).toEqual([19, 108, 157, 255])
+    expect(Array.from(image.data.slice(-4))).toEqual([0, 0, 0, 0])
+    expect(
+      parse.mock.calls.filter(
+        ([source, type]) => source === xml && type === 'image/svg+xml',
+      ),
+    ).toHaveLength(0)
+    expect(await capture.toSvg()).toBe(svg)
+  } finally {
+    parse.mockRestore()
+    capture?.dispose()
+    renderer.dispose()
+    root.remove()
+  }
+})
+
 test('aligned SVG pattern edges use the bounded readback context', () => {
   const svg = (effects = '', contents = '', text = '') =>
     'data:image/svg+xml;charset=utf-8,' +

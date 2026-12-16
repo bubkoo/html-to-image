@@ -93,6 +93,28 @@ function pixelAligned(box: DOMRect) {
   return geometry.every((key) => Number.isInteger(readDOMProperty(box, key)))
 }
 
+function keepsLocalFixedAnchor(
+  source: CSSStyleDeclaration,
+  copy: CSSStyleDeclaration,
+) {
+  const original = readDOMMethod(source, 'getPropertyValue')
+  const value = readDOMMethod(copy, 'getPropertyValue')
+  const transform = value('transform')
+  return (
+    original('position') === 'absolute' &&
+    value('position') === 'absolute' &&
+    value('overflow-x') === 'visible' &&
+    value('overflow-y') === 'visible' &&
+    transform !== 'none' &&
+    original('transform') === transform &&
+    isTranslation(copy, true) &&
+    geometry.every((name) => {
+      const length = value(name)
+      return /^-?\d+px$/.test(length) && length === original(name)
+    })
+  )
+}
+
 export function externalFixedOffsets(
   root: HTMLElement,
   clone: HTMLElement,
@@ -137,21 +159,46 @@ export function externalFixedOffsets(
   }
   if (!outside.has(readDocumentProperty(owner, 'documentElement'))) return
 
-  const offsets: { style: CSSStyleDeclaration; left: number; top: number }[] =
-    []
+  const offsets: { style: CSSStyleDeclaration; left: number; top: number }[] = []
+  const animations = Element.prototype.getAnimations
   for (let i = 0; i < children.length; i += 1) {
     const child = children[i]
     const source = task.getCloneSource(child)
     if (
       !source ||
-      nodeProperty(child, 'parentElement') !== clone ||
-      nodeProperty(source, 'parentElement') !== root ||
       elementProperty(source, 'namespaceURI') !== html ||
       elementProperty(source, 'assignedSlot')
     )
       return
+    const sourceParent = nodeProperty(source, 'parentElement')
+    const copyParent = nodeProperty(child, 'parentElement')
     const anchor = Reflect.apply(offsetParent, source, []) as Element | null
-    if (anchor && !outside.has(anchor)) return
+    if (anchor && !outside.has(anchor)) {
+      // A copied local containing block moves with the root. Its fixed child
+      // keeps the original local insets when the wrapper's geometry survives.
+      if (
+        baseline ||
+        options.filter ||
+        anchor !== sourceParent ||
+        !copyParent ||
+        nodeProperty(anchor, 'parentElement') !== root ||
+        nodeProperty(copyParent, 'parentElement') !== clone ||
+        task.getCloneSource(copyParent) !== anchor ||
+        elementProperty(anchor, 'namespaceURI') !== html ||
+        elementProperty(anchor, 'assignedSlot') ||
+        !keepsLocalFixedAnchor(
+          computed(anchor),
+          elementStyle(copyParent as HTMLElement),
+        ) ||
+        (animations &&
+          [anchor, source].some(
+            (node) => Reflect.apply(animations, node, []).length,
+          ))
+      )
+        return
+      continue
+    }
+    if (copyParent !== clone || sourceParent !== root) return
 
     const style = elementStyle(child as HTMLElement)
     const value = readDOMMethod(style, 'getPropertyValue')
@@ -165,7 +212,6 @@ export function externalFixedOffsets(
         original.layout !== fixedLayoutKey(style))
     )
       return
-    const animations = Element.prototype.getAnimations
     if (
       !isTranslation(style, false) ||
       !/^\d+(?:\.\d+)?px$/.test(value('width')) ||

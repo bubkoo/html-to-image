@@ -31,6 +31,10 @@ export interface VideoRaster {
   phase?: EmbeddedImagePhase
   nativeCrop?: true
   intrinsicReadback?: true
+  upsampledContain?: {
+    clip: [number, number, number, number]
+    frame: [number, number, number, number]
+  }
 }
 
 interface VideoRasterCapture {
@@ -98,6 +102,64 @@ function ordinaryVideoPaint(value: (name: string) => string) {
     ['', 'none'].includes(value('object-view-box')) &&
     ['', 'auto'].includes(value('image-rendering'))
   )
+}
+
+function iPhoneUpsampledContain(
+  geometry: readonly string[],
+  value: (name: string) => string,
+  rect: DOMRect,
+  viewport: DOMRect,
+  intrinsicWidth: number,
+  intrinsicHeight: number,
+): VideoRaster['upsampledContain'] {
+  const [width, height, left, top, fit, alignment] = geometry
+  const x = rect.left - viewport.left
+  const y = rect.top - viewport.top
+  if (
+    fit !== 'contain' ||
+    alignment !== '50% 50%' ||
+    value('position') !== 'absolute' ||
+    ![width, height, left, top].every((axis) => pixels.test(axis)) ||
+    parseFloat(width) !== rect.width ||
+    parseFloat(height) !== rect.height ||
+    parseFloat(left) !== x ||
+    parseFloat(top) !== y ||
+    ![x, y, rect.width, rect.height].every((axis) =>
+      Number.isInteger(axis * 64),
+    ) ||
+    rect.width * intrinsicHeight > rect.height * intrinsicWidth ||
+    ['top', 'right', 'bottom', 'left'].some((side) =>
+      ['padding-' + side, 'border-' + side + '-width'].some(
+        (name) => value(name) !== '0px',
+      ),
+    ) ||
+    ['top-left', 'top-right', 'bottom-left', 'bottom-right'].some(
+      (corner) => value(`border-${corner}-radius`) !== '0px',
+    )
+  )
+    return
+
+  const fitHeight = layoutUnit((rect.width * intrinsicHeight) / intrinsicWidth)
+  const fitTop = layoutUnit((rect.height - fitHeight) / 2)
+  // The media's local edges snap before the fractional paint offset is applied.
+  const frameX = Math.round(x * 3)
+  const frameY = Math.round((y + Math.round(fitTop)) * 3)
+  const frameRight = Math.round((x + Math.round(rect.width)) * 3)
+  const frameBottom = Math.round((y + Math.round(fitTop + fitHeight)) * 3)
+  if (
+    frameRight - frameX <= intrinsicWidth ||
+    frameBottom - frameY <= intrinsicHeight
+  )
+    return
+  return {
+    clip: [
+      x * 3,
+      y * 3,
+      (rect.right - viewport.left) * 3,
+      (rect.bottom - viewport.top) * 3,
+    ],
+    frame: [frameX, frameY, frameRight, frameBottom],
+  }
 }
 
 function videoRootPhase(
@@ -222,7 +284,8 @@ export function freezeVideoRaster(
         !root ||
         value('display') !== 'block' ||
         !['static', 'absolute'].includes(position) ||
-        (position === 'absolute' && readDOMProperty(video, 'offsetParent') !== root) ||
+        (position === 'absolute' &&
+          readDOMProperty(video, 'offsetParent') !== root) ||
         !ordinaryVideoPaint(value) ||
         intrinsicWidth > 2048 ||
         intrinsicHeight > 2048 ||
@@ -232,16 +295,9 @@ export function freezeVideoRaster(
       const rect = readDOMMethod(video, 'getBoundingClientRect')()
       const viewport = readDOMMethod(root, 'getBoundingClientRect')()
       if (
-        ![
-          viewport.left,
-          viewport.top,
-          viewport.right,
-          viewport.bottom,
-          rect.left,
-          rect.top,
-          rect.right,
-          rect.bottom,
-        ].every(Number.isInteger) ||
+        ![viewport.left, viewport.top, viewport.right, viewport.bottom].every(
+          Number.isInteger,
+        ) ||
         rect.width <= 0 ||
         rect.height <= 0 ||
         rect.left < viewport.left ||
@@ -251,11 +307,31 @@ export function freezeVideoRaster(
         !videoRootPhase(root, viewport, options, video)
       )
         return
+      const integerBox = [rect.left, rect.top, rect.right, rect.bottom].every(
+        Number.isInteger,
+      )
+      const upsampledContain = integerBox
+        ? undefined
+        : iPhoneUpsampledContain(
+            geometry,
+            value,
+            rect,
+            viewport,
+            intrinsicWidth,
+            intrinsicHeight,
+          )
+      if (!integerBox && !upsampledContain) return
       // Retain the intrinsic frame and let SVG paint the author's media box.
       const bitmap = encodeFrame(video, true)
       if (!bitmap.startsWith('data:image/png;')) return
       const source = encodeFrame(video)
-      candidate.raster = { source, bitmap, geometry, intrinsicReadback: true }
+      candidate.raster = {
+        source,
+        bitmap,
+        geometry,
+        intrinsicReadback: true,
+        ...(upsampledContain ? { upsampledContain } : {}),
+      }
       return source
     }
     const [cssWidth, cssHeight, cssX, cssY, fit, position] = geometry

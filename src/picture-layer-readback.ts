@@ -20,6 +20,10 @@ const html = 'http://www.w3.org/1999/xhtml'
 const zero = (value: string) => !value || /^(?:0(?:px|%)?\s*)+$/.test(value)
 const initial = (value: string, expected: string) =>
   !value || value === expected
+const backgroundLayersMatch = (
+  value: string,
+  matches: (layer: string) => boolean,
+) => splitCssList(value).every(matches)
 const pixel = (value: string) =>
   /^-?\d+(?:\.\d+)?px$/.test(value) ? parseFloat(value) : NaN
 const transparent = (value: string) =>
@@ -53,13 +57,12 @@ function htmlChildren(node: HTMLElement) {
     : undefined
 }
 
-function stableRadialBackdrop(style: CSSStyleDeclaration) {
-  const [layer, ...otherLayers] = splitCssList(style.backgroundImage)
+function isLocalRadialGradient(layer: string) {
   const gradient = /^radial-gradient\((.+)\)$/i.exec(layer)
-  if (!gradient || otherLayers.length) return false
+  if (!gradient) return false
 
-  // Resolve the gradient against this box using only local lengths and sRGB.
-  const hasLocalStops = gradient[1]
+  // Resolve each gradient against this box using only local lengths and sRGB.
+  return gradient[1]
     .replace(/rgba?\([\d.,%/+\s-]+\)/gi, '')
     .split(/[\s,]+/)
     .every(
@@ -70,19 +73,32 @@ function stableRadialBackdrop(style: CSSStyleDeclaration) {
         ) ||
         /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:%|px)?$/.test(token),
     )
+}
+
+function stableRadialBackdrop(style: CSSStyleDeclaration) {
   const value = (name: string) => style.getPropertyValue(name)
   return (
-    hasLocalStops &&
-    initial(value('background-attachment'), 'scroll') &&
-    initial(value('background-blend-mode'), 'normal') &&
-    initial(value('background-origin'), 'padding-box') &&
-    ['', 'repeat', 'repeat repeat'].includes(value('background-repeat')) &&
-    ['', 'auto', 'auto auto'].includes(value('background-size')) &&
+    splitCssList(style.backgroundImage).every(isLocalRadialGradient) &&
+    backgroundLayersMatch(value('background-attachment'), (layer) =>
+      initial(layer, 'scroll'),
+    ) &&
+    backgroundLayersMatch(value('background-blend-mode'), (layer) =>
+      initial(layer, 'normal'),
+    ) &&
+    backgroundLayersMatch(value('background-origin'), (layer) =>
+      initial(layer, 'padding-box'),
+    ) &&
+    backgroundLayersMatch(value('background-repeat'), (layer) =>
+      ['', 'repeat', 'repeat repeat'].includes(layer),
+    ) &&
+    backgroundLayersMatch(value('background-size'), (layer) =>
+      ['', 'auto', 'auto auto'].includes(layer),
+    ) &&
     [
       'background-position',
       'background-position-x',
       'background-position-y',
-    ].every((property) => zero(value(property)))
+    ].every((property) => backgroundLayersMatch(value(property), zero))
   )
 }
 
@@ -115,8 +131,11 @@ function stableBox(
     initial(value('position-area'), 'none') &&
     initial(value('position-try'), 'none') &&
     initial(value('position-visibility'), 'anchors-visible') &&
-    initial(value('background-clip'), 'border-box') &&
-    initial(value('-webkit-background-clip'), 'border-box') &&
+    ['background-clip', '-webkit-background-clip'].every((property) =>
+      backgroundLayersMatch(value(property), (layer) =>
+        initial(layer, 'border-box'),
+      ),
+    ) &&
     ['', '0px', 'content-box'].includes(value('overflow-clip-margin')) &&
     ['overflow-x', 'overflow-y'].every((property) =>
       ['', 'visible', 'hidden', 'clip'].includes(value(property)),
@@ -342,23 +361,28 @@ function layerShape(
       allowFractionalOrigin: fractional,
       allowRadialGradient: true,
     })
+    const opaqueRoot =
+      children.length === 2 && opaqueSRGB.test(rootStyle.backgroundColor)
+    const backgroundColor = background.backgroundColor
+    // When the backdrop is the only layer below the picture group, a solid
+    // root supplies the remaining paint for translucent colors and clips.
+    const hasOpaqueBacking =
+      opaqueSRGB.test(backgroundColor) ||
+      (opaqueRoot && !fractional && translucentSRGB.test(backgroundColor))
     if (
       next < 0 ||
       behind !== order.lastIndexOf(next) ||
       children[behind].localName !== 'div' ||
       htmlChildren(children[behind])?.length !== 0 ||
       !containsPaint(background) ||
-      !opaqueSRGB.test(background.backgroundColor) ||
+      !hasOpaqueBacking ||
       !bounds
     )
       return
 
     if (fractional) {
       if (clipPath !== 'none' || !sameBox(box, bounds)) return
-    } else if (
-      children.length === 2 &&
-      opaqueSRGB.test(rootStyle.backgroundColor)
-    ) {
+    } else if (opaqueRoot) {
       // The root fill covers the group where the backdrop is clipped.
       if (clipPath !== 'none' && !basicBackdropClip.test(clipPath)) return
     } else {
