@@ -85,10 +85,40 @@ export interface EmbeddedImagePhase {
 
 function hasLocalTransform(value: (name: string) => string) {
   return (
-    ['transform', 'translate', 'scale', 'rotate', 'perspective', 'offset-path'].some(
-      (name) => !['', 'none'].includes(value(name)),
-    ) ||
+    [
+      'transform',
+      'translate',
+      'scale',
+      'rotate',
+      'perspective',
+      'offset-path',
+    ].some((name) => !['', 'none'].includes(value(name))) ||
     !['', '1', 'normal'].includes(value('zoom'))
+  )
+}
+
+function hasUniformSvgViewportScale(
+  value: (name: string) => string,
+  geometry: number[],
+  ratio: number,
+) {
+  const width = value('width')
+  const height = value('height')
+  const scale = Number(value('scale'))
+  return (
+    Number.isFinite(scale) &&
+    scale > 1 &&
+    ['0px 0px', '0px 0px 0px'].includes(value('transform-origin')) &&
+    !hasLocalTransform((name) => (name === 'scale' ? 'none' : value(name))) &&
+    value('display') === 'block' &&
+    value('position') === 'absolute' &&
+    value('overflow-x') === 'hidden' &&
+    value('overflow-y') === 'hidden' &&
+    width.endsWith('px') &&
+    height.endsWith('px') &&
+    parseFloat(width) * scale === geometry[2] &&
+    parseFloat(height) * scale === geometry[3] &&
+    geometry.every((axis) => Number.isInteger(axis * ratio * 2))
   )
 }
 
@@ -222,7 +252,9 @@ export function sourceWebKitSVGShapeGrid(
         const aligned = geometry.every(onGrid)
         const scaled = matrix.a !== 1 || matrix.d !== 1
         const needsViewBox =
-          scaled || !onGrid(matrix.e - rect.left) || !onGrid(matrix.f - rect.top)
+          scaled ||
+          !onGrid(matrix.e - rect.left) ||
+          !onGrid(matrix.f - rect.top)
         if (needsViewBox) {
           if (!canUsePrivateViewport) return false
           const viewBox = readDOMProperty(
@@ -252,8 +284,10 @@ export function sourceWebKitSVGShapeGrid(
             const { SVG_MEETORSLICE_MEET, SVG_MEETORSLICE_SLICE } =
               SVGPreserveAspectRatio
             if (
-              align >= SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMIN &&
-              align <= SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMAX &&
+              align >=
+                SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMIN &&
+              align <=
+                SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMAX &&
               (mode === SVG_MEETORSLICE_MEET || mode === SVG_MEETORSLICE_SLICE)
             ) {
               const scale =
@@ -286,9 +320,14 @@ export function sourceWebKitSVGShapeGrid(
             return false
           if (scaled || scaleX !== widthScale || scaleY !== heightScale) {
             const style = readDOMMethod(window, 'getComputedStyle')(svg)
+            const value = readDOMMethod(style, 'getPropertyValue')
+            // Keep the authored scale in the dense viewport so WebKit paints
+            // the fractional clip edge after applying the CSS transform.
             if (
               readDOMMethod(svg, 'hasAttribute')('transform') ||
-              hasLocalTransform(readDOMMethod(style, 'getPropertyValue'))
+              (hasLocalTransform(value) &&
+                (fractional ||
+                  !hasUniformSvgViewportScale(value, geometry, ratio)))
             )
               return false
           }
@@ -359,9 +398,10 @@ interface WebKitCSSPositionValue {
 
 function webKitAutoObjectPosition(image: HTMLElement) {
   try {
-    const style = readDOMMethod(window, 'getComputedStyle')(
-      image,
-    ) as CSSStyleDeclaration & {
+    const style = readDOMMethod(
+      window,
+      'getComputedStyle',
+    )(image) as CSSStyleDeclaration & {
       getPropertyCSSValue(name: string): WebKitCSSPositionValue | null
     }
     if (readDOMProperty(style, 'objectFit') !== 'none') return

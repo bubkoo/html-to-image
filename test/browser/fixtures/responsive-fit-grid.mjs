@@ -417,7 +417,8 @@ export async function createStackedPictureScene(scene) {
             : defaultSource
         if (image.currentSrc === selected) resolve()
       }
-      image.onerror = () => reject(new Error('Stacked picture image did not load'))
+      image.onerror = () =>
+        reject(new Error('Stacked picture image did not load'))
     })
     image.src = defaultSource
     image.style.cssText = `display:block;width:48px;height:40px;object-fit:${fit};object-position:8px 6px`
@@ -488,6 +489,28 @@ export async function checkStackedPictureReadback(api, readNative, mode) {
       backgroundColor: 'rgba(40,97,161,.74)',
       solidRoot: true,
     },
+    'pictures-on-solid-root': {
+      mode: 'translucent',
+      solidRoot: true,
+    },
+    'backdrop-stack-on-solid-root': {
+      mode: 'translucent-backdrop',
+      solidRoot: true,
+      lowerLayer: 'solid',
+    },
+    'backdrop-stack-clips-on-solid-root': {
+      mode: 'solid-backdrop-group-opacity',
+      backgroundImage: radialPictureBackdrop,
+      clipPath: 'inset(3px 10px 4px 5px round 8px)',
+      opacity: '0.72',
+      solidRoot: true,
+      lowerLayer: 'radial',
+    },
+    'backdrop-stack-with-text-on-solid-root': {
+      mode: 'translucent-backdrop',
+      solidRoot: true,
+      lowerLayer: 'text',
+    },
     'radial-blend': {
       mode: 'transparent-top',
       backgroundImage: radialPictureBackdrop,
@@ -521,9 +544,21 @@ export async function checkStackedPictureReadback(api, readNative, mode) {
   const { root, top, ordinary, backdrop, dispose } =
     await createStackedPictureScene(clippedBackdrop?.mode ?? mode)
   if (clippedBackdrop) {
-    const { mode, insets, solidRoot, ...styles } = clippedBackdrop
-    Object.assign(backdrop.style, styles)
+    const { mode, insets, solidRoot, lowerLayer, ...styles } = clippedBackdrop
+    if (backdrop) Object.assign(backdrop.style, styles)
     if (solidRoot) ordinary.remove()
+    if (lowerLayer) {
+      const lower = backdrop.cloneNode(false)
+      lower.style.cssText =
+        'display:block;contain:paint;position:absolute;left:18px;top:14px;' +
+        'width:68px;height:53px;z-index:0;background:rgba(200,65,92,.68)'
+      if (lowerLayer === 'radial') {
+        lower.style.backgroundImage = radialPictureBackdrop
+        lower.style.clipPath = 'ellipse(44% 51% at 56% 44%)'
+      }
+      if (lowerLayer === 'text') lower.textContent = 'Text beneath pictures'
+      root.insertBefore(lower, backdrop)
+    }
   }
   const renderer = api.createRenderer({ pixelRatio: 2, skipFonts: true })
   const original = root.outerHTML
@@ -578,7 +613,9 @@ export async function checkStackedPictureReadback(api, readNative, mode) {
       const pixel = Math.floor(index / 4)
       const x = pixel % actual.width
       const y = Math.floor(pixel / actual.width)
-      const differsFromNative = Number(actual.data[index] !== native.data[index])
+      const differsFromNative = Number(
+        actual.data[index] !== native.data[index],
+      )
       fullNativeDifferences += differsFromNative
       if (x >= left && x < right && y >= upper && y < lower)
         nativeDifferences += differsFromNative

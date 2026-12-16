@@ -186,7 +186,8 @@ export async function checkSVGPatternShapePixels(api, readNative) {
       return {
         readback: readbacks.slice(start).some(Boolean),
         differentChannels: image.data.reduce(
-          (count, value, index) => count + Number(value !== expected.data[index]),
+          (count, value, index) =>
+            count + Number(value !== expected.data[index]),
           0,
         ),
       }
@@ -214,6 +215,18 @@ export async function checkSVGPatternShapePixels(api, readNative) {
     svg.setAttribute('preserveAspectRatio', 'xMaxYMin slice')
     const viewBoxSlice = await compareChild()
     svg.removeAttribute('preserveAspectRatio')
+    const originalStyle = svg.getAttribute('style')
+    svg.setAttribute('width', '40')
+    svg.setAttribute('height', '14')
+    svg.setAttribute('viewBox', '.125 0 40 14')
+    svg.style.cssText =
+      'display:block;position:absolute;left:4px;top:2px;scale:1.125;transform-origin:0 0'
+    const cssScaledViewport = await compareChild()
+    svg.style.setProperty('scale', '1.123')
+    const arbitraryScale = await compareChild()
+    svg.setAttribute('width', '80')
+    svg.setAttribute('height', '20')
+    svg.setAttribute('style', originalStyle)
     svg.removeAttribute('viewBox')
     root.append(document.createTextNode('Visible text'))
     const textStart = readbacks.length
@@ -246,6 +259,8 @@ export async function checkSVGPatternShapePixels(api, readNative) {
       viewBoxDefaultMeet,
       viewBoxCornerMeet,
       viewBoxSlice,
+      cssScaledViewport,
+      arbitraryScale,
       textReadback,
       mixedReadback,
       unchanged,

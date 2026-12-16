@@ -1880,8 +1880,14 @@ test.describe('Automatic image sizing at DPR2', () => {
         { format, desktop },
       )
       results.forEach((row) => {
-        const { mode, width, deviceGrid, nativeVariant, rasterWidth = 41, result } =
-          row
+        const {
+          mode,
+          width,
+          deviceGrid,
+          nativeVariant,
+          rasterWidth = 41,
+          result,
+        } = row
         const selected = desktop && width
         const texture = mode.startsWith('http-texture')
         const reload = mode.endsWith('-reload')
@@ -1971,6 +1977,10 @@ test.describe('Automatic image sizing at DPR2', () => {
                 'radial-layers-positioned',
                 'translucent-backdrop-on-solid-root',
                 'translucent-radial-on-solid-root',
+                'pictures-on-solid-root',
+                'backdrop-stack-on-solid-root',
+                'backdrop-stack-clips-on-solid-root',
+                'backdrop-stack-with-text-on-solid-root',
                 'radial-blend',
                 'radial-background-clip',
                 'radial-translucent-base',
@@ -2083,6 +2093,7 @@ test.describe('Automatic image sizing at DPR2', () => {
               'radial-clipped',
               'radial-layers',
               'radial-layers-local',
+              'radial-layers-positioned',
               'translucent-backdrop-on-solid-root',
               'translucent-radial-on-solid-root',
               'transparent-top-group-opacity',
@@ -2090,24 +2101,29 @@ test.describe('Automatic image sizing at DPR2', () => {
               'short-backdrop-group-opacity',
               'clipped-backdrop-over-shadow',
               'rounded-clip-on-solid-root',
+              'pictures-on-solid-root',
+              'backdrop-stack-on-solid-root',
+              'backdrop-stack-clips-on-solid-root',
               'opaque-top-fractional-inner',
               'solid-backdrop-fractional-inner',
             ].includes(stackModes[index])
           const draws = [
             { source: true, dimensions: [356, 176], readback: false },
           ]
+          const fullReadback = stackModes[index].endsWith('-on-solid-root')
           if (readback)
             draws.push({
               source: true,
-              dimensions: stack.readbackSize,
+              dimensions: fullReadback ? [356, 176] : stack.readbackSize,
               readback: true,
             })
           expect(stack.sourceUnchanged).toBe(true)
           expect(stack.frozenUnchanged).toBe(true)
-          expect(stack.ordinaryDifferences).toBe(0)
+          if (!readback || !fullReadback)
+            expect(stack.ordinaryDifferences).toBe(0)
           expect(stack.draws).toEqual(draws)
           if (readback) expect(stack.nativeDifferences).toBe(0)
-          if (readback && stackModes[index].endsWith('-on-solid-root'))
+          if (readback && fullReadback)
             expect(stack.fullNativeDifferences).toBe(0)
         })
         expect(result.warmed).toHaveLength(desktop ? 8 : 0)
@@ -3938,6 +3954,8 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           viewBoxDefaultMeet: { readback: desktop },
           viewBoxCornerMeet: { readback: desktop },
           viewBoxSlice: { readback: desktop },
+          cssScaledViewport: { readback: desktop },
+          arbitraryScale: { readback: false },
           textReadback: false,
           mixedReadback: false,
           unchanged: true,
@@ -3945,7 +3963,9 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
         if (desktop) {
           expect(result.differentChannels).toBe(0)
           expect(result.translatedChild.differentChannels).toBe(0)
-          expect(result.translatedChildAtAlignedOrigin.differentChannels).toBe(0)
+          expect(result.translatedChildAtAlignedOrigin.differentChannels).toBe(
+            0,
+          )
           expect(result.fractionalChildSize.differentChannels).toBe(0)
           expect(result.viewBoxTranslation.differentChannels).toBe(0)
           expect(result.viewBoxScale.differentChannels).toBe(0)
@@ -3953,6 +3973,7 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           expect(result.viewBoxDefaultMeet.differentChannels).toBe(0)
           expect(result.viewBoxCornerMeet.differentChannels).toBe(0)
           expect(result.viewBoxSlice.differentChannels).toBe(0)
+          expect(result.cssScaledViewport.differentChannels).toBe(0)
         }
         expect(result.fractional).toHaveLength(2)
         result.fractional.forEach(

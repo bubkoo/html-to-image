@@ -242,14 +242,55 @@ export async function recordFirefoxGCWitness(page, request) {
         handle = undefined
         dispose(owned, 'handle')
       }
-      const disposeProperties = () => {
-        if (!properties) return
-        const owned = properties
-        properties = undefined
+      const disposeProperties = (owned = properties) => {
+        if (!owned) return
+        if (owned === properties) properties = undefined
         owned.forEach((property, key) => {
           disposal.propertyPending += 1
           dispose(property, 'property', String(key))
         })
+      }
+      const preserveLateResult = async (owned) => {
+        // Juggler sends the graph by value. Read the completed result without
+        // returning to the tester or waiting on the original command.
+        const lateDeadline = Date.now() + 1000
+        try {
+          let raw
+          try {
+            const value = owned.get('__codex_heap_paths')
+            if (!value)
+              throw new Error('Patched Juggler heap result is missing')
+            raw = await withinWitnessBudget(
+              () => value.jsonValue(),
+              lateDeadline,
+            )
+          } finally {
+            disposeProperties(owned)
+          }
+          const graph = JSON.parse(raw)
+          if (graph.requestID !== attemptID)
+            throw new Error('Native heap requestID mismatch')
+          const graphFile = `${role}-late-graph.json`
+          await withinWitnessBudget(
+            () => writeFile(resolve(folder, graphFile), raw + '\n'),
+            lateDeadline,
+          )
+          record('late-graph-saved', {
+            file: graphFile,
+            nativeRequestIDMatched: true,
+            targetPresent: !!graph.ids?.target,
+          })
+          if (graph.file) {
+            const snapshotFile = `${role}-late.fxsnapshot`
+            await withinWitnessBudget(
+              () => copyFile(graph.file, resolve(folder, snapshotFile)),
+              lateDeadline,
+            )
+            record('late-snapshot-saved', { file: snapshotFile })
+          }
+        } catch (error) {
+          record('late-result-error', { error: errorText(error) })
+        }
       }
       try {
         attempt.stage = 'evaluateHandle'
@@ -293,12 +334,12 @@ export async function recordFirefoxGCWitness(page, request) {
           pendingProperties.then(
             (late) => {
               propertyAcquisitionPending = false
-              properties = late
               record('getProperties-resolved', {
                 abandoned,
                 propertyCount: late.size,
               })
-              if (abandoned) disposeProperties()
+              if (abandoned) consume(preserveLateResult(late))
+              else properties = late
             },
             (error) => {
               propertyAcquisitionPending = false

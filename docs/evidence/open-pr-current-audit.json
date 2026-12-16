@@ -32,9 +32,10 @@
         "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
         "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz",
-        "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz"
+        "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz",
+        "docs/evidence/pr585-uniform-css-scale-native-clip-01d017c-raw.tar.gz"
       ],
-      "remainingBoundary": "静态同文件继承和合格同源跨文件 HTTP(S) 图案已有真机证据。Mac WebKit DPR2 合格静态 SVG 的九种标准对齐、meet／slice 与裁切在 ESM／UMD 中通过 288 组原生对照。iPhone DPR3 已复验设备网格对齐的圆与椭圆。动态实例、文件样式组合、CSS 变换、非布局网格坐标及 iPhone 分数起点仍需可读取的原生绘制依据。",
+      "remainingBoundary": "静态同文件继承和合格同源跨文件 HTTP(S) 图案已有真机证据。Mac WebKit DPR2 合格静态 SVG 的九种标准对齐、meet／slice 与裁切在 ESM／UMD 中通过 288 组原生对照。iPhone DPR3 已复验设备网格对齐的圆与椭圆。Mac WebKit DPR2 合格均匀 CSS 缩放另通过 24 组原生对照。动态实例、文件样式组合、其余 CSS 变换、非布局网格坐标及 iPhone 分数起点仍需可读取的原生绘制依据。",
       "fontUnitSource": "7a436c2d5736da563e318d7ed8d27962fc47c3f9",
       "dataImportSource": "7206ada2cea83f9c6fcf3141bab608dfeec0d08c",
       "responseURLSource": "bafedeb9720a89b3c6fad0c98f70b51e2f7bdab1",
@@ -319,9 +320,10 @@
         "docs/evidence/pr504-auto-none-intrinsic-dd8eab7.json",
         "docs/evidence/pr504-radial-backdrop-48fbfb3-raw.tar.gz",
         "docs/evidence/pr504-webkit-native-position-2042591-raw.tar.gz",
-        "docs/evidence/pr504-complex-picture-backing-1263664-raw.tar.gz"
+        "docs/evidence/pr504-complex-picture-backing-1263664-raw.tar.gz",
+        "docs/evidence/pr504-opaque-root-paint-stack-b3f8579-raw.tar.gz"
       ],
-      "remainingBoundary": "固定盒选图、部分同源 HTTP 位图旧分数密度和 Mac WebKit DPR2 静态 PNG 的分数落格已有原生证据。局部径向多层不透明衬底的两组裁区归零，不透明根上紧邻图片的两组半透明衬底整图归零。复杂混合、其他背景几何及缺少可测边缘的旧密度仍有边界。",
+      "remainingBoundary": "固定盒选图、部分同源 HTTP 位图旧分数密度和 Mac WebKit DPR2 静态 PNG 的分数落格已有原生证据。合格不透明根和局部衬底的三组整图归零。独立定位的径向衬底裁区也归零。复杂混合、其他背景几何及缺少可测边缘的旧密度仍有边界。",
       "containCoverSelectedCandidateEvidence": "docs/evidence/pr504-responsive-selection/fixed-box-contain-cover-ffd4bc8.json"
     },
     {
@@ -387,9 +389,11 @@
         "docs/evidence/pr473-native-gradient-phase-680051c-raw.tar.gz",
         "docs/evidence/pr473-viewbox-regions-48fbfb3-raw.tar.gz",
         "docs/evidence/pr473-firefox-viewport-peaks-48fbfb3-raw.tar.gz",
-        "docs/evidence/pr473-transparent-raster-parse-1263664-raw.tar.gz"
+        "docs/evidence/pr473-transparent-raster-parse-1263664-raw.tar.gz",
+        "docs/evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz",
+        "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz"
       ],
-      "remainingBoundary": "96×8000、401 节点的透明长图在三引擎省一次完整 XML 解析，RGBA 和 SVG 一致。任意混合内容的分片像素与源侧分配上界待证。Firefox 的高位透明合成以及 WebKit 的重复渐变与复合布局仍有已复现差异。",
+      "remainingBoundary": "96×8000、401 节点的透明长图在三引擎省一次完整 XML 解析，RGBA 和 SVG 一致。已选定按源图坐标逐块导出。Chromium 加留边的短视口通过四组原生对照，WebKit 复杂样本从完整栅格裁切可保留像素。公开候选、任意混合内容及源侧分配上界仍待验收。",
       "nativeRegionEvidence": "docs/evidence/pr473-native-region-5e81000.json",
       "transparentFractionalGridFollowup": "docs/evidence/native-raster-followup-5e81000.json",
       "desktopSolidReadbackFollowup": "docs/evidence/native-raster-followup-5e81000.json"
@@ -495,9 +499,10 @@
         "docs/evidence/pr427-firefox-instance-api-7a45939.json",
         "docs/evidence/pr427-webkit-isolated-event-list-fe57365.json",
         "docs/evidence/pr585-off-grid-svg-child-size-680051c-raw.tar.gz",
-        "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz"
+        "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz",
+        "docs/evidence/pr585-uniform-css-scale-native-clip-01d017c-raw.tar.gz"
       ],
-      "remainingBoundary": "静态同文件继承和合格同源跨文件 HTTP(S) 图案已有真机证据。Mac WebKit DPR2 合格静态 SVG 的九种标准对齐、meet／slice 与裁切在 ESM／UMD 中通过 288 组原生对照。iPhone DPR3 已复验设备网格对齐的圆与椭圆。动态实例、文件样式组合、CSS 变换、非布局网格坐标及 iPhone 分数起点仍需可读取的原生绘制依据。",
+      "remainingBoundary": "静态同文件继承和合格同源跨文件 HTTP(S) 图案已有真机证据。Mac WebKit DPR2 合格静态 SVG 的九种标准对齐、meet／slice 与裁切在 ESM／UMD 中通过 288 组原生对照。iPhone DPR3 已复验设备网格对齐的圆与椭圆。Mac WebKit DPR2 合格均匀 CSS 缩放另通过 24 组原生对照。动态实例、文件样式组合、其余 CSS 变换、非布局网格坐标及 iPhone 分数起点仍需可读取的原生绘制依据。",
       "domPropertyLifetimeCandidate": {
         "pr": 650,
         "source": "5c92de360a4e400f25502f2e3f254c0a4f8ec7ef",
@@ -997,7 +1002,7 @@
         585,
         427
       ],
-      "condition": "静态同文件继承和合格同源跨文件 HTTP(S) 图案已有真机证据。Mac WebKit DPR2 合格静态 SVG 的九种标准对齐、meet／slice 与裁切在 ESM／UMD 中通过 288 组原生对照。iPhone DPR3 已复验设备网格对齐的圆与椭圆。动态实例、文件样式组合、CSS 变换、非布局网格坐标及 iPhone 分数起点仍需可读取的原生绘制依据。",
+      "condition": "静态同文件继承和合格同源跨文件 HTTP(S) 图案已有真机证据。Mac WebKit DPR2 合格静态 SVG 的九种标准对齐、meet／slice 与裁切在 ESM／UMD 中通过 288 组原生对照。iPhone DPR3 已复验设备网格对齐的圆与椭圆。Mac WebKit DPR2 合格均匀 CSS 缩放另通过 24 组原生对照。动态实例、文件样式组合、其余 CSS 变换、非布局网格坐标及 iPhone 分数起点仍需可读取的原生绘制依据。",
       "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
       "nativeIndependentChildPositionDpr2": "docs/evidence/pr585-independent-child-phase-4e33649-raw.tar.gz",
       "nativeIndependentChildrenAtAlignedOriginDpr2": "docs/evidence/pr585-zero-phase-svg-viewport-7f42173-raw.tar.gz",
@@ -1036,7 +1041,8 @@
       "nativeViewBoxTranslationDpr2": "docs/evidence/pr585-static-viewbox-translation-9ecb5fe-raw.tar.gz",
       "nativeViewBoxScaleDpr2": "docs/evidence/pr585-static-viewbox-scale-48fbfb3-raw.tar.gz",
       "nativeCenteredViewBoxMeetDpr2": "docs/evidence/pr585-centered-viewbox-meet-e307262-raw.tar.gz",
-      "nativeStandardViewBoxAlignmentDpr2": "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz"
+      "nativeStandardViewBoxAlignmentDpr2": "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz",
+      "nativeUniformCSSScaleDpr2": "docs/evidence/pr585-uniform-css-scale-native-clip-01d017c-raw.tar.gz"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1085,7 +1091,7 @@
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "真机已复验合格直接树外 fixed 的最终定位声明、整数几何的局部固定锚点，以及固定子节点自身的整数平移。树外缩放、树外或子节点自身的分数平移仍有反例，仅在 SVG 内匹配的书写方向规则也仍有差异。",
+      "condition": "真机已复验合格直接树外 fixed 的最终定位声明、整数几何的局部固定锚点，以及固定子节点自身的整数平移。子节点两组分数平移由私有位置折算原型在 iPhone DPR3 可见视口归零，生产接入待复验。树外缩放、其他分数平移及仅在 SVG 内匹配的书写方向规则仍有反例。",
       "fixedHookFinalDeclarations": "docs/evidence/pr659-fixed-final-a39cf03-raw.tar.gz",
       "fixedHookFinalDeclarationsIPhone": "docs/evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz",
       "nestedFixedAnchorsDesktopCandidate": "docs/evidence/pr659-nested-fixed-anchor-64b1ca3-raw.tar.gz",
@@ -1110,14 +1116,15 @@
       "retainedWritingFlowIPhone": "docs/evidence/root659-iphone-writing-flow-752fb48.json",
       "retainedMixedCloneHooks": "docs/evidence/srcset-and-retained-root-a535519.json",
       "nestedFixedAnchorsIPhone": "docs/evidence/pr659-nested-fixed-anchor-iphone-1263664-raw.tar.gz",
-      "fixedNodeIntegerTranslationIPhone": "docs/evidence/pr659-fixed-own-integer-translate-1263664-raw.tar.gz"
+      "fixedNodeIntegerTranslationIPhone": "docs/evidence/pr659-fixed-own-integer-translate-1263664-raw.tar.gz",
+      "fixedNodeFractionalRasterPrototypeIPhone": "docs/evidence/pr659-iphone-fractional-raster-fold-b3f8579-raw.tar.gz"
     },
     {
       "kind": "selected-picture-density-native-compositing",
       "prs": [
         504
       ],
-      "condition": "固定盒选图、部分同源 HTTP 位图旧分数密度和 Mac WebKit DPR2 静态 PNG 的分数落格已有原生证据。局部径向多层不透明衬底的两组裁区归零，不透明根上紧邻图片的两组半透明衬底整图归零。复杂混合、其他背景几何及缺少可测边缘的旧密度仍有边界。",
+      "condition": "固定盒选图、部分同源 HTTP 位图旧分数密度和 Mac WebKit DPR2 静态 PNG 的分数落格已有原生证据。合格不透明根和局部衬底的三组整图归零。独立定位的径向衬底裁区也归零。复杂混合、其他背景几何及缺少可测边缘的旧密度仍有边界。",
       "nativeGridPercentageClips": "docs/evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz",
       "fractionalClipSamplingBoundary": "docs/evidence/pr504-fractional-clip-sample-a20933c-raw.tar.gz",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
@@ -1146,11 +1153,12 @@
       "opaqueRadialBackdropDpr2": "docs/evidence/pr504-radial-backdrop-48fbfb3-raw.tar.gz",
       "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json",
       "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json",
-      "nativeComplexPictureBacking": "docs/evidence/pr504-complex-picture-backing-1263664-raw.tar.gz"
+      "nativeComplexPictureBacking": "docs/evidence/pr504-complex-picture-backing-1263664-raw.tar.gz",
+      "nativeOpaqueRootBackdropStack": "docs/evidence/pr504-opaque-root-paint-stack-b3f8579-raw.tar.gz"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "SVG 测量文档释放借入的脚本字体后，保留该文档的 Chromium 和 Firefox 复验中来源可回收，WebKit 的借入字体归零。Linux 常规 CI 复现无字体来源存活和有字体原生对照存活。失败后诊断另复现根外边距快照保留来源，原生对照已回收。三类现场失败仍需分别采集同次强引用路径，根外边距用例已接入取证。",
+      "condition": "SVG 测量文档释放借入的脚本字体后，保留该文档的 Chromium 和 Firefox 复验中来源可回收，WebKit 的借入字体归零。Linux 常规 CI 复现无字体来源存活和有字体原生对照存活。失败后诊断另复现根外边距快照保留来源，原生对照已回收。两个 SVG owner 诊断回复晚到 940ms 与 1,734ms，取证工具已接入保存晚到图。三类现场失败仍需分别采集同次强引用路径。",
       "standardFailureAndInstrumentedReplay": "docs/evidence/firefox-owner-ci-64b1ca3-4e33649.tar.gz",
       "latestStandardOpenedFailures": "https://github.com/bubkoo/html-to-image/actions/runs/49587506380",
       "latestStandardOpenedFailuresEvidence": "docs/evidence/firefox-owner-ci-49587506380-raw.tar.gz",
@@ -1174,14 +1182,17 @@
       "chromiumRunnerDocumentWitness": "docs/evidence/chromium-gc-runner-document-7fb26e7-raw.tar.gz",
       "additionalStandardOwnerFailures": "https://github.com/bubkoo/html-to-image/actions/runs/49704134007",
       "rootMarginFailureRun": "https://github.com/bubkoo/html-to-image/actions/runs/49705807716",
-      "rootMarginPostfailureControl": "docs/evidence/firefox-root-margin-postfailure-01d017c-raw.tar.gz"
+      "rootMarginPostfailureControl": "docs/evidence/firefox-root-margin-postfailure-01d017c-raw.tar.gz",
+      "lateReferenceRun": "https://github.com/bubkoo/html-to-image/actions/runs/49709352978",
+      "lateReferenceEvidence": "docs/evidence/firefox-owner-postfailure-ab9da12-raw.tar.gz",
+      "lateReferenceCleanupControl": "docs/evidence/firefox-owner-late-result-ab9da12-raw.tar.gz"
     },
     {
       "kind": "large-raster-allocation",
       "prs": [
         473
       ],
-      "condition": "96×8000、401 节点的透明长图在三引擎省一次完整 XML 解析，RGBA 和 SVG 一致。Firefox 157 在 20,000px 与 24,576px 的混合源图中，72×99 短视口与各自同高度的原生截图逐字节一致。已知 Firefox 高位其他透明组合、WebKit 的重复渐变与复合布局，以及多个浏览器的源侧分配上界仍待验证。",
+      "condition": "96×8000、401 节点的透明长图在三引擎省一次完整 XML 解析，RGBA 和 SVG 一致。Firefox 157 在 20,000px 与 24,576px 的混合源图中，72×99 短视口与各自同高度的原生截图逐字节一致。已选定按源图坐标逐块导出。Chromium 加留边的短视口通过四组原生对照，WebKit 复杂样本从完整栅格裁切可保留像素。公开候选、其他透明组合及多个浏览器的源侧分配上界仍待验收。",
       "nativeClipAndBackgroundPhase": "docs/evidence/pr473-native-clip-ebd46d0-raw.tar.gz",
       "nativePaintAxisCounterexample": "docs/evidence/pr473-paint-axis-a39cf03-raw.tar.gz",
       "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",
@@ -1193,7 +1204,9 @@
       "firefoxPhysicalViewBoxAllocations": "docs/evidence/pr473-firefox-viewport-peaks-48fbfb3-raw.tar.gz",
       "nativeGradientDitherPhase": "docs/evidence/pr473-native-gradient-phase-680051c-raw.tar.gz",
       "transparentRasterParseFastPath": "docs/evidence/pr473-transparent-raster-parse-1263664-raw.tar.gz",
-      "firefoxMatchedHeightNativeRegions": "docs/evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz"
+      "firefoxMatchedHeightNativeRegions": "docs/evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz",
+      "chromiumPaddedViewport": "docs/evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz",
+      "webkitWholeRasterRegion": "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz"
     },
     {
       "kind": "native-video-edge-compositing",

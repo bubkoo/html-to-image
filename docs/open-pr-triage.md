@@ -1,5 +1,15 @@
 # 开放 PR 处理台账
 
+## 2026-12-16 SVG 缩放、图片合成与分片验证
+
+仍有 7 条验收待办。[待办索引](evidence/open-pr-current-audit.json)
+
+- #585／#427 保留 Mac WebKit DPR2 合格静态 SVG 的均匀 CSS 缩放。24 组原生对照归零，24 组旋转和非网格负控保持基准像素。[像素和回放](evidence/pr585-uniform-css-scale-native-clip-01d017c-raw.tar.gz)
+- #504 在已验证的不透明根和局部衬底上保留原生图片合成。三组整图从 31,010、21,149、23,082 个差异通道归零。独立定位的径向衬底在裁区从 26,282 归零，区外保持原栅格。下方有文本的对照仍走原路径。ESM、UMD 的公开 SVG 一致。[像素和构建回执](evidence/pr504-opaque-root-paint-stack-b3f8579-raw.tar.gz)
+- #473 已选定按源图坐标逐块导出，由调用方按需消费。Chromium 加留边的短视口通过四组原生对照，WebKit 的复杂输入需要从完整生产栅格裁切才能通过这批对照。后者仍有整图分配成本，公开接口的候选仍在验收。[Chromium 数据](evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz) · [WebKit 数据](evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz)
+- Firefox 复现两种历史 SVG owner 回收失败。两次诊断回复分别晚到 940ms 和 1,734ms。诊断工具现在会保存同次晚到的引用图，原测试的回收次数和断言时机保留。当前仍待真实持有路径。[远端回执](https://github.com/bubkoo/html-to-image/actions/runs/49709352978) · [失败原件](evidence/firefox-owner-postfailure-ab9da12-raw.tar.gz) · [工具回归](evidence/firefox-owner-late-result-ab9da12-raw.tar.gz)
+- #659 在真实 iPhone Safari 27.2 DPR3 上对照可见视口。先前的定位候选还差 255、306 个通道，私有 SVG 的位置折算原型在两组、两种构建中归零。生产路径接入和真机复验待完成。[真机诊断回执](evidence/pr659-iphone-fractional-raster-fold-b3f8579-raw.tar.gz)
+
 ## 2026-12-16 Firefox 同高度分片与外边距回收
 
 仍有 7 条验收待办。[待办索引](evidence/open-pr-current-audit.json)

@@ -6,10 +6,11 @@ import { canReadbackPictureBitmap } from './snapshot-density.js'
 type Box = { x: number; y: number; width: number; height: number }
 type BitmapSize = { width: number; height: number }
 type Styles = (element: HTMLElement) => CSSStyleDeclaration
+type Backdrop = { index: number; bounds: Box; clipPath: string }
 
 export interface PictureLayerWitness {
   index: number
-  backdropIndex?: number
+  backdrops: Backdrop[]
   opacity: string
   box: Box
   readbackBox: Box
@@ -98,7 +99,19 @@ function stableRadialBackdrop(style: CSSStyleDeclaration) {
       'background-position',
       'background-position-x',
       'background-position-y',
-    ].every((property) => backgroundLayersMatch(value(property), zero))
+    ].every((property) =>
+      backgroundLayersMatch(value(property), (layer) =>
+        layer
+          .trim()
+          .split(/\s+/)
+          .every(
+            (axis) =>
+              !axis ||
+              axis === '0' ||
+              /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%)$/.test(axis),
+          ),
+      ),
+    )
   )
 }
 
@@ -296,7 +309,7 @@ function layerShape(
   )
     return
   const children = htmlChildren(root)
-  if (!children || children.length < 2 || children.length > 32) return
+  if (!children || !children.length || children.length > 32) return
   const layers = children.map(styles)
   if (
     layers.some(
@@ -341,7 +354,7 @@ function layerShape(
   const fractional = ![box.x, box.y].every(Number.isInteger)
   const x = Math.ceil(box.x)
   const y = Math.ceil(box.y)
-  let backdrop: { index: number; bounds: Box } | undefined
+  let backdrops: Backdrop[] = []
   let readbackBox = {
     x,
     y,
@@ -350,48 +363,67 @@ function layerShape(
   }
   if (readbackBox.width <= 0 || readbackBox.height <= 0) return
   if (!opaqueFill || opacity !== '1') {
-    const next = Math.max(
-      ...order.filter((_, candidate) => candidate !== index),
-    )
-    const behind = order.indexOf(next)
-    const background = layers[behind]
-    const clipPath = background.getPropertyValue('clip-path') || 'none'
-    const bounds = positionedBox(background, ratio, {
-      clipPath,
-      allowFractionalOrigin: fractional,
-      allowRadialGradient: true,
-    })
-    const opaqueRoot =
-      children.length === 2 && opaqueSRGB.test(rootStyle.backgroundColor)
-    const backgroundColor = background.backgroundColor
-    // When the backdrop is the only layer below the picture group, a solid
-    // root supplies the remaining paint for translucent colors and clips.
-    const hasOpaqueBacking =
-      opaqueSRGB.test(backgroundColor) ||
-      (opaqueRoot && !fractional && translucentSRGB.test(backgroundColor))
-    if (
-      next < 0 ||
-      behind !== order.lastIndexOf(next) ||
-      children[behind].localName !== 'div' ||
-      htmlChildren(children[behind])?.length !== 0 ||
-      !containsPaint(background) ||
-      !hasOpaqueBacking ||
-      !bounds
-    )
-      return
-
-    if (fractional) {
-      if (clipPath !== 'none' || !sameBox(box, bounds)) return
-    } else if (opaqueRoot) {
-      // The root fill covers the group where the backdrop is clipped.
-      if (clipPath !== 'none' && !basicBackdropClip.test(clipPath)) return
-    } else {
-      const covered = opaqueBackdropBox(bounds, clipPath, ratio)
-      const overlap = covered && intersectBoxes(box, covered)
-      if (!overlap) return
-      readbackBox = overlap
+    const readBackdrop = (
+      behind: number,
+      rootBacked: boolean,
+    ): Backdrop | undefined => {
+      const background = layers[behind]
+      const clipPath = background.getPropertyValue('clip-path') || 'none'
+      const color = background.backgroundColor
+      const alpha = background.opacity || '1'
+      if (
+        order[behind] < 0 ||
+        children[behind].localName !== 'div' ||
+        htmlChildren(children[behind])?.length !== 0 ||
+        !containsPaint(background) ||
+        !(
+          opaqueSRGB.test(color) ||
+          (rootBacked && (translucentSRGB.test(color) || transparent(color)))
+        ) ||
+        (rootBacked
+          ? !visibleGroupOpacity.test(alpha) ||
+            (clipPath !== 'none' && !basicBackdropClip.test(clipPath))
+          : alpha !== '1')
+      )
+        return
+      const bounds = positionedBox(background, ratio, {
+        opacity: alpha,
+        clipPath,
+        allowFractionalOrigin: fractional,
+        allowRadialGradient: true,
+      })
+      if (bounds) return { index: behind, bounds, clipPath }
     }
-    backdrop = { index: behind, bounds }
+    const lower = order.flatMap((_, layer) => (layer === index ? [] : [layer]))
+    const rootBacked =
+      !fractional &&
+      [width * ratio, height * ratio].every(Number.isInteger) &&
+      opaqueSRGB.test(rootStyle.backgroundColor)
+        ? lower.map((layer) => readBackdrop(layer, true))
+        : undefined
+    if (rootBacked?.every((layer) => layer !== undefined)) {
+      // All lower layers are local fills. The solid root covers the complete
+      // image, including paint outside the picture group and its clips.
+      backdrops = rootBacked
+      readbackBox = { x: 0, y: 0, width: width * ratio, height: height * ratio }
+    } else {
+      const next = Math.max(...lower.map((layer) => order[layer]))
+      if (next < 0) return
+      const behind = order.indexOf(next)
+      if (behind !== order.lastIndexOf(next)) return
+      const backdrop = readBackdrop(behind, false)
+      if (!backdrop) return
+      const { bounds, clipPath } = backdrop
+      if (fractional) {
+        if (clipPath !== 'none' || !sameBox(box, bounds)) return
+      } else {
+        const covered = opaqueBackdropBox(bounds, clipPath, ratio)
+        const overlap = covered && intersectBoxes(box, covered)
+        if (!overlap) return
+        readbackBox = overlap
+      }
+      backdrops = [backdrop]
+    }
   }
 
   // For a fractional group, children must share its native CSS-pixel phase.
@@ -437,7 +469,7 @@ function layerShape(
     return { image, sources, box: pictureBox }
   })
   if (!images.every((image) => image !== undefined)) return
-  return { index, backdrop, opacity, box, readbackBox, images, positionStep }
+  return { index, backdrops, opacity, box, readbackBox, images, positionStep }
 }
 
 function sameBox(left: Box, right: Box) {
@@ -469,11 +501,14 @@ export function observePictureLayer(
   const layer = root.children[layout.index]
   const measured = readDOMMethod(layer, 'getBoundingClientRect')()
   if (!sameBox(layout.box, deviceBox(measured, rect, ratio))) return
-  if (layout.backdrop) {
-    const backdrop = root.children[layout.backdrop.index]
-    const bounds = readDOMMethod(backdrop, 'getBoundingClientRect')()
-    if (!sameBox(layout.backdrop.bounds, deviceBox(bounds, rect, ratio))) return
-  }
+  if (
+    layout.backdrops.some(({ index, bounds }) => {
+      const element = root.children[index]
+      const measured = readDOMMethod(element, 'getBoundingClientRect')()
+      return !sameBox(bounds, deviceBox(measured, rect, ratio))
+    })
+  )
+    return
   const images = layout.images.map(({ image, sources, box }) => {
     if (
       !readDOMProperty(image, 'complete') ||
@@ -497,7 +532,7 @@ export function observePictureLayer(
   if (!images.every((image) => image !== undefined)) return
   return {
     index: layout.index,
-    ...(layout.backdrop ? { backdropIndex: layout.backdrop.index } : {}),
+    backdrops: layout.backdrops,
     opacity: layout.opacity,
     box: layout.box,
     readbackBox: layout.readbackBox,
@@ -516,7 +551,15 @@ export function frozenPictureLayer(
   if (
     !layout ||
     layout.index !== witness.index ||
-    layout.backdrop?.index !== witness.backdropIndex ||
+    layout.backdrops.length !== witness.backdrops.length ||
+    layout.backdrops.some(({ index, bounds, clipPath }, position) => {
+      const source = witness.backdrops[position]
+      return (
+        index !== source.index ||
+        clipPath !== source.clipPath ||
+        !sameBox(bounds, source.bounds)
+      )
+    }) ||
     layout.opacity !== witness.opacity ||
     !sameBox(layout.box, witness.box) ||
     !sameBox(layout.readbackBox, witness.readbackBox) ||
