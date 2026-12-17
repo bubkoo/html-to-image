@@ -422,7 +422,7 @@ function fromSnapshot(
   let firefoxVideoFrame = snapshot.firefoxVideoFrame
   // The snapshot retains serialized content, never the live source tree.
   let raster: Promise<HTMLCanvasElement> | undefined
-  let frozenPixels: ImageData | undefined
+  let frozenPixels: Promise<ImageData> | undefined
   let disposed = false
 
   const render = () => {
@@ -686,22 +686,24 @@ function fromSnapshot(
       throw new RangeError(
         'The full raster cannot preserve the region pixel scale',
       )
-    frozenPixels ??= getContext(full).getImageData(
-      0,
-      0,
-      readDOMProperty(full, 'width'),
-      readDOMProperty(full, 'height'),
-    )
+    const pixels = await (frozenPixels ??= Promise.resolve(
+      getContext(full).getImageData(
+        0,
+        0,
+        readDOMProperty(full, 'width'),
+        readDOMProperty(full, 'height'),
+      ),
+    ))
     const regionData = new ImageData(
       new Uint8ClampedArray(area.width * area.height * 4),
       area.width,
       area.height,
     )
     for (let y = 0; y < area.height; y += 1) {
-      const start = ((area.top + y) * frozenPixels.width + area.left) * 4
+      const start = ((area.top + y) * pixels.width + area.left) * 4
       const end = start + area.width * 4
       regionData.data.set(
-        frozenPixels.data.subarray(start, end),
+        pixels.data.subarray(start, end),
         y * area.width * 4,
       )
     }
@@ -740,17 +742,19 @@ function fromSnapshot(
           'cssText',
           readDOMProperty(readDOMProperty(source, 'style'), 'cssText'),
         )
-        frozenPixels ??= getContext(source).getImageData(
-          0,
-          0,
-          readDOMProperty(source, 'width'),
-          readDOMProperty(source, 'height'),
-        )
+        const pixels = await (frozenPixels ??= Promise.resolve(
+          getContext(source).getImageData(
+            0,
+            0,
+            readDOMProperty(source, 'width'),
+            readDOMProperty(source, 'height'),
+          ),
+        ))
         getContext(canvas).putImageData(
           new ImageData(
-            new Uint8ClampedArray(frozenPixels.data),
-            frozenPixels.width,
-            frozenPixels.height,
+            new Uint8ClampedArray(pixels.data),
+            pixels.width,
+            pixels.height,
           ),
           0,
           0,
