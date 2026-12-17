@@ -675,18 +675,17 @@ function fromSnapshot(
       throw new RangeError(
         'The full raster cannot preserve the region pixel scale',
       )
-    const pixels = getContext(full).getImageData(
+    getContext(canvas).drawImage(
+      full,
       area.left,
       area.top,
       area.width,
       area.height,
-    )
-    const regionImageData = new ImageData(
-      new Uint8ClampedArray(pixels.data),
+      0,
+      0,
       area.width,
       area.height,
     )
-    getContext(canvas).putImageData(regionImageData, 0, 0)
     return canvas
   }
 
