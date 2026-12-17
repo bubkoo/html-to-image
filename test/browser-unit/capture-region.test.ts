@@ -108,3 +108,28 @@ test('region options reject malformed input without rendering', async () => {
     root.remove()
   }
 })
+
+test('scrollable rows stay on the full-raster path', async () => {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'position:relative;width:32px;height:18000px;overflow:hidden'
+  const row = document.createElement('div')
+  row.style.cssText =
+    'position:absolute;left:0;top:0;width:32px;height:18000px;' +
+    'overflow:scroll;background:red'
+  root.append(row)
+  document.body.append(root)
+  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  try {
+    const capture = await renderer.capture(root)
+    await expect(
+      capture.toCanvas({ region: { x: 0, y: 17000, width: 32, height: 100 } }),
+    ).rejects.toThrow(
+      'This region requires a full-size raster beyond the canvas dimension limit',
+    )
+    capture.dispose()
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+})

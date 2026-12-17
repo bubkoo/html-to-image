@@ -136,7 +136,10 @@ export function solidBandRegions(
       row('position') !== 'absolute' ||
       row('width') !== `${width}px` ||
       row('left') !== '0px' ||
-      row('top') !== `${top}px`
+      row('top') !== `${top}px` ||
+      ['overflow-x', 'overflow-y'].some(
+        (name) => !['', 'visible'].includes(row(name)),
+      )
     )
       return
     const size = row('height')
