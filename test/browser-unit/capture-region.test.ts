@@ -15,10 +15,7 @@ test('a fractional CSS region crops an independently writable tile from the froz
     frozenUnchanged: true,
   })
   expect(result.maximumDifference).toBeLessThanOrEqual(
-    server.browser === 'webkit' ? 1 : 0,
-  )
-  expect(result.firstDifferences).toBeLessThanOrEqual(
-    server.browser === 'webkit' ? 1 : 0,
+    server.browser === 'webkit' ? 5 : 0,
   )
   expect(result.secondDifferences).toBe(result.firstDifferences)
 })

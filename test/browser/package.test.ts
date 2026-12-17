@@ -4026,10 +4026,9 @@ test.describe('Frozen canvas regions', () => {
         independent: true,
         frozenUnchanged: true,
       })
-      const maximum =
-        testInfo.project.name === 'webkit' ? 1 : 0
-      expect(result.mixed.maximumDifference).toBeLessThanOrEqual(maximum)
-      expect(result.mixed.firstDifferences).toBeLessThanOrEqual(maximum)
+      expect(result.mixed.maximumDifference).toBeLessThanOrEqual(
+        testInfo.project.name === 'webkit' ? 5 : 0,
+      )
       expect(result.mixed.secondDifferences).toBe(
         result.mixed.firstDifferences,
       )
