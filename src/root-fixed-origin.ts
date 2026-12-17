@@ -108,6 +108,7 @@ function translationOnGrid(
   style: CSSStyleDeclaration,
   allowTransform: boolean,
   unitsPerPixel = 1,
+  allowFractional = false,
 ): [number, number] | undefined {
   const value = readDOMMethod(style, 'getPropertyValue')
   if (
@@ -127,7 +128,13 @@ function translationOnGrid(
     )
   if (!match) return
   const translation: [number, number] = [Number(match[1]), Number(match[2])]
-  if (translation.every((axis) => Number.isInteger(axis * unitsPerPixel)))
+  if (
+    allowFractional
+      ? translation.every((axis) =>
+          Number.isInteger(axis * unitsPerPixel),
+        )
+      : translation.every(Number.isInteger)
+  )
     return translation
 }
 
@@ -296,7 +303,12 @@ export function externalFixedOffsets(
         original.layout !== fixedLayoutKey(style))
     )
       return
-    const translation = translationOnGrid(style, true, layoutUnitsPerPixel)
+    const translation = translationOnGrid(
+      style,
+      true,
+      layoutUnitsPerPixel,
+      !!fractional,
+    )
     const transform = value('transform')
     if (
       !translation ||
