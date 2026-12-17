@@ -170,12 +170,22 @@ export async function checkMixedRegion(api) {
     ])
     const expected = read(full, 12, 4, 122, 21)
     const firstDifferences = differences(read(a), expected)
+    let maximumDifference = 0
+    let firstDifferenceIndex = -1
+    const actual = read(b)
+    for (let index = 0; index < actual.data.length; index += 1) {
+      const difference = Math.abs(actual.data[index] - expected.data[index])
+      if (difference && firstDifferenceIndex < 0) firstDifferenceIndex = index
+      maximumDifference = Math.max(maximumDifference, difference)
+    }
     a.getContext('2d').clearRect(0, 0, a.width, a.height)
     return {
       size: [b.width, b.height],
       cssSize: [b.style.width, b.style.height],
       firstDifferences,
       secondDifferences: differences(read(b), expected),
+      maximumDifference,
+      firstDifferenceIndex,
       fullUnchanged: differences(read(full, 12, 4, 122, 21), expected) === 0,
       independent:
         a !== b &&

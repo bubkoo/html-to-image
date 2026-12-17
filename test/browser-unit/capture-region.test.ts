@@ -13,6 +13,8 @@ test('a fractional CSS region crops an independently writable tile from the froz
     fullUnchanged: true,
     independent: true,
     frozenUnchanged: true,
+    maximumDifference: 0,
+    firstDifferenceIndex: -1,
   })
 })
 
