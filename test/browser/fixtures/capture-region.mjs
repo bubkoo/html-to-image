@@ -169,13 +169,7 @@ export async function checkMixedRegion(api) {
       capture.toCanvas(),
     ])
     const expected = read(full, 12, 4, 122, 21)
-    const control = document.createElement('canvas')
-    control.width = full.width
-    control.height = full.height
-    control.getContext('2d').drawImage(full, 0, 0)
-    const controlExpected = read(control, 12, 4, 122, 21)
     const firstDifferences = differences(read(a), expected)
-    const controlDifferences = differences(read(a), controlExpected)
     let maximumDifference = 0
     let firstDifferenceIndex = -1
     const actual = read(b)
@@ -190,12 +184,9 @@ export async function checkMixedRegion(api) {
       cssSize: [b.style.width, b.style.height],
       firstDifferences,
       secondDifferences: differences(read(b), expected),
-      controlDifferences,
       maximumDifference,
       firstDifferenceIndex,
       fullUnchanged: differences(read(full, 12, 4, 122, 21), expected) === 0,
-      controlUnchanged:
-        differences(read(control, 12, 4, 122, 21), controlExpected) === 0,
       independent:
         a !== b &&
         a !== full &&

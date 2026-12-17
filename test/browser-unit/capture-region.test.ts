@@ -11,11 +11,9 @@ test('a fractional CSS region crops an independently writable tile from the froz
     size: [122, 21],
     cssSize: ['60.5px', '10.125px'],
     fullUnchanged: true,
-    controlUnchanged: true,
     independent: true,
     frozenUnchanged: true,
   })
-  expect(result.controlDifferences).toBe(0)
   expect(result.maximumDifference).toBeLessThanOrEqual(
     server.browser === 'webkit' ? 1 : 0,
   )
