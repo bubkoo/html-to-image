@@ -1090,6 +1090,22 @@ test('local radial gradients preserve an otherwise opaque picture backdrop', asy
     frozenBackdrop.style.backgroundPosition = '0px 0px, 2px 0px'
     expect(observe()).toEqual(witness)
     expect(selected()).toEqual(box)
+    backdrop.style.backgroundPosition = '0px 0px, 0px 0px'
+    frozenBackdrop.style.backgroundPosition = '0px 0px, 0px 0px'
+    backdrop.style.backgroundRepeat = 'no-repeat'
+    frozenBackdrop.style.backgroundRepeat = 'no-repeat'
+    expect(observe()).toEqual(witness)
+    expect(selected()).toEqual(box)
+    backdrop.style.backgroundPosition = '0px 0px, 2px 0px'
+    frozenBackdrop.style.backgroundPosition = '0px 0px, 2px 0px'
+    expect(observe()).toBeUndefined()
+    expect(selected()).toBeUndefined()
+    backdrop.style.backgroundRepeat = ''
+    frozenBackdrop.style.backgroundRepeat = ''
+    backdrop.style.backgroundPosition = '0px 0px, 2px 0px'
+    frozenBackdrop.style.backgroundPosition = '0px 0px, 2px 0px'
+    expect(observe()).toEqual(witness)
+    expect(selected()).toEqual(box)
 
     ;[
       ['background-image', single + ', conic-gradient(red, blue)'],
