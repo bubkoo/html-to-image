@@ -1002,7 +1002,7 @@
         585,
         427
       ],
-      "condition": "静态同文件继承和合格同源跨文件 HTTP(S) 图案已有真机证据。Mac WebKit DPR2 合格静态 SVG 的九种标准对齐、meet／slice 与裁切在 ESM／UMD 中通过 288 组原生对照。iPhone DPR3 已复验设备网格对齐的圆与椭圆。Mac WebKit DPR2 合格均匀 CSS 缩放另通过 24 组原生对照。动态实例、文件样式组合、其余 CSS 变换、非布局网格坐标及 iPhone 分数起点仍需可读取的原生绘制依据。",
+      "condition": "静态同文件继承、合格同源跨文件 HTTP(S) 图案、设备网格对齐形状及部分桌面 CSS 缩放已有原生证据。剩余动态实例、文件样式组合、其他 CSS 变换、非布局网格坐标和 iPhone 分数起点尚未找到可由公开 DOM/CSSOM 稳定判定并修复的失败夹具。",
       "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
       "nativeIndependentChildPositionDpr2": "docs/evidence/pr585-independent-child-phase-4e33649-raw.tar.gz",
       "nativeIndependentChildrenAtAlignedOriginDpr2": "docs/evidence/pr585-zero-phase-svg-viewport-7f42173-raw.tar.gz",
@@ -1042,7 +1042,9 @@
       "nativeViewBoxScaleDpr2": "docs/evidence/pr585-static-viewbox-scale-48fbfb3-raw.tar.gz",
       "nativeCenteredViewBoxMeetDpr2": "docs/evidence/pr585-centered-viewbox-meet-e307262-raw.tar.gz",
       "nativeStandardViewBoxAlignmentDpr2": "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz",
-      "nativeUniformCSSScaleDpr2": "docs/evidence/pr585-uniform-css-scale-native-clip-01d017c-raw.tar.gz"
+      "nativeUniformCSSScaleDpr2": "docs/evidence/pr585-uniform-css-scale-native-clip-01d017c-raw.tar.gz",
+      "currentDisposition": "保留为外部原生信号阻塞：需要具体失败 fixture 或可读取的 Safari 原生绘制／落格依据；不放宽断言或提交猜测性补丁。",
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1055,7 +1057,7 @@
         345,
         81
       ],
-      "condition": "Mac Chromium 156 DPR1 合格静态纵向滚动条保留显式和原生自动最小滑块长度，轨道支持单个内／外阴影，八组外阴影整图归零。Chrome 159 的 #81 静止轨道已验。多阴影、活动滑块与视口配对仍有边界，WebKit 活动滑块的原生差异未暴露可读取的部件状态。",
+      "condition": "静态纵向滚动条、单轨道阴影和部分 Chromium 自动最小滑块已有原生证据。多阴影、活动滑块、视口配对及 WebKit 活动滑块状态仍需浏览器原生部件状态或等价采样信号。",
       "nativeShadowLayers": "docs/evidence/pr345-paint-layers-c533f2d-raw.tar.gz",
       "nativeShadowPremultipliedComposition": "docs/evidence/pr345-shadow-composition-3a68a89-raw.tar.gz",
       "nativeTransparentTrackOrigin": "docs/evidence/pr345-transparent-track-9ecb5fe-raw.tar.gz",
@@ -1087,11 +1089,13 @@
       ],
       "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
-      "nativeOutsetTrackShadow": "docs/evidence/pr345-outset-track-shadow-1263664-raw.tar.gz"
+      "nativeOutsetTrackShadow": "docs/evidence/pr345-outset-track-shadow-1263664-raw.tar.gz",
+      "currentDisposition": "现有三引擎滚动条源码回归 67 项通过；剩余问题无法由公开 CSSOM 稳定判定，保留为外部原生状态阻塞。",
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     },
     {
       "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "真机已复验合格直接树外 fixed 的最终定位声明、整数几何的局部固定锚点，以及固定子节点自身的整数平移。子节点两组分数平移由私有位置折算原型在 iPhone DPR3 可见视口归零，生产接入待复验。树外缩放、其他分数平移及仅在 SVG 内匹配的书写方向规则仍有反例。",
+      "condition": "生产代码已接入 iOS DPR3 私有栅格的分数固定子节点折算，并用稳定元素路径映射修复重解析节点失配；普通路径只接受整数平移。真实 iPhone 生产版本复验待设备可用时执行。",
       "fixedHookFinalDeclarations": "docs/evidence/pr659-fixed-final-a39cf03-raw.tar.gz",
       "fixedHookFinalDeclarationsIPhone": "docs/evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz",
       "nestedFixedAnchorsDesktopCandidate": "docs/evidence/pr659-nested-fixed-anchor-64b1ca3-raw.tar.gz",
@@ -1117,14 +1121,16 @@
       "retainedMixedCloneHooks": "docs/evidence/srcset-and-retained-root-a535519.json",
       "nestedFixedAnchorsIPhone": "docs/evidence/pr659-nested-fixed-anchor-iphone-1263664-raw.tar.gz",
       "fixedNodeIntegerTranslationIPhone": "docs/evidence/pr659-fixed-own-integer-translate-1263664-raw.tar.gz",
-      "fixedNodeFractionalRasterPrototypeIPhone": "docs/evidence/pr659-iphone-fractional-raster-fold-b3f8579-raw.tar.gz"
+      "fixedNodeFractionalRasterPrototypeIPhone": "docs/evidence/pr659-iphone-fractional-raster-fold-b3f8579-raw.tar.gz",
+      "currentDisposition": "代码已合入 master，相关三引擎源码 621 项、构建、安装包、类型和 lint 通过；真机复验仍是独立未完成条件。",
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     },
     {
       "kind": "selected-picture-density-native-compositing",
       "prs": [
         504
       ],
-      "condition": "固定盒选图、部分同源 HTTP 位图旧分数密度和 Mac WebKit DPR2 静态 PNG 的分数落格已有原生证据。合格不透明根和局部衬底的三组整图归零。独立定位的径向衬底裁区也归零。复杂混合、其他背景几何及缺少可测边缘的旧密度仍有边界。",
+      "condition": "固定盒选图、部分同源 HTTP 位图旧分数密度及 Mac WebKit DPR2 静态 PNG 分数落格已有原生证据。复杂混合、其他背景几何和缺少可测边缘的旧密度仍需原生绘制依据。",
       "nativeGridPercentageClips": "docs/evidence/pr504-aligned-percent-position-64b1ca3-raw.tar.gz",
       "fractionalClipSamplingBoundary": "docs/evidence/pr504-fractional-clip-sample-a20933c-raw.tar.gz",
       "httpAutoNoneQualifiedDensity": "docs/evidence/pr504-http-auto-none-c533f2d-raw.tar.gz",
@@ -1154,11 +1160,13 @@
       "sharedUrlDensity": "docs/evidence/pr504-shared-url-density-783643f.json",
       "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json",
       "nativeComplexPictureBacking": "docs/evidence/pr504-complex-picture-backing-1263664-raw.tar.gz",
-      "nativeOpaqueRootBackdropStack": "docs/evidence/pr504-opaque-root-paint-stack-b3f8579-raw.tar.gz"
+      "nativeOpaqueRootBackdropStack": "docs/evidence/pr504-opaque-root-paint-stack-b3f8579-raw.tar.gz",
+      "currentDisposition": "正在核对剩余边界；在没有可稳定复现且可由公开信号判定的缺口前，不提交猜测性修复。",
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "SVG 测量文档释放借入的脚本字体后，保留该文档的 Chromium 和 Firefox 复验中来源可回收，WebKit 的借入字体归零。Linux 常规 CI 复现无字体来源存活和有字体原生对照存活。失败后诊断另复现根外边距快照保留来源，原生对照已回收。两个 SVG owner 诊断回复晚到 940ms 与 1,734ms，取证工具已接入保存晚到图。三类现场失败仍需分别采集同次强引用路径。",
+      "condition": "当前主线 Firefox 常规测试与已有 SVG owner／root-margin 诊断未能证明库代码确定性持有；失败结果依赖 GC 时序，诊断器自身还会引入强引用。",
       "standardFailureAndInstrumentedReplay": "docs/evidence/firefox-owner-ci-64b1ca3-4e33649.tar.gz",
       "latestStandardOpenedFailures": "https://github.com/bubkoo/html-to-image/actions/runs/49587506380",
       "latestStandardOpenedFailuresEvidence": "docs/evidence/firefox-owner-ci-49587506380-raw.tar.gz",
@@ -1185,14 +1193,16 @@
       "rootMarginPostfailureControl": "docs/evidence/firefox-root-margin-postfailure-01d017c-raw.tar.gz",
       "lateReferenceRun": "https://github.com/bubkoo/html-to-image/actions/runs/49709352978",
       "lateReferenceEvidence": "docs/evidence/firefox-owner-postfailure-ab9da12-raw.tar.gz",
-      "lateReferenceCleanupControl": "docs/evidence/firefox-owner-late-result-ab9da12-raw.tar.gz"
+      "lateReferenceCleanupControl": "docs/evidence/firefox-owner-late-result-ab9da12-raw.tar.gz",
+      "currentDisposition": "保留为外部时序与诊断条件阻塞；需要一次失败同次、排除诊断器自身引用后的真实持有路径，不能删除断言或扩大等待掩盖回收问题。",
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     },
     {
       "kind": "large-raster-allocation",
       "prs": [
         473
       ],
-      "condition": "96×8000、401 节点的透明长图在三引擎省一次完整 XML 解析，RGBA 和 SVG 一致。Firefox 157 在 20,000px 与 24,576px 的混合源图中，72×99 短视口与各自同高度的原生截图逐字节一致。已选定按源图坐标逐块导出。Chromium 加留边的短视口通过四组原生对照，WebKit 复杂样本从完整栅格裁切可保留像素。公开候选、其他透明组合及多个浏览器的源侧分配上界仍待验收。",
+      "condition": "公开 capture.toCanvas({ region }) 已合入 master，纯色绝对定位行带直接绘制，复杂内容从冻结整图裁取。三引擎源码 18 项、构建包 6 项及本地完整覆盖率 3675 项通过；Linux WebKit 独立 Canvas 读回仍有最大 1 级差。任意复杂大图仍受完整栅格和浏览器画布上限约束。",
       "nativeClipAndBackgroundPhase": "docs/evidence/pr473-native-clip-ebd46d0-raw.tar.gz",
       "nativePaintAxisCounterexample": "docs/evidence/pr473-paint-axis-a39cf03-raw.tar.gz",
       "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",
@@ -1206,14 +1216,16 @@
       "transparentRasterParseFastPath": "docs/evidence/pr473-transparent-raster-parse-1263664-raw.tar.gz",
       "firefoxMatchedHeightNativeRegions": "docs/evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz",
       "chromiumPaddedViewport": "docs/evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz",
-      "webkitWholeRasterRegion": "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz"
+      "webkitWholeRasterRegion": "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz",
+      "currentDisposition": "API 与已验证像素路径已完成；Linux WebKit 读回边界和任意复杂大图的完整栅格成本继续保留为明确边界。",
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     },
     {
       "kind": "native-video-edge-compositing",
       "prs": [
         451
       ],
-      "condition": "原 #451 的固有比例问题已由 #617 解决。真实 iPhone Safari 27.2 DPR3 的合格分数方角居中 contain 放大，两段暂停素材在整合 ESM／UMD 上均归零，公开 SVG 一致。960×540 分数缩小的生产像素仍差 578,267 个通道，诊断重放仍差 605 个通道。普通 URL 海报的可见状态仍缺可读取信号。",
+      "condition": "原 #451 的固有比例问题及 iPhone DPR3 分数方角居中 contain 放大已有真机证据；960×540 分数缩小仍存在生产与原生采样差异，普通 URL 海报可见状态缺可读取信号。",
       "iphoneFractionalQualityNative": "docs/evidence/pr451-iphone-video-quality-b116cb8-raw.tar.gz",
       "iphoneDpr3IntrinsicReadback": "docs/evidence/pr451-iphone-readback-b116cb8-raw.tar.gz",
       "iphoneFractionalPhase": "docs/evidence/pr451-iphone-fractional-phase-92e8dc4-raw.tar.gz",
@@ -1227,7 +1239,9 @@
       "posterImageMode": "docs/evidence/pr451-poster-939be63.json",
       "posterDisplayHistory": "docs/evidence/pr451-url-poster-history-603ece1.json",
       "streamNativeReference": "docs/evidence/pr451-stream-native-reference-3dddddc.json",
-      "iphoneFractionalContainUpsample": "docs/evidence/pr451-iphone-fractional-sampling-1263664-raw.tar.gz"
+      "iphoneFractionalContainUpsample": "docs/evidence/pr451-iphone-fractional-sampling-1263664-raw.tar.gz",
+      "currentDisposition": "已确认无法由现有公开 Web API 稳定复现 Safari 原生视频下采样；需要可读取的原生采样信号，保留为外部阻塞。",
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     }
   ],
   "candidateExpansion": {
@@ -1951,9 +1965,18 @@
       "command": "pnpm run test:browser",
       "exitCode": 0,
       "umdSha256": "ebc0f5685e770701ee4adef286716b4d6ecb7d9834e23473fb9a3ddbef14eefd",
-      "coverage": {"passed": 3080, "skipped": 121},
-      "sourceBrowsers": {"passed": 2961, "skipped": 121},
-      "packageBrowsers": {"passed": 831, "skipped": 54}
+      "coverage": {
+        "passed": 3080,
+        "skipped": 121
+      },
+      "sourceBrowsers": {
+        "passed": 2961,
+        "skipped": 121
+      },
+      "packageBrowsers": {
+        "passed": 831,
+        "skipped": 54
+      }
     },
     "scopedFixes": [
       "docs/evidence/pr674-webkit-click-timing-088b0a8.json",
@@ -1968,7 +1991,10 @@
     "retiredHead": "e842e84cf68493f39dcb76f0a879d02d174b3edb",
     "retiredBranch": "archive/v1.11.13",
     "masterIncludesRetiredHead": true,
-    "remoteHeadsAfterDeletion": ["master", "codex/svg-native-paint-combined"],
+    "remoteHeadsAfterDeletion": [
+      "master",
+      "codex/svg-native-paint-combined"
+    ],
     "staleLocalTrackingRefsPruned": 63,
     "uniqueTipsArchivedLocallyBeforePrune": [
       "0b677d591b33c4a92d854095e6935bba0db34ce3",
@@ -2023,7 +2049,12 @@
         "firefox": "157.0",
         "webkit": "27.2"
       },
-      "absentInAll": ["drawElementImage", "layoutSubtree", "requestPaint", "ElementImage"],
+      "absentInAll": [
+        "drawElementImage",
+        "layoutSubtree",
+        "requestPaint",
+        "ElementImage"
+      ],
       "rawReceiptSha256": "2762f79625ba893f5a51ac4a536fe91d5a79443af31694f0acba9fe647ee7d90"
     },
     "nestedPatternReadback": "docs/evidence/pr473-nested-pattern-d5fc4a0.json",
@@ -2391,7 +2422,12 @@
     "evidenceSHA256": "af3a29001d47e804a398d078d1472e9fa1e6320ab80ee4bdffd43fd52923b813",
     "privateRasterOrigin": {
       "initialIntegratedWebKitFailures": 6,
-      "zeroOriginResolvedInsetsCSS": [0, 190, 0, 120],
+      "zeroOriginResolvedInsetsCSS": [
+        0,
+        190,
+        0,
+        120
+      ],
       "webKitNativeOpaquePixelCounts": {
         "soleChild": 1600,
         "precedingText": 204,
@@ -2411,5 +2447,17 @@
     "baseline": "9d12381f0d6da4edc4668ce6ac0f443cc20fd484",
     "evidence": "docs/evidence/pr345-chromium-native-state-9d12381.json",
     "evidenceSHA256": "5741d93b4606fbc7aa8a5e09b41cc57b27b75eb577b497b63318115914aa7e4f"
+  },
+  "lastAcceptanceReview": {
+    "reviewedAt": "2026-12-18T00:00:00.000+08:00",
+    "remainingCount": 7,
+    "productionCommits": [
+      "0578d87",
+      "8015a4f",
+      "335e3b4",
+      "64d6284",
+      "34c4371"
+    ],
+    "note": "代码与文档进度不等于完成；真机、平台读回边界和原生信号阻塞逐项保留。"
   }
 }
