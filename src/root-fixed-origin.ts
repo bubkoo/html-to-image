@@ -6,14 +6,23 @@ import type { Options } from './types.js'
 
 const html = 'http://www.w3.org/1999/xhtml'
 const geometry = ['left', 'top', 'width', 'height'] as const
+const layoutUnitsPerPixel = 64
 
 interface FixedBaseline {
   readonly layout: string
   readonly box: string
 }
 
+export interface FractionalFixedTransform {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
 export interface ExternalFixedHooks {
   readonly baseline: Map<Element, FixedBaseline>
+  readonly fractional?: Map<string, FractionalFixedTransform>
   root?: { layout: string; sourceBox: string }
 }
 
@@ -37,6 +46,26 @@ export function fixedOriginBox(node: Element) {
 
 export function fixedOriginBoxKey(box: DOMRect) {
   return geometry.map((key) => readDOMProperty(box, key)).join(',')
+}
+
+function elementPath(root: Element, target: Element): string {
+  const path: number[] = []
+  let node: Element | null = target
+  while (node && node !== root) {
+    const parent: Element | null = nodeProperty(node, 'parentElement')
+    if (!parent) return ''
+    const children: HTMLCollection = elementProperty(parent, 'children')
+    let index = -1
+    for (let i = 0; i < readDOMProperty(children, 'length'); i += 1)
+      if (readDOMProperty(children, i) === node) {
+        index = i
+        break
+      }
+    if (index < 0) return ''
+    path.unshift(index)
+    node = parent
+  }
+  return node === root ? path.join('.') : ''
 }
 
 // Keep declaration order and priority, including competing logical aliases.
@@ -75,9 +104,10 @@ export function rememberFixedHookBaseline(
     })
 }
 
-function integerTranslation(
+function translationOnGrid(
   style: CSSStyleDeclaration,
   allowTransform: boolean,
+  unitsPerPixel = 1,
 ): [number, number] | undefined {
   const value = readDOMMethod(style, 'getPropertyValue')
   if (
@@ -91,8 +121,55 @@ function integerTranslation(
   const transform = value('transform')
   if (transform === 'none') return [0, 0]
   if (!allowTransform) return
-  const translation = /^matrix\(1, 0, 0, 1, (-?\d+), (-?\d+)\)$/.exec(transform)
-  if (translation) return [Number(translation[1]), Number(translation[2])]
+  const match =
+    /^matrix\(1, 0, 0, 1, (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)\)$/.exec(
+      transform,
+    )
+  if (!match) return
+  const translation: [number, number] = [Number(match[1]), Number(match[2])]
+  if (translation.every((axis) => Number.isInteger(axis * unitsPerPixel)))
+    return translation
+}
+
+function matchesFractionalTranslation(
+  source: Element,
+  copy: Element,
+  [x, y]: [number, number],
+) {
+  const computedMap = Object.getOwnPropertyDescriptor(
+    Element.prototype,
+    'computedStyleMap',
+  )?.value as Element['computedStyleMap'] | undefined
+  const inlineMap = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    'attributeStyleMap',
+  )?.get
+  if (!computedMap || !inlineMap || typeof CSSTransformValue !== 'function')
+    return false
+  try {
+    const sourceStyle = Reflect.apply(
+      computedMap,
+      source,
+      [],
+    ) as StylePropertyMapReadOnly
+    const cloneStyle = Reflect.apply(inlineMap, copy, []) as StylePropertyMap
+    const toMatrix = readDOMProperty(CSSTransformValue.prototype, 'toMatrix')
+    return [sourceStyle, cloneStyle].every((style) => {
+      const transform = readDOMMethod(style, 'get')('transform')
+      const matrix = Reflect.apply(toMatrix, transform, []) as DOMMatrix
+      return (
+        readDOMProperty(matrix, 'is2D') &&
+        readDOMProperty(matrix, 'a') === 1 &&
+        readDOMProperty(matrix, 'b') === 0 &&
+        readDOMProperty(matrix, 'c') === 0 &&
+        readDOMProperty(matrix, 'd') === 1 &&
+        readDOMProperty(matrix, 'e') === x &&
+        readDOMProperty(matrix, 'f') === y
+      )
+    })
+  } catch {
+    return false
+  }
 }
 
 function pixelAligned(box: DOMRect) {
@@ -113,7 +190,7 @@ function keepsLocalFixedAnchor(
     value('overflow-y') === 'visible' &&
     transform !== 'none' &&
     original('transform') === transform &&
-    integerTranslation(copy, true) &&
+    translationOnGrid(copy, true) &&
     geometry.every((name) => {
       const length = value(name)
       return /^-?\d+px$/.test(length) && length === original(name)
@@ -128,6 +205,7 @@ export function externalFixedOffsets(
   rootBox: DOMRect,
   options: Options,
   baseline?: ReadonlyMap<Element, FixedBaseline>,
+  fractional?: Map<string, FractionalFixedTransform>,
 ) {
   // Layout coordinates alone lose the paint phase of a fractional origin.
   if (!pixelAligned(rootBox)) return
@@ -158,7 +236,7 @@ export function externalFixedOffsets(
     if (
       elementProperty(node, 'namespaceURI') !== html ||
       elementProperty(node, 'assignedSlot') ||
-      !integerTranslation(computed(node), node !== root)
+      !translationOnGrid(computed(node), node !== root)
     )
       return
     if (node !== root) outside.add(node)
@@ -218,7 +296,7 @@ export function externalFixedOffsets(
         original.layout !== fixedLayoutKey(style))
     )
       return
-    const translation = integerTranslation(style, true)
+    const translation = translationOnGrid(style, true, layoutUnitsPerPixel)
     const transform = value('transform')
     if (
       !translation ||
@@ -252,8 +330,30 @@ export function externalFixedOffsets(
       translateY -
       readDOMProperty(rootBox, 'top') -
       parseFloat(value('margin-top'))
-    if (!Number.isFinite(left) || !Number.isFinite(top)) return
+    if (
+      !Number.isFinite(left) ||
+      !Number.isFinite(top) ||
+      (translation.some((axis) => !Number.isInteger(axis)) &&
+        (![left, top].every((axis) =>
+          Number.isInteger(axis * layoutUnitsPerPixel),
+        ) ||
+          !matchesFractionalTranslation(source, child, translation)))
+    )
+      return
     offsets.push({ style, left, top })
+    if (
+      translation.some((axis) => !Number.isInteger(axis)) &&
+      fractional
+    ) {
+      const path = elementPath(clone, child)
+      if (!path) return
+      fractional.set(path, {
+        x: translateX,
+        y: translateY,
+        width: readDOMProperty(box, 'width'),
+        height: readDOMProperty(box, 'height'),
+      })
+    }
   }
   return offsets
 }

@@ -9,6 +9,7 @@ import type {
 } from './types.js'
 import { ResourceLoader } from './resource-loader.js'
 import type { EmbeddedImagePhase } from './webkit-fractional-grid.js'
+import type { FractionalFixedTransform } from './root-fixed-origin.js'
 
 const tasks = new WeakMap<Options, CaptureTask>()
 
@@ -58,6 +59,13 @@ export class CaptureTask {
   svgShapeGrid?: EmbeddedImagePhase
 
   svgShapePaint = false
+
+  readonly fractionalFixed = new Map<string, FractionalFixedTransform>()
+
+  recordFractionalFixed(plan?: ReadonlyMap<string, FractionalFixedTransform>) {
+    if (!plan?.size) return
+    plan.forEach((value, element) => this.fractionalFixed.set(element, value))
+  }
 
   readonly controller = new AbortController()
 
@@ -308,6 +316,7 @@ export class CaptureTask {
     this.cleanups = []
     this.clearInheritedStyles()
     this.clearCloneSources()
+    this.fractionalFixed.clear()
     this.clonedStyles = []
     this.resources.clear()
     // Weak entries expire with options. Pending async stages still need to see

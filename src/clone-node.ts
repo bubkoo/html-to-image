@@ -668,6 +668,7 @@ async function decorate<T extends HTMLElement>(
           sourceStyle,
           options,
           rootLayout.fixedHooks,
+          rootLayout.fractionalFixed,
         )
       if (!isRoot && sourceStyle && !selected) {
         preserveNestedBlockSize(

@@ -70,6 +70,103 @@ test.each([
   },
 )
 
+test.skipIf(server.browser === 'firefox')('fractional fixed children fold only in a qualified iOS DPR3 raster snapshot', () => {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'position:absolute;left:0px;top:0px;width:40px;height:40px;display:block;background-color:white;overflow:hidden'
+  const fixed = document.createElement('div')
+  fixed.style.cssText =
+    'position:fixed;left:33.75px;top:22px;width:23px;height:17px;background-color:rgb(227, 58, 92);transform:matrix(1, 0, 0, 1, 7.25, 4);transform-origin:0px 0px'
+  root.append(fixed)
+  document.body.append(root)
+  const source =
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(
+      new XMLSerializer().serializeToString(
+        new DOMParser().parseFromString(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><foreignObject width="100%" height="100%" x="0" y="0"></foreignObject></svg>',
+          'image/svg+xml',
+        ).documentElement,
+      ),
+    )
+  const svg = new DOMParser().parseFromString(
+    decodeURIComponent(source.slice(source.indexOf(',') + 1)),
+    'image/svg+xml',
+  ).documentElement
+  svg.querySelector('foreignObject')!.append(root)
+  const serialized =
+    source.slice(0, source.indexOf(',') + 1) +
+    encodeURIComponent(new XMLSerializer().serializeToString(svg))
+  const fractional = new Map([
+    ['0', { x: 7.25, y: 4, width: 23, height: 17 }],
+  ])
+  const platform = vi.spyOn(navigator, 'platform', 'get')
+  const touch = vi.spyOn(CSS, 'supports')
+  const userAgent = vi.spyOn(navigator, 'userAgent', 'get')
+  const vendor = vi.spyOn(navigator, 'vendor', 'get')
+  try {
+    platform.mockReturnValue('iPhone')
+    touch.mockReturnValue(true)
+    userAgent.mockReturnValue(
+      'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/27.2 Safari/604.1',
+    )
+    vendor.mockReturnValue('Apple Computer, Inc.')
+    const prepared = prepareRasterSnapshot(
+      serialized,
+      40,
+      40,
+      3,
+      40,
+      40,
+      3,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      true,
+      fractional,
+    )
+    const rewritten = new DOMParser().parseFromString(
+      decodeURIComponent(prepared.source.slice(prepared.source.indexOf(',') + 1)),
+      'image/svg+xml',
+    ).querySelectorAll('div')[1]!
+    expect(rewritten.style.left).toBe('41px')
+    expect(rewritten.style.top).toBe('26px')
+    expect(rewritten.style.transform).toBe('matrix(1, 0, 0, 1, 0, 0)')
+    expect(rewritten.style.transformOrigin).toBe('0px 0px')
+    expect(fixed.style.left).toBe('33.75px')
+    expect(prepared.readFrequently).not.toBe(true)
+
+    platform.mockReturnValue('MacIntel')
+    const mac = prepareRasterSnapshot(
+        serialized,
+        40,
+        40,
+        3,
+        40,
+        40,
+        3,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+        fractional,
+      )
+    expect(mac.source).toBe(serialized)
+  } finally {
+    platform.mockRestore()
+    touch.mockRestore()
+    userAgent.mockRestore()
+    vendor.mockRestore()
+    root.remove()
+  }
+})
+
 test.each([
   'viewBox="1 1 38 38"',
   'viewBox="0 0 40 40" preserveAspectRatio="xMinYMin slice"',

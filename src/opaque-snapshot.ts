@@ -17,6 +17,7 @@ import {
   supportedSafari272,
   type EmbeddedImagePhase,
 } from './webkit-fractional-grid.js'
+import type { FractionalFixedTransform } from './root-fixed-origin.js'
 import { matchVideoRaster, type VideoRaster } from './webkit-video-raster.js'
 import {
   firefoxVideoDestination,
@@ -638,6 +639,63 @@ export function isOpaqueSnapshot(
   return !!svg && inspectOpaqueSnapshot(svg, width, height)
 }
 
+function foldFractionalFixed(
+  svg: Element,
+  fractional: ReadonlyMap<string, FractionalFixedTransform>,
+  width: number,
+  height: number,
+) {
+  const contents = viewportContents(svg, width, height)
+  if (!contents || svg.querySelector('style, link')) return false
+  if (contents.root.localName !== 'div') return false
+  const fixed = Array.from(contents.root.children).filter(
+    (node) => (node as HTMLElement).style?.position === 'fixed',
+  )
+  if (!fixed.length || fixed.length !== fractional.size) return false
+  const children = Array.from(contents.root.children)
+  const changes: { style: CSSStyleDeclaration; left: string; top: string }[] = []
+  let changed = false
+  for (let index = 0; index < fixed.length; index += 1) {
+    const node = fixed[index]
+    const path = `${children.indexOf(node)}`
+    const transform = fractional.get(path)
+    if (!transform) return false
+    const style = (node as HTMLElement).style
+    if (
+      style.position !== 'fixed' ||
+      (style.transformOrigin !== '0px 0px' && style.transformOrigin !== '')
+    )
+      return false
+    const matrix = style.transform
+    if (matrix === 'none') continue
+    const match = /^matrix\(1, 0, 0, 1, ([^,]+), ([^)]+)\)$/.exec(
+      matrix,
+    )
+    if (
+      !match ||
+      Number(match[1]) !== transform.x ||
+      Number(match[2]) !== transform.y
+    )
+      return false
+    const left = parseFloat(style.left)
+    const top = parseFloat(style.top)
+    if (!Number.isFinite(left) || !Number.isFinite(top)) return false
+    changes.push({
+      style,
+      left: `${left + transform.x}px`,
+      top: `${top + transform.y}px`,
+    })
+    changed = true
+  }
+  changes.forEach(({ style, left, top }) => {
+    style.setProperty('left', left)
+    style.setProperty('top', top)
+    style.setProperty('transform', 'matrix(1, 0, 0, 1, 0, 0)')
+    style.setProperty('transform-origin', '0 0')
+  })
+  return changed
+}
+
 function reframeFirefoxVideo(
   svg: Element,
   frame: FirefoxVideoFrame,
@@ -693,6 +751,7 @@ export function prepareRasterSnapshot(
   embeddedImagePhase?: EmbeddedImagePhase,
   svgShapeReadback?: EmbeddedImagePhase,
   opaqueBackgroundPossible = true,
+  fractionalFixed?: ReadonlyMap<string, FractionalFixedTransform>,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
@@ -1064,6 +1123,25 @@ export function prepareRasterSnapshot(
       )
     } catch {
       // A failed private conversion leaves the captured SVG usable.
+    }
+  }
+  if (
+    svg &&
+    fractionalFixed?.size &&
+    safari &&
+    !macSafari &&
+    nativeRatio === 3 &&
+    pixelRatio === 3 &&
+    sameDimensions &&
+    boundedNativeViewport
+  ) {
+    try {
+      if (foldFractionalFixed(svg, fractionalFixed, width, height)) {
+        normalizeRaster = true
+        readFrequently = false
+      }
+    } catch {
+      // Keep the original raster path if the private rewrite is not exact.
     }
   }
   if (svg && normalizeRaster) {

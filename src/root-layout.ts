@@ -15,6 +15,7 @@ import {
   fixedOriginBox,
   fixedOriginBoxKey,
   type ExternalFixedHooks,
+  type FractionalFixedTransform,
 } from './root-fixed-origin.js'
 import {
   clearRootInsetProperties,
@@ -77,6 +78,7 @@ export function normalizeRootInsets(
   computed: CSSStyleDeclaration,
   options: Options,
   fixedHooks?: ExternalFixedHooks,
+  fractionalFixed?: Map<string, FractionalFixedTransform>,
 ) {
   const value = readDOMMethod(computed, 'getPropertyValue')
   const tag = elementProperty(source, 'localName')
@@ -123,7 +125,15 @@ export function normalizeRootInsets(
   rebaseRootInsets(
     clone,
     fixed.length
-      ? externalFixedOffsets(source, clone, fixed, box, options)
+      ? externalFixedOffsets(
+          source,
+          clone,
+          fixed,
+          box,
+          options,
+          undefined,
+          fractionalFixed,
+        )
       : [],
   )
 }
@@ -155,6 +165,7 @@ export function finishFixedHookInsets(
         current,
         options,
         hooks.baseline,
+        hooks.fractional,
       ),
     )
   } finally {
@@ -192,6 +203,7 @@ export interface RootLayoutPlan {
   readonly cascade?: MarginCascadePlan
   readonly visibility?: ContentVisibilityPlan
   readonly fixedHooks?: ExternalFixedHooks
+  readonly fractionalFixed?: Map<string, FractionalFixedTransform>
   retainedInsets?: RetainedInsetPlan
 }
 
@@ -397,6 +409,12 @@ export function prepareRootLayout(
       ) &&
       allowsExternalFixedOffsets(options)
         ? { baseline: new Map() }
+        : undefined,
+    fractionalFixed:
+      !documentViewport &&
+      allowsExternalFixedOffsets(options) &&
+      (options.onClone || options.onCloneNode)
+        ? new Map()
         : undefined,
   }
 }

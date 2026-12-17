@@ -215,7 +215,10 @@ export async function createCapture(
         await plugins[i].transformClone?.(context)
       }
       const fixedHooks = rootLayout?.fixedHooks
-      if (fixedHooks) finishFixedHookInsets(fixedHooks, source, root, options)
+      if (fixedHooks) {
+        finishFixedHookInsets(fixedHooks, source, root, options)
+        task.recordFractionalFixed(fixedHooks.fractional)
+      }
       task.stage('resources')
       await ensureSVGSymbols(node as HTMLElement, root, options)
       task.clearInheritedStyles()
@@ -289,6 +292,7 @@ export async function createCapture(
           nativeRatio,
           embeddedImagePhase,
           svgShapeReadback: task.svgShapePaint ? task.svgShapeGrid : undefined,
+          fractionalFixed: task.fractionalFixed,
           legacyVideoViewport: preserveInsetOrder
             ? undefined
             : dimensions.legacyVideoViewport,
@@ -335,6 +339,10 @@ interface Snapshot {
   readonly insetScrollbarShadow: boolean
   readonly videoRaster?: VideoRaster
   readonly firefoxVideoFrame?: FirefoxVideoFrame
+  readonly fractionalFixed?: ReadonlyMap<
+    string,
+    import('./root-fixed-origin.js').FractionalFixedTransform
+  >
   readonly chromiumThumb?: ReturnType<typeof readChromiumThumb>
 }
 
@@ -406,6 +414,7 @@ function fromSnapshot(
     legacyVideoViewport,
     insetScrollbarShadow,
     chromiumThumb,
+    fractionalFixed,
   } = snapshot
   let svg: string | null = snapshot.svg
   let solidBands = snapshot.solidBands
@@ -481,6 +490,7 @@ function fromSnapshot(
           autoScaled ? undefined : embeddedImagePhase,
           autoScaled ? undefined : svgShapeReadback,
           opaqueBackgroundPossible,
+          autoScaled ? undefined : fractionalFixed,
         )
         videoRaster = undefined
         firefoxVideoFrame = undefined
