@@ -720,13 +720,8 @@ function fromSnapshot(
           'cssText',
           readDOMProperty(readDOMProperty(source, 'style'), 'cssText'),
         )
-        getContext(canvas).putImageData(
-          getContext(source).getImageData(
-            0,
-            0,
-            readDOMProperty(source, 'width'),
-            readDOMProperty(source, 'height'),
-          ),
+        getContext(canvas).drawImage(
+          source,
           0,
           0,
         )
