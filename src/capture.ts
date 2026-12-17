@@ -681,7 +681,12 @@ function fromSnapshot(
       area.width,
       area.height,
     )
-    getContext(canvas).putImageData(pixels, 0, 0)
+    const regionImageData = new ImageData(
+      new Uint8ClampedArray(pixels.data),
+      area.width,
+      area.height,
+    )
+    getContext(canvas).putImageData(regionImageData, 0, 0)
     return canvas
   }
 
@@ -716,7 +721,16 @@ function fromSnapshot(
           'cssText',
           readDOMProperty(readDOMProperty(source, 'style'), 'cssText'),
         )
-        getContext(canvas).drawImage(source, 0, 0)
+        getContext(canvas).putImageData(
+          getContext(source).getImageData(
+            0,
+            0,
+            readDOMProperty(source, 'width'),
+            readDOMProperty(source, 'height'),
+          ),
+          0,
+          0,
+        )
         return canvas
       }),
     toPng: () =>
