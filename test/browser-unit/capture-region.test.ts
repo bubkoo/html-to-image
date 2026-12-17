@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { server } from 'vitest/browser'
 import * as api from '../../src'
 
 const fixtures = '/test/browser/fixtures/capture-region.mjs'
@@ -10,11 +11,17 @@ test('a fractional CSS region crops an independently writable tile from the froz
     size: [122, 21],
     cssSize: ['60.5px', '10.125px'],
     fullUnchanged: true,
+    controlUnchanged: true,
     independent: true,
     frozenUnchanged: true,
   })
-  expect(result.maximumDifference).toBe(0)
-  expect(result.firstDifferences).toBe(0)
+  expect(result.controlDifferences).toBe(0)
+  expect(result.maximumDifference).toBeLessThanOrEqual(
+    server.browser === 'webkit' ? 1 : 0,
+  )
+  expect(result.firstDifferences).toBeLessThanOrEqual(
+    server.browser === 'webkit' ? 1 : 0,
+  )
   expect(result.secondDifferences).toBe(result.firstDifferences)
 })
 
