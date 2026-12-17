@@ -1,5 +1,12 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-17 #473 与 #659 生产修复
+
+当前仍有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #473 的公开区域接口与冻结像素复制已合入 `master`。三引擎源码 18 项、正式 ESM／UMD 构建包 6 项、本地完整覆盖率 3675 项通过；Linux WebKit 的独立 Canvas 读回仍有最大 1 级差，macOS WebKit、Chromium、Firefox 为 0。任意复杂大图仍受完整栅格和浏览器画布上限约束。
+- #659 的 iOS DPR3 分数固定子节点生产折算已合入 `master`；路径映射和普通整数平移门控修复后，相关三引擎源码 621 项通过，完整构建和安装包检查通过。真实 iPhone 上的生产版本复验仍需设备可用时执行。
+
 ## 2026-12-16 SVG 缩放、图片合成与分片验证
 
 仍有 7 条验收待办。[待办索引](evidence/open-pr-current-audit.json)
