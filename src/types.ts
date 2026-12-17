@@ -174,13 +174,27 @@ export interface EncodingOptions {
   quality?: number
 }
 
+export interface CaptureRegion {
+  /** Horizontal offset from the capture's left edge in CSS pixels. */
+  readonly x: number
+  /** Vertical offset from the capture's top edge in CSS pixels. */
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
+export interface CaptureCanvasOptions {
+  /** A region within the capture's CSS bounds. */
+  readonly region?: CaptureRegion
+}
+
 export interface Capture {
   readonly width: number
   readonly height: number
   readonly diagnostics: readonly CaptureDiagnostic[]
   toSvg(): Promise<string>
-  /** Returns an independently writable canvas. */
-  toCanvas(): Promise<HTMLCanvasElement>
+  /** Returns an independently writable canvas of the capture or its region. */
+  toCanvas(options?: CaptureCanvasOptions): Promise<HTMLCanvasElement>
   toPng(): Promise<string>
   toJpeg(options?: Pick<EncodingOptions, 'quality'>): Promise<string>
   toBlob(options?: EncodingOptions): Promise<Blob | null>

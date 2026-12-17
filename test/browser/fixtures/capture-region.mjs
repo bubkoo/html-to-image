@@ -1,0 +1,241 @@
+const colors = ['red', 'green', 'blue']
+const expectedColors = [
+  [255, 0, 0, 255],
+  [0, 128, 0, 255],
+  [0, 0, 255, 255],
+]
+const origins = [16384, 17476]
+
+export function mountOriginalRows() {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'position:relative;width:1024px;height:18000px;overflow:hidden'
+  for (let index = 0; index < 900; index += 1) {
+    const band = document.createElement('div')
+    band.style.cssText =
+      'position:absolute;left:0;top:' +
+      index * 20 +
+      'px;width:1024px;height:20px;background:' +
+      colors[index % 3]
+    root.append(band)
+  }
+  document.body.append(root)
+  return root
+}
+
+function read(
+  canvas,
+  x = 0,
+  y = 0,
+  width = canvas.width,
+  height = canvas.height,
+) {
+  return canvas.getContext('2d').getImageData(x, y, width, height)
+}
+
+function differences(actual, expected) {
+  if (actual.width !== expected.width || actual.height !== expected.height)
+    throw new Error(
+      'Unexpected region dimensions ' + [actual.width, actual.height],
+    )
+  let count = 0
+  for (let index = 0; index < actual.data.length; index += 1)
+    if (actual.data[index] !== expected.data[index]) count += 1
+  return count
+}
+
+function compareRows(canvas, origin) {
+  const { data, width, height } = read(canvas)
+  let count = 0
+  for (let y = 0; y < height; y += 1) {
+    const expected = expectedColors[Math.floor((origin + y) / 20) % 3]
+    for (let x = 0; x < width; x += 1) {
+      const start = (y * width + x) * 4
+      for (let channel = 0; channel < 4; channel += 1)
+        if (data[start + channel] !== expected[channel]) count += 1
+    }
+  }
+  return count
+}
+
+export async function checkOriginalRegions(api, native) {
+  const root = mountOriginalRows()
+  const before = root.outerHTML
+  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  const nativePixels = []
+  const contexts = []
+  let decodes = 0
+  let capture
+  try {
+    if (native) {
+      for (let index = 0; index < origins.length; index += 1) {
+        const origin = origins[index]
+        window.scrollTo(0, origin)
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        )
+        if (window.scrollY !== origin)
+          throw new Error('Could not reach native region ' + origin)
+        // eslint-disable-next-line no-await-in-loop
+        nativePixels.push(await native())
+      }
+      window.scrollTo(0, 0)
+    }
+    capture = await renderer.capture(root)
+    const svg = await capture.toSvg()
+    const sourceUnchanged = root.outerHTML === before
+    root.remove()
+
+    const getContext = HTMLCanvasElement.prototype.getContext
+    const src = Object.getOwnPropertyDescriptor(
+      HTMLImageElement.prototype,
+      'src',
+    )
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+      contexts.push([this.width, this.height])
+      return Reflect.apply(getContext, this, args)
+    }
+    Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      ...src,
+      set(value) {
+        decodes += 1
+        Reflect.apply(src.set, this, [value])
+      },
+    })
+    let tiles
+    try {
+      tiles = await Promise.all(
+        origins.map((y) =>
+          capture.toCanvas({ region: { x: 0, y, width: 1024, height: 500 } }),
+        ),
+      )
+    } finally {
+      HTMLCanvasElement.prototype.getContext = getContext
+      Object.defineProperty(HTMLImageElement.prototype, 'src', src)
+    }
+    return {
+      captureSize: [capture.width, capture.height],
+      sourceUnchanged,
+      frozenUnchanged: svg === (await capture.toSvg()),
+      contexts,
+      decodes,
+      tiles: tiles.map((canvas, index) => ({
+        origin: origins[index],
+        size: [canvas.width, canvas.height],
+        analyticalDifferences: compareRows(canvas, origins[index]),
+        nativeDifferences: nativePixels[index]
+          ? differences(read(canvas), nativePixels[index])
+          : undefined,
+      })),
+    }
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    root.remove()
+  }
+}
+
+export async function checkMixedRegion(api) {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'width:80px;height:100px;position:relative;' +
+    'background:repeating-linear-gradient(23deg,#592f6e80 0 3px,#b9ecddad 3px 7px)'
+  const content = document.createElement('div')
+  content.style.cssText =
+    'position:absolute;left:11px;top:8px;width:50px;height:66px;' +
+    'background:linear-gradient(45deg,#30f4b8,#ee644780);mix-blend-mode:multiply;' +
+    'box-shadow:5px -3px 7px 1px #001e29a0;color:#fff;text-shadow:1px 2px #ee5000'
+  content.textContent = 'Mixed region'
+  root.append(content)
+  document.body.append(root)
+
+  const renderer = api.createRenderer({
+    canvasWidth: 160,
+    canvasHeight: 50,
+    pixelRatio: 2,
+    skipFonts: true,
+  })
+  let capture
+  try {
+    capture = await renderer.capture(root)
+    const svg = await capture.toSvg()
+    root.replaceChildren()
+    root.remove()
+    const region = { x: 3.125, y: 4.25, width: 30.25, height: 20.25 }
+    const [a, b, full] = await Promise.all([
+      capture.toCanvas({ region }),
+      capture.toCanvas({ region }),
+      capture.toCanvas(),
+    ])
+    const expected = read(full, 12, 4, 122, 21)
+    const firstDifferences = differences(read(a), expected)
+    a.getContext('2d').clearRect(0, 0, a.width, a.height)
+    return {
+      size: [b.width, b.height],
+      cssSize: [b.style.width, b.style.height],
+      firstDifferences,
+      secondDifferences: differences(read(b), expected),
+      fullUnchanged: differences(read(full, 12, 4, 122, 21), expected) === 0,
+      independent:
+        a !== b &&
+        a !== full &&
+        b !== full &&
+        read(a).data.every((channel) => channel === 0),
+      frozenUnchanged: svg === (await capture.toSvg()),
+    }
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    root.remove()
+  }
+}
+
+export async function checkScaledRegions(api) {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'position:relative;width:101px;height:101px;overflow:hidden;background:red'
+  const rows = [
+    [0, 30, 'rgb(255, 0, 0)'],
+    [30, 60, 'rgb(0, 128, 0)'],
+    [60, 101, 'rgb(0, 0, 255)'],
+  ]
+  rows.forEach(([top, end, color]) => {
+    const row = document.createElement('div')
+    row.style.cssText =
+      `position:absolute;left:0;top:${top}px;width:101px;` +
+      `height:${end - top}px;background:${color}`
+    root.append(row)
+  })
+  document.body.append(root)
+  const renderer = api.createRenderer({
+    pixelRatio: 2,
+    skipFonts: true,
+  })
+  let capture
+  try {
+    capture = await renderer.capture(root)
+    root.remove()
+    const full = await capture.toCanvas()
+    const region = { x: 0, y: 14.5, width: 51, height: 50.25 }
+    const tile = await capture.toCanvas({ region })
+    const expected = full
+      .getContext('2d')
+      .getImageData(0, 29, tile.width, tile.height)
+    const actual = tile
+      .getContext('2d')
+      .getImageData(0, 0, tile.width, tile.height)
+    let differentChannels = 0
+    for (let index = 0; index < actual.data.length; index += 1)
+      if (actual.data[index] !== expected.data[index]) differentChannels += 1
+    return {
+      size: [tile.width, tile.height],
+      differentChannels,
+      fullSize: [full.width, full.height],
+    }
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    root.remove()
+  }
+}

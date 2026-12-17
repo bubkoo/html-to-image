@@ -2,6 +2,7 @@ import {
   createRenderer,
   toPng,
   toPixelData,
+  type CaptureCanvasOptions,
   type CapturePlugin,
 } from 'html-to-image'
 
@@ -29,5 +30,9 @@ void toPixelData(node).then((pixels: Uint8ClampedArray) => pixels.slice(0, 4))
 void renderer.capture(node).then(async (capture) => {
   const image = await capture.toImageData()
   image.data[0] = 255
+  const options: CaptureCanvasOptions = {
+    region: { x: 0, y: 0, width: 1, height: 1 },
+  }
+  await capture.toCanvas(options)
   capture.dispose()
 })

@@ -1,6 +1,12 @@
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { readDocumentMethod } from './document.js'
-import type { Capture, CaptureNode, EncodingOptions, Options } from './types.js'
+import type {
+  Capture,
+  CaptureNode,
+  CaptureRegion,
+  EncodingOptions,
+  Options,
+} from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
 import { applyStyle } from './apply-style.js'
 import {
@@ -15,6 +21,7 @@ import {
   prepareRasterSnapshot,
 } from './opaque-snapshot.js'
 import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
+import { solidBandRegions, type SolidBand } from './solid-band-region.js'
 import {
   rasterWithChromiumThumb,
   readChromiumThumb,
@@ -60,6 +67,7 @@ import {
   canvasToBlob,
   checkCanvasDimensions,
   createImage,
+  exceedsCanvasDimensions,
   getImageSize,
   getPixelRatio,
   nodeToDataURL,
@@ -168,7 +176,8 @@ export async function createCapture(
               width,
               height,
               nativeRatio,
-              !options.includeStyleProperties && !options.stylePropertiesForNode,
+              !options.includeStyleProperties &&
+                !options.stylePropertiesForNode,
             )
           : undefined
       selectVideoRaster(source, options, width, height, nativeRatio, pixelRatio)
@@ -237,6 +246,23 @@ export async function createCapture(
       firefoxVideo = undefined
       const rasterRoot = wrapDocumentViewport(root, viewport)
       const svgTransform = task.getSVGTransform()
+      const solidBands =
+        rasterRoot === root &&
+        !clonedStyles &&
+        !svgTransform &&
+        !preserveInsetOrder &&
+        !options.includeStyleProperties &&
+        !options.stylePropertiesForNode &&
+        !chromiumThumb &&
+        !styles.insetScrollbarShadow &&
+        !firefoxVideoFrame
+          ? solidBandRegions(
+              root,
+              width,
+              height,
+              Math.trunc(canvasHeight * pixelRatio),
+            )
+          : undefined
       const svg = await nodeToDataURL(
         rasterRoot,
         width,
@@ -252,6 +278,7 @@ export async function createCapture(
       return fromSnapshot(
         {
           svg,
+          solidBands,
           opaqueBackgroundPossible:
             !!svgTransform || mayHaveOpaqueBackground(rasterRoot),
           width,
@@ -294,6 +321,7 @@ export async function createCapture(
 
 interface Snapshot {
   readonly svg: string
+  readonly solidBands?: readonly SolidBand[]
   readonly opaqueBackgroundPossible: boolean
   readonly width: number
   readonly height: number
@@ -308,6 +336,54 @@ interface Snapshot {
   readonly videoRaster?: VideoRaster
   readonly firefoxVideoFrame?: FirefoxVideoFrame
   readonly chromiumThumb?: ReturnType<typeof readChromiumThumb>
+}
+
+function regionPixels(
+  region: CaptureRegion,
+  width: number,
+  height: number,
+  outputWidth: number,
+  outputHeight: number,
+) {
+  if (
+    !region ||
+    typeof region !== 'object' ||
+    width <= 0 ||
+    height <= 0 ||
+    outputWidth <= 0 ||
+    outputHeight <= 0
+  )
+    throw new RangeError('Canvas region must be inside the capture')
+  const { x, y, width: regionWidth, height: regionHeight } = region
+  if (
+    ![x, y, regionWidth, regionHeight].every(Number.isFinite) ||
+    x < 0 ||
+    y < 0 ||
+    regionWidth <= 0 ||
+    regionHeight <= 0 ||
+    x > width ||
+    y > height ||
+    regionWidth > width - x ||
+    regionHeight > height - y
+  )
+    throw new RangeError('Canvas region must be inside the capture')
+  const right = x + regionWidth
+  const bottom = y + regionHeight
+
+  const left = Math.floor((x * outputWidth) / width)
+  const top = Math.floor((y * outputHeight) / height)
+  const pixelWidth =
+    Math.min(outputWidth, Math.ceil((right * outputWidth) / width)) - left
+  const pixelHeight =
+    Math.min(outputHeight, Math.ceil((bottom * outputHeight) / height)) - top
+  if (
+    ![left, top, pixelWidth, pixelHeight].every(Number.isSafeInteger) ||
+    pixelWidth <= 0 ||
+    pixelHeight <= 0
+  )
+    throw new RangeError('Canvas region must contain output pixels')
+
+  return { left, top, width: pixelWidth, height: pixelHeight }
 }
 
 function fromSnapshot(
@@ -332,6 +408,7 @@ function fromSnapshot(
     chromiumThumb,
   } = snapshot
   let svg: string | null = snapshot.svg
+  let solidBands = snapshot.solidBands
   let videoRaster = snapshot.videoRaster
   let firefoxVideoFrame = snapshot.firefoxVideoFrame
   // The snapshot retains serialized content, never the live source tree.
@@ -532,6 +609,86 @@ function fromSnapshot(
     return raster
   }
 
+  const renderRegion = async (region: CaptureRegion) => {
+    const fullWidth = Math.trunc(canvasWidth * pixelRatio)
+    const fullHeight = Math.trunc(canvasHeight * pixelRatio)
+    const area = regionPixels(region, width, height, fullWidth, fullHeight)
+    if (
+      !options.skipAutoScale &&
+      exceedsCanvasDimensions(area.width, area.height)
+    )
+      throw new RangeError('Canvas region exceeds the canvas dimension limit')
+    const bands = solidBands
+    if (
+      !bands &&
+      !options.skipAutoScale &&
+      exceedsCanvasDimensions(fullWidth, fullHeight)
+    )
+      throw new RangeError(
+        'This region requires a full-size raster beyond the canvas dimension limit',
+      )
+
+    const canvas = readDocumentMethod(document, 'createElement')('canvas')
+    writeDOMProperty(canvas, 'width', area.width)
+    writeDOMProperty(canvas, 'height', area.height)
+    const style = readDOMProperty(canvas, 'style')
+    writeDOMProperty(
+      style,
+      'width',
+      `${(region.width * canvasWidth) / width}px`,
+    )
+    writeDOMProperty(
+      style,
+      'height',
+      `${(region.height * canvasHeight) / height}px`,
+    )
+    if (bands) {
+      task.stage('render')
+      task.check()
+      const context = getContext(canvas)
+      const bottom = area.top + area.height
+      let start = 0
+      for (let index = 0; index < bands.length; index += 1) {
+        const { end, color } = bands[index]
+        if (start >= bottom) break
+        if (end > area.top) {
+          const top = Math.max(start, area.top)
+          context.fillStyle = color
+          context.fillRect(
+            0,
+            top - area.top,
+            area.width,
+            Math.min(end, bottom) - top,
+          )
+        }
+        start = end
+      }
+      return canvas
+    }
+
+    const full = await render()
+    task.check()
+    if (
+      readDOMProperty(full, 'width') !== fullWidth ||
+      readDOMProperty(full, 'height') !== fullHeight
+    )
+      throw new RangeError(
+        'The full raster cannot preserve the region pixel scale',
+      )
+    getContext(canvas).drawImage(
+      full,
+      area.left,
+      area.top,
+      area.width,
+      area.height,
+      0,
+      0,
+      area.width,
+      area.height,
+    )
+    return canvas
+  }
+
   const capture: Capture = {
     width,
     height,
@@ -539,8 +696,17 @@ function fromSnapshot(
       return Object.freeze([...task.diagnostics])
     },
     toSvg: () => task.run(async () => svg!),
-    toCanvas: () =>
+    toCanvas: (output) =>
       task.run(async () => {
+        if (output != null && typeof output !== 'object')
+          throw new TypeError('Canvas options must be an object')
+        if (output?.region != null && typeof output.region !== 'object')
+          throw new RangeError('Canvas region must be inside the capture')
+        const region = output?.region
+        if (region) {
+          const { x, y, width, height } = region
+          return renderRegion({ x, y, width, height })
+        }
         const source = await render()
         task.check()
         const canvas = readDocumentMethod(
@@ -591,6 +757,7 @@ function fromSnapshot(
       if (disposed) return
       disposed = true
       svg = null
+      solidBands = undefined
       videoRaster = undefined
       firefoxVideoFrame = undefined
       raster = undefined

@@ -180,6 +180,10 @@ export function getPixelRatio() {
 // @see https://developer.mozilla.org/en-US/docs/Web/HTML/Element/canvas#maximum_canvas_size
 const canvasDimensionLimit = 16384
 
+export function exceedsCanvasDimensions(width: number, height: number) {
+  return width > canvasDimensionLimit || height > canvasDimensionLimit
+}
+
 function scaleShortCanvasAxis(size: number, longSide: number) {
   // Canvas dimensions truncate fractions. Keep nonempty axes drawable.
   return size === 0 ? 0 : Math.max(1, size * (canvasDimensionLimit / longSide))

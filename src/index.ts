@@ -4,7 +4,9 @@ import { createRenderer } from './renderer.js'
 export { createRenderer } from './renderer.js'
 export type {
   Capture,
+  CaptureCanvasOptions,
   CaptureNode,
+  CaptureRegion,
   CapturePlugin,
   CaptureDiagnostic,
   CaptureEvent,

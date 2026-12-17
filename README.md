@@ -43,6 +43,7 @@ All the top level functions accept a DOM node and rendering options, and return 
 - [toJpeg](#toJpeg)
 - [toBlob](#toBlob)
 - [toCanvas](#toCanvas)
+- [capture.toCanvas region](#capture-to-canvas-region)
 - [toPixelData](#toPixelData)
 
 ### Reuse and customization (v2 branch)
@@ -317,6 +318,39 @@ htmlToImage
     document.body.appendChild(canvas);
   });
 ```
+
+#### capture.toCanvas region
+
+For a large frozen snapshot, request one canvas at a time using CSS coordinates
+within the capture. The returned canvas is independently writable; the source
+DOM and `capture.toSvg()` stay unchanged:
+
+```js
+const capture = await renderer.capture(document.getElementById('my-node'))
+try {
+  for (let y = 0; y < capture.height; y += 2048) {
+    const canvas = await capture.toCanvas({
+      region: {
+        x: 0,
+        y,
+        width: capture.width,
+        height: Math.min(2048, capture.height - y),
+      },
+    })
+    await consume(canvas)
+  }
+} finally {
+  capture.dispose()
+}
+```
+
+Region coordinates are in CSS pixels. Output pixels are rounded outward to the
+requested bounds and use the capture's canvas dimensions and pixel ratio.
+Regions outside the capture, non-finite values, and empty regions reject with a
+`RangeError`. On a plain stack of opaque rows that fits a canvas dimension,
+each requested tile is painted without decoding the full image. Other shapes
+use the same frozen raster as `toCanvas()` and require a full-size raster to be
+within the browser's canvas limit; otherwise they reject before rendering.
 
 #### toPixelData
 Get the raw RGBA pixel data. `toPixelData` returns a `Uint8ClampedArray`;

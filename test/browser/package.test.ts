@@ -3990,3 +3990,57 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
     )
   })
 })
+
+test.describe('Frozen canvas regions', () => {
+  ;(['ESM', 'UMD'] as const).forEach((format) => {
+    test(`built ${format} exports independently writable region canvases`, async ({
+      page,
+    }) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const result = await page.evaluate(async (format) => {
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+        }
+        const endpoint = '/es/index.js'
+        const fixtureURL = '/test/browser/fixtures/capture-region.mjs'
+        const api =
+          format === 'ESM'
+            ? await import(/* @vite-ignore */ endpoint)
+            : browser.htmlToImage
+        const { checkMixedRegion, checkOriginalRegions } = await import(
+          /* @vite-ignore */ fixtureURL
+        )
+        return {
+          mixed: await checkMixedRegion(api),
+          original: await checkOriginalRegions(api),
+        }
+      }, format)
+      expect(result.mixed).toEqual({
+        size: [122, 21],
+        cssSize: ['60.5px', '10.125px'],
+        firstDifferences: 0,
+        secondDifferences: 0,
+        fullUnchanged: true,
+        independent: true,
+        frozenUnchanged: true,
+      })
+      expect(result.original.captureSize).toEqual([1024, 18000])
+      expect(result.original.contexts).toEqual([
+        [1024, 500],
+        [1024, 500],
+      ])
+      expect(result.original.decodes).toBe(0)
+      expect(
+        result.original.sourceUnchanged && result.original.frozenUnchanged,
+      ).toBe(true)
+      expect(
+        result.original.tiles.map(
+          (tile: { analyticalDifferences: number }) =>
+            tile.analyticalDifferences,
+        ),
+      ).toEqual([0, 0])
+    })
+  })
+})
