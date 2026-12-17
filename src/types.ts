@@ -19,7 +19,7 @@ export interface Options {
   cloneTimeSliceMs?: number
   /** Rasterize the frozen SVG this many times and use the last result. Default: 1. */
   stabilizationAttempts?: number
-  /** Observe capture stages and resource diagnostics. */
+  /** Observe capture stages and diagnostics. */
   onEvent?: (event: CaptureEvent) => void
   /**
    * Width in pixels to be applied to node before rendering.
@@ -156,11 +156,21 @@ export interface CapturePlugin {
   readonly resolveResource?: ResourceResolver
 }
 
-export interface CaptureDiagnostic {
-  readonly code: 'resource-error'
-  readonly message: string
-  readonly resource: string
-}
+export type CaptureDiagnostic =
+  | {
+      readonly code: 'resource-error'
+      readonly message: string
+      readonly resource: string
+    }
+  | {
+      readonly code: 'canvas-auto-scaled'
+      readonly message: string
+      readonly resource: 'canvas'
+      readonly requestedWidth: number
+      readonly requestedHeight: number
+      readonly actualWidth: number
+      readonly actualHeight: number
+    }
 
 export type CaptureStage =
   'clone' | 'transform' | 'resources' | 'serialize' | 'render'
