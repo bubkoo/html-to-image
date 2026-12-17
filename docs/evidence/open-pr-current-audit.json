@@ -1161,7 +1161,7 @@
       "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json",
       "nativeComplexPictureBacking": "docs/evidence/pr504-complex-picture-backing-1263664-raw.tar.gz",
       "nativeOpaqueRootBackdropStack": "docs/evidence/pr504-opaque-root-paint-stack-b3f8579-raw.tar.gz",
-      "currentDisposition": "正在核对剩余边界；在没有可稳定复现且可由公开信号判定的缺口前，不提交猜测性修复。",
+      "currentDisposition": "已修复并合入 f69eeae：零位置 background-repeat:no-repeat 的本地径向衬底与 repeat 等价，非零偏移和多图层仍回退；三引擎源码 73 项、桌面 WebKit ESM/UMD DPR2 包测试 2 项通过。复杂混合、其他背景几何和缺少可测边缘的旧密度仍依赖原生绘制信号。",
       "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     },
     {
