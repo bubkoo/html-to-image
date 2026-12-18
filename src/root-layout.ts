@@ -218,6 +218,7 @@ export function prepareRootLayout(
   source: HTMLElement,
   options: Options,
   documentViewport?: DocumentViewport,
+  allowFractionalFixed = false,
 ): RootLayoutPlan {
   const margins = new WeakMap<Element, { top?: boolean; bottom?: boolean }>()
   const targets = new Map<
@@ -388,6 +389,13 @@ export function prepareRootLayout(
     })),
   )
   targets.clear()
+  const fractionalFixed =
+    allowFractionalFixed &&
+    !documentViewport &&
+    allowsExternalFixedOffsets(options) &&
+    (options.onClone || options.onCloneNode)
+      ? new Map<string, FractionalFixedTransform>()
+      : undefined
   return {
     margins,
     documentViewport,
@@ -408,14 +416,9 @@ export function prepareRootLayout(
         readDOMMethod(rootStyle, 'getPropertyValue')('position'),
       ) &&
       allowsExternalFixedOffsets(options)
-        ? { baseline: new Map() }
+        ? { baseline: new Map(), fractional: fractionalFixed }
         : undefined,
-    fractionalFixed:
-      !documentViewport &&
-      allowsExternalFixedOffsets(options) &&
-      (options.onClone || options.onCloneNode)
-        ? new Map()
-        : undefined,
+    fractionalFixed,
   }
 }
 

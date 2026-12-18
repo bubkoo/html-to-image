@@ -661,11 +661,7 @@ function foldFractionalFixed(
     const transform = fractional.get(path)
     if (!transform) return false
     const style = (node as HTMLElement).style
-    if (
-      style.position !== 'fixed' ||
-      (style.transformOrigin !== '0px 0px' && style.transformOrigin !== '')
-    )
-      return false
+    if (style.position !== 'fixed') return false
     const matrix = style.transform
     if (matrix === 'none') continue
     const match = /^matrix\(1, 0, 0, 1, ([^,]+), ([^)]+)\)$/.exec(

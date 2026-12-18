@@ -40,6 +40,7 @@ import {
   sourceWebKitImagePhase,
   sourceWebKitSVGShapeGrid,
   sourceWebKitRatio,
+  supportedSafari272,
   useWebKitGrid,
   type EmbeddedImagePhase,
 } from './webkit-fractional-grid.js'
@@ -118,6 +119,14 @@ export async function createCapture(
       const { width, height } = dimensions
       const pixelRatio = options.pixelRatio ?? getPixelRatio()
       const nativeRatio = sourceWebKitRatio(node)
+      const allowFractionalFixed =
+        supportedSafari272() &&
+        !navigator.platform.startsWith('Mac') &&
+        nativeRatio === 3 &&
+        pixelRatio === 3 &&
+        (options.canvasWidth ?? width) === width &&
+        (options.canvasHeight ?? height) === height &&
+        (options.onClone != null || options.onCloneNode != null)
       const canvasWidth = options.canvasWidth ?? width
       const canvasHeight = options.canvasHeight ?? height
       if (
@@ -190,7 +199,7 @@ export async function createCapture(
           pixelRatio,
         )
       rootLayout = html
-        ? prepareRootLayout(source, options, viewport)
+        ? prepareRootLayout(source, options, viewport, allowFractionalFixed)
         : undefined
       const root = (await cloneNode(
         source,

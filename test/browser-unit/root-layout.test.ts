@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { commands } from 'vitest/browser'
 import * as api from '../../src'
+import { prepareRootLayout } from '../../src/root-layout'
 
 const moduleURL = '/test/browser/fixtures/root-layout.mjs'
 
@@ -248,6 +249,41 @@ test.each([
     expect(result.differentChannels).toBe(0)
     expect(result.frozenPlacement).toEqual(result.expectedPlacement)
     if (rebased) expect(result.legacyDifferentChannels).toBeGreaterThan(0)
+  },
+)
+
+test.each([
+  { allowFractionalFixed: true, onCloneNode: true, records: true },
+  { allowFractionalFixed: false, onCloneNode: true, records: false },
+  { allowFractionalFixed: true, onCloneNode: false, records: false },
+])(
+  'fractional fixed records follow the raster gate and fixed-hook plan',
+  ({ allowFractionalFixed, onCloneNode, records }) => {
+    const root = document.createElement('div')
+    root.style.cssText =
+      'position:absolute;left:24px;top:16px;width:160px;height:80px;display:block;background:#173b73'
+    const fixed = document.createElement('div')
+    fixed.style.cssText =
+      'position:fixed;left:89.75px;top:70px;width:23px;height:17px;background:#e33a5c;transform:translate(7.25px,4px)'
+    root.append(fixed)
+    document.body.append(root)
+    try {
+      const plan = prepareRootLayout(
+        root,
+        onCloneNode ? { onCloneNode() {} } : {},
+        undefined,
+        allowFractionalFixed,
+      )
+      if (records) {
+        expect(plan.fractionalFixed).toBeInstanceOf(Map)
+        expect(plan.fixedHooks?.fractional).toBe(plan.fractionalFixed)
+      } else {
+        expect(plan.fractionalFixed).toBeUndefined()
+        expect(plan.fixedHooks?.fractional).toBeUndefined()
+      }
+    } finally {
+      root.remove()
+    }
   },
 )
 

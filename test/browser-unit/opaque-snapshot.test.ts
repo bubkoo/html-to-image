@@ -76,7 +76,7 @@ test.skipIf(server.browser === 'firefox')('fractional fixed children fold only i
     'position:absolute;left:0px;top:0px;width:40px;height:40px;display:block;background-color:white;overflow:hidden'
   const fixed = document.createElement('div')
   fixed.style.cssText =
-    'position:fixed;left:33.75px;top:22px;width:23px;height:17px;background-color:rgb(227, 58, 92);transform:matrix(1, 0, 0, 1, 7.25, 4);transform-origin:0px 0px'
+    'position:fixed;left:33.75px;top:22px;width:23px;height:17px;background-color:rgb(227, 58, 92);transform:matrix(1, 0, 0, 1, 7.25, 4);transform-origin:11.5px 8.5px'
   root.append(fixed)
   document.body.append(root)
   const source =
