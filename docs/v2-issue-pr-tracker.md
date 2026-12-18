@@ -2,10 +2,10 @@
 
 ## 2026-12-17 #473 与 #659 生产修复
 
-当前仍有 7 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+当前仍有 6 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
 
 - #473 的公开区域接口与冻结像素复制已合入 `master`。三引擎源码 18 项、正式 ESM／UMD 构建包 6 项、本地完整覆盖率 3675 项通过；Linux WebKit 的独立 Canvas 读回仍有最大 1 级差，macOS WebKit、Chromium、Firefox 为 0。任意复杂大图仍受完整栅格和浏览器画布上限约束。
-- #659 的 iOS DPR3 分数固定子节点生产折算已合入 `master`；路径映射和普通整数平移门控修复后，相关三引擎源码 621 项通过，完整构建和安装包检查通过。真实 iPhone 上的生产版本复验仍需设备可用时执行。
+- #659 的 iOS DPR3 分数固定子节点生产折算已闭环。`85e552f` 只在合格 iOS DPR3、同尺寸、带克隆回调的路径记录分数固定节点，并将同一映射表挂到 `fixedHooks.fractional`；纯平移矩阵也不再被默认中心 `transform-origin` 拒绝。真实 iPhone Safari 27.2 DPR3 目标样本的可见视口参考由基线 65,475 个通道差降为新 ESM/UMD 0 差，元素截图相位差单列为 306。本地覆盖率 3,684 项、源码 3,565 项、构建包 1,379 项及类型/lint/包烟测通过。[真机回执](evidence/pr659-iphone-fractional-fold-c12b38d-raw.tar.gz)
 - #504 的零位置 `background-repeat: no-repeat` 本地径向图片衬底与 `repeat` 等价，`f69eeae` 已放开该合格情形并保留非零偏移/多图层回退；三引擎源码 73 项、桌面 WebKit 正式 ESM／UMD DPR2 包测试 2 项通过。
 - #585／#427 的外部 SVG 剩余边界（动态实例、文件样式组合、其他 CSS 变换、非布局网格坐标、iPhone 分数起点）暂未找到可稳定复现且可由公开 DOM/CSSOM 判定的缺陷；下一步需要具体失败 fixture 或 Safari 原生绘制／落格信号。
 - #376／#407／#408 的多阴影、活动滑块和视口配对需要浏览器原生部件状态或等价采样信号；公开 CSSOM 无法稳定区分，不能通过猜测性修改或放宽断言推进。

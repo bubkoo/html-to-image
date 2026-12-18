@@ -1094,38 +1094,6 @@
       "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
     },
     {
-      "kind": "positioned-root-retained-style-and-fixed-anchors",
-      "condition": "生产代码已接入 iOS DPR3 私有栅格的分数固定子节点折算，并用稳定元素路径映射修复重解析节点失配；普通路径只接受整数平移。真实 iPhone 生产版本复验待设备可用时执行。",
-      "fixedHookFinalDeclarations": "docs/evidence/pr659-fixed-final-a39cf03-raw.tar.gz",
-      "fixedHookFinalDeclarationsIPhone": "docs/evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz",
-      "nestedFixedAnchorsDesktopCandidate": "docs/evidence/pr659-nested-fixed-anchor-64b1ca3-raw.tar.gz",
-      "nestedFixedAnchorsIPhoneAttempt": {
-        "checkedAt": "2026-12-15T15:04:56Z",
-        "USBDevices": 0,
-        "completedDeviceCases": 0,
-        "driverResult": "SafariDriver could not create an iOS session",
-        "nextCondition": "USB enumeration and a usable iOS SafariDriver session"
-      },
-      "mixedInsetsIPhone": "docs/evidence/root659-iphone-insets-3997a85.json",
-      "fixedNodeHookAmbiguity": "docs/evidence/root659-fixed-node-hook-7ad1a35.json",
-      "fixedNodeHookNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-4f00455.json",
-      "fixedNodeHookCurrentNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-8875ad2-raw.tar.gz",
-      "retainedLogicalCloneHooks": "docs/evidence/root659-logical-clone-hooks-66b65d4.json",
-      "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
-      "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
-      "retainedPhysicalInsets": "docs/evidence/root659-retained-physical-7a45939.json",
-      "mixedInsets": "docs/evidence/root659-mixed-insets-939be63.json",
-      "mixedInsetAgreement": "docs/evidence/root659-mixed-invariant-4169f04.json",
-      "retainedWritingFlow": "docs/evidence/root659-retained-flow-79248ca.json",
-      "retainedWritingFlowIPhone": "docs/evidence/root659-iphone-writing-flow-752fb48.json",
-      "retainedMixedCloneHooks": "docs/evidence/srcset-and-retained-root-a535519.json",
-      "nestedFixedAnchorsIPhone": "docs/evidence/pr659-nested-fixed-anchor-iphone-1263664-raw.tar.gz",
-      "fixedNodeIntegerTranslationIPhone": "docs/evidence/pr659-fixed-own-integer-translate-1263664-raw.tar.gz",
-      "fixedNodeFractionalRasterPrototypeIPhone": "docs/evidence/pr659-iphone-fractional-raster-fold-b3f8579-raw.tar.gz",
-      "currentDisposition": "代码已合入 master，相关三引擎源码 621 项、构建、安装包、类型和 lint 通过；真机复验仍是独立未完成条件。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
-    },
-    {
       "kind": "selected-picture-density-native-compositing",
       "prs": [
         504
@@ -1302,27 +1270,29 @@
     }
   },
   "latestIncrementalUpdate": {
-    "checkedAt": "2026-11-14T16:12:11.622499+00:00",
-    "mergedPRs": [
-      634,
-      635
-    ],
-    "runtimeBase": "9d2991f45a62bddcaed392a1ad5a8a48ec77732e",
-    "status": "final PR and master CI/CodeQL passed; PR Codecov patch/project passed",
-    "evidence": [
-      "docs/evidence/scrollbar-box-dimensions.json",
-      "docs/evidence/svg-raster-retry-cache.json"
-    ],
-    "nativePrototype": "codex/native-scroll-snapshot-v2 at 99cc2ef; two strict WebKit gates still fail, not merged",
-    "masterCI": 43614127837,
-    "masterCodeQL": 43614127835,
-    "styleScopeCandidate": {
-      "pr": 637,
-      "source": "56e8a22",
-      "runtimeCore": "2a94455",
-      "status": "105 targeted; full 922/803/147 with existing skips 4/4; physical iPhone 56 native screenshot comparisons, 4 controls and 33/33 smoke; source CI/CodeQL/Codecov passed",
-      "evidence": "docs/evidence/svg-native-style-scope.json"
-    }
+    "date": "2026-12-18",
+    "scope": "#659 iOS DPR3 fractional fixed-node production handling",
+    "sourceCommit": "85e552f957b2df0204fb7b86a0c47d5b14d229eb",
+    "localChecks": {
+      "coverageTests": 3684,
+      "sourceTests": 3565,
+      "packageTests": 1379,
+      "types": "passed",
+      "lint": "passed",
+      "packageSmoke": "passed"
+    },
+    "iphone": {
+      "device": "physical iPhone",
+      "browser": "Safari 27.2",
+      "dpr": 3,
+      "visibleViewportDifferenceBefore": 65475,
+      "visibleViewportDifferenceAfter": 0,
+      "elementScreenshotDifferenceBefore": 65628,
+      "elementScreenshotDifferenceAfter": 306,
+      "evidence": "docs/evidence/pr659-iphone-fractional-fold-c12b38d-raw.tar.gz"
+    },
+    "remainingAcceptanceGates": 6,
+    "remoteCI": "pending for pushed source commit"
   },
   "externalSVGOutputDecision": {
     "date": "2026-11-15T00:31:21+08:00",
@@ -1811,6 +1781,40 @@
       "originalPR": 451,
       "state": "Two paused-frame upsample cases exact in the combined ESM and UMD",
       "evidence": "docs/evidence/pr451-iphone-fractional-sampling-1263664-raw.tar.gz"
+    },
+    {
+      "kind": "positioned-root-retained-style-and-fixed-anchors",
+      "condition": "生产代码已接入 iOS DPR3 私有栅格的分数固定子节点折算，并用稳定元素路径映射修复重解析节点失配；普通路径只接受整数平移。真实 iPhone 生产版本复验待设备可用时执行。",
+      "fixedHookFinalDeclarations": "docs/evidence/pr659-fixed-final-a39cf03-raw.tar.gz",
+      "fixedHookFinalDeclarationsIPhone": "docs/evidence/pr659-iphone-fixed-hook-f4777a5-raw.tar.gz",
+      "nestedFixedAnchorsDesktopCandidate": "docs/evidence/pr659-nested-fixed-anchor-64b1ca3-raw.tar.gz",
+      "nestedFixedAnchorsIPhoneAttempt": {
+        "checkedAt": "2026-12-15T15:04:56Z",
+        "USBDevices": 0,
+        "completedDeviceCases": 0,
+        "driverResult": "SafariDriver could not create an iOS session",
+        "nextCondition": "USB enumeration and a usable iOS SafariDriver session"
+      },
+      "mixedInsetsIPhone": "docs/evidence/root659-iphone-insets-3997a85.json",
+      "fixedNodeHookAmbiguity": "docs/evidence/root659-fixed-node-hook-7ad1a35.json",
+      "fixedNodeHookNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-4f00455.json",
+      "fixedNodeHookCurrentNativeSetter": "docs/evidence/root659-fixed-hook-native-setter-8875ad2-raw.tar.gz",
+      "retainedLogicalCloneHooks": "docs/evidence/root659-logical-clone-hooks-66b65d4.json",
+      "currentEvidence": "docs/evidence/root659-positioned-root-origin-1acae28.json",
+      "externalFixed": "docs/evidence/root659-external-fixed-a537c01.json",
+      "retainedPhysicalInsets": "docs/evidence/root659-retained-physical-7a45939.json",
+      "mixedInsets": "docs/evidence/root659-mixed-insets-939be63.json",
+      "mixedInsetAgreement": "docs/evidence/root659-mixed-invariant-4169f04.json",
+      "retainedWritingFlow": "docs/evidence/root659-retained-flow-79248ca.json",
+      "retainedWritingFlowIPhone": "docs/evidence/root659-iphone-writing-flow-752fb48.json",
+      "retainedMixedCloneHooks": "docs/evidence/srcset-and-retained-root-a535519.json",
+      "nestedFixedAnchorsIPhone": "docs/evidence/pr659-nested-fixed-anchor-iphone-1263664-raw.tar.gz",
+      "fixedNodeIntegerTranslationIPhone": "docs/evidence/pr659-fixed-own-integer-translate-1263664-raw.tar.gz",
+      "fixedNodeFractionalRasterPrototypeIPhone": "docs/evidence/pr659-iphone-fractional-raster-fold-b3f8579-raw.tar.gz",
+      "currentDisposition": "已修复并合入 c12b38d：iOS DPR3 同尺寸回调路径的记录表正确传到 fixedHooks，纯平移默认 transform-origin 不再阻止折算。真实 iPhone Safari 27.2 DPR3 可见视口目标样本由基线 65,475 通道差降为新 ESM/UMD 0 差；元素截图相位差单列为 306。本地完整源码、构建包、类型、lint 和包烟测通过。",
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "iphoneProductionEvidence": "docs/evidence/pr659-iphone-fractional-fold-c12b38d-raw.tar.gz",
+      "fixedSourceCommit": "85e552f957b2df0204fb7b86a0c47d5b14d229eb"
     }
   ],
   "earlierMasterNativeFidelityReadback": {
