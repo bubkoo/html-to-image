@@ -180,10 +180,9 @@ export class CaptureTask {
       throw new Error('stabilizationAttempts must be an integer from 1 to 10')
     }
     this.context = Object.freeze({ signal: this.controller.signal })
-    this.resources = new ResourceLoader(options, this.context, (diagnostic) => {
-      this.diagnostics.push(diagnostic)
-      options.onEvent?.(Object.freeze({ type: 'warning', diagnostic }))
-    })
+    this.resources = new ResourceLoader(options, this.context, (diagnostic) =>
+      this.warn(diagnostic),
+    )
     const signals = [options.signal, options.fetchRequestInit?.signal]
     signals.forEach((signal) => {
       if (!signal) return
@@ -195,6 +194,11 @@ export class CaptureTask {
       }
     })
     tasks.set(options, this)
+  }
+
+  warn(diagnostic: CaptureDiagnostic) {
+    this.diagnostics.push(diagnostic)
+    this.options.onEvent?.(Object.freeze({ type: 'warning', diagnostic }))
   }
 
   check() {

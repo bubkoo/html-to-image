@@ -459,6 +459,20 @@ function fromSnapshot(
         const outputHeight = readDOMProperty(canvas, 'height')
         const autoScaled =
           outputWidth !== inputWidth || outputHeight !== inputHeight
+        if (autoScaled) {
+          task.warn(
+            Object.freeze({
+              code: 'canvas-auto-scaled',
+              resource: 'canvas',
+              message: `Canvas scaled from ${inputWidth}×${inputHeight} to ${outputWidth}×${outputHeight}`,
+              requestedWidth: inputWidth,
+              requestedHeight: inputHeight,
+              actualWidth: outputWidth,
+              actualHeight: outputHeight,
+            }),
+          )
+          task.check()
+        }
         let videoViewport: Snapshot['legacyVideoViewport']
         if (legacyVideoViewport) {
           if (!autoScaled) {
