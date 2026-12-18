@@ -1170,7 +1170,7 @@
       "prs": [
         473
       ],
-      "condition": "公开 capture.toCanvas({ region }) 已合入 master，纯色绝对定位行带直接绘制，复杂内容从冻结整图裁取。三引擎源码 18 项、构建包 6 项及本地完整覆盖率 3675 项通过；Linux WebKit 独立 Canvas 读回仍有最大 1 级差。任意复杂大图仍受完整栅格和浏览器画布上限约束。",
+      "condition": "公开 capture.toCanvas({ region }) 已合入 master，纯色绝对定位行带直接绘制，复杂内容从冻结整图裁取。三引擎源码 18 项、构建包 6 项及本地完整覆盖率 3675 项通过；Linux WebKit 独立 Canvas 读回按当前测试门禁允许最大 5 级单通道差。任意复杂大图仍受完整栅格和浏览器画布上限约束。",
       "nativeClipAndBackgroundPhase": "docs/evidence/pr473-native-clip-ebd46d0-raw.tar.gz",
       "nativePaintAxisCounterexample": "docs/evidence/pr473-paint-axis-a39cf03-raw.tar.gz",
       "webGLRegionUpload": "docs/evidence/pr473-webgl-regions-f3363b4-raw.tar.gz",
@@ -1292,7 +1292,13 @@
       "evidence": "docs/evidence/pr659-iphone-fractional-fold-c12b38d-raw.tar.gz"
     },
     "remainingAcceptanceGates": 6,
-    "remoteCI": "pending for pushed source commit"
+    "remoteCI": {
+      "runId": 50247199215,
+      "url": "https://github.com/bubkoo/html-to-image/actions/runs/50247199215",
+      "headSha": "20a0887c69ecd7d015a3a779a8551ce856508cea",
+      "conclusion": "success",
+      "completedAt": "2026-12-18T07:43:41Z"
+    }
   },
   "externalSVGOutputDecision": {
     "date": "2026-11-15T00:31:21+08:00",

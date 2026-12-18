@@ -4,8 +4,8 @@
 
 当前仍有 6 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
 
-- #473 已合入 `capture.toCanvas({ region })`，按源图 CSS 坐标返回独立可写区域 Canvas；纯色绝对定位行带不解码整图，复杂内容从冻结整图裁取。`64d6284` 修正整图与区域均直接复制冻结像素，三引擎源码 18 项和正式 ESM／UMD 6 项通过；远端 Linux WebKit 的整图与区域独立 Canvas 复制仍有 1 级读回差，已与复制结果对照分离记录，不能宣称三引擎逐像素完全一致。
-- #659 的生产接线和真机条件已闭环：`85e552f` 仅在合格 iOS DPR3 同尺寸回调路径记录分数固定节点，将同一映射表挂到 `fixedHooks.fractional`，并接受纯平移矩阵的默认中心 `transform-origin`。真实 iPhone Safari 27.2 DPR3 目标样本的可见视口参考由基线 65,475 个通道差降为新 ESM/UMD 0 差；元素截图相位差仍单列为 306。本地覆盖率 3,684 项、源码 3,565 项、构建包 1,379 项及类型/lint/包烟测通过。[真机回执](evidence/pr659-iphone-fractional-fold-c12b38d-raw.tar.gz)
+- #473 已合入 `capture.toCanvas({ region })`，按源图 CSS 坐标返回独立可写区域 Canvas；纯色绝对定位行带不解码整图，复杂内容从冻结整图裁取。`64d6284` 修正整图与区域均直接复制冻结像素，三引擎源码 18 项和正式 ESM／UMD 6 项通过；远端 Linux WebKit 的整图与区域独立 Canvas 读回按当前测试门禁允许最大 5 级单通道差，已与复制结果对照分离记录，不能宣称三引擎逐像素完全一致。
+- #659 的生产接线和真机条件已闭环：`85e552f` 仅在合格 iOS DPR3 同尺寸回调路径记录分数固定节点，将同一映射表挂到 `fixedHooks.fractional`，并接受纯平移矩阵的默认中心 `transform-origin`。真实 iPhone Safari 27.2 DPR3 目标样本的可见视口参考由基线 65,475 个通道差降为新 ESM/UMD 0 差；元素截图相位差仍单列为 306。本地覆盖率 3,684 项、源码 3,565 项、构建包 1,379 项及类型/lint/包烟测通过；[远端 CI 50247199215](https://github.com/bubkoo/html-to-image/actions/runs/50247199215) 对 `20a0887` 的完整流程通过。[真机回执](evidence/pr659-iphone-fractional-fold-c12b38d-raw.tar.gz)
 - #504 的零位置 `background-repeat: no-repeat` 本地径向图片衬底已由 `f69eeae` 支持，非零偏移和多图层继续回退；三引擎源码 73 项和桌面 WebKit ESM／UMD 构建包 2 项通过。
 - #585／#427 的外部 SVG 剩余边界暂未形成可合入缺陷；动态实例、文件样式组合、其他 CSS 变换、非布局网格坐标和 iPhone 分数起点需要具体失败 fixture 或 Safari 原生绘制／落格信号。
 - #376／#407／#408 的多阴影、活动滑块和视口配对需要浏览器原生部件状态或等价采样信号；现有滚动条源码测试通过，但不能据此宣称完整保真。
