@@ -1270,34 +1270,31 @@
     }
   },
   "latestIncrementalUpdate": {
-    "date": "2026-12-18",
-    "scope": "#659 iOS DPR3 fractional fixed-node production handling",
-    "sourceCommit": "85e552f957b2df0204fb7b86a0c47d5b14d229eb",
+    "date": "2026-12-19",
+    "scope": "#685 automatic canvas scaling diagnostics",
+    "sourceCommit": "77ddef97d3a833496e84eda45c82989c922beeed",
     "localChecks": {
-      "coverageTests": 3684,
-      "sourceTests": 3565,
+      "coverageTests": 3690,
+      "sourceTests": 3571,
       "packageTests": 1379,
       "types": "passed",
       "lint": "passed",
       "packageSmoke": "passed"
     },
-    "iphone": {
-      "device": "physical iPhone",
-      "browser": "Safari 27.2",
-      "dpr": 3,
-      "visibleViewportDifferenceBefore": 65475,
-      "visibleViewportDifferenceAfter": 0,
-      "elementScreenshotDifferenceBefore": 65628,
-      "elementScreenshotDifferenceAfter": 306,
-      "evidence": "docs/evidence/pr659-iphone-fractional-fold-c12b38d-raw.tar.gz"
-    },
     "remainingAcceptanceGates": 6,
     "remoteCI": {
-      "runId": 50247199215,
-      "url": "https://github.com/bubkoo/html-to-image/actions/runs/50247199215",
-      "headSha": "20a0887c69ecd7d015a3a779a8551ce856508cea",
+      "runId": 50494576377,
+      "url": "https://github.com/bubkoo/html-to-image/actions/runs/50494576377",
+      "headSha": "77ddef97d3a833496e84eda45c82989c922beeed",
       "conclusion": "success",
-      "completedAt": "2026-12-18T07:43:41Z"
+      "completedAt": "2026-12-19T14:10:06Z"
+    },
+    "codeQL": {
+      "runId": 50494576332,
+      "url": "https://github.com/bubkoo/html-to-image/actions/runs/50494576332",
+      "headSha": "77ddef97d3a833496e84eda45c82989c922beeed",
+      "conclusion": "success",
+      "completedAt": "2026-12-19T13:45:37Z"
     }
   },
   "externalSVGOutputDecision": {
