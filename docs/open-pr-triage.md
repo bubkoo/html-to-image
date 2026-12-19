@@ -1,5 +1,11 @@
 # 开放 PR 处理台账
 
+## 2026-12-19 #685 自动缩放诊断
+
+当前仍有 6 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。
+
+- #685 的完整 Canvas 自动缩小诊断已合入：当请求位图超过浏览器上限而被缩小时，`capture.diagnostics` 与 `onEvent` 发出同一条 `canvas-auto-scaled` 警告，包含位图请求尺寸和实际尺寸；`skipAutoScale` 不触发该警告，CSS 尺寸和像素输出不变。三引擎源码回归、正式 ESM／UMD 构建包回归和完整本地检查通过。
+
 ## 2026-12-17 #473 与 #659 生产修复
 
 当前仍有 6 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

@@ -1117,6 +1117,29 @@ test('built UMD validates explicit dimensions and preserves the scaled pixel buf
         svgUnchanged: true,
         svgViewport: `0 0 ${width} ${height}`,
         svgAspectRatio: null,
+        diagnosticsBeforeRender: 0,
+        warnings: [
+          {
+            code: 'canvas-auto-scaled',
+            resource: 'canvas',
+            message: `Canvas scaled from ${width}×${height} to ${size[0]}×${size[1]}`,
+            requestedWidth: width,
+            requestedHeight: height,
+            actualWidth: size[0],
+            actualHeight: size[1],
+          },
+        ],
+        diagnostics: [
+          {
+            code: 'canvas-auto-scaled',
+            resource: 'canvas',
+            message: `Canvas scaled from ${width}×${height} to ${size[0]}×${size[1]}`,
+            requestedWidth: width,
+            requestedHeight: height,
+            actualWidth: size[0],
+            actualHeight: size[1],
+          },
+        ],
       })
     })
   })

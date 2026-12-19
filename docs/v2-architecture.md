@@ -59,6 +59,11 @@ the capture. An ordinary network failure records a `resource-error` diagnostic
 and applies `imagePlaceholder` where possible. Events from `onEvent` report
 stages and warnings. Extensions must honor `signal` for prompt cancellation.
 
+When a full canvas is automatically reduced to fit browser limits, the
+capture records a `canvas-auto-scaled` warning and emits it via `onEvent`.
+Compare `requestedWidth` and `requestedHeight` with `actualWidth` and
+`actualHeight` in bitmap pixels. CSS dimensions are unchanged.
+
 Resource requests and their deduplication belong to one capture. Concurrent
 captures cannot share a stale response or a mutable option cache. Full URLs,
 including query strings, distinguish resources by default. Set

@@ -86,6 +86,21 @@ test.each([
     const red = [255, 0, 0, 255]
     const green = [0, 128, 0, 255]
     const blue = [0, 0, 255, 255]
+    const autoScaled =
+      !skipAutoScale && (size[0] !== width || size[1] !== height)
+    const autoScaleDiagnostics = autoScaled
+      ? [
+          {
+            code: 'canvas-auto-scaled',
+            resource: 'canvas',
+            message: `Canvas scaled from ${width}×${height} to ${size[0]}×${size[1]}`,
+            requestedWidth: width,
+            requestedHeight: height,
+            actualWidth: size[0],
+            actualHeight: size[1],
+          },
+        ]
+      : []
     expect(
       await fixture.checkAutoScaleDimensions(
         api,
@@ -106,6 +121,9 @@ test.each([
       svgUnchanged: true,
       svgViewport: `0 0 ${width} ${height}`,
       svgAspectRatio: null,
+      diagnosticsBeforeRender: 0,
+      warnings: autoScaleDiagnostics,
+      diagnostics: autoScaleDiagnostics,
     })
   },
 )
@@ -125,6 +143,48 @@ test.each(['width', 'height'] as const)(
         }),
       ).rejects.toThrow(/dimensions must be finite/)
       expect(clones).toBe(0)
+    } finally {
+      renderer.dispose()
+    }
+  },
+)
+
+test.each([false, true])(
+  'reports canvas scaling in bitmap pixels with skipAutoScale=%s',
+  async (skipAutoScale) => {
+    const warnings: api.CaptureDiagnostic[] = []
+    const renderer = createRenderer({
+      skipFonts: true,
+      pixelRatio: 2,
+      onEvent(event) {
+        if (event.type === 'warning') warnings.push(event.diagnostic)
+      },
+    })
+    try {
+      const capture = await renderer.capture(scene(), {
+        canvasWidth: 20,
+        canvasHeight: 10000,
+        skipAutoScale,
+      })
+      expect(capture.diagnostics).toEqual([])
+      const canvas = await capture.toCanvas()
+      expect([canvas.width, canvas.height]).toEqual(
+        skipAutoScale ? [40, 20000] : [32, 16384],
+      )
+      expect(warnings).toEqual(
+        skipAutoScale
+          ? []
+          : [
+              expect.objectContaining({
+                code: 'canvas-auto-scaled',
+                requestedWidth: 40,
+                requestedHeight: 20000,
+                actualWidth: canvas.width,
+                actualHeight: canvas.height,
+              }),
+            ],
+      )
+      expect(capture.diagnostics).toEqual(warnings)
     } finally {
       renderer.dispose()
     }

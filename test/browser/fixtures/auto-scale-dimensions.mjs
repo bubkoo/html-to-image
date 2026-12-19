@@ -23,9 +23,17 @@ export async function checkAutoScaleDimensions(
   }
   document.body.append(node)
   const before = node.outerHTML
-  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  const warnings = []
+  const renderer = api.createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    onEvent(event) {
+      if (event.type === 'warning') warnings.push(event.diagnostic)
+    },
+  })
   try {
     const capture = await renderer.capture(node, { skipAutoScale })
+    const beforeRender = capture.diagnostics.length
     const svgURL = await capture.toSvg()
     const canvas = await capture.toCanvas()
     const image = await capture.toImageData()
@@ -58,6 +66,11 @@ export async function checkAutoScaleDimensions(
       svgUnchanged: (await capture.toSvg()) === svgURL,
       svgViewport: svg.getAttribute('viewBox'),
       svgAspectRatio: svg.getAttribute('preserveAspectRatio'),
+      diagnosticsBeforeRender: beforeRender,
+      warnings: warnings.filter(
+        (warning) => warning.code === 'canvas-auto-scaled',
+      ),
+      diagnostics: capture.diagnostics,
     }
   } finally {
     renderer.dispose()
