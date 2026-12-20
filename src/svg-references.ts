@@ -315,15 +315,9 @@ async function runSVGReferences(state: SVGReferenceState) {
     readDOMProperty(state.source, 'ownerDocument'),
     (resource, error) => {
       state.check()
-      return loader.warn(
-        Object.freeze({
-          code: 'resource-error',
-          resource,
-          message:
-            'Unable to read native page CSS for an external SVG: ' +
-            (error instanceof Error ? error.message : String(error)),
-        }),
-      )
+      return loader.reportFailure(resource, 'stylesheet', error, 'omit', {
+        prefix: 'Unable to read native page CSS for an external SVG: ',
+      })
     },
   )
   state.styleEnvironment = createSVGStyleEnvironment(
@@ -377,38 +371,41 @@ async function runSVGReferences(state: SVGReferenceState) {
         },
         (error) => {
           state.check()
-          loader.warn(
-            Object.freeze({
-              code: 'resource-error',
-              resource: 'external-svg-style-import-probe',
-              message:
-                'Native SVG import capabilities could not be measured; retaining the measured base stylesheet scope: ' +
-                (error instanceof Error ? error.message : String(error)),
-            }),
+          loader.reportFailure(
+            'external-svg-style-import-probe',
+            'stylesheet',
+            error,
+            'preserve',
+            {
+              prefix:
+                'Native SVG import capabilities could not be measured; retaining the measured base stylesheet scope: ',
+            },
           )
         },
         (error) => {
           state.check()
-          loader.warn(
-            Object.freeze({
-              code: 'resource-error',
-              resource: 'external-svg-fragment-scope-probe',
-              message:
-                'Native SVG fragment scope could not be measured; retaining existing fragment definitions: ' +
-                (error instanceof Error ? error.message : String(error)),
-            }),
+          loader.reportFailure(
+            'external-svg-fragment-scope-probe',
+            'image',
+            error,
+            'preserve',
+            {
+              prefix:
+                'Native SVG fragment scope could not be measured; retaining existing fragment definitions: ',
+            },
           )
         },
         (error) => {
           state.check()
-          loader.warn(
-            Object.freeze({
-              code: 'resource-error',
-              resource: 'external-svg-relative-paint-base-probe',
-              message:
-                'Native SVG relative paint base could not be measured; retaining existing URLs: ' +
-                (error instanceof Error ? error.message : String(error)),
-            }),
+          loader.reportFailure(
+            'external-svg-relative-paint-base-probe',
+            'image',
+            error,
+            'preserve',
+            {
+              prefix:
+                'Native SVG relative paint base could not be measured; retaining existing URLs: ',
+            },
           )
         },
         true,
@@ -417,14 +414,15 @@ async function runSVGReferences(state: SVGReferenceState) {
         state.check()
         task?.check()
         // An unavailable optional probe must not discard a valid SVG resource.
-        loader.warn(
-          Object.freeze({
-            code: 'resource-error',
-            resource: 'external-svg-style-probe',
-            message:
-              'Native SVG stylesheet scope could not be measured; retaining existing definition styles: ' +
-              (error instanceof Error ? error.message : String(error)),
-          }),
+        loader.reportFailure(
+          'external-svg-style-probe',
+          'stylesheet',
+          error,
+          'preserve',
+          {
+            prefix:
+              'Native SVG stylesheet scope could not be measured; retaining existing definition styles: ',
+          },
         )
         return undefined
       })
@@ -454,14 +452,15 @@ async function runSVGReferences(state: SVGReferenceState) {
       }
     })().catch((error) => {
       state.check()
-      loader.warn(
-        Object.freeze({
-          code: 'resource-error',
-          resource: 'external-svg-stylesheet-paint-probe',
-          message:
-            'Native SVG stylesheet paint could not be measured; retaining existing URLs: ' +
-            (error instanceof Error ? error.message : String(error)),
-        }),
+      loader.reportFailure(
+        'external-svg-stylesheet-paint-probe',
+        'image',
+        error,
+        'preserve',
+        {
+          prefix:
+            'Native SVG stylesheet paint could not be measured; retaining existing URLs: ',
+        },
       )
       return undefined
     })
@@ -682,14 +681,12 @@ async function runSVGReferences(state: SVGReferenceState) {
       }
     })().catch((error) => {
       state.check()
-      loader.warn(
-        Object.freeze({
-          code: 'resource-error',
-          resource: 'external-svg-constant-fill-set-probe',
-          message:
-            'Native SVG constant-set paint could not be measured: ' +
-            (error instanceof Error ? error.message : String(error)),
-        }),
+      loader.reportFailure(
+        'external-svg-constant-fill-set-probe',
+        'image',
+        error,
+        'preserve',
+        { prefix: 'Native SVG constant-set paint could not be measured: ' },
       )
       return undefined
     })
@@ -868,14 +865,12 @@ async function runSVGReferences(state: SVGReferenceState) {
           (error) => {
             state.check()
             task?.check()
-            loader.warn(
-              Object.freeze({
-                code: 'resource-error',
-                resource: 'external-svg-font-metrics',
-                message:
-                  'Unable to load a source font for SVG measurement: ' +
-                  (error instanceof Error ? error.message : String(error)),
-              }),
+            loader.reportFailure(
+              'external-svg-font-metrics',
+              'font',
+              error,
+              'preserve',
+              { prefix: 'Unable to load a source font for SVG measurement: ' },
             )
           },
           async (text) => {
@@ -900,14 +895,7 @@ async function runSVGReferences(state: SVGReferenceState) {
                   complete = false
                   task?.check()
                   if (error instanceof ResourceResolverError) throw error
-                  loader.warn(
-                    Object.freeze({
-                      code: 'resource-error',
-                      resource: url,
-                      message:
-                        error instanceof Error ? error.message : String(error),
-                    }),
-                  )
+                  loader.reportFailure(url, 'stylesheet', error, 'omit')
                 },
               ),
             )
@@ -1110,13 +1098,7 @@ async function runSVGReferences(state: SVGReferenceState) {
       state.check()
       task?.check()
       if (error instanceof ResourceResolverError) throw error
-      loader.warn(
-        Object.freeze({
-          code: 'resource-error',
-          resource: target.href,
-          message: error instanceof Error ? error.message : String(error),
-        }),
-      )
+      loader.reportFailure(target.href, 'image', error, 'preserve')
       return value
     }
     if (!definition) {

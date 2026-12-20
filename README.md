@@ -207,6 +207,31 @@ This adds rendering time and is capped at 10 attempts. The default is one.
 
 Go with the following examples.
 
+### Export diagnostics (v2 branch)
+
+Use `onEvent` to read resource warnings and completed output sizes. Resource
+warnings include a reason and the fallback used. The same warnings are available
+on `capture.diagnostics`.
+
+```ts
+const renderer = createRenderer({
+  onEvent(event) {
+    if (event.type === 'warning' && event.diagnostic.code === 'resource-error') {
+      const { resource, reason, status, fallback } = event.diagnostic
+      console.warn(resource, reason, status, fallback)
+    }
+    if (event.type === 'output') {
+      const { kind, width, height } = event.output
+      console.log(kind, width, height)
+    }
+  },
+})
+```
+
+An SVG output reports CSS pixels. Raster and region outputs report bitmap pixels.
+Read `capture.regionRequiresFullRaster` before requesting a tile to check
+whether it needs the full bitmap. [Diagnostic fields](docs/v2-architecture.md#export-diagnostics)
+
 #### toPng
 Get a PNG image base64-encoded data URL and display it right away:
 

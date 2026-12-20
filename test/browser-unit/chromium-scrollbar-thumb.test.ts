@@ -63,7 +63,7 @@ test('explicit Chromium scrollbar minima match the native bitmap', async ({
   const rows = await fixture.checkChromiumThumb(api, (id: string) =>
     commands.screenshotScrollSource(`#${id}`),
   )
-  expect(rows).toHaveLength(16)
+  expect(rows).toHaveLength(18)
   fixture.verifyChromiumThumb(rows)
 })
 

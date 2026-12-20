@@ -693,15 +693,9 @@ async function scrollbarRules(
     if (error instanceof ResourceResolverError) throw error
     if (cache.warned.has(url)) return
     cache.warned.add(url)
-    loader.warn(
-      Object.freeze({
-        code: 'resource-error',
-        resource: url,
-        message:
-          'Native scrollbar stylesheet could not be fully read: ' +
-          (error instanceof Error ? error.message : String(error)),
-      }),
-    )
+    loader.reportFailure(url, 'stylesheet', error, 'omit', {
+      prefix: 'Native scrollbar stylesheet could not be fully read: ',
+    })
   }
   const mediaMatches = (media: string) =>
     !media ||

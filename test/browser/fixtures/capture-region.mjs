@@ -61,7 +61,15 @@ function compareRows(canvas, origin) {
 export async function checkOriginalRegions(api, native) {
   const root = mountOriginalRows()
   const before = root.outerHTML
-  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  const regionOutputs = []
+  const renderer = api.createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    onEvent(event) {
+      if (event.type === 'output' && event.output.kind === 'region')
+        regionOutputs.push(event.output)
+    },
+  })
   const nativePixels = []
   const contexts = []
   let decodes = 0
@@ -116,6 +124,8 @@ export async function checkOriginalRegions(api, native) {
     }
     return {
       captureSize: [capture.width, capture.height],
+      regionRequiresFullRaster: capture.regionRequiresFullRaster,
+      regionOutputs,
       sourceUnchanged,
       frozenUnchanged: svg === (await capture.toSvg()),
       contexts,

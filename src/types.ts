@@ -19,7 +19,7 @@ export interface Options {
   cloneTimeSliceMs?: number
   /** Rasterize the frozen SVG this many times and use the last result. Default: 1. */
   stabilizationAttempts?: number
-  /** Observe capture stages and diagnostics. */
+  /** Observe capture stages, warnings, and completed outputs. */
   onEvent?: (event: CaptureEvent) => void
   /**
    * Width in pixels to be applied to node before rendering.
@@ -156,11 +156,28 @@ export interface CapturePlugin {
   readonly resolveResource?: ResourceResolver
 }
 
+export type ResourceFailureReason =
+  'http' | 'network' | 'resolver' | 'decode' | 'unavailable'
+
+export type ResourceFallback =
+  | 'placeholder'
+  | 'omit'
+  | 'preserve'
+  | 'fallback-source'
+  | 'image-error-handler'
+  | 'reject'
+
 export type CaptureDiagnostic =
   | {
       readonly code: 'resource-error'
       readonly message: string
       readonly resource: string
+      readonly kind: ResourceKind
+      readonly reason: ResourceFailureReason
+      /** The HTTP status, if the browser returned an unsuccessful response. */
+      readonly status?: number
+      /** Handling selected for this failure. A later decode can fail separately. */
+      readonly fallback: ResourceFallback
     }
   | {
       readonly code: 'canvas-auto-scaled'
@@ -178,6 +195,7 @@ export type CaptureStage =
 export type CaptureEvent =
   | { readonly type: 'stage'; readonly stage: CaptureStage }
   | { readonly type: 'warning'; readonly diagnostic: CaptureDiagnostic }
+  | { readonly type: 'output'; readonly output: CaptureOutput }
 
 export interface EncodingOptions {
   type?: string
@@ -193,6 +211,24 @@ export interface CaptureRegion {
   readonly height: number
 }
 
+/** Output dimensions are in CSS pixels for SVG and bitmap pixels otherwise. */
+export type CaptureOutput = {
+  readonly width: number
+  readonly height: number
+} & (
+  | { readonly kind: 'svg' }
+  | {
+      readonly kind: 'raster'
+      readonly requestedWidth: number
+      readonly requestedHeight: number
+    }
+  | {
+      readonly kind: 'region'
+      readonly region: CaptureRegion
+      readonly requiresFullRaster: boolean
+    }
+)
+
 export interface CaptureCanvasOptions {
   /** A region within the capture's CSS bounds. */
   readonly region?: CaptureRegion
@@ -202,6 +238,8 @@ export interface Capture {
   readonly width: number
   readonly height: number
   readonly diagnostics: readonly CaptureDiagnostic[]
+  /** Whether region output needs the full bitmap, even if it is already cached. */
+  readonly regionRequiresFullRaster: boolean
   toSvg(): Promise<string>
   /** Returns an independently writable canvas of the capture or its region. */
   toCanvas(options?: CaptureCanvasOptions): Promise<HTMLCanvasElement>

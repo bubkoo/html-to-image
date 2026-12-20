@@ -29,6 +29,16 @@ test('the original independent rows render beyond the full canvas cap without SV
     [1024, 500],
   ])
   expect(result.decodes).toBe(0)
+  expect(result.regionRequiresFullRaster).toBe(false)
+  expect(result.regionOutputs).toEqual(
+    [16384, 17476].map((y) => ({
+      kind: 'region',
+      width: 1024,
+      height: 500,
+      region: { x: 0, y, width: 1024, height: 500 },
+      requiresFullRaster: false,
+    })),
+  )
   expect(result.sourceUnchanged && result.frozenUnchanged).toBe(true)
   expect(
     result.tiles.map(
@@ -53,6 +63,7 @@ test('invalid regions and unsupported shapes beyond the full raster cap reject w
   })
   try {
     const capture = await renderer.capture(root)
+    expect(capture.regionRequiresFullRaster).toBe(true)
     const valid = { x: 0, y: 17000, width: 32, height: 100 }
     const invalidRegions = [
       { ...valid, x: -1 },

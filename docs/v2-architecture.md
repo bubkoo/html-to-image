@@ -54,15 +54,8 @@ call-specific `style` and `resources` fields merge over renderer defaults.
 `resources.resolve(request, context)` runs before plugin resolvers. Each
 resolver receives `{ url, kind, contentType }` and a cancellation signal.
 Returning `undefined` continues to the next resolver and eventually browser
-`fetch`; returning a `Blob` supplies the resource. A resolver exception rejects
-the capture. An ordinary network failure records a `resource-error` diagnostic
-and applies `imagePlaceholder` where possible. Events from `onEvent` report
-stages and warnings. Extensions must honor `signal` for prompt cancellation.
-
-When a full canvas is automatically reduced to fit browser limits, the
-capture records a `canvas-auto-scaled` warning and emits it via `onEvent`.
-Compare `requestedWidth` and `requestedHeight` with `actualWidth` and
-`actualHeight` in bitmap pixels. CSS dimensions are unchanged.
+`fetch`. Returning a `Blob` supplies the resource. Extensions must honor
+`signal` for prompt cancellation.
 
 Resource requests and their deduplication belong to one capture. Concurrent
 captures cannot share a stale response or a mutable option cache. Full URLs,
@@ -80,6 +73,41 @@ native image requests outside the resource loader. Source image URLs retain
 their original document resolution; embedding also resolves images introduced
 by transforms. Decoding uses a temporary image in the active document when
 the inert copy cannot decode itself. That image receives only embedded data.
+
+## Export diagnostics
+
+Read resource warnings in `capture.diagnostics` or subscribe to
+`onEvent` for warnings as they occur. A `resource-error` includes the
+`resource`, its `kind`, the `reason`, a readable `message`, and the
+`fallback`. HTTP failures include a numeric `status`. The browser can
+report a blocked cross-origin request as a `network` failure. Resolver
+errors report the caller's message before rejecting the capture.
+
+The fallback describes the action selected for that failure.
+
+| Value | Action |
+| --- | --- |
+| `placeholder` | Substitute `imagePlaceholder`. |
+| `omit` | Leave out the unavailable resource or rules. |
+| `preserve` | Retain the existing reference or measured style. |
+| `fallback-source` | Use the image's fallback source. |
+| `image-error-handler` | Invoke `onImageErrorHandler`. |
+| `reject` | Reject the capture with the resource error. |
+
+A placeholder decode failure can produce a second warning. Cancellation
+uses the operation's abort reason. Inline image data is identified by its
+media type to keep the warning small.
+
+Each successful output emits an `output` event. Its `width` and `height`
+are CSS pixels for `kind: 'svg'` and bitmap pixels for `kind: 'raster'`
+or `kind: 'region'`. Raster events also report the requested dimensions
+before automatic scaling. The existing `canvas-auto-scaled` warning
+includes the requested and actual bitmap dimensions when scaling occurs.
+
+Check `capture.regionRequiresFullRaster` before requesting a region. It
+describes whether a tile needs the full bitmap, including when that
+bitmap is already cached. Region output events report the original CSS
+region, the actual tile dimensions, and `requiresFullRaster`.
 
 ## Font ownership across documents
 

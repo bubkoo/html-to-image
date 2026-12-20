@@ -237,13 +237,7 @@ async function collectFontRules(
     // A custom resolver failure is a caller error, not a missing font.
     if (error instanceof Error && error.name === 'ResourceResolverError')
       throw error
-    loader.warn(
-      Object.freeze({
-        code: 'resource-error',
-        resource: url,
-        message: error instanceof Error ? error.message : String(error),
-      }),
-    )
+    loader.reportFailure(url, 'stylesheet', error, 'omit')
   }
 
   const visitRules = async (

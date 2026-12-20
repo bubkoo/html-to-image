@@ -1,4 +1,4 @@
-import type { Options, ResourceKind } from './types.js'
+import type { Options, ResourceFallback, ResourceKind } from './types.js'
 import { getTask } from './task.js'
 import {
   blobToDataURL,
@@ -39,6 +39,7 @@ export async function resourceToDataURL(
   contentType: string | undefined,
   options: Options,
   kind: ResourceKind = 'image',
+  missing: ResourceFallback = 'omit',
 ) {
   const loader = getResourceLoader(options)
   try {
@@ -51,13 +52,13 @@ export async function resourceToDataURL(
     const signal = getTask(options)?.context.signal || options.signal
     if (signal?.aborted) throw signal.reason
     if (error instanceof ResourceResolverError) throw error
-    loader.warn(
-      Object.freeze({
-        code: 'resource-error',
-        message: error instanceof Error ? error.message : String(error),
-        resource: resourceUrl,
-      }),
+    const placeholder = options.imagePlaceholder || ''
+    loader.reportFailure(
+      resourceUrl,
+      kind,
+      error,
+      placeholder ? 'placeholder' : missing,
     )
-    return options.imagePlaceholder || ''
+    return placeholder
   }
 }

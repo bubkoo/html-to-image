@@ -3,6 +3,7 @@ import { readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type {
   CaptureDiagnostic,
+  CaptureOutput,
   CaptureStage,
   ExtensionContext,
   Options,
@@ -263,6 +264,14 @@ export class CaptureTask {
   stage(stage: CaptureStage) {
     this.check()
     this.options.onEvent?.(Object.freeze({ type: 'stage', stage }))
+    this.check()
+  }
+
+  output(output: CaptureOutput) {
+    this.check()
+    this.options.onEvent?.(
+      Object.freeze({ type: 'output', output: Object.freeze(output) }),
+    )
     this.check()
   }
 

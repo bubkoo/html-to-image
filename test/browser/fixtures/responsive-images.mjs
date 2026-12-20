@@ -158,7 +158,9 @@ export async function checkAutoScaleDown(
         .querySelector('img')
         .getAttribute('src')
       canCompare = svg === (await capture.toSvg())
-      diagnostics = capture.diagnostics.length
+      diagnostics = capture.diagnostics.map(
+        ({ resource, message, ...details }) => details,
+      )
     } finally {
       capture.dispose()
     }

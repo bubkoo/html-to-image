@@ -3,6 +3,8 @@ import type {
   CaptureDiagnostic,
   ExtensionContext,
   Options,
+  ResourceFailureReason,
+  ResourceFallback,
   ResourceKind,
   ResourceRequest,
   ResourceResolver,
@@ -37,6 +39,20 @@ export class ResourceResolverError extends Error {
     this.name = 'ResourceResolverError'
     Object.setPrototypeOf(this, ResourceResolverError.prototype)
   }
+}
+
+class ResourceFetchError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message)
+    Object.setPrototypeOf(this, ResourceFetchError.prototype)
+  }
+}
+
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error)
 }
 
 function firstMediaType(type: string): string {
@@ -76,6 +92,39 @@ export class ResourceLoader {
     private readonly context: ExtensionContext,
     readonly warn: (diagnostic: CaptureDiagnostic) => void = () => {},
   ) {}
+
+  reportFailure(
+    resource: string,
+    kind: ResourceKind,
+    error: unknown,
+    fallback: ResourceFallback,
+    {
+      reason = 'unavailable',
+      prefix = '',
+    }: { reason?: ResourceFailureReason; prefix?: string } = {},
+  ) {
+    const { signal } = this.context
+    if (signal.aborted) throw signal.reason
+    const status =
+      error instanceof ResourceFetchError ? error.status : undefined
+    if (error instanceof ResourceFetchError)
+      reason = status === undefined ? 'network' : 'http'
+    if (error instanceof ResourceResolverError) {
+      reason = 'resolver'
+      error = error.cause
+    }
+    this.warn(
+      Object.freeze({
+        code: 'resource-error',
+        resource: /^data:[^;,]{0,80}/i.exec(resource)?.[0] ?? resource,
+        kind,
+        reason,
+        ...(status === undefined ? {} : { status }),
+        fallback,
+        message: prefix + errorMessage(error),
+      }),
+    )
+  }
 
   private key(url: string, kind: ResourceKind, contentType?: string) {
     // Full URLs identify resources by default. The legacy option remains opt-in.
@@ -121,26 +170,26 @@ export class ResourceLoader {
     ]
     for (let i = 0; i < resolvers.length; i += 1) {
       const resolve = resolvers[i]
-      if (resolve) {
-        let result: Blob | undefined
-        try {
-          // eslint-disable-next-line no-await-in-loop
-          result = await resolveWithAbort(resolve, request, this.context)
-        } catch (error) {
-          if (signal.aborted) throw signal.reason
-          throw new ResourceResolverError(error)
-        }
+      if (!resolve) continue
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const result = await resolveWithAbort(resolve, request, this.context)
         if (signal.aborted) throw signal.reason
-        if (result !== undefined) {
-          if (result == null || typeof result.arrayBuffer !== 'function') {
-            throw new ResourceResolverError(
-              new TypeError(
-                'Resource resolvers must return a Blob or undefined',
-              ),
-            )
-          }
-          return { blob: result, url, custom: true }
+        if (result === undefined) continue
+        if (result == null || typeof result.arrayBuffer !== 'function')
+          throw new TypeError(
+            'Resource resolvers must return a Blob or undefined',
+          )
+        return { blob: result, url, custom: true }
+      } catch (cause) {
+        if (signal.aborted) throw signal.reason
+        const error = new ResourceResolverError(cause)
+        try {
+          this.reportFailure(url, kind, error, 'reject')
+        } catch {
+          // Keep the resolver failure as the cause if a warning observer throws.
         }
+        throw error
       }
     }
     const requestURL = new URL(url, readDocumentProperty(document, 'baseURI'))
@@ -152,12 +201,21 @@ export class ResourceLoader {
       nonce = String(Date.now())
       requestURL.searchParams.set('_htmlToImage', nonce)
     }
-    const response = await fetch(requestURL.href, {
-      ...this.options.fetchRequestInit,
-      signal,
-    })
+    let response: Response
+    try {
+      response = await fetch(requestURL.href, {
+        ...this.options.fetchRequestInit,
+        signal,
+      })
+    } catch (error) {
+      if (signal.aborted) throw signal.reason
+      throw new ResourceFetchError(errorMessage(error))
+    }
     if (!response.ok) {
-      throw new Error(`Resource request failed (${response.status}): ${url}`)
+      throw new ResourceFetchError(
+        `Resource request failed (${response.status}): ${url}`,
+        response.status || undefined,
+      )
     }
     const finalURL = new URL(response.url || requestURL.href)
     if (nonce && finalURL.searchParams.get('_htmlToImage') === nonce) {

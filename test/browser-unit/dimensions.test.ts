@@ -153,11 +153,13 @@ test.each([false, true])(
   'reports canvas scaling in bitmap pixels with skipAutoScale=%s',
   async (skipAutoScale) => {
     const warnings: api.CaptureDiagnostic[] = []
+    const outputs: api.CaptureOutput[] = []
     const renderer = createRenderer({
       skipFonts: true,
       pixelRatio: 2,
       onEvent(event) {
         if (event.type === 'warning') warnings.push(event.diagnostic)
+        if (event.type === 'output') outputs.push(event.output)
       },
     })
     try {
@@ -185,6 +187,15 @@ test.each([false, true])(
             ],
       )
       expect(capture.diagnostics).toEqual(warnings)
+      expect(outputs).toEqual([
+        {
+          kind: 'raster',
+          width: canvas.width,
+          height: canvas.height,
+          requestedWidth: 40,
+          requestedHeight: 20000,
+        },
+      ])
     } finally {
       renderer.dispose()
     }

@@ -83,10 +83,10 @@ test.each([false, null])(
   },
 )
 
-test('nested remote font CSS propagates a resolver error without a fallback warning', async () => {
+test('nested remote font CSS reports and propagates a resolver error', async () => {
   await withRemoteFont(async (source, base) => {
     const sentinel = new Error('Caller stylesheet resolver failure')
-    const warnings: string[] = []
+    const warnings: api.CaptureDiagnostic[] = []
     const fonts: string[] = []
     const before = source.outerHTML
     const renderer = api.createRenderer({
@@ -99,7 +99,7 @@ test('nested remote font CSS propagates a resolver error without a fallback warn
         },
       },
       onEvent: (event) => {
-        if (event.type === 'warning') warnings.push(event.diagnostic.resource)
+        if (event.type === 'warning') warnings.push(event.diagnostic)
       },
     })
     try {
@@ -111,7 +111,16 @@ test('nested remote font CSS propagates a resolver error without a fallback warn
       expect((error as Error).name).toBe('ResourceResolverError')
       expect((error as Error & { cause: unknown }).cause).toBe(sentinel)
       expect(fonts).toEqual([])
-      expect(warnings).toEqual([])
+      expect(warnings).toEqual([
+        {
+          code: 'resource-error',
+          resource: new URL('import.css', base).href,
+          kind: 'stylesheet',
+          reason: 'resolver',
+          fallback: 'reject',
+          message: sentinel.message,
+        },
+      ])
       expect(source.outerHTML).toBe(before)
     } finally {
       renderer.dispose()

@@ -816,10 +816,11 @@ function selectedImage(
 
 async function loadScaleDownPng(url: string, height: string, options: Options) {
   const type = getMimeType(url)
+  const loader = getResourceLoader(options)
   try {
     // Recheck the encoded dimensions because the response can differ from
     // the bitmap that the page had already decoded when we measured it.
-    const blob = await getResourceLoader(options).load(url, 'image', type)
+    const blob = await loader.load(url, 'image', type)
     if (blob.size > (responsivePngDataURLLimit * 3) / 4) return undefined
     const dataURL = await blobToDataURL(
       blob.type || !type ? blob : blob.slice(0, blob.size, type),
@@ -831,6 +832,9 @@ async function loadScaleDownPng(url: string, height: string, options: Options) {
     const signal = getTask(options)?.context.signal || options.signal
     if (signal?.aborted) throw signal.reason
     if (error instanceof ResourceResolverError) throw error
+    loader.reportFailure(url, 'image', error, 'fallback-source', {
+      reason: 'decode',
+    })
     return undefined
   }
 }
@@ -869,11 +873,18 @@ async function embedImageNode(
       // Let the resource loader and image error handler recover invalid URLs.
     }
   }
+  const missing = options.onImageErrorHandler ? 'image-error-handler' : 'reject'
   const dataURL =
     verifiedPng ??
     (isDataUrl(url)
       ? url
-      : await resourceToDataURL(url, getMimeType(url), options))
+      : await resourceToDataURL(
+          url,
+          getMimeType(url),
+          options,
+          'image',
+          missing,
+        ))
   const activeImage =
     image &&
     readDocumentProperty(readDOMProperty(image, 'ownerDocument'), 'defaultView')
@@ -899,6 +910,11 @@ async function embedImageNode(
   } catch (error) {
     getTask(options)?.check()
     if (image) writeDOMProperty(image, 'src', '')
+    // An empty URL from a failed fetch has already been reported.
+    if (dataURL)
+      getResourceLoader(options).reportFailure(url, 'image', error, missing, {
+        reason: 'decode',
+      })
     if (options.onImageErrorHandler) {
       await options.onImageErrorHandler.call(clonedNode, new Event('error'))
       return

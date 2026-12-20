@@ -1,6 +1,12 @@
 import './setup'
 import { createRenderer, toBlob, toImageData, toSvg } from '../../src'
-import type { CaptureEvent, CapturePlugin, Options, Renderer } from '../../src'
+import type {
+  CaptureDiagnostic,
+  CaptureEvent,
+  CapturePlugin,
+  Options,
+  Renderer,
+} from '../../src'
 import { createImage } from '../../src/util'
 import { fetchAsDataURL } from '../../src/dataurl'
 import { blobToDataURL } from '../../src/resource-loader'
@@ -557,8 +563,39 @@ describe('renderer and capture architecture', () => {
     }).capture(element('<img src="asset:missing">'))
     expect(imageErrors).toBe(1)
     expect(result.diagnostics.length).toBe(1)
-    expect(result.diagnostics[0].resource).toBe('asset:missing')
-    expect(events.some((event) => event.type === 'warning')).toBe(true)
+    expect(result.diagnostics[0]).toMatchObject({
+      code: 'resource-error',
+      resource: 'asset:missing',
+      kind: 'image',
+      reason: 'http',
+      status: 404,
+      fallback: 'image-error-handler',
+    })
+    expect(events.filter(({ type }) => type === 'warning')).toEqual([
+      { type: 'warning', diagnostic: result.diagnostics[0] },
+    ])
+  })
+
+  it('reports image decode failures recovered by the image handler', async () => {
+    let handled = 0
+    const result = await renderer({
+      resources: {
+        resolve: () => new Blob(['not a PNG'], { type: 'image/png' }),
+      },
+      onImageErrorHandler() {
+        handled += 1
+      },
+    }).capture(element('<img src="asset:broken">'))
+    expect(handled).toBe(1)
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'resource-error',
+        resource: 'asset:broken',
+        kind: 'image',
+        reason: 'decode',
+        fallback: 'image-error-handler',
+      }),
+    ])
   })
 
   it('rejects non-404 HTTP failures in the exported fetch helper', async () => {
@@ -606,9 +643,16 @@ describe('renderer and capture architecture', () => {
     expect(order).toEqual(['option', 'decline', 'handle'])
   })
 
-  it('propagates resolver failures instead of silently replacing resources', async () => {
+  it('reports the resolver cause and still rejects the capture', async () => {
+    const warnings: CaptureDiagnostic[] = []
     await expect(
       renderer({
+        onEvent(event) {
+          if (event.type === 'warning') {
+            warnings.push(event.diagnostic)
+            throw new Error('Warning observer failed')
+          }
+        },
         resources: {
           resolve: () => {
             throw new Error('credentials unavailable')
@@ -616,6 +660,16 @@ describe('renderer and capture architecture', () => {
         },
       }).toSvg(element('<img src="asset:pixel">')),
     ).rejects.toThrowError('Custom resource resolver failed')
+    expect(warnings).toEqual([
+      {
+        code: 'resource-error',
+        resource: 'asset:pixel',
+        kind: 'image',
+        reason: 'resolver',
+        fallback: 'reject',
+        message: 'credentials unavailable',
+      },
+    ])
   })
 
   it('propagates transform errors and rejects duplicate plugin names', async () => {

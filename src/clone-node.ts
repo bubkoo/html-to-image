@@ -20,7 +20,7 @@ import {
   getStyleProperties,
 } from './util.js'
 import { getMimeType } from './mimes.js'
-import { resourceToDataURL } from './dataurl.js'
+import { getResourceLoader, resourceToDataURL } from './dataurl.js'
 import { rememberResponsiveImage } from './embed-images.js'
 import { getTask } from './task.js'
 import { freezeVideoRaster } from './webkit-video-raster.js'
@@ -121,8 +121,28 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
   }
 
   const contentType = getMimeType(poster)
-  const dataURL = await resourceToDataURL(poster, contentType, options)
-  return createImage(dataURL, options)
+  const dataURL = await resourceToDataURL(
+    poster,
+    contentType,
+    options,
+    'image',
+    'reject',
+  )
+  try {
+    return await createImage(dataURL, options)
+  } catch (error) {
+    if (dataURL)
+      getResourceLoader(options).reportFailure(
+        poster,
+        'image',
+        error,
+        'reject',
+        {
+          reason: 'decode',
+        },
+      )
+    throw error
+  }
 }
 
 async function cloneIFrameElement(

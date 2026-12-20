@@ -1844,15 +1844,17 @@ test.describe('Automatic image sizing at DPR2', () => {
       ])
       if (desktop)
         expect(results.slice(3)).toEqual(
-          autoScaleDownHTTPCases.map(({ selected, captureRequests }) => ({
-            selected,
-            equalCanvas: selected === 'chosen',
-            equalNative: true,
-            unchanged: true,
-            diagnostics: 0,
-            nativeRequests: 1,
-            captureRequests,
-          })),
+          autoScaleDownHTTPCases.map(
+            ({ selected, captureRequests, diagnostics }) => ({
+              selected,
+              equalCanvas: selected === 'chosen',
+              equalNative: true,
+              unchanged: true,
+              diagnostics,
+              nativeRequests: 1,
+              captureRequests,
+            }),
+          ),
         )
     })
     test(`built ${format} preserves observed automatic image density`, async ({
@@ -2191,6 +2193,30 @@ test.describe('Automatic image sizing at DPR2', () => {
         })
       })
     })
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
+  test('built ' + format + ' reports export diagnostics', async ({ page }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/export-diagnostics.mjs'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const { checkExportDiagnostics, verifyExportDiagnostics } = await import(
+        /* @vite-ignore */ fixtureURL
+      )
+      verifyExportDiagnostics(await checkExportDiagnostics(api))
+    }, format)
   })
 })
 
@@ -4091,6 +4117,16 @@ test.describe('Frozen canvas regions', () => {
         [1024, 500],
       ])
       expect(result.original.decodes).toBe(0)
+      expect(result.original.regionRequiresFullRaster).toBe(false)
+      expect(result.original.regionOutputs).toEqual(
+        [16384, 17476].map((y) => ({
+          kind: 'region',
+          width: 1024,
+          height: 500,
+          region: { x: 0, y, width: 1024, height: 500 },
+          requiresFullRaster: false,
+        })),
+      )
       expect(
         result.original.sourceUnchanged && result.original.frozenUnchanged,
       ).toBe(true)

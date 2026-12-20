@@ -426,10 +426,17 @@ function fromSnapshot(
   } = snapshot
   let svg: string | null = snapshot.svg
   let solidBands = snapshot.solidBands
+  const regionRequiresFullRaster = !solidBands
   let videoRaster = snapshot.videoRaster
   let firefoxVideoFrame = snapshot.firefoxVideoFrame
   // The snapshot retains serialized content, never the live source tree.
-  let raster: Promise<HTMLCanvasElement> | undefined
+  let raster:
+    | Promise<{
+        canvas: HTMLCanvasElement
+        requestedWidth: number
+        requestedHeight: number
+      }>
+    | undefined
   let disposed = false
 
   const render = () => {
@@ -635,10 +642,32 @@ function fromSnapshot(
             replaceOpaquePictureLayer(ctx, image, prepared.pictureLayer)
           }
         }
-        return canvas
+        return {
+          canvas,
+          requestedWidth: inputWidth,
+          requestedHeight: inputHeight,
+        }
       })()
     }
     return raster
+  }
+
+  const outputRaster = async <T>(
+    encode: (canvas: HTMLCanvasElement) => T | Promise<T>,
+  ) => {
+    const { canvas, requestedWidth, requestedHeight } = await render()
+    task.check()
+    const output = await encode(canvas)
+    if (output != null && output !== 'data:,') {
+      task.output({
+        kind: 'raster',
+        width: readDOMProperty(canvas, 'width'),
+        height: readDOMProperty(canvas, 'height'),
+        requestedWidth,
+        requestedHeight,
+      })
+    }
+    return output
   }
 
   const renderRegion = async (region: CaptureRegion) => {
@@ -698,7 +727,7 @@ function fromSnapshot(
       return canvas
     }
 
-    const full = await render()
+    const { canvas: full } = await render()
     task.check()
     if (
       readDOMProperty(full, 'width') !== fullWidth ||
@@ -728,7 +757,12 @@ function fromSnapshot(
     get diagnostics() {
       return Object.freeze([...task.diagnostics])
     },
-    toSvg: () => task.run(async () => svg!),
+    regionRequiresFullRaster,
+    toSvg: () =>
+      task.run(async () => {
+        task.output({ kind: 'svg', width, height })
+        return svg!
+      }),
     toCanvas: (output) =>
       task.run(async () => {
         if (output != null && typeof output !== 'object')
@@ -738,57 +772,68 @@ function fromSnapshot(
         const region = output?.region
         if (region) {
           const { x, y, width, height } = region
-          return renderRegion({ x, y, width, height })
+          const input = { x, y, width, height }
+          const canvas = await renderRegion(input)
+          task.output({
+            kind: 'region',
+            width: readDOMProperty(canvas, 'width'),
+            height: readDOMProperty(canvas, 'height'),
+            region: Object.freeze(input),
+            requiresFullRaster: regionRequiresFullRaster,
+          })
+          return canvas
         }
-        const source = await render()
-        task.check()
-        const canvas = readDocumentMethod(
-          readDOMProperty(source, 'ownerDocument'),
-          'createElement',
-        )('canvas')
-        writeDOMProperty(canvas, 'width', readDOMProperty(source, 'width'))
-        writeDOMProperty(canvas, 'height', readDOMProperty(source, 'height'))
-        writeDOMProperty(
-          readDOMProperty(canvas, 'style'),
-          'cssText',
-          readDOMProperty(readDOMProperty(source, 'style'), 'cssText'),
-        )
-        getContext(canvas).drawImage(
-          source,
-          0,
-          0,
-        )
-        return canvas
+        return outputRaster((source) => {
+          const canvas = readDocumentMethod(
+            readDOMProperty(source, 'ownerDocument'),
+            'createElement',
+          )('canvas')
+          writeDOMProperty(canvas, 'width', readDOMProperty(source, 'width'))
+          writeDOMProperty(canvas, 'height', readDOMProperty(source, 'height'))
+          writeDOMProperty(
+            readDOMProperty(canvas, 'style'),
+            'cssText',
+            readDOMProperty(readDOMProperty(source, 'style'), 'cssText'),
+          )
+          getContext(canvas).drawImage(source, 0, 0)
+          return canvas
+        })
       }),
     toPng: () =>
-      task.run(async () =>
-        readDOMMethod(await render(), 'toDataURL')('image/png'),
+      task.run(() =>
+        outputRaster((canvas) =>
+          readDOMMethod(canvas, 'toDataURL')('image/png'),
+        ),
       ),
     toJpeg: (encoding = {}) =>
-      task.run(async () =>
-        readDOMMethod(await render(), 'toDataURL')(
-          'image/jpeg',
-          encoding.quality ?? options.quality ?? 1,
+      task.run(() =>
+        outputRaster((canvas) =>
+          readDOMMethod(canvas, 'toDataURL')(
+            'image/jpeg',
+            encoding.quality ?? options.quality ?? 1,
+          ),
         ),
       ),
     toBlob: (encoding: EncodingOptions = {}) =>
-      task.run(async () =>
-        canvasToBlob(await render(), {
-          type: encoding.type ?? options.type,
-          quality: encoding.quality ?? options.quality,
-        }),
+      task.run(() =>
+        outputRaster((canvas) =>
+          canvasToBlob(canvas, {
+            type: encoding.type ?? options.type,
+            quality: encoding.quality ?? options.quality,
+          }),
+        ),
       ),
     toImageData: () =>
-      task.run(async () => {
-        const canvas = await render()
-        task.check()
-        return getContext(canvas).getImageData(
-          0,
-          0,
-          readDOMProperty(canvas, 'width'),
-          readDOMProperty(canvas, 'height'),
-        )
-      }),
+      task.run(() =>
+        outputRaster((canvas) =>
+          getContext(canvas).getImageData(
+            0,
+            0,
+            readDOMProperty(canvas, 'width'),
+            readDOMProperty(canvas, 'height'),
+          ),
+        ),
+      ),
     toPixelData: async () => (await capture.toImageData()).data,
     dispose: () => {
       if (disposed) return

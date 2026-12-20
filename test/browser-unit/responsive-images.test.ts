@@ -29,11 +29,12 @@ test.each([
     expect(result).toMatchObject({
       width: 60,
       height: 60,
-      center: fallback || mode === 'implicit-default'
-        ? [255, 0, 0, 255]
-        : mode === 'fixed-width'
-          ? [0, 128, 0, 255]
-          : [0, 0, 255, 255],
+      center:
+        fallback || mode === 'implicit-default'
+          ? [255, 0, 0, 255]
+          : mode === 'fixed-width'
+            ? [0, 128, 0, 255]
+            : [0, 0, 255, 255],
       matchedResource: true,
       matchedSizes: true,
       expectedRequests: true,
@@ -75,13 +76,14 @@ test('exports auto scale-down when the selected PNG is demonstrably scaled down'
       })
     }
     for (let index = 0; index < autoScaleDownHTTPCases.length; index += 1) {
-      const { mode, selected, captureRequests } = autoScaleDownHTTPCases[index]
+      const { mode, selected, captureRequests, diagnostics } =
+        autoScaleDownHTTPCases[index]
       // eslint-disable-next-line no-await-in-loop
       expect(await checkAutoScaleDown(api, mode)).toMatchObject({
         selected,
         equalCanvas: selected === 'chosen',
         unchanged: true,
-        diagnostics: 0,
+        diagnostics,
         nativeRequests: 1,
         captureRequests,
       })
@@ -172,7 +174,9 @@ test('exports auto scale-down when the selected PNG is demonstrably scaled down'
     agent.mockReturnValue(
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1',
     )
-    support.mockImplementation((property) => property === '-webkit-touch-callout')
+    support.mockImplementation(
+      (property) => property === '-webkit-touch-callout',
+    )
     platform.mockReturnValue('iPhone')
     expect(await checkAutoScaleDown(api, 'wide')).toMatchObject({
       selected: 'chosen',
@@ -221,7 +225,10 @@ test.skipIf(server.browser !== 'webkit')(
             : supports(property, value)
         }),
     ]
-    const pattern = vi.spyOn(CanvasRenderingContext2D.prototype, 'createPattern')
+    const pattern = vi.spyOn(
+      CanvasRenderingContext2D.prototype,
+      'createPattern',
+    )
     try {
       for (let index = 0; index < autoNoneCases.length; index += 1) {
         const { mode, width, rasterWidth = 41 } = autoNoneCases[index]
