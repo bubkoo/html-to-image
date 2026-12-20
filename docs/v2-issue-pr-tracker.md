@@ -1,5 +1,9 @@
 # V2 Issue / PR 回应台账
 
+## 2026-12-20 阶段暂停与恢复条件
+
+当前保留 6 条验收项。逐项见[阻塞原因与恢复条件](open-pr-triage.md#2026-12-20-阶段暂停与恢复条件)及[结构化台账](evidence/open-pr-current-audit.json)。
+
 ## 2026-12-19 #685 自动缩放诊断
 
 当前仍有 6 条验收待办，见[待办索引](evidence/open-pr-current-audit.json)。

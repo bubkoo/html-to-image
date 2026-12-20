@@ -1044,7 +1044,9 @@
       "nativeStandardViewBoxAlignmentDpr2": "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz",
       "nativeUniformCSSScaleDpr2": "docs/evidence/pr585-uniform-css-scale-native-clip-01d017c-raw.tar.gz",
       "currentDisposition": "保留为外部原生信号阻塞：需要具体失败 fixture 或可读取的 Safari 原生绘制／落格依据；不放宽断言或提交猜测性补丁。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "blocker": "动态实例、文件样式组合、其他 CSS 变换和非网格坐标缺少能稳定解释当前页面绘制和像素落格的信号。",
+      "resumeWhen": "取得能稳定对照原生画面和导出结果的最小复现，或获得可读取的原生绘制及落格信号。涉及 iPhone 分数起点时用真机对照。"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1091,7 +1093,9 @@
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "nativeOutsetTrackShadow": "docs/evidence/pr345-outset-track-shadow-1263664-raw.tar.gz",
       "currentDisposition": "现有三引擎滚动条源码回归 67 项通过；剩余问题无法由公开 CSSOM 稳定判定，保留为外部原生状态阻塞。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "blocker": "公开 CSSOM 和命中状态不足以区分受测的滑块悬停、拖动与轨道状态，多阴影合成和视口滚动条配对也缺少原生依据。",
+      "resumeWhen": "取得对应浏览器可读取的部件状态、几何或等价像素采样，能用原生对照区分目标状态及相关静止、交互或双轴场景。"
     },
     {
       "kind": "selected-picture-density-native-compositing",
@@ -1130,7 +1134,9 @@
       "nativeComplexPictureBacking": "docs/evidence/pr504-complex-picture-backing-1263664-raw.tar.gz",
       "nativeOpaqueRootBackdropStack": "docs/evidence/pr504-opaque-root-paint-stack-b3f8579-raw.tar.gz",
       "currentDisposition": "已修复并合入 f69eeae：零位置 background-repeat:no-repeat 的本地径向衬底与 repeat 等价，非零偏移和多图层仍回退；三引擎源码 73 项、桌面 WebKit ESM/UMD DPR2 包测试 2 项通过。复杂混合、其他背景几何和缺少可测边缘的旧密度仍依赖原生绘制信号。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "blocker": "复杂混合、其他背景几何及缺少可测边缘的历史分数密度，仍缺原生合成或采样依据。",
+      "resumeWhen": "取得能隔离目标图层或测出所选图片密度的最小复现，或取得可读取的原生合成、密度和落格信号，以同一输入对照截图与导出像素。"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
@@ -1163,7 +1169,9 @@
       "lateReferenceEvidence": "docs/evidence/firefox-owner-postfailure-ab9da12-raw.tar.gz",
       "lateReferenceCleanupControl": "docs/evidence/firefox-owner-late-result-ab9da12-raw.tar.gz",
       "currentDisposition": "保留为外部时序与诊断条件阻塞；需要一次失败同次、排除诊断器自身引用后的真实持有路径，不能删除断言或扩大等待掩盖回收问题。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "blocker": "生命周期断言偶发失败，现有记录缺少失败同次的持有链，诊断器本身也可能持有待回收对象。",
+      "resumeWhen": "在同一次常规测试失败中记录未回收对象和堆引用图，排除诊断器强引用后，找到从 GC root 到该对象的持有路径。"
     },
     {
       "kind": "large-raster-allocation",
@@ -1186,7 +1194,9 @@
       "chromiumPaddedViewport": "docs/evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz",
       "webkitWholeRasterRegion": "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz",
       "currentDisposition": "API 与已验证像素路径已完成；Linux WebKit 读回边界和任意复杂大图的完整栅格成本继续保留为明确边界。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "blocker": "按需区域接口已可用，复杂内容仍从整图栅格裁切，受完整位图的分配成本和浏览器画布上限约束。",
+      "resumeWhen": "明确目标页面、设备、图片尺寸和峰值内存预算后恢复方案评估，以整图裁切对照像素并实测区域导出的峰值内存。"
     },
     {
       "kind": "native-video-edge-compositing",
@@ -1209,7 +1219,9 @@
       "streamNativeReference": "docs/evidence/pr451-stream-native-reference-3dddddc.json",
       "iphoneFractionalContainUpsample": "docs/evidence/pr451-iphone-fractional-sampling-1263664-raw.tar.gz",
       "currentDisposition": "已确认无法由现有公开 Web API 稳定复现 Safari 原生视频下采样；需要可读取的原生采样信号，保留为外部阻塞。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00"
+      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "blocker": "iPhone 分数缩小与原生采样仍有差异，普通 URL 海报的可见状态在已测场景里无法从公开媒体状态区分。",
+      "resumeWhen": "缩小场景需可读取的原生采样信号，或能按公开输入限定适用范围的稳定真机复现。海报场景需能区分正在显示海报与已切到视频帧的信号，并用原生画面对照。"
     }
   ],
   "candidateExpansion": {
@@ -2456,8 +2468,8 @@
     "evidenceSHA256": "5741d93b4606fbc7aa8a5e09b41cc57b27b75eb577b497b63318115914aa7e4f"
   },
   "lastAcceptanceReview": {
-    "reviewedAt": "2026-12-18T00:00:00.000+08:00",
-    "remainingCount": 7,
+    "reviewedAt": "2026-12-20T10:57:39.038+08:00",
+    "remainingCount": 6,
     "productionCommits": [
       "0578d87",
       "8015a4f",
@@ -2465,6 +2477,6 @@
       "64d6284",
       "34c4371"
     ],
-    "note": "代码与文档进度不等于完成；真机、平台读回边界和原生信号阻塞逐项保留。"
+    "note": "阶段性暂停时复核 6 条验收项，逐项记录阻塞原因与恢复条件。生产验证沿用 2026-12-18 验收记录及其后的增量回执。"
   }
 }
