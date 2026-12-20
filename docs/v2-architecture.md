@@ -25,6 +25,20 @@ source to avoid reusing an incomplete decoded SVG. This changes the decode
 cache key without changing SVG elements, selectors or the saved snapshot.
 The default first attempt and `capture.toSvg()` output stay unchanged.
 
+The implementation has three boundaries:
+
+| Stage | Owns |
+| --- | --- |
+| [DOM snapshot](../src/capture.ts) | Source measurements, the private clone document, extension callbacks and resource embedding through serialization. |
+| [Raster](../src/capture-raster.ts) | Browser-specific drawing data, the lazy shared bitmap, and region allocation. |
+| [Output](../src/capture-output.ts) | The serialized SVG, encoders, writable canvas copies, and output events. |
+
+Serialization hands off the SVG and detached drawing data, then clears the
+snapshot's resource cache and temporary style records. Raster preparation
+consumes the private video samples. Disposal drops the serialized SVG and
+shared bitmap and cancels pending work. The caller owns returned canvases and
+blobs, so their contents remain available after disposal.
+
 Canvas creation uses the library's document, rather than retaining the source
 document for lazy rendering. Returned canvases belong to that library document.
 The renderer's task-release callback is bound outside the capture invocation's

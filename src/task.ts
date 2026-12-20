@@ -140,6 +140,15 @@ export class CaptureTask {
     this.excludedSources = new WeakSet()
   }
 
+  clearSnapshotResources() {
+    this.cssAnimations.clear()
+    this.fractionalFixed.clear()
+    this.svgShapeGrid = undefined
+    this.svgShapePaint = false
+    this.clonedStyles = []
+    this.resources.clear()
+  }
+
   private inheritedStyles = new WeakMap<
     Element,
     { style: CSSStyleDeclaration; values: Map<string, string> }
@@ -323,15 +332,12 @@ export class CaptureTask {
   dispose() {
     if (this.disposed) return
     this.disposed = true
-    this.cssAnimations.clear()
+    this.clearSnapshotResources()
     this.controller.abort(new DOMException('Capture disposed', 'AbortError'))
     this.cleanups.forEach((cleanup) => cleanup())
     this.cleanups = []
     this.clearInheritedStyles()
     this.clearCloneSources()
-    this.fractionalFixed.clear()
-    this.clonedStyles = []
-    this.resources.clear()
     // Weak entries expire with options. Pending async stages still need to see
     // this disposed task so they cannot resume work after cancellation.
   }

@@ -1,0 +1,137 @@
+import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import { readDocumentMethod } from './document.js'
+import type { Capture, EncodingOptions, Options } from './types.js'
+import type { CaptureTask } from './task.js'
+import {
+  createCaptureRaster,
+  getContext,
+  type CaptureSnapshot,
+} from './capture-raster.js'
+import { canvasToBlob } from './util.js'
+
+export function createCaptureOutput(
+  snapshot: CaptureSnapshot,
+  options: Options,
+  task: CaptureTask,
+  release: () => void,
+): Capture {
+  const { width, height } = snapshot
+  let svg: string | null = snapshot.svg
+  const raster = createCaptureRaster(snapshot, options, task)
+  let disposed = false
+
+  const outputRaster = async <T>(
+    encode: (canvas: HTMLCanvasElement) => T | Promise<T>,
+  ) => {
+    const { canvas, requestedWidth, requestedHeight } = await raster.render(
+      svg!,
+    )
+    task.check()
+    const output = await encode(canvas)
+    if (output != null && output !== 'data:,') {
+      task.output({
+        kind: 'raster',
+        width: readDOMProperty(canvas, 'width'),
+        height: readDOMProperty(canvas, 'height'),
+        requestedWidth,
+        requestedHeight,
+      })
+    }
+    return output
+  }
+
+  const capture: Capture = {
+    width,
+    height,
+    get diagnostics() {
+      return Object.freeze([...task.diagnostics])
+    },
+    regionRequiresFullRaster: raster.regionRequiresFullRaster,
+    toSvg: () =>
+      task.run(async () => {
+        task.output({ kind: 'svg', width, height })
+        return svg!
+      }),
+    toCanvas: (output) =>
+      task.run(async () => {
+        if (output != null && typeof output !== 'object')
+          throw new TypeError('Canvas options must be an object')
+        if (output?.region != null && typeof output.region !== 'object')
+          throw new RangeError('Canvas region must be inside the capture')
+        const region = output?.region
+        if (region) {
+          const { x, y, width, height } = region
+          const input = { x, y, width, height }
+          const canvas = await raster.renderRegion(svg!, input)
+          task.output({
+            kind: 'region',
+            width: readDOMProperty(canvas, 'width'),
+            height: readDOMProperty(canvas, 'height'),
+            region: Object.freeze(input),
+            requiresFullRaster: raster.regionRequiresFullRaster,
+          })
+          return canvas
+        }
+        return outputRaster((source) => {
+          const canvas = readDocumentMethod(
+            readDOMProperty(source, 'ownerDocument'),
+            'createElement',
+          )('canvas')
+          writeDOMProperty(canvas, 'width', readDOMProperty(source, 'width'))
+          writeDOMProperty(canvas, 'height', readDOMProperty(source, 'height'))
+          writeDOMProperty(
+            readDOMProperty(canvas, 'style'),
+            'cssText',
+            readDOMProperty(readDOMProperty(source, 'style'), 'cssText'),
+          )
+          getContext(canvas).drawImage(source, 0, 0)
+          return canvas
+        })
+      }),
+    toPng: () =>
+      task.run(() =>
+        outputRaster((canvas) =>
+          readDOMMethod(canvas, 'toDataURL')('image/png'),
+        ),
+      ),
+    toJpeg: (encoding = {}) =>
+      task.run(() =>
+        outputRaster((canvas) =>
+          readDOMMethod(canvas, 'toDataURL')(
+            'image/jpeg',
+            encoding.quality ?? options.quality ?? 1,
+          ),
+        ),
+      ),
+    toBlob: (encoding: EncodingOptions = {}) =>
+      task.run(() =>
+        outputRaster((canvas) =>
+          canvasToBlob(canvas, {
+            type: encoding.type ?? options.type,
+            quality: encoding.quality ?? options.quality,
+          }),
+        ),
+      ),
+    toImageData: () =>
+      task.run(() =>
+        outputRaster((canvas) =>
+          getContext(canvas).getImageData(
+            0,
+            0,
+            readDOMProperty(canvas, 'width'),
+            readDOMProperty(canvas, 'height'),
+          ),
+        ),
+      ),
+    toPixelData: async () => (await capture.toImageData()).data,
+    dispose: () => {
+      if (disposed) return
+      disposed = true
+      svg = null
+      raster.dispose()
+      task.dispose()
+      release()
+    },
+  }
+  return Object.freeze(capture)
+}
