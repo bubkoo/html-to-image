@@ -74,6 +74,9 @@ importers:
       rollup:
         specifier: ^4.67.4
         version: 4.67.4
+      semantic-release:
+        specifier: 25.0.9
+        version: 25.0.9(typescript@5.9.3)
       tslib:
         specifier: ^2.9.1
         version: 2.9.1

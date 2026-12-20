@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 const require = createRequire(import.meta.url)
 const cjs = require('html-to-image')
@@ -37,24 +37,20 @@ function run(command, args, cwd) {
 }
 
 const workspace = process.cwd()
+const [archivePath, expectedVersion, expectedRevision] = process.argv.slice(2)
 const isolated = await mkdtemp(join(tmpdir(), 'html-to-image-package-'))
 try {
-  const output = run(
-    'npm',
-    ['pack', '--json', '--ignore-scripts', '--pack-destination', isolated],
-    workspace,
-  )
-  const [{ filename, files }] = JSON.parse(output)
-  const packed = new Set(files.map(({ path }) => path))
-  for (const path of [
-    'package.json',
-    'es/package.json',
-    'es/index.js',
-    'lib/index.js',
-    'lib/index.d.ts',
-    'dist/html-to-image.js',
-  ]) {
-    assert.ok(packed.has(path), `Published package is missing ${path}`)
+  let archive
+  if (archivePath) {
+    archive = resolve(archivePath)
+  } else {
+    const output = run(
+      'npm',
+      ['pack', '--json', '--ignore-scripts', '--pack-destination', isolated],
+      workspace,
+    )
+    const [{ filename }] = JSON.parse(output)
+    archive = join(isolated, filename)
   }
 
   await writeFile(
@@ -70,10 +66,25 @@ try {
       '--no-audit',
       '--no-fund',
       '--package-lock=false',
-      join(isolated, filename),
+      archive,
     ],
     isolated,
   )
+  const installed = join(isolated, 'node_modules', 'html-to-image')
+  await Promise.all(
+    [
+      'es/package.json',
+      'es/index.js',
+      'lib/index.js',
+      'lib/index.d.ts',
+      'dist/html-to-image.js',
+    ].map((path) => access(join(installed, path))),
+  )
+  if (expectedVersion || expectedRevision) {
+    const manifest = JSON.parse(await readFile(join(installed, 'package.json')))
+    if (expectedVersion) assert.equal(manifest.version, expectedVersion)
+    if (expectedRevision) assert.equal(manifest.gitHead, expectedRevision)
+  }
 
   await writeFile(
     join(isolated, 'consumer.mjs'),

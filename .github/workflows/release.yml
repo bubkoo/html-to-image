@@ -1,124 +1,214 @@
 name: 🚀　Release
 
-# A master merge must not publish npm before the V2 release gates are reviewed.
 on:
+  workflow_run:
+    workflows: ['👷　CI']
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       expected_version:
-        description: Version expected from semantic-release, for example 2.0.0
-        required: true
+        description: Expected stable version, for example 2.0.0
         type: string
+      publish:
+        description: Publish the verified package to npm latest
+        type: boolean
+        default: false
 
 concurrency:
   group: npm-release-master
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  id-token: write
-  packages: write
+  contents: read
 
 jobs:
-  verify:
-    if: github.ref == 'refs/heads/master'
-    uses: ./.github/workflows/ci.yml
-
-  publish:
-    needs: verify
+  release:
+    if: >-
+      github.repository == 'bubkoo/html-to-image' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'master' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      packages: write
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
-      - name: ⤵️　Checkout exact verified revision
+      - name: 🧾　Verify eligible master CI
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          master=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/master | cut -f1)
+          test -n "$master"
+          if [[ "$master" != "$RELEASE_SHA" ]]; then
+            echo "Master advanced past $RELEASE_SHA before release planning." >> "$GITHUB_STEP_SUMMARY"
+            test "$GITHUB_EVENT_NAME" = workflow_run
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            CI_RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch master \
+              --commit "$RELEASE_SHA" --event push --status success --limit 1 \
+              --json databaseId --jq '.[0].databaseId // empty')
+          fi
+          test -n "$CI_RUN"
+          echo "Verified [$RELEASE_SHA]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$CI_RUN)." >> "$GITHUB_STEP_SUMMARY"
+          echo "eligible=true" >> "$GITHUB_OUTPUT"
+
+      - name: ⤵️　Checkout exact tested revision
+        if: steps.revision.outputs.eligible == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: master
-
-      - name: 🧾　Verify master has not moved
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git ls-remote origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
+          ref: ${{ env.RELEASE_SHA }}
 
       - name: 🎉　Setup pnpm
+        if: steps.revision.outputs.eligible == 'true'
         uses: pnpm/action-setup@v4
         with:
           run_install: false
 
       - name: 🎉　Setup Node.js
+        if: steps.revision.outputs.eligible == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
+          registry-url: https://registry.npmjs.org
 
       - name: 🚧　Install dependencies
+        if: steps.revision.outputs.eligible == 'true'
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: 📦　Build the package to publish
-        run: pnpm run build
-
-      - name: 🔎　Verify the actual npm tarball
-        run: pnpm run test:package
-
-      - name: 🔑　Generate bot token
-        uses: wow-actions/use-app-token@v2
-        with:
-          app_id: ${{ secrets.APP_ID }}
-          private_key: ${{ secrets.PRIVATE_KEY }}
-
-      - name: 🧮　Plan release without publishing
+      - name: 🧮　Plan semantic version
         id: plan
-        uses: cycjimmy/semantic-release-action@v4
-        with:
-          dry_run: true
-          semantic_version: 24.2.9
-          extends: '@bubkoo/semantic-release-config@1.6.1'
-          extra_plugins: |
-            @semantic-release/changelog@6
-            @semantic-release/git@10
+        if: steps.revision.outputs.eligible == 'true'
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          GITHUB_TOKEN: ${{ env.BOT_TOKEN }}
-
-      - name: 🧾　Verify planned version and npm predecessor
-        env:
-          EXPECTED_VERSION: ${{ inputs.expected_version }}
-          PLANNED_VERSION: ${{ steps.plan.outputs.new_release_version }}
-          PREVIOUS_VERSION: ${{ steps.plan.outputs.last_release_version }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          test -n "$PLANNED_VERSION"
-          test "$PLANNED_VERSION" = "$EXPECTED_VERSION"
-          test "$(npm view html-to-image version --registry=https://registry.npmjs.org)" = "$PREVIOUS_VERSION"
-          test "$(git ls-remote origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          node scripts/plan-release.mjs
 
-      - name: 📦　Publish npm and GitHub release
-        id: semantic
-        uses: cycjimmy/semantic-release-action@v4
-        with:
-          semantic_version: 24.2.9
-          extends: '@bubkoo/semantic-release-config@1.6.1'
-          extra_plugins: |
-            @semantic-release/changelog@6
-            @semantic-release/git@10
+      - name: 🧾　Check version and publishing mode
+        id: mode
+        if: steps.revision.outputs.eligible == 'true'
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          GITHUB_TOKEN: ${{ env.BOT_TOKEN }}
-          GIT_AUTHOR_NAME: ${{ env.BOT_NAME }}[bot]
-          GIT_AUTHOR_EMAIL: ${{ env.BOT_NAME }}[bot]@users.noreply.github.com
-          GIT_COMMITTER_NAME: ${{ env.BOT_NAME }}[bot]
-          GIT_COMMITTER_EMAIL: ${{ env.BOT_NAME }}[bot]@users.noreply.github.com
+          EXPECTED: ${{ inputs.expected_version }}
+          MANUAL_PUBLISH: ${{ inputs.publish }}
+          AUTO_PUBLISH: ${{ vars.V2_AUTO_PUBLISH }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          PREVIOUS: ${{ steps.plan.outputs.previous }}
+        run: |
+          if [[ -n "$EXPECTED" ]]; then
+            test "$EXPECTED" = "$VERSION"
+          fi
+          if [[ -z "$VERSION" ]]; then
+            echo "No new version is due." >> "$GITHUB_STEP_SUMMARY"
+            test "$MANUAL_PUBLISH" != true
+            exit 0
+          fi
+          publish=false
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$MANUAL_PUBLISH" == true ]]; then
+            test -n "$EXPECTED"
+            publish=true
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_run && "$AUTO_PUBLISH" == true \
+            && "$VERSION" == 2.* && "$PREVIOUS" == 2.* ]]; then
+            publish=true
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          printf 'Planned version `%s` on npm `latest` after `%s`. Publish mode is `%s`.\n' \
+            "$VERSION" "$PREVIOUS" "$publish" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 🎉　Setup GitHub Package Registry
-        if: steps.semantic.outputs.new_release_published == 'true'
+      - name: 📦　Build and verify the versioned tarball
+        id: package
+        if: steps.plan.outputs.version != ''
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          PREVIOUS: ${{ steps.plan.outputs.previous }}
+        run: |
+          pnpm run build
+          node scripts/prepare-release.mjs "$VERSION" "$PREVIOUS" "$RUNNER_TEMP/html-to-image-release"
+
+      - name: 📋　Keep the verified release package
+        if: steps.package.outputs.archive != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-to-image-${{ steps.plan.outputs.version }}
+          path: |
+            ${{ steps.package.outputs.archive }}
+            ${{ steps.plan.outputs.notes }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: 🧪　Rehearse npm publish
+        if: steps.mode.outputs.publish == 'false' && steps.package.outputs.already_published == 'false'
+        env:
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: npm publish "$ARCHIVE" --dry-run --ignore-scripts --access public --tag latest --registry=https://registry.npmjs.org
+
+      - name: 📦　Publish the verified tarball to npm
+        if: steps.mode.outputs.publish == 'true' && steps.package.outputs.already_published == 'false'
+        env:
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          PREVIOUS: ${{ steps.plan.outputs.previous }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          test "$(git ls-remote origin refs/heads/master | cut -f1)" = "$RELEASE_SHA"
+          test "$(npm view html-to-image dist-tags.latest --registry=https://registry.npmjs.org --prefer-online)" = "$PREVIOUS"
+          npm publish "$ARCHIVE" --ignore-scripts --access public --tag latest --registry=https://registry.npmjs.org
+
+      - name: 🧾　Read back npm version and archive
+        if: steps.mode.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          INTEGRITY: ${{ steps.package.outputs.integrity }}
+        run: |
+          for attempt in {1..6}; do
+            actual=$(npm view "html-to-image@$VERSION" dist.integrity --registry=https://registry.npmjs.org --prefer-online) || actual=
+            latest=$(npm view html-to-image dist-tags.latest --registry=https://registry.npmjs.org --prefer-online) || latest=
+            if [[ "$actual" == "$INTEGRITY" && "$latest" == "$VERSION" ]]; then
+              echo "npm latest serves the verified html-to-image@$VERSION archive." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::npm latest did not return the verified tarball."
+          exit 1
+
+      - name: 🎉　Setup GitHub Packages
+        if: steps.mode.outputs.publish == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://npm.pkg.github.com
           scope: bubkoo
 
-      - name: 🔀　Publish to GitHub Package Registry
-        if: steps.semantic.outputs.new_release_published == 'true'
-        run: |
-          sed -i 's/\("name"\:[[:space:]]*"\)\(html-to-image"\)/\1@bubkoo\/\2/' package.json
-          npm publish
+      - name: 🔀　Publish the GitHub Packages mirror
+        if: steps.mode.outputs.publish == 'true'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(npm view "@bubkoo/html-to-image@$VERSION" version --prefer-online)" != "$VERSION" ]]; then
+            npm pkg set "name=@bubkoo/html-to-image" "version=$VERSION"
+            npm publish --ignore-scripts
+          fi
+
+      - name: 🏷️　Record the GitHub release on the tested revision
+        if: steps.mode.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          NOTES: ${{ steps.plan.outputs.notes }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" --target "$RELEASE_SHA" --title "v$VERSION" --notes-file "$NOTES" --latest
+          tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha)
+          test "$tagged" = "$RELEASE_SHA"

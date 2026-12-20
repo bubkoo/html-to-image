@@ -223,3 +223,23 @@ The same cases run automatically against built ESM with
 
 See [the change-to-test map](v2-regressions.md) for the regression case tied to
 each repaired behavior and the remaining validation gates.
+
+## Release workflow
+
+The [Release workflow](../.github/workflows/release.yml) plans a version after
+successful push CI for the current `master` commit. It builds and installs
+the versioned npm archive to check ESM, CommonJS, UMD and TypeScript consumers.
+The archive records the tested commit in its package manifest.
+The dry run exercises `npm publish --dry-run` with that archive. The run
+retains the package and release notes for review.
+
+A manual dispatch defaults to a dry run. Set `publish` and the exact
+`expected_version` for an approved release to npm `latest`. After the first
+V2 release, set the repository variable `V2_AUTO_PUBLISH` to `true` to publish
+subsequent 2.x versions automatically.
+
+Publication reads back the npm version and archive integrity and records the
+GitHub release on the tested commit. If npm accepts the archive and a later
+step fails, rerun while that commit is still at the head of `master`. An
+existing npm version can be reused when its archive matches the verified
+package and it is already on `latest`.
