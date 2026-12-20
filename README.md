@@ -48,6 +48,8 @@ All the top level functions accept a DOM node and rendering options, and return 
 
 ### Reuse and customization (v2 branch)
 
+[Report export example (PNG, JPEG, and SVG)](examples/report-export/README.md)
+
 The existing functions remain the shortest path for one image. Create a renderer
 when several captures share defaults, and create a capture when the same DOM
 snapshot needs several formats:

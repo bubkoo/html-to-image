@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>报表导出示例</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="../../dist/html-to-image.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-heading">
+        <h1>报表导出示例</h1>
+        <p>从同一份报表生成 PNG、JPEG 和 SVG，预览后下载。</p>
+      </header>
+
+      <div class="workspace">
+        <section class="pane" aria-labelledby="source-heading">
+          <h2 id="source-heading">页面报表</h2>
+          <article class="report" id="report" aria-labelledby="report-heading">
+            <header class="report-header">
+              <div>
+                <p class="period">2026 年 11 月</p>
+                <h3 id="report-heading">经营月报</h3>
+              </div>
+              <div class="report-toolbar" data-export-exclude>
+                <select id="style" aria-label="导出样式">
+                  <option value="archive">归档样式</option>
+                  <option value="original">页面样式</option>
+                </select>
+                <button class="primary" id="generate" type="button">
+                  生成预览
+                </button>
+              </div>
+            </header>
+
+            <dl class="metrics">
+              <div class="metric">
+                <dt>总营收</dt>
+                <dd>¥343,000</dd>
+              </div>
+              <div class="metric">
+                <dt>实付订单</dt>
+                <dd>1,280</dd>
+              </div>
+              <div class="metric">
+                <dt>客单价</dt>
+                <dd>¥268</dd>
+              </div>
+            </dl>
+
+            <section class="chart" aria-labelledby="chart-heading">
+              <h4 id="chart-heading">每周营收 <span>（万元）</span></h4>
+              <ul class="chart-bars">
+                <li>
+                  <strong>4.8</strong>
+                  <span class="bar-track">
+                    <span
+                      class="bar"
+                      style="height: 48%"
+                      data-export-accent
+                    ></span>
+                  </span>
+                  <span>第 1 周</span>
+                </li>
+                <li>
+                  <strong>5.7</strong>
+                  <span class="bar-track">
+                    <span
+                      class="bar"
+                      style="height: 57%"
+                      data-export-accent
+                    ></span>
+                  </span>
+                  <span>第 2 周</span>
+                </li>
+                <li>
+                  <strong>6.8</strong>
+                  <span class="bar-track">
+                    <span
+                      class="bar"
+                      style="height: 68%"
+                      data-export-accent
+                    ></span>
+                  </span>
+                  <span>第 3 周</span>
+                </li>
+                <li>
+                  <strong>7.9</strong>
+                  <span class="bar-track">
+                    <span
+                      class="bar"
+                      style="height: 79%"
+                      data-export-accent
+                    ></span>
+                  </span>
+                  <span>第 4 周</span>
+                </li>
+                <li>
+                  <strong>9.1</strong>
+                  <span class="bar-track">
+                    <span
+                      class="bar"
+                      style="height: 91%"
+                      data-export-accent
+                    ></span>
+                  </span>
+                  <span>第 5 周</span>
+                </li>
+              </ul>
+            </section>
+            <footer class="report-footer" data-export-caption>示例数据</footer>
+          </article>
+        </section>
+
+        <section class="pane" aria-labelledby="preview-heading">
+          <h2 id="preview-heading">导出预览</h2>
+          <div class="preview-panel">
+            <div id="preview-slot" class="preview-slot">
+              <p id="placeholder">生成预览后可切换格式。</p>
+              <img id="preview" alt="经营月报导出预览" hidden />
+            </div>
+            <div class="output-controls">
+              <div class="formats" role="group" aria-label="预览格式">
+                <button
+                  type="button"
+                  data-format="png"
+                  aria-pressed="true"
+                  disabled
+                >
+                  PNG
+                </button>
+                <button
+                  type="button"
+                  data-format="jpeg"
+                  aria-pressed="false"
+                  disabled
+                >
+                  JPEG
+                </button>
+                <button
+                  type="button"
+                  data-format="svg"
+                  aria-pressed="false"
+                  disabled
+                >
+                  SVG
+                </button>
+              </div>
+              <a class="primary" id="download" hidden>下载 PNG</a>
+            </div>
+            <p class="status" id="status" role="status">
+              选择导出样式后生成预览。
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
