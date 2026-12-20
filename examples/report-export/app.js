@@ -5,6 +5,8 @@ const preview = document.getElementById('preview')
 const placeholder = document.getElementById('placeholder')
 const download = document.getElementById('download')
 const status = document.getElementById('status')
+const resourceWarnings = document.getElementById('resource-warnings')
+const warningList = document.getElementById('warning-list')
 const formatButtons = [...document.querySelectorAll('[data-format]')]
 
 const renderer = window.htmlToImage.createRenderer({
@@ -35,7 +37,7 @@ function releaseUrls(files) {
 
 function showPreview(format) {
   activeFormat = format
-  const { url, bytes } = exportsByFormat[format]
+  const { url, bytes, width, height } = exportsByFormat[format]
   const { label, extension } = formats[format]
 
   preview.src = url
@@ -55,13 +57,36 @@ function showPreview(format) {
       String(button.dataset.format === format),
     )
   })
+  const unit = format === 'svg' ? 'CSS px' : '位图 px'
   status.textContent =
-    '三种格式已生成 · ' + label + ' ' + (bytes / 1024).toFixed(1) + ' KB'
+    label +
+    ' · ' +
+    width +
+    ' × ' +
+    height +
+    ' ' +
+    unit +
+    ' · ' +
+    (bytes / 1024).toFixed(1) +
+    ' KB'
 }
 
-async function createFiles() {
+function showResourceWarnings(warnings) {
+  warningList.replaceChildren(
+    ...warnings.map(({ resource, reason, status, fallback }) => {
+      const item = document.createElement('li')
+      const reasonLabel = status ? reason + ' ' + status : reason
+      item.textContent = resource + ' · ' + reasonLabel + ' → ' + fallback
+      return item
+    }),
+  )
+  resourceWarnings.hidden = warnings.length === 0
+}
+
+async function createFiles(onEvent) {
   const capture = await renderer.capture(report, {
     onClone: style.value === 'archive' ? applyArchiveStyle : undefined,
+    onEvent,
   })
   try {
     // Each output uses this capture. Both raster encoders share its bitmap.
@@ -70,7 +95,7 @@ async function createFiles() {
       capture.toBlob({ type: 'image/jpeg', quality: 0.92 }),
       capture.toSvg(),
     ])
-    if (!png || !jpeg || jpeg.type !== 'image/jpeg') {
+    if (png?.type !== 'image/png' || jpeg?.type !== 'image/jpeg') {
       throw new Error('浏览器未能生成所选位图格式。')
     }
     const svg = new Blob(
@@ -93,13 +118,28 @@ async function generatePreview() {
   })
   status.removeAttribute('data-error')
   status.textContent = '正在生成预览…'
+  resourceWarnings.hidden = true
+  const outputs = {}
+  const warnings = []
   try {
-    const files = await createFiles()
+    const files = await createFiles((event) => {
+      if (event.type === 'output') outputs[event.output.kind] = event.output
+      if (
+        event.type === 'warning' &&
+        event.diagnostic.code === 'resource-error'
+      ) {
+        warnings.push(event.diagnostic)
+      }
+    })
     const previous = exportsByFormat
     exportsByFormat = Object.fromEntries(
       Object.entries(files).map(([format, file]) => [
         format,
-        { url: URL.createObjectURL(file), bytes: file.size },
+        {
+          ...outputs[format === 'svg' ? 'svg' : 'raster'],
+          url: URL.createObjectURL(file),
+          bytes: file.size,
+        },
       ]),
     )
     showPreview(activeFormat)
@@ -109,6 +149,7 @@ async function generatePreview() {
     status.dataset.error = ''
     status.textContent = '生成预览失败。' + error.message
   } finally {
+    showResourceWarnings(warnings)
     generate.disabled = false
   }
 }

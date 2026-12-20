@@ -3,6 +3,53 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { autoScaleDownHTTPCases } from './auto-scale-down-http-cases'
 
+test('report example previews and downloads all three formats', async ({
+  page,
+}) => {
+  await page.goto('/examples/report-export/index.html')
+  await page.locator('#report').evaluate((report) => {
+    report.style.backgroundImage = 'url(/test/browser/report-unavailable.png)'
+  })
+  await page.getByRole('button', { name: '生成预览' }).click()
+  const preview = page.locator('#preview')
+  const downloadLink = page.locator('#download')
+  const status = page.getByRole('status')
+  await expect(downloadLink).toBeVisible()
+  await expect(page.locator('#resource-warnings')).toBeVisible()
+  await page.getByText('资源诊断').click()
+  await expect(page.locator('#warning-list')).toContainText('http 404 → omit')
+
+  const readPreviewSize = () =>
+    preview.evaluate(async (element: HTMLImageElement) => {
+      await element.decode()
+      return [element.naturalWidth, element.naturalHeight]
+    })
+  const download = async (format: string, extension: string) => {
+    await page.getByRole('button', { name: format, exact: true }).click()
+    const completion = page.waitForEvent('download')
+    await downloadLink.click()
+    const file = await completion
+    expect(file.suggestedFilename()).toBe('report-2026-11.' + extension)
+    return readFile(await file.path())
+  }
+
+  const png = await download('PNG', 'png')
+  expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+  const [width, height] = await readPreviewSize()
+  await expect(status).toContainText(width + ' × ' + height + ' 位图 px')
+
+  const jpeg = await download('JPEG', 'jpg')
+  expect(jpeg.subarray(0, 3).toString('hex')).toBe('ffd8ff')
+  expect(await readPreviewSize()).toEqual([width, height])
+
+  const svg = (await download('SVG', 'svg')).toString('utf8')
+  expect(await readPreviewSize()).toEqual([width / 2, height / 2])
+  await expect(status).toContainText(width / 2 + ' × ' + height / 2 + ' CSS px')
+  expect(svg).toContain('归档副本 · 示例数据')
+  expect(svg).not.toContain('生成预览')
+  await expect(page.locator('[data-export-caption]')).toHaveText('示例数据')
+})
+
 ;(
   [
     { dpr: 2, ratio: 1 },

@@ -282,6 +282,13 @@ button:disabled {
   color: #9b2924;
 }
 
+.resource-warnings {
+  padding: 0 14px 12px;
+  color: #9b2924;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 900px) {
   .workspace {
     max-width: 650px;

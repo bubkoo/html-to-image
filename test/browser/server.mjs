@@ -119,8 +119,8 @@ const serve = async (request, response) => {
     return
   }
   if (
-    !['/es/', '/dist/', '/test/browser/'].some((prefix) =>
-      pathname.startsWith(prefix),
+    !['/es/', '/dist/', '/examples/report-export/', '/test/browser/'].some(
+      (prefix) => pathname.startsWith(prefix),
     )
   ) {
     response.writeHead(403).end()
