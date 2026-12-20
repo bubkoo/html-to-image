@@ -2,6 +2,13 @@ const width = 240
 const height = 120
 const cases = [
   { name: 'minimum 18', minimum: 18.75, scroll: 870, expectedHeight: 18 },
+  {
+    name: 'minimum 18 with resource resolver plugin',
+    minimum: 18.75,
+    scroll: 870,
+    expectedHeight: 18,
+    plugins: [{ name: 'resource-only', resolveResource: () => undefined }],
+  },
   { name: 'minimum 28', minimum: 28.75, scroll: 1150, expectedHeight: 28 },
   { name: 'covered thumb', minimum: 18.75, scroll: 870, overlay: true },
   {
@@ -84,6 +91,20 @@ const cases = [
     minimum: 18.75,
     scroll: 870,
     state: true,
+    fallback: true,
+  },
+  {
+    name: 'plugin clone transform',
+    minimum: 18.75,
+    scroll: 870,
+    plugins: [
+      {
+        name: 'clone-style',
+        transformClone: ({ root }) => {
+          root.style.filter = 'invert(1)'
+        },
+      },
+    ],
     fallback: true,
   },
   {
@@ -170,14 +191,14 @@ export async function checkChromiumThumb(api, readNative) {
         'data:image/png;base64,' + (await readNative(root.id)),
       )
       const markup = root.outerHTML
-      const options = spec.clone
-        ? {
-            onClone: ({ root: copy }) => {
+      const capture = await renderer.capture(root, {
+        plugins: spec.plugins,
+        onClone: spec.clone
+          ? ({ root: copy }) => {
               copy.style.filter = 'invert(1)'
-            },
-          }
-        : undefined
-      const capture = await renderer.capture(root, options)
+            }
+          : undefined,
+      })
       try {
         const nativeDifference = difference(native, await capture.toImageData())
         const [png, svg] = await Promise.all([capture.toPng(), capture.toSvg()])

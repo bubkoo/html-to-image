@@ -445,7 +445,12 @@ export async function createStackedPictureScene(scene) {
 export const radialPictureBackdrop =
   'radial-gradient(ellipse at 47% 41%, rgba(240,30,55,.7) 10%, transparent 58%, rgba(30,210,60,.8) 100%)'
 
-export async function checkStackedPictureReadback(api, readNative, mode) {
+export async function checkStackedPictureReadback(
+  api,
+  readNative,
+  mode,
+  plugins,
+) {
   const clippedBackdrop = {
     'radial-backdrop': {
       mode: 'transparent-top',
@@ -565,7 +570,11 @@ export async function checkStackedPictureReadback(api, readNative, mode) {
       root.insertBefore(lower, backdrop)
     }
   }
-  const renderer = api.createRenderer({ pixelRatio: 2, skipFonts: true })
+  const renderer = api.createRenderer({
+    pixelRatio: 2,
+    skipFonts: true,
+    plugins,
+  })
   const original = root.outerHTML
   const originalDraw = CanvasRenderingContext2D.prototype.drawImage
   const draws = []

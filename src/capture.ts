@@ -142,6 +142,13 @@ export async function createCapture(
       }
 
       task.stage('clone')
+      const plugins = options.plugins || []
+      // Clone callbacks can invalidate source geometry observations.
+      // The raster paths draw the resources embedded in the snapshot.
+      const hasCloneCallbacks =
+        options.onClone ||
+        options.onCloneNode ||
+        plugins.some(({ transformClone }) => transformClone)
       const chromiumThumb =
         html &&
         !viewport &&
@@ -152,9 +159,7 @@ export async function createCapture(
         height <= 2048 &&
         options.width == null &&
         options.height == null &&
-        !options.onClone &&
-        !options.onCloneNode &&
-        !options.plugins?.length &&
+        !hasCloneCallbacks &&
         !options.filter &&
         !options.includeStyleProperties &&
         !options.stylePropertiesForNode &&
@@ -176,9 +181,7 @@ export async function createCapture(
         pixelRatio === nativeRatio &&
         canvasWidth === width &&
         canvasHeight === height &&
-        !options.onClone &&
-        !options.onCloneNode &&
-        !options.plugins?.length &&
+        !hasCloneCallbacks &&
         !Object.keys(options.style || {}).length
           ? sourceWebKitImagePhase(
               source,
@@ -217,7 +220,6 @@ export async function createCapture(
       task.stage('transform')
       const context = Object.freeze({ root, signal: task.context.signal })
       if (options.onClone) await options.onClone(context)
-      const plugins = options.plugins || []
       for (let i = 0; i < plugins.length; i += 1) {
         task.check()
         // eslint-disable-next-line no-await-in-loop
@@ -249,10 +251,7 @@ export async function createCapture(
       finishContentVisibility(rootLayout?.visibility, root)
       finishRetainedInsets(rootLayout?.retainedInsets, root)
       const preserveInsetOrder = Boolean(
-        options.onClone ||
-        options.onCloneNode ||
-        plugins.some(({ transformClone }) => transformClone) ||
-        Object.keys(options.style || {}).length,
+        hasCloneCallbacks || Object.keys(options.style || {}).length,
       )
       const firefoxVideoFrame = firefoxVideo?.finish(root)
       firefoxVideo = undefined

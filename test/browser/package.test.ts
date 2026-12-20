@@ -922,7 +922,7 @@ cases.forEach((name) => {
       body: JSON.stringify(report, null, 2),
       contentType: 'application/json',
     })
-    expect(report.rows).toHaveLength(16)
+    expect(report.rows).toHaveLength(18)
     expect(report.failure).toBeNull()
   })
 })
@@ -2083,7 +2083,21 @@ test.describe('Automatic image sizing at DPR2', () => {
               )
               stacks.push(stack)
             }
-            return { solid, warmed, pictures, stacks }
+            const resourceOnlyStack =
+              desktop && ratio === 2
+                ? await fixture.checkStackedPictureReadback(
+                    api,
+                    browser.readResponsiveNative,
+                    'opaque-top',
+                    [
+                      {
+                        name: 'resource-only',
+                        resolveResource: () => undefined,
+                      },
+                    ],
+                  )
+                : null
+            return { solid, warmed, pictures, stacks, resourceOnlyStack }
           },
           { desktop, format, ratio, pictureModes, stackModes },
         )
@@ -2151,6 +2165,22 @@ test.describe('Automatic image sizing at DPR2', () => {
           if (readback && fullReadback)
             expect(stack.fullNativeDifferences).toBe(0)
         })
+        if (desktop && ratio === 2) {
+          expect(result.resourceOnlyStack).toMatchObject({
+            nativeDifferences: 0,
+            ordinaryDifferences: 0,
+            sourceUnchanged: true,
+            frozenUnchanged: true,
+          })
+          expect(result.resourceOnlyStack.draws).toEqual([
+            { source: true, dimensions: [356, 176], readback: false },
+            {
+              source: true,
+              dimensions: result.resourceOnlyStack.readbackSize,
+              readback: true,
+            },
+          ])
+        }
         expect(result.warmed).toHaveLength(desktop ? 8 : 0)
         result.warmed.forEach((warmed, index) => {
           expect(warmed, `placement ${index}`).toEqual({
