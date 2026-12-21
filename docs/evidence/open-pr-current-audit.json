@@ -995,6 +995,16 @@
       "test/browser/fixtures/resource-policy-server.mjs": "f7cd003fc477e517ad934e838bc62d8733a45af347ee41376ed6a2ad21761f73"
     }
   },
+  "currentAcceptanceRelease": {
+    "version": "2.0.2",
+    "headSha": "734906d4460619cabf5ee2a385199628c1ce9656",
+    "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50824736342/attempts/2",
+    "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50824736247",
+    "autoPublishRun": "https://github.com/bubkoo/html-to-image/actions/runs/50834384485",
+    "npmLatestVerified": true,
+    "npmTarballMatchesReleaseArtifact": true,
+    "archiveBytes": 1000358
+  },
   "remainingAcceptanceGates": [
     {
       "kind": "external-svg-remaining-boundaries",
@@ -1143,7 +1153,7 @@
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
-      "condition": "当前主线 Firefox 常规测试与已有 SVG owner／root-margin 诊断未能证明库代码确定性持有；失败结果依赖 GC 时序，诊断器自身还会引入强引用。",
+      "condition": "Firefox 的移除 iframe 生命周期断言间歇失败。已有同次堆快照记录到原生 wrapper 保活边，库代码是否参与持有仍无证据。",
       "standardFailureAndInstrumentedReplay": "docs/evidence/firefox-owner-ci-64b1ca3-4e33649.tar.gz",
       "latestStandardOpenedFailures": "https://github.com/bubkoo/html-to-image/actions/runs/49587506380",
       "latestStandardOpenedFailuresEvidence": "docs/evidence/firefox-owner-ci-49587506380-raw.tar.gz",
@@ -1171,10 +1181,27 @@
       "lateReferenceRun": "https://github.com/bubkoo/html-to-image/actions/runs/49709352978",
       "lateReferenceEvidence": "docs/evidence/firefox-owner-postfailure-ab9da12-raw.tar.gz",
       "lateReferenceCleanupControl": "docs/evidence/firefox-owner-late-result-ab9da12-raw.tar.gz",
-      "currentDisposition": "V2.0.1 基线的 Mac Firefox 原生命周期断言连续 6 次通过。Linux 普通 CI 50741298830 偶发失败，失败同次没有持有路径。专项 CI 50744197086 成功，本次未复现。",
-      "lastReviewedAt": "2026-12-21T07:41:09+00:00",
-      "blocker": "最新本地定向复跑和远端专项未复现失败。已知普通 Linux 失败没有同次 GC root 持有链。",
-      "resumeWhen": "在常规测试再次出现该断言失败时记录同次的源对象及 GC root 引用路径，并排除诊断器自身强引用。",
+      "currentDisposition": "Mac Firefox 原断言连续 6 次通过。Linux 常规 CI 50824736342 首轮和独立专项 50827113221 在同一个 734906d 上复现对照 iframe 已回收、捕获组未回收。常规 CI 第二轮全部通过。专项在原判断结果为失败后记录同次目标及堆快照。",
+      "lastReviewedAt": "2026-12-21T15:07:47+00:00",
+      "sameFailureReferenceWitness": {
+        "headSha": "734906d4460619cabf5ee2a385199628c1ce9656",
+        "standardFailure": "https://github.com/bubkoo/html-to-image/actions/runs/50824736342/attempts/1",
+        "standardPassingRerun": "https://github.com/bubkoo/html-to-image/actions/runs/50824736342/attempts/2",
+        "run": "https://github.com/bubkoo/html-to-image/actions/runs/50827113221",
+        "artifact": "https://github.com/bubkoo/html-to-image/actions/runs/50827113221/artifacts/17449488857",
+        "request": "1797865232646-0-root-margin-cascade",
+        "artifactDirectory": "css-animation-gc-onehost/04-patched-hook1/attachments/css-animation-gc-witness/1797865232646-0-root-margin-cascade",
+        "primary": {
+          "nativeCollected": true,
+          "capturedCollected": false
+        },
+        "observedRootPaths": 3,
+        "inspectorOrWeakRefPaths": 2,
+        "nativeEdge": "Preserved wrapper",
+        "cycleCollectorGraphCaptured": false
+      },
+      "blocker": "同次快照三条根路径中，两条经过 Debugger 和 WeakRef，另一条是原生 Preserved wrapper 边。v10 未采集原生循环收集器图，快照无法识别 holder 的所有者。",
+      "resumeWhen": "在同一次失败、同一 Firefox 内容进程中，将 Preserved wrapper 记录的 holder 地址匹配到循环收集器原生持有链或等价的原生引用证据。保留原断言与其采集阶段。",
       "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
     },
     {
@@ -1197,7 +1224,7 @@
       "firefoxMatchedHeightNativeRegions": "docs/evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz",
       "chromiumPaddedViewport": "docs/evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz",
       "webkitWholeRasterRegion": "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz",
-      "currentDisposition": "900 个普通流不透明行的 1024×18000 夹具从整图尺寸拒绝，变为三引擎 ESM/UMD 均能导出两块 1024×500。Mac 原生截图零通道差，仅分片 Canvas，无 SVG 解码。复杂内容的整图分配待验收。 Linux WebKit 的 DPR1 CI 50818754251 使用归档 PNG 定位到唯一差异，视口 (0, 0) 处红通道为 217，预期 255。导出与预期色带零差。原生对照现拍摄完整内侧分片。",
+      "currentDisposition": "900 个普通流不透明行的 1024×18000 夹具从整图尺寸拒绝，变为三引擎 ESM/UMD 均能导出两块 1024×500。Mac 原生截图零通道差，仅分片 Canvas，无 SVG 解码。复杂内容的整图分配待验收。 Linux WebKit 的 DPR1 CI 50818754251 使用归档 PNG 定位到唯一差异，视口 (0, 0) 处红通道为 217，预期 255。导出与预期色带零差。最终 734906d 的完整内侧分片已在远端 Linux 三引擎 ESM/UMD 全部通过零差对照。",
       "lastReviewedAt": "2026-12-21T14:09:15+00:00",
       "blocker": "按需区域接口已可用，复杂内容仍从整图栅格裁切，受完整位图的分配成本和浏览器画布上限约束。",
       "resumeWhen": "明确目标页面、设备、图片尺寸和峰值内存预算后恢复方案评估，以整图裁切对照像素并实测区域导出的峰值内存。",
@@ -1223,6 +1250,13 @@
           "channel": "red",
           "native": 217,
           "expected": 255
+        },
+        "interiorCaptureVerification": {
+          "headSha": "734906d4460619cabf5ee2a385199628c1ce9656",
+          "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50824736342/attempts/2",
+          "engines": ["chromium", "firefox", "webkit"],
+          "builtFormats": ["ESM", "UMD"],
+          "nativeDifferentChannelsPerTile": [0, 0]
         }
       }
     },
