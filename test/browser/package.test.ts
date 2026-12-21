@@ -983,7 +983,9 @@ test('the full mobile smoke page completes without a hidden failure', async ({
   const results = page.locator('#results')
   // The page runs each case serially. Detect a stalled case without giving
   // the whole page the same deadline as one browser test.
-  for (const name of cases) {
+  /* eslint-disable no-await-in-loop -- each serial case has its own deadline */
+  for (let index = 0; index < cases.length; index += 1) {
+    const name = cases[index]
     const verdict = await page.waitForFunction(
       (caseName) =>
         document
@@ -1003,6 +1005,7 @@ test('the full mobile smoke page completes without a hidden failure', async ({
       await verdict.dispose()
     }
   }
+  /* eslint-enable no-await-in-loop */
   await expect(results).toContainText('REPORT SAVED', { timeout: caseTimeout })
   const text = await results.textContent()
   expect(text).not.toContain('FAIL')
