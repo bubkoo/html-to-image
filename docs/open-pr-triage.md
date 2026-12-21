@@ -1,5 +1,23 @@
 # 开放 PR 处理台账
 
+## 2026-12-21 同文档 SVG 颜色与正式包复验
+
+本批继续关闭 5 个 Issue。GitHub 当前开放 129 个 Issue、11 个 PR，另有 6 条验收项。
+
+| 已关闭 | 验收 |
+| --- | --- |
+| [#433](https://github.com/bubkoo/html-to-image/issues/433) | 原 CSS 的 backgroundColor: var(--blue) 在 1.11.13 三引擎渲染为黑色。2.0.4 ESM／UMD 恢复为 RGB(30, 144, 255)。 |
+| [#356](https://github.com/bubkoo/html-to-image/issues/356) | 2.0.4 的 ESM／UMD 在三个引擎生成可按 UTF-8 严格解码的 SVG。中文、日文、韩文及 emoji 都保留，XML 可解析。 |
+| [#257](https://github.com/bubkoo/html-to-image/issues/257) | npm 1.9.0 的源码映射有 29 条未解析引用。2.0.4 包含 56 个 TypeScript 源文件，ESM、CJS、UMD 的 113 份映射、167 条引用均可解析。 |
+| [#323](https://github.com/bubkoo/html-to-image/issues/323) | README 已链接报表示例。三引擎复验预览、PNG／JPEG／SVG 下载、归档样式和资源诊断。 |
+| [#532](https://github.com/bubkoo/html-to-image/issues/532) | Firefox 157 访问原帖的 PADDashFormation 页面。1.11.13 和 2.0.4 均导出有内容的 648×356 PNG，未复现 trim 异常。 |
+
+#394 的两枚图标在 2.0.4 都导出为黑色。隐匿的本地 symbol 被复制时，计算后的黑色覆盖了 currentColor。来源样式表可读且没有竞争声明时，修复保留 symbol 的绘制声明，由各个 use 实例继承自己的颜色。原帖在三个引擎的候选 ESM／UMD 恢复红、黄两色。改变首个实例颜色的克隆回调和显式 CSS 黑色覆盖也已复验。WebKit 候选包的颜色像素计数与原生截图仍有小幅差异。Issue 保留到正式包读回。[原报告](https://github.com/bubkoo/html-to-image/issues/394) [SVG 样式继承](https://www.w3.org/TR/SVG2/struct.html#UseStyleInheritance)
+
+#470 的原页默认插槽标题和页脚已在 2.0.4 的三个引擎复验，进度条默认配色仍与原生截图不同。恢复条件是目标浏览器可读取的部件颜色和几何，或可以逐像素验证的原生等价绘制。#524 的原帖精简 g 示例在 1.11.11、1.11.13、2.0.4 都绘出绿色矩形，恢复条件是可以重现原截图的 DOM、样式及浏览器输入。[进度条报告](https://github.com/bubkoo/html-to-image/issues/470) [图形组报告](https://github.com/bubkoo/html-to-image/issues/524)
+
+#394 候选本地覆盖率 3,721 项、源码 3,601 项、构建及安装包检查通过。#687 的 84d7d64 与先前 b665393 的两轮远端源码检查均观察到 Firefox 外边距 iframe 回收断言失败，捕获组未回收。#394 与 #687 由新的主分支提交合并验收。整合后的 400 路径对照在三引擎分别从 246.7、212.5、190 ms 降到 177.6、143.5、101.5 ms，PNG 像素和 SVG 文本一致。颜色交替对照的耗时变化小于 3%。Firefox 仍需同次失败的原生持有链。[性能提交 CI](https://github.com/bubkoo/html-to-image/actions/runs/50872563157) [此前的 CI 重跑](https://github.com/bubkoo/html-to-image/actions/runs/50867913475/attempts/2)
+
 ## 2026-12-21 SVG 样式复制与正式包复验
 
 复验后开放 134 个 Issue、11 个 PR，6 条验收项继续按各自恢复条件跟踪。

@@ -68,6 +68,58 @@ test('legacy xlink:href uses an out-of-subtree symbol without changing the sourc
   expect(use.getAttribute('xlink:href')).toBe('#legacy-icon')
 })
 
+test('two local uses inherit their own currentColor from the page', async () => {
+  const sprite = attach(document.createElementNS(namespace, 'svg'))
+  sprite.style.display = 'none'
+  sprite.innerHTML =
+    '<symbol id="color-context-icon" viewBox="0 0 20 20" fill="none">' +
+    '<path stroke="currentColor" stroke-width="14" d="M2 10H18"/></symbol>'
+  const root = attach(document.createElement('div'))
+  root.style.cssText = 'display:flex;width:40px;height:20px'
+  root.innerHTML =
+    '<div style="color:red"><svg width="20" height="20">' +
+    '<use href="#color-context-icon"/></svg></div>' +
+    '<div style="color:yellow"><svg width="20" height="20">' +
+    '<use xlink:href="#color-context-icon"/></svg></div>'
+
+  const samples = (image: ImageData) =>
+    [10, 30].map((x) => {
+      const offset = 4 * (10 * image.width + x)
+      return Array.from(image.data.slice(offset, offset + 4))
+    })
+  expect(
+    samples(await toImageData(root, { skipFonts: true, pixelRatio: 1 })),
+  ).toEqual([
+    [255, 0, 0, 255],
+    [255, 255, 0, 255],
+  ])
+
+  const firstUse = root.querySelector('use')
+  expect(
+    samples(
+      await toImageData(root, {
+        skipFonts: true,
+        pixelRatio: 1,
+        onCloneNode(original, copy) {
+          if (original === firstUse) copy.style.color = 'blue'
+        },
+      }),
+    ),
+  ).toEqual([
+    [0, 0, 255, 255],
+    [255, 255, 0, 255],
+  ])
+
+  const stylesheet = attach(document.createElement('style'))
+  stylesheet.textContent = '#color-context-icon path { stroke: black; }'
+  expect(
+    samples(await toImageData(root, { skipFonts: true, pixelRatio: 1 })),
+  ).toEqual([
+    [0, 0, 0, 255],
+    [0, 0, 0, 255],
+  ])
+})
+
 test('an external SVG symbol is fetched through the resource resolver and made local', async () => {
   const reference = 'https://assets.example.test/icons.svg#icon'
   const requested: string[] = []

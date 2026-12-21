@@ -1116,22 +1116,26 @@
     "archiveBytes": 1000358
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T18:43:07+00:00",
+    "checkedAt": "2026-12-21T19:04:21+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 134,
+      "openIssues": 129,
       "openPullRequests": 11
     },
     "completedIssues": [
+      257,
       277,
+      323,
       334,
+      356,
       388,
       392,
       399,
       415,
+      433,
       457,
       458,
       475,
@@ -1139,6 +1143,7 @@
       516,
       527,
       529,
+      532,
       543,
       553,
       558,
@@ -1187,15 +1192,23 @@
       ],
       "scope": "docs/open-pr-triage.md#2026-12-21-svg-样式复制与正式包复验",
       "closedIssues": [
+        257,
         277,
+        323,
         334,
-        516
+        356,
+        433,
+        516,
+        532
       ],
       "closedPullRequests": [
         409,
         577
       ],
       "openRelatedIssues": [
+        394,
+        470,
+        524,
         571,
         687
       ]
@@ -1262,7 +1275,109 @@
       "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/50867913428",
       "authors": "https://github.com/bubkoo/html-to-image/actions/runs/50867913605",
       "contributors": "https://github.com/bubkoo/html-to-image/actions/runs/50867913598",
-      "metadataCommitProduced": false
+      "metadataCommitProduced": false,
+      "secondAttemptOutcome": "failure: same Firefox root-margin-lifetime assertion"
+    },
+    "symbolCurrentColor": {
+      "issue": 394,
+      "record": "docs/open-pr-triage.md#2026-12-21-同文档-svg-颜色与正式包复验",
+      "scope": "Out-of-subtree local SVG symbols with explicit currentColor paint and a readable cascade without stylesheet declarations for color, fill or stroke.",
+      "baseline": "2.0.4",
+      "engineOrder": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "nativeRedAndYellowCounts": [
+        [
+          3078,
+          3077
+        ],
+        [
+          3080,
+          3080
+        ],
+        [
+          3028,
+          3028
+        ]
+      ],
+      "baselineRedAndYellowCounts": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "candidateESMAndUMDRedAndYellowCounts": [
+        [
+          3078,
+          3078
+        ],
+        [
+          3080,
+          3080
+        ],
+        [
+          3059,
+          3059
+        ]
+      ],
+      "authorOverride": "An explicit black stroke renders black in the three tested engines.",
+      "localCoverageTestsPassed": 3721,
+      "localSourceTestsPassed": 3601,
+      "releaseStatus": "awaiting master CI and npm readback"
+    },
+    "perfSourceCI": {
+      "head": "84d7d649f1d58bee9fb529b1399a0c442bc082eb",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50872563157",
+      "sourceFailure": "Firefox root-margin-lifetime, nativeCollected true and capturedCollected false",
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/50872563435"
+    },
+    "combinedSVGPerformance": {
+      "publishedBaseline": "2.0.4",
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "matchingStyleMedianMilliseconds": [
+        [
+          246.7,
+          177.6
+        ],
+        [
+          212.5,
+          143.5
+        ],
+        [
+          190,
+          101.5
+        ]
+      ],
+      "alternatingStyleMedianMilliseconds": [
+        [
+          217.6,
+          223.6
+        ],
+        [
+          214.5,
+          212.5
+        ],
+        [
+          192.5,
+          192
+        ]
+      ],
+      "PNGChannelDifferences": 0,
+      "SVGTextEqual": true
     }
   },
   "remainingAcceptanceGates": [

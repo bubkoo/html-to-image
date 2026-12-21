@@ -24,7 +24,11 @@ import { getResourceLoader, resourceToDataURL } from './dataurl.js'
 import { rememberResponsiveImage } from './embed-images.js'
 import { getTask } from './task.js'
 import { freezeVideoRaster } from './webkit-video-raster.js'
-import { embedSVGReferences, getSVGReference } from './svg-references.js'
+import {
+  embedSVGReferences,
+  getSVGReference,
+  restoreSVGInstancePaint,
+} from './svg-references.js'
 import { cloneScrollState } from './clone-scroll.js'
 import { normalizeDocumentViewport } from './document-viewport.js'
 import { cloneFragmentedBlockSize } from './clone-fragments.js'
@@ -250,6 +254,11 @@ type SiblingPathStyles = {
   }
 }
 
+type SVGCloneStyles = {
+  pathStyles?: SiblingPathStyles
+  preserveInstancePaint?: boolean
+}
+
 async function cloneChildren<T extends HTMLElement>(
   nativeNode: T,
   clonedNode: T,
@@ -257,6 +266,7 @@ async function cloneChildren<T extends HTMLElement>(
   targetDocument: Document,
   resolveSymbols: boolean,
   rootLayout?: RootLayoutPlan,
+  preserveInstancePaint?: boolean,
 ): Promise<T> {
   let children: T[]
 
@@ -292,6 +302,10 @@ async function cloneChildren<T extends HTMLElement>(
     readDOMProperty(nativeNode, 'namespaceURI') === svgNamespace
       ? { parent: nativeNode, consecutiveMisses: 0 }
       : undefined
+  const svgStyles =
+    pathStyles || preserveInstancePaint
+      ? { pathStyles, preserveInstancePaint }
+      : undefined
   await children.reduce(
     (deferred, child) =>
       deferred
@@ -303,7 +317,7 @@ async function cloneChildren<T extends HTMLElement>(
             resolveSymbols,
             targetDocument,
             rootLayout,
-            pathStyles,
+            svgStyles,
           ),
         )
         .then((clonedChild: HTMLElement | null) => {
@@ -715,12 +729,13 @@ async function decorate<T extends HTMLElement>(
   options: Options,
   isRoot?: boolean,
   rootLayout?: RootLayoutPlan,
-  pathStyles?: SiblingPathStyles,
+  svgStyles?: SVGCloneStyles,
 ): Promise<T> {
   if (isInstanceOfElement(clonedNode, Element)) {
     const selected = options.stylePropertiesForNode
       ? options.stylePropertiesForNode(nativeNode)
       : options.includeStyleProperties
+    const pathStyles = svgStyles?.pathStyles
     const styledPath =
       selected == null && pathStyles
         ? cloneSiblingPathStyle(nativeNode, clonedNode, options, pathStyles)
@@ -732,6 +747,12 @@ async function decorate<T extends HTMLElement>(
     const sourceStyle =
       styledPath?.style ??
       cloneCSSStyle(nativeNode, clonedNode, options, selected, isRoot)
+    if (svgStyles?.preserveInstancePaint && selected == null) {
+      restoreSVGInstancePaint(
+        nativeNode as unknown as SVGElement,
+        clonedNode as unknown as SVGElement,
+      )
+    }
     const viewport = isRoot ? rootLayout?.documentViewport : undefined
     if (viewport) normalizeDocumentViewport(clonedNode, viewport)
     clonePseudoElements(nativeNode, clonedNode, selected, options)
@@ -862,14 +883,20 @@ export async function ensureSVGSymbols<T extends HTMLElement>(
   clone: T,
   options: Options,
 ) {
-  await embedSVGReferences(source, clone, options, (definition) =>
-    cloneNode(
-      definition as HTMLElement,
-      options,
-      true,
-      false,
-      readDOMProperty(clone, 'ownerDocument'),
-    ),
+  await embedSVGReferences(
+    source,
+    clone,
+    options,
+    (definition, preserveInstancePaint) =>
+      cloneNode(
+        definition as HTMLElement,
+        options,
+        true,
+        false,
+        readDOMProperty(clone, 'ownerDocument'),
+        undefined,
+        preserveInstancePaint ? { preserveInstancePaint } : undefined,
+      ),
   )
   return clone
 }
@@ -881,7 +908,7 @@ export async function cloneNode<T extends HTMLElement>(
   resolveSymbols = true,
   targetDocument?: Document,
   rootLayout?: RootLayoutPlan,
-  pathStyles?: SiblingPathStyles,
+  svgStyles?: SVGCloneStyles,
 ): Promise<T | null> {
   const task = getTask(options)
   task?.check()
@@ -933,10 +960,11 @@ export async function cloneNode<T extends HTMLElement>(
         copyDocument,
         resolveSymbols,
         rootLayout,
+        svgStyles?.preserveInstancePaint,
       )
     })
     .then((clonedNode) =>
-      decorate(node, clonedNode, options, isRoot, rootLayout, pathStyles),
+      decorate(node, clonedNode, options, isRoot, rootLayout, svgStyles),
     )
     .then((clonedNode) =>
       isRoot && resolveSymbols

@@ -147,7 +147,10 @@ export interface RelativePaintRules {
 }
 
 // Return only source-free property names and flags. Do not retain a CSSRule, document or source node.
-export function relativePaintRules(sheet?: CSSStyleSheet): RelativePaintRules {
+export function relativePaintRules(
+  sheet?: CSSStyleSheet,
+  paintProperties: readonly string[] = ['fill', 'stroke'],
+): RelativePaintRules {
   const result: RelativePaintRules = {
     normal: [],
     important: [],
@@ -175,8 +178,8 @@ export function relativePaintRules(sheet?: CSSStyleSheet): RelativePaintRules {
             result.transitions = true
           const properties =
             name === 'all'
-              ? ['fill', 'stroke']
-              : ['fill', 'stroke'].includes(name)
+              ? paintProperties
+              : paintProperties.includes(name)
                 ? [name]
                 : []
           properties.forEach((property) => {

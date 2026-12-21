@@ -27,6 +27,7 @@ import {
   type SVGStylePolicy,
 } from './svg-style-scope.js'
 import { detectStylesheetPaint } from './svg-stylesheet-paint.js'
+import { relativePaintRules } from './svg-relative-paint.js'
 import {
   detectDirectSVGPatternPaint,
   explicitSVGFill,
@@ -50,6 +51,25 @@ import {
 export const svgNamespace = 'http://www.w3.org/2000/svg'
 const xlinkNamespace = 'http://www.w3.org/1999/xlink'
 const xmlNamespace = 'http://www.w3.org/XML/1998/namespace'
+const instancePaintProperties = ['color', 'fill', 'stroke']
+
+export function restoreSVGInstancePaint(
+  original: SVGElement,
+  copy: SVGElement,
+) {
+  const source = readDOMProperty(original, 'style')
+  const target = readDOMProperty(copy, 'style')
+  const getValue = readDOMMethod(source, 'getPropertyValue')
+  const getPriority = readDOMMethod(source, 'getPropertyPriority')
+  const set = readDOMMethod(target, 'setProperty')
+  const remove = readDOMMethod(target, 'removeProperty')
+  // Keep presentation attributes and let each <use> supply inherited paint.
+  instancePaintProperties.forEach((name) => {
+    const value = getValue(name)
+    if (value) set(name, value, getPriority(name))
+    else remove(name)
+  })
+}
 
 export function getSVGReference(node: Element) {
   return (
@@ -111,7 +131,10 @@ interface SVGReferenceInput {
   source?: Element
   root?: Element
   options?: Options
-  cloneLocal?: (node: Element) => Promise<Element | null>
+  cloneLocal?: (
+    node: Element,
+    preserveInstancePaint?: boolean,
+  ) => Promise<Element | null>
 }
 interface SVGPaintInput {
   original?: Element
@@ -273,7 +296,7 @@ export async function embedSVGReferences(
   source: Element,
   root: Element,
   options: Options,
-  cloneLocal: (node: Element) => Promise<Element | null>,
+  cloneLocal: NonNullable<SVGReferenceInput['cloneLocal']>,
 ) {
   if (
     readDOMProperty(root, 'namespaceURI') !== svgNamespace &&
@@ -788,9 +811,62 @@ async function runSVGReferences(state: SVGReferenceState) {
     return qualified.every(Boolean)
   }
 
+  let hasInstancePaintRules: boolean | undefined
+  const canPreserveInstancePaint = (definition: Element, scope: Scope) => {
+    if (
+      scope.external ||
+      readDOMProperty(definition, 'localName') !== 'symbol' ||
+      state.scopeRoot(scope) !== readDOMProperty(definition, 'ownerDocument') ||
+      !state.pageStyles?.complete ||
+      readDOMMethod(definition, 'querySelector')(svgMotion) ||
+      readOptionalDOMMethod(definition, 'getAnimations')?.({ subtree: true })
+        .length
+    )
+      return false
+
+    const nodes = [
+      definition,
+      ...copyDOMCollection(readDOMMethod(definition, 'querySelectorAll')('*')),
+    ]
+    let usesCurrentColor = false
+    for (let index = 0; index < nodes.length; index += 1) {
+      const node = nodes[index]
+      if (readDOMProperty(node, 'namespaceURI') !== svgNamespace) return false
+      const get = readDOMMethod(
+        readDOMProperty(node as SVGElement, 'style'),
+        'getPropertyValue',
+      )
+      if (get('all')) return false
+      usesCurrentColor ||= ['fill', 'stroke'].some((name) => {
+        const paint = get(name) || readDOMMethod(node, 'getAttribute')(name)
+        return paint != null && /^currentcolor$/i.test(paint.trim())
+      })
+    }
+    if (!usesCurrentColor) return false
+
+    // A stylesheet declaration may resolve to the same color as currentColor.
+    // Keep the normal computed copy when the stylesheet could supply the paint.
+    if (hasInstancePaintRules === undefined) {
+      const css = state.pageStyles()
+      hasInstancePaintRules = false
+      if (css.trim()) {
+        try {
+          const sheet = new CSSStyleSheet()
+          readDOMMethod(sheet, 'replaceSync')(css)
+          const rules = relativePaintRules(sheet, instancePaintProperties)
+          hasInstancePaintRules = rules.unknown || rules.normal.length > 0
+        } catch {
+          hasInstancePaintRules = true
+        }
+      }
+    }
+    return !hasInstancePaintRules
+  }
+
   const copyDefinition = async (
     original: Element,
     scope: Scope,
+    fromUse: boolean,
   ): Promise<string | undefined> => {
     state.check()
     const previous = state.aliases.get(original)
@@ -824,7 +900,12 @@ async function runSVGReferences(state: SVGReferenceState) {
     state.aliases.set(original, id)
     const copy = scope.external
       ? readDocumentMethod(state.targetDocument!, 'importNode')(original, true)
-      : state.afterAwait(await (0, state.cloneLocal)(original))
+      : state.afterAwait(
+          await (0, state.cloneLocal)(
+            original,
+            fromUse && canPreserveInstancePaint(original, scope),
+          ),
+        )
     if (!copy) return undefined
     if (scope.styleHost && scope.stylePolicy) {
       state.afterAwait(
@@ -1157,7 +1238,9 @@ async function runSVGReferences(state: SVGReferenceState) {
     // Context-specific copies still share a reserved identity on a cyclic path.
     if (instance) state.activeUses.set(edgeKey, definition)
     try {
-      const alias = state.afterAwait(await copyDefinition(definition, owner))
+      const alias = state.afterAwait(
+        await copyDefinition(definition, owner, instance !== undefined),
+      )
       return alias ? localReference(alias, kind) : value
     } finally {
       if (instance) state.activeUses.delete(edgeKey)
