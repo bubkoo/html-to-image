@@ -167,20 +167,44 @@ jobs:
 
       - name: 🧾　Read back npm version and archive
         if: steps.mode.outputs.publish == 'true'
+        timeout-minutes: 16
         env:
+          ARCHIVE: ${{ steps.package.outputs.archive }}
           VERSION: ${{ steps.plan.outputs.version }}
+          PREVIOUS: ${{ steps.plan.outputs.previous }}
           INTEGRITY: ${{ steps.package.outputs.integrity }}
         run: |
-          for attempt in {1..6}; do
-            actual=$(npm view "html-to-image@$VERSION" dist.integrity --registry=https://registry.npmjs.org --prefer-online) || actual=
-            latest=$(npm view html-to-image dist-tags.latest --registry=https://registry.npmjs.org --prefer-online) || latest=
-            if [[ "$actual" == "$INTEGRITY" && "$latest" == "$VERSION" ]]; then
-              echo "npm latest serves the verified html-to-image@$VERSION archive." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+          # npm can accept a publish before the version appears in the registry.
+          registry=(--registry=https://registry.npmjs.org --prefer-online --fetch-retries=0 --fetch-timeout=5000)
+          tarball="https://registry.npmjs.org/html-to-image/-/html-to-image-$VERSION.tgz"
+          published_archive=$(mktemp)
+          trap 'rm -f "$published_archive"' EXIT
+          deadline=$((SECONDS + 900))
+          echo "Waiting for npm to serve html-to-image@$VERSION on latest."
+          while (( SECONDS < deadline )); do
+            actual=$(npm view "html-to-image@$VERSION" dist.integrity "${registry[@]}" 2>/dev/null) || actual=
+            if [[ -n "$actual" ]]; then
+              if [[ "$actual" != "$INTEGRITY" ]]; then
+                echo "::error::npm returned a different archive for html-to-image@$VERSION."
+                exit 1
+              fi
+              latest=$(npm view html-to-image dist-tags.latest "${registry[@]}" 2>/dev/null) || latest=
+              if [[ "$latest" == "$VERSION" ]] && curl --fail --silent --location --max-time 15 --output "$published_archive" "$tarball"; then
+                if ! cmp -s "$ARCHIVE" "$published_archive"; then
+                  echo "::error::npm returned different tarball bytes for html-to-image@$VERSION."
+                  exit 1
+                fi
+                echo "npm latest serves the verified html-to-image@$VERSION archive." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              if [[ -n "$latest" && "$latest" != "$PREVIOUS" && "$latest" != "$VERSION" ]]; then
+                echo "::error::npm latest moved to $latest while waiting for $VERSION."
+                exit 1
+              fi
             fi
-            sleep 5
+            sleep 10
           done
-          echo "::error::npm latest did not return the verified tarball."
+          echo "::error::npm latest did not serve the verified archive within 15 minutes."
           exit 1
 
       - name: 🎉　Setup GitHub Packages

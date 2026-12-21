@@ -239,7 +239,10 @@ V2 release, set the repository variable `V2_AUTO_PUBLISH` to `true` to publish
 subsequent 2.x versions automatically.
 
 Publication reads back the npm version and archive integrity and records the
-GitHub release on the tested commit. If npm accepts the archive and a later
-step fails, rerun while that commit is still at the head of `master`. An
+GitHub release on the tested commit. npm can accept the upload before the
+version is available, so the workflow waits up to 15 minutes for `latest` to
+point to the new version and for the tarball download to match the verified
+archive byte for byte. If npm accepts the archive and a later step
+fails, rerun while that commit is still at the head of `master`. An
 existing npm version can be reused when its archive matches the verified
 package and it is already on `latest`.
