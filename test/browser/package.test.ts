@@ -2049,6 +2049,9 @@ test.describe('Automatic image sizing at DPR2', () => {
                 'radial-layers-positioned',
                 'radial-no-repeat',
                 'radial-no-repeat-percent',
+                'radial-no-repeat-shifted',
+                'radial-no-repeat-half-css-shift',
+                'radial-no-repeat-unaligned-shift',
                 'translucent-backdrop-on-solid-root',
                 'translucent-radial-on-solid-root',
                 'pictures-on-solid-root',
@@ -2188,6 +2191,7 @@ test.describe('Automatic image sizing at DPR2', () => {
               'radial-layers-positioned',
               'radial-no-repeat',
               'radial-no-repeat-percent',
+              'radial-no-repeat-shifted',
               'translucent-backdrop-on-solid-root',
               'translucent-radial-on-solid-root',
               'transparent-top-group-opacity',
@@ -2216,7 +2220,7 @@ test.describe('Automatic image sizing at DPR2', () => {
           if (!readback || !fullReadback)
             expect(stack.ordinaryDifferences).toBe(0)
           expect(stack.draws, stackModes[index]).toEqual(draws)
-          if (readback) expect(stack.nativeDifferences).toBe(0)
+          if (readback) expect(stack.nativeDifferences, stackModes[index]).toBe(0)
           if (readback && fullReadback)
             expect(stack.fullNativeDifferences).toBe(0)
         })

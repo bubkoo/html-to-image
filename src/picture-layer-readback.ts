@@ -6,7 +6,14 @@ import { canReadbackPictureBitmap } from './snapshot-density.js'
 type Box = { x: number; y: number; width: number; height: number }
 type BitmapSize = { width: number; height: number }
 type Styles = (element: HTMLElement) => CSSStyleDeclaration
-type Backdrop = { index: number; bounds: Box; clipPath: string }
+type Offset = { x: number; y: number }
+type Backdrop = {
+  index: number
+  bounds: Box
+  clipPath: string
+  backgroundOffset?: Offset
+}
+type BackdropPhase = { aligned: boolean; backgroundOffset?: Offset }
 
 export interface PictureLayerWitness {
   index: number
@@ -29,6 +36,8 @@ const isBackdropBox = (value: string) =>
   ['', 'border-box', 'padding-box', 'content-box'].includes(value)
 const pixel = (value: string) =>
   /^-?\d+(?:\.\d+)?px$/.test(value) ? parseFloat(value) : NaN
+const localBackgroundPosition = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%)$/
+const noRepeat = ['no-repeat', 'no-repeat no-repeat']
 const transparent = (value: string) =>
   ['', 'transparent', 'rgba(0, 0, 0, 0)'].includes(value)
 const opaqueSRGB =
@@ -78,9 +87,42 @@ function isLocalRadialGradient(layer: string) {
     )
 }
 
+function nonRepeatingBackdropOffset(style: CSSStyleDeclaration, ratio: number) {
+  const layers = splitCssList(style.backgroundImage)
+  const positions = style.backgroundPosition.trim().split(/\s+/)
+  if (
+    layers.length !== 1 ||
+    !isLocalRadialGradient(layers[0]) ||
+    !noRepeat.includes(style.backgroundRepeat) ||
+    positions.length !== 2
+  )
+    return
+
+  // An auto-sized gradient fills its positioning box, so percentages
+  // contribute zero offset.
+  const deviceOffset = (value: string) => {
+    if (
+      zero(value) ||
+      (value.endsWith('%') && localBackgroundPosition.test(value))
+    )
+      return 0
+    // The clipped gradient also needs a whole CSS-pixel offset.
+    const cssPixels = pixel(value)
+    return Number.isSafeInteger(cssPixels) ? cssPixels * ratio : NaN
+  }
+  const [x, y] = positions.map(deviceOffset)
+  if (![x, y].every(Number.isSafeInteger) || (!x && !y)) return
+
+  const matchesAxis = (axis: string, offset: number) => {
+    const value = style.getPropertyValue('background-position-' + axis)
+    return !value || deviceOffset(value) === offset
+  }
+  if (matchesAxis('x', x) && matchesAxis('y', y)) return { x, y }
+}
+
 function stableRadialBackdrop(
   style: CSSStyleDeclaration,
-  allowEquivalentBoxes: boolean,
+  { aligned: allowEquivalentBoxes, backgroundOffset }: BackdropPhase,
 ) {
   const value = (name: string) => style.getPropertyValue(name)
   const positions = [
@@ -89,7 +131,6 @@ function stableRadialBackdrop(
     'background-position-y',
   ]
   const repeatedLayers = splitCssList(value('background-repeat'))
-  const noRepeat = ['no-repeat', 'no-repeat no-repeat']
   const repeatModes = ['', 'repeat', 'repeat repeat', ...noRepeat]
   const hasNonRepeatingLayer = repeatedLayers.some((layer) =>
     noRepeat.includes(layer),
@@ -122,8 +163,10 @@ function stableRadialBackdrop(
           .every(
             (axis) =>
               zero(axis) ||
-              (/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%)$/.test(axis) &&
-                (!hasNonRepeatingLayer || axis.endsWith('%'))),
+              (localBackgroundPosition.test(axis) &&
+                (!hasNonRepeatingLayer ||
+                  backgroundOffset !== undefined ||
+                  axis.endsWith('%'))),
           ),
       ),
     )
@@ -134,10 +177,10 @@ function stableBox(
   style: CSSStyleDeclaration,
   opacity = '1',
   clipPath = 'none',
-  backdropPhase?: 'aligned' | 'fractional',
+  backdropPhase?: BackdropPhase,
 ) {
   const value = (name: string) => style.getPropertyValue(name)
-  const allowEquivalentBoxes = backdropPhase === 'aligned'
+  const allowEquivalentBoxes = backdropPhase?.aligned === true
   return (
     ['block', 'flow-root'].includes(style.display) &&
     !value('all') &&
@@ -180,7 +223,7 @@ function stableBox(
     initial(value('-webkit-clip-path'), clipPath) &&
     ['', 'normal', '1'].includes(value('zoom')) &&
     (initial(value('background-image'), 'none') ||
-      (backdropPhase && stableRadialBackdrop(style, allowEquivalentBoxes))) &&
+      (backdropPhase && stableRadialBackdrop(style, backdropPhase))) &&
     [
       'filter',
       'backdrop-filter',
@@ -243,11 +286,13 @@ function positionedBox(
   const height = pixel(style.height) * ratio
   const origin = [x, y]
   const aligned = origin.every(Number.isInteger)
-  const phase = aligned ? 'aligned' : 'fractional'
+  const backgroundOffset =
+    isBackdrop && aligned ? nonRepeatingBackdropOffset(style, ratio) : undefined
+  const backdropPhase = isBackdrop ? { aligned, backgroundOffset } : undefined
   const value = (name: string) => style.getPropertyValue(name)
   if (
     style.position !== 'absolute' ||
-    !stableBox(style, opacity, clipPath, isBackdrop ? phase : undefined) ||
+    !stableBox(style, opacity, clipPath, backdropPhase) ||
     ![width, height].every(Number.isInteger) ||
     (!aligned &&
       (!allowFractionalOrigin ||
@@ -265,7 +310,7 @@ function positionedBox(
     !initial(value('block-size'), style.height)
   )
     return
-  return { x, y, width, height }
+  return { x, y, width, height, ...(backgroundOffset && { backgroundOffset }) }
 }
 
 function opaqueBackdropBox(bounds: Box, clipPath: string, ratio: number) {
@@ -409,13 +454,20 @@ function layerShape(
           : alpha !== '1')
       )
         return
-      const bounds = positionedBox(background, ratio, {
+      const positioned = positionedBox(background, ratio, {
         opacity: alpha,
         clipPath,
         allowFractionalOrigin: fractional,
         isBackdrop: true,
       })
-      if (bounds) return { index: behind, bounds, clipPath }
+      if (!positioned) return
+      const { backgroundOffset, ...bounds } = positioned
+      return {
+        index: behind,
+        bounds,
+        clipPath,
+        ...(backgroundOffset && { backgroundOffset }),
+      }
     }
     const lower = order.flatMap((_, layer) => (layer === index ? [] : [layer]))
     const rootBacked =
@@ -575,14 +627,18 @@ export function frozenPictureLayer(
     !layout ||
     layout.index !== witness.index ||
     layout.backdrops.length !== witness.backdrops.length ||
-    layout.backdrops.some(({ index, bounds, clipPath }, position) => {
-      const source = witness.backdrops[position]
-      return (
-        index !== source.index ||
-        clipPath !== source.clipPath ||
-        !sameBox(bounds, source.bounds)
-      )
-    }) ||
+    layout.backdrops.some(
+      ({ index, bounds, clipPath, backgroundOffset }, position) => {
+        const source = witness.backdrops[position]
+        return (
+          index !== source.index ||
+          clipPath !== source.clipPath ||
+          backgroundOffset?.x !== source.backgroundOffset?.x ||
+          backgroundOffset?.y !== source.backgroundOffset?.y ||
+          !sameBox(bounds, source.bounds)
+        )
+      },
+    ) ||
     layout.opacity !== witness.opacity ||
     !sameBox(layout.box, witness.box) ||
     !sameBox(layout.readbackBox, witness.readbackBox) ||

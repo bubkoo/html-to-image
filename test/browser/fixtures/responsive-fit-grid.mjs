@@ -505,6 +505,24 @@ export async function checkStackedPictureReadback(
       padding: '2px',
       boxSizing: 'border-box',
     },
+    'radial-no-repeat-shifted': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      backgroundPosition: '7px -4px',
+      backgroundRepeat: 'no-repeat',
+    },
+    'radial-no-repeat-half-css-shift': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      backgroundPosition: '7.5px -4px',
+      backgroundRepeat: 'no-repeat',
+    },
+    'radial-no-repeat-unaligned-shift': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      backgroundPosition: '7.25px -4px',
+      backgroundRepeat: 'no-repeat',
+    },
     'radial-no-repeat': {
       mode: 'transparent-top',
       backgroundImage: radialPictureBackdrop,

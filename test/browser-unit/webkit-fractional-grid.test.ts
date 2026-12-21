@@ -1175,6 +1175,50 @@ test('local radial gradients preserve an otherwise opaque picture backdrop', asy
   }
 })
 
+test('shifted non-repeating radial backdrops need matching device pixel offsets', async () => {
+  const { createStackedPictureScene, radialPictureBackdrop } = await import(
+    /* @vite-ignore */ responsiveFixtureURL
+  )
+  const { root, backdrop, dispose } =
+    await createStackedPictureScene('transparent-top')
+  try {
+    backdrop.style.backgroundImage = radialPictureBackdrop
+    backdrop.style.backgroundRepeat = 'no-repeat'
+    backdrop.style.backgroundPosition = '7px -4px'
+    const observe = () =>
+      observePictureLayer(root, root.getBoundingClientRect(), 2)
+    const witness = observe()
+    const box = { x: 24, y: 20, width: 140, height: 120 }
+    expect(witness?.readbackBox).toEqual(box)
+
+    const { frozen } = freezeStack(root)
+    const frozenBackdrop = frozen.children[1] as HTMLElement
+    const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness!)
+    expect(selected()).toEqual(box)
+
+    frozenBackdrop.style.backgroundRepeat = 'repeat'
+    expect(selected()).toBeUndefined()
+    frozenBackdrop.style.backgroundRepeat = 'no-repeat'
+    frozenBackdrop.style.backgroundPosition = '8px -4px'
+    expect(selected()).toBeUndefined()
+
+    ;['7.5px -4px', '7.25px -4px'].forEach((position) => {
+      backdrop.style.backgroundPosition = position
+      frozenBackdrop.style.backgroundPosition = position
+      expect(observe(), position).toBeUndefined()
+      expect(selected(), position).toBeUndefined()
+    })
+
+    backdrop.style.backgroundPosition = '50% -4px'
+    frozenBackdrop.style.backgroundPosition = '0px -4px'
+    const sameOffset = observe()
+    expect(sameOffset?.readbackBox).toEqual(box)
+    expect(frozenPictureLayer(frozen, 178, 88, 2, sameOffset!)).toEqual(box)
+  } finally {
+    dispose()
+  }
+})
+
 test('local picture backdrops can use the opaque root below the stack', async () => {
   const { createStackedPictureScene } = await import(
     /* @vite-ignore */ responsiveFixtureURL
