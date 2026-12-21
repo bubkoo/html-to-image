@@ -42,6 +42,8 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#355](https://github.com/bubkoo/html-to-image/issues/355) 的下载进度可通过现有的 `resources.resolve` 读取。README 示例使用 2.0.5 ESM／UMD 在三引擎通过 18 项真实 HTTP 分段对照。有可用长度时报告 6,210／12,420 和 12,420／12,420 字节。分块传输与 gzip 响应显示已收字节数，三种输出均与原图逐通道一致。待 README 合入后关闭。
 
+[#538](https://github.com/bubkoo/html-to-image/issues/538) 已恢复原 CodePen。2.0.5 的 Firefox 原生间距为 40px，三个取整后的 offset 值算出 41px，导致导出丢失该间距。修复 `b346130` 后三引擎 ESM／UMD 的 PNG、SVG、JPEG 和 Canvas 都与原生文字行位置一致。JPEG 使用白底对照，显式高度控制通过。Firefox 的导出为 524×80，原生截图为 524×81。待正式包复验。[原预览](https://cdpn.io/chahu/fullpage/OJzrQYQ)
+
 [#314](https://github.com/bubkoo/html-to-image/issues/314) 的坏图片在 1.11.11 抛出浏览器错误事件，2.0.5 的直接异常只有通用信息。修复 `3b23cf2` 使异常带上资源诊断，覆盖 HTTP 404、网络失败和无法解码的图片。三引擎 ESM／UMD 的 24 项对照通过，使用占位图时仍可输出 80×40。待正式包复验。
 
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
@@ -136,7 +138,7 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 #460 的普通固定定位根节点在旧版和 2.0.4 均返回透明 PNG。候选将左右或上下视口偏移纳入已有的根节点坐标归零，原来的固定定位框与克隆回调写入的偏移均有对照。三引擎的 ESM／UMD 从透明恢复为预期的 70×40 色块，510 项布局测试通过，正式包待验。[固定根节点报告](https://github.com/bubkoo/html-to-image/issues/460)
 
-#439 和 #538 的原 CodePen 当前返回 HTTP 403。恢复时需能打开原示例，或取得变量字体与设置、嵌套块和边距规则的原始输入。[字体报告](https://github.com/bubkoo/html-to-image/issues/439) [嵌套边距报告](https://github.com/bubkoo/html-to-image/issues/538)
+#439 和 #538 的 CodePen 编辑器在当轮返回 HTTP 403。后续已通过公开预览恢复原字体示例和嵌套边距例，复验见上方记录。[字体报告](https://github.com/bubkoo/html-to-image/issues/439) [嵌套边距报告](https://github.com/bubkoo/html-to-image/issues/538)
 
 371f379 常规 CI 的 Firefox SVG 文档回收阶段出现两条失败。无字体用例的捕获组未回收，有字体用例的原生对照未回收。同提交的观测任务通过，覆盖率和源码阶段各收到 12 条匹配的收集回执，未复现这两条失败。首轮常规 CI 的构建包阶段通过。第二轮源码检查复现外边距 iframe 回收问题，原生对照已回收，捕获组仍存活。Mac Firefox 在隔离进程生成了两组循环收集器记录，外边距测试在这次观测通过，仍需关联 Linux 原断言失败同次的原生持有路径。[常规 CI](https://github.com/bubkoo/html-to-image/actions/runs/50876442472) [诊断任务](https://github.com/bubkoo/html-to-image/actions/runs/50878844961) [Firefox 循环收集器日志](https://firefox-source-docs.mozilla.org/performance/memory/leaked_until_shutdown.html)
 

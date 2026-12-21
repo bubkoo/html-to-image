@@ -2131,6 +2131,26 @@
       "reportedIndeterminateForChunkedAndGzip": true,
       "differentRasterChannels": 0
     },
+    "fractionalNestedBlockMargin": {
+      "issue": 538,
+      "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",
+      "legacyVersion": "1.9.0",
+      "publishedBaseline": "2.0.5",
+      "sourceCommit": "b34613076dfcf4ed20cbd484f809a75f04e4725e",
+      "firefoxNativeGapPx": 40,
+      "firefoxIntegerOffsetGapPx": 41,
+      "firefoxSecondLineStartBeforeAfter": [23, 63],
+      "firefoxNativeSecondLineStart": 63,
+      "firefoxImageHeightAndNativeScreenshotHeight": [80, 81],
+      "browserAndPackageCombinations": 6,
+      "outputsWithNativeLinePositions": ["png", "svg", "jpeg-white-background", "canvas"],
+      "focusedSourceTestsPassed": 93,
+      "builtPackageRegressionTestsPassed": 6,
+      "fullLocalCoverageTestsPassed": 3780,
+      "fullLocalSourceTestsPassed": 3658,
+      "fullLocalSourceFailure": "Existing Firefox root-margin-cascade GC assertion. Native control collected, captured document not collected. An isolated run passed.",
+      "resumeWhen": "Replay the original preview with the published package after the exact master CI and automatic release pass."
+    },
     "originalParagraphLayout": {
       "openIssue": 378,
       "fixtures": ["BaORKBy", "ZEMKWmj", "QWVvNzO"],
