@@ -135,9 +135,12 @@ function observedEndMargin(
       if (!Number.isInteger(followingMargin)) return false
       const collapsed = includeMargin(adjoining, followingMargin)
       const gap = collapsed.positive + collapsed.negative
+      const measuredGap = metric(following, 'offsetTop') - bottom
+      // Each offset is rounded separately. Two rounded tops and a rounded
+      // height can move an integer gap by one CSS pixel at fractional origins.
       if (
         metric(following, 'offsetParent') !== offsetParent ||
-        metric(following, 'offsetTop') - bottom !== gap
+        Math.abs(measuredGap - gap) > 1
       )
         return false
       // A fixed height at any level can leave only the margins outside that
