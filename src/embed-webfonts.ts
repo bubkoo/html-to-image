@@ -362,12 +362,21 @@ async function collectFontRules(
   const sheets = new Map<CSSStyleSheet, string>()
   const addSheet = (sheet: CSSStyleSheet) =>
     sheets.set(sheet, readDocumentProperty(ownerDocument, 'baseURI'))
-  copyDOMCollection(readDocumentProperty(ownerDocument, 'styleSheets')).forEach(
-    addSheet,
-  )
-  copyDOMCollection(
-    readDocumentProperty(ownerDocument, 'adoptedStyleSheets') || [],
-  ).forEach(addSheet)
+  const collections = ['styleSheets', 'adoptedStyleSheets'] as const
+  collections.forEach((property) => {
+    try {
+      const collection = readDocumentProperty(ownerDocument, property)
+      if (collection) copyDOMCollection(collection).forEach(addSheet)
+    } catch (error) {
+      loader.reportFailure(
+        readDocumentProperty(ownerDocument, 'baseURI'),
+        'stylesheet',
+        error,
+        'omit',
+        { prefix: `Unable to read document.${property}: ` },
+      )
+    }
+  })
   // Shadow roots are flattened by the cloner; their rules belong to this document.
   const collectShadowSheets = (element: Element) => {
     const shadow = readDOMProperty(element, 'shadowRoot')

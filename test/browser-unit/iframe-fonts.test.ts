@@ -172,3 +172,75 @@ test('captures a nested iframe shadow font without using its adopted stylesheet 
     sourceUnchanged: true,
   })
 })
+
+test.each(['missing', 'throws'] as const)(
+  'captures with an unavailable document stylesheet collection: %s',
+  async (mode) => {
+    const frame = document.createElement('iframe')
+    frame.srcdoc =
+      '<div id="capture" style="width:20px;height:20px;background:green;color:green;font:20px/20px FrameMetrics">A</div>'
+    const loaded = new Promise<void>((resolve) => {
+      frame.onload = () => resolve()
+    })
+    const renderer = api.createRenderer({ pixelRatio: 1 })
+    document.body.append(frame)
+    try {
+      await loaded
+      const owner = frame.contentDocument!
+      const view = frame.contentWindow as Window & typeof globalThis
+      const adopted = new view.CSSStyleSheet()
+      const fontURL = new URL(
+        '/test/browser/fixtures/font-metrics.ttf',
+        location.href,
+      )
+      adopted.replaceSync(
+        `@font-face{font-family:FrameMetrics;src:url("${fontURL}")}`,
+      )
+      owner.adoptedStyleSheets = [adopted]
+      await owner.fonts.load('20px FrameMetrics')
+      Object.defineProperty(owner, 'styleSheets', {
+        configurable: true,
+        get() {
+          if (mode === 'throws')
+            throw new ReferenceError('__spreadArray is not defined')
+          return undefined
+        },
+      })
+
+      const target = owner.getElementById('capture')!
+      const before = target.outerHTML
+      const capture = await renderer.capture(target)
+      try {
+        expect(decodeURIComponent(await capture.toSvg())).toContain(
+          'data:font/ttf;base64,',
+        )
+        const canvas = await capture.toCanvas()
+        expect([canvas.width, canvas.height]).toEqual([20, 20])
+        expect(
+          Array.from(canvas.getContext('2d')!.getImageData(19, 19, 1, 1).data),
+        ).toEqual([0, 128, 0, 255])
+        expect(capture.diagnostics).toEqual(
+          mode === 'missing'
+            ? []
+            : [
+                expect.objectContaining({
+                  code: 'resource-error',
+                  kind: 'stylesheet',
+                  reason: 'unavailable',
+                  fallback: 'omit',
+                  message: expect.stringContaining(
+                    '__spreadArray is not defined',
+                  ),
+                }),
+              ],
+        )
+        expect(target.outerHTML).toBe(before)
+      } finally {
+        capture.dispose()
+      }
+    } finally {
+      renderer.dispose()
+      frame.remove()
+    }
+  },
+)
