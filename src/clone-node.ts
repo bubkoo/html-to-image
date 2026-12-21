@@ -40,6 +40,7 @@ import {
 } from './root-layout.js'
 import { rememberFixedHookBaseline } from './root-fixed-origin.js'
 import { getStyleParent } from './style-parent.js'
+import { restoreLegacyTextStroke } from './text-stroke.js'
 import { bindContentVisibility } from './content-visibility.js'
 import {
   prepareInlineStylePriority,
@@ -356,6 +357,7 @@ function cloneCSSStyle<T extends HTMLElement>(
 
   const sourceStyle = prepared?.style ?? computedStyle(nativeNode)
   const declarations = prepared?.declarations
+  const task = getTask(options)
   const priority = prepareInlineStylePriority(
     Reflect.apply(Element.prototype.getAttribute, nativeNode, ['style']),
     readDOMProperty(clonedNode, 'ownerDocument'),
@@ -383,7 +385,6 @@ function cloneCSSStyle<T extends HTMLElement>(
         )
     } else {
       let inheritedStyle: CSSStyleDeclaration | undefined
-      const task = getTask(options)
       const parent = isRoot ? null : getStyleParent(nativeNode)
       const getValue = readDOMMethod(sourceStyle, 'getPropertyValue')
       const getPriority = readDOMMethod(sourceStyle, 'getPropertyPriority')
@@ -439,6 +440,8 @@ function cloneCSSStyle<T extends HTMLElement>(
   } finally {
     if (priority) clearInlineStylePriority(priority)
   }
+  if (task && (selected == null || task.textStroke.ancestors.has(nativeNode)))
+    restoreLegacyTextStroke(nativeNode, targetStyle, task.textStroke)
   cloneFragmentedBlockSize(
     nativeNode,
     clonedNode,

@@ -44,6 +44,10 @@ export function copyOptions(
 
 export class CaptureTask {
   readonly cssAnimations = new CSSAnimationSnapshots()
+  readonly textStroke = {
+    rules: new WeakMap<Node, boolean>(),
+    ancestors: new WeakSet<Element>(),
+  }
 
   getSVGTransform() {
     if (!this.cssAnimations.eligible) {
