@@ -191,6 +191,10 @@ Resolvers own their fetch options, status checks and cancellation. Global
 `fetchRequestInit` applies to the normal fetch path. Servers must permit the
 chosen CORS and credential policy; `include` is not a general Safari fix.
 
+Use `skipFonts: true` when fallback fonts are acceptable. To omit a specific
+unreadable stylesheet, match its URL and `kind: 'stylesheet'` in
+`resources.resolve`, then return an empty `text/css` Blob.
+
 Cloning large trees yields to browser tasks after roughly 16 ms of work so the
 page can respond during capture. Set `cloneTimeSliceMs` to another non-negative
 number to adjust this interval, or `0` to disable yielding. Keep the source
@@ -630,6 +634,7 @@ This library uses a feature of SVG that allows having arbitrary HTML content ins
 ## Things to watch out for
 
 - If the DOM node you want to render includes a `<canvas>` element with something drawn on it, it should be handled fine, unless the canvas is [tainted](https://developer.mozilla.org/en-US/docs/Web/HTML/CORS_enabled_image) - in this case rendering will rather not succeed.
+- To capture a WebGL canvas after presenting a frame, set `preserveDrawingBuffer: true` when creating the context. With xterm.js and `@xterm/addon-webgl` 0.19.0, load the addon with `new WebglAddon(true)`. [WebGL drawing buffer behavior](https://www.khronos.org/files/webgl20-reference-guide.pdf#page=1)
 - Rendering will failed on huge DOM due to the dataURI [limit varies](https://stackoverflow.com/questions/695151/data-protocol-url-size-limitations/41755526#41755526).
 
 ## Contributing

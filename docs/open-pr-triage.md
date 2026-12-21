@@ -1,8 +1,22 @@
 # 开放 PR 处理台账
 
+## 2026-12-21 V2.0.5 发布与验收
+
+GitHub 回读剩 87 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 的 CI 和 CodeQL 通过，三引擎构建包测试通过 1,324 项。自动发布完成，npm `latest` 的 2.0.5 tarball 与 CI 产物逐字节一致，GitHub 标签指向同一提交。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50894746417) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50899002967) · [v2.0.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5)
+
+| 已关闭 | 正式包验收 |
+| --- | --- |
+| #394、#440 | 2.0.5 的 ESM／UMD 在三引擎恢复了原帖的 SVG 颜色。显式黑色描边仍生效。同页引用用例在 Chromium、Firefox 与原生逐通道一致，WebKit 有 1,148 个通道差异。 |
+| #417、#450 | 2.0.5 三引擎均无错误资源请求，原图案和渐变可见。WebKit 独立会话中两种格式的图案序列化完全一致，取样最大通道差为 2。原渐变取样最大通道差为 1。 |
+| #460 | 2.0.5 的 ESM／UMD 在三引擎均恢复 fixed 根的左上和右下定位导出，两种输出均为 70×40 的原色块。 |
+| #528 | WebKit 描边用例由 2.0.4 的 0 个恢复到 2.0.5 的 1,519 个描边像素，原生有 1,537 个，显式透明对照仍为 0。Chromium 和 Firefox 的输出相符。 |
+| #539 | 对 `overflow: hidden` 容器设置中段和底部滚动。1.11.13 两种位置均导出顶部内容，2.0.4 的 ESM／UMD 与三引擎的原生截图逐通道一致。 |
+
+[PR #498](https://github.com/bubkoo/html-to-image/pull/498) 已关闭。原补丁在 WebKit 对冻结选项报错，两个并发调用共用了重绘计数。2.0.4 的 ESM／UMD 在三引擎均通过默认单次、独立三次解码和真实字体对照。iOS 空白报告 [#556](https://github.com/bubkoo/html-to-image/issues/556) 和 [#569](https://github.com/bubkoo/html-to-image/issues/569) 仍开放，待原应用资源和可运行复现。
+
 ## 2026-12-21 资源去重与正式包复验
 
-本批新增关闭 22 个 Issue 和一个旧 PR。GitHub 回读剩 101 个 Issue、10 个 PR，6 条验收项继续按恢复条件跟踪。
+上一批关闭 29 个 Issue 和两个旧 PR。
 
 | 已关闭 | 验收 |
 | --- | --- |
@@ -15,10 +29,25 @@
 | #426、#497 | 5 项视觉比较辅助测试通过，1000 像素中的 20 像素错误会被拒绝。原饼图的三个文字标签在 1.11.13 缺失或裁切，2.0.4 ESM／UMD 在三引擎恢复。Firefox 整图与原生一致，Chromium 和 WebKit 有剩余像素差。 |
 | #506、#534 | 从 Vue Flow 原示例的截图按钮导出 720×440 PNG，1.11.13 的多余黑色区域在 2.0.4 中消除。远程 @import 样式表中的字体在 2.0.4 ESM／UMD 均嵌入独立 SVG 并改变 PNG 字形。 |
 | #333 | 本地构建通过绝对路径 pnpm link 安装到独立消费项目。浏览器打包解析到本地 ESM，指南已记录构建、链接与 tarball 验收。 |
+| #502 | 在 Chrome 159 的原生同窗口标签页中复验原 5 秒触发。后台期间动画帧暂停，1.11.13 切回前台才出图，2.0.4 ESM／UMD 在后台即生成正确的 50×50 PNG。 |
+| #309、#299 | npm 2.0.4 的 113 份源码映射全部可解析。Xterm.js 6.0.0 的 WebGL 缓冲区保留开关在三引擎复验，开启后 ESM／UMD 的绿色字形像素数与原生一致。 |
+| #402 | 用原附件的内联位图复验。WebKit 27.2 用 1.11.5 导出为空白，2.0.4 恢复了原图的 11,568 个深色像素。 |
+| #301、#362 | 在独立跨域服务复现 cssRules 拒绝。正式包能继续导出，并报告样式表的网络错误及省略回退。skipFonts 和按 URL 省略单份样式表均在三引擎保留了裁切和像素，也没有触发样式表抓取的跨域错误。 |
+| #544 | Chromium 维护者已在原帖关联同一个 Chrome 138 大 DOM 卡顿。此重复项已关闭，原报告 #542 继续跟踪。 |
 
 [#430](https://github.com/bubkoo/html-to-image/pull/430) 已关闭。2.0.4 ESM／UMD 的四个相同无后缀图片在每次捕获中只发起一次库请求，第二次捕获绘出了更新后的响应。全局永久保留旧 Promise 会使后续捕获取得上一次响应。仍保留 [#429](https://github.com/bubkoo/html-to-image/issues/429)，若重复请求来自并发的多次独立捕获，需要原始请求记录和共享取消与缓存的预期。
 
+[PR #442](https://github.com/bubkoo/html-to-image/pull/442) 已关闭。2.0.4 的 URL／kind 资源解析器支持在同一次导出中对私有图片发送凭据、对公共资源省略凭据，ESM／UMD 在 Chromium、Firefox 和 WebKit 上均验得私有图、公用图和实际字形。原 iOS 应用里的偶发白图继续由 [#361](https://github.com/bubkoo/html-to-image/issues/361) 跟踪，恢复时需要原始资源、响应和复现步骤。
+
 [#432](https://github.com/bubkoo/html-to-image/issues/432) 的原 data SVG 虚线边框在当前三引擎中首次和重复导出均可见。待取得原应用中首次导出时的资源就绪状态或可稳定复现的旧版本组合。
+
+[#531](https://github.com/bubkoo/html-to-image/issues/531) 同一 Xterm.js 用例已验证。待 README 的 WebGL 使用说明合入后关闭。
+
+[#519](https://github.com/bubkoo/html-to-image/issues/519) 的 Markmap 简化图在旧版和 2.0.4 中均可导出标签。仍需原始 SVG、CSS 主题和输出设置。
+
+[#481](https://github.com/bubkoo/html-to-image/issues/481) 按原 CSS 复现了三引擎的根背景差异。透明 HTML 根会把 body 背景绘制到文档画布，2.0.4 的 body 导出则对背景应用了 body 的 0.5 透明度。对齐根盒时，独立背景层原型在 Chromium 和 Firefox 上逐通道一致，WebKit 仍有缩放差异。恢复条件包括 WebKit 的背景取样对照，以及 body 外边距、定位和显式 HTML 背景的回归验收。
+
+[#542](https://github.com/bubkoo/html-to-image/issues/542) 用 Chromium 和 240 个元素、240 个继承自定义属性复验，1.11.11 写入 57,840 条变量声明，2.0.4 写入 240 条，生成的 JPEG 均为 400×552。保留原 Chrome 大页面卡顿，待取得原页面规模、CSS 和性能记录。
 
 [#520](https://github.com/bubkoo/html-to-image/issues/520) 的灰色 foreignObject 在简化用例中可由旧版和 V2 导出。恢复时需原 HTML、SVG 及嵌套样式。
 
@@ -32,7 +61,7 @@
 
 [#440](https://github.com/bubkoo/html-to-image/issues/440) 的同页 SVG 圆形保留三个独立的颜色上下文。Chromium 和 Firefox 的候选构建包与原生截图逐通道一致。WebKit 恢复了正确颜色与红色描边，仍有 1,148 个通道差异。
 
-[#528](https://github.com/bubkoo/html-to-image/issues/528) 的 WebKit 文字描边由克隆写入默认透明 stroke-color 覆盖。候选保留默认状态及其继承链，ESM／UMD 均从 0 恢复到 1,519 个描边像素，显式透明描边仍透明。Chromium、Firefox 的对照像素数保持一致。完整本地覆盖率 3,737 项，源码 3,616 项均通过。两个 Issue 待正式包复验。
+[#528](https://github.com/bubkoo/html-to-image/issues/528) 的 WebKit 文字描边由克隆写入默认透明 stroke-color 覆盖。候选保留默认状态及其继承链，ESM／UMD 均从 0 恢复到 1,519 个描边像素，显式透明描边仍透明。Chromium、Firefox 的对照像素数保持一致。完整本地覆盖率 3,737 项，源码 3,616 项均通过。
 
 [Vue Flow 原示例源码](https://github.com/bcakmakoglu/vue-flow/blob/67b652e159b7866eb2edb75d1324614ff7ca5702/examples/vite/src/Screenshot/ScreenshotExample.vue) · [WebKit 文字描边选择逻辑](https://chromium.googlesource.com/external/github.com/WebKit/webkit/+/f6a1d35c9ae3555b89ba2d3677b7366efedefcf1/Source/WebCore/style/computed/StyleComputedStyle.cpp)
 

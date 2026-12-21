@@ -1107,24 +1107,24 @@
     }
   },
   "currentAcceptanceRelease": {
-    "version": "2.0.2",
-    "headSha": "734906d4460619cabf5ee2a385199628c1ce9656",
-    "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50824736342/attempts/2",
-    "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50824736247",
-    "autoPublishRun": "https://github.com/bubkoo/html-to-image/actions/runs/50834384485",
+    "version": "2.0.5",
+    "headSha": "f381da7804736d68768a8726701b52e5280f6c6f",
+    "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50894746417",
+    "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50894744690",
+    "autoPublishRun": "https://github.com/bubkoo/html-to-image/actions/runs/50899002967",
     "npmLatestVerified": true,
     "npmTarballMatchesReleaseArtifact": true,
-    "archiveBytes": 1000358
+    "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T20:42:12+00:00",
+    "checkedAt": "2026-12-21T21:21:11+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 101,
-      "openPullRequests": 10
+      "openIssues": 87,
+      "openPullRequests": 8
     },
     "completedIssues": [
       257,
@@ -1132,8 +1132,11 @@
       277,
       281,
       289,
+      299,
+      301,
       303,
       304,
+      309,
       313,
       323,
       324,
@@ -1142,35 +1145,45 @@
       336,
       353,
       356,
+      362,
       363,
       386,
       388,
       392,
+      394,
       399,
+      402,
       415,
       416,
+      417,
       425,
       426,
       428,
       431,
       433,
       435,
+      440,
+      450,
       455,
       457,
       458,
+      460,
       469,
       475,
       497,
+      502,
       503,
       506,
       508,
       515,
       516,
       527,
+      528,
       529,
       532,
       534,
       535,
+      539,
       543,
       548,
       553,
@@ -1182,14 +1195,24 @@
       686
     ],
     "unrelatedIssueClosed": 557,
+    "duplicateIssuesClosed": [
+      {
+        "issue": 544,
+        "trackedBy": 542,
+        "stateReason": "NOT_PLANNED",
+        "closedAt": "2026-12-21T20:58:01Z"
+      }
+    ],
     "closedSupersededPullRequests": [
       393,
       400,
       401,
       409,
       430,
+      442,
       443,
       482,
+      498,
       499,
       511,
       533,
@@ -1204,14 +1227,24 @@
       "sha": "8b441742ea7dd2f3f38e884a99b80123360d953f"
     },
     "publishedRelease": {
-      "version": "2.0.4",
-      "testedSha": "3b16ac415c7069dadf6281347ea887fcfc104618",
-      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50858507810",
-      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50858507897",
-      "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50863096039",
+      "version": "2.0.5",
+      "testedSha": "f381da7804736d68768a8726701b52e5280f6c6f",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50894746417",
+      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50894744690",
+      "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50899002967",
+      "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5",
       "packageTestsPassed": 1324,
       "npmLatestAndTarballVerified": true,
-      "archiveBytes": 1000841
+      "archiveBytes": 1021897,
+      "archiveIntegrity": "sha512-dmGY9lAZ/slaQwoJjFbbMTpxyI5dQC/GqTWtcXnlbKC6XJpv+dXu2pPmi+uKzj3Ssm9R4is8ZCUrVFa9oGXjjg==",
+      "recheckedAndClosedIssues": [
+        394,
+        417,
+        440,
+        450,
+        460,
+        528
+      ]
     },
     "additionalPackageChecks": {
       "version": "2.0.4",
@@ -1374,7 +1407,7 @@
       "authorOverride": "An explicit black stroke renders black in the three tested engines.",
       "localCoverageTestsPassed": 3721,
       "localSourceTestsPassed": 3601,
-      "releaseStatus": "awaiting master CI and npm readback"
+      "releaseStatus": "2.0.5 npm ESM and UMD verified in all three engines"
     },
     "perfSourceCI": {
       "head": "84d7d649f1d58bee9fb529b1399a0c442bc082eb",
@@ -1467,7 +1500,13 @@
       "candidateGradientSampleMaxChannelDelta": 1,
       "localCoverageTestsPassed": 3725,
       "localSourceTestsPassed": 3604,
-      "releaseStatus": "awaiting master CI and npm readback"
+      "releaseStatus": "2.0.5 npm ESM and UMD verified in all three engines",
+      "repeatedWebkitPatternComparison": {
+        "nativeAndExportDarkPixels": 108,
+        "maximumChannelDelta": 2,
+        "esmAndUmdSvgMatch": true,
+        "repeatedCaptureChannelDifferences": 0
+      }
     },
     "currentFirefoxCI": {
       "sha": "371f379f635340f11595d1a23d953b52bf61cf40",
@@ -1552,7 +1591,7 @@
         "explicit clone offset"
       ],
       "localLayoutTestsPassed": 510,
-      "releaseStatus": "awaiting master CI and npm readback",
+      "releaseStatus": "2.0.5 npm ESM and UMD verified in all three engines",
       "combinedLocalChecks": {
         "coveragePassed": 3731,
         "sourcePassed": 3610,
@@ -1571,10 +1610,15 @@
         262,
         281,
         289,
+        299,
+        301,
         303,
         304,
+        309,
         313,
         353,
+        362,
+        402,
         425,
         426,
         431,
@@ -1582,16 +1626,20 @@
         455,
         469,
         497,
+        502,
         506,
         508,
         515,
         534,
         535,
+        539,
         548,
         686
       ],
       "closedWithoutMerge": [
-        430
+        430,
+        442,
+        498
       ],
       "resourceRecheck": {
         "sameURLNodes": 4,
@@ -1667,6 +1715,139 @@
           5886,
           5980
         ]
+      },
+      "nativeBackgroundTab": {
+        "closedIssue": 502,
+        "browser": "Chrome 159.0.8154.108",
+        "sameWindow": true,
+        "animationFrameRanWhileHidden": false,
+        "legacy": "1.11.13 completed after reactivation",
+        "published": "2.0.4 ESM and UMD completed while hidden",
+        "dimensions": [
+          50,
+          50
+        ],
+        "cornerRGBA": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      "webgl": {
+        "closedIssue": 299,
+        "relatedOpenIssue": 531,
+        "terminal": "@xterm/xterm@6.0.0",
+        "webglAddon": "@xterm/addon-webgl@0.19.0",
+        "nativeGlyphPixels": [
+          633,
+          698,
+          702
+        ],
+        "exportWhileBufferCleared": [
+          0,
+          0,
+          0
+        ],
+        "exportAfterPreservingBuffer": [
+          633,
+          698,
+          702
+        ]
+      },
+      "blockedCSS": {
+        "closedIssues": [
+          301,
+          362
+        ],
+        "browserException": "SecurityError",
+        "defaultFallback": "omit",
+        "verifiedPolicies": [
+          "skipFonts",
+          "empty text/css response for one stylesheet"
+        ],
+        "engines": [
+          "Chromium",
+          "Firefox",
+          "WebKit"
+        ]
+      },
+      "webKitAttachment": {
+        "closedIssue": 402,
+        "browser": "WebKit 27.2",
+        "legacyDarkPixels": 0,
+        "publishedDarkPixels": 11568,
+        "nativeDarkPixels": 11568
+      },
+      "bodyCanvasBackground": {
+        "openIssue": 481,
+        "source": "Reported CSS with a generated JPEG test image.",
+        "engines": [
+          "Chromium",
+          "Firefox",
+          "WebKit"
+        ],
+        "nativePropagatedBackgroundAlpha": 255,
+        "publishedBodyBackgroundAlpha": 128,
+        "independentLayerPrototypeChannelDeltasOverTwoInAlignedFixture": [
+          0,
+          0,
+          12693
+        ],
+        "resumeWhen": "Cover positioning inside the root background area, explicit HTML background controls, and WebKit image sampling agree with the page."
+      },
+      "mixedResourceCredentials": {
+        "closedPullRequest": 442,
+        "openIssue": 361,
+        "closedAt": "2026-12-21T21:10:36Z",
+        "publishedESMAndUMDChecks": 6,
+        "privateImageCredential": true,
+        "publicResourceCredential": false,
+        "publicFontGlyphAndImageRendered": true,
+        "resumeWhen": "Obtain the affected iOS application, private URLs, server CORS responses, and exact steps to reproduce the blank export."
+      },
+      "chromiumCustomPropertyCopies": {
+        "openIssue": 542,
+        "browser": "Chromium 156.0.8078.4",
+        "descendants": 240,
+        "inheritedVariables": 240,
+        "serializedVariableDeclarations": {
+          "1.11.11": 57840,
+          "2.0.4": 240
+        },
+        "captureDimensions": [
+          400,
+          552
+        ],
+        "resumeWhen": "Obtain the original DOM and stylesheet size and capture a trace of the freeze in the affected Chrome build."
+      },
+      "overflowHiddenScroll": {
+        "closedIssue": 539,
+        "scrollOffsets": [
+          87,
+          170
+        ],
+        "legacyDifferingChannelsPerEngineAndOffset": 16800,
+        "esmAndUmdDifferingChannelsPerEngineAndOffset": 0,
+        "translatedChildControlDifferingChannels": 0
+      },
+      "boundedRasterRetries": {
+        "closedPullRequest": 498,
+        "closedAt": "2026-12-21T21:19:42Z",
+        "originalPRHead": "91bec76c178a970acace1d117ffaa0f3adc4acc8",
+        "originalWebKitFrozenOptionsError": "TypeError",
+        "originalConcurrentDrawsWithSharedOptions": [
+          4,
+          4
+        ],
+        "publishedEsmAndUmdDefaultDecodes": 1,
+        "publishedEsmAndUmdExplicitDistinctDecodes": 3,
+        "publishedEsmAndUmdFontNativeChannelDifferences": 0,
+        "openRelatedIssues": [
+          556,
+          569
+        ],
+        "resumeWhen": "Receive the affected iOS applications, original asset bytes, and repeatable capture steps."
       }
     },
     "nextRenderingFixes": {
@@ -1678,7 +1859,8 @@
           0,
           1148
         ],
-        "publishedPackageRecheckPending": true
+        "publishedPackageRecheckPending": false,
+        "verifiedVersion": "2.0.5"
       },
       "webkitTextStroke": {
         "issue": 528,
@@ -1687,7 +1869,8 @@
         "legacyStrokePixelsAfter": 1519,
         "nativeStrokePixels": 1537,
         "explicitTransparentStrokePixels": 0,
-        "publishedPackageRecheckPending": true
+        "publishedPackageRecheckPending": false,
+        "verifiedVersion": "2.0.5"
       },
       "localFullTests": {
         "coveragePassed": 3737,
