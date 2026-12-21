@@ -969,7 +969,7 @@ cases.forEach((name) => {
       body: JSON.stringify(report, null, 2),
       contentType: 'application/json',
     })
-    expect(report.rows).toHaveLength(18)
+    expect(report.rows).toHaveLength(20)
     expect(report.failure).toBeNull()
   })
 })

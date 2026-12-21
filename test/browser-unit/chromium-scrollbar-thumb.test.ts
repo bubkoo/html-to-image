@@ -63,7 +63,7 @@ test('explicit Chromium scrollbar minima match the native bitmap', async ({
   const rows = await fixture.checkChromiumThumb(api, (id: string) =>
     commands.screenshotScrollSource(`#${id}`),
   )
-  expect(rows).toHaveLength(18)
+  expect(rows).toHaveLength(20)
   fixture.verifyChromiumThumb(rows)
 })
 
@@ -413,7 +413,9 @@ test.skipIf(server.browser !== 'chromium')(
         trackStyle:
           'background:#564a31;box-shadow:0 0 5px grey, inset 0 0 2px black',
       })
-      expect(await render()).not.toContain('data:image/png;')
+      expect(await render(2, 'data-hti-scrollbar-group')).toContain(
+        'data:image/png;',
+      )
 
       scene.setup({
         minimum: 18.75,

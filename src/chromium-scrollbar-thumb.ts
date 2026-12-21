@@ -1,3 +1,4 @@
+import { splitCssList } from './css-list.js'
 import { readDocumentMethod } from './document.js'
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import type { Options } from './types.js'
@@ -8,8 +9,7 @@ const scrollportSelector = ':root > foreignObject > :first-child > :first-child'
 const partSelector = /^([#.][\w-]+)?::-webkit-scrollbar(-track|-thumb)?$/
 const opaqueColor = /^rgb\(\d+, \d+, \d+\)$/
 const pixels = /^\d+(?:\.\d+)?px$/
-const singleTrackShadow =
-  /^rgba?\([^()]+\)(?: -?\d+(?:\.\d+)?px){4}(?: inset)?$/
+const trackShadow = /^rgba?\([^()]+\)(?: -?\d+(?:\.\d+)?px){4}(?: inset)?$/
 const radiusProperties = [
   'border-top-left-radius',
   'border-top-right-radius',
@@ -294,7 +294,9 @@ export function readChromiumThumb(
 
     if (track.boxShadow !== 'none') {
       if (
-        !singleTrackShadow.test(track.boxShadow) ||
+        splitCssList(track.boxShadow).some(
+          (shadow) => !trackShadow.test(shadow),
+        ) ||
         bar.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
         bar.backgroundImage !== 'none' ||
         !canIsolateScrollbar(root, getComputedStyle(root)) ||

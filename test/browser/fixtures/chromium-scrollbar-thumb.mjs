@@ -71,13 +71,29 @@ const cases = [
       'background:#e9dcc0;box-shadow:-3px 2px 4px rgb(25 90 180 / .46);border-radius:7px',
   },
   {
-    name: 'multiple track shadows fall back',
+    name: 'mixed inset and outset track shadows',
     minimum: 8.75,
     scroll: 55,
     contentHeight: 320,
     trackStyle:
       'background:#564a31;box-shadow:0 0 5px grey, inset 0 0 2px black',
-    fallback: true,
+  },
+  {
+    name: 'two inset track shadows under foreground paint',
+    minimum: 8.75,
+    scroll: 0,
+    contentHeight: 320,
+    overlay: true,
+    trackStyle:
+      'background:#e9dcc0;border-radius:7px;box-shadow:inset -1px 2px 4px rgb(25 90 180 / .46),inset 2px -1px 3px rgb(160 40 90 / .58)',
+  },
+  {
+    name: 'two outset shadows with opposite offsets',
+    minimum: 8.75,
+    scroll: 200,
+    contentHeight: 320,
+    trackStyle:
+      'background:#e9dcc0;border-radius:7px;box-shadow:-3px 2px 4px 1px rgb(25 90 180 / .46),2px -1px 3px -1px rgb(160 40 90 / .58)',
   },
   {
     name: 'important paint',
