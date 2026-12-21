@@ -71,10 +71,12 @@ export function restoreNativeProgressAppearance(
 ) {
   const document = readDOMProperty(source, 'ownerDocument')
   const view = readDocumentProperty(document, 'defaultView')
+  const navigator = view && readDOMProperty(view, 'navigator')
   if (
-    !view ||
+    !navigator ||
+    !readDOMProperty(navigator, 'platform').startsWith('Mac') ||
     !/\b(?:Chrome|HeadlessChrome|Chromium)\//.test(
-      readDOMProperty(readDOMProperty(view, 'navigator'), 'userAgent'),
+      readDOMProperty(navigator, 'userAgent'),
     ) ||
     nodeRoot(source) !== document ||
     elementProperty(source, 'assignedSlot') ||
