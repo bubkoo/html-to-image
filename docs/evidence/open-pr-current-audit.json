@@ -2119,6 +2119,18 @@
       "sourceTestsPassed": 3653,
       "resumeWhen": "Verify the next published package with JPEG Blob and data URL output."
     },
+    "imageDownloadProgress": {
+      "issue": 355,
+      "recipe": "README.md#show-image-download-progress-during-export",
+      "publishedVersion": "2.0.5",
+      "browserAndPackageCombinations": 6,
+      "cases": ["content-length", "chunked", "gzip"],
+      "actualHttpChecksPassed": 18,
+      "decodedBytesReceived": 12420,
+      "knownLengthIntermediateBytes": 6210,
+      "reportedIndeterminateForChunkedAndGzip": true,
+      "differentRasterChannels": 0
+    },
     "originalParagraphLayout": {
       "openIssue": 378,
       "fixtures": ["BaORKBy", "ZEMKWmj", "QWVvNzO"],

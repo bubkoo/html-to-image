@@ -237,6 +237,51 @@ Resolvers own their fetch options, status checks and cancellation. Global
 `fetchRequestInit` applies to the normal fetch path. Servers must permit the
 chosen CORS and credential policy; `include` is not a general Safari fix.
 
+#### Show image download progress during export
+
+Track a known image URL through `resources.resolve` and report the bytes as its
+response arrives. Use an indeterminate progress bar when `total` is undefined.
+The example reports decoded response bytes. It uses `Content-Length` for a
+same-origin response with no `Content-Encoding`.
+
+```ts
+import { toPng } from 'html-to-image'
+
+function exportWithImageProgress(
+  node: HTMLElement,
+  imageUrl: string,
+  report: (received: number, total?: number) => void,
+) {
+  const trackedUrl = new URL(imageUrl, node.ownerDocument.baseURI).href
+  return toPng(node, {
+    resources: {
+      async resolve({ url, kind }, { signal }) {
+        if (kind !== 'image' || url !== trackedUrl) return undefined
+        const response = await fetch(url, { signal })
+        if (!response.ok) throw new Error(`Image request failed: ${response.status}`)
+        if (!response.body) return response.blob()
+
+        const length = Number(response.headers.get('Content-Length'))
+        const hasLength = response.type === 'basic' &&
+          !response.headers.has('Content-Encoding') &&
+          Number.isSafeInteger(length) && length > 0
+        const total = hasLength ? length : undefined
+        let received = 0
+        const stream = response.body.pipeThrough(new TransformStream({
+          transform(chunk, controller) {
+            received += chunk.byteLength
+            report(received, total)
+            controller.enqueue(chunk)
+          },
+        }))
+        const type = response.headers.get('Content-Type') ?? ''
+        return new Response(stream, { headers: { 'Content-Type': type } }).blob()
+      },
+    },
+  })
+}
+```
+
 Use `skipFonts: true` when fallback fonts are acceptable. To omit a specific
 unreadable stylesheet, match its URL and `kind: 'stylesheet'` in
 `resources.resolve`, then return an empty `text/css` Blob.

@@ -40,6 +40,8 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#375](https://github.com/bubkoo/html-to-image/issues/375) 已加入 JPEG 的 `jpegDpi` 选项，修复提交为 `a0511a6`。三引擎 ESM／UMD 的 24 项构建包对照已通过。指定 300 DPI 后元数据为每英寸 300 像素，80×40 和 240×120 的输出尺寸分别保持。默认 JPEG 字节与 2.0.5 相同。待正式包读回复验。
 
+[#355](https://github.com/bubkoo/html-to-image/issues/355) 的下载进度可通过现有的 `resources.resolve` 读取。README 示例使用 2.0.5 ESM／UMD 在三引擎通过 18 项真实 HTTP 分段对照。有可用长度时报告 6,210／12,420 和 12,420／12,420 字节。分块传输与 gzip 响应显示已收字节数，三种输出均与原图逐通道一致。待 README 合入后关闭。
+
 [#314](https://github.com/bubkoo/html-to-image/issues/314) 的坏图片在 1.11.11 抛出浏览器错误事件，2.0.5 的直接异常只有通用信息。修复 `3b23cf2` 使异常带上资源诊断，覆盖 HTTP 404、网络失败和无法解码的图片。三引擎 ESM／UMD 的 24 项对照通过，使用占位图时仍可输出 80×40。待正式包复验。
 
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
