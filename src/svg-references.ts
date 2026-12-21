@@ -52,6 +52,15 @@ export const svgNamespace = 'http://www.w3.org/2000/svg'
 const xlinkNamespace = 'http://www.w3.org/1999/xlink'
 const xmlNamespace = 'http://www.w3.org/XML/1998/namespace'
 const instancePaintProperties = ['color', 'fill', 'stroke']
+const svgGeometryNames = new Set([
+  'circle',
+  'ellipse',
+  'line',
+  'path',
+  'polygon',
+  'polyline',
+  'rect',
+])
 
 export function restoreSVGInstancePaint(
   original: SVGElement,
@@ -811,7 +820,27 @@ async function runSVGReferences(state: SVGReferenceState) {
     return qualified.every(Boolean)
   }
 
-  let hasInstancePaintRules: boolean | undefined
+  let instancePaintRules: readonly string[] | undefined
+  const pageInstancePaintRules = () => {
+    if (instancePaintRules) return instancePaintRules
+    if (!state.pageStyles?.complete) return instancePaintProperties
+    const css = state.pageStyles()
+    instancePaintRules = []
+    if (css.trim()) {
+      try {
+        const sheet = new CSSStyleSheet()
+        readDOMMethod(sheet, 'replaceSync')(css)
+        const rules = relativePaintRules(sheet, instancePaintProperties)
+        instancePaintRules = rules.unknown
+          ? instancePaintProperties
+          : rules.normal
+      } catch {
+        instancePaintRules = instancePaintProperties
+      }
+    }
+    return instancePaintRules
+  }
+
   const canPreserveInstancePaint = (definition: Element, scope: Scope) => {
     if (
       scope.external ||
@@ -846,21 +875,68 @@ async function runSVGReferences(state: SVGReferenceState) {
 
     // A stylesheet declaration may resolve to the same color as currentColor.
     // Keep the normal computed copy when the stylesheet could supply the paint.
-    if (hasInstancePaintRules === undefined) {
-      const css = state.pageStyles()
-      hasInstancePaintRules = false
-      if (css.trim()) {
-        try {
-          const sheet = new CSSStyleSheet()
-          readDOMMethod(sheet, 'replaceSync')(css)
-          const rules = relativePaintRules(sheet, instancePaintProperties)
-          hasInstancePaintRules = rules.unknown || rules.normal.length > 0
-        } catch {
-          hasInstancePaintRules = true
-        }
-      }
-    }
-    return !hasInstancePaintRules
+    return pageInstancePaintRules().length === 0
+  }
+
+  let hasSVGAnimation: boolean | undefined
+  const checkedCapturedPaint = new WeakSet<Element>()
+  const restoreCapturedInstancePaint = (
+    original: Element,
+    copy: Element,
+    scope: Scope,
+  ) => {
+    if (!task || !svgGeometryNames.has(readDOMProperty(original, 'localName')))
+      return
+    if (checkedCapturedPaint.has(original)) return
+    checkedCapturedPaint.add(original)
+    const { options } = state
+    const document = readDOMProperty(original, 'ownerDocument')
+    if (
+      scope.external ||
+      state.scopeRoot(scope) !== document ||
+      readDOMProperty(state.source, 'ownerDocument') !== document ||
+      options.stylePropertiesForNode ||
+      options.includeStyleProperties ||
+      options.onCloneNode ||
+      options.onClone ||
+      options.plugins?.some(({ transformClone }) => transformClone) ||
+      !hasDOMProperty('getAnimations', original) ||
+      readDOMMethod(original, 'getAnimations')().length
+    )
+      return
+
+    const parent = readDOMProperty(copy, 'parentElement')
+    if (
+      !parent ||
+      task.getCloneSource(parent) !== readDOMProperty(original, 'parentElement')
+    )
+      return
+    const rules = pageInstancePaintRules()
+    if (rules.length === instancePaintProperties.length) return
+    hasSVGAnimation ??= Boolean(
+      readDocumentMethod(document, 'querySelector')(svgMotion),
+    )
+    if (hasSVGAnimation) return
+
+    const source = readDOMProperty(original as SVGElement, 'style')
+    const target = readDOMProperty(copy as SVGElement, 'style')
+    const parentStyle = readDOMProperty(parent as HTMLElement, 'style')
+    const getSource = readDOMMethod(source, 'getPropertyValue')
+    if (!parentStyle || getSource('all')) return
+    const getTarget = readDOMMethod(target, 'getPropertyValue')
+    const getParent = readDOMMethod(parentStyle, 'getPropertyValue')
+    const hasAttribute = readDOMMethod(original, 'hasAttribute')
+    // The visible shape inherits from its copied parent. Its instances inherit
+    // from their own <use>, so the inherited snapshot must stay out of the shape.
+    instancePaintProperties.forEach((name) => {
+      if (
+        !rules.includes(name) &&
+        !hasAttribute(name) &&
+        !getSource(name) &&
+        getTarget(name) === getParent(name)
+      )
+        readDOMMethod(target, 'removeProperty')(name)
+    })
   }
 
   const copyDefinition = async (
@@ -869,15 +945,20 @@ async function runSVGReferences(state: SVGReferenceState) {
     fromUse: boolean,
   ): Promise<string | undefined> => {
     state.check()
+    const existing = state.copies.get(original)
     const previous = state.aliases.get(original)
-    if (previous) return previous
+    if (previous) {
+      if (fromUse && existing)
+        restoreCapturedInstancePaint(original, existing, scope)
+      return previous
+    }
     if (task?.isExcludedSource(original)) {
       const missing = privateId()
       state.aliases.set(original, missing)
       return missing
     }
-    const existing = state.copies.get(original)
     if (existing) {
+      if (fromUse) restoreCapturedInstancePaint(original, existing, scope)
       // Referenced SVG targets from flattened source trees need a private
       // identity. Preserve unrelated IDs and explicit clone-time ID changes.
       const id =

@@ -120,6 +120,48 @@ test('two local uses inherit their own currentColor from the page', async () => 
   ])
 })
 
+test('local uses inherit paint independently of their visible source shape', async () => {
+  const svg = attach(document.createElementNS(namespace, 'svg'))
+  svg.setAttribute('width', '120')
+  svg.setAttribute('height', '40')
+  svg.setAttribute('viewBox', '0 0 30 10')
+  svg.innerHTML =
+    '<circle id="paint-source-circle" cx="5" cy="5" r="4"/>' +
+    '<use href="#paint-source-circle" x="10" fill="blue"/>' +
+    '<use href="#paint-source-circle" x="20" fill="white" stroke="red"/>'
+
+  const options = { skipFonts: true, pixelRatio: 1 }
+  const sample = (image: ImageData, x: number) => {
+    const offset = 4 * (20 * image.width + x)
+    return Array.from(image.data.slice(offset, offset + 4))
+  }
+  const samples = (image: ImageData) =>
+    [20, 60, 100, 116].map((x) => sample(image, x))
+  expect(samples(await toImageData(svg, options))).toEqual([
+    [0, 0, 0, 255],
+    [0, 0, 255, 255],
+    [255, 255, 255, 255],
+    [255, 0, 0, 255],
+  ])
+
+  svg.style.fill = 'green'
+  expect(samples(await toImageData(svg, options))).toEqual([
+    [0, 128, 0, 255],
+    [0, 0, 255, 255],
+    [255, 255, 255, 255],
+    [255, 0, 0, 255],
+  ])
+
+  const stylesheet = attach(document.createElement('style'))
+  stylesheet.textContent = '#paint-source-circle { fill: purple; }'
+  expect(samples(await toImageData(svg, options))).toEqual([
+    [128, 0, 128, 255],
+    [128, 0, 128, 255],
+    [128, 0, 128, 255],
+    [255, 0, 0, 255],
+  ])
+})
+
 test('an external SVG symbol is fetched through the resource resolver and made local', async () => {
   const reference = 'https://assets.example.test/icons.svg#icon'
   const requested: string[] = []
