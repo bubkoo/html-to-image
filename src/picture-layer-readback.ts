@@ -84,13 +84,11 @@ function stableRadialBackdrop(style: CSSStyleDeclaration) {
     'background-position-y',
   ]
   const repeatedLayers = splitCssList(value('background-repeat'))
-  const noRepeat =
-    repeatedLayers.length > 0 &&
-    repeatedLayers.every((layer) => layer === 'no-repeat')
-  const repeated =
-    repeatedLayers.every((layer) =>
-      ['', 'repeat', 'repeat repeat'].includes(layer),
-    )
+  const noRepeat = ['no-repeat', 'no-repeat no-repeat']
+  const repeatModes = ['', 'repeat', 'repeat repeat', ...noRepeat]
+  const hasNonRepeatingLayer = repeatedLayers.some((layer) =>
+    noRepeat.includes(layer),
+  )
   return (
     splitCssList(style.backgroundImage).every(isLocalRadialGradient) &&
     backgroundLayersMatch(value('background-attachment'), (layer) =>
@@ -102,28 +100,23 @@ function stableRadialBackdrop(style: CSSStyleDeclaration) {
     backgroundLayersMatch(value('background-origin'), (layer) =>
       initial(layer, 'padding-box'),
     ) &&
-    backgroundLayersMatch(value('background-repeat'), (layer) =>
-      ['', 'repeat', 'repeat repeat', 'no-repeat', 'no-repeat no-repeat'].includes(
-        layer,
-      ),
-    ) &&
+    repeatedLayers.every((layer) => repeatModes.includes(layer)) &&
     backgroundLayersMatch(value('background-size'), (layer) =>
       ['', 'auto', 'auto auto'].includes(layer),
     ) &&
-    (noRepeat || repeated) &&
+    // Auto-sized gradients fill the positioning box. Percentage positions
+    // therefore resolve to zero, including in no-repeat layers.
     positions.every((property) =>
       backgroundLayersMatch(value(property), (layer) =>
-        noRepeat
-          ? zero(layer)
-          : layer
-              .trim()
-              .split(/\s+/)
-              .every(
-                (axis) =>
-                  !axis ||
-                  axis === '0' ||
-                  /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%)$/.test(axis),
-              ),
+        layer
+          .trim()
+          .split(/\s+/)
+          .every(
+            (axis) =>
+              zero(axis) ||
+              (/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%)$/.test(axis) &&
+                (!hasNonRepeatingLayer || axis.endsWith('%'))),
+          ),
       ),
     )
   )

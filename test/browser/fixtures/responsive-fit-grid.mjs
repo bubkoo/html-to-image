@@ -483,6 +483,14 @@ export async function checkStackedPictureReadback(
         ', radial-gradient(circle at 74% 27%, rgba(30,70,180,.7), transparent)',
       backgroundPosition: '0px 0px, 2px 0px',
     },
+    'radial-no-repeat-percent': {
+      mode: 'transparent-top',
+      backgroundImage:
+        radialPictureBackdrop +
+        ', radial-gradient(circle at 74% 27%, rgba(30,70,180,.7), transparent)',
+      backgroundPosition: '32% -24%, 100% 143%',
+      backgroundRepeat: 'no-repeat',
+    },
     'radial-no-repeat': {
       mode: 'transparent-top',
       backgroundImage: radialPictureBackdrop,
