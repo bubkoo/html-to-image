@@ -976,12 +976,35 @@ cases.forEach((name) => {
 
 test('the full mobile smoke page completes without a hidden failure', async ({
   page,
-}) => {
+}, testInfo) => {
+  const caseTimeout = testInfo.timeout
+  testInfo.setTimeout(3 * caseTimeout)
   await page.goto('/test/browser/smoke.html')
   const results = page.locator('#results')
-  await expect(results).toContainText('REPORT SAVED', { timeout: 90000 })
+  // The page runs each case serially. Detect a stalled case without giving
+  // the whole page the same deadline as one browser test.
+  for (const name of cases) {
+    const verdict = await page.waitForFunction(
+      (caseName) =>
+        document
+          .querySelector('#results')
+          ?.textContent?.split('\n')
+          .find(
+            (line) =>
+              line === `PASS ${caseName}` ||
+              line.startsWith(`FAIL ${caseName}:`),
+          ),
+      name,
+      { polling: 250, timeout: caseTimeout },
+    )
+    try {
+      expect(await verdict.jsonValue(), name).toBe(`PASS ${name}`)
+    } finally {
+      await verdict.dispose()
+    }
+  }
+  await expect(results).toContainText('REPORT SAVED', { timeout: caseTimeout })
   const text = await results.textContent()
-  cases.forEach((name) => expect(text).toContain(`PASS ${name}`))
   expect(text).not.toContain('FAIL')
   expect(text).toContain('DPR=')
   const id = text?.match(/REPORT SAVED ([a-f0-9-]{36})/)?.[1]
