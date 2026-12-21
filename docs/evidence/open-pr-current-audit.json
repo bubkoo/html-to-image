@@ -2104,6 +2104,21 @@
       "cloneOnlyPseudoExclusionVerifiedInAllThreeEngines": true,
       "nativeScrollbarTrackingIssue": 345
     },
+    "jpegPrintDensity": {
+      "openIssue": 375,
+      "sourceCommit": "a0511a6b650bf9db5616640d35009e601c7e38b8",
+      "option": "jpegDpi",
+      "publishedBaseline": "2.0.5",
+      "sourceRegressionFailuresBefore": 6,
+      "sourceRegressionPassesAfter": 6,
+      "esmAndUmdChecksPassed": 24,
+      "jpegMetadataDpiControls": [240, 300],
+      "rasterDimensionControls": [[80, 40], [240, 120]],
+      "defaultJpegMatchesPublishedBaselineBytes": true,
+      "coverageTestsPassed": 3774,
+      "sourceTestsPassed": 3653,
+      "resumeWhen": "Verify the next published package with JPEG Blob and data URL output."
+    },
     "originalParagraphLayout": {
       "openIssue": 378,
       "fixtures": ["BaORKBy", "ZEMKWmj", "QWVvNzO"],
