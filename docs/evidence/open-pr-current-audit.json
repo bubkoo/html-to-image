@@ -1117,13 +1117,13 @@
     "archiveBytes": 1000358
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T20:34:41+00:00",
+    "checkedAt": "2026-12-21T20:42:12+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 102,
+      "openIssues": 101,
       "openPullRequests": 10
     },
     "completedIssues": [
@@ -1137,6 +1137,7 @@
       313,
       323,
       324,
+      333,
       334,
       336,
       353,
@@ -1516,7 +1517,8 @@
           "run": "https://github.com/bubkoo/html-to-image/actions/runs/50883265842/attempts/2",
           "nativeCollected": true,
           "capturedCollected": false,
-          "sourceTest": "test/browser-unit/root-margin-lifetime.test.ts"
+          "sourceTest": "test/browser-unit/root-margin-lifetime.test.ts",
+          "package": "success"
         }
       }
     },
@@ -1690,7 +1692,23 @@
       "localFullTests": {
         "coveragePassed": 3737,
         "sourcePassed": 3616
+      },
+      "initialPushLint": {
+        "sha": "c16166000e1453211207dccff14f83bf4b613f4e",
+        "run": "https://github.com/bubkoo/html-to-image/actions/runs/50893690157",
+        "fixedAndLocallyVerified": [
+          "lint",
+          "types",
+          "Chromium smoke",
+          "Firefox smoke",
+          "WebKit smoke"
+        ]
       }
+    },
+    "localConsumerGuide": {
+      "closedIssue": 333,
+      "path": "CONTRIBUTING.md#trying-a-local-build-in-an-app",
+      "verified": "pnpm link resolves the locally built ESM entry for the browser bundle"
     }
   },
   "remainingAcceptanceGates": [
