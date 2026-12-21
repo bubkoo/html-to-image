@@ -1043,10 +1043,11 @@
       "nativeCenteredViewBoxMeetDpr2": "docs/evidence/pr585-centered-viewbox-meet-e307262-raw.tar.gz",
       "nativeStandardViewBoxAlignmentDpr2": "docs/evidence/pr585-standard-viewbox-alignment-1263664-raw.tar.gz",
       "nativeUniformCSSScaleDpr2": "docs/evidence/pr585-uniform-css-scale-native-clip-01d017c-raw.tar.gz",
-      "currentDisposition": "保留为外部原生信号阻塞：需要具体失败 fixture 或可读取的 Safari 原生绘制／落格依据；不放宽断言或提交猜测性补丁。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
-      "blocker": "动态实例、文件样式组合、其他 CSS 变换和非网格坐标缺少能稳定解释当前页面绘制和像素落格的信号。",
-      "resumeWhen": "取得能稳定对照原生画面和导出结果的最小复现，或获得可读取的原生绘制及落格信号。涉及 iPhone 分数起点时用真机对照。"
+      "currentDisposition": "补齐 Mac WebKit 27.2 DPR2 合格静态 SVG 的等比 CSS transform。ESM/UMD 从各 799 个通道差归零，冻结矩阵和原点复验通过，平移及非等比代码路径的对照通过。",
+      "lastReviewedAt": "2026-12-21T07:48:36+00:00",
+      "blocker": "旋转、非等比、非网格坐标、动态实例、文件样式组合及 iPhone 分数相位仍缺可靠的原生对照或可读取的绘制信号。",
+      "resumeWhen": "用稳定的原生截图及其导出对照隔离目标几何、样式和采样信号。iPhone 分数相位使用真机对照。",
+      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
     },
     {
       "kind": "native-scrollbar-fidelity",
@@ -1092,10 +1093,11 @@
       "notProven": "#81 原输入的纵向文本已回放，整图仍有原生滚动条与按钮状态差异。横向滚动沿用独立用例。",
       "currentEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
       "nativeOutsetTrackShadow": "docs/evidence/pr345-outset-track-shadow-1263664-raw.tar.gz",
-      "currentDisposition": "现有三引擎滚动条源码回归 67 项通过；剩余问题无法由公开 CSSOM 稳定判定，保留为外部原生状态阻塞。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "currentDisposition": "验证通过 Mac Chromium 156 DPR1 单轴空闲自定义滚动条的内外混合、双内及双外 CSS 轨道阴影。现有局部合成路径的混合案例由 6 个差异通道归零，新增两组案例的 ESM/UMD 对照归零。",
+      "lastReviewedAt": "2026-12-21T07:45:37+00:00",
       "blocker": "公开 CSSOM 和命中状态不足以区分受测的滑块悬停、拖动与轨道状态，多阴影合成和视口滚动条配对也缺少原生依据。",
-      "resumeWhen": "取得对应浏览器可读取的部件状态、几何或等价像素采样，能用原生对照区分目标状态及相关静止、交互或双轴场景。"
+      "resumeWhen": "取得对应浏览器可读取的部件状态、几何或等价像素采样，能用原生对照区分目标状态及相关静止、交互或双轴场景。",
+      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
     },
     {
       "kind": "selected-picture-density-native-compositing",
@@ -1133,10 +1135,11 @@
       "pictureCandidateLists": "docs/evidence/pr504-picture-candidate-lists-e6acb91.json",
       "nativeComplexPictureBacking": "docs/evidence/pr504-complex-picture-backing-1263664-raw.tar.gz",
       "nativeOpaqueRootBackdropStack": "docs/evidence/pr504-opaque-root-paint-stack-b3f8579-raw.tar.gz",
-      "currentDisposition": "已修复并合入 f69eeae：零位置 background-repeat:no-repeat 的本地径向衬底与 repeat 等价，非零偏移和多图层仍回退；三引擎源码 73 项、桌面 WebKit ESM/UMD DPR2 包测试 2 项通过。复杂混合、其他背景几何和缺少可测边缘的旧密度仍依赖原生绘制信号。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
-      "blocker": "复杂混合、其他背景几何及缺少可测边缘的历史分数密度，仍缺原生合成或采样依据。",
-      "resumeWhen": "取得能隔离目标图层或测出所选图片密度的最小复现，或取得可读取的原生合成、密度和落格信号，以同一输入对照截图与导出像素。"
+      "currentDisposition": "Mac WebKit 27.2 DPR2 两组等价背景盒裁区各从 25,061 归零。单层 no-repeat 在源与冻结的重复方式和整数 CSS 像素位置一致时，7px / -4px 裁区从 20,871 归零。区外无额外差异，变更冻结层重复方式、位置以及分数 CSS 偏移的对照继续回退。",
+      "lastReviewedAt": "2026-12-21T07:57:41+00:00",
+      "blocker": "7.5px 虽对齐 DPR2 设备像素，试验读回仍有 25,064 个通道差。不同背景盒、复杂混合、分数起点和缺可测边缘的密度仍缺独立证据。",
+      "resumeWhen": "需要能解释分数 CSS 偏移和设备采样的信号，与原生截图逐像素比对。其它组合需能隔离目标图层、密度和落格的最小用例。",
+      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
     },
     {
       "kind": "css-animation-lifecycle-rechecked",
@@ -1168,10 +1171,11 @@
       "lateReferenceRun": "https://github.com/bubkoo/html-to-image/actions/runs/49709352978",
       "lateReferenceEvidence": "docs/evidence/firefox-owner-postfailure-ab9da12-raw.tar.gz",
       "lateReferenceCleanupControl": "docs/evidence/firefox-owner-late-result-ab9da12-raw.tar.gz",
-      "currentDisposition": "保留为外部时序与诊断条件阻塞；需要一次失败同次、排除诊断器自身引用后的真实持有路径，不能删除断言或扩大等待掩盖回收问题。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
-      "blocker": "生命周期断言偶发失败，现有记录缺少失败同次的持有链，诊断器本身也可能持有待回收对象。",
-      "resumeWhen": "在同一次常规测试失败中记录未回收对象和堆引用图，排除诊断器强引用后，找到从 GC root 到该对象的持有路径。"
+      "currentDisposition": "V2.0.1 基线的 Mac Firefox 原生命周期断言连续 6 次通过。Linux 普通 CI 50741298830 偶发失败，失败同次没有持有路径。专项 CI 50744197086 成功，本次未复现。",
+      "lastReviewedAt": "2026-12-21T07:41:09+00:00",
+      "blocker": "最新本地定向复跑和远端专项未复现失败。已知普通 Linux 失败没有同次 GC root 持有链。",
+      "resumeWhen": "在常规测试再次出现该断言失败时记录同次的源对象及 GC root 引用路径，并排除诊断器自身强引用。",
+      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
     },
     {
       "kind": "large-raster-allocation",
@@ -1193,10 +1197,11 @@
       "firefoxMatchedHeightNativeRegions": "docs/evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz",
       "chromiumPaddedViewport": "docs/evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz",
       "webkitWholeRasterRegion": "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz",
-      "currentDisposition": "API 与已验证像素路径已完成；Linux WebKit 读回边界和任意复杂大图的完整栅格成本继续保留为明确边界。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
+      "currentDisposition": "900 个普通流不透明行的 1024×18000 夹具从整图尺寸拒绝，变为三引擎 ESM/UMD 均能导出两块 1024×500。原生截图零通道差，仅分片 Canvas，无 SVG 解码。复杂内容的整图分配待验收。",
+      "lastReviewedAt": "2026-12-21T07:50:09+00:00",
       "blocker": "按需区域接口已可用，复杂内容仍从整图栅格裁切，受完整位图的分配成本和浏览器画布上限约束。",
-      "resumeWhen": "明确目标页面、设备、图片尺寸和峰值内存预算后恢复方案评估，以整图裁切对照像素并实测区域导出的峰值内存。"
+      "resumeWhen": "明确目标页面、设备、图片尺寸和峰值内存预算后恢复方案评估，以整图裁切对照像素并实测区域导出的峰值内存。",
+      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
     },
     {
       "kind": "native-video-edge-compositing",
@@ -1218,10 +1223,11 @@
       "posterDisplayHistory": "docs/evidence/pr451-url-poster-history-603ece1.json",
       "streamNativeReference": "docs/evidence/pr451-stream-native-reference-3dddddc.json",
       "iphoneFractionalContainUpsample": "docs/evidence/pr451-iphone-fractional-sampling-1263664-raw.tar.gz",
-      "currentDisposition": "已确认无法由现有公开 Web API 稳定复现 Safari 原生视频下采样；需要可读取的原生采样信号，保留为外部阻塞。",
-      "lastReviewedAt": "2026-12-18T00:00:00.000+08:00",
-      "blocker": "iPhone 分数缩小与原生采样仍有差异，普通 URL 海报的可见状态在已测场景里无法从公开媒体状态区分。",
-      "resumeWhen": "缩小场景需可读取的原生采样信号，或能按公开输入限定适用范围的稳定真机复现。海报场景需能区分正在显示海报与已切到视频帧的信号，并用原生画面对照。"
+      "currentDisposition": "V2.0.1 后的只读连接检查发现 USB iPhone 为 0，未取得新的真机采样。既有海报状态反例仍有效。",
+      "lastReviewedAt": "2026-12-21T07:41:09+00:00",
+      "blocker": "分数缩小缺当前 USB 真机配对采样。海报可见状态仍不能由已有公开媒体状态区分。",
+      "resumeWhen": "在可用的 USB iPhone 上复验同一暂停帧的分数缩小并配对原生截图。海报路径需可读取的实际显示状态信号和原生对照。",
+      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
     }
   ],
   "candidateExpansion": {
