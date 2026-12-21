@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'vitest'
-import { toCanvas, toImageData, toSvg } from '../../src'
+import { createRenderer, toBlob, toCanvas, toImageData, toJpeg, toSvg } from '../../src'
+
+import { setJpegDpi } from '../../src/jpeg-dpi'
 
 const nodes: Element[] = []
 
@@ -600,4 +602,58 @@ test('per-node style selection overrides the global computed-style list', async 
   expect(copy.style.color).toBe('')
   expect(child.style.backgroundColor).toBe('')
   expect(child.style.color).toBe('')
+})
+
+test('sets JPEG print density in blob and data URL exports', async () => {
+  const root = attach(document.createElement('div'))
+  root.style.cssText = 'width:32px;height:20px;background:#2266aa'
+  const options = { pixelRatio: 2, skipFonts: true, quality: 0.9 }
+
+  const original = (await toBlob(root, { ...options, type: 'image/jpeg' }))!
+  const jpeg = (await toBlob(root, {
+    ...options,
+    type: 'image/jpeg',
+    jpegDpi: 300,
+  }))!
+  expect(original.type).toBe('image/jpeg')
+  expect(jpeg.type).toBe('image/jpeg')
+
+  const originalBytes = new Uint8Array(await original.arrayBuffer())
+  const jpegBytes = new Uint8Array(await jpeg.arrayBuffer())
+  expect(String.fromCharCode(...jpegBytes.slice(6, 10))).toBe('JFIF')
+  expect(jpegBytes.slice(13, 18)).toEqual(new Uint8Array([1, 1, 44, 1, 44]))
+  expect(jpegBytes.slice(18)).toEqual(originalBytes.slice(18))
+
+  const app0End = 4 + new DataView(originalBytes.buffer).getUint16(4)
+  const noJfif = new Blob([original.slice(0, 2), original.slice(app0End)], {
+    type: 'image/jpeg',
+  })
+  const withJfif = (await setJpegDpi(noJfif, 300))!
+  const inserted = new Uint8Array(await withJfif.arrayBuffer())
+  expect(inserted.slice(13, 18)).toEqual(jpegBytes.slice(13, 18))
+  expect(inserted.slice(20)).toEqual(originalBytes.slice(app0End))
+
+  const renderer = createRenderer({ ...options, jpegDpi: 300 })
+  try {
+    const capture = await renderer.capture(root)
+    const url = await capture.toJpeg({ jpegDpi: 144 })
+    const data = new Uint8Array(await (await fetch(url)).arrayBuffer())
+    expect(data.slice(13, 18)).toEqual(new Uint8Array([1, 0, 144, 0, 144]))
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    expect([image.naturalWidth, image.naturalHeight]).toEqual([64, 40])
+    const png = await capture.toBlob({ type: 'image/png' })
+    expect(png?.type).toBe('image/png')
+  } finally {
+    renderer.dispose()
+  }
+})
+
+test('rejects an out-of-range JPEG print density', async () => {
+  const root = attach(document.createElement('div'))
+  root.style.cssText = 'width:12px;height:12px;background:blue'
+  await expect(
+    toJpeg(root, { pixelRatio: 1, skipFonts: true, jpegDpi: 65536 }),
+  ).rejects.toThrow(RangeError)
 })

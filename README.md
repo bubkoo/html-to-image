@@ -545,6 +545,17 @@ A number between `0` and `1` indicating image quality (e.g. `0.92` => `92%`) of 
 
 Defaults to `1.0` (`100%`)
 
+### jpegDpi
+
+Set JPEG print density in dots per inch with an integer from 1 to 65535.
+Use `pixelRatio` or canvas dimensions to control bitmap size.
+[JPEG File Interchange Format](https://www.itu.int/rec/T-REC-T.871-201105-I/en)
+
+```ts
+const jpeg = await htmlToImage.toJpeg(node, { jpegDpi: 300 })
+const blob = await htmlToImage.toBlob(node, { type: 'image/jpeg', jpegDpi: 300 })
+```
+
 ### cacheBust
 
 Set to true to append the current time as a query string to URL requests to enable cache busting.

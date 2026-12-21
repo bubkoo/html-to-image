@@ -8,6 +8,8 @@ import {
   type CaptureSnapshot,
 } from './capture-raster.js'
 import { canvasToBlob } from './util.js'
+import { blobToDataURL } from './resource-loader.js'
+import { setJpegDpi } from './jpeg-dpi.js'
 
 export function createCaptureOutput(
   snapshot: CaptureSnapshot,
@@ -96,21 +98,28 @@ export function createCaptureOutput(
       ),
     toJpeg: (encoding = {}) =>
       task.run(() =>
-        outputRaster((canvas) =>
-          readDOMMethod(canvas, 'toDataURL')(
-            'image/jpeg',
-            encoding.quality ?? options.quality ?? 1,
-          ),
-        ),
+        outputRaster(async (canvas) => {
+          const quality = encoding.quality ?? options.quality ?? 1
+          const dpi = encoding.jpegDpi ?? options.jpegDpi
+          if (dpi == null)
+            return readDOMMethod(canvas, 'toDataURL')('image/jpeg', quality)
+
+          const jpeg = await canvasToBlob(canvas, { type: 'image/jpeg', quality })
+          const output = await setJpegDpi(jpeg, dpi)
+          return output ? blobToDataURL(output) : 'data:,'
+        }),
       ),
     toBlob: (encoding: EncodingOptions = {}) =>
       task.run(() =>
-        outputRaster((canvas) =>
-          canvasToBlob(canvas, {
+        outputRaster((canvas) => {
+          const result = canvasToBlob(canvas, {
             type: encoding.type ?? options.type,
             quality: encoding.quality ?? options.quality,
-          }),
-        ),
+          })
+          const dpi = encoding.jpegDpi ?? options.jpegDpi
+          if (dpi == null) return result
+          return result.then((blob) => setJpegDpi(blob, dpi))
+        }),
       ),
     toImageData: () =>
       task.run(() =>

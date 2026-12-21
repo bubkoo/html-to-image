@@ -62,6 +62,8 @@ export interface Options {
    * of the JPEG image.
    */
   quality?: number
+  /** JPEG print density in dots per inch. Use an integer from 1 to 65535. */
+  jpegDpi?: number
   /**
    * Set to `true` to append the current time as a query string to URL
    * requests to enable cache busting.
@@ -205,6 +207,8 @@ export type CaptureEvent =
 export interface EncodingOptions {
   type?: string
   quality?: number
+  /** JPEG print density in dots per inch. Use an integer from 1 to 65535. */
+  jpegDpi?: number
 }
 
 export interface CaptureRegion {
@@ -249,7 +253,7 @@ export interface Capture {
   /** Returns an independently writable canvas of the capture or its region. */
   toCanvas(options?: CaptureCanvasOptions): Promise<HTMLCanvasElement>
   toPng(): Promise<string>
-  toJpeg(options?: Pick<EncodingOptions, 'quality'>): Promise<string>
+  toJpeg(options?: Pick<EncodingOptions, 'quality' | 'jpegDpi'>): Promise<string>
   toBlob(options?: EncodingOptions): Promise<Blob | null>
   toImageData(): Promise<ImageData>
   toPixelData(): Promise<Uint8ClampedArray>
