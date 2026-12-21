@@ -1116,25 +1116,30 @@
     "archiveBytes": 1000358
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T19:04:21+00:00",
+    "checkedAt": "2026-12-21T19:29:13+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 129,
+      "openIssues": 124,
       "openPullRequests": 11
     },
     "completedIssues": [
       257,
       277,
       323,
+      324,
       334,
+      336,
       356,
+      363,
+      386,
       388,
       392,
       399,
       415,
+      416,
       433,
       457,
       458,
@@ -1195,8 +1200,13 @@
         257,
         277,
         323,
+        324,
         334,
+        336,
         356,
+        363,
+        386,
+        416,
         433,
         516,
         532
@@ -1207,6 +1217,8 @@
       ],
       "openRelatedIssues": [
         394,
+        417,
+        450,
         470,
         524,
         571,
@@ -1378,6 +1390,72 @@
       ],
       "PNGChannelDifferences": 0,
       "SVGTextEqual": true
+    },
+    "cssSVGDataURLs": {
+      "issues": [
+        417,
+        450
+      ],
+      "record": "docs/open-pr-triage.md#2026-12-21-css-内联-svg-资源与-firefox-回收",
+      "baselinePackage": "2.0.4",
+      "engineOrder": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "unexpectedRequestCountPerEngineBefore": {
+        "pattern": 8,
+        "gradient": 1
+      },
+      "unexpectedRequestCountPerEngineAfter": {
+        "pattern": 0,
+        "gradient": 0
+      },
+      "candidatePatternNativeChannelDifferences": {
+        "ESM": [
+          0,
+          0,
+          29397
+        ],
+        "UMD": [
+          0,
+          0,
+          7509
+        ]
+      },
+      "candidateGradientNativeChannelDifferences": {
+        "ESM": [
+          12651,
+          0,
+          75477
+        ],
+        "UMD": [
+          12651,
+          0,
+          75477
+        ]
+      },
+      "candidateGradientSampleMaxChannelDelta": 1,
+      "localCoverageTestsPassed": 3725,
+      "localSourceTestsPassed": 3604,
+      "releaseStatus": "awaiting master CI and npm readback"
+    },
+    "currentFirefoxCI": {
+      "sha": "371f379f635340f11595d1a23d953b52bf61cf40",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50876442472",
+      "sourceFailures": [
+        "SVG owner: font=false, opened=true, heldCollected=false",
+        "SVG owner: font=true, opened=true, nativeCollected=false"
+      ],
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/50876442345",
+      "diagnostic": "https://github.com/bubkoo/html-to-image/actions/runs/50878844961",
+      "macRootMarginControl": "pass with native content-process CC logging; no failure graph",
+      "diagnosticOutcome": {
+        "status": "success",
+        "coverageReceiptCount": 12,
+        "sourceReceiptCount": 12,
+        "targetFailureReproduced": false
+      }
     }
   },
   "remainingAcceptanceGates": [

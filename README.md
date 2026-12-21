@@ -506,7 +506,8 @@ same resource within one capture.
 
 A data URL for a placeholder image that will be used when fetching an image fails.
 
-Defaults to an empty string and will render empty areas for failed images.
+Use a transparent data URL to leave the failed image's area visually empty.
+The default empty value follows the image error policy below.
 
 ### onImageErrorHandler
 

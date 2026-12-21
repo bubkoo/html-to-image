@@ -2,26 +2,20 @@ import type { Options, ResourceKind } from './types.js'
 import { resolveUrl } from './util.js'
 import { getMimeType } from './mimes.js'
 import { isDataUrl, makeDataUrl, resourceToDataURL } from './dataurl.js'
+import { rewriteSVGStyleURLs } from './svg-style-imports.js'
 
-const URL_REGEX = /url\((['"]?)([^'"]+?)\1\)/g
 const URL_WITH_FORMAT_REGEX = /url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g
 const FONT_SRC_REGEX = /src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g
-
-function toRegex(url: string): RegExp {
-  // eslint-disable-next-line no-useless-escape
-  const escaped = url.replace(/([.*+?^${}()|\[\]\/\\])/g, '\\$1')
-  return new RegExp(`(url\\(['"]?)(${escaped})(['"]?\\))`, 'g')
-}
 
 export function parseURLs(cssText: string): string[] {
   const urls: string[] = []
 
-  cssText.replace(URL_REGEX, (raw, quotation, url) => {
-    urls.push(url)
-    return raw
+  rewriteSVGStyleURLs(cssText, (url) => {
+    const target = url.trim()
+    if (target && !isDataUrl(target) && !target.startsWith('#')) urls.push(url)
+    return undefined
   })
-
-  return urls.filter((url) => !isDataUrl(url) && !url.trim().startsWith('#'))
+  return urls
 }
 
 export async function embed(
@@ -41,7 +35,11 @@ export async function embed(
   } else {
     dataURL = await resourceToDataURL(resolvedURL, contentType, options, kind)
   }
-  return cssText.replace(toRegex(resourceURL), `$1${dataURL}$3`)
+  return rewriteSVGStyleURLs(
+    cssText,
+    (url) => (url === resourceURL ? dataURL : undefined),
+    true,
+  )
 }
 
 function filterPreferredFontFormat(
@@ -66,7 +64,7 @@ function filterPreferredFontFormat(
 }
 
 export function shouldEmbed(url: string): boolean {
-  return url.search(URL_REGEX) !== -1
+  return /url\(/i.test(url)
 }
 
 export async function embedResources(

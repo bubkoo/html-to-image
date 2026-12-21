@@ -1,4 +1,3 @@
-
 import * as embeding from '../../src/embed-resources'
 
 describe('embeding', () => {
@@ -15,13 +14,24 @@ describe('embeding', () => {
     })
 
     it('should ignore data urls', () => {
-      expect(embeding.parseURLs('url(foo.com), url(data:AAA)')).toEqual([
-        'foo.com',
-      ])
+      expect(
+        embeding.parseURLs('url(foo.com), url(data:AAA), url("")'),
+      ).toEqual(['foo.com'])
     })
   })
 
   describe('embed', () => {
+    it('replaces only the outer CSS URL token when data contains the same URL', async () => {
+      const inline = 'url("data:image/svg+xml,fill=\'url(image.png)\'")'
+      const css = inline + ', url(image.png)'
+
+      expect(embeding.parseURLs(css)).toEqual(['image.png'])
+      const replaced = await embeding.embed(css, 'image.png', null, {}, () =>
+        Promise.resolve('AAA'),
+      )
+      expect(replaced).toBe(inline + ', url(data:image/png;base64,AAA)')
+    })
+
     it('should embed url', async () => {
       await embeding
         .embed(

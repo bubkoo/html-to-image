@@ -62,6 +62,32 @@ test('a repeating gradient keeps its tiles after style serialization', async () 
   expect(root.style.backgroundImage).toBe('')
 })
 
+test('a CSS SVG data image keeps its own gradient references', async () => {
+  const root = attach(document.createElement('div'))
+  root.style.cssText = 'width:20px;height:20px'
+  const markup =
+    "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'>" +
+    "<defs><linearGradient id='paint'><stop stop-color='green'/></linearGradient></defs>" +
+    "<rect width='20' height='20' fill='url(#paint)'/></svg>"
+  const encoded = encodeURIComponent(markup)
+    .replace(/%28/g, '(')
+    .replace(/%29/g, ')')
+  root.style.backgroundImage = `url("data:image/svg+xml,${encoded}")`
+  const requests: string[] = []
+  const image = await toImageData(root, {
+    pixelRatio: 1,
+    skipFonts: true,
+    resources: {
+      resolve({ url }) {
+        requests.push(url)
+        return new Blob()
+      },
+    },
+  })
+  expect(requests).toEqual([])
+  expect(pixel(image, 10, 10)).toEqual([0, 128, 0, 255])
+})
+
 test('an SVG text font-family attribute selects its font face', async () => {
   const style = document.createElement('style')
   style.textContent =

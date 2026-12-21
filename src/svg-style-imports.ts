@@ -16,6 +16,7 @@ export interface SVGImportPolicy {
 export function rewriteSVGStyleURLs(
   text: string,
   resolve: (value: string) => string | undefined,
+  preserveTokenSyntax = false,
 ) {
   // Quoted data URLs can contain literal url(...) text. Visit CSS tokens rather
   // than rewriting such text inside strings or comments as another resource.
@@ -117,8 +118,15 @@ export function rewriteSVGStyleURLs(
         )
         const replacement = resolve(value)
         if (replacement !== undefined) {
-          result +=
-            text.slice(start, index) + `url(${JSON.stringify(replacement)})`
+          if (preserveTokenSyntax && !/[\\()\s'"]/.test(replacement)) {
+            result +=
+              text.slice(start, valueStart) +
+              replacement +
+              text.slice(valueStart + raw.length, cursor + 1)
+          } else {
+            result +=
+              text.slice(start, index) + `url(${JSON.stringify(replacement)})`
+          }
           start = cursor + 1
         }
         index = cursor + 1
