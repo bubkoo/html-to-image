@@ -5,9 +5,10 @@ const fixtureURL = '/test/browser/fixtures/font-remote-stylesheet.mjs'
 
 async function withRemoteFont(
   run: (source: HTMLDivElement, base: URL) => Promise<void>,
+  entry?: string,
 ) {
   const fixture = await import(/* @vite-ignore */ fixtureURL)
-  await fixture.withRemoteFont(run)
+  await fixture.withRemoteFont(run, entry)
 }
 
 test.each(['entry.css', 'redirect.css', 'conditional.css'])(
@@ -22,6 +23,75 @@ test.each(['entry.css', 'redirect.css', 'conditional.css'])(
     })
   },
 )
+
+test.each([
+  ['conditional.css', [], [], 'conditional.css'],
+  ['import.css', ['conditional.css'], ['final/local.ttf'], 'conditional.css'],
+  ['landing/entry.css', ['redirect.css'], [], 'redirect.css'],
+] as const)(
+  'stylesheetFilter skips font discovery in %s',
+  async (excluded, expectedStylesheets, expectedFonts, entry) => {
+    await withRemoteFont(async (source, base) => {
+      const href = new URL(excluded, base).href
+      const visited: (string | null)[] = []
+      const fonts: string[] = []
+      const stylesheets: string[] = []
+      const warnings: unknown[] = []
+      const before = source.outerHTML
+      const options: api.Options = {
+        stylesheetFilter: (sheet) => {
+          visited.push(sheet.href)
+          return sheet.href !== href
+        },
+        resources: {
+          resolve: ({ url, kind }) => {
+            if (kind === 'font') fonts.push(url)
+            if (kind === 'stylesheet') stylesheets.push(url)
+            return undefined
+          },
+        },
+        onEvent: (event) => {
+          if (event.type === 'warning') warnings.push(event.diagnostic)
+        },
+      }
+      const css =
+        expectedFonts.length === 0
+          ? await api.getFontEmbedCSS(source, options)
+          : decodeURIComponent(await api.toSvg(source, options))
+      expect(visited).toContain(href)
+      expect(stylesheets).toEqual(
+        expectedStylesheets.map((path) => new URL(path, base).href),
+      )
+      expect(fonts).toEqual(
+        expectedFonts.map((path) => new URL(path, base).href),
+      )
+      expect(css.includes('data:font/ttf;base64,')).toBe(
+        expectedFonts.length > 0,
+      )
+      expect(warnings).toEqual([])
+      expect(source.outerHTML).toBe(before)
+    }, entry)
+  },
+)
+
+test('stylesheetFilter preserves caller errors from a remote import', async () => {
+  await withRemoteFont(async (source, base) => {
+    const sentinel = new Error('Caller stylesheet filter failure')
+    const warnings: unknown[] = []
+    await expect(
+      api.toSvg(source, {
+        stylesheetFilter: ({ href }) => {
+          if (href === new URL('import.css', base).href) throw sentinel
+          return true
+        },
+        onEvent: (event) => {
+          if (event.type === 'warning') warnings.push(event.diagnostic)
+        },
+      }),
+    ).rejects.toBe(sentinel)
+    expect(warnings).toEqual([])
+  })
+})
 
 test.each([false, null])(
   'nested remote font CSS cancellation preserves reason %s',

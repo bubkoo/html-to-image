@@ -85,6 +85,11 @@ export interface Options {
    */
   skipFonts?: boolean
   /**
+   * Return false to skip a stylesheet when discovering fonts.
+   * The href is null for inline and constructed stylesheets.
+   */
+  stylesheetFilter?: (stylesheet: { readonly href: string | null }) => boolean
+  /**
    * The preferred font format. If specified all other font formats are ignored.
    */
   preferredFontFormat?:

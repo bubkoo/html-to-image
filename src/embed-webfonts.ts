@@ -207,6 +207,18 @@ async function collectFontRules(
   const visited = new Set<CSSStyleSheet>()
   const fetched = new Set<string>()
   let parseStyle: ReturnType<typeof createInertStyleParser> | undefined
+  let filterFailure: { cause: unknown } | undefined
+
+  const includeStylesheet = (href: string | null) => {
+    if (!options.stylesheetFilter) return true
+    getTask(options)?.check()
+    try {
+      return options.stylesheetFilter({ href }) !== false
+    } catch (cause) {
+      filterFailure = { cause }
+      throw cause
+    }
+  }
 
   // Match the source window, which can be a different viewport from the copy.
   // Preserve collection when there is no browser context to evaluate a rule.
@@ -234,8 +246,11 @@ async function collectFontRules(
 
   const report = (url: string, error: unknown) => {
     getTask(options)?.check()
-    // A custom resolver failure is a caller error, not a missing font.
-    if (error instanceof Error && error.name === 'ResourceResolverError')
+    // Caller error handling also applies to stylesheets discovered through imports.
+    if (
+      (filterFailure && Object.is(filterFailure.cause, error)) ||
+      (error instanceof Error && error.name === 'ResourceResolverError')
+    )
       throw error
     loader.reportFailure(url, 'stylesheet', error, 'omit')
   }
@@ -273,10 +288,11 @@ async function collectFontRules(
           // eslint-disable-next-line no-await-in-loop
           await visitSheet(sheet, baseURL)
         } else {
-          // eslint-disable-next-line no-await-in-loop
-          await visitRemote(
-            new URL(readDOMProperty(imported, 'href'), baseURL).href,
-          )
+          const url = new URL(readDOMProperty(imported, 'href'), baseURL).href
+          if (includeStylesheet(url)) {
+            // eslint-disable-next-line no-await-in-loop
+            await visitRemote(url)
+          }
         }
       } else if (hasDOMProperty('cssRules', rule)) {
         if (
@@ -306,6 +322,7 @@ async function collectFontRules(
       const css = await (await loader.load(url, 'stylesheet')).text()
       getTask(options)?.check()
       const responseURL = loader.responseURL(url, 'stylesheet')
+      if (responseURL !== url && !includeStylesheet(responseURL)) return
       parseStyle ||= createInertStyleParser(ownerDocument)
       const style = parseStyle(css)
       try {
@@ -328,13 +345,14 @@ async function collectFontRules(
     if (visited.has(sheet) || !matchesMedia(readDOMProperty(sheet, 'media')))
       return
     visited.add(sheet)
-    const base = readDOMProperty(sheet, 'href') || baseURL
+    const href = readDOMProperty(sheet, 'href') ?? null
+    if (!includeStylesheet(href)) return
+    const base = href || baseURL
     let items: CSSRuleList
     try {
       items = readDOMProperty(sheet, 'cssRules')
     } catch (error) {
-      if (readDOMProperty(sheet, 'href'))
-        await visitRemote(readDOMProperty(sheet, 'href')!)
+      if (href) await visitRemote(href)
       else report(base, error)
       return
     }
