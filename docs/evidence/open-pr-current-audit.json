@@ -1117,13 +1117,13 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T21:21:11+00:00",
+    "checkedAt": "2026-12-21T21:38:18+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 87,
+      "openIssues": 85,
       "openPullRequests": 8
     },
     "completedIssues": [
@@ -1151,6 +1151,7 @@
       388,
       392,
       394,
+      395,
       399,
       402,
       415,
@@ -1180,6 +1181,7 @@
       527,
       528,
       529,
+      531,
       532,
       534,
       535,
@@ -1630,6 +1632,7 @@
         506,
         508,
         515,
+        531,
         534,
         535,
         539,
@@ -1736,7 +1739,8 @@
       },
       "webgl": {
         "closedIssue": 299,
-        "relatedOpenIssue": 531,
+        "relatedClosedIssue": 531,
+        "guideCommit": "2a6fd3c1f904a426758174b48020286a7f1dda94",
         "terminal": "@xterm/xterm@6.0.0",
         "webglAddon": "@xterm/addon-webgl@0.19.0",
         "nativeGlyphPixels": [
@@ -1849,6 +1853,34 @@
         ],
         "resumeWhen": "Receive the affected iOS applications, original asset bytes, and repeatable capture steps."
       }
+    },
+    "cssWidgetResourceRecheck": {
+      "closedIssue": 395,
+      "version": "2.0.5",
+      "closedAt": "2026-12-21T21:38:18Z",
+      "legacyStaleSecondImageInAllThreeEngines": true,
+      "newImageAndWidgetPixelsVerifiedInBothFormats": true,
+      "consoleErrorsWithTargetedStylesheetOmission": 0
+    },
+    "webpEncoding": {
+      "openIssue": 465,
+      "version": "2.0.5",
+      "esmAndUmdActualMimes": {
+        "chromium": "image/webp",
+        "firefox": "image/webp",
+        "webkit": "image/png"
+      },
+      "resumeWhen": "WebKit can encode WebP through the canvas API."
+    },
+    "nativeProgressInChromium": {
+      "openIssue": 470,
+      "sourceCommit": "d49b66450d6d7436f1ab9d55d052eac9939fab69",
+      "reportedDownloadFixturePublishedBaseline": "2.0.5",
+      "nativeChromiumProgressDifferingChannelsBefore": 7390,
+      "nativeChromiumProgressDifferingChannelsAfter": 0,
+      "localCoverageTestsPassed": 3741,
+      "localSourceTestsPassed": 3620,
+      "resumeWhen": "Firefox and WebKit can render their native progress appearance in an isolated image or expose a supported paint path."
     },
     "nextRenderingFixes": {
       "localUse": {

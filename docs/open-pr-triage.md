@@ -2,7 +2,7 @@
 
 ## 2026-12-21 V2.0.5 发布与验收
 
-GitHub 回读剩 87 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 的 CI 和 CodeQL 通过，三引擎构建包测试通过 1,324 项。自动发布完成，npm `latest` 的 2.0.5 tarball 与 CI 产物逐字节一致，GitHub 标签指向同一提交。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50894746417) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50899002967) · [v2.0.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5)
+GitHub 回读剩 85 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 的 CI 和 CodeQL 通过，三引擎构建包测试通过 1,324 项。自动发布完成，npm `latest` 的 2.0.5 tarball 与 CI 产物逐字节一致，GitHub 标签指向同一提交。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50894746417) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50899002967) · [v2.0.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5)
 
 | 已关闭 | 正式包验收 |
 | --- | --- |
@@ -10,9 +10,15 @@ GitHub 回读剩 87 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 | #417、#450 | 2.0.5 三引擎均无错误资源请求，原图案和渐变可见。WebKit 独立会话中两种格式的图案序列化完全一致，取样最大通道差为 2。原渐变取样最大通道差为 1。 |
 | #460 | 2.0.5 的 ESM／UMD 在三引擎均恢复 fixed 根的左上和右下定位导出，两种输出均为 70×40 的原色块。 |
 | #528 | WebKit 描边用例由 2.0.4 的 0 个恢复到 2.0.5 的 1,519 个描边像素，原生有 1,537 个，显式透明对照仍为 0。Chromium 和 Firefox 的输出相符。 |
+| #395 | 1.11.11 在不可读的跨域样式表场景中把上次图片带入第二次导出。2.0.5 的 ESM／UMD 在三引擎均使用了新图片。按 URL 省略该样式表也通过，页面已有样式保留，控制台错误数为 0。 |
 | #539 | 对 `overflow: hidden` 容器设置中段和底部滚动。1.11.13 两种位置均导出顶部内容，2.0.4 的 ESM／UMD 与三引擎的原生截图逐通道一致。 |
+| #531 | 验证 Xterm.js 的 WebGL 缓冲区保留选项后，使用说明已合入 master `2a6fd3c`，GitHub 回读已关闭。 |
 
 [PR #498](https://github.com/bubkoo/html-to-image/pull/498) 已关闭。原补丁在 WebKit 对冻结选项报错，两个并发调用共用了重绘计数。2.0.4 的 ESM／UMD 在三引擎均通过默认单次、独立三次解码和真实字体对照。iOS 空白报告 [#556](https://github.com/bubkoo/html-to-image/issues/556) 和 [#569](https://github.com/bubkoo/html-to-image/issues/569) 仍开放，待原应用资源和可运行复现。
+
+[#470](https://github.com/bubkoo/html-to-image/issues/470) 的原下载示例已复跑，2.0.5 在三引擎均恢复了默认插槽和页脚。修复 `d49b664` 在 Chromium 恢复原生进度条，本地 ESM／UMD 均从相差 7,390 个通道降为 0，作者显式背景和边框仍生效。Firefox 和 WebKit 的独立 SVG 图像已出现原生主题差异，继续跟踪可复用的主题绘制路径。[Chromium 原生控件样式选择](https://chromium.googlesource.com/chromium/src/%2B/b2cb08aba4e0b700007339e30c0aa2cd0d21bc1c/third_party/blink/renderer/core/layout/layout_theme.cc)
+
+[#465](https://github.com/bubkoo/html-to-image/issues/465) 的 2.0.5 WebP 用例在 Chromium、Firefox 得到真实 WebP，三引擎两种包格式均保留尺寸和透明度。WebKit 的画布原生编码返回 PNG。继续跟踪 WebKit 原生编码支持。
 
 ## 2026-12-21 资源去重与正式包复验
 
@@ -40,8 +46,6 @@ GitHub 回读剩 87 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 [PR #442](https://github.com/bubkoo/html-to-image/pull/442) 已关闭。2.0.4 的 URL／kind 资源解析器支持在同一次导出中对私有图片发送凭据、对公共资源省略凭据，ESM／UMD 在 Chromium、Firefox 和 WebKit 上均验得私有图、公用图和实际字形。原 iOS 应用里的偶发白图继续由 [#361](https://github.com/bubkoo/html-to-image/issues/361) 跟踪，恢复时需要原始资源、响应和复现步骤。
 
 [#432](https://github.com/bubkoo/html-to-image/issues/432) 的原 data SVG 虚线边框在当前三引擎中首次和重复导出均可见。待取得原应用中首次导出时的资源就绪状态或可稳定复现的旧版本组合。
-
-[#531](https://github.com/bubkoo/html-to-image/issues/531) 同一 Xterm.js 用例已验证。待 README 的 WebGL 使用说明合入后关闭。
 
 [#519](https://github.com/bubkoo/html-to-image/issues/519) 的 Markmap 简化图在旧版和 2.0.4 中均可导出标签。仍需原始 SVG、CSS 主题和输出设置。
 

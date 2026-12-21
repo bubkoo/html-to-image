@@ -70,6 +70,9 @@ try {
 }
 ```
 
+Canvas encoding support varies by browser. Use `blob.type` to choose the file
+extension. A WebP request can return a PNG when the browser lacks a WebP encoder.
+
 For a one-off change, `onClone` edits the detached copy before resource
 discovery. For reusable behavior, register a named plugin. A resource resolver
 returns a `Blob` to handle a URL, or `undefined` to continue to the next
