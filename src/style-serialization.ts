@@ -7,7 +7,7 @@ import {
 
 const family = (name: string) =>
   /^(?:mask(?:-|$)|-webkit-mask(?:-|$))/.test(name)
-const borderInitial: readonly [string, string][] = [
+const borderInitial: readonly [string, string, string?][] = [
   ['mask-border-source', 'none'],
   ['mask-border-slice', '0'],
   ['mask-border-width', 'auto'],
@@ -15,7 +15,8 @@ const borderInitial: readonly [string, string][] = [
   ['mask-border-repeat', 'stretch'],
   ['mask-border-mode', 'alpha'],
   ['-webkit-mask-box-image-source', 'none'],
-  ['-webkit-mask-box-image-slice', '0'],
+  // Chromium's initial value keeps the fill keyword.
+  ['-webkit-mask-box-image-slice', '0', '0 fill'],
   ['-webkit-mask-box-image-width', 'auto'],
   ['-webkit-mask-box-image-outset', '0'],
   ['-webkit-mask-box-image-repeat', 'stretch'],
@@ -85,10 +86,11 @@ function replaceDeclarations(
 
 /** Repair only mask-family serialization; other declaration bytes stay in place. */
 function serializeMaskStyle(style: CSSStyleDeclaration, native: string) {
+  const getValue = readDOMMethod(style, 'getPropertyValue')
   if (
-    !borderInitial.some(([name, initial]) => {
-      const value = readDOMMethod(style, 'getPropertyValue')(name)
-      return value && value !== initial
+    !borderInitial.some(([name, initial, alternative]) => {
+      const value = getValue(name)
+      return value && value !== initial && value !== alternative
     })
   )
     return native

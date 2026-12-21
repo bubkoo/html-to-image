@@ -16,8 +16,11 @@ export function readDOMProperty<T, K extends keyof T>(target: T, key: K): T[K] {
 // copies their contents without letting Array.from cache that foreign iterator.
 export function copyDOMCollection<T>(arrayLike: ArrayLike<T>): T[] {
   const arr: T[] = []
-  for (let i = 0, l = readDOMProperty(arrayLike, 'length'); i < l; i++) {
-    arr.push(readDOMProperty(arrayLike, i))
+  const source = arrayLike == null ? arrayLike : Object(arrayLike)
+  const proxy = new Proxy(source as object, handler)
+  const length = Reflect.get(proxy, 'length', arrayLike) as number
+  for (let i = 0; i < length; i++) {
+    arr.push(Reflect.get(proxy, i, arrayLike) as T)
   }
   return arr
 }
