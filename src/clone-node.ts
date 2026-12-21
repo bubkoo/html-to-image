@@ -41,6 +41,7 @@ import {
 import { rememberFixedHookBaseline } from './root-fixed-origin.js'
 import { getStyleParent } from './style-parent.js'
 import { restoreLegacyTextStroke } from './text-stroke.js'
+import { restoreNativeProgressAppearance } from './progress-appearance.js'
 import { bindContentVisibility } from './content-visibility.js'
 import {
   prepareInlineStylePriority,
@@ -442,6 +443,18 @@ function cloneCSSStyle<T extends HTMLElement>(
   }
   if (task && (selected == null || task.textStroke.ancestors.has(nativeNode)))
     restoreLegacyTextStroke(nativeNode, targetStyle, task.textStroke)
+  if (
+    task &&
+    selected == null &&
+    isInstanceOfElement(nativeNode, HTMLProgressElement)
+  ) {
+    task.progressAuthorStyles ??= new WeakMap()
+    restoreNativeProgressAppearance(
+      nativeNode,
+      targetStyle,
+      task.progressAuthorStyles,
+    )
+  }
   cloneFragmentedBlockSize(
     nativeNode,
     clonedNode,

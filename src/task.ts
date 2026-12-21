@@ -44,6 +44,7 @@ export function copyOptions(
 
 export class CaptureTask {
   readonly cssAnimations = new CSSAnimationSnapshots()
+  progressAuthorStyles?: WeakMap<Document, string[] | null>
   readonly textStroke = {
     rules: new WeakMap<Node, boolean>(),
     ancestors: new WeakSet<Element>(),
