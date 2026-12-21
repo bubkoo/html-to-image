@@ -1116,13 +1116,13 @@
     "archiveBytes": 1000358
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T19:29:13+00:00",
+    "checkedAt": "2026-12-21T19:39:35+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 124,
+      "openIssues": 123,
       "openPullRequests": 11
     },
     "completedIssues": [
@@ -1140,6 +1140,7 @@
       399,
       415,
       416,
+      428,
       433,
       457,
       458,
@@ -1207,6 +1208,7 @@
         363,
         386,
         416,
+        428,
         433,
         516,
         532
@@ -1218,9 +1220,12 @@
       "openRelatedIssues": [
         394,
         417,
+        439,
         450,
+        460,
         470,
         524,
+        538,
         571,
         687
       ]
@@ -1455,6 +1460,48 @@
         "coverageReceiptCount": 12,
         "sourceReceiptCount": 12,
         "targetFailureReproduced": false
+      },
+      "builtPackageFirstAttempt": "success",
+      "retry": "https://github.com/bubkoo/html-to-image/actions/runs/50876442472/attempts/2",
+      "retrySourceFailure": "Firefox root-margin-lifetime, nativeCollected true and capturedCollected false"
+    },
+    "fixedCaptureRoot": {
+      "issue": 460,
+      "scope": "A position:fixed root with nonzero viewport insets and an otherwise eligible root layout.",
+      "dimensions": [
+        70,
+        40
+      ],
+      "baselineRGBA": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "candidateESMAndUMDRGBA": [
+        21,
+        165,
+        61,
+        255
+      ],
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "cases": [
+        "top-left",
+        "bottom-right",
+        "explicit clone offset"
+      ],
+      "localLayoutTestsPassed": 510,
+      "releaseStatus": "awaiting master CI and npm readback",
+      "combinedLocalChecks": {
+        "coveragePassed": 3731,
+        "sourcePassed": 3610,
+        "lint": "success",
+        "browserTypes": "success",
+        "buildAndPackageSmoke": "success"
       }
     }
   },

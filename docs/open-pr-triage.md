@@ -2,7 +2,7 @@
 
 ## 2026-12-21 CSS 内联 SVG 资源与 Firefox 回收
 
-正式包复验后又关闭 5 个 Issue。当前开放 124 个 Issue、11 个 PR，保留 6 条验收项。
+正式包复验后又关闭 6 个 Issue。当前开放 123 个 Issue、11 个 PR，保留 6 条验收项。
 
 | 已关闭 | 验收 |
 | --- | --- |
@@ -11,10 +11,15 @@
 | [#416](https://github.com/bubkoo/html-to-image/issues/416) | 2.0.4 ESM／UMD 用原帖的 1rem 偏移后，三引擎的下划线色带都移到 46–48 行，和各自的原生截图一致。auto 对照的色带在 31–35 行。 |
 | [#336](https://github.com/bubkoo/html-to-image/issues/336) | 404 图片使用透明 imagePlaceholder 后，2.0.4 ESM／UMD 在 0.5 像素比输出 40×30 PNG，背景像素正确，诊断记录 http 和 placeholder。 |
 | [#386](https://github.com/bubkoo/html-to-image/issues/386) | 在 Firefox 157 的临时扩展中加载原报告的内容脚本。测试通过扩展消息触发导出，1.11.5、1.11.6、2.0.4 均生成 480×766 的 PNG、SVG 和 Canvas。 |
+| [#428](https://github.com/bubkoo/html-to-image/issues/428) | 原帖 HTML 导出的段落在旧包 1.11.1 被截去大部或全部。2.0.4 ESM／UMD 的段落在三引擎恢复完整，段落区域的深色文字像素与原生截图各自一致。 |
 
 #450 和 #417 的原 SVG 输入均在三个引擎复现。2.0.4 会将数据 URL 内部的 url(#id) 当成外层 CSS 资源，尝试请求不存在的路径。候选改为按 CSS URL 词法读取与替换，三引擎均消除错误请求，并恢复图案与渐变。#450 的 Chromium、Firefox 与原生逐通道一致。#417 的 Firefox 逐通道一致，Chromium 和 WebKit 的代表性渐变样点与原生每通道最多差 1，整图仍有差异。两项待正式包复验。[图案报告](https://github.com/bubkoo/html-to-image/issues/450) [渐变报告](https://github.com/bubkoo/html-to-image/issues/417)
 
-371f379 常规 CI 的 Firefox SVG 文档回收阶段出现两条失败。无字体用例的捕获组未回收，有字体用例的原生对照未回收。同提交的观测任务通过，覆盖率和源码阶段各收到 12 条匹配的收集回执，未复现这两条失败。Mac Firefox 在隔离进程生成了两组循环收集器记录，外边距测试在这次观测通过，仍需关联 Linux 原断言失败同次的原生持有路径。[常规 CI](https://github.com/bubkoo/html-to-image/actions/runs/50876442472) [诊断任务](https://github.com/bubkoo/html-to-image/actions/runs/50878844961) [Firefox 循环收集器日志](https://firefox-source-docs.mozilla.org/performance/memory/leaked_until_shutdown.html)
+#460 的普通固定定位根节点在旧版和 2.0.4 均返回透明 PNG。候选将左右或上下视口偏移纳入已有的根节点坐标归零，原来的固定定位框与克隆回调写入的偏移均有对照。三引擎的 ESM／UMD 从透明恢复为预期的 70×40 色块，510 项布局测试通过，正式包待验。[固定根节点报告](https://github.com/bubkoo/html-to-image/issues/460)
+
+#439 和 #538 的原 CodePen 当前返回 HTTP 403。恢复时需能打开原示例，或取得变量字体与设置、嵌套块和边距规则的原始输入。[字体报告](https://github.com/bubkoo/html-to-image/issues/439) [嵌套边距报告](https://github.com/bubkoo/html-to-image/issues/538)
+
+371f379 常规 CI 的 Firefox SVG 文档回收阶段出现两条失败。无字体用例的捕获组未回收，有字体用例的原生对照未回收。同提交的观测任务通过，覆盖率和源码阶段各收到 12 条匹配的收集回执，未复现这两条失败。首轮常规 CI 的构建包阶段通过。第二轮源码检查复现外边距 iframe 回收问题，原生对照已回收，捕获组仍存活。Mac Firefox 在隔离进程生成了两组循环收集器记录，外边距测试在这次观测通过，仍需关联 Linux 原断言失败同次的原生持有路径。[常规 CI](https://github.com/bubkoo/html-to-image/actions/runs/50876442472) [诊断任务](https://github.com/bubkoo/html-to-image/actions/runs/50878844961) [Firefox 循环收集器日志](https://firefox-source-docs.mozilla.org/performance/memory/leaked_until_shutdown.html)
 
 ## 2026-12-21 同文档 SVG 颜色与正式包复验
 

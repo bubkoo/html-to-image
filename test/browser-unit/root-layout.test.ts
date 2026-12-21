@@ -18,6 +18,39 @@ async function readNative(id: string) {
   return context.getImageData(0, 0, canvas.width, canvas.height)
 }
 
+test.each(['left:181px;top:127px', 'right:37px;bottom:42px'])(
+  'a fixed capture root is rebased from its viewport insets (%s)',
+  async (insets) => {
+    const root = document.createElement('div')
+    root.style.cssText =
+      'position:fixed;width:70px;height:40px;background:#15a53d;' + insets
+    document.body.append(root)
+    const original = root.getAttribute('style')
+    try {
+      const options = { pixelRatio: 1, skipFonts: true }
+      const image = await api.toImageData(root, options)
+      expect([image.width, image.height]).toEqual([70, 40])
+      expect(Array.from(image.data.slice(0, 4))).toEqual([21, 165, 61, 255])
+
+      const shifted = await api.toImageData(root, {
+        ...options,
+        onClone({ root: copy }) {
+          copy.style.left = '4px'
+          copy.style.top = '3px'
+        },
+      })
+      expect(Array.from(shifted.data.slice(0, 4))).toEqual([0, 0, 0, 0])
+      const center = (20 * shifted.width + 35) * 4
+      expect(Array.from(shifted.data.slice(center, center + 4))).toEqual([
+        21, 165, 61, 255,
+      ])
+      expect(root.getAttribute('style')).toBe(original)
+    } finally {
+      root.remove()
+    }
+  },
+)
+
 const nativeCases = [
   'zero-margin',
   'margin-top16',

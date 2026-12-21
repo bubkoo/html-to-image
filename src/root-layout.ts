@@ -83,7 +83,7 @@ export function normalizeRootInsets(
   const value = readDOMMethod(computed, 'getPropertyValue')
   const tag = elementProperty(source, 'localName')
   if (
-    !['absolute', 'relative'].includes(value('position')) ||
+    !['absolute', 'relative', 'fixed'].includes(value('position')) ||
     !/^(block|flow-root|flex|grid)$/.test(value('display')) ||
     /^(html|body|canvas|iframe|img|video|input|select|textarea|embed|object)$/.test(
       tag,
@@ -412,7 +412,7 @@ export function prepareRootLayout(
       !options.includeStyleProperties &&
       !options.stylePropertiesForNode &&
       !options.fontEmbedCSS &&
-      ['absolute', 'relative'].includes(
+      ['absolute', 'relative', 'fixed'].includes(
         readDOMMethod(rootStyle, 'getPropertyValue')('position'),
       ) &&
       allowsExternalFixedOffsets(options)
