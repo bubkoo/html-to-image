@@ -564,9 +564,10 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/427",
       "title": "fix: make external svg files referred to in use tags work",
       "reviewedHead": "225e357cd971880c36542279960876d30d1651ae",
-      "observedState": "open",
+      "observedState": "closed",
+      "closedAt": "2026-12-21T22:55:24Z",
       "requirement": "外部 SVG use 的引用可以导出",
-      "disposition": "基础与传递属性依赖已由 #627 覆盖，变换阶段和含字面百分号的片段已补齐",
+      "disposition": "已关闭。2.0.5 ESM／UMD 通过原 SVG sprite 用例，余下外部 SVG 场景由 #585 跟踪。",
       "evidence": [
         "test/browser-unit/svg-dependencies.test.ts",
         "test/browser-unit/transformed-svg.test.ts",
@@ -627,9 +628,10 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/408",
       "title": "fix: workaround for respecting scrollbar positions",
       "reviewedHead": "a6e135583d82028a26e717221bf9ccb8888a8f99",
-      "observedState": "open",
+      "observedState": "closed",
+      "closedAt": "2026-12-21T23:01:25Z",
       "requirement": "原关联 #81 要求同时保留 scrollTop/scrollLeft 的内容；#345 要求滚动条尺寸、颜色、轨道/滑块外观和位置。#81 被 stale 机器人关闭不等于修复。",
-      "disposition": "#630/#633/#671/#676/#679 已合入各自滚动和布局范围。原 #81 在主线三个引擎重放，Chromium 原应用的纵向文本逐像素一致，Firefox/WebKit 分别有 15/6 个通道 ±1。",
+      "disposition": "已关闭。正式包保留原示例垂直偏移及三引擎双轴对照。滚动条部件外观由 #345 和 #376 跟踪。",
       "evidence": [
         "test/browser-unit/mixed-scroll.test.ts",
         "test/browser-unit/fixed-scroll.test.ts",
@@ -755,9 +757,10 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/407",
       "title": "feat: support extra content which will be added to style tag from svg",
       "reviewedHead": "772ca3228b2d2639d2f9659586a978b15c0f39fd",
-      "observedState": "open",
+      "observedState": "closed",
+      "closedAt": "2026-12-21T22:52:02Z",
       "requirement": "把额外 CSS 放进输出副本",
-      "disposition": "使用 onClone 插入 style 的现有原语，不新增 extraStyleContent",
+      "disposition": "已关闭。2.0.5 的 onClone 在两个滚动位置复现原提案的绿色轨道。原生滚动条仍在 #345、#376 和 #408 跟踪。",
       "evidence": [
         "docs/evidence/scrollbar-extension-probes.json",
         "test/browser-unit/pseudo-resources.test.ts",
@@ -957,9 +960,10 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/376",
       "title": "feat: allow user to provide custom pseudo elements to be captured",
       "reviewedHead": "f6363fcc11e3c8860ae78b77f3cb57396ede876d",
-      "observedState": "open",
+      "observedState": "closed",
+      "closedAt": "2026-12-21T23:05:45Z",
       "requirement": "允许额外伪元素，尤其非标准滚动条",
-      "disposition": "不把通用伪元素列表等同于滚动条完成；按 #345 明确的外观/位置要求继续验证",
+      "disposition": "已关闭。Chromium 的原伪元素示例与参考图一致，现有 clone 样式可控制伪元素。WebKit 的保真余项由 #345 跟踪。",
       "evidence": [
         "docs/evidence/scrollbar-extension-probes.json",
         "docs/evidence/pseudo-style-resources.json",
@@ -1117,29 +1121,32 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T22:42:49+00:00",
+    "checkedAt": "2026-12-21T23:26:30+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 81,
-      "openPullRequests": 8
+      "openIssues": 77,
+      "openPullRequests": 4
     },
     "completedIssues": [
       257,
       262,
       277,
       281,
+      288,
       289,
       299,
       301,
       303,
       304,
       309,
+      312,
       313,
       323,
       324,
+      327,
       333,
       334,
       336,
@@ -1152,6 +1159,7 @@
       392,
       394,
       395,
+      396,
       399,
       402,
       415,
@@ -1210,10 +1218,14 @@
       }
     ],
     "closedSupersededPullRequests": [
+      376,
       393,
       400,
       401,
+      407,
+      408,
       409,
+      427,
       430,
       442,
       443,
@@ -2020,13 +2032,150 @@
       "witnessPassedWithoutFailureToRecord": true,
       "resumeWhen": "Associate an owner reference chain with the same failed Firefox process and collection attempt."
     },
+    "originalEmptyVideoPreview": {
+      "closedIssue": 396,
+      "closedAt": "2026-12-21T22:46:50Z",
+      "preview": "https://cdpn.io/unrealnl/fullpage/rNqGdKB",
+      "originalVersion": "1.11.11",
+      "publishedVersion": "2.0.5",
+      "originalErrorInAllThreeEngines": true,
+      "publishedEsmAndUmdPngWithVisibleHeading": true
+    },
+    "decodedVideoFrames": {
+      "closedIssue": 312,
+      "closedAt": "2026-12-21T22:49:10Z",
+      "legacy": "1.9.0",
+      "publishedVersion": "2.0.5",
+      "dimensions": [960, 540],
+      "formats": ["mp4", "webm"],
+      "timesSeconds": [0.4, 1.6],
+      "engines": ["chromium", "firefox", "webkit"],
+      "publishedEsmAndUmdDifferingChannelsFromVideoCanvas": 0
+    },
+    "snapshotStylesheetCustomization": {
+      "closedPullRequest": 407,
+      "publishedVersion": "2.0.5",
+      "publicAPI": "onClone appends a style element to the snapshot",
+      "scrollOffsets": [0, 50],
+      "esmAndUmdStyleRuleVerifiedInAllThreeEngines": true,
+      "chromiumGreenTrackPixels": 312,
+      "webkitGreenTrackPixels": 420,
+      "relatedOpenIssues": [345],
+      "nativeScrollbarTrackingIssue": 345
+    },
+    "originalExternalSpriteFixture": {
+      "closedPullRequest": 427,
+      "publishedVersion": "2.0.5",
+      "originalFixtureHead": "225e357cd971880c36542279960876d30d1651ae",
+      "preservedQuery": "?cachebust=123",
+      "publishedEsmAndUmdForegroundMaskDifferencesFromNative": 0,
+      "nativeChannelDifferences": { "chromium": 3, "firefox": 0, "webkit": 60 },
+      "authoredReferencePixelmatchDifferences": { "chromium": 3, "firefox": 3, "webkit": 1 },
+      "relatedOpenPullRequest": 585
+    },
+    "originalScrollPosition": {
+      "closedPullRequest": 408,
+      "publishedVersion": "2.0.5",
+      "originalMarkupEvidence": "docs/evidence/pr81-original-scroll-preview.json",
+      "trustedExportClick": true,
+      "originalVerticalOffsets": { "chromium": 90, "firefox": 75, "webkit": 90 },
+      "originalEsmAndUmdContentChannelDifferences": { "chromium": 0, "firefox": 15, "webkit": 6 },
+      "twoAxisControlOffsets": [113, 90],
+      "twoAxisControlEsmAndUmdChannelDifferencesInAllThreeEngines": 0,
+      "remainingNativeScrollbarIssue": 345
+    },
+    "originalTransformOriginFixture": {
+      "openIssue": 296,
+      "fixture": "https://jsfiddle.net/8mdgtbps/3/",
+      "publishedVersion": "2.0.5",
+      "computedTransformOrigin": "0px 0px",
+      "olderCssomControl": "Omit transform-origin from the serialized cssText while leaving the CSS property readable.",
+      "legacyChannelDifferencesWithOmission": { "chromium": 6852, "firefox": 6741, "webkit": 6990 },
+      "publishedChannelDifferencesWithAndWithoutOmission": { "chromium": 0, "firefox": 0, "webkit": 2034 },
+      "resumeWhen": "Run the recovered fixture in Safari 15.3 and isolate any remaining pixel differences from the origin property."
+    },
+    "originalScrollbarPseudoFixture": {
+      "closedPullRequest": 376,
+      "publishedVersion": "2.0.5",
+      "originalFixtureHead": "f6363fcc11e3c8860ae78b77f3cb57396ede876d",
+      "chromiumRunDisplaysNativeScrollbars": true,
+      "chromiumEsmAndUmdChannelDifferencesFromNativeAndAuthoredReference": 0,
+      "webkitChannelDifferencesFromNative": 675,
+      "cloneOnlyPseudoExclusionVerifiedInAllThreeEngines": true,
+      "nativeScrollbarTrackingIssue": 345
+    },
+    "originalParagraphLayout": {
+      "openIssue": 378,
+      "fixtures": ["BaORKBy", "ZEMKWmj", "QWVvNzO"],
+      "publishedVersion": "2.0.5",
+      "chromiumMaximumForegroundPixelDifference": 0,
+      "webkitMaximumForegroundPixelDifference": 1,
+      "firefoxAlignedOriginForegroundPixelDifferences": [0, 0, 0],
+      "firefoxAlignedOriginOutputHeightShortByPhysicalPixels": 2,
+      "resumeWhen": "Verify the original paragraphs at fractional native paint origins and match capture height rounding."
+    },
+    "currentRepairRevision": {
+      "master": "75e74d024b7e2b90eba7ba70b2325fcc77f25e4a",
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/50917505751",
+      "regularCI": "https://github.com/bubkoo/html-to-image/actions/runs/50917505637",
+      "sourceFailure": "Firefox root-margin-lifetime: nativeCollected true, capturedCollected false",
+      "firstRegularAttemptBuiltPackageTestsPassed": 1323,
+      "witnessCI": "https://github.com/bubkoo/html-to-image/actions/runs/50919616051",
+      "witnessSourceTestsPassedWithoutFailureToRecord": 3582,
+      "witnessConclusion": "success",
+      "regularRetryFailureCases": [
+        "Opened SVG owner, no font: captured owner retained",
+        "Opened SVG owner, loaded font: native control retained"
+      ]
+    },
+    "extensionRecipes": {
+      "completedIssues": [288, 327],
+      "closedAt": "2026-12-21T23:26:30Z",
+      "publishedVersion": "2.0.5",
+      "pdfLib": "1.17.1",
+      "browserAndPackageCombinations": 6,
+      "clipboard": {
+        "activeUserGestureAtWrite": true,
+        "imageDimensions": [160, 80],
+        "realClipboardItem": true,
+        "systemClipboardWriteIntercepted": true
+      },
+      "pdf": {
+        "popplerPages": 1,
+        "pageSize": "A4",
+        "embeddedImageDimensions": [320, 160],
+        "verifiedInteriorColorsAndMargins": true
+      }
+    },
+    "webpackDimensionControl": {
+      "openIssue": 306,
+      "bundler": "webpack 3.6.0",
+      "optimizer": "UglifyJsPlugin",
+      "testedVersions": ["1.9.0", "2.0.5"],
+      "scaledBitmapLongEdge": 16384,
+      "originalAssignmentErrorReproduced": false,
+      "resumeWhen": "Recover the original loader and optimization configuration or a failing bundle."
+    },
+    "propagatedBodyImageSampling": {
+      "openIssue": 481,
+      "nativeComparisonWithZeroBodyMargin": {
+        "chromiumDifferingChannels": 0,
+        "firefoxDifferingChannels": 0,
+        "webkitChannelsDifferingByMoreThanTwo": 12693
+      },
+      "webkitCanvasSvgImageAndCssSurfacesMatchedEachOther": true,
+      "resumeWhen": "Identify a WebKit painting path matching the native propagated background and verify body positioning cases."
+    },
     "variableFontControl": {
       "openIssue": 439,
       "publishedVersion": "2.0.5",
-      "font": "@fontsource-variable/inter@5.3.2",
-      "originalCodePenResponse": 403,
-      "esmAndUmdNativeGlyphMetricsMatchInAllThreeEngines": true,
-      "resumeWhen": "Recover the original font and CSS from the reported demo."
+      "originalPreview": "https://cdpn.io/blueset/fullpage/RwvrQyK",
+      "reportedFonts": ["Alegreya", "Roboto Flex"],
+      "reportedSettings": ["ss01", "YTFI"],
+      "esmAndUmdGlyphMaskDifferencesAfterDocumentFontsReady": [0, 0],
+      "earlyCaptureWidthsByEngine": { "chromium": 732, "firefox": 734, "webkit": 734 },
+      "readyCaptureWidth": 549,
+      "resumeWhen": "Handle the author preview's first capture while web fonts can still change source layout."
     },
     "responsiveResizeControl": {
       "openIssue": 320,
@@ -2103,8 +2252,7 @@
     {
       "kind": "external-svg-remaining-boundaries",
       "prs": [
-        585,
-        427
+        585
       ],
       "condition": "静态同文件继承、合格同源跨文件 HTTP(S) 图案、设备网格对齐形状及部分桌面 CSS 缩放已有原生证据。剩余动态实例、文件样式组合、其他 CSS 变换、非布局网格坐标和 iPhone 分数起点尚未找到可由公开 DOM/CSSOM 稳定判定并修复的失败夹具。",
       "nativeFractionalShapeCanvasDpr2": "docs/evidence/pr585-shape-phase-2e7fddb-raw.tar.gz",
@@ -2155,11 +2303,7 @@
     },
     {
       "kind": "native-scrollbar-fidelity",
-      "prs": [
-        376,
-        407,
-        408
-      ],
+      "prs": [],
       "relatedIssues": [
         345,
         81

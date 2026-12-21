@@ -2,7 +2,7 @@
 
 ## 2026-12-21 V2.0.5 发布与验收
 
-GitHub 回读剩 81 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 的 CI 和 CodeQL 通过，三引擎构建包测试通过 1,324 项。自动发布完成，npm `latest` 的 2.0.5 tarball 与 CI 产物逐字节一致，GitHub 标签指向同一提交。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50894746417) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50899002967) · [v2.0.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5)
+GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 的 CI 和 CodeQL 通过，三引擎构建包测试通过 1,324 项。自动发布完成，npm `latest` 的 2.0.5 tarball 与 CI 产物逐字节一致，GitHub 标签指向同一提交。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50894746417) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50899002967) · [v2.0.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5)
 
 | 已关闭 | 正式包验收 |
 | --- | --- |
@@ -17,8 +17,20 @@ GitHub 回读剩 81 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 | #552 | 按报告的直接子节点 margin 条件复现。正、负折叠外边距在 1.11.13 的 SVG 分别有 3,240 和 1,080 个通道差。2.0.5 ESM／UMD 在三引擎均归零，flow-root、内边距和 flex 对照也一致。 |
 | #531 | 验证 Xterm.js 的 WebGL 缓冲区保留选项后，使用说明已合入 master `2a6fd3c`，GitHub 回读已关闭。 |
 | #465 | 2.0.5 的 ESM／UMD 在 Chromium、Firefox 输出真实 WebP，在 WebKit 输出 PNG。三引擎均保留尺寸和透明度，调用方可按 `blob.type` 使用实际格式。 |
+| #396 | 原 CodePen 的 1.11.11 在三引擎均因没有媒体的 video 中止导出。2.0.5 ESM／UMD 驱动同一页面的原导出代码，全部输出含标题文字的 PNG。 |
+| #312 | 原尺寸 960×540 的 MP4 与 WebM 各取两个已解码帧。2.0.5 ESM／UMD 在 Chromium、Firefox 和 WebKit 均与浏览器源视频帧的画布读回逐通道一致。 |
+| #288 | README 的剪贴板示例使用 PNG Promise。三引擎的真实点击均在手势仍生效时调用写入接口，`ClipboardItem` 可解出 160×80 PNG。试验拦截了系统写入。 |
+| #327 | README 的 PDF 示例将正式包的 PNG 居中放进一页 A4。三引擎 ESM／UMD 生成的 6 份 PDF 均含 320×160 位图，Poppler 读回保留图像颜色及留白。 |
 
 [PR #498](https://github.com/bubkoo/html-to-image/pull/498) 已关闭。原补丁在 WebKit 对冻结选项报错，两个并发调用共用了重绘计数。2.0.4 的 ESM／UMD 在三引擎均通过默认单次、独立三次解码和真实字体对照。iOS 空白报告 [#556](https://github.com/bubkoo/html-to-image/issues/556) 和 [#569](https://github.com/bubkoo/html-to-image/issues/569) 仍开放，待原应用资源和可运行复现。
+
+[PR #407](https://github.com/bubkoo/html-to-image/pull/407) 的附加 CSS 由已发布的 `onClone` 覆盖。2.0.5 在三引擎的 SVG 中均保留样式，Chromium 与 WebKit 两种包格式在滚动 0 和 50px 时都绘出绿色轨道。原生滚动条保真继续由 #345 跟踪。
+
+[PR #427](https://github.com/bubkoo/html-to-image/pull/427) 的原测试文件已用正式包复跑。三引擎均保留查询参数，ESM／UMD 的图标前景掩膜与本机原生图一致。对原作者参考图的 Pixelmatch 差异为 1–3 像素。外部 SVG 的后续边界由 #585 跟踪。
+
+[PR #408](https://github.com/bubkoo/html-to-image/pull/408) 的内容滚动位置已由 2.0.5 覆盖。用 #81 留存页面复跑原按钮，两个包格式的内容区相对各引擎原生导出相差 0、15 和 6 个通道。新增横向 113px、纵向 90px 的对照在三引擎逐通道一致。
+
+[PR #376](https://github.com/bubkoo/html-to-image/pull/376) 的原滚动条示例在 Chromium 上与作者参考图和原生截图逐通道一致。现有 `onClone` 可在保留红黑轨道样式的同时排除默认伪元素，排除操作已在三引擎验证。WebKit 的原例仍有 675 个通道差，由 #345 跟踪。
 
 [#470](https://github.com/bubkoo/html-to-image/issues/470) 的原下载示例已复跑，2.0.5 在三引擎均恢复了默认插槽和页脚。macOS Chromium 的原生进度条已恢复，本地 ESM／UMD 均从相差 7,390 个通道降为 0，作者显式背景和边框仍生效。Linux Chromium 的原生对照在 `f1224fa` 上还有差异，后续修复按已验平台启用。在 Firefox 和 WebKit 的独立 SVG 图像中也有原生主题差异，继续跟踪可复用的主题绘制路径。[Chromium 原生控件样式选择](https://chromium.googlesource.com/chromium/src/%2B/b2cb08aba4e0b700007339e30c0aa2cd0d21bc1c/third_party/blink/renderer/core/layout/layout_theme.cc) · [Linux CI](https://github.com/bubkoo/html-to-image/actions/runs/50905467928)
 
@@ -32,7 +44,15 @@ GitHub 回读剩 81 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 
 `6633ecf` 的两次常规源码检查均只失败于同一条 Firefox iframe 回收断言。两次均观察到原生对照已回收、捕获组仍存活。首轮构建包已通过。同提交的失败后观测流水线全绿，这次没有触发回收失败。恢复条件仍是取得发生失败的 Firefox 内容进程及对应的原生所有者引用链。[常规重跑](https://github.com/bubkoo/html-to-image/actions/runs/50911504255/attempts/2) · [失败后观测](https://github.com/bubkoo/html-to-image/actions/runs/50911635041)
 
-[#439](https://github.com/bubkoo/html-to-image/issues/439) 的原 CodePen 返回 403。用 Inter 可变字体复验时，2.0.5 两种格式在三引擎的字重像素和数字宽度均与原生一致。恢复条件是取得原字体和 CSS 后复验原例。
+`75e74d0` 已通过 CodeQL，常规源码检查再次只失败于 Firefox iframe 回收断言。正式发布仍需通过此门禁。已从同一提交发起新的失败后观测。[常规 CI](https://github.com/bubkoo/html-to-image/actions/runs/50917505637) · [失败后观测](https://github.com/bubkoo/html-to-image/actions/runs/50919616051)
+
+同提交的首轮构建包通过 1,323 项，失败后观测流水线全绿。第二次常规源码检查在 SVG 文档回收用例复现两处失败。无字体案例的捕获组仍存活，带字体案例的原生对照仍存活。[常规重跑](https://github.com/bubkoo/html-to-image/actions/runs/50917505637/attempts/2)
+
+[#296](https://github.com/bubkoo/html-to-image/issues/296) 已恢复原 JSFiddle 源码和按钮。模拟 Safari 15.3 的 CSSOM 省略行为后，1.9.0 在三引擎均丢失原变换位置，2.0.5 两格式的差异数保持原结果。桌面 WebKit 原生截图对照仍有 2,034 个通道差，待用 Safari 15.3 原生环境区分早期 CSSOM 问题和其余绘制偏差。
+
+[#439](https://github.com/bubkoo/html-to-image/issues/439) 已用原 CodePen 的 Alegreya 和 Roboto Flex 复验。字体就绪后，2.0.5 两种格式的两行字形掩膜在三引擎均与页面一致。页面脚本立即导出时仍以字体加载前的宽度取样，生成 732 或 734px 宽的图，而等待后得到 549px。快速配置可先等待 `document.fonts.ready`，原始启动流程的测量时机仍待处理。[原预览](https://cdpn.io/blueset/fullpage/RwvrQyK)
+
+[#378](https://github.com/bubkoo/html-to-image/issues/378) 的三个原段落例已复跑。2.0.5 的 Chromium 字形掩膜与原生一致，WebKit 最多差 1 个字形像素。Firefox 将源节点对齐到物理像素后，三个例子的字形掩膜都归零。仍需复验分数原点下的字形采样和底部 2px 尺寸差。
 
 [#320](https://github.com/bubkoo/html-to-image/issues/320) 的 1920×1080 用例已复现。导出选项调整根盒，百分比子节点仍用原计算尺寸。克隆回调可恢复百分比，实际以目标尺寸排版后再捕获则同时触发容器查询。自动响应式排版需要在目标视口和样式环境中验收。
 
@@ -41,6 +61,8 @@ GitHub 回读剩 81 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 [#255](https://github.com/bubkoo/html-to-image/issues/255) 的原 StackBlitz 源码可读，预览没有渲染 Angular 复选框或导出按钮。复验需要可运行的原项目和能重现报错的 Firefox 环境。
 
 [#294](https://github.com/bubkoo/html-to-image/issues/294) 的原图片 URL 返回 HTTP 400。待取得仍可访问的图片和实际 CSS 后对照 `background-image` 与 `img`。
+
+[#306](https://github.com/bubkoo/html-to-image/issues/306) 用 Webpack 3.6.0 的生产压缩分别构建 1.9.0 和 2.0.5。三引擎对 17,000px 的长边均缩到 16,384px，PNG 有效。复验原报的常量赋值错误需要原 loader、压缩配置或构建产物。
 
 [#459](https://github.com/bubkoo/html-to-image/issues/459) 的对照将输出从 480×240 缩到 1×1。Chromium 和 WebKit 上，1.11.11 与 2.0.5 的中间 SVG URL 仍接近 2 MB，返回的 JPEG 则缩到 761–775 字节。复验原报的 Safari 体积差异需要同次捕获的网络记录、原场景和最终文件，分别核对中间请求与返回数据。
 
@@ -73,7 +95,7 @@ GitHub 回读剩 81 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 
 [#519](https://github.com/bubkoo/html-to-image/issues/519) 的 Markmap 简化图在旧版和 2.0.4 中均可导出标签。仍需原始 SVG、CSS 主题和输出设置。
 
-[#481](https://github.com/bubkoo/html-to-image/issues/481) 按原 CSS 复现了三引擎的根背景差异。透明 HTML 根会把 body 背景绘制到文档画布，2.0.4 的 body 导出则对背景应用了 body 的 0.5 透明度。对齐根盒时，独立背景层原型在 Chromium 和 Firefox 上逐通道一致，WebKit 仍有缩放差异。恢复条件包括 WebKit 的背景取样对照，以及 body 外边距、定位和显式 HTML 背景的回归验收。
+[#481](https://github.com/bubkoo/html-to-image/issues/481) 按原 CSS 复现了三引擎的根背景差异。透明 HTML 根会把 body 背景绘制到文档画布，2.0.4 的 body 导出则对背景应用了 body 的 0.5 透明度。对齐根盒时，独立背景层原型在 Chromium 和 Firefox 上逐通道一致，WebKit 仍有缩放差异。后续在 WebKit 中用 Canvas、独立 SVG image 和普通 CSS 背景层复现同一采样差。待验证可等价绘制的 WebKit 路径，以及 body 外边距、定位和显式 HTML 背景的回归。
 
 [#542](https://github.com/bubkoo/html-to-image/issues/542) 用 Chromium 和 240 个元素、240 个继承自定义属性复验，1.11.11 写入 57,840 条变量声明，2.0.4 写入 240 条，生成的 JPEG 均为 400×552。保留原 Chrome 大页面卡顿，待取得原页面规模、CSS 和性能记录。
 

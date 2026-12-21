@@ -2,7 +2,7 @@
 
 ## 2026-12-21 开放条目复验
 
-当前开放 81 个 Issue、8 个 PR，6 条验收项按各自恢复条件跟踪。[2.0.5 验收与问题处置](open-pr-triage.md#2026-12-21-v205-发布与验收) · [待办索引](evidence/open-pr-current-audit.json)
+当前开放 77 个 Issue、4 个 PR，6 条验收项按各自恢复条件跟踪。[2.0.5 验收与问题处置](open-pr-triage.md#2026-12-21-v205-发布与验收) · [待办索引](evidence/open-pr-current-audit.json)
 
 ## 2026-12-20 阶段暂停与恢复条件
 

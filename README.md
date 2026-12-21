@@ -46,6 +46,49 @@ All the top level functions accept a DOM node and rendering options, and return 
 - [capture.toCanvas region](#capture-to-canvas-region)
 - [toPixelData](#toPixelData)
 
+### Copy a PNG to the clipboard
+
+Call `copyPng` directly from a click handler on a secure page. Passing a
+promise to `ClipboardItem` lets the clipboard write start during the click,
+while the image is still rendering. [Async Clipboard API](https://webkit.org/blog/10855/async-clipboard-api/)
+
+```ts
+import { toBlob } from 'html-to-image'
+
+export async function copyPng(node: HTMLElement) {
+  const png = toBlob(node, { type: 'image/png' }).then((blob) => {
+    if (!blob) throw new Error('The browser could not encode the PNG')
+    return blob
+  })
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+}
+```
+
+### Place a capture in a PDF
+
+Install `pdf-lib` alongside `html-to-image` to center a rendered PNG on a PDF
+page. Save the returned Blob as a `.pdf` file. [Embedding PNG images](https://pdf-lib.js.org/docs/api/classes/pdfdocument#embedpng)
+
+```ts
+import { toPng } from 'html-to-image'
+import { PDFDocument } from 'pdf-lib'
+
+export async function createPdf(node: HTMLElement) {
+  const png = await toPng(node, { pixelRatio: 2 })
+  const pdf = await PDFDocument.create()
+  const image = await pdf.embedPng(png)
+  const page = pdf.addPage()
+  const { width, height } = page.getSize()
+  const size = image.scaleToFit(width - 72, height - 72)
+  page.drawImage(image, {
+    ...size,
+    x: (width - size.width) / 2,
+    y: (height - size.height) / 2,
+  })
+  return new Blob([new Uint8Array(await pdf.save())], { type: 'application/pdf' })
+}
+```
+
 ### Reuse and customization (v2 branch)
 
 [Report export example (PNG, JPEG, and SVG)](examples/report-export/README.md)
@@ -579,6 +622,9 @@ Instead of embedding each format, all formats other than the one specified will 
 this option is not specified then all formats will be downloaded and embedded.
 
 ### fontEmbedCSS
+
+When the export depends on web font metrics, await `node.ownerDocument.fonts.ready`
+before capturing the node. [FontFaceSet.ready](https://developer.mozilla.org/en-US/docs/Web/API/FontFaceSet/ready)
 
 When supplied, the library will skip the process of parsing and embedding webfont URLs in CSS,
 instead using this value. This is useful when combined with `getFontEmbedCSS()` to only perform the
