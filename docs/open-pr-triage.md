@@ -1,5 +1,31 @@
 # 开放 PR 处理台账
 
+## 2026-12-21 旧 PR 的 V2 替代路径
+
+本批从 155 个开放 Issue、26 个开放 PR 推进到 144 个开放 Issue、13 个开放 PR。关闭 11 个 Issue，合入 #688，关闭另外 12 个旧 PR。
+
+用 npm 2.0.2 的 ESM 和 UMD 在 Chromium、Firefox 和 WebKit 复验后，关闭 12 个已由 V2 覆盖的旧 PR。
+
+| 已关闭的旧 PR | 验收结果 |
+| --- | --- |
+| [#393](https://github.com/bubkoo/html-to-image/pull/393) / [#499](https://github.com/bubkoo/html-to-image/pull/499) | 定义位于导出根之外。标准 href 和 xlink:href 各自绘制正确，同时存在时采用 href。1.11.13 在两个标准 href 样例中遗漏图形。关联 [#392](https://github.com/bubkoo/html-to-image/issues/392) 已关闭。 |
+| [#400](https://github.com/bubkoo/html-to-image/pull/400) | fetchRequestInit.cache 设为 no-cache 时向真实测试服务发出重新验证请求，读取更新后的蓝色资源，输入 RequestInit 保留原值。 |
+| [#560](https://github.com/bubkoo/html-to-image/pull/560) | 单次捕获中三个共享资源只发起一次捕获请求。释放快照及渲染器后不能再使用旧对象，新捕获取得更新资源。原 20 MB 应用的进程内存仍缺测量。 |
+| [#401](https://github.com/bubkoo/html-to-image/pull/401) | 在设置 src 并完成加载后调用原生 decode。对已加载的有效图像让 decode 拒绝后，仍返回预期像素。 |
+| [#443](https://github.com/bubkoo/html-to-image/pull/443) | 同一次捕获中，私有图片携带凭据，公开图片和字体使用按 URL 选择的不携带凭据路径。实际 HTTP 和三处输出像素均通过。 |
+| [#568](https://github.com/bubkoo/html-to-image/pull/568) | srcdoc 内容节点、iframe 和祖先导出，以及嵌套字体、相对 URL 和字体 CSS 复用的八组字体像素对照均通过。 |
+| [#511](https://github.com/bubkoo/html-to-image/pull/511) | 1.11.13 把 20.75px 写成 19.9px。2.0.2 两种构建保留 20.75px。关联 [#415](https://github.com/bubkoo/html-to-image/issues/415) 已关闭。 |
+| [#581](https://github.com/bubkoo/html-to-image/pull/581) | SVG text 属性、行内样式、继承字体，分别在 SVG 根与外层 HTML 捕获，共六组。自动嵌入、显式字体与跳过字体对照均得到预期像素。 |
+| [#575](https://github.com/bubkoo/html-to-image/pull/575) | 原 PR 的 CSS var() 矩形样例在 1.11.13 导出为黑色。2.0.2 将 fill 冻结为解析后的颜色，像素恢复绿色。 |
+| [#533](https://github.com/bubkoo/html-to-image/pull/533) | 控制测试暂停 requestAnimationFrame 回调。1.11.13 发出一次请求并等待。2.0.2 在三引擎直接完成 PNG 导出。 |
+| [#482](https://github.com/bubkoo/html-to-image/pull/482) | 损坏图片通过异步错误回调恢复为绿色输出，原 DOM 保留。调用方的恢复回调若拒绝，原错误仍传给调用方。 |
+
+#557 的内容与库的维护无关，已关闭。[Issue](https://github.com/bubkoo/html-to-image/issues/557)
+
+#429／#430 仍缺能区分单次捕获与并发独立捕获的原请求记录。单次捕获的去重已在 ESM、UMD 复验。#502／#533 的历史 Chrome 158 证据已经观察到原生后台暂停动画帧。此次自动化的新会话切换标签后仍报告 visible，需能进入真实后台且动画帧暂停的会话复验正式包。[请求报告](https://github.com/bubkoo/html-to-image/issues/429) [后台导出回执](evidence/pr533-native-tabs-89d.json)
+
+#534 仍待原应用的字体字节和页面复验。#500 的原 CodeSandbox 预览在当前自动化浏览器返回 HTTP 400，恢复条件是在可访问的原预览中复验 Recharts 的十四根红蓝柱。[字体报告](https://github.com/bubkoo/html-to-image/issues/534) [图表报告](https://github.com/bubkoo/html-to-image/issues/500)
+
 ## 2026-12-21 正式包 Issue 复验与 SVG 性能
 
 使用 npm 正式包 2.0.2，在 Mac Chromium 156、Firefox 157 和 WebKit 27.2 对照旧发布包，共复验并关闭 8 个 Issue。
@@ -9,13 +35,15 @@
 | [#594](https://github.com/bubkoo/html-to-image/issues/594) / [#475](https://github.com/bubkoo/html-to-image/issues/475) | 原帖页面的 860×640 PNG 从红色第 1–4 行恢复为绿色第 5–8 行。源滚动值保持 200，即滚动到底部。 |
 | [#388](https://github.com/bubkoo/html-to-image/issues/388) | 复现设有最大高度的聊天区。滚动到底部后，auto 和 hidden 两组均从旧版的顶部内容恢复为底部消息，导出前后源滚动值为 60。 |
 | [#579](https://github.com/bubkoo/html-to-image/issues/579) | 同文档绝对、根相对和片段 URL，分别通过 SVG 属性、行内样式、样式表添加。每个引擎的 9 组裁剪、保留区颜色及序列化片段均符合预期。 |
-| [#578](https://github.com/bubkoo/html-to-image/issues/578) / [#570](https://github.com/bubkoo/html-to-image/issues/570) | 旧包遇到四个非法 XML 控制字符和两种非法 XML 注释均无法解码 PNG。2.0.2 均导出有效的 220×90 PNG，原 DOM 内容保留。 |
+| [#578](https://github.com/bubkoo/html-to-image/issues/578) / [#570](https://github.com/bubkoo/html-to-image/issues/570) | 旧包遇到四个非法 XML 控制字符和两种非法 XML 注释均在生成 PNG 前报错。2.0.2 均导出有效的 220×90 PNG，原 DOM 内容保留。 |
 | [#553](https://github.com/bubkoo/html-to-image/issues/553) | 两层 CSS 1280×720、位图 1920×1080 的 Canvas 在 DPR 1.5 下导出。旧版只返回 3,686,400 个 RGBA 字节。2.0.2 返回完整的 8,294,400 字节，与 PNG 解码逐通道一致。pixelRatio 设为 1 时两种输出均为 1280×720。 |
 | [#558](https://github.com/bubkoo/html-to-image/issues/558) | 按报告中的 /home、样式表和两条相对导入路径复现。旧包错误请求文档根的两条 CSS。2.0.2 对替代字体的路径和 JPEG 像素复验通过，两份字体均嵌入，无错误路径请求。 |
 
 #688 已合入 8b44174。#687 的 400 路径复现使用 2.0.2 与候选 UMD 交错采样，每组预热两次、测八次。Chromium、Firefox、WebKit 的中位耗时分别为 399.4→272.35、264.5→220.5、208.5→195 ms，800×800 输出逐通道一致。候选构建树与合并提交一致，本地覆盖率 3,715 项、源码 3,595 项及 15 项构建回归通过。继续保留 #687，SVG 子元素样式写入量仍需在像素一致和捕获取消回归通过的条件下优化。[合并记录](https://github.com/bubkoo/html-to-image/pull/688) [性能报告](https://github.com/bubkoo/html-to-image/issues/687)
 
 #571 的原帖渐变 CSS 在 Firefox 157 里，1.11.13 和 2.0.2 的 PNG 均与原生截图零差。恢复条件是原 Vite/Linaria 布局、影响渐变的尺寸或使用原报告 Firefox 146 的稳定失败。#552 目前只有导出前后的截图，需原容器和直接子元素的 DOM、实际 margin 声明及预期裁剪框。[渐变报告](https://github.com/bubkoo/html-to-image/issues/571) [外边距报告](https://github.com/bubkoo/html-to-image/issues/552)
+
+合并提交 8b44174 的首轮 CI 在 Firefox 源 iframe 回收断言出现间歇失败。相同源码的 3b16ac4 通过完整远端 CI，构建包 1,324 项通过。#688 随 2.0.4 自动发布到 npm latest，正式包与流水线验收包逐字节一致。[合并提交 CI](https://github.com/bubkoo/html-to-image/actions/runs/50857604420) [发布提交 CI](https://github.com/bubkoo/html-to-image/actions/runs/50858507810) [发布流水线](https://github.com/bubkoo/html-to-image/actions/runs/50863096039)
 
 合并后贡献者自动化在 master 追加两个带 [skip ci] 的名单提交 0051ae8 和 eee1e8e，源树与 8b44174 一致。发版按最新 master 的常规 CI 核对。[提交对照](https://github.com/bubkoo/html-to-image/compare/8b441742ea7dd2f3f38e884a99b80123360d953f...0051ae83f4a67d64478a069a9742a2b8da0e4334)
 
