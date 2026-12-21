@@ -35,6 +35,15 @@ No one can guarantee how much will be remembered about certain PR after some tim
 
 ESLint checks source, browser tests, and build tools using `eslint.config.mjs`. Run `pnpm run lint:check` to check without modifying files, or `pnpm lint` to fix source issues. Prettier formats staged files through the local Husky/lint-staged hook.
 
+### Trying a local build in an app
+
+Run `pnpm run build` in the library checkout. In your app, run
+`pnpm link /absolute/path/to/html-to-image`, then start the app and import
+`html-to-image` as usual. Rebuild the library after editing its source.
+
+Run `pnpm run test:package` in the checkout to check the installable tarball's
+ESM, CommonJS, UMD and TypeScript entries.
+
 ### Commit Message Format
 
 You are encouraged to use [angular commit-message-format](https://github.com/angular/angular.js/blob/master/CONTRIBUTING.md#commit-message-format) to write commit message. In this way, we could have a more trackable history and an automatically generated changelog.

@@ -3,7 +3,7 @@
   "runtimeBase": "132c38d186ac4debd9da164363a8bb8234f3c396",
   "scope": "The 28 original open PRs. The current GitHub readback and outstanding acceptance conditions are recorded below.",
   "all28AccountedFor": true,
-  "oldPRClosureActions": 16,
+  "oldPRClosureActions": 17,
   "oldPRCommentActions": 0,
   "notACompletionAttestation": true,
   "entries": [
@@ -549,14 +549,15 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/430",
       "title": "feat: cache request itself",
       "reviewedHead": "b26144609a76c3da452e2dd9846ba0805cc15a5c",
-      "observedState": "open",
+      "observedState": "closed",
       "requirement": "缓存进行中的请求避免短时间重复加载",
-      "disposition": "核心等价；#622 另消除 WebKit 副本的额外原生请求",
+      "disposition": "关闭未合入。V2 正式包单次捕获合并同 URL 的请求，独立捕获取得更新后的资源。",
       "evidence": [
         "test/browser-unit/resource-policy.test.ts",
         "src/resource-loader.ts"
       ],
-      "remainingBoundary": "缓存限单次捕获，不承诺跨捕获响应永不变化"
+      "remainingBoundary": "#429 保留，用原始请求记录确认是否需要跨独立捕获合并。",
+      "closedAt": "2026-12-21T20:03:34Z"
     },
     {
       "number": 427,
@@ -1116,22 +1117,29 @@
     "archiveBytes": 1000358
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T19:39:35+00:00",
+    "checkedAt": "2026-12-21T20:34:41+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 123,
-      "openPullRequests": 11
+      "openIssues": 102,
+      "openPullRequests": 10
     },
     "completedIssues": [
       257,
+      262,
       277,
+      281,
+      289,
+      303,
+      304,
+      313,
       323,
       324,
       334,
       336,
+      353,
       356,
       363,
       386,
@@ -1140,23 +1148,37 @@
       399,
       415,
       416,
+      425,
+      426,
       428,
+      431,
       433,
+      435,
+      455,
       457,
       458,
+      469,
       475,
+      497,
       503,
+      506,
+      508,
+      515,
       516,
       527,
       529,
       532,
+      534,
+      535,
       543,
+      548,
       553,
       558,
       570,
       578,
       579,
-      594
+      594,
+      686
     ],
     "unrelatedIssueClosed": 557,
     "closedSupersededPullRequests": [
@@ -1164,6 +1186,7 @@
       400,
       401,
       409,
+      430,
       443,
       482,
       499,
@@ -1463,7 +1486,39 @@
       },
       "builtPackageFirstAttempt": "success",
       "retry": "https://github.com/bubkoo/html-to-image/actions/runs/50876442472/attempts/2",
-      "retrySourceFailure": "Firefox root-margin-lifetime, nativeCollected true and capturedCollected false"
+      "retrySourceFailure": "Firefox root-margin-lifetime, nativeCollected true and capturedCollected false",
+      "consolidatedDiagnostics": {
+        "sha": "9292e8625cf7a6a69a97dc81c30ae83222ed3aa4",
+        "standardCI": "https://github.com/bubkoo/html-to-image/actions/runs/50883265842",
+        "diagnostic": "https://github.com/bubkoo/html-to-image/actions/runs/50883372919",
+        "sourceVerdict": {
+          "font": false,
+          "opened": true,
+          "nativeCollected": true,
+          "capturedCollected": false
+        },
+        "matchedCollectionReceipts": {
+          "coverage": 12,
+          "source": 12
+        },
+        "failingCaseCollectionsFinishedBeforeFence": 3,
+        "separateNativeGraphTestsPassed": 5,
+        "remaining": "Native owner path from the failure process",
+        "standardAttempt1": {
+          "coverage": "success",
+          "source": "success",
+          "packagePassed": 1323,
+          "failedTest": "Chromium full mobile smoke crossed the 90-second suite limit",
+          "localIsolatedSmokeSeconds": 22.2,
+          "releaseSkipped": "https://github.com/bubkoo/html-to-image/actions/runs/50888474630"
+        },
+        "standardAttempt2": {
+          "run": "https://github.com/bubkoo/html-to-image/actions/runs/50883265842/attempts/2",
+          "nativeCollected": true,
+          "capturedCollected": false,
+          "sourceTest": "test/browser-unit/root-margin-lifetime.test.ts"
+        }
+      }
     },
     "fixedCaptureRoot": {
       "issue": 460,
@@ -1502,6 +1557,139 @@
         "lint": "success",
         "browserTypes": "success",
         "buildAndPackageSmoke": "success"
+      }
+    },
+    "officialPackageReview": {
+      "version": "2.0.4",
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "closedIssues": [
+        262,
+        281,
+        289,
+        303,
+        304,
+        313,
+        353,
+        425,
+        426,
+        431,
+        435,
+        455,
+        469,
+        497,
+        506,
+        508,
+        515,
+        534,
+        535,
+        548,
+        686
+      ],
+      "closedWithoutMerge": [
+        430
+      ],
+      "resourceRecheck": {
+        "sameURLNodes": 4,
+        "requestsPerCapture": [
+          1,
+          1
+        ],
+        "firstPixel": [
+          22,
+          133,
+          50,
+          255
+        ],
+        "secondPixel": [
+          220,
+          24,
+          37,
+          255
+        ],
+        "remainingIssue": 429
+      },
+      "firefoxTextGradient": {
+        "issue": 317,
+        "version": "157.0",
+        "rawSVGColoredPixels": 0,
+        "exportColoredPixels": 0
+      },
+      "evidenceSection": "docs/open-pr-triage.md#2026-12-21-资源去重与正式包复验",
+      "distinctNextImageQueryResources": {
+        "closedIssues": [
+          431,
+          469,
+          548
+        ],
+        "legacy": "three copies of the first image",
+        "current": "red, green and blue preserved individually and together in each engine"
+      },
+      "tailwindSvgVisibility": {
+        "closedIssue": 497,
+        "legacy": "labels absent or clipped",
+        "current": "all three labels visible in Chromium, Firefox and WebKit",
+        "exactNativeImage": "Firefox"
+      },
+      "vueFlowScreenshot": {
+        "closedIssue": 506,
+        "archiveRevision": "67b652e159b7866eb2edb75d1324614ff7ca5702",
+        "dimensions": [
+          720,
+          440
+        ],
+        "legacyBlackPixels": [
+          3194,
+          3197,
+          3074
+        ],
+        "publishedBlackPixels": [
+          402,
+          410,
+          259
+        ],
+        "engines": [
+          "Chromium",
+          "Firefox",
+          "WebKit"
+        ]
+      },
+      "importedSVGFont": {
+        "closedIssue": 534,
+        "legacyEmbedded": false,
+        "publishedEmbedded": true,
+        "glyphChangedChannelsComparedToSkippingFonts": [
+          5886,
+          5886,
+          5980
+        ]
+      }
+    },
+    "nextRenderingFixes": {
+      "localUse": {
+        "issue": 440,
+        "commit": "1eaf8da5b1b8bf65bc1c007ec49cc8f79e0ea8b5",
+        "nativeChannelDifferences": [
+          0,
+          0,
+          1148
+        ],
+        "publishedPackageRecheckPending": true
+      },
+      "webkitTextStroke": {
+        "issue": 528,
+        "commit": "957360710bca06bf0c8bd688cc6b4ac9c01ec662",
+        "legacyStrokePixelsBefore": 0,
+        "legacyStrokePixelsAfter": 1519,
+        "nativeStrokePixels": 1537,
+        "explicitTransparentStrokePixels": 0,
+        "publishedPackageRecheckPending": true
+      },
+      "localFullTests": {
+        "coveragePassed": 3737,
+        "sourcePassed": 3616
       }
     }
   },

@@ -2,7 +2,7 @@
 
 ## 2026-12-21 开放条目复验
 
-当前开放 123 个 Issue、11 个 PR。正式包验收、内联 SVG 数据 URL 和 Firefox 回收的最新情况见[复验记录](open-pr-triage.md#2026-12-21-css-内联-svg-资源与-firefox-回收)。6 条验收项按各自恢复条件跟踪。[待办索引](evidence/open-pr-current-audit.json)
+当前开放 102 个 Issue、10 个 PR，6 条验收项按各自恢复条件跟踪。正式包、请求去重和 Firefox 回收的复验见[处理记录](open-pr-triage.md#2026-12-21-资源去重与正式包复验)和[待办索引](evidence/open-pr-current-audit.json)。
 
 ## 2026-12-20 阶段暂停与恢复条件
 

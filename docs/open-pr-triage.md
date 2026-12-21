@@ -1,5 +1,38 @@
 # 开放 PR 处理台账
 
+## 2026-12-21 资源去重与正式包复验
+
+本批新增关闭 21 个 Issue 和一个旧 PR。GitHub 回读剩 102 个 Issue、10 个 PR，6 条验收项继续按恢复条件跟踪。
+
+| 已关闭 | 验收 |
+| --- | --- |
+| #425、#313 | 2.0.4 ESM／UMD 在三引擎保留 SVG 外链的版本参数，五种导出均绘出图形。CSS 计数器与各引擎的原生截图逐通道一致。 |
+| #281、#455、#435、#686 | 克隆时加入品牌标记可导出 PNG、JPEG、SVG。维护状态已核对，感谢和替代库分享均完成处置。 |
+| #508、#535 | Firefox 157 的临时页模拟原报告中缺失的字体描述符属性。1.11.13 重现错误，2.0.4 ESM／UMD 用 CSS 属性接口取得真实字体并导出 95×35 PNG。 |
+| #289、#304、#262 | 2.0.4 CDN 脚本与 npm UMD 字节一致，直接加载可用。DOMParser 生成节点插入活动文档后，三引擎输出 72×36 的原色块。旧字体规则类型错误已由 c7a664e 修复，当前类型检查与常规源码检查通过。 |
+| #515、#353、#303 | 正式包在三引擎可通过 filter 排除 SVG foreignObject。裁掉显示区域及显式设置克隆尺寸和 display 均可导出隐藏内容。带正确 Content-Type 的无后缀 URL 在加载后可导出。 |
+| #431、#469、#548 | 以报告中的 /_next/image 查询参数和 srcset 构造等价请求。1.11.13 单独和合并导出都复用了第一张图片，2.0.4 ESM／UMD 在三引擎保留了红绿蓝三个资源。 |
+| #426、#497 | 5 项视觉比较辅助测试通过，1000 像素中的 20 像素错误会被拒绝。原饼图的三个文字标签在 1.11.13 缺失或裁切，2.0.4 ESM／UMD 在三引擎恢复。Firefox 整图与原生一致，Chromium 和 WebKit 有剩余像素差。 |
+| #506、#534 | 从 Vue Flow 原示例的截图按钮导出 720×440 PNG，1.11.13 的多余黑色区域在 2.0.4 中消除。远程 @import 样式表中的字体在 2.0.4 ESM／UMD 均嵌入独立 SVG 并改变 PNG 字形。 |
+
+[#430](https://github.com/bubkoo/html-to-image/pull/430) 已关闭。2.0.4 ESM／UMD 的四个相同无后缀图片在每次捕获中只发起一次库请求，第二次捕获绘出了更新后的响应。全局永久保留旧 Promise 会使后续捕获取得上一次响应。仍保留 [#429](https://github.com/bubkoo/html-to-image/issues/429)，若重复请求来自并发的多次独立捕获，需要原始请求记录和共享取消与缓存的预期。
+
+[#432](https://github.com/bubkoo/html-to-image/issues/432) 的原 data SVG 虚线边框在当前三引擎中首次和重复导出均可见。待取得原应用中首次导出时的资源就绪状态或可稳定复现的旧版本组合。
+
+[#520](https://github.com/bubkoo/html-to-image/issues/520) 的灰色 foreignObject 在简化用例中可由旧版和 V2 导出。恢复时需原 HTML、SVG 及嵌套样式。
+
+[#317](https://github.com/bubkoo/html-to-image/issues/317) 的文字渐变在 Firefox 157 的独立 SVG 图像控制中同样为零彩色像素。Chromium 和 WebKit 能绘出渐变。恢复条件是取得能绘制该输入的 Firefox 原生路径，或明确可验证的文字栅格方案。
+
+[Firefox 专项](https://github.com/bubkoo/html-to-image/actions/runs/50883372919) 在无字体的已打开 SVG 环境重现捕获侧未回收，原生对照已回收。该用例在内容进程的三次循环收集均于同步点前完成。失败后快照看到 Preserved wrapper 路径，另开的 5 项循环收集器记录均通过。还需同次失败的原生图来定位 holder。
+
+[9292e86 常规 CI](https://github.com/bubkoo/html-to-image/actions/runs/50883265842/attempts/1) 的覆盖率和源码检查通过，1323 项构建包测试通过。Chromium 全量冒烟页因累计超过 90 秒失败，npm 自动发布跳过。远端三组外部 SVG 用例约耗时 68 秒，88 秒前仍有定位用例通过。同一提交在本机隔离 Chromium 中的全量冒烟页用时 22.2 秒并通过。[同提交第二轮](https://github.com/bubkoo/html-to-image/actions/runs/50883265842/attempts/2) 的 Firefox 源码检查再次出现根外边距 iframe 捕获侧未回收，原生对照已回收。
+
+[#440](https://github.com/bubkoo/html-to-image/issues/440) 的同页 SVG 圆形保留三个独立的颜色上下文。Chromium 和 Firefox 的候选构建包与原生截图逐通道一致。WebKit 恢复了正确颜色与红色描边，仍有 1,148 个通道差异。
+
+[#528](https://github.com/bubkoo/html-to-image/issues/528) 的 WebKit 文字描边由克隆写入默认透明 stroke-color 覆盖。候选保留默认状态及其继承链，ESM／UMD 均从 0 恢复到 1,519 个描边像素，显式透明描边仍透明。Chromium、Firefox 的对照像素数保持一致。完整本地覆盖率 3,737 项，源码 3,616 项均通过。两个 Issue 待正式包复验。
+
+[Vue Flow 原示例源码](https://github.com/bcakmakoglu/vue-flow/blob/67b652e159b7866eb2edb75d1324614ff7ca5702/examples/vite/src/Screenshot/ScreenshotExample.vue) · [WebKit 文字描边选择逻辑](https://chromium.googlesource.com/external/github.com/WebKit/webkit/+/f6a1d35c9ae3555b89ba2d3677b7366efedefcf1/Source/WebCore/style/computed/StyleComputedStyle.cpp)
+
 ## 2026-12-21 CSS 内联 SVG 资源与 Firefox 回收
 
 正式包复验后又关闭 6 个 Issue。当前开放 123 个 Issue、11 个 PR，保留 6 条验收项。
