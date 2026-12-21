@@ -6,17 +6,19 @@ const expectedColors = [
 ]
 const origins = [16384, 17476]
 
-export function mountOriginalRows() {
+export function mountOriginalRows(layout = 'absolute') {
   const root = document.createElement('div')
+  const absolute = layout === 'absolute'
   root.style.cssText =
-    'position:relative;width:1024px;height:18000px;overflow:hidden'
+    (absolute ? 'position:relative;' : '') +
+    'width:1024px;height:18000px;overflow:hidden'
   for (let index = 0; index < 900; index += 1) {
     const band = document.createElement('div')
     band.style.cssText =
-      'position:absolute;left:0;top:' +
-      index * 20 +
-      'px;width:1024px;height:20px;background:' +
+      (absolute ? 'position:absolute;left:0;top:' + index * 20 + 'px;' : '') +
+      'width:1024px;height:20px;background:' +
       colors[index % 3]
+    if (!absolute) root.append('\n  ')
     root.append(band)
   }
   document.body.append(root)
@@ -58,8 +60,8 @@ function compareRows(canvas, origin) {
   return count
 }
 
-export async function checkOriginalRegions(api, native) {
-  const root = mountOriginalRows()
+export async function checkOriginalRegions(api, native, layout) {
+  const root = mountOriginalRows(layout)
   const before = root.outerHTML
   const regionOutputs = []
   const renderer = api.createRenderer({

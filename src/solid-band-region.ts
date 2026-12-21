@@ -107,15 +107,11 @@ export function solidBandRegions(
 
   const children = readDOMProperty(root, 'children')
   const count = readDOMProperty(children, 'length')
-  if (
-    !count ||
-    count !== readDOMProperty(readDOMProperty(root, 'childNodes'), 'length')
-  )
-    return
+  if (!count) return
+
   const value = plainBox(root)
   if (
     !value ||
-    value('position') !== 'relative' ||
     value('width') !== `${width}px` ||
     value('height') !== `${height}px` ||
     ['top', 'right', 'bottom', 'left'].some(
@@ -125,18 +121,51 @@ export function solidBandRegions(
   )
     return
 
+  const first = plainBox(readDOMProperty(children, 0))
+  if (!first) return
+  const position = first('position')
+  const absolute = position === 'absolute'
+  if (!absolute && position !== 'static') return
+  const rootPosition = value('position')
+  if (rootPosition !== 'relative' && (absolute || rootPosition !== 'static'))
+    return
+
+  if (
+    !absolute &&
+    ['column-count', 'column-width'].some(
+      (name) => !['', 'auto'].includes(value(name)),
+    )
+  )
+    return
+  const nodes = readDOMProperty(root, 'childNodes')
+  if (
+    count !== readDOMProperty(nodes, 'length') &&
+    (absolute ||
+      !['', 'normal', 'nowrap'].includes(value('white-space')) ||
+      !['', 'collapse'].includes(value('white-space-collapse')) ||
+      Array.from(nodes).some((node) => {
+        const type = readDOMProperty(node, 'nodeType')
+        return (
+          type !== Node.ELEMENT_NODE &&
+          type !== Node.COMMENT_NODE &&
+          (type !== Node.TEXT_NODE ||
+            !/^[\t\n\f\r ]*$/.test(readDOMProperty(node, 'textContent') || ''))
+        )
+      }))
+  )
+    return
+
   const bands: SolidBand[] = []
   let top = 0
   for (let index = 0; index < count; index += 1) {
     const child = readDOMProperty(children, index)
     if (readDOMProperty(child, 'firstChild')) return
-    const row = plainBox(child)
+    const row = index === 0 ? first : plainBox(child)
     if (
       !row ||
-      row('position') !== 'absolute' ||
+      row('position') !== position ||
       row('width') !== `${width}px` ||
-      row('left') !== '0px' ||
-      row('top') !== `${top}px` ||
+      (absolute && (row('left') !== '0px' || row('top') !== `${top}px`)) ||
       ['overflow-x', 'overflow-y'].some(
         (name) => !['', 'visible'].includes(row(name)),
       )

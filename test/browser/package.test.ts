@@ -4126,12 +4126,17 @@ test.describe('Frozen canvas regions', () => {
     test(`built ${format} exports independently writable region canvases`, async ({
       page,
     }, testInfo) => {
+      await page.setViewportSize({ width: 1056, height: 500 })
       await page.goto('/test/browser/umd.html')
+      await page.exposeFunction('readNativeFlowRegion', async () =>
+        (await page.screenshot({ scale: 'css' })).toString('base64'),
+      )
       if (format === 'UMD')
         await page.addScriptTag({ url: '/dist/html-to-image.js' })
       const result = await page.evaluate(async (format) => {
         const browser = window as typeof window & {
           htmlToImage: typeof import('../../src')
+          readNativeFlowRegion: () => Promise<string>
         }
         const endpoint = '/es/index.js'
         const fixtureURL = '/test/browser/fixtures/capture-region.mjs'
@@ -4142,10 +4147,27 @@ test.describe('Frozen canvas regions', () => {
         const { checkMixedRegion, checkOriginalRegions } = await import(
           /* @vite-ignore */ fixtureURL
         )
-        return {
-          mixed: await checkMixedRegion(api),
-          original: await checkOriginalRegions(api),
-        }
+        const mixed = await checkMixedRegion(api)
+        const original = await checkOriginalRegions(api)
+        document.querySelector('#capture')?.remove()
+        document.body.style.margin = '0'
+        const flow = await checkOriginalRegions(
+          api,
+          async () => {
+            const image = new Image()
+            image.src =
+              'data:image/png;base64,' + (await browser.readNativeFlowRegion())
+            await image.decode()
+            const canvas = document.createElement('canvas')
+            canvas.width = 1024
+            canvas.height = 500
+            const context = canvas.getContext('2d')!
+            context.drawImage(image, 0, 0)
+            return context.getImageData(0, 0, canvas.width, canvas.height)
+          },
+          'flow',
+        )
+        return { mixed, original, flow }
       }, format)
       expect(result.mixed).toMatchObject({
         size: [122, 21],
@@ -4160,29 +4182,37 @@ test.describe('Frozen canvas regions', () => {
       expect(result.mixed.secondDifferences).toBe(
         result.mixed.firstDifferences,
       )
-      expect(result.original.captureSize).toEqual([1024, 18000])
-      expect(result.original.contexts).toEqual([
-        [1024, 500],
-        [1024, 500],
-      ])
-      expect(result.original.decodes).toBe(0)
-      expect(result.original.regionRequiresFullRaster).toBe(false)
-      expect(result.original.regionOutputs).toEqual(
-        [16384, 17476].map((y) => ({
-          kind: 'region',
-          width: 1024,
-          height: 500,
-          region: { x: 0, y, width: 1024, height: 500 },
-          requiresFullRaster: false,
-        })),
-      )
+      const regions = [result.original, result.flow]
+      regions.forEach((capture) => {
+        expect(capture.captureSize).toEqual([1024, 18000])
+        expect(capture.contexts).toEqual([
+          [1024, 500],
+          [1024, 500],
+        ])
+        expect(capture.decodes).toBe(0)
+        expect(capture.regionRequiresFullRaster).toBe(false)
+        expect(capture.regionOutputs).toEqual(
+          [16384, 17476].map((y) => ({
+            kind: 'region',
+            width: 1024,
+            height: 500,
+            region: { x: 0, y, width: 1024, height: 500 },
+            requiresFullRaster: false,
+          })),
+        )
+        expect(
+          capture.sourceUnchanged && capture.frozenUnchanged,
+        ).toBe(true)
+        expect(
+          capture.tiles.map(
+            (tile: { analyticalDifferences: number }) =>
+              tile.analyticalDifferences,
+          ),
+        ).toEqual([0, 0])
+      })
       expect(
-        result.original.sourceUnchanged && result.original.frozenUnchanged,
-      ).toBe(true)
-      expect(
-        result.original.tiles.map(
-          (tile: { analyticalDifferences: number }) =>
-            tile.analyticalDifferences,
+        result.flow.tiles.map(
+          (tile: { nativeDifferences?: number }) => tile.nativeDifferences,
         ),
       ).toEqual([0, 0])
     })

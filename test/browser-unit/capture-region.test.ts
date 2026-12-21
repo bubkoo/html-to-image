@@ -20,32 +20,62 @@ test('a fractional CSS region crops an independently writable tile from the froz
   expect(result.secondDifferences).toBe(result.firstDifferences)
 })
 
-test('the original independent rows render beyond the full canvas cap without SVG decode', async () => {
-  const { checkOriginalRegions } = await import(/* @vite-ignore */ fixtures)
-  const result = await checkOriginalRegions(api)
-  expect(result.captureSize).toEqual([1024, 18000])
-  expect(result.contexts).toEqual([
-    [1024, 500],
-    [1024, 500],
-  ])
-  expect(result.decodes).toBe(0)
-  expect(result.regionRequiresFullRaster).toBe(false)
-  expect(result.regionOutputs).toEqual(
-    [16384, 17476].map((y) => ({
-      kind: 'region',
-      width: 1024,
-      height: 500,
-      region: { x: 0, y, width: 1024, height: 500 },
-      requiresFullRaster: false,
-    })),
-  )
-  expect(result.sourceUnchanged && result.frozenUnchanged).toBe(true)
-  expect(
-    result.tiles.map(
-      (tile: { analyticalDifferences: number }) => tile.analyticalDifferences,
-    ),
-  ).toEqual([0, 0])
-})
+test.each(['absolute', 'flow'])(
+  'contiguous opaque %s rows render beyond the full canvas cap without SVG decode',
+  async (layout) => {
+    const { checkOriginalRegions } = await import(/* @vite-ignore */ fixtures)
+    const result = await checkOriginalRegions(api, undefined, layout)
+    expect(result.captureSize).toEqual([1024, 18000])
+    expect(result.contexts).toEqual([
+      [1024, 500],
+      [1024, 500],
+    ])
+    expect(result.decodes).toBe(0)
+    expect(result.regionRequiresFullRaster).toBe(false)
+    expect(result.regionOutputs).toEqual(
+      [16384, 17476].map((y) => ({
+        kind: 'region',
+        width: 1024,
+        height: 500,
+        region: { x: 0, y, width: 1024, height: 500 },
+        requiresFullRaster: false,
+      })),
+    )
+    expect(result.sourceUnchanged && result.frozenUnchanged).toBe(true)
+    expect(
+      result.tiles.map(
+        (tile: { analyticalDifferences: number }) => tile.analyticalDifferences,
+      ),
+    ).toEqual([0, 0])
+  },
+)
+
+test.each(['columns', 'preserved whitespace', 'mixed positioning'])(
+  'opaque flow rows with %s still require a full raster',
+  async (layout) => {
+    const root = document.createElement('div')
+    root.style.cssText =
+      'width:20px;height:20px;overflow:hidden;position:relative'
+    const first = document.createElement('div')
+    const second = first.cloneNode() as HTMLDivElement
+    first.style.cssText = 'width:20px;height:10px;background:red'
+    second.style.cssText = 'width:20px;height:10px;background:blue'
+    if (layout === 'columns') root.style.columnCount = '2'
+    if (layout === 'preserved whitespace') root.style.whiteSpace = 'pre'
+    if (layout === 'mixed positioning')
+      second.style.cssText += ';position:absolute;top:10px;left:0'
+    root.append(first, '\n', second)
+    document.body.append(root)
+    const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+    try {
+      const capture = await renderer.capture(root)
+      expect(capture.regionRequiresFullRaster).toBe(true)
+    } finally {
+      renderer.dispose()
+      root.remove()
+    }
+  },
+)
 
 test('invalid regions and unsupported shapes beyond the full raster cap reject without rendering', async () => {
   const root = document.createElement('div')
