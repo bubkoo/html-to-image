@@ -23,7 +23,17 @@ GitHub 回读剩 84 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 
 [#523](https://github.com/bubkoo/html-to-image/issues/523) 的 `stylesheetFilter` 已通过本地三引擎 ESM／UMD 验收。排除的样式表和嵌套导入不会继续发现字体，允许的字体仍嵌入，回调报错也保持原样。等待正式包发布复验。
 
+远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
+
 [#439](https://github.com/bubkoo/html-to-image/issues/439) 的原 CodePen 返回 403。用 Inter 可变字体复验时，2.0.5 两种格式在三引擎的字重像素和数字宽度均与原生一致。恢复条件是取得原字体和 CSS 后复验原例。
+
+[#320](https://github.com/bubkoo/html-to-image/issues/320) 的 1920×1080 用例已复现。导出选项调整根盒，百分比子节点仍用原计算尺寸。克隆回调可恢复百分比，实际以目标尺寸排版后再捕获则同时触发容器查询。自动响应式排版需要在目标视口和样式环境中验收。
+
+[#213](https://github.com/bubkoo/html-to-image/issues/213) 的程序化字体在 2.0.5 加入 `fontEmbedCSS` 后与三引擎原生截图逐通道一致。浏览器的 `FontFace` 提供描述符和加载状态，自动发现仍需要应用提供字体来源。[CSS Font Loading](https://www.w3.org/TR/css-font-loading-3/#fontface-interface)
+
+[#255](https://github.com/bubkoo/html-to-image/issues/255) 的原 StackBlitz 源码可读，预览没有渲染 Angular 复选框或导出按钮。复验需要可运行的原项目和能重现报错的 Firefox 环境。
+
+[#294](https://github.com/bubkoo/html-to-image/issues/294) 的原图片 URL 返回 HTTP 400。待取得仍可访问的图片和实际 CSS 后对照 `background-image` 与 `img`。
 
 ## 2026-12-21 资源去重与正式包复验
 

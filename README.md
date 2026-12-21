@@ -473,6 +473,10 @@ A string value for the background color, any valid CSS color value.
 
 Width and height in pixels to be applied to node before rendering.
 
+Capture copies the source's computed descendant styles. For responsive layouts,
+render the target at the desired size before capture. Set individual relative
+dimensions with `onCloneNode` when you control the clone's layout.
+
 Omit a dimension to measure it from the source node. Explicit `0` is preserved
 in SVG output; raster output rejects zero-sized captures. Negative or non-finite
 dimensions reject capture creation.
@@ -581,9 +585,13 @@ embedding process a single time across multiple calls to library functions.
 
 ```javascript
 const fontEmbedCSS = await htmlToImage.getFontEmbedCSS(element1);
-html2Image.toSVG(element1, { fontEmbedCSS });
-html2Image.toSVG(element2, { fontEmbedCSS });
+htmlToImage.toSvg(element1, { fontEmbedCSS });
+htmlToImage.toSvg(element2, { fontEmbedCSS });
 ```
+
+For fonts registered with `new FontFace()`, build the `@font-face` rules from
+the font data your application loaded. Use self-contained data URLs and the
+same font families and descriptors as on the page.
 
 ### skipAutoScale
 

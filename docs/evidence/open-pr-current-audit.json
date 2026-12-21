@@ -1888,6 +1888,15 @@
         4472,
         4764
       ],
+      "linuxIsolatedSvgWitness": {
+        "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50909428452",
+        "nativeDefaultFill": [0, 92, 200, 255],
+        "isolatedDefaultFill": [0, 117, 255, 255],
+        "nativeAccentFill": [130, 16, 61, 255],
+        "isolatedAccentFill": [180, 22, 84, 255],
+        "nativeAndIsolatedChannelDifferences": [4472, 4764],
+        "progressTestsPassed": 4
+      },
       "resumeWhen": "Verify a native progress paint path for Chromium outside macOS, Firefox, or WebKit."
     },
     "originalReactFlowDownload": {
@@ -1914,6 +1923,8 @@
       ],
       "allowedFontBytesEmbedded": true,
       "callerErrorIdentityPreserved": true,
+      "remoteSourceFeatureTestsPassed": 30,
+      "remoteSourceBlocker": "Firefox root-margin-lifetime after all feature tests passed",
       "combinedLocalChecks": {
         "coverageTestsPassed": 3753,
         "sourceFirstFailure": "Firefox root-margin-lifetime: nativeCollected true, capturedCollected false",
@@ -1929,6 +1940,33 @@
       "originalCodePenResponse": 403,
       "esmAndUmdNativeGlyphMetricsMatchInAllThreeEngines": true,
       "resumeWhen": "Recover the original font and CSS from the reported demo."
+    },
+    "responsiveResizeControl": {
+      "openIssue": 320,
+      "publishedVersion": "2.0.5",
+      "outputDimensions": [
+        1920,
+        1080
+      ],
+      "copiedDescendantStylesPreserved": true,
+      "relativeDimensionsRestoredByCloneCallback": true,
+      "containerQueryFollowedLiveTargetSize": true,
+      "resumeWhen": "Verify automatic responsive layout under the requested target viewport and stylesheet state."
+    },
+    "programmaticFontControl": {
+      "openIssue": 213,
+      "publishedVersion": "2.0.5",
+      "nativeChannelDifferencesWithoutFontEmbedCss": [
+        12759,
+        13206,
+        13641
+      ],
+      "nativeChannelDifferencesWithFontEmbedCss": [
+        0,
+        0,
+        0
+      ],
+      "resumeWhen": "A standard FontFace source becomes available or the application can supply font source data."
     },
     "nextRenderingFixes": {
       "localUse": {
