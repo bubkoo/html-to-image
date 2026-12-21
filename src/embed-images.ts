@@ -911,14 +911,16 @@ async function embedImageNode(
     getTask(options)?.check()
     if (image) writeDOMProperty(image, 'src', '')
     // An empty URL from a failed fetch has already been reported.
-    if (dataURL)
-      getResourceLoader(options).reportFailure(url, 'image', error, missing, {
-        reason: 'decode',
-      })
+    const diagnostic = dataURL
+      ? getResourceLoader(options).reportFailure(url, 'image', error, missing, {
+          reason: 'decode',
+        })
+      : undefined
     if (options.onImageErrorHandler) {
       await options.onImageErrorHandler.call(clonedNode, new Event('error'))
       return
     }
+    if (diagnostic && error instanceof Error) Object.assign(error, { diagnostic })
     throw error
   }
   if (image && selection?.density) {

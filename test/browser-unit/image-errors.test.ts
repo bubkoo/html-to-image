@@ -1,5 +1,5 @@
-import { afterEach, expect, test } from 'vitest'
-import { createRenderer } from '../../src'
+import { afterEach, expect, test, vi } from 'vitest'
+import { createRenderer, type CaptureDiagnostic } from '../../src'
 
 const nodes: HTMLElement[] = []
 
@@ -89,3 +89,48 @@ test.each(['synchronous', 'asynchronous'])(
     }
   },
 )
+
+test.each([
+  ['http', 404],
+  ['network', undefined],
+  ['decode', undefined],
+] as const)('attaches the %s image diagnostic to a rejection', async (reason, status) => {
+  const node = scene()
+  const resource =
+    reason === 'decode' ? 'data:image/png' : 'diagnostic:broken-image'
+  if (reason !== 'decode') node.querySelector('img')!.src = resource
+  const fetch = window.fetch
+  const mock = vi.spyOn(window, 'fetch').mockImplementation((input, init) => {
+    if (String(input) !== resource) return fetch.call(window, input, init)
+    if (status) return Promise.resolve(new Response('', { status }))
+    return Promise.reject(new TypeError('Image request failed'))
+  })
+  const warnings: CaptureDiagnostic[] = []
+  const renderer = createRenderer({
+    skipFonts: true,
+    onEvent(event) {
+      if (event.type === 'warning') warnings.push(event.diagnostic)
+    },
+  })
+  try {
+    const failure: unknown = await renderer
+      .capture(node)
+      .catch((error: unknown) => error)
+    expect(warnings).toEqual([
+      expect.objectContaining({
+        code: 'resource-error',
+        resource,
+        kind: 'image',
+        reason,
+        ...(status === undefined ? {} : { status }),
+        fallback: 'reject',
+      }),
+    ])
+    expect(failure).toBeInstanceOf(Error)
+    expect(failure).toMatchObject({ message: 'Image could not be loaded' })
+    expect(Reflect.get(failure as Error, 'diagnostic')).toBe(warnings[0])
+  } finally {
+    renderer.dispose()
+    mock.mockRestore()
+  }
+})

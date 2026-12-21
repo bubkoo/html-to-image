@@ -218,7 +218,8 @@ Go with the following examples.
 
 Use `onEvent` to read resource warnings and completed output sizes. Resource
 warnings include a reason and the fallback used. The same warnings are available
-on `capture.diagnostics`.
+on `capture.diagnostics`. For failed image downloads or decodes that reject
+the capture, read the warning on `error.diagnostic`.
 
 ```ts
 const renderer = createRenderer({

@@ -113,17 +113,17 @@ export class ResourceLoader {
       reason = 'resolver'
       error = error.cause
     }
-    this.warn(
-      Object.freeze({
-        code: 'resource-error',
-        resource: /^data:[^;,]{0,80}/i.exec(resource)?.[0] ?? resource,
-        kind,
-        reason,
-        ...(status === undefined ? {} : { status }),
-        fallback,
-        message: prefix + errorMessage(error),
-      }),
-    )
+    const diagnostic: CaptureDiagnostic = Object.freeze({
+      code: 'resource-error',
+      resource: /^data:[^;,]{0,80}/i.exec(resource)?.[0] ?? resource,
+      kind,
+      reason,
+      ...(status === undefined ? {} : { status }),
+      fallback,
+      message: prefix + errorMessage(error),
+    })
+    this.warn(diagnostic)
+    return diagnostic
   }
 
   private key(url: string, kind: ResourceKind, contentType?: string) {

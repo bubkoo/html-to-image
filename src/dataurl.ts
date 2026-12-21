@@ -53,12 +53,17 @@ export async function resourceToDataURL(
     if (signal?.aborted) throw signal.reason
     if (error instanceof ResourceResolverError) throw error
     const placeholder = options.imagePlaceholder || ''
-    loader.reportFailure(
+    const diagnostic = loader.reportFailure(
       resourceUrl,
       kind,
       error,
       placeholder ? 'placeholder' : missing,
     )
+    if (!placeholder && missing === 'reject')
+      throw Object.assign(new Error('Image could not be loaded'), {
+        diagnostic,
+        cause: error,
+      })
     return placeholder
   }
 }

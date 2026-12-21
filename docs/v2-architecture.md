@@ -97,6 +97,10 @@ Read resource warnings in `capture.diagnostics` or subscribe to
 report a blocked cross-origin request as a `network` failure. Resolver
 errors report the caller's message before rejecting the capture.
 
+With default image error handling, a rejected `<img>` or SVG `<image>`
+download or decode carries the resource warning in `error.diagnostic`.
+A failed download also keeps the underlying error on `error.cause`.
+
 The fallback describes the action selected for that failure.
 
 | Value | Action |
