@@ -4212,7 +4212,9 @@ test.describe('Frozen flow canvas regions at DPR1', () => {
     test('built ' + format + ' preserves native flow regions', async ({
       page,
     }, testInfo) => {
-      await page.setViewportSize({ width: 1056, height: 500 })
+      const inset = 16
+      const viewport = { width: 1024 + 2 * inset, height: 500 + 2 * inset }
+      await page.setViewportSize(viewport)
       await page.goto('/test/browser/umd.html')
       const nativeSnapshots: Buffer[] = []
       await page.exposeFunction('readNativeFlowRegion', async () => {
@@ -4222,7 +4224,7 @@ test.describe('Frozen flow canvas regions at DPR1', () => {
       })
       if (format === 'UMD')
         await page.addScriptTag({ url: '/dist/html-to-image.js' })
-      const result = await page.evaluate(async (format) => {
+      const result = await page.evaluate(async ({ format, inset, viewport }) => {
         const browser = window as typeof window & {
           htmlToImage: typeof import('../../src')
           readNativeFlowRegion: () => Promise<string>
@@ -4237,7 +4239,8 @@ test.describe('Frozen flow canvas regions at DPR1', () => {
           /* @vite-ignore */ fixtureURL
         )
         document.querySelector('#capture')?.remove()
-        document.body.style.margin = '0'
+        // Sample a complete tile inside the viewport's edges.
+        document.body.style.margin = inset + 'px'
         return checkOriginalRegions(
           api,
           async () => {
@@ -4245,18 +4248,21 @@ test.describe('Frozen flow canvas regions at DPR1', () => {
             image.src =
               'data:image/png;base64,' + (await browser.readNativeFlowRegion())
             await image.decode()
-            if (image.naturalWidth !== 1056 || image.naturalHeight !== 500)
+            if (
+              image.naturalWidth !== viewport.width ||
+              image.naturalHeight !== viewport.height
+            )
               throw new Error('Expected native pixels at the capture DPR')
             const canvas = document.createElement('canvas')
             canvas.width = 1024
             canvas.height = 500
             const context = canvas.getContext('2d')!
-            context.drawImage(image, 0, 0)
+            context.drawImage(image, -inset, -inset)
             return context.getImageData(0, 0, canvas.width, canvas.height)
           },
           'flow',
         )
-      }, format)
+      }, { format, inset, viewport })
       if (
         result.tiles.some(
           (tile: { nativeDifferences?: number }) => tile.nativeDifferences !== 0,

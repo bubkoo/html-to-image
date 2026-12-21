@@ -1197,11 +1197,34 @@
       "firefoxMatchedHeightNativeRegions": "docs/evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz",
       "chromiumPaddedViewport": "docs/evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz",
       "webkitWholeRasterRegion": "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz",
-      "currentDisposition": "900 个普通流不透明行的 1024×18000 夹具从整图尺寸拒绝，变为三引擎 ESM/UMD 均能导出两块 1024×500。Mac 原生截图零通道差，仅分片 Canvas，无 SVG 解码。复杂内容的整图分配待验收。 Linux WebKit 首次 CI 50755916874 的 DPR2 缩放截图各差 1 个通道，分片与预期色带仍为零差。同尺寸对照改用原生 DPR1 截图。",
+      "currentDisposition": "900 个普通流不透明行的 1024×18000 夹具从整图尺寸拒绝，变为三引擎 ESM/UMD 均能导出两块 1024×500。Mac 原生截图零通道差，仅分片 Canvas，无 SVG 解码。复杂内容的整图分配待验收。 Linux WebKit 的 DPR1 CI 50818754251 使用归档 PNG 定位到唯一差异，视口 (0, 0) 处红通道为 217，预期 255。导出与预期色带零差。原生对照现拍摄完整内侧分片。",
       "lastReviewedAt": "2026-12-21T14:09:15+00:00",
       "blocker": "按需区域接口已可用，复杂内容仍从整图栅格裁切，受完整位图的分配成本和浏览器画布上限约束。",
       "resumeWhen": "明确目标页面、设备、图片尺寸和峰值内存预算后恢复方案评估，以整图裁切对照像素并实测区域导出的峰值内存。",
-      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
+      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58",
+      "linuxFlowScreenshotEvidence": {
+        "run": "https://github.com/bubkoo/html-to-image/actions/runs/50818754251",
+        "devicePixelRatio": 1,
+        "targetSize": [
+          1024,
+          500
+        ],
+        "nativeDifferentChannelsPerTile": [
+          1,
+          1
+        ],
+        "exportAnalyticalDifferentChannelsPerTile": [
+          0,
+          0
+        ],
+        "nativeFirstDifference": {
+          "x": 0,
+          "y": 0,
+          "channel": "red",
+          "native": 217,
+          "expected": 255
+        }
+      }
     },
     {
       "kind": "native-video-edge-compositing",
@@ -1223,11 +1246,54 @@
       "posterDisplayHistory": "docs/evidence/pr451-url-poster-history-603ece1.json",
       "streamNativeReference": "docs/evidence/pr451-stream-native-reference-3dddddc.json",
       "iphoneFractionalContainUpsample": "docs/evidence/pr451-iphone-fractional-sampling-1263664-raw.tar.gz",
-      "currentDisposition": "V2.0.1 后的只读连接检查发现 USB iPhone 为 0，未取得新的真机采样。既有海报状态反例仍有效。",
-      "lastReviewedAt": "2026-12-21T07:41:09+00:00",
-      "blocker": "分数缩小缺当前 USB 真机配对采样。海报可见状态仍不能由已有公开媒体状态区分。",
-      "resumeWhen": "在可用的 USB iPhone 上复验同一暂停帧的分数缩小并配对原生截图。海报路径需可读取的实际显示状态信号和原生对照。",
-      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
+      "currentDisposition": "iPhone Safari 27.2 / iOS 27.2.1 DPR3 从 USB 真机复验 6883dba 的 ESM/UMD，两种构建复现相同的格子放大零差和纹理缩小差异。生产缩小差 578,267 个通道，试验剩 605，原尺寸三种帧源均零差。",
+      "lastReviewedAt": "2026-12-21T14:17:16+00:00",
+      "blocker": "真机已稳定复现分数缩小，剩余差异发生在原生缩小采样。当前公开信息仍不足以预测对应像素。海报仍有相同公开状态对应不同可见画面的反例。",
+      "resumeWhen": "分数缩小需取得可验证的原生采样信号或能按公开几何和像素限定的稳定子集，并用同一暂停帧的真机截图验收。海报需可读取的实际显示状态信号及原生对照。",
+      "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58",
+      "latestIPhoneFractionalReplay": {
+        "sourceCommit": "6883dba09a1dd7f206ad802c55bda06f3bbbf25a",
+        "browser": "Safari 27.2",
+        "iOS": "27.2.1",
+        "devicePixelRatio": 3,
+        "transport": "USB SafariDriver",
+        "formats": [
+          {
+            "format": "UMD",
+            "bundleSHA256": "776e14053ff74c3f20ce82eea47493d5c3fb3cf0c2f6e3691780b85946b97bb9",
+            "probeSHA256": "f1dc86c3f3f6f60598a9c922192642cf39d022116285929dd7c38038e7903d46",
+            "gridNativeSHA256": "ec0da754c60f5612d7dca18b01db71b8e680a8922a6d0bb0578f000444f21ce0",
+            "flowerNativeSHA256": "691310756140379ccb16d8efc1375fd1f50572a4dea897a4285cce3bb57fee79",
+            "gridProductionDifferingChannels": 0,
+            "flowerProductionDifferingChannels": 578267,
+            "flowerDiagnosticDifferingChannels": 605,
+            "flowerDiagnosticInteriorDifferingChannels": 376,
+            "flowerDiagnosticMaximumChannelDelta": 1,
+            "flowerIntrinsicDifferingChannels": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "format": "ESM",
+            "bundleSHA256": "54e918f944a4c9edc52f0f997682a99748499110c32997b2ec3bb599c3f4b450",
+            "probeSHA256": "f1dc86c3f3f6f60598a9c922192642cf39d022116285929dd7c38038e7903d46",
+            "gridNativeSHA256": "ec0da754c60f5612d7dca18b01db71b8e680a8922a6d0bb0578f000444f21ce0",
+            "flowerNativeSHA256": "691310756140379ccb16d8efc1375fd1f50572a4dea897a4285cce3bb57fee79",
+            "gridProductionDifferingChannels": 0,
+            "flowerProductionDifferingChannels": 578267,
+            "flowerDiagnosticDifferingChannels": 605,
+            "flowerDiagnosticInteriorDifferingChannels": 376,
+            "flowerDiagnosticMaximumChannelDelta": 1,
+            "flowerIntrinsicDifferingChannels": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     }
   ],
   "candidateExpansion": {
