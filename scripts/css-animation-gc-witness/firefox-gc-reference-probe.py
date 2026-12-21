@@ -16,6 +16,7 @@ import subprocess
 
 from firefox_gc_reference_sources import (
     REFERENCE_METHOD,
+    REFERENCE_OMNI_DIGEST,
     REFERENCE_PARENT_METHOD,
     REFERENCE_SOURCE_DIGESTS,
     instrument_reference,
@@ -40,7 +41,6 @@ omni = executable.parent / "omni.ja"
 state = executable.parent / ".codex-gc-reference"
 backup = state / "original-omni.ja"
 manifest_path = state / "manifest.json"
-expected_omni = "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3"
 
 if args.action == "restore":
     if not manifest_path.exists():
@@ -48,9 +48,9 @@ if args.action == "restore":
         receipt = {"status": "not installed", "restored": False}
     else:
         manifest = json.loads(manifest_path.read_text())
-        assert sha(backup.read_bytes()) == expected_omni, "Original backup changed"
+        assert sha(backup.read_bytes()) == REFERENCE_OMNI_DIGEST, "Original backup changed"
         current = sha(omni.read_bytes())
-        assert current in [expected_omni, manifest["patchedSHA256"]], "Unknown browser bytes; refuse overwrite"
+        assert current in [REFERENCE_OMNI_DIGEST, manifest["patchedSHA256"]], "Unknown browser bytes; refuse overwrite"
         temporary = state / "restore-omni.ja"
         shutil.copyfile(backup, temporary)
         os.replace(temporary, omni)
@@ -60,7 +60,7 @@ if args.action == "restore":
     raise SystemExit(0)
 
 assert platform.system() == "Linux", "This probe is pinned to Linux Firefox"
-assert sha(omni.read_bytes()) == expected_omni, "Unexpected or already patched Firefox"
+assert sha(omni.read_bytes()) == REFERENCE_OMNI_DIGEST, "Unexpected or already patched Firefox"
 state.mkdir(exist_ok=True)
 shutil.copyfile(omni, backup)
 with ZipFile(backup) as original:
@@ -80,7 +80,7 @@ with ZipFile(backup) as original:
         "diagnosticVersion": 10,
         "postfailureOnly": args.postfailure_only,
         "postSnapshotGCAndCCRequested": False,
-        "originalSHA256": expected_omni,
+        "originalSHA256": REFERENCE_OMNI_DIGEST,
         "patchedSHA256": sha(patched.read_bytes()),
         "methodSHA256": sha(REFERENCE_METHOD.read_bytes()),
         "parentMethodSHA256": sha(REFERENCE_PARENT_METHOD.read_bytes()),

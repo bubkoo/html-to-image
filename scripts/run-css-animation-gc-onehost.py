@@ -5,7 +5,6 @@ later cases proceed; identity/restore/cleanup failures stop the experiment.
 """
 from pathlib import Path
 from zipfile import ZipFile
-import ast
 import argparse
 import hashlib
 import json
@@ -16,6 +15,9 @@ import shutil
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().with_name("css-animation-gc-witness")))
+from firefox_gc_reference_sources import REFERENCE_OMNI_DIGEST, REFERENCE_SOURCE_DIGESTS
 
 CASES = (("01-unpatched-hook0", "0", "0"),
          ("02-patched-hook0", "1", "0"),
@@ -78,46 +80,6 @@ def stage_receipt(log):
     return stages
 
 
-def observer_constants(source):
-    """Read the copied installer's declared data; never execute its code."""
-    entries = {"runtime_entry", "parent_entry", "handler_entry"}
-    allowed = entries | {"expected_omni", "expected"}
-    strings, expected = {}, None
-    for node in ast.parse(source).body:
-        if isinstance(node, (ast.AnnAssign, ast.AugAssign)) and isinstance(node.target, ast.Name) and node.target.id in allowed:
-            raise RuntimeError("Unsupported observer constant assignment")
-        if not isinstance(node, ast.Assign):
-            continue
-        names = [target.id for target in node.targets if isinstance(target, ast.Name)]
-        if not allowed.intersection(names):
-            continue
-        if len(node.targets) != 1 or len(names) != 1:
-            raise RuntimeError("Unsupported observer constant assignment")
-        name = names[0]
-        if name == "expected":
-            if expected is not None or set(strings) != entries | {"expected_omni"}:
-                raise RuntimeError("Missing, duplicate or late observer bindings")
-            if not isinstance(node.value, ast.Dict) or len(node.value.keys) != 3:
-                raise RuntimeError("Expected exactly three observer source entries")
-            expected = {}
-            for key, value in zip(node.value.keys, node.value.values):
-                if not isinstance(key, ast.Name) or key.id not in entries:
-                    raise RuntimeError("Unknown observer source entry name")
-                if not isinstance(value, ast.Constant) or not isinstance(value.value, str) or not re.fullmatch(r"[0-9a-f]{64}", value.value):
-                    raise RuntimeError("Observer source SHA must be a literal SHA256")
-                entry = strings[key.id]
-                if entry in expected:
-                    raise RuntimeError("Duplicate observer source entry")
-                expected[entry] = value.value
-        else:
-            if name in strings or expected is not None or not isinstance(node.value, ast.Constant) or not isinstance(node.value.value, str):
-                raise RuntimeError("Observer bindings must be unique literal strings")
-            strings[name] = node.value.value
-    if expected is None or len(expected) != 3 or not re.fullmatch(r"[0-9a-f]{64}", strings.get("expected_omni", "")):
-        raise RuntimeError("Incomplete observer constants")
-    return {"expected_omni": strings["expected_omni"], "expected": expected}
-
-
 class Executor:
     def __init__(self, root):
         self.root = root
@@ -150,7 +112,6 @@ class Executor:
         return {p: sha((self.root / p).read_bytes()) for p in paths if p}
 
     def browser_bytes(self, env, folder, patched=False):
-        constants = observer_constants((self.root / TOOL).read_text())
         executable = Path(subprocess.check_output([
             "node", "-e", "process.stdout.write(require('playwright').firefox.executablePath())"
         ], cwd=self.root, env=env, text=True))
@@ -159,9 +120,9 @@ class Executor:
             raise RuntimeError("Firefox is outside the job-owned cache")
         omni = executable.parent / "omni.ja"
         with ZipFile(omni) as archive:
-            sources = {name: sha(archive.read(name)) for name in constants["expected"]}
+            sources = {name: sha(archive.read(name)) for name in REFERENCE_SOURCE_DIGESTS}
         actual = sha(omni.read_bytes())
-        expected_omni, expected_sources = constants["expected_omni"], constants["expected"]
+        expected_omni, expected_sources = REFERENCE_OMNI_DIGEST, REFERENCE_SOURCE_DIGESTS
         if patched:
             manifest = json.loads((executable.parent / ".codex-gc-reference/manifest.json").read_text())
             if manifest["originalSHA256"] != expected_omni:

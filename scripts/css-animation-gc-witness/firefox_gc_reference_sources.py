@@ -9,6 +9,7 @@ def sha(data):
     return sha256(data).hexdigest()
 
 
+REFERENCE_OMNI_DIGEST = "f975f204199e40fcb5a7545b44b90ca4e365c1344825c0a2248d1556b35951a3"
 RUNTIME_ENTRY = "chrome/juggler/content/content/Runtime.js"
 PARENT_ENTRY = "chrome/juggler/content/components/Juggler.js"
 HANDLER_ENTRY = "chrome/juggler/content/protocol/BrowserHandler.js"
