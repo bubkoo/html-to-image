@@ -1197,8 +1197,8 @@
       "firefoxMatchedHeightNativeRegions": "docs/evidence/pr473-firefox-matched-height-01d017c-raw.tar.gz",
       "chromiumPaddedViewport": "docs/evidence/pr473-chromium-padded-viewport-01d017c-raw.tar.gz",
       "webkitWholeRasterRegion": "docs/evidence/pr473-webkit-region-fallback-b3f8579-raw.tar.gz",
-      "currentDisposition": "900 个普通流不透明行的 1024×18000 夹具从整图尺寸拒绝，变为三引擎 ESM/UMD 均能导出两块 1024×500。原生截图零通道差，仅分片 Canvas，无 SVG 解码。复杂内容的整图分配待验收。",
-      "lastReviewedAt": "2026-12-21T07:50:09+00:00",
+      "currentDisposition": "900 个普通流不透明行的 1024×18000 夹具从整图尺寸拒绝，变为三引擎 ESM/UMD 均能导出两块 1024×500。Mac 原生截图零通道差，仅分片 Canvas，无 SVG 解码。复杂内容的整图分配待验收。 Linux WebKit 首次 CI 50755916874 的 DPR2 缩放截图各差 1 个通道，分片与预期色带仍为零差。同尺寸对照改用原生 DPR1 截图。",
+      "lastReviewedAt": "2026-12-21T14:09:15+00:00",
       "blocker": "按需区域接口已可用，复杂内容仍从整图栅格裁切，受完整位图的分配成本和浏览器画布上限约束。",
       "resumeWhen": "明确目标页面、设备、图片尺寸和峰值内存预算后恢复方案评估，以整图裁切对照像素并实测区域导出的峰值内存。",
       "reviewedBaseline": "68c323190992e3d565959c003fecb11ea7f1db58"
