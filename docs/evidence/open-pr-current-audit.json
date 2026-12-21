@@ -1108,14 +1108,21 @@
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 144,
+      "openIssues": 137,
       "openPullRequests": 13
     },
     "completedIssues": [
       388,
       392,
+      399,
       415,
+      457,
+      458,
       475,
+      503,
+      527,
+      529,
+      543,
       553,
       558,
       570,

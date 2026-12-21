@@ -1,5 +1,22 @@
 # 开放 PR 处理台账
 
+## 2026-12-21 正式包契约与贡献者更新 CI
+
+2.0.4 的 ESM 和 UMD 在 Mac Chromium 156、Firefox 157、WebKit 27.2 通过下列复核，关闭 7 个 Issue。开放数为 137 个 Issue、13 个 PR。
+
+| 已关闭 | 验收 |
+| --- | --- |
+| [#543](https://github.com/bubkoo/html-to-image/issues/543) | 直接导出 srcdoc iframe 与导出它的祖先。1.11.11／1.11.13 的 SVG 各含两份内容，2.0.4 各保留一份，绿色内容及下方白底像素正确。 |
+| [#527](https://github.com/bubkoo/html-to-image/issues/527) | TypeScript 4.9.5 和 5.9.3 从安装包解析 ESM、CJS 引用，toPng 和 toJpeg 均接受 SVGElement。三引擎用 SVG 根导出 36×24 PNG 和 JPEG。 |
+| [#503](https://github.com/bubkoo/html-to-image/issues/503) / [#399](https://github.com/bubkoo/html-to-image/issues/399) | 同次捕获按 URL 为私有图片与公开图片、字体选择凭据。含固定查询串的可缓存资源发出重新验证请求，保留完整 URL，并把缓存预热的红色替换为新响应的蓝色。 |
+| [#458](https://github.com/bubkoo/html-to-image/issues/458) | toBlob 指定 image/jpeg 后，Blob 类型及二进制标记均为 JPEG。旧包返回 PNG。 |
+| [#457](https://github.com/bubkoo/html-to-image/issues/457) | 等待 onClone 回调完成后再导出，副本由红色变蓝，来源 DOM 保留原样。 |
+| [#529](https://github.com/bubkoo/html-to-image/issues/529) | 当前 textarea 克隆路径写入文本节点，包含尖括号和 & 的普通值在生成 SVG 中保持字面文本。 |
+
+#465 继续开放。2.0.4 的 WebP 请求在 Chromium／Firefox 返回 WebP，WebKit 的原生 Canvas 编码器及库均返回 PNG。恢复条件是目标 WebKit 有可验证的 WebP 编码路径。React Flow 离线回归复验通过，原 StackBlitz 和 JSontree 的报告按各自应用继续回放。[WebP 请求](https://github.com/bubkoo/html-to-image/issues/465) [React Flow 报告](https://github.com/bubkoo/html-to-image/issues/496) [JSontree 报告](https://github.com/bubkoo/html-to-image/issues/516)
+
+贡献者和作者更新产生的提交会进入常规 CI。此前 #688 合入后，两个名单提交跳过了 CI，master 更新到了没有对应 CI 的提交。调整两个动作的提交消息后，实际发生的名单更新会触发主分支检查，发版可核对最新提交。[原提交对照](https://github.com/bubkoo/html-to-image/compare/8b441742ea7dd2f3f38e884a99b80123360d953f...0051ae83f4a67d64478a069a9742a2b8da0e4334)
+
 ## 2026-12-21 旧 PR 的 V2 替代路径
 
 本批从 155 个开放 Issue、26 个开放 PR 推进到 144 个开放 Issue、13 个开放 PR。关闭 11 个 Issue，合入 #688，关闭另外 12 个旧 PR。

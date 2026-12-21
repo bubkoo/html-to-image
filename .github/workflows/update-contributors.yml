@@ -20,3 +20,4 @@ jobs:
         with:
           GITHUB_TOKEN: ${{ env.bot_token }}
           excludeUsers: semantic-release-bot ImgBotApp
+          commitMessage: 'chore: update CONTRIBUTORS.svg'

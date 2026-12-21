@@ -22,4 +22,4 @@ jobs:
           GITHUB_TOKEN: ${{ env.bot_token  }}
           bots: false
           path: CONTRIBUTORS
-          commit: 'chore: update CONTRIBUTORS [skip ci]'
+          commit: 'chore: update CONTRIBUTORS'
