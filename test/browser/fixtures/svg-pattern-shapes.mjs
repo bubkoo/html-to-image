@@ -222,6 +222,12 @@ export async function checkSVGPatternShapePixels(api, readNative) {
     svg.style.cssText =
       'display:block;position:absolute;left:4px;top:2px;scale:1.125;transform-origin:0 0'
     const cssScaledViewport = await compareChild()
+    svg.style.removeProperty('scale')
+    svg.style.transform = 'scale(1.125)'
+    const cssTransformScaleViewport = await compareChild()
+    svg.style.transform = 'translateX(0.25px) scale(1.125)'
+    const translatedTransformViewport = await compareChild()
+    svg.style.removeProperty('transform')
     svg.style.setProperty('scale', '1.123')
     const arbitraryScale = await compareChild()
     svg.setAttribute('width', '80')
@@ -260,6 +266,8 @@ export async function checkSVGPatternShapePixels(api, readNative) {
       viewBoxCornerMeet,
       viewBoxSlice,
       cssScaledViewport,
+      cssTransformScaleViewport,
+      translatedTransformViewport,
       arbitraryScale,
       textReadback,
       mixedReadback,

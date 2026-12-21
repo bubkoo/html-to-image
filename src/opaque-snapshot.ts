@@ -14,6 +14,7 @@ import {
   denseAutoImage,
 } from './snapshot-density.js'
 import {
+  hasLocalTransform,
   supportedSafari272,
   type EmbeddedImagePhase,
 } from './webkit-fractional-grid.js'
@@ -373,11 +374,19 @@ function reframeUpsampledContain(
   return true
 }
 
-function patternShapeViewport(svg: Element, width: number, height: number) {
+function patternShapeViewport(
+  svg: Element,
+  width: number,
+  height: number,
+  shapeTransform?: string,
+) {
   const contents = viewportContents(svg, width, height)
   const root = contents?.root
   if (!root || root.localName !== 'div' || svg.children.length !== 1)
     return undefined
+  // External references append a definitions host after the authored SVG.
+  const transformed = shapeTransform ? root.firstElementChild : null
+  if (shapeTransform && transformed?.localName !== 'svg') return undefined
   const shapes = [
     'rect',
     'circle',
@@ -416,19 +425,29 @@ function patternShapeViewport(svg: Element, width: number, height: number) {
     ['box-shadow', 'none'],
     ['mix-blend-mode', 'normal'],
     ['animation-name', 'none'],
-    ['transform', 'none'],
   ]
   const valid = [root, ...elements].every((element) => {
     const { style } = element as HTMLElement | SVGElement
+    const cssTransform = style.getPropertyValue('transform')
     if (
       effects.some(
         ([property, expected]) =>
           !initial(style.getPropertyValue(property), expected) ||
-          (property !== 'transform' &&
-            !initial(element.getAttribute(property) || '', expected)),
+          !initial(element.getAttribute(property) || '', expected),
       )
     )
       return false
+    if (element === transformed) {
+      if (
+        cssTransform !== shapeTransform ||
+        !['0px 0px', '0px 0px 0px'].includes(style.transformOrigin) ||
+        hasLocalTransform((name) =>
+          name === 'transform' ? 'none' : style.getPropertyValue(name),
+        ) ||
+        element.hasAttribute('transform')
+      )
+        return false
+    } else if (!initial(cssTransform, 'none')) return false
     if (element === root)
       return (
         initial(style.backgroundColor, 'rgba(0, 0, 0, 0)') ||
@@ -888,7 +907,12 @@ export function prepareRasterSnapshot(
     pixelRatio === nativeRatio &&
     (!denseShape || (nativeRatio === 2 && coverageEligible)) &&
     boundedPhase(svgShapeReadback)
-      ? patternShapeViewport(svg, width, height)
+      ? patternShapeViewport(
+          svg,
+          width,
+          height,
+          svgShapeReadback.svgShapeTransform,
+        )
       : undefined
   let readFrequently =
     !!svg &&

@@ -80,10 +80,11 @@ export interface EmbeddedImagePhase {
   alignedAutoImage?: true
   autoObjectPosition?: WebKitAutoObjectPosition
   svgShapeViewport?: true
+  svgShapeTransform?: string
   pictureLayer?: PictureLayerWitness
 }
 
-function hasLocalTransform(value: (name: string) => string) {
+export function hasLocalTransform(value: (name: string) => string) {
   return (
     [
       'transform',
@@ -101,15 +102,31 @@ function hasUniformSvgViewportScale(
   value: (name: string) => string,
   geometry: number[],
   ratio: number,
+  transform: string,
 ) {
   const width = value('width')
   const height = value('height')
-  const scale = Number(value('scale'))
+  const individualScale = value('scale')
+  const matrix = transform ? new DOMMatrixReadOnly(transform) : undefined
+  if (
+    matrix &&
+    (!matrix.is2D ||
+      matrix.a !== matrix.d ||
+      matrix.b !== 0 ||
+      matrix.c !== 0 ||
+      matrix.e !== 0 ||
+      matrix.f !== 0 ||
+      !['', 'none'].includes(individualScale))
+  )
+    return false
+  const scale = matrix?.a ?? Number(individualScale)
   return (
     Number.isFinite(scale) &&
     scale > 1 &&
     ['0px 0px', '0px 0px 0px'].includes(value('transform-origin')) &&
-    !hasLocalTransform((name) => (name === 'scale' ? 'none' : value(name))) &&
+    !hasLocalTransform((name) =>
+      name === 'scale' || name === 'transform' ? 'none' : value(name),
+    ) &&
     value('display') === 'block' &&
     value('position') === 'absolute' &&
     value('overflow-x') === 'hidden' &&
@@ -224,6 +241,7 @@ export function sourceWebKitSVGShapeGrid(
     if (fractional && !canUsePrivateViewport) return undefined
     const onGrid = (offset: number) => Number.isInteger(offset * ratio)
     let childrenNeedPrivateViewport = false
+    let shapeTransform: string | undefined
     const valid =
       bounds.width === width &&
       bounds.height === height &&
@@ -321,15 +339,19 @@ export function sourceWebKitSVGShapeGrid(
           if (scaled || scaleX !== widthScale || scaleY !== heightScale) {
             const style = readDOMMethod(window, 'getComputedStyle')(svg)
             const value = readDOMMethod(style, 'getPropertyValue')
+            const transform = value('transform')
+            const matrix = transform === 'none' ? '' : transform
             // Keep the authored scale in the dense viewport so WebKit paints
             // the fractional clip edge after applying the CSS transform.
             if (
               readDOMMethod(svg, 'hasAttribute')('transform') ||
               (hasLocalTransform(value) &&
                 (fractional ||
-                  !hasUniformSvgViewportScale(value, geometry, ratio)))
+                  (matrix !== '' && children.length !== 1) ||
+                  !hasUniformSvgViewportScale(value, geometry, ratio, matrix)))
             )
               return false
+            if (matrix) shapeTransform = matrix
           }
         }
         childrenNeedPrivateViewport ||= !aligned || needsViewBox
@@ -343,9 +365,13 @@ export function sourceWebKitSVGShapeGrid(
       })
     if (!valid) return undefined
     // The private viewport preserves fractional child geometry.
-    return childrenNeedPrivateViewport
-      ? { x, y, svgShapeViewport: true }
-      : { x, y }
+    if (!childrenNeedPrivateViewport) return { x, y }
+    return {
+      x,
+      y,
+      svgShapeViewport: true,
+      ...(shapeTransform && { svgShapeTransform: shapeTransform }),
+    }
   } catch {
     return undefined
   }

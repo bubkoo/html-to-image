@@ -4066,6 +4066,12 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
         }, format)
         const desktop =
           browserName === 'webkit' && process.platform === 'darwin'
+        if (desktop) {
+          expect(result.cssTransformScaleViewport).toEqual({
+            readback: true,
+            differentChannels: 0,
+          })
+        }
         expect(result).toMatchObject({
           dimensions: [160, 40],
           nativeDimensions: [160, 40],
@@ -4085,6 +4091,8 @@ test.describe('Aligned SVG pattern edges at DPR2', () => {
           viewBoxCornerMeet: { readback: desktop },
           viewBoxSlice: { readback: desktop },
           cssScaledViewport: { readback: desktop },
+          cssTransformScaleViewport: { readback: desktop },
+          translatedTransformViewport: { readback: false },
           arbitraryScale: { readback: false },
           textReadback: false,
           mixedReadback: false,

@@ -113,7 +113,7 @@ export async function createCapture(
         !Object.keys(options.style || {}).length
           ? readChromiumThumb(source, width, height)
           : undefined
-      task.svgShapeGrid =
+      const svgShapeGrid =
         canvasWidth === width &&
         canvasHeight === height &&
         pixelRatio === nativeRatio &&
@@ -124,6 +124,11 @@ export async function createCapture(
         !Object.keys(options.style || {}).length
           ? sourceWebKitSVGShapeGrid(source, width, height, nativeRatio)
           : undefined
+      task.svgShapeGrid =
+        svgShapeGrid?.svgShapeTransform &&
+        (options.filter || options.stylePropertiesForNode)
+          ? undefined
+          : svgShapeGrid
       const embeddedImagePhase =
         pixelRatio === nativeRatio &&
         canvasWidth === width &&

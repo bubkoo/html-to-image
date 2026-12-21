@@ -713,6 +713,20 @@ test('only a measured static SVG viewport qualifies for CSS scale readback', asy
       svg.style.transformOrigin = '0 0'
       origin.style.left = '0.25px'
       expect(candidate()).toBeUndefined()
+
+      origin.style.left = '0'
+      svg.style.removeProperty('scale')
+      svg.style.transform = 'scale(1.125)'
+      expect(candidate()).toEqual({
+        x: 0,
+        y: 0,
+        svgShapeViewport: true,
+        svgShapeTransform: page.getComputedStyle(svg).transform,
+      })
+      svg.style.transform = 'translateX(0.25px) scale(1.125)'
+      expect(candidate()).toBeUndefined()
+      svg.style.transform = 'scale(1.125, 1)'
+      expect(candidate()).toBeUndefined()
     } finally {
       touch.mockRestore()
       platform.mockRestore()
