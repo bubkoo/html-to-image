@@ -18,6 +18,10 @@ on:
         options:
           - historical
           - current
+      native_cc:
+        description: Capture native cycle-collector graphs with svg-owner-combined
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -118,6 +122,7 @@ jobs:
           printf '%s\n' "$stock_status" >.vitest/svg-owner-collections/stock.exit
           cat .vitest/svg-owner-collections/stock.log
       - name: Install the collection observer in a separate Firefox copy
+        id: svg_owner_collection_observer
         run: |
           stock_executable=$(node -p 'require("playwright").firefox.executablePath()')
           observed_dir=$(mktemp -d "$RUNNER_TEMP/svg-owner-observed.XXXXXX")
@@ -156,6 +161,29 @@ jobs:
             cat "$evidence/$suite-timing.json"
           done
           test "$(cat "$evidence/stock.exit")" -eq 0 && test "$coverage_status" -eq 0 && test "$source_status" -eq 0 && test "$timing_status" -eq 0
+      - name: Capture native cycle-collector graphs for iframe lifetime tests
+        if: ${{ always() && !cancelled() && inputs.native_cc && inputs.diagnostic == 'svg-owner-combined' && steps.svg_owner_collection_observer.outcome == 'success' }}
+        env:
+          TEST_BROWSER: firefox
+          CSS_ANIMATION_GC_WITNESS: '1'
+          CSS_ANIMATION_GC_OBSERVER_INSTALLED: '1'
+          CSS_ANIMATION_GC_WITNESS_FACTOR: native-cc
+          MOZ_DISABLE_CONTENT_SANDBOX: '1'
+          MOZ_CC_LOG_ALL: '1'
+          MOZ_CC_LOG_PROCESS: content
+          MOZ_CC_LOG_THREAD: main
+        run: |
+          export MOZ_CC_LOG_DIRECTORY="$RUNNER_TEMP/svg-owner-native-cc"
+          evidence=.vitest/svg-owner-collections
+          mkdir -p "$MOZ_CC_LOG_DIRECTORY" "$evidence"
+          native_status=0
+          pnpm exec vitest run --config scripts/css-animation-gc-witness/vitest.svg-owner-collection.mts --reporter=verbose \
+            test/browser-unit/svg-style-source-lifetime.test.ts \
+            test/browser-unit/root-margin-lifetime.test.ts >"$evidence/native-cc.log" 2>&1 || native_status=$?
+          printf '%s\n' "$native_status" >"$evidence/native-cc.exit"
+          tar -czf "$evidence/native-cc-graphs.tar.gz" -C "$MOZ_CC_LOG_DIRECTORY" .
+          tail -n 32 "$evidence/native-cc.log"
+          test "$native_status" -eq 0
       - name: Preserve original assertions and process receipts
         if: always()
         uses: actions/upload-artifact@v4
