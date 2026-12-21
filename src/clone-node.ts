@@ -341,8 +341,11 @@ function cloneCSSStyle<T extends HTMLElement>(
       let inheritedStyle: CSSStyleDeclaration | undefined
       const task = getTask(options)
       const parent = isRoot ? null : getStyleParent(nativeNode)
+      const getValue = readDOMMethod(sourceStyle, 'getPropertyValue')
+      const getPriority = readDOMMethod(sourceStyle, 'getPropertyPriority')
+      const setProperty = readDOMMethod(targetStyle, 'setProperty')
       getStyleProperties(sourceStyle, selected).forEach((name) => {
-        let value = readDOMMethod(sourceStyle, 'getPropertyValue')(name)
+        let value = getValue(name)
         if (
           selected == null &&
           parent &&
@@ -378,11 +381,7 @@ function cloneCSSStyle<T extends HTMLElement>(
           value = `path(${readDOMMethod(clonedNode, 'getAttribute')('d')})`
         }
 
-        readDOMMethod(targetStyle, 'setProperty')(
-          name,
-          value,
-          readDOMMethod(sourceStyle, 'getPropertyPriority')(name),
-        )
+        setProperty(name, value, getPriority(name))
         if (priority) recordCopiedInlineStyle(priority, name, value)
       })
     }
