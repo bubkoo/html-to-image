@@ -1121,13 +1121,13 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T23:26:30+00:00",
+    "checkedAt": "2026-12-21T23:56:53+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 77,
+      "openIssues": 74,
       "openPullRequests": 4
     },
     "completedIssues": [
@@ -1144,6 +1144,7 @@
       309,
       312,
       313,
+      314,
       323,
       324,
       327,
@@ -1154,6 +1155,7 @@
       356,
       362,
       363,
+      370,
       386,
       388,
       392,
@@ -1189,6 +1191,7 @@
       508,
       515,
       516,
+      523,
       527,
       528,
       529,
@@ -1263,6 +1266,21 @@
         460,
         528
       ]
+    },
+    "subsequentPublishedRelease": {
+      "version": "2.1.0",
+      "testedSha": "95f2e0c1930ccb9445d80d4549fffabdcba74494",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50925332192",
+      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50925332156",
+      "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50929182475",
+      "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.1.0",
+      "packageTestsPassed": 1323,
+      "sourceTestsPassed": 3583,
+      "coverageTestsPassed": 3703,
+      "npmLatestAndTarballVerified": true,
+      "archiveBytes": 1029808,
+      "archiveIntegrity": "sha512-bskYIFNIC/JYPEpNVpA9ZMQshwX+Cp8rYBNyAunhfL7A7onnKINtXRfnQcc0UfAPNWV4CBnX//OFg6oPRssc8w==",
+      "recheckedAndClosedIssues": [314, 370, 523]
     },
     "additionalPackageChecks": {
       "version": "2.0.4",
@@ -1969,7 +1987,7 @@
       "controls": ["flow-root", "padding", "flex"]
     },
     "fontStylesheetFilter": {
-      "openIssue": 523,
+      "closedIssue": 523,
       "sourceCommit": "6b0cc1a6a21a11481b40d6077254491775ef774d",
       "packageValidation": "Locally built ESM and UMD in Chromium, Firefox, and WebKit",
       "validatedCases": [
@@ -1987,10 +2005,10 @@
         "sourceRetryTestsPassed": 3632,
         "packageContract": "passed"
       },
-      "resumeWhen": "Verify the published package and close the issue."
+      "publishedVerification": {"version": "2.1.0", "checksPassed": 18, "closedAt": "2026-12-21T23:56:10Z"}
     },
     "unavailableDocumentStylesheets": {
-      "openIssue": 370,
+      "closedIssue": 370,
       "sourceCommit": "eb346f47752dbd4a674786f018cb5f0c5f02f1b1",
       "publishedBaseline": "2.0.5",
       "cases": ["missing document.styleSheets", "throwing document.styleSheets getter"],
@@ -2005,10 +2023,11 @@
       },
       "coverageTestsPassed": 3759,
       "sourceTestsPassed": 3638,
-      "resumeWhen": "Verify the published package against the missing and throwing collection cases. The original Firefox 109 application requires its affected dark-mode setup."
+      "publishedVerification": {"version": "2.1.0", "checksPassed": 12, "closedAt": "2026-12-21T23:56:46Z"},
+      "originalApplicationReplayRequires": "Firefox 109 and the application's affected dark-mode setup."
     },
     "rejectedImageDiagnostics": {
-      "openIssue": 314,
+      "closedIssue": 314,
       "sourceCommit": "3b23cf2a6975a5ca05e0ebc350e2ce1bfe549aba",
       "publishedBaseline": "2.0.5",
       "sourceTestsFailedBefore": 9,
@@ -2019,7 +2038,7 @@
       "placeholderRasterDimensions": [80, 40],
       "coverageTestsPassed": 3768,
       "sourceTestsPassed": 3647,
-      "resumeWhen": "Verify the published ESM and UMD with a broken image and an explicit placeholder."
+      "publishedVerification": {"version": "2.1.0", "checksPassed": 24, "closedAt": "2026-12-21T23:56:52Z"}
     },
     "latestFirefoxRootMarginRevalidation": {
       "head": "6633ecf73ff253fdd1b644101ed00e303c5c4647",
