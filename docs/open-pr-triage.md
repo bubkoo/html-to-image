@@ -1,5 +1,21 @@
 # 开放 PR 处理台账
 
+## 2026-12-21 SVG 样式复制与正式包复验
+
+复验后开放 134 个 Issue、11 个 PR，6 条验收项继续按各自恢复条件跟踪。
+
+| 已关闭 | 正式包 2.0.4 验收 |
+| --- | --- |
+| [#516](https://github.com/bubkoo/html-to-image/issues/516) | 用 JSontree 的 cde2580 提交，通过原 PNG／SVG 下载入口对照 1.11.11、1.11.13 和 2.0.4。1.11.13 的颜色丢失在三引擎复现，2.0.4 恢复分支颜色和 SVG 的 16 条路径、8 个标签。PNG 均为 905×718。 |
+| [#277](https://github.com/bubkoo/html-to-image/issues/277) | ESM／UMD 在三引擎保存脚本更新的第二项选择。导出像素与直接声明第二项的对照一致，来源节点仍保留原来的 HTML 属性。 |
+| [#334](https://github.com/bubkoo/html-to-image/issues/334) | 使用原帖 600×600 渐变与遮罩 CSS，补入同源三角形 alert.svg。1.10.8 的 PNG 全透明，2.0.4 在三引擎中心显示原渐变、遮罩外保持透明。WebKit 与白底原生截图一致，Chromium 和 Firefox 仍有合成差异。 |
+| [#409](https://github.com/bubkoo/html-to-image/pull/409) | Stackticon 原流程已有尺寸对照。正式 ESM／UMD 在 DPR 1、2、3 默认按有效 DPR 输出，pixelRatio 设为 1 时都为 700×260，指定另一组画布尺寸时可输出 350×130。历史截图中的高度仍需当时的选图及设备输入才能复现。 |
+| [#577](https://github.com/bubkoo/html-to-image/pull/577) | 原 PR 的 200×80、20px 周期 CSS 在三引擎 ESM／UMD 保留 SVG 声明及八条红蓝色带。关联 #571 保留开放，等待原 Vite／Linaria 页面复现。 |
+
+#687 的 400 片同样式 SVG 路径用例使用正式 2.0.4 与候选 UMD 交错采样。预热两次、测八次，Chromium、Firefox、WebKit 的导出中位耗时分别为 219.35→180.15、210.5→139、186→102 ms。800×800 PNG 像素及 SVG 文本在每个引擎内一致。颜色交替的对照为 219.25→218.2、215→217.5、189→190 ms，输出也一致。采用同父级样式副本，连续三次比较失败后恢复常规复制。原报告的 Pixel 6 WebView 和 iPhone 11 Safari 应用仍待作者复测。[性能报告](https://github.com/bubkoo/html-to-image/issues/687)
+
+候选本地覆盖率 3,718 项通过，源码复跑 3,598 项通过，构建包 SVG 定向回归 18 项通过。源码首轮和 b665393 的远端首轮均遇到已知 Firefox 外边距 iframe 回收断言失败。b665393 的构建包、两个贡献者名单任务和 CodeQL 通过，整轮 CI 已发起同提交重跑。[首轮 CI](https://github.com/bubkoo/html-to-image/actions/runs/50867913475/attempts/1) [重跑](https://github.com/bubkoo/html-to-image/actions/runs/50867913475/attempts/2)
+
 ## 2026-12-21 正式包契约与贡献者更新 CI
 
 2.0.4 的 ESM 和 UMD 在 Mac Chromium 156、Firefox 157、WebKit 27.2 通过下列复核，关闭 7 个 Issue。开放数为 137 个 Issue、13 个 PR。

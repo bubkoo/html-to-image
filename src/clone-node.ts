@@ -232,6 +232,24 @@ const isSlotElement = (node: HTMLElement): node is HTMLSlotElement =>
   readDOMProperty(node, 'tagName') != null &&
   readDOMProperty(node, 'tagName').toUpperCase() === 'SLOT'
 
+const svgNamespace = 'http://www.w3.org/2000/svg'
+
+type StyleDeclarations = {
+  properties: readonly string[]
+  values: readonly string[]
+  priorities: readonly string[]
+}
+
+type SiblingPathStyles = {
+  parent: Element
+  consecutiveMisses: number
+  last?: {
+    attributes: readonly (readonly [string | null, string])[]
+    declarations: StyleDeclarations
+    template: HTMLElement
+  }
+}
+
 async function cloneChildren<T extends HTMLElement>(
   nativeNode: T,
   clonedNode: T,
@@ -269,6 +287,11 @@ async function cloneChildren<T extends HTMLElement>(
     return clonedNode
   }
 
+  const pathStyles: SiblingPathStyles | undefined =
+    children.length > 1 &&
+    readDOMProperty(nativeNode, 'namespaceURI') === svgNamespace
+      ? { parent: nativeNode, consecutiveMisses: 0 }
+      : undefined
   await children.reduce(
     (deferred, child) =>
       deferred
@@ -280,6 +303,7 @@ async function cloneChildren<T extends HTMLElement>(
             resolveSymbols,
             targetDocument,
             rootLayout,
+            pathStyles,
           ),
         )
         .then((clonedChild: HTMLElement | null) => {
@@ -293,25 +317,31 @@ async function cloneChildren<T extends HTMLElement>(
   return clonedNode
 }
 
+function computedStyle(node: Element) {
+  return readDOMMethod(
+    readDocumentProperty(
+      readDOMProperty(node, 'ownerDocument'),
+      'defaultView',
+    ) || window,
+    'getComputedStyle',
+  )(node)
+}
+
 function cloneCSSStyle<T extends HTMLElement>(
   nativeNode: T,
   clonedNode: T,
   options: Options,
   selected?: readonly string[],
   isRoot?: boolean,
+  prepared?: { style: CSSStyleDeclaration; declarations: StyleDeclarations },
 ) {
   const targetStyle = readDOMProperty(clonedNode, 'style')
   if (!targetStyle) {
     return
   }
 
-  const sourceStyle = readDOMMethod(
-    readDocumentProperty(
-      readDOMProperty(nativeNode, 'ownerDocument'),
-      'defaultView',
-    ) || window,
-    'getComputedStyle',
-  )(nativeNode)
+  const sourceStyle = prepared?.style ?? computedStyle(nativeNode)
+  const declarations = prepared?.declarations
   const priority = prepareInlineStylePriority(
     Reflect.apply(Element.prototype.getAttribute, nativeNode, ['style']),
     readDOMProperty(clonedNode, 'ownerDocument'),
@@ -344,8 +374,10 @@ function cloneCSSStyle<T extends HTMLElement>(
       const getValue = readDOMMethod(sourceStyle, 'getPropertyValue')
       const getPriority = readDOMMethod(sourceStyle, 'getPropertyPriority')
       const setProperty = readDOMMethod(targetStyle, 'setProperty')
-      getStyleProperties(sourceStyle, selected).forEach((name) => {
-        let value = getValue(name)
+      const properties =
+        declarations?.properties ?? getStyleProperties(sourceStyle, selected)
+      properties.forEach((name, index) => {
+        let value = declarations?.values[index] ?? getValue(name)
         if (
           selected == null &&
           parent &&
@@ -381,7 +413,11 @@ function cloneCSSStyle<T extends HTMLElement>(
           value = `path(${readDOMMethod(clonedNode, 'getAttribute')('d')})`
         }
 
-        setProperty(name, value, getPriority(name))
+        setProperty(
+          name,
+          value,
+          declarations?.priorities[index] ?? getPriority(name),
+        )
         if (priority) recordCopiedInlineStyle(priority, name, value)
       })
     }
@@ -397,6 +433,98 @@ function cloneCSSStyle<T extends HTMLElement>(
     isRoot,
   )
   return sourceStyle
+}
+
+/** Keep a native styled copy for consecutive ordinary SVG paths with equal styles. */
+function cloneSiblingPathStyle<T extends HTMLElement>(
+  nativeNode: T,
+  clonedNode: T,
+  options: Options,
+  cache: SiblingPathStyles,
+): { copy: T; style: CSSStyleDeclaration } | undefined {
+  // A few failed comparisons are enough to identify an unshared sibling group.
+  // Let the regular copy loop handle the rest without building more templates.
+  if (cache.consecutiveMisses >= 3) return undefined
+  if (
+    readDOMProperty(clonedNode, 'namespaceURI') !== svgNamespace ||
+    readDOMProperty(clonedNode, 'localName') !== 'path' ||
+    readDOMProperty(clonedNode, 'prefix') !== null ||
+    readDOMProperty(nativeNode, 'firstChild') ||
+    getStyleParent(nativeNode) !== cache.parent ||
+    readDOMMethod(clonedNode, 'hasAttribute')('style') ||
+    !/^\s*[mM]/.test(readDOMMethod(clonedNode, 'getAttribute')('d') ?? '')
+  )
+    return undefined
+
+  const style = computedStyle(nativeNode)
+  if (readDOMProperty(style, 'cssText')) return undefined
+  const get = readDOMMethod(style, 'getPropertyValue')
+  const priority = readDOMMethod(style, 'getPropertyPriority')
+  const properties = getStyleProperties(style)
+  // An SVG path starting with a moveto is kept in the d attribute. Its
+  // unquoted contents are not a CSS path() string.
+  const declarations = {
+    properties,
+    values: properties.map((name) => (name === 'd' ? '' : get(name))),
+    priorities: properties.map((name) => (name === 'd' ? '' : priority(name))),
+  }
+  const attributes = copyDOMCollection(
+    readDOMProperty(clonedNode, 'attributes'),
+  )
+  const previous = cache.last
+  if (
+    previous &&
+    attributes.length === previous.attributes.length &&
+    attributes.every(
+      (attribute, index) =>
+        readDOMProperty(attribute, 'namespaceURI') ===
+          previous.attributes[index][0] &&
+        readDOMProperty(attribute, 'name') === previous.attributes[index][1],
+    ) &&
+    properties.length === previous.declarations.properties.length &&
+    properties.every(
+      (name, index) =>
+        name === previous.declarations.properties[index] &&
+        declarations.values[index] === previous.declarations.values[index] &&
+        declarations.priorities[index] ===
+          previous.declarations.priorities[index],
+    )
+  ) {
+    cache.consecutiveMisses = 0
+    // The native clone retains the browser's declarations without parsing
+    // cssText again, which can change shorthand and longhand order.
+    const copy = readDOMMethod(previous.template, 'cloneNode')(false) as T
+    const setAttribute = readDOMMethod(copy, 'setAttributeNodeNS')
+    attributes.forEach((attribute) =>
+      setAttribute(readDOMMethod(attribute, 'cloneNode')(false) as Attr),
+    )
+    return { copy, style }
+  }
+
+  if (previous) cache.consecutiveMisses += 1
+  if (cache.consecutiveMisses >= 3) {
+    cache.last = undefined
+    return undefined
+  }
+
+  cloneCSSStyle(nativeNode, clonedNode, options, undefined, false, {
+    style,
+    declarations,
+  })
+  cache.last = readDOMMethod(
+    readDOMProperty(clonedNode, 'style'),
+    'getPropertyValue',
+  )('d')
+    ? undefined
+    : {
+        attributes: attributes.map((attribute) => [
+          readDOMProperty(attribute, 'namespaceURI'),
+          readDOMProperty(attribute, 'name'),
+        ]),
+        declarations,
+        template: readDOMMethod(clonedNode, 'cloneNode')(false) as HTMLElement,
+      }
+  return { copy: clonedNode, style }
 }
 
 function restoreScrollbarBox<T extends HTMLElement>(
@@ -587,18 +715,23 @@ async function decorate<T extends HTMLElement>(
   options: Options,
   isRoot?: boolean,
   rootLayout?: RootLayoutPlan,
+  pathStyles?: SiblingPathStyles,
 ): Promise<T> {
   if (isInstanceOfElement(clonedNode, Element)) {
     const selected = options.stylePropertiesForNode
       ? options.stylePropertiesForNode(nativeNode)
       : options.includeStyleProperties
-    const sourceStyle = cloneCSSStyle(
-      nativeNode,
-      clonedNode,
-      options,
-      selected,
-      isRoot,
-    )
+    const styledPath =
+      selected == null && pathStyles
+        ? cloneSiblingPathStyle(nativeNode, clonedNode, options, pathStyles)
+        : undefined
+    if (styledPath && styledPath.copy !== clonedNode) {
+      clonedNode = styledPath.copy
+      getTask(options)?.registerClone(clonedNode, nativeNode)
+    }
+    const sourceStyle =
+      styledPath?.style ??
+      cloneCSSStyle(nativeNode, clonedNode, options, selected, isRoot)
     const viewport = isRoot ? rootLayout?.documentViewport : undefined
     if (viewport) normalizeDocumentViewport(clonedNode, viewport)
     clonePseudoElements(nativeNode, clonedNode, selected, options)
@@ -748,6 +881,7 @@ export async function cloneNode<T extends HTMLElement>(
   resolveSymbols = true,
   targetDocument?: Document,
   rootLayout?: RootLayoutPlan,
+  pathStyles?: SiblingPathStyles,
 ): Promise<T | null> {
   const task = getTask(options)
   task?.check()
@@ -802,7 +936,7 @@ export async function cloneNode<T extends HTMLElement>(
       )
     })
     .then((clonedNode) =>
-      decorate(node, clonedNode, options, isRoot, rootLayout),
+      decorate(node, clonedNode, options, isRoot, rootLayout, pathStyles),
     )
     .then((clonedNode) =>
       isRoot && resolveSymbols

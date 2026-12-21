@@ -3,7 +3,7 @@
   "runtimeBase": "132c38d186ac4debd9da164363a8bb8234f3c396",
   "scope": "The 28 original open PRs. The current GitHub readback and outstanding acceptance conditions are recorded below.",
   "all28AccountedFor": true,
-  "oldPRClosureActions": 14,
+  "oldPRClosureActions": 16,
   "oldPRCommentActions": 0,
   "notACompletionAttestation": true,
   "entries": [
@@ -170,9 +170,9 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/577",
       "title": "fix: preserve repeating-linear-gradient through cssText round-trip",
       "reviewedHead": "35a6953ce31c59b67271babbfaaddc76bbf9013c",
-      "observedState": "open",
+      "observedState": "closed",
       "requirement": "repeating-linear-gradient 经样式序列化仍重复",
-      "disposition": "原 CSS 的 WebKit 27.2 桌面光栅修复已随 #671 合入。独立真机相位对照缩小了差异，仍未通过整图零差。",
+      "disposition": "npm 2.0.4 ESM／UMD 在三个引擎保留原 PR 的 20px 周期声明及红蓝色带。旧 PR 已关闭，原 #571 应用的差异继续跟踪。",
       "evidence": [
         "docs/evidence/pr577-repeating-gradient-original.json",
         "test/browser-unit/svg-style.test.ts",
@@ -181,7 +181,14 @@
       "remainingBoundary": "真机受控画布恢复 256 灰阶，严格差异仍有 132239 个通道、最大 1。原生元素平移 1 CSS px 自身也产生微小颜色差异。Safari 26.5.2 的 DPR2 保留条纹。Firefox 146.0.1 的 DPR1 两组原 CSS 与原生截图逐字节一致。旧版 Safari 的 DPR1 待验，原 Vite/Linaria 应用缺源码和构建配置。",
       "installedSafariReplay": "docs/evidence/pr577-safari-2652-40deabb.json",
       "historicalFirefoxReplay": "docs/evidence/pr577-firefox-146-2283c5f.json",
-      "desktopSafari2652Replay": "已确认实装版本 26.5.2。实例关闭远程自动化，SafariDriver 无法建会话，旧版本验证仍待。"
+      "desktopSafari2652Replay": "已确认实装版本 26.5.2。实例关闭远程自动化，SafariDriver 无法建会话，旧版本验证仍待。",
+      "observedClosure": {
+        "state": "closed",
+        "merged": false,
+        "readbackAt": "2026-12-21T18:42:42+00:00",
+        "verifiedPackage": "2.0.4",
+        "evidence": "docs/open-pr-triage.md#2026-12-21-svg-样式复制与正式包复验"
+      }
     },
     {
       "number": 575,
@@ -596,16 +603,23 @@
       "url": "https://github.com/bubkoo/html-to-image/pull/409",
       "title": "fix: Bug that changes content size when width and height are set to 'style' tag in canvas",
       "reviewedHead": "9673188ab391df9f8a3db207ba855a2fd06a1cbe",
-      "observedState": "open",
+      "observedState": "closed",
       "requirement": "CSS 尺寸、canvasWidth/Height、pixelRatio 输出一致",
-      "disposition": "原应用合入的 CommonJS 补丁和 V2 的 pixelRatio:1 均在三个引擎下固定输出 700×260。V2 默认沿用按有效像素比输出，#618 已修复显式零和 NaN。",
+      "disposition": "npm 2.0.4 ESM／UMD 在三个引擎和 DPR 1、2、3 验证默认、固定像素比和指定画布尺寸。原应用的固定尺寸流程已有等价调用，旧 PR 已关闭。",
       "evidence": [
         "test/browser-unit/dimensions.test.ts",
         "docs/evidence/ios-safari-dimensions-8103b7b.json"
       ],
       "remainingBoundary": "同一引擎内两种固定尺寸路径各自跨 DPR 逐像素一致，旧补丁与 V2 之间仍有颜色差异。原截图的不同逻辑高度需要当时选择、设备与浏览器尺寸。",
       "currentRenderingEvidence": "docs/evidence/native-rendering-followup-f504f7e.json",
-      "applicationPatchPR": "https://github.com/msdio/stackticon/pull/122"
+      "applicationPatchPR": "https://github.com/msdio/stackticon/pull/122",
+      "observedClosure": {
+        "state": "closed",
+        "merged": false,
+        "readbackAt": "2026-12-21T18:42:42+00:00",
+        "verifiedPackage": "2.0.4",
+        "evidence": "docs/open-pr-triage.md#2026-12-21-svg-样式复制与正式包复验"
+      }
     },
     {
       "number": 408,
@@ -1102,16 +1116,18 @@
     "archiveBytes": 1000358
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T18:00:51+00:00",
+    "checkedAt": "2026-12-21T18:43:07+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 137,
-      "openPullRequests": 13
+      "openIssues": 134,
+      "openPullRequests": 11
     },
     "completedIssues": [
+      277,
+      334,
       388,
       392,
       399,
@@ -1120,6 +1136,7 @@
       458,
       475,
       503,
+      516,
       527,
       529,
       543,
@@ -1135,6 +1152,7 @@
       393,
       400,
       401,
+      409,
       443,
       482,
       499,
@@ -1143,6 +1161,7 @@
       560,
       568,
       575,
+      577,
       581
     ],
     "mergedPullRequest": {
@@ -1158,6 +1177,92 @@
       "packageTestsPassed": 1324,
       "npmLatestAndTarballVerified": true,
       "archiveBytes": 1000841
+    },
+    "additionalPackageChecks": {
+      "version": "2.0.4",
+      "engines": [
+        "Chromium 156.0.8078.4",
+        "Firefox 157.0",
+        "WebKit 27.2"
+      ],
+      "scope": "docs/open-pr-triage.md#2026-12-21-svg-样式复制与正式包复验",
+      "closedIssues": [
+        277,
+        334,
+        516
+      ],
+      "closedPullRequests": [
+        409,
+        577
+      ],
+      "openRelatedIssues": [
+        571,
+        687
+      ]
+    },
+    "svgSiblingStylePerformance": {
+      "issue": 687,
+      "publishedBaseline": "2.0.4",
+      "fixturePaths": 400,
+      "pixelRatio": 2,
+      "warmups": 2,
+      "samplesPerVariant": 8,
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "matchingStyleMedianMilliseconds": [
+        [
+          219.35,
+          180.15
+        ],
+        [
+          210.5,
+          139
+        ],
+        [
+          186,
+          102
+        ]
+      ],
+      "alternatingStyleMedianMilliseconds": [
+        [
+          219.25,
+          218.2
+        ],
+        [
+          215,
+          217.5
+        ],
+        [
+          189,
+          190
+        ]
+      ],
+      "matchingAndAlternatingSvgTextEqual": true,
+      "matchingAndAlternatingPNGChannelDifferences": 0,
+      "localChecks": {
+        "coveragePassed": 3718,
+        "sourcePassedAfterRetry": 3598,
+        "targetedESMAndUMDTests": 18,
+        "lint": "success",
+        "browserTypes": "success",
+        "buildAndPublishedEntrySmoke": "success",
+        "firstSourceFailure": "Firefox root-margin-lifetime"
+      },
+      "resumeWhen": "使用原应用在 Pixel 6 WebView 和 iPhone 11 Safari 复验最终 npm 版本，比较克隆、序列化和完整导出耗时。"
+    },
+    "contributorUpdateCI": {
+      "sha": "b665393457d71eb14f8e49ef6da6d03e3a0d7ef5",
+      "firstAttempt": "https://github.com/bubkoo/html-to-image/actions/runs/50867913475/attempts/1",
+      "sourceFailure": "Firefox root-margin-lifetime, nativeCollected true and capturedCollected false",
+      "builtPackage": "success",
+      "retry": "https://github.com/bubkoo/html-to-image/actions/runs/50867913475/attempts/2",
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/50867913428",
+      "authors": "https://github.com/bubkoo/html-to-image/actions/runs/50867913605",
+      "contributors": "https://github.com/bubkoo/html-to-image/actions/runs/50867913598",
+      "metadataCommitProduced": false
     }
   },
   "remainingAcceptanceGates": [
