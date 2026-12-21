@@ -1092,6 +1092,25 @@ test('local radial gradients preserve an otherwise opaque picture backdrop', asy
     const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness!)
     expect(selected()).toEqual(box)
 
+    backdrop.style.backgroundOrigin = 'content-box'
+    frozenBackdrop.style.backgroundOrigin = 'content-box'
+    backdrop.style.backgroundClip = 'padding-box'
+    frozenBackdrop.style.backgroundClip = 'content-box'
+    expect(observe()).toEqual(witness)
+    expect(selected()).toEqual(box)
+
+    ;[
+      ['padding', '2px'],
+      ['border', '2px solid transparent'],
+    ].forEach(([property, value]) => {
+      backdrop.style.setProperty(property, value)
+      expect(observe(), property).toBeUndefined()
+      backdrop.style.removeProperty(property)
+      frozenBackdrop.style.setProperty(property, value)
+      expect(selected(), property).toBeUndefined()
+      frozenBackdrop.style.removeProperty(property)
+    })
+
     const single = backdrop.style.backgroundImage
     const layers =
       single + ', radial-gradient(rgb(255, 255, 255), rgb(0, 0, 255))'
@@ -1131,13 +1150,13 @@ test('local radial gradients preserve an otherwise opaque picture backdrop', asy
       ['background-image', single + ', conic-gradient(red, blue)'],
       ['background-position', '0px 0px, calc(3% + 1px) 0px'],
       ['background-blend-mode', 'normal, multiply'],
-      ['background-clip', 'border-box, content-box'],
+      ['background-attachment', 'scroll, fixed'],
       [
         'background-image',
         'radial-gradient(circle at calc(40% + 4px) center, red, blue)',
       ],
       ['background-blend-mode', 'multiply'],
-      ['background-clip', 'content-box'],
+      ['background-clip', 'text'],
       ['background-color', 'rgba(40,97,161,.74)'],
     ].forEach(([property, value]) => {
       const sourceValue = backdrop.style.getPropertyValue(property)
@@ -1251,7 +1270,7 @@ test('translucent picture groups need a matching opacity and a solid backdrop', 
 })
 
 test('fractional picture layers only replace whole pixels with aligned bitmap positions', async () => {
-  const { createStackedPictureScene } = await import(
+  const { createStackedPictureScene, radialPictureBackdrop } = await import(
     /* @vite-ignore */ responsiveFixtureURL
   )
   const { root, top, backdrop, dispose } = await createStackedPictureScene(
@@ -1280,6 +1299,18 @@ test('fractional picture layers only replace whole pixels with aligned bitmap po
     const { frozen, top: frozenTop } = freezeStack(root)
     const selected = () => frozenPictureLayer(frozen, 178, 88, 2, witness)
     expect(selected()).toEqual({ x: 25, y: 22, width: 139, height: 119 })
+
+    const frozenBackdrop = frozen.children[1] as HTMLElement
+    backdrop.style.backgroundImage = radialPictureBackdrop
+    frozenBackdrop.style.backgroundImage = radialPictureBackdrop
+    expect(observe()).toEqual(witness)
+    expect(selected()).toEqual(witness.readbackBox)
+    backdrop.style.backgroundClip = 'content-box'
+    frozenBackdrop.style.backgroundClip = 'content-box'
+    expect(observe()).toBeUndefined()
+    expect(selected()).toBeUndefined()
+    backdrop.style.backgroundClip = 'border-box'
+    frozenBackdrop.style.backgroundClip = 'border-box'
 
     const image = frozenTop.querySelector('img')!
     image.style.objectPosition = '8.5px 6px'

@@ -491,6 +491,20 @@ export async function checkStackedPictureReadback(
       backgroundPosition: '32% -24%, 100% 143%',
       backgroundRepeat: 'no-repeat',
     },
+    'radial-equivalent-boxes': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      backgroundOrigin: 'content-box',
+      backgroundClip: 'padding-box',
+    },
+    'radial-padded-boxes': {
+      mode: 'transparent-top',
+      backgroundImage: radialPictureBackdrop,
+      backgroundOrigin: 'content-box',
+      backgroundClip: 'padding-box',
+      padding: '2px',
+      boxSizing: 'border-box',
+    },
     'radial-no-repeat': {
       mode: 'transparent-top',
       backgroundImage: radialPictureBackdrop,

@@ -25,6 +25,8 @@ const backgroundLayersMatch = (
   value: string,
   matches: (layer: string) => boolean,
 ) => splitCssList(value).every(matches)
+const isBackdropBox = (value: string) =>
+  ['', 'border-box', 'padding-box', 'content-box'].includes(value)
 const pixel = (value: string) =>
   /^-?\d+(?:\.\d+)?px$/.test(value) ? parseFloat(value) : NaN
 const transparent = (value: string) =>
@@ -76,7 +78,10 @@ function isLocalRadialGradient(layer: string) {
     )
 }
 
-function stableRadialBackdrop(style: CSSStyleDeclaration) {
+function stableRadialBackdrop(
+  style: CSSStyleDeclaration,
+  allowEquivalentBoxes: boolean,
+) {
   const value = (name: string) => style.getPropertyValue(name)
   const positions = [
     'background-position',
@@ -97,8 +102,11 @@ function stableRadialBackdrop(style: CSSStyleDeclaration) {
     backgroundLayersMatch(value('background-blend-mode'), (layer) =>
       initial(layer, 'normal'),
     ) &&
-    backgroundLayersMatch(value('background-origin'), (layer) =>
-      initial(layer, 'padding-box'),
+    backgroundLayersMatch(
+      value('background-origin'),
+      allowEquivalentBoxes
+        ? isBackdropBox
+        : (layer) => initial(layer, 'padding-box'),
     ) &&
     repeatedLayers.every((layer) => repeatModes.includes(layer)) &&
     backgroundLayersMatch(value('background-size'), (layer) =>
@@ -126,9 +134,10 @@ function stableBox(
   style: CSSStyleDeclaration,
   opacity = '1',
   clipPath = 'none',
-  allowRadialGradient = false,
+  backdropPhase?: 'aligned' | 'fractional',
 ) {
   const value = (name: string) => style.getPropertyValue(name)
+  const allowEquivalentBoxes = backdropPhase === 'aligned'
   return (
     ['block', 'flow-root'].includes(style.display) &&
     !value('all') &&
@@ -151,9 +160,14 @@ function stableBox(
     initial(value('position-area'), 'none') &&
     initial(value('position-try'), 'none') &&
     initial(value('position-visibility'), 'anchors-visible') &&
+    // The backdrop check requires zero padding and border widths, so its
+    // background boxes have the same edges.
     ['background-clip', '-webkit-background-clip'].every((property) =>
-      backgroundLayersMatch(value(property), (layer) =>
-        initial(layer, 'border-box'),
+      backgroundLayersMatch(
+        value(property),
+        allowEquivalentBoxes
+          ? isBackdropBox
+          : (layer) => initial(layer, 'border-box'),
       ),
     ) &&
     ['', '0px', 'content-box'].includes(value('overflow-clip-margin')) &&
@@ -166,7 +180,7 @@ function stableBox(
     initial(value('-webkit-clip-path'), clipPath) &&
     ['', 'normal', '1'].includes(value('zoom')) &&
     (initial(value('background-image'), 'none') ||
-      (allowRadialGradient && stableRadialBackdrop(style))) &&
+      (backdropPhase && stableRadialBackdrop(style, allowEquivalentBoxes))) &&
     [
       'filter',
       'backdrop-filter',
@@ -220,7 +234,7 @@ function positionedBox(
     opacity = '1',
     clipPath = 'none',
     allowFractionalOrigin = false,
-    allowRadialGradient = false,
+    isBackdrop = false,
   } = {},
 ) {
   const x = pixel(style.left) * ratio
@@ -228,12 +242,14 @@ function positionedBox(
   const width = pixel(style.width) * ratio
   const height = pixel(style.height) * ratio
   const origin = [x, y]
+  const aligned = origin.every(Number.isInteger)
+  const phase = aligned ? 'aligned' : 'fractional'
   const value = (name: string) => style.getPropertyValue(name)
   if (
     style.position !== 'absolute' ||
-    !stableBox(style, opacity, clipPath, allowRadialGradient) ||
+    !stableBox(style, opacity, clipPath, isBackdrop ? phase : undefined) ||
     ![width, height].every(Number.isInteger) ||
-    (!origin.every(Number.isInteger) &&
+    (!aligned &&
       (!allowFractionalOrigin ||
         !origin.every(
           (offset) =>
@@ -397,7 +413,7 @@ function layerShape(
         opacity: alpha,
         clipPath,
         allowFractionalOrigin: fractional,
-        allowRadialGradient: true,
+        isBackdrop: true,
       })
       if (bounds) return { index: behind, bounds, clipPath }
     }
