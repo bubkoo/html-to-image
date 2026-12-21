@@ -1,5 +1,24 @@
 # 开放 PR 处理台账
 
+## 2026-12-21 正式包 Issue 复验与 SVG 性能
+
+使用 npm 正式包 2.0.2，在 Mac Chromium 156、Firefox 157 和 WebKit 27.2 对照旧发布包，共复验并关闭 8 个 Issue。
+
+| 已关闭 | 正式包复验 |
+| --- | --- |
+| [#594](https://github.com/bubkoo/html-to-image/issues/594) / [#475](https://github.com/bubkoo/html-to-image/issues/475) | 原帖页面的 860×640 PNG 从红色第 1–4 行恢复为绿色第 5–8 行。源滚动值保持 200，即滚动到底部。 |
+| [#388](https://github.com/bubkoo/html-to-image/issues/388) | 复现设有最大高度的聊天区。滚动到底部后，auto 和 hidden 两组均从旧版的顶部内容恢复为底部消息，导出前后源滚动值为 60。 |
+| [#579](https://github.com/bubkoo/html-to-image/issues/579) | 同文档绝对、根相对和片段 URL，分别通过 SVG 属性、行内样式、样式表添加。每个引擎的 9 组裁剪、保留区颜色及序列化片段均符合预期。 |
+| [#578](https://github.com/bubkoo/html-to-image/issues/578) / [#570](https://github.com/bubkoo/html-to-image/issues/570) | 旧包遇到四个非法 XML 控制字符和两种非法 XML 注释均无法解码 PNG。2.0.2 均导出有效的 220×90 PNG，原 DOM 内容保留。 |
+| [#553](https://github.com/bubkoo/html-to-image/issues/553) | 两层 CSS 1280×720、位图 1920×1080 的 Canvas 在 DPR 1.5 下导出。旧版只返回 3,686,400 个 RGBA 字节。2.0.2 返回完整的 8,294,400 字节，与 PNG 解码逐通道一致。pixelRatio 设为 1 时两种输出均为 1280×720。 |
+| [#558](https://github.com/bubkoo/html-to-image/issues/558) | 按报告中的 /home、样式表和两条相对导入路径复现。旧包错误请求文档根的两条 CSS。2.0.2 对替代字体的路径和 JPEG 像素复验通过，两份字体均嵌入，无错误路径请求。 |
+
+#688 已合入 8b44174。#687 的 400 路径复现使用 2.0.2 与候选 UMD 交错采样，每组预热两次、测八次。Chromium、Firefox、WebKit 的中位耗时分别为 399.4→272.35、264.5→220.5、208.5→195 ms，800×800 输出逐通道一致。候选构建树与合并提交一致，本地覆盖率 3,715 项、源码 3,595 项及 15 项构建回归通过。继续保留 #687，SVG 子元素样式写入量仍需在像素一致和捕获取消回归通过的条件下优化。[合并记录](https://github.com/bubkoo/html-to-image/pull/688) [性能报告](https://github.com/bubkoo/html-to-image/issues/687)
+
+#571 的原帖渐变 CSS 在 Firefox 157 里，1.11.13 和 2.0.2 的 PNG 均与原生截图零差。恢复条件是原 Vite/Linaria 布局、影响渐变的尺寸或使用原报告 Firefox 146 的稳定失败。#552 目前只有导出前后的截图，需原容器和直接子元素的 DOM、实际 margin 声明及预期裁剪框。[渐变报告](https://github.com/bubkoo/html-to-image/issues/571) [外边距报告](https://github.com/bubkoo/html-to-image/issues/552)
+
+合并后贡献者自动化在 master 追加两个带 [skip ci] 的名单提交 0051ae8 和 eee1e8e，源树与 8b44174 一致。发版按最新 master 的常规 CI 核对。[提交对照](https://github.com/bubkoo/html-to-image/compare/8b441742ea7dd2f3f38e884a99b80123360d953f...0051ae83f4a67d64478a069a9742a2b8da0e4334)
+
 ## 2026-12-21 六项验收复核
 
 本轮从 V2.0.1 对应的源码 `68c3231` 开始复核。已覆盖的限定场景和仍待验证的边界均记录在表中。
