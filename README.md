@@ -546,6 +546,18 @@ Maximum uninterrupted clone time in milliseconds. The default is `16`;
 increase total capture time. This applies to DOM cloning, not SVG serialization
 or rasterization.
 
+### stylesheetFilter
+
+Return `false` to skip a stylesheet when discovering fonts, including imported
+stylesheets. Inline and constructed stylesheets have a `null` URL.
+
+```ts
+const png = await htmlToImage.toPng(element, {
+  stylesheetFilter: ({ href }) =>
+    href === null || new URL(href).origin !== 'https://widgets.example.com',
+});
+```
+
 ### preferredFontFormat
 
 The format required for font embedding. This is a useful optimisation when a webfont provider

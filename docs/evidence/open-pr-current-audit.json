@@ -1117,13 +1117,13 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T21:38:18+00:00",
+    "checkedAt": "2026-12-21T21:47:12+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 85,
+      "openIssues": 84,
       "openPullRequests": 8
     },
     "completedIssues": [
@@ -1171,6 +1171,7 @@
       460,
       469,
       475,
+      496,
       497,
       502,
       503,
@@ -1875,12 +1876,59 @@
     "nativeProgressInChromium": {
       "openIssue": 470,
       "sourceCommit": "d49b66450d6d7436f1ab9d55d052eac9939fab69",
+      "platformScopeCommit": "5ba540d5b0c8a7b12d2d1a8453d58cde2ec3569d",
       "reportedDownloadFixturePublishedBaseline": "2.0.5",
+      "verifiedPlatform": "macOS",
       "nativeChromiumProgressDifferingChannelsBefore": 7390,
       "nativeChromiumProgressDifferingChannelsAfter": 0,
       "localCoverageTestsPassed": 3741,
       "localSourceTestsPassed": 3620,
-      "resumeWhen": "Firefox and WebKit can render their native progress appearance in an isolated image or expose a supported paint path."
+      "linuxCI": "https://github.com/bubkoo/html-to-image/actions/runs/50905467928",
+      "linuxInitialNativeAndAccentChannelDifferences": [
+        4472,
+        4764
+      ],
+      "resumeWhen": "Verify a native progress paint path for Chromium outside macOS, Firefox, or WebKit."
+    },
+    "originalReactFlowDownload": {
+      "closedIssue": 496,
+      "demo": "https://stackblitz.com/edit/pgkekesf?file=package.json",
+      "reactFlow": "12.4.3",
+      "fixtureAdjustment": "Use the original React Flow lockfile and set the required viewport padding to 0.1 in the export control.",
+      "closedAt": "2026-12-21T21:47:12Z",
+      "edgesVisible": {
+        "1.11.11": 5,
+        "1.11.12": 0,
+        "2.0.5 ESM": 5,
+        "2.0.5 UMD": 5
+      }
+    },
+    "fontStylesheetFilter": {
+      "openIssue": 523,
+      "sourceCommit": "6b0cc1a6a21a11481b40d6077254491775ef774d",
+      "packageValidation": "Locally built ESM and UMD in Chromium, Firefox, and WebKit",
+      "validatedCases": [
+        "direct unreadable stylesheet",
+        "inert CSS import",
+        "redirected stylesheet URL"
+      ],
+      "allowedFontBytesEmbedded": true,
+      "callerErrorIdentityPreserved": true,
+      "combinedLocalChecks": {
+        "coverageTestsPassed": 3753,
+        "sourceFirstFailure": "Firefox root-margin-lifetime: nativeCollected true, capturedCollected false",
+        "sourceRetryTestsPassed": 3632,
+        "packageContract": "passed"
+      },
+      "resumeWhen": "Verify the published package and close the issue."
+    },
+    "variableFontControl": {
+      "openIssue": 439,
+      "publishedVersion": "2.0.5",
+      "font": "@fontsource-variable/inter@5.3.2",
+      "originalCodePenResponse": 403,
+      "esmAndUmdNativeGlyphMetricsMatchInAllThreeEngines": true,
+      "resumeWhen": "Recover the original font and CSS from the reported demo."
     },
     "nextRenderingFixes": {
       "localUse": {
