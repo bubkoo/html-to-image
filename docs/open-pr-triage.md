@@ -2,7 +2,7 @@
 
 ## 2026-12-21 V2.0.5 发布与验收
 
-GitHub 回读剩 84 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 的 CI 和 CodeQL 通过，三引擎构建包测试通过 1,324 项。自动发布完成，npm `latest` 的 2.0.5 tarball 与 CI 产物逐字节一致，GitHub 标签指向同一提交。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50894746417) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50899002967) · [v2.0.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5)
+GitHub 回读剩 81 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 的 CI 和 CodeQL 通过，三引擎构建包测试通过 1,324 项。自动发布完成，npm `latest` 的 2.0.5 tarball 与 CI 产物逐字节一致，GitHub 标签指向同一提交。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50894746417) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50899002967) · [v2.0.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5)
 
 | 已关闭 | 正式包验收 |
 | --- | --- |
@@ -12,18 +12,25 @@ GitHub 回读剩 84 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 | #528 | WebKit 描边用例由 2.0.4 的 0 个恢复到 2.0.5 的 1,519 个描边像素，原生有 1,537 个，显式透明对照仍为 0。Chromium 和 Firefox 的输出相符。 |
 | #395 | 1.11.11 在不可读的跨域样式表场景中把上次图片带入第二次导出。2.0.5 的 ESM／UMD 在三引擎均使用了新图片。按 URL 省略该样式表也通过，页面已有样式保留，控制台错误数为 0。 |
 | #496 | 使用原 StackBlitz 下载按钮，按锁定的 React Flow 版本补齐示例的 `padding` 参数。三引擎中 1.11.12 都丢失了 5 条连线，1.11.11 和 2.0.5 的 ESM／UMD 均绘出了全部连线。 |
+| #500 | 两份原 Recharts 预览的下载按钮在三引擎分别输出 14 根有色柱和 0 根。以 2.0.5 捕获同一图表，两种格式均恢复 14 根，红蓝像素掩膜与正常示例一致。WebKit 中 ESM 通过 Rollup 导入，UMD 使用正式包脚本原文。 |
 | #539 | 对 `overflow: hidden` 容器设置中段和底部滚动。1.11.13 两种位置均导出顶部内容，2.0.4 的 ESM／UMD 与三引擎的原生截图逐通道一致。 |
+| #552 | 按报告的直接子节点 margin 条件复现。正、负折叠外边距在 1.11.13 的 SVG 分别有 3,240 和 1,080 个通道差。2.0.5 ESM／UMD 在三引擎均归零，flow-root、内边距和 flex 对照也一致。 |
 | #531 | 验证 Xterm.js 的 WebGL 缓冲区保留选项后，使用说明已合入 master `2a6fd3c`，GitHub 回读已关闭。 |
+| #465 | 2.0.5 的 ESM／UMD 在 Chromium、Firefox 输出真实 WebP，在 WebKit 输出 PNG。三引擎均保留尺寸和透明度，调用方可按 `blob.type` 使用实际格式。 |
 
 [PR #498](https://github.com/bubkoo/html-to-image/pull/498) 已关闭。原补丁在 WebKit 对冻结选项报错，两个并发调用共用了重绘计数。2.0.4 的 ESM／UMD 在三引擎均通过默认单次、独立三次解码和真实字体对照。iOS 空白报告 [#556](https://github.com/bubkoo/html-to-image/issues/556) 和 [#569](https://github.com/bubkoo/html-to-image/issues/569) 仍开放，待原应用资源和可运行复现。
 
 [#470](https://github.com/bubkoo/html-to-image/issues/470) 的原下载示例已复跑，2.0.5 在三引擎均恢复了默认插槽和页脚。macOS Chromium 的原生进度条已恢复，本地 ESM／UMD 均从相差 7,390 个通道降为 0，作者显式背景和边框仍生效。Linux Chromium 的原生对照在 `f1224fa` 上还有差异，后续修复按已验平台启用。在 Firefox 和 WebKit 的独立 SVG 图像中也有原生主题差异，继续跟踪可复用的主题绘制路径。[Chromium 原生控件样式选择](https://chromium.googlesource.com/chromium/src/%2B/b2cb08aba4e0b700007339e30c0aa2cd0d21bc1c/third_party/blink/renderer/core/layout/layout_theme.cc) · [Linux CI](https://github.com/bubkoo/html-to-image/actions/runs/50905467928)
 
-[#465](https://github.com/bubkoo/html-to-image/issues/465) 的 2.0.5 WebP 用例在 Chromium、Firefox 得到真实 WebP，三引擎两种包格式均保留尺寸和透明度。WebKit 的画布原生编码返回 PNG。继续跟踪 WebKit 原生编码支持。
-
 [#523](https://github.com/bubkoo/html-to-image/issues/523) 的 `stylesheetFilter` 已通过本地三引擎 ESM／UMD 验收。排除的样式表和嵌套导入不会继续发现字体，允许的字体仍嵌入，回调报错也保持原样。等待正式包发布复验。
 
+[#370](https://github.com/bubkoo/html-to-image/issues/370) 的 `styleSheets` 缺失和代理报错均可在 2.0.5 重现。修复 `eb346f4` 在三引擎恢复 20×20 导出，并继续嵌入可读取的 adopted stylesheet 字体。抛错时诊断记录原始原因和省略回退。两种构建包格式均通过，原 Firefox 109 应用仍待复验。
+
+[#314](https://github.com/bubkoo/html-to-image/issues/314) 的坏图片在 1.11.11 抛出浏览器错误事件，2.0.5 的直接异常只有通用信息。修复 `3b23cf2` 使异常带上资源诊断，覆盖 HTTP 404、网络失败和无法解码的图片。三引擎 ESM／UMD 的 24 项对照通过，使用占位图时仍可输出 80×40。待正式包复验。
+
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
+
+`6633ecf` 的两次常规源码检查均只失败于同一条 Firefox iframe 回收断言。两次均观察到原生对照已回收、捕获组仍存活。首轮构建包已通过。同提交的失败后观测流水线全绿，这次没有触发回收失败。恢复条件仍是取得发生失败的 Firefox 内容进程及对应的原生所有者引用链。[常规重跑](https://github.com/bubkoo/html-to-image/actions/runs/50911504255/attempts/2) · [失败后观测](https://github.com/bubkoo/html-to-image/actions/runs/50911635041)
 
 [#439](https://github.com/bubkoo/html-to-image/issues/439) 的原 CodePen 返回 403。用 Inter 可变字体复验时，2.0.5 两种格式在三引擎的字重像素和数字宽度均与原生一致。恢复条件是取得原字体和 CSS 后复验原例。
 
@@ -34,6 +41,8 @@ GitHub 回读剩 84 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 [#255](https://github.com/bubkoo/html-to-image/issues/255) 的原 StackBlitz 源码可读，预览没有渲染 Angular 复选框或导出按钮。复验需要可运行的原项目和能重现报错的 Firefox 环境。
 
 [#294](https://github.com/bubkoo/html-to-image/issues/294) 的原图片 URL 返回 HTTP 400。待取得仍可访问的图片和实际 CSS 后对照 `background-image` 与 `img`。
+
+[#459](https://github.com/bubkoo/html-to-image/issues/459) 的对照将输出从 480×240 缩到 1×1。Chromium 和 WebKit 上，1.11.11 与 2.0.5 的中间 SVG URL 仍接近 2 MB，返回的 JPEG 则缩到 761–775 字节。复验原报的 Safari 体积差异需要同次捕获的网络记录、原场景和最终文件，分别核对中间请求与返回数据。
 
 ## 2026-12-21 资源去重与正式包复验
 
@@ -180,7 +189,7 @@ GitHub 回读剩 84 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 
 #429／#430 仍缺能区分单次捕获与并发独立捕获的原请求记录。单次捕获的去重已在 ESM、UMD 复验。#502／#533 的历史 Chrome 158 证据已经观察到原生后台暂停动画帧。此次自动化的新会话切换标签后仍报告 visible，需能进入真实后台且动画帧暂停的会话复验正式包。[请求报告](https://github.com/bubkoo/html-to-image/issues/429) [后台导出回执](evidence/pr533-native-tabs-89d.json)
 
-#534 仍待原应用的字体字节和页面复验。#500 的原 CodeSandbox 预览在当前自动化浏览器返回 HTTP 400，恢复条件是在可访问的原预览中复验 Recharts 的十四根红蓝柱。[字体报告](https://github.com/bubkoo/html-to-image/issues/534) [图表报告](https://github.com/bubkoo/html-to-image/issues/500)
+#534 当时仍待原应用的字体字节和页面复验。#500 的原 CodeSandbox 预览当时返回 HTTP 400，后续通过站点的预览提示进入，并已在 2.0.5 上完成正式包复验。[字体报告](https://github.com/bubkoo/html-to-image/issues/534) [图表报告](https://github.com/bubkoo/html-to-image/issues/500)
 
 ## 2026-12-21 正式包 Issue 复验与 SVG 性能
 
@@ -197,7 +206,7 @@ GitHub 回读剩 84 个 Issue、8 个 PR、6 条专项验收。master `f381da7` 
 
 #688 已合入 8b44174。#687 的 400 路径复现使用 2.0.2 与候选 UMD 交错采样，每组预热两次、测八次。Chromium、Firefox、WebKit 的中位耗时分别为 399.4→272.35、264.5→220.5、208.5→195 ms，800×800 输出逐通道一致。候选构建树与合并提交一致，本地覆盖率 3,715 项、源码 3,595 项及 15 项构建回归通过。继续保留 #687，SVG 子元素样式写入量仍需在像素一致和捕获取消回归通过的条件下优化。[合并记录](https://github.com/bubkoo/html-to-image/pull/688) [性能报告](https://github.com/bubkoo/html-to-image/issues/687)
 
-#571 的原帖渐变 CSS 在 Firefox 157 里，1.11.13 和 2.0.2 的 PNG 均与原生截图零差。恢复条件是原 Vite/Linaria 布局、影响渐变的尺寸或使用原报告 Firefox 146 的稳定失败。#552 目前只有导出前后的截图，需原容器和直接子元素的 DOM、实际 margin 声明及预期裁剪框。[渐变报告](https://github.com/bubkoo/html-to-image/issues/571) [外边距报告](https://github.com/bubkoo/html-to-image/issues/552)
+#571 的原帖渐变 CSS 在 Firefox 157 里，1.11.13 和 2.0.2 的 PNG 均与原生截图零差。恢复条件是原 Vite/Linaria 布局、影响渐变的尺寸或使用原报告 Firefox 146 的稳定失败。#552 已按原描述复现直接子元素外边距折叠，2.0.5 正式包验收见本日发布记录。[渐变报告](https://github.com/bubkoo/html-to-image/issues/571) [外边距报告](https://github.com/bubkoo/html-to-image/issues/552)
 
 合并提交 8b44174 的首轮 CI 在 Firefox 源 iframe 回收断言出现间歇失败。相同源码的 3b16ac4 通过完整远端 CI，构建包 1,324 项通过。#688 随 2.0.4 自动发布到 npm latest，正式包与流水线验收包逐字节一致。[合并提交 CI](https://github.com/bubkoo/html-to-image/actions/runs/50857604420) [发布提交 CI](https://github.com/bubkoo/html-to-image/actions/runs/50858507810) [发布流水线](https://github.com/bubkoo/html-to-image/actions/runs/50863096039)
 

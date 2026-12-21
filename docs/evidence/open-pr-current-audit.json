@@ -1117,13 +1117,13 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T21:47:12+00:00",
+    "checkedAt": "2026-12-21T22:42:49+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 84,
+      "openIssues": 81,
       "openPullRequests": 8
     },
     "completedIssues": [
@@ -1169,10 +1169,12 @@
       457,
       458,
       460,
+      465,
       469,
       475,
       496,
       497,
+      500,
       502,
       503,
       506,
@@ -1189,6 +1191,7 @@
       539,
       543,
       548,
+      552,
       553,
       558,
       570,
@@ -1864,14 +1867,26 @@
       "consoleErrorsWithTargetedStylesheetOmission": 0
     },
     "webpEncoding": {
-      "openIssue": 465,
+      "closedIssue": 465,
+      "closedAt": "2026-12-21T22:17:11Z",
       "version": "2.0.5",
       "esmAndUmdActualMimes": {
         "chromium": "image/webp",
         "firefox": "image/webp",
         "webkit": "image/png"
       },
-      "resumeWhen": "WebKit can encode WebP through the canvas API."
+      "webkitUsesNativePngFallback": true
+    },
+    "intermediateImageSize": {
+      "openIssue": 459,
+      "versions": ["1.11.11", "2.0.5"],
+      "engines": ["chromium", "webkit"],
+      "sourceDimensions": [480, 240],
+      "reducedCanvasDimensions": [1, 1],
+      "intermediateSvgBytesRange": [1973708, 1988123],
+      "intermediateSvgBytesUnaffectedByCanvasSize": true,
+      "onePixelJpegBytesRange": [761, 775],
+      "resumeWhen": "Compare the original Safari and Chromium network trace, scene, and final download separately from the intermediate SVG."
     },
     "nativeProgressInChromium": {
       "openIssue": 470,
@@ -1912,6 +1927,35 @@
         "2.0.5 UMD": 5
       }
     },
+    "originalRechartsDownload": {
+      "closedIssue": 500,
+      "closedAt": "2026-12-21T22:29:50Z",
+      "workingPreview": "https://tq79dv.csb.app/",
+      "regressedPreview": "https://vq6ml5.csb.app/",
+      "verifiedPackage": "2.0.5",
+      "engines": ["Chrome 159.0.8154.108", "Firefox 157.0", "WebKit 27.2"],
+      "dimensions": [1264, 300],
+      "correctBars": {
+        "originalWorkingDownload": 14,
+        "originalRegressedDownload": 0,
+        "2.0.5 ESM": 14,
+        "2.0.5 UMD": 14
+      },
+      "publishedColorMasksMatchWorkingPreviewInAllEngines": true,
+      "publishedFormatsDifferingChannels": 0,
+      "webkitPackageConsumption": "Rollup bundles the published ESM entry for module import. The published UMD script is injected verbatim into the live preview."
+    },
+    "directChildCollapsedMargins": {
+      "closedIssue": 552,
+      "closedAt": "2026-12-21T22:42:49Z",
+      "verifiedPackage": "2.0.5",
+      "engines": ["chromium", "firefox", "webkit"],
+      "sourceStructure": "Block root and a direct block child whose top and bottom margins collapse. Positive and negative top margins.",
+      "legacySvgChannelDifferencesPerEngine": [3240, 1080],
+      "esmAndUmdSvgChannelDifferencesPerEngine": [0, 0],
+      "canvasOutputAlsoMatchedNative": true,
+      "controls": ["flow-root", "padding", "flex"]
+    },
     "fontStylesheetFilter": {
       "openIssue": 523,
       "sourceCommit": "6b0cc1a6a21a11481b40d6077254491775ef774d",
@@ -1932,6 +1976,49 @@
         "packageContract": "passed"
       },
       "resumeWhen": "Verify the published package and close the issue."
+    },
+    "unavailableDocumentStylesheets": {
+      "openIssue": 370,
+      "sourceCommit": "eb346f47752dbd4a674786f018cb5f0c5f02f1b1",
+      "publishedBaseline": "2.0.5",
+      "cases": ["missing document.styleSheets", "throwing document.styleSheets getter"],
+      "sourceRegressionCasesFailedBefore": 6,
+      "sourceRegressionCasesPassedAfter": 6,
+      "builtPackageControlCasesPerVersion": 12,
+      "adoptedStylesheetFontEmbeddedInAllCases": true,
+      "throwingGetterDiagnostic": {
+        "kind": "stylesheet",
+        "reason": "unavailable",
+        "fallback": "omit"
+      },
+      "coverageTestsPassed": 3759,
+      "sourceTestsPassed": 3638,
+      "resumeWhen": "Verify the published package against the missing and throwing collection cases. The original Firefox 109 application requires its affected dark-mode setup."
+    },
+    "rejectedImageDiagnostics": {
+      "openIssue": 314,
+      "sourceCommit": "3b23cf2a6975a5ca05e0ebc350e2ce1bfe549aba",
+      "publishedBaseline": "2.0.5",
+      "sourceTestsFailedBefore": 9,
+      "sourceTestsPassedAfter": 9,
+      "packageChecksPassed": 24,
+      "diagnosticReasons": ["http", "network", "decode"],
+      "httpStatus": 404,
+      "placeholderRasterDimensions": [80, 40],
+      "coverageTestsPassed": 3768,
+      "sourceTestsPassed": 3647,
+      "resumeWhen": "Verify the published ESM and UMD with a broken image and an explicit placeholder."
+    },
+    "latestFirefoxRootMarginRevalidation": {
+      "head": "6633ecf73ff253fdd1b644101ed00e303c5c4647",
+      "regularCI": "https://github.com/bubkoo/html-to-image/actions/runs/50911504255",
+      "attemptsWithOneFirefoxSourceFailure": [1, 2],
+      "nativeCollected": true,
+      "capturedCollected": false,
+      "firstAttemptBuiltPackageChecksPassed": true,
+      "witnessCI": "https://github.com/bubkoo/html-to-image/actions/runs/50911635041",
+      "witnessPassedWithoutFailureToRecord": true,
+      "resumeWhen": "Associate an owner reference chain with the same failed Firefox process and collection attempt."
     },
     "variableFontControl": {
       "openIssue": 439,
