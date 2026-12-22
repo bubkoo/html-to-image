@@ -1,4 +1,9 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentMethod } from './document.js'
 import type { CaptureRegion, Options } from './types.js'
 import type { CaptureTask } from './task.js'
@@ -55,6 +60,7 @@ export interface CaptureSnapshot {
   readonly canvasHeight: number
   readonly pixelRatio: number
   readonly nativeRatio: number
+  readonly stabilizationAttempts: number
   readonly embeddedImagePhase?: EmbeddedImagePhase
   readonly svgShapeReadback?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
@@ -66,6 +72,32 @@ export interface CaptureSnapshot {
     import('./root-fixed-origin.js').FractionalFixedTransform
   >
   readonly chromiumThumb?: ReturnType<typeof readChromiumThumb>
+}
+
+export function getStabilizationAttempts(
+  root: HTMLElement,
+  explicitAttempts?: number,
+) {
+  if (explicitAttempts != null) return explicitAttempts
+  if (!/\bFirefox\/117\./.test(navigator.userAgent)) return 1
+
+  // Firefox 117 can finish decoding the outer SVG before its nested SVG
+  // background paints. A second decode of the same capture restores it.
+  const usesSVGBackground = (element: Element) =>
+    /url\(\s*['"]?data:image\/svg\+xml[;,]/i.test(
+      readDOMProperty(
+        readDOMProperty(element as HTMLElement, 'style'),
+        'backgroundImage',
+      ),
+    )
+  const candidates = readDOMMethod(
+    root,
+    'querySelectorAll',
+  )('[style*="data:image/svg+xml" i]')
+  return usesSVGBackground(root) ||
+    copyDOMCollection(candidates).some(usesSVGBackground)
+    ? 2
+    : 1
 }
 
 function regionPixels(
@@ -130,6 +162,7 @@ export function createCaptureRaster(
     canvasHeight,
     pixelRatio,
     nativeRatio,
+    stabilizationAttempts: attempts,
     embeddedImagePhase,
     svgShapeReadback,
     legacyVideoViewport,
@@ -253,7 +286,6 @@ export function createCaptureRaster(
           height * pixelRatio <= 2048 &&
           width * height * pixelRatio * pixelRatio <= 1024 * 1024
         task.check()
-        const attempts = options.stabilizationAttempts ?? 1
         for (let attempt = 0; attempt < attempts; attempt += 1) {
           // Re-rasterize the same serialized SVG. Re-cloning would capture a
           // different DOM state and defeat snapshot semantics.

@@ -44,3 +44,45 @@ test('HTML text retains its WebKit stroke and explicit transparent overrides', a
     root.remove()
   }
 })
+
+test.runIf(
+  server.browser === 'webkit' && CSS.supports('stroke-color', 'transparent'),
+)(
+  'text background uses the default stroke when the page has no override',
+  async () => {
+    const label = document.createElement('div')
+    label.style.cssText =
+      'width:480px;height:80px;font:700 80px/80px Arial,sans-serif;' +
+      'background-image:linear-gradient(45deg,#54c8fa,#be1cfa,#54c8fa);' +
+      'background-clip:text;-webkit-text-fill-color:transparent'
+    label.textContent = 'Gradient text'
+    document.body.append(label)
+    const options = { pixelRatio: 1, skipFonts: true, backgroundColor: 'white' }
+    try {
+      const exported = await toImageData(label, options)
+      const initial = await toImageData(label, {
+        ...options,
+        onClone({ root }) {
+          root.style.setProperty('stroke-color', 'initial')
+        },
+      })
+      const differences = exported.data.reduce(
+        (count, value, i) => count + Number(value !== initial.data[i]),
+        0,
+      )
+      expect(differences).toBe(0)
+
+      label.style.setProperty('stroke-color', 'transparent')
+      await toImageData(label, {
+        ...options,
+        onClone({ root }) {
+          expect(root.style.getPropertyValue('stroke-color')).toMatch(
+            /^(?:transparent|rgba\(0, 0, 0, 0\))$/,
+          )
+        },
+      })
+    } finally {
+      label.remove()
+    }
+  },
+)

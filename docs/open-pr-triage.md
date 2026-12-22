@@ -1,5 +1,17 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 首次背景绘制、文字渐变与字体复用
+
+[#432](https://github.com/bubkoo/html-to-image/issues/432) 用原 StackBlitz 的模板、Ionic 5.0.5 和下载处理函数，在 macOS Firefox 117.0 的新会话复现首次空白。2.2.4 ESM／UMD 第一次导出在上沿抽样区有 0 个黑色虚线像素，第二次恢复 807 个。单独解码背景图和在捕获前等待两帧的试验均复现首次空白。显式设置 `stabilizationAttempts: 2` 复用同一份快照，首次即可绘出 807 个像素。
+
+候选在 Firefox 117 捕获到内嵌 SVG 背景时默认绘制两次。原按钮的首次 485×389 PNG 已复验，整个边框与原生截图的差异由 8,127 降至 217 个通道，上沿差异归零。217 与 2.2.4 第二次导出的结果相同。当前 Chromium、Firefox 和 WebKit 均通过首次与第二次边框对照。待在原帖的 Linux Firefox 117 复验，并跟踪评论中的 Safari 用例。
+
+[#317](https://github.com/bubkoo/html-to-image/issues/317) 用原帖的文字渐变声明和 480×80 夹具复验。WebKit 将复制后的默认透明 `stroke-color` 当作显式描边，改变了渐变的字形蒙版。保留默认值后，WebKit 两种构建的 Canvas 差异从 7,638 个通道归零。显式描边和透明描边继续按作者样式绘制。Chromium 逐通道一致，Firefox 157 的独立 SVG 图像仍为零彩色像素。待可在 Firefox 的 SVG 图像中绘制原 CSS 或验证等价的字形合成。
+
+应用可使用内联 SVG 的 `<text fill="url(#gradient)">` 搭配 `<linearGradient>`。同一个 480×100 SVG 的 ESM／UMD 输出在 Chromium、Firefox 与对应原生截图逐通道一致，WebKit 单通道最大差为 2。
+
+[#429](https://github.com/bubkoo/html-to-image/issues/429) 原截图显示 `fontawesome-webfont.woff`、`fontawesome-webfont.ttf` 各出现四次。用 Font Awesome 4.7.0 的两个文件和四个字体声明复验，1.11.11 单次导出发送 7–8 次字体请求，2.2.4 ESM／UMD 在三引擎每种格式只请求一次。四次独立捕获共八次请求。用 `getFontEmbedCSS(node, { preferredFontFormat: 'woff' })` 取一次字体 CSS，四次导出都传入 `fontEmbedCSS`，合计只请求一次，四张图与各自引擎的基准逐字节一致。需原应用的捕获调用次数及完整 URL 才能确认原请求来自单次还是多次导出。[字体 CSS 复用接口](../README.md#fontembedcss)
+
 ## 2026-12-22 页面背景与进度条
 
 [#481](https://github.com/bubkoo/html-to-image/issues/481) 的根因是透明 HTML 根会接管第一个 body 的背景，body 的透明度只作用于前景。快照按 HTML 根盒定位已内嵌的背景图，单独绘制背景，再叠加 body。源码回归覆盖根透明、body 外边距、显式根背景、绘制隔离和克隆改写。[CSS 文档画布背景规则](https://www.w3.org/TR/css-backgrounds-3/#special-backgrounds)

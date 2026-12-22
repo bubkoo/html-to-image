@@ -6,6 +6,7 @@ import { relativePaintRules } from './svg-relative-paint.js'
 const htmlNamespace = 'http://www.w3.org/1999/xhtml'
 const strokeColor = 'stroke-color'
 const strokeProperties = [strokeColor]
+const textClip = /(?:^|,)\s*text\s*(?:,|$)/
 
 interface TextStrokeState {
   rules: WeakMap<Node, boolean>
@@ -54,7 +55,10 @@ export function restoreLegacyTextStroke(
   const color = value(strokeColor)
   if (
     (color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent') ||
-    (!inherited && !(parseFloat(value('-webkit-text-stroke-width')) > 0))
+    (!inherited &&
+      !(parseFloat(value('-webkit-text-stroke-width')) > 0) &&
+      !textClip.test(value('background-clip')) &&
+      !textClip.test(value('-webkit-background-clip')))
   )
     return
 
@@ -82,7 +86,7 @@ export function restoreLegacyTextStroke(
     ancestors.forEach((node) => state.ancestors.add(node))
   }
 
-  // WebKit inherits the decision to use stroke-color. Keep both the
-  // text's default stroke-color and the defaults of its copied ancestors.
+  // WebKit inherits the decision to use stroke-color. An explicit transparent
+  // stroke can also change the glyph mask for a background clipped to text.
   readDOMMethod(style, 'setProperty')(strokeColor, 'initial')
 }

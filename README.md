@@ -652,7 +652,9 @@ download. [WebKit canvas limit change](https://bugs.webkit.org/show_bug.cgi?id=2
 ### stabilizationAttempts
 
 Use `stabilizationAttempts` when Safari/WebKit produces a blank embedded image
-on its first draw. Set an integer from `1` to `10`. The default is `1`.
+on its first draw. Set an integer from `1` to `10`. The default is one draw.
+Firefox 117 defaults to two draws for a snapshot with an embedded SVG background
+image. An explicit value takes precedence.
 
 A single `toJpeg` or `toPng` call with `stabilizationAttempts: 3` clones the DOM
 and fetches resources once, then rasterizes the frozen SVG in three fresh image

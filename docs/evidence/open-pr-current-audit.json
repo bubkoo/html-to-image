@@ -1121,6 +1121,46 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "firefoxFirstSVGBackground": {
+      "issue": 432,
+      "state": "open",
+      "originalApplication": "https://stackblitz.com/edit/html-to-image-shadow-3goghm",
+      "environment": "Mozilla Firefox 117.0 on macOS in fresh WebDriver sessions, Ionic 5.0.5",
+      "baselineVersion": "2.2.4",
+      "formats": ["ESM", "UMD"],
+      "pngSize": [485, 389],
+      "firstUpperBorderBlackPixels": { "2.2.4": 0, "candidate": 807, "native": 807 },
+      "entireOutlineChannelsDifferent": { "first2.2.4": 8127, "second2.2.4": 217, "firstCandidate": 217, "secondCandidate": 217 },
+      "explicitStabilizationAttempts": 2,
+      "resumeWhen": "Replay the original button on Firefox 117 under Linux. For Safari, obtain the reported page, engine version and first-versus-second export."
+    },
+    "clippedTextStroke": {
+      "issue": 317,
+      "state": "open",
+      "baselineVersion": "2.2.4",
+      "formats": ["ESM", "UMD"],
+      "canvasSize": [480, 80],
+      "channelsDifferentFromNative": {
+        "chromium": [0, 0],
+        "firefox": [28174, 28174],
+        "webkit": [7638, 0]
+      },
+      "explicitStrokePreserved": true,
+      "inlineSVGTextControlMaxChannelDelta": { "chromium": 0, "firefox": 0, "webkit": 2 },
+      "resumeWhen": "Verify a Firefox image-context path for the authored CSS text clip, or an equivalent glyph compositing path."
+    },
+    "fontRequestDeduplication": {
+      "issue": 429,
+      "state": "open",
+      "baselineVersion": "2.2.4",
+      "fixture": "Four used families with identical Font Awesome 4.7.0 WOFF and TrueType URLs.",
+      "legacySingleCaptureRequests": { "chromium": 7, "firefox": 8, "webkit": 8 },
+      "currentSingleCaptureRequests": 2,
+      "fourIndependentCaptureRequests": 8,
+      "fourCapturesWithReusedFontCSSRequests": 1,
+      "reusedFontCSSOutputMatches": true,
+      "resumeWhen": "Obtain the reporter's full request URLs and capture call count to identify the relevant reuse boundary."
+    },
     "bodyCanvasBackground": {
       "issue": 481,
       "state": "open",
