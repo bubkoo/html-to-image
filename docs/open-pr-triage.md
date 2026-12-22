@@ -60,6 +60,8 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#255](https://github.com/bubkoo/html-to-image/issues/255) 已找回原 StackBlitz 的 Angular 模块和模板，用声明的 Angular／Material 13.2.1 重建应用。原 Export 按钮在三引擎的 400 和 150 个复选框对照中均下载 654×400 PNG，1.9.0 和 2.2.0 发布候选包共通过 12 项。原 Windows Firefox 97.0.1 的失败仍需在该版本复验。[原项目](https://stackblitz.com/edit/angular-ivy-bq1svc)
 
+[#486](https://github.com/bubkoo/html-to-image/issues/486) 在两个真实 HTTP 源之间复验了跨域样式和多边形裁切。2.1.0 三引擎均保留页面已应用的裁切。用 `stylesheetFilter` 省略不可读取的样式表后，六个构建包对照均消除字体发现阶段的资源警告。Chromium 与 Firefox 逐通道一致，WebKit 仍有 160 个边缘通道差。原 Google Maps 部分需地图渲染方式和失败图片响应。
+
 | 开放事项 | 恢复条件 |
 | --- | --- |
 | [#338](https://github.com/bubkoo/html-to-image/issues/338) | 当前输出依赖浏览器 DOM 布局、SVG 图像解码和 Canvas。若必须在纯 Node.js 中运行，需确定可接受的排版后端及需要保真的 CSS 子集。 |
@@ -68,6 +70,9 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 | [#555](https://github.com/bubkoo/html-to-image/issues/555) | 需要包含报错行前后内容的最小生成 SVG，以及对应的 DOM 片段和样式，才能区分 XML 解析失败与 marker／旋转的绘制差异。 |
 | [#565](https://github.com/bubkoo/html-to-image/issues/565) | 需要可公开重放的 JointJS 图和导出选项。原截图可作为比对参考。 |
 | [#501](https://github.com/bubkoo/html-to-image/issues/501) | 需要 `data.className` 对应的样式、字体加载状态和 React Flow 的视口变换。用它们区分 `skipFonts: true` 后的字形度量和布局宽度。 |
+| [#414](https://github.com/bubkoo/html-to-image/issues/414) | 原调用用 `pixelRatio: 5`。需原图和容器尺寸、设备型号及 Safari 版本，对照实际位图面积、数据图像解码和最终原生画面。 |
+| [#464](https://github.com/bubkoo/html-to-image/issues/464)、[#467](https://github.com/bubkoo/html-to-image/issues/467) | 需要原 `mainDiv` 或页面中失败的图片响应，或用 2.1.0 读出的 `error.diagnostic` 资源地址和原因，才能区分请求失败及解码失败。 |
+| [#311](https://github.com/bubkoo/html-to-image/issues/311) | 需要 Obsidian／Electron 应用的捕获盒尺寸、字体 URL 协议和具体失败状态，区分字体请求失败与空 Canvas 输出。 |
 
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
 

@@ -2238,6 +2238,18 @@
       "downloadedPngSize": [654, 400],
       "resumeWhen": "Replay the rebuilt Angular application on the reported Windows Firefox 97.0.1 to reproduce the historical export rejection."
     },
+    "clipPathWithUnreadableStylesheet": {
+      "issue": 486,
+      "publishedVersion": "2.1.0",
+      "cssomError": "SecurityError",
+      "httpOrigins": 2,
+      "browserAndPackageCombinations": 6,
+      "optionsWithAndWithoutStylesheetFilter": 12,
+      "nativeChannelDifferencesByEngine": [0, 0, 160],
+      "nativeChannelDifferencesUnchangedByFilter": true,
+      "filterRemovedStylesheetResourceWarnings": true,
+      "resumeWhen": "Obtain the original Google Maps rendering mode and the failing image responses, then isolate the remaining resource or clip behavior."
+    },
     "fractionalNestedBlockMargin": {
       "issue": 538,
       "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",
