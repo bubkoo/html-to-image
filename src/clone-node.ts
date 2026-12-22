@@ -244,12 +244,15 @@ const svgNamespace = 'http://www.w3.org/2000/svg'
 type StyleDeclarations = {
   properties: readonly string[]
   values: readonly string[]
-  priorities: readonly string[]
 }
 
 type SiblingPathStyles = {
   parent: Element
   consecutiveMisses: number
+  standardProperties?: {
+    owner: Document
+    names: readonly string[]
+  }
   last?: {
     attributes: readonly (readonly [string | null, string])[]
     declarations: StyleDeclarations
@@ -389,7 +392,6 @@ function cloneCSSStyle<T extends HTMLElement>(
       let inheritedStyle: CSSStyleDeclaration | undefined
       const parent = isRoot ? null : getStyleParent(nativeNode)
       const getValue = readDOMMethod(sourceStyle, 'getPropertyValue')
-      const getPriority = readDOMMethod(sourceStyle, 'getPropertyPriority')
       const setProperty = readDOMMethod(targetStyle, 'setProperty')
       const properties =
         declarations?.properties ?? getStyleProperties(sourceStyle, selected)
@@ -430,11 +432,9 @@ function cloneCSSStyle<T extends HTMLElement>(
           value = `path(${readDOMMethod(clonedNode, 'getAttribute')('d')})`
         }
 
-        setProperty(
-          name,
-          value,
-          declarations?.priorities[index] ?? getPriority(name),
-        )
+        // Computed styles contain resolved values. Restore authored inline
+        // priorities from the source declaration after copying those values.
+        setProperty(name, value)
         if (priority) recordCopiedInlineStyle(priority, name, value)
       })
     }
@@ -490,14 +490,27 @@ function cloneSiblingPathStyle<T extends HTMLElement>(
   const style = computedStyle(nativeNode)
   if (readDOMProperty(style, 'cssText')) return undefined
   const get = readDOMMethod(style, 'getPropertyValue')
-  const priority = readDOMMethod(style, 'getPropertyPriority')
-  const properties = getStyleProperties(style)
+  const owner = readDOMProperty(nativeNode, 'ownerDocument')
+  const standard = cache.standardProperties
+  // CSSOM enumerates supported properties before any element-specific custom
+  // properties. The same length as a standard-only list admits name reuse.
+  const properties =
+    standard?.owner === owner &&
+    standard.names.length === readDOMProperty(style, 'length')
+      ? standard.names
+      : getStyleProperties(style)
+  if (
+    standard?.owner !== owner &&
+    properties.length &&
+    properties.every((name) => !name.startsWith('--'))
+  ) {
+    cache.standardProperties = { owner, names: properties }
+  }
   // An SVG path starting with a moveto is kept in the d attribute. Its
   // unquoted contents are not a CSS path() string.
   const declarations = {
     properties,
     values: properties.map((name) => (name === 'd' ? '' : get(name))),
-    priorities: properties.map((name) => (name === 'd' ? '' : priority(name))),
   }
   const attributes = copyDOMCollection(
     readDOMProperty(clonedNode, 'attributes'),
@@ -516,9 +529,7 @@ function cloneSiblingPathStyle<T extends HTMLElement>(
     properties.every(
       (name, index) =>
         name === previous.declarations.properties[index] &&
-        declarations.values[index] === previous.declarations.values[index] &&
-        declarations.priorities[index] ===
-          previous.declarations.priorities[index],
+        declarations.values[index] === previous.declarations.values[index],
     )
   ) {
     cache.consecutiveMisses = 0

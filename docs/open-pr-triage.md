@@ -1,5 +1,19 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 #687 内联 SVG 性能
+
+使用 npm 1.11.13 和 2.2.2 的 UMD 包复跑原帖 400 路径用例。每种构建预热四次，再交错取样 16 次。1.11.13 将原帖绿色路径输出为黑色，2.2.2 的 800×800 像素与原生截图一致。将填充和描边也写入 SVG 属性后，两版输出均与原生一致，2.2.2 仍明显较慢。[原报告](https://github.com/bubkoo/html-to-image/issues/687)
+
+克隆同一父节点下的路径时复用 CSSOM 标准属性名，保留每个路径的实际属性值及自定义属性。去除解析样式上的优先级读取，原行内优先级继续由已有流程恢复。[CSSOM](https://drafts.csswg.org/cssom/#dom-window-getcomputedstyle)
+
+| 引擎 | 原帖 1.11.13 | 原帖 2.2.2 | 本地构建 |
+| --- | ---: | ---: | ---: |
+| Chromium | 3.3 ms | 177.7 ms | 146.2 ms |
+| Firefox | 18.5 ms | 141 ms | 121.5 ms |
+| WebKit | 3 ms | 105.5 ms | 96.5 ms |
+
+原帖、直接设置绘制属性及交替填色三组中，新构建与 2.2.2 的 SVG 字节和 Canvas 像素一致。原帖耗时下降 8%–18%。#687 保持开放，待用原应用在 Pixel 6 WebView 和 iPhone 11 Safari 复验。进一步缩小冻结样式需要保持像素、克隆回调及取消捕获行为。[结构化证据](evidence/open-pr-current-audit.json)
+
 ## 2026-12-22 V2.2.2 文本导出复验
 
 npm 正式包 2.2.2 的 ESM／UMD 已用原 CodePen 在 Chromium 156、Firefox 157 和 WebKit 27.2 复验。npm tarball 与 `d93bd5b` 的发布产物逐字节一致。仓库仍有 70 个开放 Issue、4 个 PR、6 条专项验收。[结构化证据](evidence/open-pr-current-audit.json) · [CI](https://github.com/bubkoo/html-to-image/actions/runs/50940803070) · [发布](https://github.com/bubkoo/html-to-image/actions/runs/50944920307)

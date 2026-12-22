@@ -28,6 +28,10 @@ test('copying an element does not resolve style accessors once per property', as
   document.body.append(source)
   const propertyCount = getComputedStyle(source).length
   const prototype = CSSStyleDeclaration.prototype
+  const nativeGetComputedStyle = window.getComputedStyle
+  const nativeGetPriority = prototype.getPropertyPriority
+  const computedStyles = new WeakSet<CSSStyleDeclaration>()
+  let computedPriorityReads = 0
   const accessors = ['getPropertyValue', 'setProperty'] as const
   const descriptors = accessors.map((name) =>
     Object.getOwnPropertyDescriptor(prototype, name)!,
@@ -35,6 +39,15 @@ test('copying an element does not resolve style accessors once per property', as
   const reads = { getPropertyValue: 0, setProperty: 0 }
   let url: string
   try {
+    window.getComputedStyle = (element, pseudo) => {
+      const style = nativeGetComputedStyle(element, pseudo)
+      if (element === source && !pseudo) computedStyles.add(style)
+      return style
+    }
+    prototype.getPropertyPriority = function (name) {
+      if (computedStyles.has(this)) computedPriorityReads += 1
+      return nativeGetPriority.call(this, name)
+    }
     accessors.forEach((name, index) =>
       Object.defineProperty(prototype, name, {
         configurable: true,
@@ -46,6 +59,8 @@ test('copying an element does not resolve style accessors once per property', as
     )
     url = await toSvg(source, { skipFonts: true })
   } finally {
+    window.getComputedStyle = nativeGetComputedStyle
+    prototype.getPropertyPriority = nativeGetPriority
     accessors.forEach((name, index) =>
       Object.defineProperty(prototype, name, descriptors[index]),
     )
@@ -56,6 +71,7 @@ test('copying an element does not resolve style accessors once per property', as
     .parseFromString(output, 'image/svg+xml')
     .querySelector('[data-copy-cost]')
   expect(copy?.getAttribute('style')).toContain('width: 20px')
+  expect(computedPriorityReads).toBe(0)
   expect(reads.setProperty).toBeLessThan(propertyCount)
   expect(reads.getPropertyValue).toBeLessThan(propertyCount)
 })
@@ -116,6 +132,46 @@ test('sibling SVG paths reuse matching styles and keep their own paint and geome
     expect(greenWrites).toBe(2)
   } finally {
     prototype.setProperty = setProperty
+    source.remove()
+    style.remove()
+  }
+})
+
+test('sibling SVG paths retain custom properties with different names', async () => {
+  const style = document.createElement('style')
+  style.textContent = `
+    [data-path-variables] path:nth-child(2) { --second: green; }
+    [data-path-variables] path:nth-child(3) { --third: green; }
+  `
+  const ns = 'http://www.w3.org/2000/svg'
+  const source = document.createElementNS(ns, 'svg')
+  source.setAttribute('data-path-variables', '')
+  for (let index = 0; index < 4; index += 1) {
+    const path = document.createElementNS(ns, 'path')
+    path.setAttribute('d', `M${index * 20 + 2} 2h16v16h-16z`)
+    source.append(path)
+  }
+  document.body.append(style, source)
+  try {
+    const customProperties: string[][] = []
+    await toSvg(source, {
+      skipFonts: true,
+      onCloneNode(original, copy) {
+        if (original instanceof SVGPathElement) {
+          customProperties.push([
+            copy.style.getPropertyValue('--second').trim(),
+            copy.style.getPropertyValue('--third').trim(),
+          ])
+        }
+      },
+    })
+    expect(customProperties).toEqual([
+      ['', ''],
+      ['green', ''],
+      ['', 'green'],
+      ['', ''],
+    ])
+  } finally {
     source.remove()
     style.remove()
   }

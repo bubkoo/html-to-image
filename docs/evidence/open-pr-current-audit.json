@@ -1630,6 +1630,218 @@
     },
     "svgSiblingStylePerformance": {
       "issue": 687,
+      "officialPackageReplay222": {
+        "issue": 687,
+        "authorFixture": "https://github.com/bubkoo/html-to-image/issues/687",
+        "publishedGitHeads": {
+          "1.11.13": "995728147e4459a58188af51b5fcc3f8a7010207",
+          "2.2.2": "d93bd5b326d38437880335462ce8ca6412ca09e5"
+        },
+        "publishedArchivesSHA256": {
+          "1.11.13": "7c18169e02bb9160e9b6fdf3b8399f8b7f588ccb46be67f6c0c23028f91973d9",
+          "2.2.2": "0d54e39f2370a1b47f9de2c92dc123b6be83f2e169df1ca74d47087d4456f0f8"
+        },
+        "candidateCloneSourceBlob": "193d5cab26215a0afbe77f35ab51cde4d1325789",
+        "browserVersions": {
+          "chromium": "156.0.8078.4",
+          "firefox": "157.0",
+          "webkit": "27.2"
+        },
+        "environment": "macOS Playwright UMD",
+        "fixturePaths": 400,
+        "outputPixels": [
+          800,
+          800
+        ],
+        "pixelRatio": 2,
+        "skipFonts": true,
+        "warmupsPerBundle": 4,
+        "interleavedSamplesPerBundle": 16,
+        "controls": {
+          "presentation-attributes": "Add seagreen and black as path presentation attributes so both published versions can match the source pixels.",
+          "alternating-style": "Apply a second CSS fill to alternating paths to check reuse fallbacks."
+        },
+        "byEngine": {
+          "chromium": {
+            "stylesheet": {
+              "medianMilliseconds": {
+                "1.11.13": 3.3,
+                "2.2.2": 177.7,
+                "candidate": 146.15
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 412800,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 32271,
+                "2.2.2": 2856628,
+                "candidate": 2856628
+              },
+              "candidateAnd222RgbaHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "candidateAnd222SvgHash": "1df27672d1eb1e22cf2dfaf037c3347c16d7e259c00aa6b5e5f0176c9d7f7ee5"
+            },
+            "alternating-style": {
+              "medianMilliseconds": {
+                "1.11.13": 3.5,
+                "2.2.2": 218.55,
+                "candidate": 209.75
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 412800,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 32271,
+                "2.2.2": 2856628,
+                "candidate": 2856628
+              },
+              "candidateAnd222RgbaHash": "ad54f630ee7d0e118b97adb030645d7c93e8315eb3fc2654a643b550fa3061ad",
+              "candidateAnd222SvgHash": "4c4c846b277bb0eac7efa2ef2f9d48926ddc223e1622b43a6e6d4b42d0f0b01a"
+            },
+            "presentation-attributes": {
+              "medianMilliseconds": {
+                "1.11.13": 3.75,
+                "2.2.2": 181.45,
+                "candidate": 146.4
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 0,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 44671,
+                "2.2.2": 2869028,
+                "candidate": 2869028
+              },
+              "candidateAnd222RgbaHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "candidateAnd222SvgHash": "f3eece0cf1e95b08084efb8d36e99da5fe5e86ed8ddd2dce2d7200d68cc4ba37"
+            }
+          },
+          "firefox": {
+            "stylesheet": {
+              "medianMilliseconds": {
+                "1.11.13": 18.5,
+                "2.2.2": 141.0,
+                "candidate": 121.5
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 412800,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 29933,
+                "2.2.2": 2387429,
+                "candidate": 2387429
+              },
+              "candidateAnd222RgbaHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "candidateAnd222SvgHash": "d606ad84a5e2c15c649b0427a45573da6079f22f9139c87e561017733a99c426"
+            },
+            "alternating-style": {
+              "medianMilliseconds": {
+                "1.11.13": 19.0,
+                "2.2.2": 215.5,
+                "candidate": 203.0
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 412800,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 29933,
+                "2.2.2": 2387429,
+                "candidate": 2387429
+              },
+              "candidateAnd222RgbaHash": "ad54f630ee7d0e118b97adb030645d7c93e8315eb3fc2654a643b550fa3061ad",
+              "candidateAnd222SvgHash": "389bd941defe63c176ebf5ce931ccb284d330286800cfa7d061659604722d953"
+            },
+            "presentation-attributes": {
+              "medianMilliseconds": {
+                "1.11.13": 20.0,
+                "2.2.2": 154.0,
+                "candidate": 134.5
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 0,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 42333,
+                "2.2.2": 2399829,
+                "candidate": 2399829
+              },
+              "candidateAnd222RgbaHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "candidateAnd222SvgHash": "0626553295cd150e01d132fa53850815a68d2e0e6a29b8328cde9824e44353f2"
+            }
+          },
+          "webkit": {
+            "stylesheet": {
+              "medianMilliseconds": {
+                "1.11.13": 3.0,
+                "2.2.2": 105.5,
+                "candidate": 96.5
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 412800,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 32356,
+                "2.2.2": 2880713,
+                "candidate": 2880713
+              },
+              "candidateAnd222RgbaHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "candidateAnd222SvgHash": "24c5abd8f536df5522143a994ae3154f85c57ae5d08eb0a592811af3d3be4561"
+            },
+            "alternating-style": {
+              "medianMilliseconds": {
+                "1.11.13": 3.0,
+                "2.2.2": 195.0,
+                "candidate": 186.0
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 412800,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 32356,
+                "2.2.2": 2880713,
+                "candidate": 2880713
+              },
+              "candidateAnd222RgbaHash": "ad54f630ee7d0e118b97adb030645d7c93e8315eb3fc2654a643b550fa3061ad",
+              "candidateAnd222SvgHash": "845ce1de1d4db6f1fd1d246de31be7eb85ea735b213793ca778da708bc5bc223"
+            },
+            "presentation-attributes": {
+              "medianMilliseconds": {
+                "1.11.13": 4.0,
+                "2.2.2": 144.0,
+                "candidate": 132.5
+              },
+              "pixelsDifferentFromNative": {
+                "1.11.13": 0,
+                "2.2.2": 0,
+                "candidate": 0
+              },
+              "decodedSvgCharacters": {
+                "1.11.13": 44756,
+                "2.2.2": 2893113,
+                "candidate": 2893113
+              },
+              "candidateAnd222RgbaHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "candidateAnd222SvgHash": "14ec4e2b680b25411408a70207bd48cb6d94946e756ab55206136aad7d8231e7"
+            }
+          }
+        },
+        "resumeWhen": "Replay the released package on the original Pixel 6 Android WebView and iPhone 11 Safari application. Evaluate further reductions in the serialized style payload with full pixel and cancellation checks."
+      },
       "publishedBaseline": "2.0.4",
       "fixturePaths": 400,
       "pixelRatio": 2,
