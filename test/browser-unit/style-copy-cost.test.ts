@@ -99,6 +99,7 @@ test('sibling SVG paths reuse matching styles and keep their own paint and geome
   const prototype = CSSStyleDeclaration.prototype
   const setProperty = prototype.setProperty
   let greenWrites = 0
+  let retainedStyle: CSSStyleDeclaration | undefined
   try {
     prototype.setProperty = function (name, value, priority) {
       if (name === 'fill' && value === 'rgb(12, 123, 34)') greenWrites += 1
@@ -109,6 +110,7 @@ test('sibling SVG paths reuse matching styles and keep their own paint and geome
       pixelRatio: 1,
       onCloneNode(original, copy) {
         if (original === paths[0]) copy.style.fill = 'red'
+        if (original === paths[1]) retainedStyle = copy.style
         if (original instanceof SVGPathElement) {
           expect(copy.getAttribute('d')).toBe(original.getAttribute('d'))
           expect(copy.getAttribute('data-index')).toBe(
@@ -129,6 +131,7 @@ test('sibling SVG paths reuse matching styles and keep their own paint and geome
       [12, 123, 34, 255],
     ])
     expect(getComputedStyle(paths[0]).fill).toBe('rgb(12, 123, 34)')
+    expect(retainedStyle?.fill).toBe('rgb(12, 123, 34)')
     expect(greenWrites).toBe(2)
   } finally {
     prototype.setProperty = setProperty
@@ -174,5 +177,70 @@ test('sibling SVG paths retain custom properties with different names', async ()
   } finally {
     source.remove()
     style.remove()
+  }
+})
+
+test.each([
+  ['ordinary paths', '', 'green', true],
+  [
+    'local stylesheet',
+    '<style>path[style] { fill: red !important }</style>',
+    'green',
+    false,
+  ],
+  [
+    'local paint server',
+    '<defs><linearGradient id="shared-path-test-paint"><stop stop-color="red"/></linearGradient></defs>',
+    'url(#shared-path-test-paint)',
+    false,
+  ],
+] as const)('serializes %s with the appropriate style scope', async (
+  _name,
+  definitions,
+  fill,
+  shared,
+) => {
+  const source = document.createElement('div')
+  source.style.cssText = 'width:40px;height:20px'
+  source.innerHTML = `
+    <svg width="40" height="20">
+      ${definitions}
+      <path fill="${fill}" d="M2 2h16v16h-16z"/>
+      <path fill="${fill}" d="M22 2h16v16h-16z"/>
+    </svg>
+  `
+  document.body.append(source)
+  try {
+    const options = { skipFonts: true, pixelRatio: 1 }
+    const url = await toSvg(source, options)
+    const xml = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+    const output = new DOMParser().parseFromString(xml, 'image/svg+xml')
+    const paths = Array.from(output.querySelectorAll('path'))
+    expect(paths.map((path) => path.getAttribute('d'))).toEqual([
+      'M2 2h16v16h-16z',
+      'M22 2h16v16h-16z',
+    ])
+    expect(paths.map((path) => path.hasAttribute('style'))).toEqual([
+      !shared,
+      !shared,
+    ])
+    const marker = 'data-html-to-image-style'
+    if (shared) {
+      const name = paths[0].getAttribute(marker)
+      expect(name).toBeTruthy()
+      expect(paths[1].getAttribute(marker)).toBe(name)
+      expect(output.querySelector('style')?.textContent).toContain(
+        `[${marker}="${name}"]`,
+      )
+    } else {
+      expect(output.querySelector(`[${marker}]`)).toBeNull()
+    }
+    const canvas = await toCanvas(source, options)
+    const context = canvas.getContext('2d')!
+    const expected = shared ? [0, 128, 0, 255] : [255, 0, 0, 255]
+    expect(Array.from(context.getImageData(8, 8, 1, 1).data)).toEqual(expected)
+    expect(Array.from(context.getImageData(28, 8, 1, 1).data)).toEqual(expected)
+  } finally {
+    source.remove()
   }
 })

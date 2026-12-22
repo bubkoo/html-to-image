@@ -207,8 +207,22 @@ export async function createCapture(
       )
       const firefoxVideoFrame = firefoxVideo?.finish(root)
       firefoxVideo = undefined
+      const videoRaster = takeVideoRaster(options)
       const rasterRoot = wrapDocumentViewport(root, viewport)
       const svgTransform = task.getSVGTransform()
+      const svgShapeReadback = task.svgShapePaint ? task.svgShapeGrid : undefined
+      // Keep the clone exposed to callbacks and the private raster inputs
+      // in their inline form.
+      const sharePathStyles =
+        !hasCloneCallbacks &&
+        !svgTransform &&
+        !svgShapeReadback &&
+        !embeddedImagePhase &&
+        !videoRaster &&
+        !firefoxVideoFrame &&
+        !chromiumThumb &&
+        !styles.insetScrollbarShadow &&
+        !task.fractionalFixed.size
       const solidBands =
         rasterRoot === root &&
         !clonedStyles &&
@@ -234,6 +248,7 @@ export async function createCapture(
         clonedStyles,
         svgTransform,
         preserveInsetOrder,
+        sharePathStyles,
       )
       task.check()
       const snapshot: CaptureSnapshot = {
@@ -248,7 +263,7 @@ export async function createCapture(
         pixelRatio,
         nativeRatio,
         embeddedImagePhase,
-        svgShapeReadback: task.svgShapePaint ? task.svgShapeGrid : undefined,
+        svgShapeReadback,
         fractionalFixed: task.fractionalFixed.size
           ? new Map(task.fractionalFixed)
           : undefined,
@@ -256,7 +271,7 @@ export async function createCapture(
           ? undefined
           : dimensions.legacyVideoViewport,
         insetScrollbarShadow: styles.insetScrollbarShadow,
-        videoRaster: takeVideoRaster(options),
+        videoRaster,
         firefoxVideoFrame,
         chromiumThumb:
           chromiumThumb &&

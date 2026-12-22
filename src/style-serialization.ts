@@ -3,7 +3,9 @@ import {
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
+  writeDOMProperty,
 } from './dom.js'
+import { readDocumentMethod } from './document.js'
 
 const family = (name: string) =>
   /^(?:mask(?:-|$)|-webkit-mask(?:-|$))/.test(name)
@@ -257,5 +259,69 @@ export function preserveStyleAttributes(root: Element) {
     const serialized = serializeStyle(style, native)
     if (serialized !== native)
       readDOMMethod(node, 'setAttribute')('style', serialized)
+  }
+}
+
+export function shareSVGPathStyles(svg: SVGElement, newName: () => string) {
+  const paths = readDOMMethod(svg, 'querySelectorAll')('path[style]:empty')
+  if (paths.length < 2) return
+
+  const attribute = 'data-html-to-image-style'
+  // These nodes can observe attribute selectors or change the cascade of
+  // declarations moved into a stylesheet.
+  if (
+    readDOMMethod(svg, 'querySelector')(
+      `style,link,script,use,animate,animateMotion,animateTransform,set,[${attribute}]`,
+    )
+  )
+    return
+
+  const namespace = 'http://www.w3.org/2000/svg'
+  const groups = new Map<string, Element[]>()
+  copyDOMCollection(paths).forEach((path) => {
+    if (readDOMProperty(path, 'namespaceURI') !== namespace) return
+    const declarations = readDOMMethod(path, 'getAttribute')('style')
+    if (!declarations) return
+    const group = groups.get(declarations)
+    if (group) group.push(path)
+    else groups.set(declarations, [path])
+  })
+  const rules: string[] = []
+  let name: string | undefined
+  groups.forEach((group, declarations) => {
+    // Keep resource bases and dynamic substitutions in their original
+    // declarations. Only complete declaration blocks can become rules.
+    if (
+      group.length < 2 ||
+      /[{}@\\]|(?:url|src|image(?:-set)?|var|attr|env|gradient)\s*\(|\brevert(?:-layer)?\b/i.test(
+        declarations,
+      ) ||
+      !boundaries(declarations, '')
+    )
+      return
+
+    name ??= newName()
+    const value = `${name}-${rules.length}`
+    const marker = ` ${attribute}="${value}"`
+    const rule = `[${attribute}="${value}"]{${declarations}}`
+    if (
+      group.length * (declarations.length + ' style=""'.length) <=
+      group.length * marker.length + rule.length + '<style></style>'.length
+    )
+      return
+
+    rules.push(rule)
+    group.forEach((path) => {
+      readDOMMethod(path, 'setAttribute')(attribute, value)
+      readDOMMethod(path, 'removeAttribute')('style')
+    })
+  })
+  if (rules.length) {
+    const style = readDocumentMethod(
+      readDOMProperty(svg, 'ownerDocument'),
+      'createElementNS',
+    )(namespace, 'style')
+    writeDOMProperty(style, 'textContent', rules.join(''))
+    readDOMMethod(svg, 'insertBefore')(style, readDOMProperty(svg, 'firstChild'))
   }
 }

@@ -8,6 +8,7 @@ import { readDocumentMethod, readDocumentProperty } from './document.js'
 import {
   preserveStyleAttributes,
   serializeStyle,
+  shareSVGPathStyles,
 } from './style-serialization.js'
 import type { Options } from './types.js'
 import { getTask } from './task.js'
@@ -375,6 +376,7 @@ export async function nodeToDataURL(
   clonedStyles = '',
   transform?: (svg: SVGElement) => SVGElement | undefined,
   preserveInsetOrder = false,
+  sharePathStyles = false,
 ): Promise<string> {
   const xmlns = 'http://www.w3.org/2000/svg'
   const svg = readDocumentMethod(ownerDocument, 'createElementNS')(xmlns, 'svg')
@@ -416,6 +418,7 @@ export async function nodeToDataURL(
     const snapshot = transform?.(input) || input
     if (preserveInsetOrder) preserveInlineInsetOrder(snapshot)
     preserveStyleAttributes(snapshot)
+    if (sharePathStyles) shareSVGPathStyles(snapshot, uuid)
     return snapshot
   })
 }

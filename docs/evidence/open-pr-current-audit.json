@@ -1630,6 +1630,178 @@
     },
     "svgSiblingStylePerformance": {
       "issue": 687,
+      "sharedPathStyleSerialization": {
+        "source": "https://github.com/bubkoo/html-to-image/issues/687",
+        "baseline": {
+          "version": "2.2.3",
+          "npmGitHead": "eba6e97776b7c35561a4e326062954e77a63e69d",
+          "npmArchiveSHA256": "dad032d779bfa743b7af5b2297d0dbec20dc4e6c49cbd6ac1c19738a67dc9f87"
+        },
+        "candidateSourceBlobs": {
+          "src/capture.ts": "b3952a411fb46ff7a30d2f67890e9582d1a4c51b",
+          "src/style-serialization.ts": "3f794947471c1661398ce09575b692a4ae0d2b03",
+          "src/util.ts": "b78d806920051b0b12f85f82838a0cf5cde9fede"
+        },
+        "browserVersions": {
+          "chromium": "156.0.8078.4",
+          "firefox": "157.0",
+          "webkit": "27.2"
+        },
+        "environment": "macOS Playwright UMD",
+        "fixturePaths": 400,
+        "outputPixels": [800, 800],
+        "pixelRatio": 2,
+        "skipFonts": true,
+        "warmupsPerBundle": 4,
+        "interleavedSamplesPerBundle": 16,
+        "lengthOrder": ["2.2.3", "candidate"],
+        "byEngine": {
+          "chromium": {
+            "stylesheet": {
+              "medianMilliseconds": {
+                "2.2.3": 159.05,
+                "candidate": 95.65
+              },
+              "decodedSVGCharacters": [2856628, 54135],
+              "encodedDataURLCharacters": [3931763, 75136],
+              "matchingRGBAHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            },
+            "unique-styles": {
+              "medianMilliseconds": {
+                "2.2.3": 231.55,
+                "candidate": 227.0
+              },
+              "decodedSVGCharacters": [2856408, 2856408],
+              "encodedDataURLCharacters": [3931543, 3931543],
+              "matchingRGBAHash": "bf2f5f9091f73bc14b420f0f4bc96c296a7ea57d1efe1ad978d63fb1e9d542a9",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": true
+            },
+            "alternating-style": {
+              "medianMilliseconds": {
+                "2.2.3": 223.2,
+                "candidate": 161.1
+              },
+              "decodedSVGCharacters": [2856628, 61227],
+              "encodedDataURLCharacters": [3931763, 84884],
+              "matchingRGBAHash": "ad54f630ee7d0e118b97adb030645d7c93e8315eb3fc2654a643b550fa3061ad",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            },
+            "presentation-attributes": {
+              "medianMilliseconds": {
+                "2.2.3": 154.75,
+                "candidate": 95.65
+              },
+              "decodedSVGCharacters": [2869028, 66535],
+              "encodedDataURLCharacters": [3950563, 93936],
+              "matchingRGBAHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            }
+          },
+          "firefox": {
+            "stylesheet": {
+              "medianMilliseconds": {
+                "2.2.3": 129.5,
+                "candidate": 106.0
+              },
+              "decodedSVGCharacters": [2387429, 50569],
+              "encodedDataURLCharacters": [3325068, 70532],
+              "matchingRGBAHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            },
+            "unique-styles": {
+              "medianMilliseconds": {
+                "2.2.3": 228.5,
+                "candidate": 228.0
+              },
+              "decodedSVGCharacters": [2387209, 2387209],
+              "encodedDataURLCharacters": [3324848, 3324848],
+              "matchingRGBAHash": "bf2f5f9091f73bc14b420f0f4bc96c296a7ea57d1efe1ad978d63fb1e9d542a9",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": true
+            },
+            "alternating-style": {
+              "medianMilliseconds": {
+                "2.2.3": 214.5,
+                "candidate": 191.0
+              },
+              "decodedSVGCharacters": [2387429, 56494],
+              "encodedDataURLCharacters": [3325068, 78771],
+              "matchingRGBAHash": "ad54f630ee7d0e118b97adb030645d7c93e8315eb3fc2654a643b550fa3061ad",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            },
+            "presentation-attributes": {
+              "medianMilliseconds": {
+                "2.2.3": 138.5,
+                "candidate": 112.0
+              },
+              "decodedSVGCharacters": [2399829, 62969],
+              "encodedDataURLCharacters": [3343868, 89332],
+              "matchingRGBAHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            }
+          },
+          "webkit": {
+            "stylesheet": {
+              "medianMilliseconds": {
+                "2.2.3": 94.0,
+                "candidate": 62.0
+              },
+              "decodedSVGCharacters": [2880713, 54280],
+              "encodedDataURLCharacters": [3965480, 75337],
+              "matchingRGBAHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            },
+            "unique-styles": {
+              "medianMilliseconds": {
+                "2.2.3": 194.5,
+                "candidate": 194.0
+              },
+              "decodedSVGCharacters": [2880493, 2880493],
+              "encodedDataURLCharacters": [3965260, 3965260],
+              "matchingRGBAHash": "bf2f5f9091f73bc14b420f0f4bc96c296a7ea57d1efe1ad978d63fb1e9d542a9",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": true
+            },
+            "alternating-style": {
+              "medianMilliseconds": {
+                "2.2.3": 190.0,
+                "candidate": 161.0
+              },
+              "decodedSVGCharacters": [2880713, 61432],
+              "encodedDataURLCharacters": [3965480, 85169],
+              "matchingRGBAHash": "ad54f630ee7d0e118b97adb030645d7c93e8315eb3fc2654a643b550fa3061ad",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            },
+            "presentation-attributes": {
+              "medianMilliseconds": {
+                "2.2.3": 133.0,
+                "candidate": 101.0
+              },
+              "decodedSVGCharacters": [2893113, 66680],
+              "encodedDataURLCharacters": [3984280, 94137],
+              "matchingRGBAHash": "59e489d7496337ba555208038e86431e1c8c7bd43a9951a53fa33a390ed8d281",
+              "differentPixelsFromNative": [0, 0],
+              "svgBytesMatch": false
+            }
+          }
+        },
+        "localChecks": {
+          "focusedSourceTestsPassed": 422,
+          "focusedSourceTestsSkipped": 8,
+          "lintBrowserTypesBuildAndPackageSmoke": "success"
+        },
+        "resumeWhen": "Recheck the original application under Pixel 6 Android WebView and iPhone 11 Safari. Extend sharing around authored styles or native raster preparation only with matching pixel controls."
+      },
       "officialPackageReplay222": {
         "issue": 687,
         "authorFixture": "https://github.com/bubkoo/html-to-image/issues/687",
