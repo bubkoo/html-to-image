@@ -1121,6 +1121,255 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "latestTextExportReplay": {
+      "status": "replayed-both-issues-remain-open",
+      "npmVersion": "2.2.2",
+      "npmGitHead": "d93bd5b326d38437880335462ce8ca6412ca09e5",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50940803070",
+      "release": "https://github.com/bubkoo/html-to-image/actions/runs/50944920307",
+      "npmTarballMatchesReleaseArtifact": true,
+      "npmTarballSHA256": "0d54e39f2370a1b47f9de2c92dc123b6be83f2e169df1ca74d47087d4456f0f8",
+      "environment": "macOS Playwright",
+      "browserVersions": {
+        "chromium": "156.0.8078.4",
+        "firefox": "157.0",
+        "webkit": "27.2"
+      },
+      "formats": ["ESM", "UMD"],
+      "openIssues": 70,
+      "openPullRequests": 4,
+      "remainingAcceptanceGates": 6,
+      "originalParagraphs": {
+        "issue": 378,
+        "pixelRatio": 2,
+        "viewport": [640, 500],
+        "fixturePreviews": ["https://cdpn.io/creativeinteractivemedia/fullpage/BaORKBy", "https://cdpn.io/creativeinteractivemedia/fullpage/ZEMKWmj", "https://cdpn.io/creativeinteractivemedia/fullpage/QWVvNzO"],
+        "comparison": "Canvas and native element screenshot on white. Red glyphs were compared with red glyphs in QWVvNzO. Native floor crop of the full viewport separately checked in Firefox.",
+        "byEngineAndFixture": {
+          "chromium": {
+            "BaORKBy": {
+              "nativeElementScreenshot": [1248, 252],
+              "defaultOutput": [1248, 252],
+              "defaultGlyphMaskDifference": 0,
+              "defaultPixelColorDifferenceOnWhite": 0,
+              "explicitCropOutput": [1248, 252],
+              "explicitCropGlyphMaskDifference": 0,
+              "explicitCropPixelColorDifferenceOnWhite": 0
+            },
+            "ZEMKWmj": {
+              "nativeElementScreenshot": [1248, 320],
+              "defaultOutput": [1248, 320],
+              "defaultGlyphMaskDifference": 0,
+              "defaultPixelColorDifferenceOnWhite": 0,
+              "explicitCropOutput": [1248, 320],
+              "explicitCropGlyphMaskDifference": 0,
+              "explicitCropPixelColorDifferenceOnWhite": 0
+            },
+            "QWVvNzO": {
+              "nativeElementScreenshot": [1248, 320],
+              "defaultOutput": [1248, 320],
+              "defaultGlyphMaskDifference": 0,
+              "defaultPixelColorDifferenceOnWhite": 26,
+              "explicitCropOutput": [1248, 320],
+              "explicitCropGlyphMaskDifference": 0,
+              "explicitCropPixelColorDifferenceOnWhite": 26
+            }
+          },
+          "firefox": {
+            "BaORKBy": {
+              "nativeElementScreenshot": [1248, 270],
+              "defaultOutput": [1248, 268],
+              "defaultGlyphMaskDifference": 9598,
+              "defaultPixelColorDifferenceOnWhite": 25477,
+              "explicitCropOutput": [1248, 270],
+              "explicitCropGlyphMaskDifference": 0,
+              "explicitCropPixelColorDifferenceOnWhite": 0
+            },
+            "ZEMKWmj": {
+              "nativeElementScreenshot": [1248, 338],
+              "defaultOutput": [1248, 336],
+              "defaultGlyphMaskDifference": 9598,
+              "defaultPixelColorDifferenceOnWhite": 25479,
+              "explicitCropOutput": [1248, 338],
+              "explicitCropGlyphMaskDifference": 0,
+              "explicitCropPixelColorDifferenceOnWhite": 0
+            },
+            "QWVvNzO": {
+              "nativeElementScreenshot": [1248, 338],
+              "defaultOutput": [1248, 336],
+              "defaultGlyphMaskDifference": 9524,
+              "defaultPixelColorDifferenceOnWhite": 25514,
+              "explicitCropOutput": [1248, 338],
+              "explicitCropGlyphMaskDifference": 0,
+              "explicitCropPixelColorDifferenceOnWhite": 21
+            }
+          },
+          "webkit": {
+            "BaORKBy": {
+              "nativeElementScreenshot": [1248, 252],
+              "defaultOutput": [1248, 252],
+              "defaultGlyphMaskDifference": 1,
+              "defaultPixelColorDifferenceOnWhite": 21146,
+              "explicitCropOutput": [1248, 252],
+              "explicitCropGlyphMaskDifference": 1,
+              "explicitCropPixelColorDifferenceOnWhite": 21146
+            },
+            "ZEMKWmj": {
+              "nativeElementScreenshot": [1248, 320],
+              "defaultOutput": [1248, 320],
+              "defaultGlyphMaskDifference": 1,
+              "defaultPixelColorDifferenceOnWhite": 21146,
+              "explicitCropOutput": [1248, 320],
+              "explicitCropGlyphMaskDifference": 1,
+              "explicitCropPixelColorDifferenceOnWhite": 21146
+            },
+            "QWVvNzO": {
+              "nativeElementScreenshot": [1248, 320],
+              "defaultOutput": [1248, 320],
+              "defaultGlyphMaskDifference": 0,
+              "defaultPixelColorDifferenceOnWhite": 39,
+              "explicitCropOutput": [1248, 320],
+              "explicitCropGlyphMaskDifference": 0,
+              "explicitCropPixelColorDifferenceOnWhite": 39
+            }
+          }
+        },
+        "firefoxAlignedSourceOriginGlyphMaskDifferences": [0, 0, 0],
+        "firefoxAlignedSourceOriginOutputHeightShortByPhysicalPixels": 2,
+        "firefoxExplicitHeightOnlyGlyphMaskDifferences": [9598, 9598, 9524],
+        "firefoxShiftedCropControl": {
+          "sourceTopCSSPixels": 51.649993896484375,
+          "locatorScreenshot": [1248, 272],
+          "outwardDevicePixelCrop": [1248, 270]
+        },
+        "blocker": "Matching page pixels changes the crop and origin relative to the default element-local output. The native screenshot crop also differs from the outward physical-pixel crop at other fractional origins.",
+        "resumeWhen": "Specify when to use a page-aligned crop and verify fractional positions, painted edges, transforms and export scales against that crop."
+      },
+      "originalVariableFonts": {
+        "issue": 439,
+        "fixturePreview": "https://cdpn.io/blueset/fullpage/RwvrQyK",
+        "pixelRatio": 1,
+        "viewport": [750, 550],
+        "byEngineAndFontState": {
+          "chromium": {
+            "immediate": {
+              "fontStatusAtCapture": "loading",
+              "sourceBoxAtCapture": [731.71875, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [732, 130],
+              "glyphMaskDifferences": [4158, 12059],
+              "nativeGlyphPixels": [2667, 9182],
+              "exportGlyphPixels": [2645, 9189]
+            },
+            "afterFontsReady": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.125, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2667, 9182],
+              "exportGlyphPixels": [2667, 9182]
+            },
+            "afterFontsReadyWithoutSS01": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.125, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2318, 9182],
+              "exportGlyphPixels": [2318, 9182]
+            },
+            "afterFontsReadyWithoutYTFI": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.125, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2667, 9847],
+              "exportGlyphPixels": [2667, 9847]
+            }
+          },
+          "firefox": {
+            "immediate": {
+              "fontStatusAtCapture": "loading",
+              "sourceBoxAtCapture": [734, 194],
+              "settledNativeScreenshot": [550, 130],
+              "output": [734, 194],
+              "glyphMaskDifferences": [4196, 12269],
+              "nativeGlyphPixels": [2667, 9203],
+              "exportGlyphPixels": [2671, 9184]
+            },
+            "afterFontsReady": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.0499877929688, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2667, 9203],
+              "exportGlyphPixels": [2667, 9203]
+            },
+            "afterFontsReadyWithoutSS01": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.0499877929688, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2319, 9203],
+              "exportGlyphPixels": [2319, 9203]
+            },
+            "afterFontsReadyWithoutYTFI": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.0499877929688, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2667, 9869],
+              "exportGlyphPixels": [2667, 9869]
+            }
+          },
+          "webkit": {
+            "immediate": {
+              "fontStatusAtCapture": "loading",
+              "sourceBoxAtCapture": [734, 194],
+              "settledNativeScreenshot": [550, 130],
+              "output": [734, 194],
+              "glyphMaskDifferences": [4214, 12366],
+              "nativeGlyphPixels": [2685, 9294],
+              "exportGlyphPixels": [2685, 9312]
+            },
+            "afterFontsReady": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.125, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2685, 9294],
+              "exportGlyphPixels": [2685, 9294]
+            },
+            "afterFontsReadyWithoutSS01": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.125, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2351, 9294],
+              "exportGlyphPixels": [2351, 9294]
+            },
+            "afterFontsReadyWithoutYTFI": {
+              "fontStatusAtCapture": "loaded",
+              "sourceBoxAtCapture": [549.125, 130],
+              "settledNativeScreenshot": [550, 130],
+              "output": [549, 130],
+              "glyphMaskDifferences": [0, 0],
+              "nativeGlyphPixels": [2685, 9952],
+              "exportGlyphPixels": [2685, 9952]
+            }
+          }
+        },
+        "blocker": "The original call measures while both web fonts are loading. The image embeds these fonts after the source dimensions were selected.",
+        "resumeWhen": "Define an explicit capture-readiness contract for the immediate call and verify pending and completed font loads against the original startup."
+      }
+    },
     "checkedAt": "2026-12-22T01:00:46+00:00",
     "baseline": {
       "openIssues": 155,

@@ -573,6 +573,14 @@ dimensions reject capture creation.
 If the measured size depends on a loading image, await its `decode()` before
 capturing the node. [Image decoding](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode)
 
+If the layout depends on web fonts, wait for the target document's fonts before
+exporting. [FontFaceSet.ready](https://developer.mozilla.org/en-US/docs/Web/API/FontFaceSet/ready)
+
+```js
+await node.ownerDocument.fonts.ready
+const blob = await htmlToImage.toBlob(node)
+```
+
 ### canvasWidth, canvasHeight
 
 Scale the captured image to this canvas size in CSS pixels. The pixel buffer's
@@ -689,9 +697,6 @@ report text, serving a WOFF2 subset with `format('woff2')` reduces the bytes to
 embed. Include every character that appears in the exported content.
 
 ### fontEmbedCSS
-
-When the export depends on web font metrics, await `node.ownerDocument.fonts.ready`
-before capturing the node. [FontFaceSet.ready](https://developer.mozilla.org/en-US/docs/Web/API/FontFaceSet/ready)
 
 When supplied, the library will skip the process of parsing and embedding webfont URLs in CSS,
 instead using this value. This is useful when combined with `getFontEmbedCSS()` to only perform the

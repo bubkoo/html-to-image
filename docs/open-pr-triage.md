@@ -1,5 +1,48 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 V2.2.2 文本导出复验
+
+npm 正式包 2.2.2 的 ESM／UMD 已用原 CodePen 在 Chromium 156、Firefox 157 和 WebKit 27.2 复验。npm tarball 与 `d93bd5b` 的发布产物逐字节一致。仓库仍有 70 个开放 Issue、4 个 PR、6 条专项验收。[结构化证据](evidence/open-pr-current-audit.json) · [CI](https://github.com/bubkoo/html-to-image/actions/runs/50940803070) · [发布](https://github.com/bubkoo/html-to-image/actions/runs/50944920307)
+
+### #378 段落位置与裁切尺寸
+
+Firefox DPR2 下，原页的根节点从约 51.2 CSS px 开始绘制。默认导出原点归零，三个用例分别有 9,598、9,598、9,524 个字形像素差。默认高度来自整数 `clientHeight` 加边框，成图分别为 1248×268、1248×336、1248×336。元素截图为 1248×270、1248×338、1248×338。只对齐源原点可清除字形差，只显式增加高度可匹配截图尺寸。这两项各自复现。[原报告](https://github.com/bubkoo/html-to-image/issues/378) · [clientHeight](https://developer.mozilla.org/en-US/docs/Web/API/Element/clientHeight)
+
+三个原例可用现有选项按页面的物理像素范围导出。将根边界向外取整到物理像素作为输出尺寸，通过 `onClone` 恢复原 CSS 宽高并保留根落在首个物理像素内的偏移。Firefox 两种构建均匹配尺寸且字形差归零，第三例还有 21 个不同色值的像素。Chromium 和 WebKit 的原例对照保持各自基准，WebKit 的两个例子各有 1 个字形像素差。
+
+```js
+const node = document.querySelector('#capture')
+const ratio = window.devicePixelRatio
+const { left, top, right, bottom } = node.getBoundingClientRect()
+const { width, height } = getComputedStyle(node)
+const firstX = Math.floor(left * ratio)
+const firstY = Math.floor(top * ratio)
+const offsetX = left - firstX / ratio
+const offsetY = top - firstY / ratio
+
+const canvas = await htmlToImage.toCanvas(node, {
+  pixelRatio: ratio,
+  width: (Math.ceil(right * ratio) - firstX) / ratio,
+  height: (Math.ceil(bottom * ratio) - firstY) / ratio,
+  onClone({ root }) {
+    Object.assign(root.style, { width, height })
+    if (offsetX || offsetY) {
+      Object.assign(root.style, {
+        position: 'relative',
+        left: `${offsetX}px`,
+        top: `${offsetY}px`,
+      })
+    }
+  },
+})
+```
+
+此例适用于原帖静态、无变换的普通块。恢复条件是明确何时按页面像素边界裁切，以及用其他分数原点、裁切边缘、变换和不同导出倍率验证该规则。把根向下移动到约 51.65 CSS px 后，元素截图取 272px 高，整页截图按物理边界裁切取 270px 高。两种参考需要明确区分。
+
+### #439 变量字体与首次导出
+
+字体就绪后，两行字形掩膜在所有六组引擎和构建组合中与原页一致。分别关闭 Alegreya 的 `ss01` 和 Roboto Flex 的 `YTFI` 后，原页和导出的对应一行均发生变化。原脚本立即调用 `toBlob` 时，两种字体均仍在加载，导出尺寸为 732×130 或 734×194，字形和页面最终排布仍有差异。等待 `node.ownerDocument.fonts.ready` 后，导出为 549×130，元素截图为 550×130。使用方式见 README 的 [width, height](../README.md#width-height)。恢复条件是为立即捕获和字体就绪后捕获明确选择时机，再用原启动脚本核对字体加载前后布局。[原报告](https://github.com/bubkoo/html-to-image/issues/439) · [原预览](https://cdpn.io/blueset/fullpage/RwvrQyK)
+
 ## 当前四个开放 PR
 
 对 `master` 的 `d0ef31f` 与各 PR 的原始提交做了本地合并预演。四个 PR 均有冲突，剩余验收以当前 V2 的渲染结果为准。GitHub 远端分支仅有 `master`。
