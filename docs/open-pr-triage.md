@@ -56,6 +56,17 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#383](https://github.com/bubkoo/html-to-image/issues/383) 按原帖的 818×446 CSS 尺寸和 1636×892 Canvas 尺寸运行 G2Plot。数据绘制前，两代包均输出无柱状图的空白图。绘制后，1.11.11 的 WebKit 导出有色像素为 0，2.1.0 的两种格式恢复 508,740 个有色像素，与源 Canvas 逐通道一致。Chromium 的两代包均能导出已绘制的柱形。原 Chromium 故障待用原图表配置和导出时的画布状态复验。
 
+[#374](https://github.com/bubkoo/html-to-image/issues/374) 用表格的真实 HTTP 资源挂起做对照。1.11.11 在三引擎到 650 ms 仍等待。2.1.0 ESM／UMD 在 `timeout: 200` 下于 203–209 ms 拒绝并终止该请求，随后正常导出 72×32 表格。原 300 表循环仍需完整 Promise 收尾代码及挂起时的请求或渲染阶段记录。
+
+| 开放事项 | 恢复条件 |
+| --- | --- |
+| [#338](https://github.com/bubkoo/html-to-image/issues/338) | 当前输出依赖浏览器 DOM 布局、SVG 图像解码和 Canvas。若必须在纯 Node.js 中运行，需确定可接受的排版后端及需要保真的 CSS 子集。 |
+| [#329](https://github.com/bubkoo/html-to-image/issues/329) | 当前 HTML 导出嵌在 SVG `foreignObject` 中。需原始 SVG，确认 Figma 和 Illustrator 的图表与 HTML 图例导入行为，以及哪些部分必须可编辑。 |
+| [#564](https://github.com/bubkoo/html-to-image/issues/564) | 当前 Capture 冻结一个页面状态。恢复时需明确期望交付可交互文档还是动画帧序列，并提供需要保留的操作或过渡用例。 |
+| [#555](https://github.com/bubkoo/html-to-image/issues/555) | 需要包含报错行前后内容的最小生成 SVG，以及对应的 DOM 片段和样式，才能区分 XML 解析失败与 marker／旋转的绘制差异。 |
+| [#565](https://github.com/bubkoo/html-to-image/issues/565) | 需要可公开重放的 JointJS 图和导出选项。原截图可作为比对参考。 |
+| [#501](https://github.com/bubkoo/html-to-image/issues/501) | 需要 `data.className` 对应的样式、字体加载状态和 React Flow 的视口变换。用它们区分 `skipFonts: true` 后的字形度量和布局宽度。 |
+
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
 
 `6633ecf` 的两次常规源码检查均只失败于同一条 Firefox iframe 回收断言。两次均观察到原生对照已回收、捕获组仍存活。首轮构建包已通过。同提交的失败后观测流水线全绿，这次没有触发回收失败。恢复条件仍是取得发生失败的 Firefox 内容进程及对应的原生所有者引用链。[常规重跑](https://github.com/bubkoo/html-to-image/actions/runs/50911504255/attempts/2) · [失败后观测](https://github.com/bubkoo/html-to-image/actions/runs/50911635041)

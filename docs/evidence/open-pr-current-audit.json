@@ -2213,6 +2213,19 @@
       "topBorderDifferencesAcrossCapturesAndNative": 0,
       "resumeWhen": "Observe the original application's first click with Firefox 117 and record its asset readiness and native SVG paint."
     },
+    "sequentialTableExportTimeout": {
+      "issue": 374,
+      "legacyVersion": "1.11.11",
+      "publishedVersion": "2.1.0",
+      "legacyStillPendingAtMilliseconds": 650,
+      "configuredTimeoutMilliseconds": 200,
+      "publishedRejectionMillisecondsRange": [203, 209],
+      "publishedRejectionName": "TimeoutError",
+      "stalledExportRequestClosed": true,
+      "nextTableImageDimensions": [72, 32],
+      "enginesAndPackageCombinations": 6,
+      "resumeWhen": "Obtain the full original loop settlement logic and a request or rendering-stage trace from a hung table in that application."
+    },
     "fractionalNestedBlockMargin": {
       "issue": 538,
       "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",
