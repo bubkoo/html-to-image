@@ -1130,6 +1130,16 @@
       "openIssues": 71,
       "openPullRequests": 4
     },
+    "remainingPullRequestMergePreviews": {
+      "masterRevision": "d0ef31fcd04a389c17db8e80ec9b60ccfcb5233f",
+      "remoteBranches": ["master"],
+      "entries": [
+        {"number": 585, "head": "9ede3815e690aa25b2f1f3a8926ce8d807e4d0eb", "conflictingFiles": 17},
+        {"number": 504, "head": "c9d4b5f192a1ee6868d130697fd268945c165525", "conflictingFiles": 2},
+        {"number": 473, "head": "0b677d591b33c4a92d854095e6935bba0db34ce3", "conflictingFiles": 10},
+        {"number": 451, "head": "ad7092d5e75ac7186f216ad147fbd21e07c4424a", "conflictingFiles": 1}
+      ]
+    },
     "completedIssues": [
       257,
       262,

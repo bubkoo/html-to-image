@@ -1,5 +1,16 @@
 # 开放 PR 处理台账
 
+## 当前四个开放 PR
+
+对 `master` 的 `d0ef31f` 与各 PR 的原始提交做了本地合并预演。四个 PR 均有冲突，剩余验收以当前 V2 的渲染结果为准。GitHub 远端分支仅有 `master`。
+
+| PR | 冲突文件数 | 还需验证的范围 |
+| --- | --- | --- |
+| [#585](https://github.com/bubkoo/html-to-image/pull/585) | 17 | 外部 SVG 的动态实例、跨文件样式和分数坐标。需原生绘制对照，包含 iPhone 的分数起点。 |
+| [#504](https://github.com/bubkoo/html-to-image/pull/504) | 2 | 响应式图片的分数偏移、密度及复杂合成。需能解释像素落格的原生测量。 |
+| [#473](https://github.com/bubkoo/html-to-image/pull/473) | 10 | 复杂页面的区域导出与整图内存开销。需目标页面、设备、尺寸和峰值内存预算。 |
+| [#451](https://github.com/bubkoo/html-to-image/pull/451) | 1 | 视频分数缩小及海报状态。需同一暂停帧的原生截图或能区分海报可见状态的信号。 |
+
 ## 2026-12-22 V2.2.0 发布与验收
 
 `master` 的 `4aa1ee6` 通过常规 CI 和 CodeQL。npm `latest` 的 2.2.0 tarball 与发布流水线产物逐字节一致，GitHub 标签匹配。GitHub 回读剩 71 个 Issue、4 个 PR、6 条专项验收。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50930371548) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50933695118) · [v2.2.0](https://github.com/bubkoo/html-to-image/releases/tag/v2.2.0)
