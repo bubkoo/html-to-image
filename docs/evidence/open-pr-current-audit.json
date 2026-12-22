@@ -1121,14 +1121,15 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-22T00:28:34+00:00",
+    "checkedAt": "2026-12-22T01:00:46+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 71,
-      "openPullRequests": 4
+      "openIssues": 70,
+      "openPullRequests": 4,
+      "reviewedOpenIssueNumbers": [213, 255, 278, 287, 291, 292, 293, 294, 295, 296, 300, 306, 307, 311, 317, 320, 321, 329, 331, 338, 339, 345, 347, 348, 349, 350, 361, 368, 369, 374, 378, 379, 381, 383, 391, 403, 404, 413, 414, 418, 420, 429, 432, 438, 439, 454, 459, 463, 464, 466, 467, 470, 480, 481, 485, 486, 488, 501, 519, 520, 524, 536, 542, 555, 556, 564, 565, 569, 571, 687]
     },
     "remainingPullRequestMergePreviews": {
       "masterRevision": "d0ef31fcd04a389c17db8e80ec9b60ccfcb5233f",
@@ -1186,6 +1187,7 @@
       433,
       435,
       440,
+      448,
       450,
       455,
       457,
@@ -1260,56 +1262,82 @@
       "number": 688,
       "sha": "8b441742ea7dd2f3f38e884a99b80123360d953f"
     },
-    "publishedRelease": {
-      "version": "2.0.5",
-      "testedSha": "f381da7804736d68768a8726701b52e5280f6c6f",
-      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50894746417",
-      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50894744690",
-      "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50899002967",
-      "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5",
-      "packageTestsPassed": 1324,
-      "npmLatestAndTarballVerified": true,
-      "archiveBytes": 1021897,
-      "archiveIntegrity": "sha512-dmGY9lAZ/slaQwoJjFbbMTpxyI5dQC/GqTWtcXnlbKC6XJpv+dXu2pPmi+uKzj3Ssm9R4is8ZCUrVFa9oGXjjg==",
-      "recheckedAndClosedIssues": [
-        394,
-        417,
-        440,
-        450,
-        460,
-        528
-      ]
-    },
-    "subsequentPublishedRelease": {
-      "version": "2.1.0",
-      "testedSha": "95f2e0c1930ccb9445d80d4549fffabdcba74494",
-      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50925332192",
-      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50925332156",
-      "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50929182475",
-      "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.1.0",
-      "packageTestsPassed": 1323,
-      "sourceTestsPassed": 3583,
-      "coverageTestsPassed": 3703,
-      "npmLatestAndTarballVerified": true,
-      "archiveBytes": 1029808,
-      "archiveIntegrity": "sha512-bskYIFNIC/JYPEpNVpA9ZMQshwX+Cp8rYBNyAunhfL7A7onnKINtXRfnQcc0UfAPNWV4CBnX//OFg6oPRssc8w==",
-      "recheckedAndClosedIssues": [314, 370, 523]
-    },
-    "currentPublishedRelease": {
-      "version": "2.2.0",
-      "testedSha": "4aa1ee69ee5341479eb515c9f624661fda6edf42",
-      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50930371548",
-      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50930371550",
-      "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50933695118",
-      "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.2.0",
-      "packageTestsPassed": 1324,
-      "sourceTestsPassed": 3595,
-      "coverageTestsPassed": 3715,
-      "npmLatestAndTarballVerified": true,
-      "archiveBytes": 1035670,
-      "archiveIntegrity": "sha512-okpdHyTDRKAevdMs/2Vpf2SjfcevCwHZtYZy1TuVruxErOCdPJ/NTXASonZILogjBx5RsbdfYi1/KTO/1eln5Q==",
-      "recheckedAndClosedIssues": [375, 538]
-    },
+    "publishedReleases": [
+      {
+        "version": "2.0.5",
+        "testedSha": "f381da7804736d68768a8726701b52e5280f6c6f",
+        "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50894746417",
+        "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50894744690",
+        "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50899002967",
+        "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.0.5",
+        "packageTestsPassed": 1324,
+        "npmLatestAndTarballVerified": true,
+        "archiveBytes": 1021897,
+        "archiveIntegrity": "sha512-dmGY9lAZ/slaQwoJjFbbMTpxyI5dQC/GqTWtcXnlbKC6XJpv+dXu2pPmi+uKzj3Ssm9R4is8ZCUrVFa9oGXjjg==",
+        "recheckedAndClosedIssues": [
+          394,
+          417,
+          440,
+          450,
+          460,
+          528
+        ]
+      },
+      {
+        "version": "2.1.0",
+        "testedSha": "95f2e0c1930ccb9445d80d4549fffabdcba74494",
+        "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50925332192",
+        "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50925332156",
+        "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50929182475",
+        "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.1.0",
+        "packageTestsPassed": 1323,
+        "sourceTestsPassed": 3583,
+        "coverageTestsPassed": 3703,
+        "npmLatestAndTarballVerified": true,
+        "archiveBytes": 1029808,
+        "archiveIntegrity": "sha512-bskYIFNIC/JYPEpNVpA9ZMQshwX+Cp8rYBNyAunhfL7A7onnKINtXRfnQcc0UfAPNWV4CBnX//OFg6oPRssc8w==",
+        "recheckedAndClosedIssues": [
+          314,
+          370,
+          523
+        ]
+      },
+      {
+        "version": "2.2.0",
+        "testedSha": "4aa1ee69ee5341479eb515c9f624661fda6edf42",
+        "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50930371548",
+        "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50930371550",
+        "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50933695118",
+        "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.2.0",
+        "packageTestsPassed": 1324,
+        "sourceTestsPassed": 3595,
+        "coverageTestsPassed": 3715,
+        "npmLatestAndTarballVerified": true,
+        "archiveBytes": 1035670,
+        "archiveIntegrity": "sha512-okpdHyTDRKAevdMs/2Vpf2SjfcevCwHZtYZy1TuVruxErOCdPJ/NTXASonZILogjBx5RsbdfYi1/KTO/1eln5Q==",
+        "recheckedAndClosedIssues": [
+          375,
+          538
+        ]
+      },
+      {
+        "version": "2.2.1",
+        "testedSha": "d0ef31fcd04a389c17db8e80ec9b60ccfcb5233f",
+        "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50935966885",
+        "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50935966789",
+        "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50939457941",
+        "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.2.1",
+        "packageTestsPassed": 1324,
+        "sourceTestsPassed": 3604,
+        "coverageTestsPassed": 3724,
+        "npmLatestAndTarballVerified": true,
+        "archiveBytes": 1036298,
+        "archiveIntegrity": "sha512-EiMmQspFdmlQKcxa6kEbuTegfw1EkOpYvxadqFHTRHiEdd3n/6+MxZhdGSYLftFLOzO0BsMGWaYaTJbML5ImgA==",
+        "recheckedAndClosedIssues": [
+          448
+        ]
+      }
+    ],
     "additionalPackageChecks": {
       "version": "2.0.4",
       "engines": [
@@ -2181,7 +2209,7 @@
       "differentRasterChannels": 0
     },
     "preferredFontFormatMultipleFaces": {
-      "issue": 448,
+      "closedIssue": 448,
       "sourceCommit": "e77d94719fe97e3692219acf2c43d2045a765bf8",
       "fontSource": "https://github.com/adobe-fonts/source-han-sans/tree/2.004R/OTF/SimplifiedChinese",
       "weights": ["Normal", "Medium", "Bold"],
@@ -2197,7 +2225,8 @@
       "focusedSourceFailuresBefore": 3,
       "focusedSourceTestsPassed": 120,
       "builtPackageRegressionTestsPassed": 21,
-      "resumeWhen": "Verify that the next release embeds all three subsets. The original application is needed for its reported end-to-end timing."
+      "publishedVerification": {"version": "2.2.1", "checksPassed": 6, "closedAt": "2026-12-22T01:00:45Z"},
+      "originalTimingReplayRequires": "The original report page and fonts as served in the application."
     },
     "legacyIpadCanvasAreaDownload": {
       "issue": 287,
@@ -2275,7 +2304,7 @@
       "sourceLessPackageCases": 18,
       "documentUrlFetchesBeforeAfter": [18, 0],
       "srcsetAndHttp404PackageControlsPassed": 12,
-      "resumeWhen": "Replay the next npm release with missing and empty img sources, clone callback source removal, srcset-only images, and a genuine 404."
+      "publishedVerification": {"version": "2.2.1", "checksPassed": 30, "documentUrlFetches": 0}
     },
     "clipPathWithUnreadableStylesheet": {
       "issue": 486,

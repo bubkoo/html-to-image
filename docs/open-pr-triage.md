@@ -11,6 +11,14 @@
 | [#473](https://github.com/bubkoo/html-to-image/pull/473) | 10 | 复杂页面的区域导出与整图内存开销。需目标页面、设备、尺寸和峰值内存预算。 |
 | [#451](https://github.com/bubkoo/html-to-image/pull/451) | 1 | 视频分数缩小及海报状态。需同一暂停帧的原生截图或能区分海报可见状态的信号。 |
 
+## 2026-12-22 V2.2.1 发布与验收
+
+`master` 的 `d0ef31f` 通过常规 CI 和 CodeQL。npm `latest` 的 2.2.1 tarball 与发布流水线产物逐字节一致，GitHub 标签匹配。GitHub 回读剩 70 个 Issue、4 个 PR、6 条专项验收。开放事项的复验记录及恢复条件见本台账和 [V2 跟踪表](v2-issue-pr-tracker.md)。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50935966885) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50939457941) · [v2.2.1](https://github.com/bubkoo/html-to-image/releases/tag/v2.2.1)
+
+[#448](https://github.com/bubkoo/html-to-image/issues/448) 已关闭。2.1.0 的 `preferredFontFormat` 筛选会漏掉第二个匹配字重。正式包 2.2.1 的三引擎 ESM／UMD 均嵌入原帖三款思源黑体，修复在 `e77d947`。用测试字符的 WOFF2 子集，嵌入 CSS 从约 66.6 MB 降至 20.5 KB，Canvas 与原生截图逐通道一致。复用 `fontEmbedCSS` 生成 JPEG 时字体请求数为零。原应用的完整耗时仍需原页面测量。[原版字体](https://github.com/adobe-fonts/source-han-sans/tree/2.004R/OTF/SimplifiedChinese)
+
+2.2.1 的空图片修复覆盖了 #255 评论中另一个可复现情形。18 项缺失、空 `src` 或回调移除 `src` 的对照均保留图片框，页面地址请求从 18 次降至 0。12 项 `srcset` 和实际 404 对照通过。[修复提交](https://github.com/bubkoo/html-to-image/commit/545c491ba4bb0e4bc7d578dc3cff30127290c4f2)
+
 ## 2026-12-22 V2.2.0 发布与验收
 
 `master` 的 `4aa1ee6` 通过常规 CI 和 CodeQL。npm `latest` 的 2.2.0 tarball 与发布流水线产物逐字节一致，GitHub 标签匹配。GitHub 回读剩 71 个 Issue、4 个 PR、6 条专项验收。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50930371548) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50933695118) · [v2.2.0](https://github.com/bubkoo/html-to-image/releases/tag/v2.2.0)
@@ -66,8 +74,6 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#355](https://github.com/bubkoo/html-to-image/issues/355) 已关闭，README 的下载进度示例已合入 `master`。2.0.5 ESM／UMD 在三引擎通过 18 项真实 HTTP 分段对照。有可用长度时报告 6,210／12,420 和 12,420／12,420 字节。分块传输与 gzip 响应显示已收字节数，三种输出均与原图逐通道一致。[示例](https://github.com/bubkoo/html-to-image/blob/master/README.md#show-image-download-progress-during-export)
 
-[#448](https://github.com/bubkoo/html-to-image/issues/448) 已用原帖的三款思源黑体复验。原 OTF CSS 的嵌入内容约 66.6 MB。换成同字形的 WOFF2 子集后，2.1.0 的 `preferredFontFormat` 会因共享正则的位置漏掉 Medium。修复 `e77d947` 后，三引擎 ESM／UMD 均嵌入三款字重，约 20.5 KB，Canvas 与原生截图逐通道一致。复用 `fontEmbedCSS` 生成 JPEG 时未重新请求字体。尺寸和字形证据来自这份测试文本，原应用的导出耗时仍需原页面复测。待正式包复验。[原版字体](https://github.com/adobe-fonts/source-han-sans/tree/2.004R/OTF/SimplifiedChinese)
-
 [#287](https://github.com/bubkoo/html-to-image/issues/287) 的原应用现网仍以 1080×1080 和 `pixelRatio: 4` 请求 4320×4320。桌面 WebKit 点击原按钮能下载有效 PNG。在同一应用模拟旧 iOS 的 16,777,216 像素限制后，按钮下载 0 B 文件。只改比例为 2 后，恢复 2160×2160 PNG。README 已补充尺寸配置。待在 iPadOS 15.5 设备复测原按钮和比例对照。[原应用](https://clydedz.github.io/tweet-to-image/) · [WebKit 上限](https://bugs.webkit.org/show_bug.cgi?id=271002)
 
 [#383](https://github.com/bubkoo/html-to-image/issues/383) 按原帖的 818×446 CSS 尺寸和 1636×892 Canvas 尺寸运行 G2Plot。数据绘制前，两代包均输出无柱状图的空白图。绘制后，1.11.11 的 WebKit 导出有色像素为 0，2.1.0 的两种格式恢复 508,740 个有色像素，与源 Canvas 逐通道一致。Chromium 的两代包均能导出已绘制的柱形。原 Chromium 故障待用原图表配置和导出时的画布状态复验。
@@ -75,8 +81,6 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 [#374](https://github.com/bubkoo/html-to-image/issues/374) 用表格的真实 HTTP 资源挂起做对照。1.11.11 在三引擎到 650 ms 仍等待。2.1.0 ESM／UMD 在 `timeout: 200` 下于 203–209 ms 拒绝并终止该请求，随后正常导出 72×32 表格。原 300 表循环仍需完整 Promise 收尾代码及挂起时的请求或渲染阶段记录。
 
 [#255](https://github.com/bubkoo/html-to-image/issues/255) 已找回原 StackBlitz 的 Angular 模块和模板，用声明的 Angular／Material 13.2.1 重建应用。原 Export 按钮在三引擎的 400 和 150 个复选框对照中均下载 654×400 PNG，1.9.0 和 2.2.0 正式包共通过 12 项。原 Windows Firefox 97.0.1 的失败仍需在该版本复验。[原项目](https://stackblitz.com/edit/angular-ivy-bq1svc)
-
-针对 #255 评论中另一个空图片用例，2.2.0 会把缺失或空的 `src` 解析成页面地址并当作图片加载。修复 `545c491` 保留图片的布局和样式，三引擎 ESM／UMD 的 18 项空来源对照都能导出且没有页面地址请求。12 项 `srcset` 及真实 404 对照继续通过。此修复待正式包复验。
 
 [#486](https://github.com/bubkoo/html-to-image/issues/486) 在两个真实 HTTP 源之间复验了跨域样式和多边形裁切。2.1.0 三引擎均保留页面已应用的裁切。用 `stylesheetFilter` 省略不可读取的样式表后，六个构建包对照均消除字体发现阶段的资源警告。Chromium 与 Firefox 逐通道一致，WebKit 仍有 160 个边缘通道差。原 Google Maps 部分需地图渲染方式和失败图片响应。
 
