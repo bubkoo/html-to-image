@@ -1,5 +1,18 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 V2.2.5 原帖继续复验
+
+[#432](https://github.com/bubkoo/html-to-image/issues/432) 已关闭。使用 Debian 12 Linux x86-64 容器、X11／Xvfb 和 Mozilla Firefox 117.0，重放原 StackBlitz 的模板、Ionic 5.0.5 与下载函数。在新会话中实际点击两次下载按钮。1.11.11 和 2.2.4 的首张在上沿采样区均为 0 个黑色虚线像素，第二张恢复至 807 个。2.2.5 的 ESM 与 UMD 首张均为 807 个，上沿与原生截图逐通道一致。两次下载的整个边框一致，与原生截图均差 6 个通道，等于旧版正常第二张的差异。四组均下载了两张 485×389 PNG。[原预览](https://stackblitz.com/edit/html-to-image-shadow-3goghm) · [Firefox 117 官方归档](https://archive.mozilla.org/pub/firefox/releases/117.0/linux-x86_64/en-US/)
+
+GitHub 回读剩 69 个开放 Issue、4 个 PR 和 6 条专项验收。#432 评论中的 Safari 用例需原页面、浏览器版本及首次和第二次导出结果。
+
+用 npm 2.2.5 的 ESM 与 UMD 在 macOS 的 Chromium 156、Firefox 157、WebKit 27.2 复验，并用 Mozilla 正式版 Firefox 146.0.1 复核 SVG 用例。
+
+- #378 的 18 组结果与 2.2.2 一致。Firefox DPR2 的三个原例默认输出高度为 268、336、336px，各少 2px，字形蒙版分别差 9,598、9,598、9,524 个像素。显式保留分数偏移并按物理像素边界裁切后，三个字形蒙版均归零，第三例另有 21 个像素色值不同。继续推进默认行为前，需确定裁切边界，并补变换与不同倍率的对照。[原报告](https://github.com/bubkoo/html-to-image/issues/378)
+- #439 的原脚本在两套字体加载中立即导出，三引擎输出尺寸为 732×130 或 734×194。等待字体就绪并按物理像素边界裁切后，六组均输出 550×130，两行字形蒙版与页面一致。单独关闭 `ss01`、`YTFI` 时对应行均发生变化。需确定首次捕获的默认时机及宽度取样规则。[原报告](https://github.com/bubkoo/html-to-image/issues/439)
+- #524 的精简示例在当前三个引擎和 Firefox 146.0.1 均绘出绿色矩形。Firefox 146.0.1 的 DPR1、DPR2 分别得到 20,000、80,000 个绿色像素，导出多一行纯白，重叠区域零通道差。1.11.11、1.11.13 与 2.2.5 的表现一致。继续复验需原故障页面的 DOM、CSS、浏览器及导出参数。[原报告](https://github.com/bubkoo/html-to-image/issues/524)
+- #571 在报告者同版 Firefox 146.0.1 中以原帖 CSS 测试三组 DPR1 尺寸和一组 DPR2 尺寸，2.2.5 两种构建及两个旧版的 PNG 均与各自原生截图逐字节一致。以原帖截图标注的尺寸做独立对照也保留了重复条纹，WebKit 27.2 的 2.2.5 对照归零。继续复验需原 Vite／React／Linaria 构建、完整布局及导出参数。[原报告](https://github.com/bubkoo/html-to-image/issues/571)
+
 ## 2026-12-22 V2.2.5 发布与验收
 
 npm `latest` 已更新为 2.2.5，tarball 与发布验收产物逐字节一致，GitHub 标签指向 `3770f6e`。同提交的第二轮 CI 与 CodeQL 通过，远端构建包 1,324 项通过。首轮在 Firefox 外边距 iframe 回收断言处失败，保存日志后结束该轮并重跑原提交。[主分支 CI](https://github.com/bubkoo/html-to-image/actions/runs/51035822529/attempts/2) · [首轮日志](https://github.com/bubkoo/html-to-image/actions/runs/51035822529/attempts/1) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51035822627) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51043714602) · [v2.2.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.2.5)
@@ -30,7 +43,7 @@ Firefox 默认设置的克隆阶段最长回调间隔为 18 ms，资源阶段为
 
 [#432](https://github.com/bubkoo/html-to-image/issues/432) 用原 StackBlitz 的模板、Ionic 5.0.5 和下载处理函数，在 macOS Firefox 117.0 的新会话复现首次空白。2.2.4 ESM／UMD 第一次导出在上沿抽样区有 0 个黑色虚线像素，第二次恢复 807 个。单独解码背景图和在捕获前等待两帧的试验均复现首次空白。显式设置 `stabilizationAttempts: 2` 复用同一份快照，首次即可绘出 807 个像素。
 
-候选在 Firefox 117 捕获到内嵌 SVG 背景时默认绘制两次。原按钮的首次 485×389 PNG 已复验，整个边框与原生截图的差异由 8,127 降至 217 个通道，上沿差异归零。217 与 2.2.4 第二次导出的结果相同。当前 Chromium、Firefox 和 WebKit 均通过首次与第二次边框对照。待在原帖的 Linux Firefox 117 复验，并跟踪评论中的 Safari 用例。
+候选在 Firefox 117 捕获到内嵌 SVG 背景时默认绘制两次。macOS 原按钮的首次 485×389 PNG 已复验，整个边框与原生截图的差异由 8,127 降至 217 个通道，上沿差异归零。217 与 2.2.4 第二次导出的结果相同。当前 Chromium、Firefox 和 WebKit 均通过首次与第二次边框对照。Linux 的正式包验收见本轮[原帖复验](#2026-12-22-v225-原帖继续复验)。
 
 [#317](https://github.com/bubkoo/html-to-image/issues/317) 用原帖的文字渐变声明和 480×80 夹具复验。WebKit 将复制后的默认透明 `stroke-color` 当作显式描边，改变了渐变的字形蒙版。保留默认值后，WebKit 两种构建的 Canvas 差异从 7,638 个通道归零。显式描边和透明描边继续按作者样式绘制。Chromium 逐通道一致，Firefox 157 的独立 SVG 图像仍为零彩色像素。待可在 Firefox 的 SVG 图像中绘制原 CSS 或验证等价的字形合成。
 

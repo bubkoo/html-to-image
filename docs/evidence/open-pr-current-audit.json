@@ -1121,6 +1121,56 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "originalFixtureRechecks": {
+      "version": "2.2.5",
+      "testedSha": "3770f6e3dd8a40bc60c0ff112e5ff8cbabfe6dcd",
+      "formats": ["ESM", "UMD"],
+      "desktopEngineVersions": { "chromium": "156.0.8078.4", "firefox": "157.0", "webkit": "27.2" },
+      "cases": [
+        {
+          "issue": 378,
+          "state": "open",
+          "originalFixtureCases": 18,
+          "firefoxDPR": 2,
+          "defaultHeights": [268, 336, 336],
+          "physicalCropHeights": [270, 338, 338],
+          "defaultGlyphMaskDifferences": [9598, 9598, 9524],
+          "physicalCropGlyphMaskDifferences": [0, 0, 0],
+          "physicalCropOtherPixelDifferences": [0, 0, 21],
+          "resumeWhen": "Decide the default pixel crop boundary and verify it with transforms and additional DPRs."
+        },
+        {
+          "issue": 439,
+          "state": "open",
+          "originalFixtureCases": 24,
+          "earlyCaptureSizes": [[732, 130], [734, 194]],
+          "fontsReadyDefaultSize": [549, 130],
+          "fontsReadyExplicitCropSize": [550, 130],
+          "fontsReadyExplicitCropGlyphMaskDifferences": [0, 0],
+          "fontFeatureControls": ["ss01", "YTFI"],
+          "resumeWhen": "Decide the default startup capture timing and physical width rounding."
+        },
+        {
+          "issue": 524,
+          "state": "open",
+          "olderVersionControls": ["1.11.11", "1.11.13"],
+          "firefoxExactVersion": "146.0.1",
+          "greenPixelsAtDPR1AndDPR2": [20000, 80000],
+          "firefoxExactVersionOverlapChannelDifferences": [0, 0],
+          "resumeWhen": "Obtain the failing DOM, CSS, browser and capture options from the report."
+        },
+        {
+          "issue": 571,
+          "state": "open",
+          "firefoxExactVersion": "146.0.1",
+          "firefoxExactVersionPNGMatchesNative": true,
+          "firefoxExactVersionDPR1Sizes": [[240, 120], [859, 795], [1323, 794]],
+          "firefoxExactVersionDPR2Size": [240, 120],
+          "webkit225FixtureDifferences": [0, 0, 0, 0],
+          "resumeWhen": "Obtain the original Vite, React and Linaria build, page layout and export options."
+        }
+      ]
+    },
     "followUpRelease": {
       "version": "2.2.5",
       "testedSha": "3770f6e3dd8a40bc60c0ff112e5ff8cbabfe6dcd",
@@ -1189,7 +1239,9 @@
     },
     "firefoxFirstSVGBackground": {
       "issue": 432,
-      "state": "open",
+      "state": "closed",
+      "stateReason": "completed",
+      "closedAt": "2026-12-22T11:38:05Z",
       "originalApplication": "https://stackblitz.com/edit/html-to-image-shadow-3goghm",
       "environment": "Mozilla Firefox 117.0 on macOS in fresh WebDriver sessions, Ionic 5.0.5",
       "baselineVersion": "2.2.4",
@@ -1198,7 +1250,30 @@
       "firstUpperBorderBlackPixels": { "2.2.4": 0, "candidate": 807, "native": 807 },
       "entireOutlineChannelsDifferent": { "first2.2.4": 8127, "second2.2.4": 217, "firstCandidate": 217, "secondCandidate": 217 },
       "explicitStabilizationAttempts": 2,
-      "resumeWhen": "Replay the original button on Firefox 117 under Linux. For Safari, obtain the reported page, engine version and first-versus-second export."
+      "linuxReplay": {
+        "officialVersion": "2.2.5",
+        "archiveSHA256": "ac53501699e0cb265f38e14172c3553adb90cb869296ddc69dc69f976a88f41a",
+        "browser": "Mozilla Firefox 117.0 linux-x86_64",
+        "browserArchive": "https://archive.mozilla.org/pub/firefox/releases/117.0/linux-x86_64/en-US/firefox-117.0.tar.bz2",
+        "browserArchiveSHA512": "737bb26a12ab8cda7ba56b30a75d77f4c7e228f958ba4970704cfbb01621e185723a32ab038424b7893926de8d77b1b247ce7a6f02cdc1fd87ff846080e2849e",
+        "testedEnvironment": "Debian 12 linux/amd64 with X11 via Xvfb, Docker Desktop on macOS arm64",
+        "geckodriver": "0.37.1",
+        "freshBrowserSessions": 4,
+        "completeBrowserDownloads": 8,
+        "pngSize": [485, 389],
+        "upperBorderBlackPixels": {
+          "native": 807,
+          "1.11.11-umd": [0, 807],
+          "2.2.4-umd": [0, 807],
+          "2.2.5-esm": [807, 807],
+          "2.2.5-umd": [807, 807]
+        },
+        "upperBorderFirstVsNativeDifferentChannels225": 0,
+        "outlineFirstVsSecondDifferentChannels225": 0,
+        "outlineFirstVsNativeDifferentChannels": { "2.2.4": 8127, "2.2.5": 6 },
+        "baselineSecondOutlineVsNativeDifferentChannels": 6
+      },
+      "safariFollowUp": "Obtain the reported Safari page, engine version and first-versus-second export."
     },
     "clippedTextStroke": {
       "issue": 317,
@@ -1505,15 +1580,15 @@
         "resumeWhen": "Define an explicit capture-readiness contract for the immediate call and verify pending and completed font loads against the original startup."
       }
     },
-    "checkedAt": "2026-12-22T01:00:46+00:00",
+    "checkedAt": "2026-12-22T11:42:15Z",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 70,
+      "openIssues": 69,
       "openPullRequests": 4,
-      "reviewedOpenIssueNumbers": [213, 255, 278, 287, 291, 292, 293, 294, 295, 296, 300, 306, 307, 311, 317, 320, 321, 329, 331, 338, 339, 345, 347, 348, 349, 350, 361, 368, 369, 374, 378, 379, 381, 383, 391, 403, 404, 413, 414, 418, 420, 429, 432, 438, 439, 454, 459, 463, 464, 466, 467, 470, 480, 481, 485, 486, 488, 501, 519, 520, 524, 536, 542, 555, 556, 564, 565, 569, 571, 687]
+      "reviewedOpenIssueNumbers": [213, 255, 278, 287, 291, 292, 293, 294, 295, 296, 300, 306, 307, 311, 317, 320, 321, 329, 331, 338, 339, 345, 347, 348, 349, 350, 361, 368, 369, 374, 378, 379, 381, 383, 391, 403, 404, 413, 414, 418, 420, 429, 438, 439, 454, 459, 463, 464, 466, 467, 470, 480, 481, 485, 486, 488, 501, 519, 520, 524, 536, 542, 555, 556, 564, 565, 569, 571, 687]
     },
     "remainingPullRequestMergePreviews": {
       "masterRevision": "d0ef31fcd04a389c17db8e80ec9b60ccfcb5233f",
