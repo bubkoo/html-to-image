@@ -1121,6 +1121,72 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "followUpRelease": {
+      "version": "2.2.5",
+      "testedSha": "3770f6e3dd8a40bc60c0ff112e5ff8cbabfe6dcd",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/51035822529/attempts/2",
+      "firstAttempt": {
+        "ci": "https://github.com/bubkoo/html-to-image/actions/runs/51035822529/attempts/1",
+        "sourceFailure": "Firefox root-margin-lifetime: native iframe collected, captured iframe still alive",
+        "conclusion": "cancelled after saving failed source logs"
+      },
+      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/51035822627",
+      "releaseWorkflow": "https://github.com/bubkoo/html-to-image/actions/runs/51043714602",
+      "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.2.5",
+      "packageTestsPassed": 1324,
+      "archiveBytes": 1050104,
+      "archiveSHA256": "ac53501699e0cb265f38e14172c3553adb90cb869296ddc69dc69f976a88f41a",
+      "archiveIntegrity": "sha512-Mp5etjE3EV3amy4MuvHW93qwcjt4zWyvwnBII+Fm3/tC7HwjlJeiL1OW9pT2kxj7ah/muqDmg58+oishzW8fmw==",
+      "npmLatestAndTarballVerified": true,
+      "formalPackageReplays": [317, 429, 432, 470, 480, 481],
+      "issuesAdvancedInThisBatch": [317, 329, 338, 429, 432, 470, 480, 481, 536],
+      "openIssues": 70,
+      "openPullRequests": 4,
+      "remainingAcceptanceGates": 6,
+      "openIssueSetMatchesBaseline": true
+    },
+    "unchangedImageRequestURL": {
+      "issue": 480,
+      "state": "open",
+      "baselineVersion": "2.2.4",
+      "fixture": "HTTP endpoint that rejects changes to the image query string",
+      "engineAndFormatCombinations": 6,
+      "cacheBustHttp403Diagnostics": 6,
+      "revalidatedJpegsMatchingBaseline": 6,
+      "outputSize": [140, 70],
+      "resumeWhen": "Obtain the original image URLs and responses to establish the reported cause."
+    },
+    "rechartsSVGCompatibility": {
+      "issues": [329, 338],
+      "state": "open",
+      "baselineVersion": "2.2.4",
+      "chartFixture": "https://tq79dv.csb.app/",
+      "renderer": "librsvg 2.63.4",
+      "size": [1264, 300],
+      "htmlSnapshotNonTransparentPixels": 0,
+      "barCenterColorsMatched": { "standaloneWithoutComputedStyles": 0, "standaloneWithComputedStyles": 14, "total": 14 },
+      "nodeInvokedRasterMatches": true,
+      "resumeWhen": "For #329, obtain the original chart and legend for Figma and Illustrator import. For #338, choose the required HTML layout backend and CSS scope."
+    },
+    "heavyDOMResponsiveness": {
+      "issue": 536,
+      "state": "open",
+      "fixtureElements": 2073,
+      "format": "UMD JPEG, pixelRatio 1, quality 0.9",
+      "browser": "Firefox 157 on macOS",
+      "sampleCount": 3,
+      "medianLongestCallbackGapMs": {
+        "1.11.11": 806,
+        "2.2.4-default": 315,
+        "2.2.4-slice-4-ms": 309,
+        "2.2.4-slice-off": 938
+      },
+      "medianDefaultCloneGapMs": 18,
+      "medianDefaultResourceGapMs": 240,
+      "defaultJpegMedianMs": 977,
+      "identicalJpegAcrossSliceOptions": true,
+      "resumeWhen": "Obtain the original Angular capture node, resources and stage timings from the reported Windows Firefox environment."
+    },
     "firefoxFirstSVGBackground": {
       "issue": 432,
       "state": "open",

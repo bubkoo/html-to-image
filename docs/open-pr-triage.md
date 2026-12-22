@@ -1,5 +1,31 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 V2.2.5 发布与验收
+
+npm `latest` 已更新为 2.2.5，tarball 与发布验收产物逐字节一致，GitHub 标签指向 `3770f6e`。同提交的第二轮 CI 与 CodeQL 通过，远端构建包 1,324 项通过。首轮在 Firefox 外边距 iframe 回收断言处失败，保存日志后结束该轮并重跑原提交。[主分支 CI](https://github.com/bubkoo/html-to-image/actions/runs/51035822529/attempts/2) · [首轮日志](https://github.com/bubkoo/html-to-image/actions/runs/51035822529/attempts/1) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51035822627) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51043714602) · [v2.2.5](https://github.com/bubkoo/html-to-image/releases/tag/v2.2.5)
+
+正式 ESM／UMD 的 #481、#432、#317 复跑结果与候选一致。#470 的插槽与进度条、#429 的字体复用和 #480 的 URL 保留用法也由正式包复验。回读开放 Issue 仍为本轮基线的 70 项，另有 4 个开放 PR 和 6 条专项验收。各条目的原应用、浏览器或原生绘制复验条件见下文及结构化台账。[待办索引](evidence/open-pr-current-audit.json)
+
+## 2026-12-22 图片 URL 与缓存刷新
+
+[#480](https://github.com/bubkoo/html-to-image/issues/480) 的原调用启用了 `cacheBust`。用要求查询字符串保持原样的测试服务复验，页面图片可见，加入缓存刷新参数的导出请求返回 HTTP 403。2.2.4 的三引擎 ESM／UMD 均在资源诊断中带上原 URL 与 403 状态。
+
+需要重验证这类 URL 时，可关闭 `cacheBust` 并传入 `fetchRequestInit: { cache: 'no-cache' }`。沿用原帖的 1.4 倍缩放和 JPEG 调用，六组均导出 140×70 JPEG，与同一 URL 的基准图逐字节一致。下载名可使用 `.jpg`。待取得原请求 URL 和实际失败响应，以确认报告中的图片是否遇到同一限制。
+
+## 2026-12-22 Recharts 矢量导出与 Node.js
+
+[#329](https://github.com/bubkoo/html-to-image/issues/329) 用可运行的 Recharts 对照页复验。2.2.4 的 SVG 快照包含 `foreignObject`，librsvg 渲染结果为全透明。单独复制图表 SVG 后，14 根柱子的中心色仍因缺少页面 CSS 而不同。将实际填色、描边和字体样式写入 SVG 后，librsvg 绘出的 14 根柱子中心色均与页面一致。待用原报告的 SVG 和图例在 Figma、Illustrator 复验。[Recharts 对照页](https://tq79dv.csb.app/)
+
+需要矢量图表时，可复制 Recharts 的 `svg.recharts-surface`，在副本上保留实际宽高，并将源 SVG 节点的计算样式写入对应副本。HTML 图例可留在整图 PNG 中，或由应用使用相同的数据绘制独立 SVG 图例。
+
+[#338](https://github.com/bubkoo/html-to-image/issues/338) 已验证 Node.js 可调用 `rsvg-convert` 将上述纯 SVG 转成 PNG。V2 的 HTML 捕获入口仍依赖浏览器布局、CSSOM 和 Canvas。从 HTML 开始的纯 Node.js 路径需要可接受的排版后端及要保真的 CSS 范围。
+
+## 2026-12-22 Firefox 大 DOM 停顿复验
+
+[#536](https://github.com/bubkoo/html-to-image/issues/536) 的原 Angular 节点未随报告提供。用 2,073 节点的报表夹具沿用原帖 JPEG 参数，逐引擎预热后交错测试三次。Firefox 157 的主线程回调最长间隔中位数，1.11.11 为 806 ms，2.2.4 默认设置为 315 ms，2.2.4 关闭克隆分片后为 938 ms。三种 2.2.4 分片设置生成的 JPEG 在各引擎内逐字节一致。
+
+Firefox 默认设置的克隆阶段最长回调间隔为 18 ms，资源阶段为 240 ms，三次总耗时中位数为 977 ms。单独取样观察到 SVG 引用检查耗时 89 ms，图片资源处理耗时 55 ms。继续减小克隆分片至 4 ms 时，克隆间隔中位数为 13 ms，全程最长间隔仍为 309 ms。待在原 Windows Firefox 环境对照 Angular 节点、实际资源与阶段耗时。[克隆分片选项](../README.md#clonetimeslicems)
+
 ## 2026-12-22 首次背景绘制、文字渐变与字体复用
 
 [#432](https://github.com/bubkoo/html-to-image/issues/432) 用原 StackBlitz 的模板、Ionic 5.0.5 和下载处理函数，在 macOS Firefox 117.0 的新会话复现首次空白。2.2.4 ESM／UMD 第一次导出在上沿抽样区有 0 个黑色虚线像素，第二次恢复 807 个。单独解码背景图和在捕获前等待两帧的试验均复现首次空白。显式设置 `stabilizationAttempts: 2` 复用同一份快照，首次即可绘出 807 个像素。
