@@ -2288,6 +2288,17 @@
       "finalJpegByteEqualInAllChecks": true,
       "resumeWhen": "Obtain the Windows editor slide, browser configuration, and a performance trace from its thumbnail update."
     },
+    "crossOriginSvgImageReference": {
+      "issue": 418,
+      "publishedVersion": "2.2.0",
+      "referenceAttribute": "xlink:href",
+      "httpOrigins": 2,
+      "browserAndPackageCombinations": 6,
+      "cases": ["cors-allowed", "cors-denied", "filter", "image-placeholder"],
+      "checksPassed": 24,
+      "deniedResourceDiagnostic": "network",
+      "resumeWhen": "Provide the original user/gallery response and caller origin to reproduce its permissions and fallback."
+    },
     "fractionalNestedBlockMargin": {
       "closedIssue": 538,
       "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",

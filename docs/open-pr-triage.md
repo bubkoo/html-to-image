@@ -71,6 +71,8 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#403](https://github.com/bubkoo/html-to-image/issues/403) 的缩略图代码连续调用三次 `toJpeg`。2.2.0 的静态幻灯片对照中，单次 `stabilizationAttempts: 3` 将捕获的节点处理由 1,092 次降至 364 次，应用图片请求由三次降至一次。三引擎两种包格式的最终 JPEG 字节一致。Windows 的实际编辑器卡顿仍需原页面和性能记录。
 
+[#418](https://github.com/bubkoo/html-to-image/issues/418) 用真实跨域 HTTP 响应复验 `<image xlink:href>`。2.2.0 的三引擎 ESM／UMD 共通过 24 项。允许跨域时绘出源图。资源服务器拒绝跨域时，导出错误带上资源地址和失败原因，`filter` 与 `imagePlaceholder` 均能继续导出。原 `user/gallery/` 路径仍需实际响应来验证其权限和回退。
+
 | 开放事项 | 恢复条件 |
 | --- | --- |
 | [#338](https://github.com/bubkoo/html-to-image/issues/338) | 当前输出依赖浏览器 DOM 布局、SVG 图像解码和 Canvas。若必须在纯 Node.js 中运行，需确定可接受的排版后端及需要保真的 CSS 子集。 |
@@ -82,6 +84,13 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 | [#414](https://github.com/bubkoo/html-to-image/issues/414) | 原调用用 `pixelRatio: 5`。需原图和容器尺寸、设备型号及 Safari 版本，对照实际位图面积、数据图像解码和最终原生画面。 |
 | [#464](https://github.com/bubkoo/html-to-image/issues/464)、[#467](https://github.com/bubkoo/html-to-image/issues/467) | 需要原 `mainDiv` 或页面中失败的图片响应，或用 2.1.0 读出的 `error.diagnostic` 资源地址和原因，才能区分请求失败及解码失败。 |
 | [#311](https://github.com/bubkoo/html-to-image/issues/311) | 需要 Obsidian／Electron 应用的捕获盒尺寸、字体 URL 协议和具体失败状态，区分字体请求失败与空 Canvas 输出。 |
+| [#485](https://github.com/bubkoo/html-to-image/issues/485) | 2.0.5 在桌面 WebKit 用 Blob URL 导出 HTML 图片、SVG `href` 和 `xlink:href` 均保留预期像素。需要原 Safari 17 的失败资源和可重放页面。 |
+| [#420](https://github.com/bubkoo/html-to-image/issues/420) | 当前示例部署仍可访问，报告引用的旧导出源码返回 404。原始 iOS 16 环境需记录连续三次导出的资源就绪和各次 PNG 的背景像素。 |
+| [#368](https://github.com/bubkoo/html-to-image/issues/368) | 原 Restocks 图片返回 HTTP 530，帖子中的 StockX 图片返回 200 和 JPEG。需恢复原图片响应，再从原页面来源核对 MIME、CORS 和解码。 |
+| [#293](https://github.com/bubkoo/html-to-image/issues/293) | 报告使用单独发布的 `html-to-image-clone`。需要以 `html-to-image` 重放同一 DOM、宽高和 macOS 浏览器设置。[npm 包记录](https://www.npmjs.com/package/html-to-image-clone) |
+| [#454](https://github.com/bubkoo/html-to-image/issues/454)、[#379](https://github.com/bubkoo/html-to-image/issues/379) | 需要原节点的文字阴影和盒阴影规则及对应 iOS 原生截图。#379 的原站目前返回 429。 |
+| [#413](https://github.com/bubkoo/html-to-image/issues/413)、[#349](https://github.com/bubkoo/html-to-image/issues/349) | 需要原地图渲染器、容器尺寸、缩放和图层配置。#413 另需首次和第二次点击时的实际瓦片及覆盖层状态。 |
+| [#466](https://github.com/bubkoo/html-to-image/issues/466)、[#438](https://github.com/bubkoo/html-to-image/issues/438)、[#278](https://github.com/bubkoo/html-to-image/issues/278) | 需要调用页面的来源、失败时实际请求地址和响应头。用正式包的资源诊断区分服务器权限与返回数据格式。 |
 
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
 

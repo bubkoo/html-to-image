@@ -732,7 +732,7 @@ CSP 禁止 Blob 时仅证明保留原有导出并给诊断，完整样式保真�
 | 对应讨论 | 当前边界 |
 | --- | --- |
 | [Issue #556](https://github.com/bubkoo/html-to-image/issues/556) / [Issue #569](https://github.com/bubkoo/html-to-image/issues/569) | iOS 下载/分享空白与笼统的 Safari 失效报告缺少同场景验证；本机 Safari 大图修复不能外推。 |
-| [Issue #542](https://github.com/bubkoo/html-to-image/issues/542) / [Issue #536](https://github.com/bubkoo/html-to-image/issues/536) | [PR #607](https://github.com/bubkoo/html-to-image/pull/607)、[PR #609](https://github.com/bubkoo/html-to-image/pull/609) 与 [PR #610](https://github.com/bubkoo/html-to-image/pull/610) 已合入 `master`：去掉继承变量的重复序列化，按单次捕获缓存同级子节点重复读取的父变量值；20 个子节点的父值读取从 21 次降到每次不超过 2 次。三引擎复现 Promise 微任务克隆使主线程连续停顿，默认按 16 ms 时间片让出；本机 2000 节点合成场景的最长停顿约从 0.8–1.0 秒降到 0.19–0.24 秒。[SVG 编码基准](v2-performance.md#svg-url-编码边界)测得同场景产生约 12–14 MB XML；改用 Base64 只缩短 data URL 约 3–4%，不足以作为冻结问题的根因修复。资源与 SVG 序列化仍有长任务；实际大 DOM 冻结缺少同场景复现，仍不能宣称解决，npm 尚未发布。 |
+| [Issue #542](https://github.com/bubkoo/html-to-image/issues/542) / [Issue #536](https://github.com/bubkoo/html-to-image/issues/536) | [PR #607](https://github.com/bubkoo/html-to-image/pull/607)、[PR #609](https://github.com/bubkoo/html-to-image/pull/609) 与 [PR #610](https://github.com/bubkoo/html-to-image/pull/610) 已合入 `master`：去掉继承变量的重复序列化，按单次捕获缓存同级子节点重复读取的父变量值；20 个子节点的父值读取从 21 次降到每次不超过 2 次。三引擎复现 Promise 微任务克隆使主线程连续停顿，默认按 16 ms 时间片让出；本机 2000 节点合成场景的最长停顿约从 0.8–1.0 秒降到 0.19–0.24 秒。[SVG 编码基准](v2-performance.md#svg-url-编码边界)测得同场景产生约 12–14 MB XML；改用 Base64 只缩短 data URL 约 3–4%，不足以作为冻结问题的根因修复。默认时间片已随 V2 发布。资源与 SVG 序列化仍有长任务，需原大型页面和浏览器性能记录确认剩余停顿。 |
 
 ## 回复前的证据闸门
 
