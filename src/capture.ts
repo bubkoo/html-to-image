@@ -1,4 +1,4 @@
-import { readDOMProperty } from './dom.js'
+import { readDOMMethod, readDOMProperty } from './dom.js'
 import type { Capture, CaptureNode, Options } from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
 import { applyStyle } from './apply-style.js'
@@ -6,6 +6,10 @@ import {
   prepareDocumentViewport,
   wrapDocumentViewport,
 } from './document-viewport.js'
+import {
+  paintBodyCanvasBackground,
+  prepareBodyCanvasBackground,
+} from './body-canvas-background.js'
 import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import type { CaptureTask } from './task.js'
@@ -96,6 +100,10 @@ export async function createCapture(
         options.onClone ||
         options.onCloneNode ||
         plugins.some(({ transformClone }) => transformClone)
+      const bodyBackground =
+        html && !hasCloneCallbacks
+          ? prepareBodyCanvasBackground(source, options, width, height)
+          : undefined
       const chromiumThumb =
         html &&
         !viewport &&
@@ -185,6 +193,9 @@ export async function createCapture(
       task.stage('resources')
       await ensureSVGSymbols(node as HTMLElement, root, options)
       task.clearInheritedStyles()
+      const bodyHasStylesheet =
+        bodyBackground &&
+        readDOMMethod(root, 'querySelector')('style, link[rel~=stylesheet]')
       await embedWebFonts(root, options, node)
       task.cssAnimations.prepareSources(root, (copy) =>
         task.getCloneSource(copy),
@@ -209,13 +220,15 @@ export async function createCapture(
       firefoxVideo = undefined
       const videoRaster = takeVideoRaster(options)
       const rasterRoot = wrapDocumentViewport(root, viewport)
-      const svgTransform = task.getSVGTransform()
-      const svgShapeReadback = task.svgShapePaint ? task.svgShapeGrid : undefined
-      // Keep the clone exposed to callbacks and the private raster inputs
-      // in their inline form.
-      const sharePathStyles =
+      const taskSVGTransform = task.getSVGTransform()
+      const svgShapeReadback = task.svgShapePaint
+        ? task.svgShapeGrid
+        : undefined
+      // Clone callbacks see inline styles, and private raster paths depend
+      // on the structure and inline declarations of the serialized tree.
+      const canRearrangeSnapshot =
         !hasCloneCallbacks &&
-        !svgTransform &&
+        !taskSVGTransform &&
         !svgShapeReadback &&
         !embeddedImagePhase &&
         !videoRaster &&
@@ -223,6 +236,16 @@ export async function createCapture(
         !chromiumThumb &&
         !styles.insetScrollbarShadow &&
         !task.fractionalFixed.size
+      const svgTransform =
+        canRearrangeSnapshot &&
+        bodyBackground &&
+        !bodyHasStylesheet &&
+        !clonedStyles
+          ? (svg: SVGElement) => {
+              paintBodyCanvasBackground(svg, root, bodyBackground)
+              return svg
+            }
+          : taskSVGTransform
       const solidBands =
         rasterRoot === root &&
         !clonedStyles &&
@@ -248,7 +271,7 @@ export async function createCapture(
         clonedStyles,
         svgTransform,
         preserveInsetOrder,
-        sharePathStyles,
+        canRearrangeSnapshot,
       )
       task.check()
       const snapshot: CaptureSnapshot = {

@@ -1121,6 +1121,35 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "bodyCanvasBackground": {
+      "issue": 481,
+      "state": "open",
+      "baselineVersion": "2.2.4",
+      "baselineGitHead": "05fc4541dada70a8b155522ae0f99d200a3cc974",
+      "input": "Reporter CSS with a synthetic 120x60 JPEG because the original relative asset was unavailable.",
+      "formats": ["ESM", "UMD"],
+      "scaledJpegOutput": [300, 400],
+      "sampleAlpha": { "baseline": 128, "native": 255, "candidate": 255 },
+      "scaledJpegChannelsOverTwo": {
+        "chromium": [360000, 0],
+        "firefox": [360000, 0],
+        "webkit": [360000, 12693]
+      },
+      "zeroDifferentChannelsOnAllEngines": ["unscaled", "body-margin", "root-shorter"],
+      "controlsMatchBaseline": ["painted-root", "contained-body"],
+      "resumeWhen": "Obtain the original JPEG and its viewport. Compare WebKit document-canvas resampling with the isolated SVG image path."
+    },
+    "nativeProgressReplay": {
+      "issue": 470,
+      "state": "open",
+      "npmVersion": "2.2.4",
+      "formats": ["ESM", "UMD"],
+      "slotAndFooterPresent": true,
+      "nativeProgressChannelsDifferent": { "chromium": 0, "firefox": 8454, "webkit": 7304 },
+      "customCSSProgressChannelsDifferent": { "chromium": 0, "firefox": 0, "webkit": 0 },
+      "customCSSOutput": [160, 10],
+      "resumeWhen": "A web-accessible, pixel-equivalent rendering path for native themes can be verified at the relevant sizes and color schemes."
+    },
     "latestTextExportReplay": {
       "status": "replayed-both-issues-remain-open",
       "npmVersion": "2.2.2",

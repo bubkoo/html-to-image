@@ -1,0 +1,145 @@
+import { readDocumentMethod, readDocumentProperty } from './document.js'
+import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import type { Options } from './types.js'
+import { hasLocalTransform } from './webkit-fractional-grid.js'
+
+interface CanvasBackground {
+  left: number
+  top: number
+  width: number
+  height: number
+  padding: string
+}
+
+export function prepareBodyCanvasBackground(
+  body: HTMLElement,
+  options: Options,
+  width: number,
+  height: number,
+): CanvasBackground | undefined {
+  if (
+    readDOMProperty(body, 'localName') !== 'body' ||
+    options.width != null ||
+    options.height != null ||
+    options.includeStyleProperties ||
+    options.stylePropertiesForNode ||
+    options.backgroundColor ||
+    Object.keys(options.style || {}).length
+  )
+    return
+
+  const owner = readDOMProperty(body, 'ownerDocument')
+  const root = readDocumentProperty(owner, 'documentElement')
+  const view = readDocumentProperty(owner, 'defaultView')
+  if (
+    !view ||
+    body !== readDocumentProperty(owner, 'body') ||
+    root !== readDOMProperty(body, 'parentElement') ||
+    readDocumentProperty(owner, 'compatMode') !== 'CSS1Compat'
+  )
+    return
+
+  const computed = readDOMMethod(view, 'getComputedStyle')
+  const rootValue = readDOMMethod(computed(root), 'getPropertyValue')
+  const bodyValue = readDOMMethod(computed(body), 'getPropertyValue')
+  const image = bodyValue('background-image')
+  if (
+    !image ||
+    image === 'none' ||
+    rootValue('background-image') !== 'none' ||
+    !['transparent', 'rgba(0, 0, 0, 0)'].includes(
+      rootValue('background-color'),
+    ) ||
+    !/^scroll(?:,\s*scroll)*$/.test(bodyValue('background-attachment'))
+  )
+    return
+
+  // The page canvas uses the HTML box to position the first body's image.
+  // Containment suppresses propagation. This layer uses an untransformed
+  // root whose content, padding and border boxes share the same dimensions.
+  if (
+    [rootValue, bodyValue].some(
+      (value) =>
+        value('display') !== 'block' ||
+        value('position') !== 'static' ||
+        value('contain') !== 'none' ||
+        !['', 'visible'].includes(value('content-visibility')) ||
+        hasLocalTransform(value),
+    ) ||
+    ['padding', 'border-width'].some((name) => rootValue(name) !== '0px') ||
+    rootValue('opacity') !== '1' ||
+    rootValue('filter') !== 'none' ||
+    rootValue('visibility') !== 'visible'
+  )
+    return
+
+  const rootBox = readDOMMethod(root, 'getBoundingClientRect')()
+  const bodyBox = readDOMMethod(body, 'getBoundingClientRect')()
+  const rootWidth = readDOMProperty(rootBox, 'width')
+  const rootHeight = readDOMProperty(rootBox, 'height')
+  const x = readDOMProperty(rootBox, 'left') - readDOMProperty(bodyBox, 'left')
+  const y = readDOMProperty(rootBox, 'top') - readDOMProperty(bodyBox, 'top')
+  if (rootWidth <= 0 || rootHeight <= 0) return
+
+  // Extend the painting area through the capture without resizing the
+  // positioning area. This preserves sizes and offsets expressed in percent.
+  const padding = [
+    Math.max(0, y),
+    Math.max(0, width - x - rootWidth),
+    Math.max(0, height - y - rootHeight),
+    Math.max(0, x),
+  ]
+    .map((side) => `${side}px`)
+    .join(' ')
+  return {
+    left: Math.min(0, x),
+    top: Math.min(0, y),
+    width: rootWidth,
+    height: rootHeight,
+    padding,
+  }
+}
+
+export function paintBodyCanvasBackground(
+  svg: SVGElement,
+  body: HTMLElement,
+  background: CanvasBackground,
+) {
+  const foreground = readDOMProperty(body, 'parentElement')
+  const bodyStyle = readDOMProperty(body, 'style')
+  const value = readDOMMethod(bodyStyle, 'getPropertyValue')
+  const image = value('background-image')
+  if (!foreground || !image || image === 'none') return
+
+  const owner = readDOMProperty(svg, 'ownerDocument')
+  const layer = readDOMMethod(foreground, 'cloneNode')(false)
+  const plate = readDocumentMethod(owner, 'createElementNS')(
+    'http://www.w3.org/1999/xhtml',
+    'div',
+  ) as HTMLDivElement
+  const style = readDOMProperty(plate, 'style')
+  const { left, top, width, height, padding } = background
+  writeDOMProperty(
+    style,
+    'cssText',
+    `position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;` +
+      `padding:${padding};background-origin:content-box;background-clip:border-box;`,
+  )
+  const set = readDOMMethod(style, 'setProperty')
+  // Use the embedded declarations so resource overrides and failures match
+  // the rest of the capture without another lookup.
+  const properties = [
+    'background-image',
+    'background-color',
+    'background-position',
+    'background-size',
+    'background-repeat',
+    'background-blend-mode',
+  ]
+  properties.forEach((name) => set(name, value(name)))
+  const setForeground = readDOMMethod(bodyStyle, 'setProperty')
+  setForeground('background-image', 'none')
+  setForeground('background-color', 'transparent')
+  readDOMMethod(layer, 'appendChild')(plate)
+  readDOMMethod(svg, 'insertBefore')(layer, foreground)
+}

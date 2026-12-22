@@ -1,5 +1,29 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 页面背景与进度条
+
+[#481](https://github.com/bubkoo/html-to-image/issues/481) 的根因是透明 HTML 根会接管第一个 body 的背景，body 的透明度只作用于前景。快照按 HTML 根盒定位已内嵌的背景图，单独绘制背景，再叠加 body。源码回归覆盖根透明、body 外边距、显式根背景、绘制隔离和克隆改写。[CSS 文档画布背景规则](https://www.w3.org/TR/css-backgrounds-3/#special-backgrounds)
+
+用原帖 CSS、等价 JPEG 和 npm 2.2.4 对照三引擎 ESM／UMD。图中原帖 JPEG 地址为相对路径，未取得其文件。Chromium、Firefox 的 300×400 输出与页面截图逐通道一致。WebKit 的图像采样 alpha 由 128 恢复到 255，超过 2 级的差由 360,000 降至 12,693 个通道。三引擎均逐通道通过无缩放 PNG、body 外边距和较短 HTML 根盒对照。显式根背景与绘制隔离输出保持基准。原资源和 WebKit 缩放采样继续跟踪。
+
+[#470](https://github.com/bubkoo/html-to-image/issues/470) 用 2.2.4 复跑原下载按钮，两种构建均保留默认插槽和页脚。macOS Chromium 的原生进度条逐通道一致，Firefox、WebKit 分别有 8,454 和 7,304 个通道不同。独立 SVG 图像也重现原生主题差。恢复条件是有可由页面导出、且在目标主题和尺寸下通过逐像素验收的原生绘制路径。[SVG 图像中的原生控件限制](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image#restrictions)
+
+需要页面和导出使用同一套自定义配色时，可明确设置进度条的轨道、填充、尺寸和无障碍数值。以下 32% 示例替换原帖的进度条后，三引擎两种构建的进度条区域均与页面逐通道一致。
+
+```html
+<span id="progress-label">Progress bar</span>
+<span
+  role="progressbar"
+  aria-labelledby="progress-label"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="32"
+  style="display:block;width:160px;height:10px;overflow:hidden;background:#e6e6e6"
+>
+  <span style="display:block;width:32%;height:100%;background:#007aff"></span>
+</span>
+```
+
 ## 2026-12-22 #687 共享 SVG 路径样式
 
 同一份快照内，符合条件的 SVG 路径共用完全相同的序列化 CSS 声明。路径各自保留几何和其他属性。作者样式表、克隆回调和依赖行内样式的栅格路径沿用行内序列化，含资源 URL 的路径声明也按行内序列化。[SVG 样式优先级](https://www.w3.org/TR/SVG2/styling.html#PresentationAttributes)
