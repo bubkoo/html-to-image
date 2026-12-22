@@ -1,4 +1,5 @@
 import { readDOMMethod, readDOMProperty } from './dom.js'
+import { readDocumentProperty } from './document.js'
 import type { Capture, CaptureNode, Options } from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
 import { applyStyle } from './apply-style.js'
@@ -46,6 +47,23 @@ import {
 } from './content-visibility.js'
 import { getImageSize, getPixelRatio, nodeToDataURL } from './util.js'
 
+async function waitForFontLayout(
+  ready: Promise<FontFaceSet>,
+  signal: AbortSignal,
+) {
+  if (signal.aborted) throw signal.reason
+  let abort!: () => void
+  const aborted = new Promise<never>((_resolve, reject) => {
+    abort = () => reject(signal.reason)
+    signal.addEventListener('abort', abort, { once: true })
+  })
+  try {
+    await Promise.race([ready, aborted])
+  } finally {
+    signal.removeEventListener('abort', abort)
+  }
+}
+
 export async function createCapture(
   node: CaptureNode,
   options: Options,
@@ -57,6 +75,19 @@ export async function createCapture(
   try {
     return await task.run(async () => {
       const source = node as HTMLElement
+      if (options.waitForFonts) {
+        const owner = readDOMProperty(source, 'ownerDocument')
+        const fonts = readDocumentProperty(owner, 'fonts')
+        if (fonts) {
+          // Layout discovers fonts used by elements added in this task.
+          readDOMMethod(source, 'getBoundingClientRect')()
+          await waitForFontLayout(
+            readDOMProperty(fonts, 'ready'),
+            task.context.signal,
+          )
+          task.check()
+        }
+      }
       const html =
         elementProperty(source, 'namespaceURI') ===
         'http://www.w3.org/1999/xhtml'

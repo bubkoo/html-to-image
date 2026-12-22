@@ -573,13 +573,8 @@ dimensions reject capture creation.
 If the measured size depends on a loading image, await its `decode()` before
 capturing the node. [Image decoding](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode)
 
-If the layout depends on web fonts, wait for the target document's fonts before
-exporting. [FontFaceSet.ready](https://developer.mozilla.org/en-US/docs/Web/API/FontFaceSet/ready)
-
-```js
-await node.ownerDocument.fonts.ready
-const blob = await htmlToImage.toBlob(node)
-```
+Use [`waitForFonts`](#waitforfonts) when the layout depends on web fonts that
+are still loading.
 
 ### canvasWidth, canvasHeight
 
@@ -697,6 +692,19 @@ this option is not specified then all formats will be downloaded and embedded.
 A `src` declared as a plain `url(...)` embeds the full font. For a known set of
 report text, serving a WOFF2 subset with `format('woff2')` reduces the bytes to
 embed. Include every character that appears in the exported content.
+
+### waitForFonts
+
+Wait for the target node's document to finish its current font loading and
+layout before measuring and cloning the node. The wait uses the capture's
+`signal` and `timeout`. Default: `false`.
+
+```js
+const blob = await htmlToImage.toBlob(node, { waitForFonts: true })
+```
+
+Set `waitForFonts` on a renderer to apply it to each capture. Font embedding
+is controlled separately by `skipFonts` and `fontEmbedCSS`. [FontFaceSet.ready](https://developer.mozilla.org/en-US/docs/Web/API/FontFaceSet/ready)
 
 ### fontEmbedCSS
 

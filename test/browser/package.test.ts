@@ -1664,6 +1664,134 @@ test('built UMD preserves fractional font size and text line metrics', async ({
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} waits for the source document font layout before capture`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const font = await readFile('test/browser/fixtures/font-metrics.ttf')
+    let release!: () => void
+    const pendingFont = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route('**/capture-font-ready.ttf', async (route) => {
+      await pendingFont
+      await route.fulfill({ body: font, contentType: 'font/ttf' })
+    })
+    await page.exposeFunction('releaseFontRequest', release)
+    try {
+      const result = await page.evaluate(async (build) => {
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+          releaseFontRequest: () => Promise<void>
+        }
+        const endpoint = '/es/index.js'
+        const api =
+          build === 'ESM'
+            ? ((await import(
+                /* @vite-ignore */ endpoint
+              )) as typeof import('../../src'))
+            : browser.htmlToImage
+        const frame = document.createElement('iframe')
+        const loaded = new Promise<void>((resolve) => {
+          frame.addEventListener('load', () => resolve(), { once: true })
+        })
+        document.body.append(frame)
+        await loaded
+        const owner = frame.contentDocument!
+        await owner.fonts.ready
+        const stylesheet = owner.createElement('style')
+        stylesheet.textContent =
+          '@font-face{font-family:CaptureReady;src:url(/capture-font-ready.ttf);font-display:swap}'
+        owner.head.append(stylesheet)
+        const node = owner.createElement('div')
+        node.style.cssText =
+          'display:inline-block;font:20px/20px CaptureReady,monospace;color:red;background:white'
+        node.textContent = 'AAAA'
+        owner.body.append(node)
+
+        const renderer = api.createRenderer({
+          waitForFonts: true,
+          skipFonts: true,
+          pixelRatio: 1,
+        })
+        const controller = new AbortController()
+        const reason = Object.freeze({ reason: 'cancel pending font layout' })
+        let stoppedClones = 0
+        const onStoppedClone = () => {
+          stoppedClones += 1
+        }
+        let readyStatus = ''
+        try {
+          const ready = renderer.toImageData(node, {
+            skipFonts: false,
+            onClone() {
+              readyStatus = owner.fonts.status
+            },
+          })
+          const cancelled = renderer
+            .capture(node, {
+              signal: controller.signal,
+              onClone: onStoppedClone,
+            })
+            .then(
+              (capture) => capture.dispose(),
+              (error: unknown) => error === reason,
+            )
+          const timedOut = renderer
+            .capture(node, { timeout: 25, onClone: onStoppedClone })
+            .then(
+              (capture) => capture.dispose(),
+              (error: DOMException) => error.name,
+            )
+          await Promise.resolve()
+          controller.abort(reason)
+          const immediate = await renderer.capture(node, {
+            waitForFonts: false,
+          })
+          const defaultWidth = immediate.width
+          immediate.dispose()
+          const sourceStatusWhilePending = owner.fonts.status
+          const cancelledWithReason = await cancelled
+          const timeoutName = await timedOut
+          await browser.releaseFontRequest()
+          const image = await ready
+          const glyphStart = (8 * image.width + 4) * 4
+          return {
+            defaultWidth,
+            sourceStatusWhilePending,
+            readyStatus,
+            sourceWidth: node.getBoundingClientRect().width,
+            output: [image.width, image.height],
+            glyph: Array.from(image.data.slice(glyphStart, glyphStart + 4)),
+            cancelledWithReason,
+            timeoutName,
+            stoppedClones,
+          }
+        } finally {
+          renderer.dispose()
+          frame.remove()
+        }
+      }, format)
+      expect(result.defaultWidth).toBeLessThan(80)
+      expect(result).toMatchObject({
+        sourceStatusWhilePending: 'loading',
+        readyStatus: 'loaded',
+        sourceWidth: 80,
+        output: [80, 20],
+        glyph: [255, 0, 0, 255],
+        cancelledWithReason: true,
+        timeoutName: 'TimeoutError',
+        stoppedClones: 0,
+      })
+    } finally {
+      release()
+    }
+  })
+})
+
+;(['ESM', 'UMD'] as const).forEach((format) => {
   ;['entry.css', 'redirect.css', 'conditional.css'].forEach((entry) => {
     test(`built ${format}: remote font CSS keeps import conditions, order and response URLs: ${entry}`, async ({
       page,

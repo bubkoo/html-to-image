@@ -82,6 +82,8 @@ export interface Options {
    * the device. Set 1 to use as initial-scale 1 for the image
    */
   pixelRatio?: number
+  /** Wait for the source document's font layout before measuring. Default: false. */
+  waitForFonts?: boolean
   /**
    * Option to skip the fonts download and embed.
    */
