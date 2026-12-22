@@ -1,0 +1,461 @@
+{
+  "issue": "https://github.com/bubkoo/html-to-image/issues/378",
+  "baseline": {
+    "version": "2.2.5",
+    "gitHead": "3770f6e3dd8a40bc60c0ff112e5ff8cbabfe6dcd",
+    "tarballSHA256": "ac53501699e0cb265f38e14172c3553adb90cb869296ddc69dc69f976a88f41a",
+    "formats": [
+      "esm",
+      "umd"
+    ]
+  },
+  "platform": "macOS 26.5.2 arm64",
+  "playwright": "1.64.1",
+  "viewportCSSPixels": [640, 500],
+  "fixtures": {
+    "BaORKBy": "https://cdpn.io/creativeinteractivemedia/fullpage/BaORKBy",
+    "ZEMKWmj": "https://cdpn.io/creativeinteractivemedia/fullpage/ZEMKWmj",
+    "QWVvNzO": "https://cdpn.io/creativeinteractivemedia/fullpage/QWVvNzO"
+  },
+  "replay": {
+    "command": "node docs/evidence/issue-378-crop-replay.mjs <unpacked npm package directory> <fixture directory>",
+    "fixtureFiles": "Save each fixture URL as paragraph-378-<id>.iframe.html. The script accepts the original CodePen wrapper or its inner HTML.",
+    "experimentalModes": ["dense-svg", "webkit-zoom"]
+  },
+  "nativeReference": "Crop the viewport screenshot on the physical grids. Per axis use floor(start * DPR) through ceil(end * DPR). Composite both input bitmaps on white before comparing.",
+  "methods": {
+    "baseline": "The original toCanvas call with pixelRatio set to the browser DPR.",
+    "explicit": "Pass the physical crop dimensions divided by DPR as the SVG viewport dimensions. Use onClone to restore the computed layout dimensions and the position relative to the crop, accounting for the root transform."
+  },
+  "variantOrder": [
+    "none",
+    "fractional-layout",
+    "root-translate",
+    "ancestor-translate",
+    "root-scale",
+    "root-rotate",
+    "inner-translate",
+    "ancestor-scale"
+  ],
+  "groupSize": 6,
+  "matchCountOrder": [
+    "same dimensions",
+    "same glyph mask",
+    "same RGB pixel values"
+  ],
+  "glyphMask": "All three channels below 90 for black text. For QWVvNzO, red > 180 and blue and green < 90. RGB equality additionally includes all painted edges and antialiasing.",
+  "totalCases": 720,
+  "matchingMetricsAcrossFormats": 360,
+  "overall": {
+    "baseline": [96, 134, 32],
+    "explicit": [720, 238, 112]
+  },
+  "engines": {
+    "chromium": {
+      "version": "156.0.8078.4",
+      "cases": 240,
+      "baseline": [48, 66, 32],
+      "explicit": [240, 84, 42],
+      "byDPR": [
+        {
+          "dpr": 1,
+          "baseline": [
+            [6, 6, 4],
+            [0, 0, 0],
+            [0, 6, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [6, 6, 4],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 6, 4],
+            [6, 6, 0],
+            [6, 6, 0],
+            [6, 6, 6],
+            [6, 6, 0],
+            [6, 6, 4],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 1.25,
+          "baseline": [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 1.5,
+          "baseline": [
+            [6, 6, 4],
+            [0, 0, 0],
+            [0, 6, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [6, 6, 4],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 6, 4],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 2,
+          "baseline": [
+            [6, 6, 4],
+            [0, 0, 0],
+            [0, 6, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [6, 6, 4],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 6, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 6, 4],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 3,
+          "baseline": [
+            [6, 6, 4],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [6, 6, 4],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 6, 4],
+            [6, 0, 0]
+          ]
+        }
+      ]
+    },
+    "firefox": {
+      "version": "157.0",
+      "cases": 240,
+      "baseline": [0, 32, 0],
+      "explicit": [240, 114, 70],
+      "byDPR": [
+        {
+          "dpr": 1,
+          "baseline": [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 6, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 6, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 6, 4],
+            [6, 6, 4],
+            [6, 6, 2],
+            [6, 6, 4],
+            [6, 6, 0],
+            [6, 6, 4],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 1.25,
+          "baseline": [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 4, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 4, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 1.5,
+          "baseline": [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 2,
+          "baseline": [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 6, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 6, 4],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 3,
+          "baseline": [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 6, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 4],
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 6, 4],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 6, 4],
+            [6, 0, 0]
+          ]
+        }
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "cases": 240,
+      "baseline": [48, 36, 0],
+      "explicit": [240, 40, 0],
+      "byDPR": [
+        {
+          "dpr": 1,
+          "baseline": [
+            [6, 6, 0],
+            [0, 0, 0],
+            [0, 6, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [6, 6, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 0],
+            [6, 6, 0],
+            [6, 6, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 6, 0],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 1.25,
+          "baseline": [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 1.5,
+          "baseline": [
+            [6, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [6, 0, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 2,
+          "baseline": [
+            [6, 2, 0],
+            [0, 0, 0],
+            [0, 2, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [6, 2, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 2, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 2, 0],
+            [6, 0, 0]
+          ]
+        },
+        {
+          "dpr": 3,
+          "baseline": [
+            [6, 6, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0],
+            [6, 6, 0],
+            [0, 0, 0]
+          ],
+          "explicit": [
+            [6, 6, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 0, 0],
+            [6, 6, 0],
+            [6, 0, 0]
+          ]
+        }
+      ]
+    }
+  },
+  "firefoxDPR2Original": {
+    "defaultSizes": [
+      [1248, 268],
+      [1248, 336],
+      [1248, 336]
+    ],
+    "cropSizes": [
+      [1248, 270],
+      [1248, 338],
+      [1248, 338]
+    ],
+    "defaultGlyphMaskDifferences": [9598, 9598, 9524],
+    "explicitGlyphMaskDifferences": [0, 0, 0],
+    "explicitRGBDifferentPixels": [0, 0, 21]
+  },
+  "privateRasterExperiments": {
+    "fixture": "BaORKBy",
+    "dprOrder": [1, 1.25, 1.5, 2, 3],
+    "denseSVG": {
+      "method": "Stage at a CSS pixel origin whose coordinates also land on the physical pixel grid. Set SVG intrinsic dimensions in physical pixels and draw at 1:1.",
+      "cases": 120,
+      "untransformedRowsByEngine": {
+        "chromium": [10, 10, 10],
+        "firefox": [10, 10, 10],
+        "webkit": [10, 2, 0]
+      },
+      "webkitGlyphDifferencesWithoutTransform": [0, 24567, 33081, 53590, 113068],
+      "ancestorScaleZeroGlyphMatches": 0
+    },
+    "webkitZoom": {
+      "method": "Set the private foreignObject and viewBox in physical pixels and apply CSS zoom to its HTML root.",
+      "cases": 40,
+      "glyphDifferencesWithoutTransform": [0, 9387, 28105, 45027, 85422],
+      "rgbMatches": 0
+    }
+  },
+  "resumeWhen": "An agreed crop contract preserves element-local default output and reproduces the source pixel grid in all three engines. A transformed ancestor needs a verified way to carry its paint context into the capture."
+}
