@@ -46,9 +46,11 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#375](https://github.com/bubkoo/html-to-image/issues/375) 已加入 JPEG 的 `jpegDpi` 选项，修复提交为 `a0511a6`。三引擎 ESM／UMD 的 24 项构建包对照已通过。指定 300 DPI 后元数据为每英寸 300 像素，80×40 和 240×120 的输出尺寸分别保持。默认 JPEG 字节与 2.0.5 相同。待正式包读回复验。
 
-[#355](https://github.com/bubkoo/html-to-image/issues/355) 的下载进度可通过现有的 `resources.resolve` 读取。README 示例使用 2.0.5 ESM／UMD 在三引擎通过 18 项真实 HTTP 分段对照。有可用长度时报告 6,210／12,420 和 12,420／12,420 字节。分块传输与 gzip 响应显示已收字节数，三种输出均与原图逐通道一致。待 README 合入后关闭。
+[#355](https://github.com/bubkoo/html-to-image/issues/355) 已关闭，README 的下载进度示例已合入 `master`。2.0.5 ESM／UMD 在三引擎通过 18 项真实 HTTP 分段对照。有可用长度时报告 6,210／12,420 和 12,420／12,420 字节。分块传输与 gzip 响应显示已收字节数，三种输出均与原图逐通道一致。[示例](https://github.com/bubkoo/html-to-image/blob/master/README.md#show-image-download-progress-during-export)
 
 [#538](https://github.com/bubkoo/html-to-image/issues/538) 已恢复原 CodePen。2.0.5 的 Firefox 原生间距为 40px，三个取整后的 offset 值算出 41px，导致导出丢失该间距。修复 `b346130` 后三引擎 ESM／UMD 的 PNG、SVG、JPEG 和 Canvas 都与原生文字行位置一致。JPEG 使用白底对照，显式高度控制通过。Firefox 的导出为 524×80，原生截图为 524×81。待正式包复验。[原预览](https://cdpn.io/chahu/fullpage/OJzrQYQ)
+
+[#448](https://github.com/bubkoo/html-to-image/issues/448) 已用原帖的三款思源黑体复验。原 OTF CSS 的嵌入内容约 66.6 MB。换成同字形的 WOFF2 子集后，2.1.0 的 `preferredFontFormat` 会因共享正则的位置漏掉 Medium。修复 `e77d947` 后，三引擎 ESM／UMD 均嵌入三款字重，约 20.5 KB，Canvas 与原生截图逐通道一致。复用 `fontEmbedCSS` 生成 JPEG 时未重新请求字体。尺寸和字形证据来自这份测试文本，原应用的导出耗时仍需原页面复测。待正式包复验。[原版字体](https://github.com/adobe-fonts/source-han-sans/tree/2.004R/OTF/SimplifiedChinese)
 
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
 

@@ -1121,13 +1121,13 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T23:56:53+00:00",
+    "checkedAt": "2026-12-21T23:59:02+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 74,
+      "openIssues": 73,
       "openPullRequests": 4
     },
     "completedIssues": [
@@ -1152,6 +1152,7 @@
       334,
       336,
       353,
+      355,
       356,
       362,
       363,
@@ -2139,7 +2140,9 @@
       "resumeWhen": "Verify the next published package with JPEG Blob and data URL output."
     },
     "imageDownloadProgress": {
-      "issue": 355,
+      "closedIssue": 355,
+      "closedAt": "2026-12-21T23:59:01Z",
+      "masterRevision": "4aa1ee69ee5341479eb515c9f624661fda6edf42",
       "recipe": "README.md#show-image-download-progress-during-export",
       "publishedVersion": "2.0.5",
       "browserAndPackageCombinations": 6,
@@ -2149,6 +2152,25 @@
       "knownLengthIntermediateBytes": 6210,
       "reportedIndeterminateForChunkedAndGzip": true,
       "differentRasterChannels": 0
+    },
+    "preferredFontFormatMultipleFaces": {
+      "issue": 448,
+      "sourceCommit": "e77d94719fe97e3692219acf2c43d2045a765bf8",
+      "fontSource": "https://github.com/adobe-fonts/source-han-sans/tree/2.004R/OTF/SimplifiedChinese",
+      "weights": ["Normal", "Medium", "Bold"],
+      "fullOtfSourceBytes": 49941360,
+      "testTextWoff2SubsetBytes": 15136,
+      "embeddedFullCssBytesByEngine": [66588738, 66588744, 66588738],
+      "embeddedSubsetCssBytesByEngine": [20493, 20499, 20493],
+      "publishedBaseline": "2.1.0",
+      "preferredFontFacesBeforeAfter": [2, 3],
+      "candidateCanvasAndNativePixelDifferences": 0,
+      "additionalFontRequestsWhenUsingFontEmbedCSS": 0,
+      "browserAndPackageCombinations": 6,
+      "focusedSourceFailuresBefore": 3,
+      "focusedSourceTestsPassed": 120,
+      "builtPackageRegressionTestsPassed": 21,
+      "resumeWhen": "Verify that the next release embeds all three subsets. The original application is needed for its reported end-to-end timing."
     },
     "fractionalNestedBlockMargin": {
       "issue": 538,
