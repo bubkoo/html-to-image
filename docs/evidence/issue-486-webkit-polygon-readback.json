@@ -1,0 +1,124 @@
+{
+  "issue": 486,
+  "url": "https://github.com/bubkoo/html-to-image/issues/486",
+  "baselineVersion": "2.2.5",
+  "baselineArchiveSha256": "ac53501699e0cb265f38e14172c3553adb90cb869296ddc69dc69f976a88f41a",
+  "testedSource": "2e0c1dfaa0e3674139b5401acea45e095767ecfc",
+  "platform": "macOS arm64 desktop",
+  "browserVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "formats": [
+    "ESM",
+    "UMD"
+  ],
+  "renderingCases": 204,
+  "testedDPRs": [
+    1,
+    1.25,
+    1.5,
+    2,
+    3
+  ],
+  "webkitExactBeforeAfter": [
+    16,
+    42
+  ],
+  "improvedByCase": [
+    {
+      "dpr": 1,
+      "variant": "diagonal",
+      "matchingNativeAfter": 10
+    },
+    {
+      "dpr": 1,
+      "variant": "fractional-axis",
+      "matchingNativeAfter": 2
+    },
+    {
+      "dpr": 1,
+      "variant": "fractional-edge",
+      "matchingNativeAfter": 2
+    },
+    {
+      "dpr": 2,
+      "variant": "diagonal",
+      "matchingNativeAfter": 2
+    },
+    {
+      "dpr": 2,
+      "variant": "fractional-axis",
+      "matchingNativeAfter": 2
+    },
+    {
+      "dpr": 2,
+      "variant": "fractional-edge",
+      "matchingNativeAfter": 2
+    },
+    {
+      "dpr": 3,
+      "variant": "diagonal",
+      "matchingNativeAfter": 2
+    },
+    {
+      "dpr": 3,
+      "variant": "fractional-axis",
+      "matchingNativeAfter": 2
+    },
+    {
+      "dpr": 3,
+      "variant": "fractional-edge",
+      "matchingNativeAfter": 2
+    }
+  ],
+  "qualificationControls": {
+    "total": 144,
+    "matchingNativeAfter": 12,
+    "remainingMatchingBaseline": 132,
+    "modes": [
+      "clipped-root",
+      "clone-filter",
+      "exclude-clip",
+      "explicit-output-scale",
+      "filtered-child",
+      "image-child",
+      "overflow-hidden",
+      "resource-plugin",
+      "scrolled-overflow",
+      "standard",
+      "transformed-child",
+      "transparent-background"
+    ]
+  },
+  "baselineDiagonalDPR1": {
+    "pixelsDifferent": 80,
+    "channelsDifferent": 160,
+    "maximumChannelDelta": 1
+  },
+  "resumeWhen": "Obtain the original Google Maps renderer, source page and failing image responses to compare that composition against the qualified polygon cases.",
+  "candidateUMDSha256": "9adb99a02fc18c6dc62594a6c3bae8556fc8a8abe52d4f8ba5d20ee40cc031d6",
+  "pixelIdenticalCases": 178,
+  "exactMatchesBeforeAfterByEngine": {
+    "chromium": [
+      58,
+      58
+    ],
+    "firefox": [
+      68,
+      68
+    ],
+    "webkit": [
+      16,
+      42
+    ]
+  },
+  "sourceDOMUnchanged": true,
+  "stylesheetDiagnosticsChanged": false,
+  "localChecks": {
+    "coverageTestsPassed": 3830,
+    "sourceTestsPassed": 3709,
+    "builtPackageTestsPassed": 1400
+  }
+}

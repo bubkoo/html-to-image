@@ -1,0 +1,349 @@
+{
+  "issue": 383,
+  "url": "https://github.com/bubkoo/html-to-image/issues/383",
+  "readback": "open",
+  "checkedAt": "2026-12-22T14:56:23+00:00",
+  "reported": {
+    "symptom": "Empty PNG when capturing an Ant Design G2Plot chart.",
+    "environment": "Chrome on Arch Linux, html-to-image ^1.11.11. Browser version and chart options were omitted.",
+    "options": {
+      "skipFonts": true
+    },
+    "cssSize": [
+      818,
+      446
+    ],
+    "canvasBackingSize": [
+      1636,
+      892
+    ]
+  },
+  "replay": {
+    "platform": "macOS 26.5.2 arm64",
+    "playwright": "1.64.1",
+    "browsers": {
+      "chromium": "156.0.8078.4",
+      "firefox": "157.0",
+      "webkit": "27.2"
+    },
+    "deviceScaleFactor": 2,
+    "chart": "Published @antv/g2plot 2.4.31 Column, eight test columns, animation disabled.",
+    "freshContexts": 18,
+    "pngCalls": 36,
+    "outputSize": [
+      1636,
+      892
+    ],
+    "emptyChart": "The source and both exports had zero column pixels in all nine no-data contexts.",
+    "pngAfterData": [
+      {
+        "engine": "chromium",
+        "build": "1.11.11",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          508740,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          0,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "engine": "chromium",
+        "build": "ESM",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          508740,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          0,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "engine": "chromium",
+        "build": "UMD",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          508740,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          0,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "engine": "firefox",
+        "build": "1.11.11",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          508740,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          0,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            508870,
+            4543,
+            8345,
+            0
+          ],
+          [
+            508870,
+            4543,
+            8345,
+            0
+          ]
+        ]
+      },
+      {
+        "engine": "firefox",
+        "build": "ESM",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          508740,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          0,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            508870,
+            4543,
+            8345,
+            0
+          ],
+          [
+            508870,
+            4543,
+            8345,
+            0
+          ]
+        ]
+      },
+      {
+        "engine": "firefox",
+        "build": "UMD",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          508740,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          0,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            508870,
+            4543,
+            8345,
+            0
+          ],
+          [
+            508870,
+            4543,
+            8345,
+            0
+          ]
+        ]
+      },
+      {
+        "engine": "webkit",
+        "build": "1.11.11",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          0,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          508740,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            517947,
+            517946,
+            517947,
+            517947
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "engine": "webkit",
+        "build": "ESM",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          508740,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          0,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "engine": "webkit",
+        "build": "UMD",
+        "sourceColumnPixels": 508740,
+        "exportedColumnPixels": [
+          508740,
+          508740
+        ],
+        "columnMaskDifferentPixels": [
+          0,
+          0
+        ],
+        "differentChannelsByRGBA": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "npmPackages": {
+    "1.11.11": {
+      "formats": [
+        "UMD"
+      ],
+      "gitHead": "efdf04338f3b943e9a0b27c4e1ee0b09d470c743",
+      "archiveSHA256": "8f53061e126fd5869b7e5ef4bdd47a8a9b9566ae3b727e530f597b7fe3180f1b"
+    },
+    "2.2.5": {
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "gitHead": "3770f6e3dd8a40bc60c0ff112e5ff8cbabfe6dcd",
+      "archiveSHA256": "ac53501699e0cb265f38e14172c3553adb90cb869296ddc69dc69f976a88f41a"
+    }
+  },
+  "firefoxColorReadback": {
+    "sourceVsDirectCanvasDrawDifferentChannels": 0,
+    "sourceVsNativeScreenshotOnWhiteDifferentChannels": 0,
+    "sourceVsSinglePNGRoundTripDifferentChannelsByRGBA": [
+      508870,
+      4543,
+      8345,
+      0
+    ],
+    "singlePNGRoundTripVsLibraryCanvasDifferentChannels": 0,
+    "doublePNGRoundTripVsLibraryPNGDifferentChannels": 0,
+    "sourceCanvasPNGPreservedInSVG": true,
+    "dominantRGBAAtEachStage": [
+      [
+        210,
+        47,
+        81,
+        242
+      ],
+      [
+        211,
+        47,
+        81,
+        242
+      ],
+      [
+        212,
+        47,
+        81,
+        242
+      ]
+    ],
+    "finalVsNativeScreenshotOnWhiteMaxRGBAChannelDelta": [
+      2,
+      2,
+      2,
+      0
+    ],
+    "finalVsSourceRawMaxRGBAChannelDelta": [
+      28,
+      28,
+      21,
+      0
+    ],
+    "translucentControlDifferentPixels": 64,
+    "opaqueControlDifferentPixels": 0
+  },
+  "resumeWhen": "Obtain the original G2Plot configuration and data, exact Chrome version, capture trigger relative to chart rendering and source Canvas readback at the failing capture in the reported Arch Linux application."
+}

@@ -1,0 +1,228 @@
+{
+  "issue": 481,
+  "url": "https://github.com/bubkoo/html-to-image/issues/481",
+  "state": "open",
+  "checkedAt": "2026-12-22T15:04:07+00:00",
+  "npmVersion": "2.2.5",
+  "npmGitHead": "3770f6e3dd8a40bc60c0ff112e5ff8cbabfe6dcd",
+  "npmArchiveSHA256": "ac53501699e0cb265f38e14172c3553adb90cb869296ddc69dc69f976a88f41a",
+  "formats": [
+    "ESM",
+    "UMD"
+  ],
+  "environment": {
+    "platform": "macOS 26.5.2 arm64",
+    "webkit": "27.2",
+    "playwright": "1.64.1"
+  },
+  "reportedImage": "./assets/wallhaven-x6r2vz.jpg",
+  "reportedImageAvailable": false,
+  "equivalentFixture": {
+    "source": [
+      120,
+      60
+    ],
+    "jpegSHA256": "3a354e342068eb99b66977d9c2bccdb81c030e4b6120b8b6b90e9b40f72c06ab",
+    "losslessDecodedPngRGBAEqualsJpeg": true
+  },
+  "reference": "Native full-page screenshot clipped to the body physical pixels. The viewport-only screenshot is also compared to the matching top area.",
+  "replay": [
+    {
+      "scene": "jpeg-fractional-scale",
+      "size": [
+        300,
+        400
+      ],
+      "devicePixelRatio": 1,
+      "cssCoverScale": 6.666666666666667,
+      "channelsOverTwo": {
+        "defaultCanvas": 12693,
+        "willReadFrequently": 0
+      },
+      "maximumChannelDelta": {
+        "defaultCanvas": 50,
+        "willReadFrequently": 2
+      }
+    },
+    {
+      "scene": "jpeg-integer-scale",
+      "size": [
+        300,
+        360
+      ],
+      "devicePixelRatio": 1,
+      "cssCoverScale": 6,
+      "channelsOverTwo": {
+        "defaultCanvas": 10560,
+        "willReadFrequently": 0
+      },
+      "maximumChannelDelta": {
+        "defaultCanvas": 47,
+        "willReadFrequently": 2
+      }
+    },
+    {
+      "scene": "jpeg-native-size",
+      "size": [
+        120,
+        60
+      ],
+      "devicePixelRatio": 1,
+      "cssCoverScale": 1,
+      "channelsOverTwo": {
+        "defaultCanvas": 0,
+        "willReadFrequently": 0
+      },
+      "maximumChannelDelta": {
+        "defaultCanvas": 0,
+        "willReadFrequently": 0
+      }
+    },
+    {
+      "scene": "jpeg-fractional-dpr2",
+      "size": [
+        600,
+        800
+      ],
+      "devicePixelRatio": 2,
+      "cssCoverScale": 6.666666666666667,
+      "channelsOverTwo": {
+        "defaultCanvas": 45592,
+        "willReadFrequently": 0
+      },
+      "maximumChannelDelta": {
+        "defaultCanvas": 49,
+        "willReadFrequently": 2
+      }
+    },
+    {
+      "scene": "jpeg-fractional-margin",
+      "size": [
+        284,
+        400
+      ],
+      "devicePixelRatio": 1,
+      "cssCoverScale": 6.933333333333334,
+      "channelsOverTwo": {
+        "defaultCanvas": 11529,
+        "willReadFrequently": 0
+      },
+      "maximumChannelDelta": {
+        "defaultCanvas": 45,
+        "willReadFrequently": 2
+      }
+    },
+    {
+      "scene": "png-same-pixels",
+      "size": [
+        300,
+        400
+      ],
+      "devicePixelRatio": 1,
+      "cssCoverScale": 6.666666666666667,
+      "channelsOverTwo": {
+        "defaultCanvas": 12693,
+        "willReadFrequently": 0
+      },
+      "maximumChannelDelta": {
+        "defaultCanvas": 50,
+        "willReadFrequently": 2
+      }
+    },
+    {
+      "scene": "jpeg-pixelated",
+      "size": [
+        300,
+        400
+      ],
+      "devicePixelRatio": 1,
+      "cssCoverScale": 6.666666666666667,
+      "channelsOverTwo": {
+        "defaultCanvas": 15277,
+        "willReadFrequently": 13415
+      },
+      "maximumChannelDelta": {
+        "defaultCanvas": 141,
+        "willReadFrequently": 91
+      }
+    }
+  ],
+  "viewportVsFullPageTopChannelsOverTwo": {
+    "300x400-dpr1": 1889,
+    "600x800-dpr2": 7586
+  },
+  "prototype": {
+    "status": "experiment only",
+    "cases": 39,
+    "serializedSvgUnchanged": true,
+    "sourceDomUnchanged": true,
+    "nonWebKitCasesMatchingBaseline": 20,
+    "guardCasesMatchingBaseline": [
+      "pixelated",
+      "coverMultiple",
+      "paintedRoot",
+      "excluded",
+      "cloneHook",
+      "scaledExport",
+      "ratioOverride",
+      "touchGuard",
+      "oversize"
+    ],
+    "downsample": {
+      "sourceSize": [
+        120,
+        60
+      ],
+      "positioningArea": [
+        90,
+        40
+      ],
+      "coverScale": 0.75,
+      "maximumDeltaByRGBBefore": [
+        26,
+        16,
+        26
+      ],
+      "maximumDeltaByRGBAAfter": [
+        26,
+        15,
+        26,
+        0
+      ],
+      "channelsOverTwoBeforeAfter": [
+        1054,
+        1056
+      ]
+    },
+    "intrinsicDimensionsProbe": {
+      "engine": "webkit",
+      "version": "27.2",
+      "displayedResource": [
+        120,
+        60
+      ],
+      "typedOM": {
+        "kind": "CSSImageValue",
+        "width": null,
+        "height": null
+      },
+      "immediate": [
+        0,
+        0
+      ],
+      "afterLayout": [
+        0,
+        0
+      ],
+      "afterMicrotask": [
+        0,
+        0
+      ],
+      "afterLoad": [
+        120,
+        60
+      ]
+    }
+  },
+  "resumeWhen": "Obtain the reported JPEG and viewport. Qualify the readback path using reliably available intrinsic bitmap dimensions before applying it to scaled cover backgrounds. WebKit exposed no dimensions through CSSImageValue and returned zero for an embedded data URL until image load. The expanded-image controls improved while the downsample differed. The separate pixelated control requires transfer of the author’s explicit image-rendering selection."
+}

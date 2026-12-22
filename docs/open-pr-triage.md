@@ -1,5 +1,17 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 V2.3.0 发布与字体原帖复验
+
+npm 官方 `latest` 为 **2.3.0**，tarball 与自动发布产物逐字节一致，GitHub 标签指向 `d6d7fe4`。其第 2 轮远端 CI 全部通过，包括 3,764 项覆盖、3,644 项源码、1,329 项打包回归及覆盖上报。CodeQL 通过。首轮源码只失败于 Firefox 的 iframe 源文档回收断言。保存原日志后原样重跑，同提交通过。[第 2 轮 CI](https://github.com/bubkoo/html-to-image/actions/runs/51086172825/attempts/2) · [首轮 CI](https://github.com/bubkoo/html-to-image/actions/runs/51086172825/attempts/1) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51086172570) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51094519491) · [v2.3.0](https://github.com/bubkoo/html-to-image/releases/tag/v2.3.0)
+
+#439 用 npm 正式包的 ESM／UMD 在 Chromium、Firefox、WebKit 重放原 CodePen。核对现有 CSS、DOM 与启动脚本，保留原帖的两份字体，并控制其网络加载时机。DPR1 的 36 个用例包含原始调用、等待字体、显式裁切和两个字体设置的对照。
+
+- 网络字体未就绪时，原始调用六组都复现字形偏差。Chromium 输出 732×130，Firefox 与 WebKit 输出 734×194，稳定后的原页为 550×130。
+- 启用 `waitForFonts` 后，两行字形掩膜与页面一致，输出为 549×130。按物理边界显式取整并恢复克隆的计算 CSS 盒后，六组均为 550×130，字形掩膜差异为零。Chromium／Firefox 剩 30 个色通道差异，WebKit 剩 18 个。`ss01`、`YTFI` 对照也覆盖了实际字形变化。
+- DPR 1.25、1.5、2、3 的 48 个用例与 2.2.5 手动等待字体后的相应结果一致。#439 保持开放，恢复条件是解决原始启动时的字体布局读取，并验证自动尺寸选取与物理像素边界。[原报告](https://github.com/bubkoo/html-to-image/issues/439)
+
+#486 的桌面 WebKit 多边形边缘修复通过 204 组矩阵和 144 组资格对照，完整本地打包通过 1,400 项。#383 已区分 Canvas 数据就绪与 Firefox PNG 往返色差。#481 已补 WebKit 位图放大及缩小的取样分界。三项的原场景与恢复条件见下文。[裁切证据](evidence/issue-486-webkit-polygon-readback.json) · [图表证据](evidence/issue-383-canvas-png-replay.json) · [背景证据](evidence/issue-481-propagated-background-sampling.json)
+
 ## 2026-12-22 文字裁切与字体就绪
 
 以 npm 2.2.5 的 ESM 与 UMD 为基线，在 macOS 的 Chromium 156、Firefox 157、WebKit 27.2 上复验。
@@ -64,6 +76,8 @@ Firefox 默认设置的克隆阶段最长回调间隔为 18 ms，资源阶段为
 [#481](https://github.com/bubkoo/html-to-image/issues/481) 的根因是透明 HTML 根会接管第一个 body 的背景，body 的透明度只作用于前景。快照按 HTML 根盒定位已内嵌的背景图，单独绘制背景，再叠加 body。源码回归覆盖根透明、body 外边距、显式根背景、绘制隔离和克隆改写。[CSS 文档画布背景规则](https://www.w3.org/TR/css-backgrounds-3/#special-backgrounds)
 
 用原帖 CSS、等价 JPEG 和 npm 2.2.4 对照三引擎 ESM／UMD。图中原帖 JPEG 地址为相对路径，未取得其文件。Chromium、Firefox 的 300×400 输出与页面截图逐通道一致。WebKit 的图像采样 alpha 由 128 恢复到 255，超过 2 级的差由 360,000 降至 12,693 个通道。三引擎均逐通道通过无缩放 PNG、body 外边距和较短 HTML 根盒对照。显式根背景与绘制隔离输出保持基准。原资源和 WebKit 缩放采样继续跟踪。
+
+2.2.5 的同一份 SVG 在 WebKit 普通 Canvas 中复现放大时的差值。启用读回上下文后，主场景超过 2 级的差从 12,693 个通道降至 0，最大色差从 50 降至 2。缩小对照超过 2 级的差从 1,054 增至 1,056。继续推进需要原 JPEG 和视口，并在选择绘制路径前可靠取得位图固有尺寸。WebKit 在嵌入 JPEG 加载前返回 0×0。[放大与缩小对照](evidence/issue-481-propagated-background-sampling.json)
 
 [#470](https://github.com/bubkoo/html-to-image/issues/470) 用 2.2.4 复跑原下载按钮，两种构建均保留默认插槽和页脚。macOS Chromium 的原生进度条逐通道一致，Firefox、WebKit 分别有 8,454 和 7,304 个通道不同。独立 SVG 图像也重现原生主题差。恢复条件是有可由页面导出、且在目标主题和尺寸下通过逐像素验收的原生绘制路径。[SVG 图像中的原生控件限制](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image#restrictions)
 
@@ -232,11 +246,15 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#383](https://github.com/bubkoo/html-to-image/issues/383) 按原帖的 818×446 CSS 尺寸和 1636×892 Canvas 尺寸运行 G2Plot。数据绘制前，两代包均输出无柱状图的空白图。绘制后，1.11.11 的 WebKit 导出有色像素为 0，2.1.0 的两种格式恢复 508,740 个有色像素，与源 Canvas 逐通道一致。Chromium 的两代包均能导出已绘制的柱形。原 Chromium 故障待用原图表配置和导出时的画布状态复验。
 
+以正式包 1.11.11 和 2.2.5 补做 36 次冷会话首张／第二张导出。三引擎输出均为 1636×892。图表绘制后，WebKit 的 1.11.11 首张为零柱形像素，第二张恢复 508,740 个。2.2.5 的两种构建首张即完整。Firefox 的 521,758 个通道差可由源 Canvas 的 PNG 编解码独立复现，柱形掩膜和透明度一致。白底合成后与页面截图的最大单通道差为 2。原 Chrome／Arch Linux 故障仍需浏览器版本、图表配置与导出时的 Canvas 读回。[三引擎冷态证据](evidence/issue-383-canvas-png-replay.json)
+
 [#374](https://github.com/bubkoo/html-to-image/issues/374) 用表格的真实 HTTP 资源挂起做对照。1.11.11 在三引擎到 650 ms 仍等待。2.1.0 ESM／UMD 在 `timeout: 200` 下于 203–209 ms 拒绝并终止该请求，随后正常导出 72×32 表格。原 300 表循环仍需完整 Promise 收尾代码及挂起时的请求或渲染阶段记录。
 
 [#255](https://github.com/bubkoo/html-to-image/issues/255) 已找回原 StackBlitz 的 Angular 模块和模板，用声明的 Angular／Material 13.2.1 重建应用。原 Export 按钮在三引擎的 400 和 150 个复选框对照中均下载 654×400 PNG，1.9.0 和 2.2.0 正式包共通过 12 项。原 Windows Firefox 97.0.1 的失败仍需在该版本复验。[原项目](https://stackblitz.com/edit/angular-ivy-bq1svc)
 
 [#486](https://github.com/bubkoo/html-to-image/issues/486) 在两个真实 HTTP 源之间复验了跨域样式和多边形裁切。2.1.0 三引擎均保留页面已应用的裁切。用 `stylesheetFilter` 省略不可读取的样式表后，六个构建包对照均消除字体发现阶段的资源警告。Chromium 与 Firefox 逐通道一致，WebKit 仍有 160 个边缘通道差。原 Google Maps 部分需地图渲染方式和失败图片响应。
+
+以 2.2.5 补做 204 组裁切对照。WebKit 在四种样式表来源的 DPR1 对照中均相差 160 个通道，手写 SVG 图像复现同一边缘差。限定桌面 WebKit 的有界实色多边形，使用 Canvas 的读回上下文后，26 组差异归零。额外 144 组资格对照中有 12 组 WebKit 与原生画面一致，其余 132 组与基线逐通道一致，包括图片插件实际换色、滤镜和显式缩放。原 Google Maps 仍需原页面、渲染方式与失败图片响应。[矩阵与证据](evidence/issue-486-webkit-polygon-readback.json)
 
 [#403](https://github.com/bubkoo/html-to-image/issues/403) 的缩略图代码连续调用三次 `toJpeg`。2.2.0 的静态幻灯片对照中，单次 `stabilizationAttempts: 3` 将捕获的节点处理由 1,092 次降至 364 次，应用图片请求由三次降至一次。三引擎两种包格式的最终 JPEG 字节一致。Windows 的实际编辑器卡顿仍需原页面和性能记录。
 

@@ -1121,6 +1121,120 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "fontReadinessRelease": {
+      "version": "2.3.0",
+      "gitHead": "d6d7fe41c1bde46a7d6c5b4b9d7c683ba907a91a",
+      "archiveBytes": 1051771,
+      "sha256": "29afa1b1f11167ef2c90b794ee0155e4c559c82df61a39afab9ad35bd2aa8ef7",
+      "integrity": "sha512-L9wsRCwN7/P48ggTxveKDE/JYBNDIP6SqzvWHphJP+Fb+zBaCbcIAUmLNd8H7XSpdvNimXbgfWlAVxFL3Fytcw==",
+      "matchesReleaseArtifact": true,
+      "release": "https://github.com/bubkoo/html-to-image/releases/tag/v2.3.0",
+      "releasePublishedAt": "2026-12-22T15:27:25Z",
+      "releaseWorkflow": "https://github.com/bubkoo/html-to-image/actions/runs/51094519491",
+      "verifiedLatest": true,
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/51086172825/attempts/2",
+      "ciFirstAttempt": {
+        "url": "https://github.com/bubkoo/html-to-image/actions/runs/51086172825/attempts/1",
+        "sourceFailure": "Firefox capture-lifetime: native iframe document collected and captured iframe document still alive",
+        "conclusion": "cancelled after preserving the source test logs"
+      },
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/51086172570",
+      "coverageTestsPassed": 3764,
+      "sourceTestsPassed": 3644,
+      "browserPackageTestsPassed": 1329,
+      "originalFixture": "https://cdpn.io/blueset/fullpage/RwvrQyK",
+      "baselineVersion": "2.2.5",
+      "issue": 439,
+      "state": "open",
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "dpr1ReplayCases": 36,
+      "dpr1OriginalMatchesBaseline": 6,
+      "originalReplayByEngine": {
+        "chromium": {
+          "browser": "156.0.8078.4",
+          "unmodifiedSize": [
+            732,
+            130
+          ],
+          "unmodifiedGlyphMaskDifferences": [
+            4158,
+            12059
+          ],
+          "waitedSize": [
+            549,
+            130
+          ],
+          "croppedSize": [
+            550,
+            130
+          ],
+          "croppedGlyphMaskDifferences": [
+            0,
+            0
+          ],
+          "croppedColorChannelDifferences": 30
+        },
+        "firefox": {
+          "browser": "157.0",
+          "unmodifiedSize": [
+            734,
+            194
+          ],
+          "unmodifiedGlyphMaskDifferences": [
+            4196,
+            12269
+          ],
+          "waitedSize": [
+            549,
+            130
+          ],
+          "croppedSize": [
+            550,
+            130
+          ],
+          "croppedGlyphMaskDifferences": [
+            0,
+            0
+          ],
+          "croppedColorChannelDifferences": 30
+        },
+        "webkit": {
+          "browser": "27.2",
+          "unmodifiedSize": [
+            734,
+            194
+          ],
+          "unmodifiedGlyphMaskDifferences": [
+            4214,
+            12366
+          ],
+          "waitedSize": [
+            549,
+            130
+          ],
+          "croppedSize": [
+            550,
+            130
+          ],
+          "croppedGlyphMaskDifferences": [
+            0,
+            0
+          ],
+          "croppedColorChannelDifferences": 18
+        }
+      },
+      "additionalDPRs": [
+        1.25,
+        1.5,
+        2,
+        3
+      ],
+      "additionalDPRCasesMatchingBaseline": 48,
+      "resumeWhen": "Verify the unmodified startup capture with pending fonts and a width policy that matches the native output across fractional origins and DPRs."
+    },
     "originalFixtureRechecks": {
       "version": "2.2.5",
       "testedSha": "3770f6e3dd8a40bc60c0ff112e5ff8cbabfe6dcd",
@@ -1355,7 +1469,8 @@
       },
       "zeroDifferentChannelsOnAllEngines": ["unscaled", "body-margin", "root-shorter"],
       "controlsMatchBaseline": ["painted-root", "contained-body"],
-      "resumeWhen": "Obtain the original JPEG and its viewport. Compare WebKit document-canvas resampling with the isolated SVG image path."
+      "webkitBitmapSamplingReplay": "docs/evidence/issue-481-propagated-background-sampling.json",
+      "resumeWhen": "Obtain the reported JPEG and viewport. Acquire the intrinsic bitmap dimensions when placing the propagated background, so its tested enlargement can be separated from the downsampling control."
     },
     "nativeProgressReplay": {
       "issue": 470,
@@ -3136,7 +3251,8 @@
       "chromiumBothVersionsNativeChannelDifferences": 0,
       "firefoxBothVersionsNativeChannelDifferences": 521758,
       "allEmptyBeforeChartData": true,
-      "resumeWhen": "Obtain the reported Chromium application's G2Plot options and inspect the backing canvas at the original capture call."
+      "coldCaptureReplay": "docs/evidence/issue-383-canvas-png-replay.json",
+      "resumeWhen": "Obtain the exact Chrome version, G2Plot configuration and data from Arch Linux, and inspect the backing canvas and render timing at the failed capture."
     },
     "firstExportDashedIonicBorder": {
       "issue": 432,
@@ -3196,7 +3312,17 @@
       "nativeChannelDifferencesByEngine": [0, 0, 160],
       "nativeChannelDifferencesUnchangedByFilter": true,
       "filterRemovedStylesheetResourceWarnings": true,
-      "resumeWhen": "Obtain the original Google Maps rendering mode and the failing image responses, then isolate the remaining resource or clip behavior."
+      "webkitPolygonReadback": {
+        "source": "2e0c1dfaa0e3674139b5401acea45e095767ecfc",
+        "publishedBaseline": "2.2.5",
+        "cases": 204,
+        "webkitExactBeforeAfter": [16, 42],
+        "qualificationControls": 144,
+        "additionalExactWebKitControls": 12,
+        "existingOutputMatches": 132,
+        "evidence": "docs/evidence/issue-486-webkit-polygon-readback.json"
+      },
+      "resumeWhen": "Obtain the original Google Maps rendering mode, source page and failing image responses to compare that composition with the validated polygon cases."
     },
     "thumbnailStabilizationReuse": {
       "issue": 403,
