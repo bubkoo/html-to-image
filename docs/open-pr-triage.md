@@ -52,6 +52,10 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#448](https://github.com/bubkoo/html-to-image/issues/448) 已用原帖的三款思源黑体复验。原 OTF CSS 的嵌入内容约 66.6 MB。换成同字形的 WOFF2 子集后，2.1.0 的 `preferredFontFormat` 会因共享正则的位置漏掉 Medium。修复 `e77d947` 后，三引擎 ESM／UMD 均嵌入三款字重，约 20.5 KB，Canvas 与原生截图逐通道一致。复用 `fontEmbedCSS` 生成 JPEG 时未重新请求字体。尺寸和字形证据来自这份测试文本，原应用的导出耗时仍需原页面复测。待正式包复验。[原版字体](https://github.com/adobe-fonts/source-han-sans/tree/2.004R/OTF/SimplifiedChinese)
 
+[#287](https://github.com/bubkoo/html-to-image/issues/287) 的原应用现网仍以 1080×1080 和 `pixelRatio: 4` 请求 4320×4320。桌面 WebKit 点击原按钮能下载有效 PNG。在同一应用模拟旧 iOS 的 16,777,216 像素限制后，按钮下载 0 B 文件。只改比例为 2 后，恢复 2160×2160 PNG。README 已补充尺寸配置。待在 iPadOS 15.5 设备复测原按钮和比例对照。[原应用](https://clydedz.github.io/tweet-to-image/) · [WebKit 上限](https://bugs.webkit.org/show_bug.cgi?id=271002)
+
+[#383](https://github.com/bubkoo/html-to-image/issues/383) 按原帖的 818×446 CSS 尺寸和 1636×892 Canvas 尺寸运行 G2Plot。数据绘制前，两代包均输出无柱状图的空白图。绘制后，1.11.11 的 WebKit 导出有色像素为 0，2.1.0 的两种格式恢复 508,740 个有色像素，与源 Canvas 逐通道一致。Chromium 的两代包均能导出已绘制的柱形。原 Chromium 故障待用原图表配置和导出时的画布状态复验。
+
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
 
 `6633ecf` 的两次常规源码检查均只失败于同一条 Firefox iframe 回收断言。两次均观察到原生对照已回收、捕获组仍存活。首轮构建包已通过。同提交的失败后观测流水线全绿，这次没有触发回收失败。恢复条件仍是取得发生失败的 Firefox 内容进程及对应的原生所有者引用链。[常规重跑](https://github.com/bubkoo/html-to-image/actions/runs/50911504255/attempts/2) · [失败后观测](https://github.com/bubkoo/html-to-image/actions/runs/50911635041)
@@ -103,7 +107,7 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [PR #442](https://github.com/bubkoo/html-to-image/pull/442) 已关闭。2.0.4 的 URL／kind 资源解析器支持在同一次导出中对私有图片发送凭据、对公共资源省略凭据，ESM／UMD 在 Chromium、Firefox 和 WebKit 上均验得私有图、公用图和实际字形。原 iOS 应用里的偶发白图继续由 [#361](https://github.com/bubkoo/html-to-image/issues/361) 跟踪，恢复时需要原始资源、响应和复现步骤。
 
-[#432](https://github.com/bubkoo/html-to-image/issues/432) 的原 data SVG 虚线边框在当前三引擎中首次和重复导出均可见。待取得原应用中首次导出时的资源就绪状态或可稳定复现的旧版本组合。
+[#432](https://github.com/bubkoo/html-to-image/issues/432) 已找回原 StackBlitz 的模板、虚线样式和下载函数。用项目声明的 Ionic 5.0.5 绑定原点击处理，1.11.11 和 2.1.0 ESM／UMD 在三引擎的首张与次张 PNG 都有 807 个黑色边框像素，边框采样逐通道一致。待 Firefox 117 和原应用首次下载时的资源状态，以复现原帖的首张缺失。[原项目](https://stackblitz.com/edit/html-to-image-shadow-3goghm)
 
 [#519](https://github.com/bubkoo/html-to-image/issues/519) 的 Markmap 简化图在旧版和 2.0.4 中均可导出标签。仍需原始 SVG、CSS 主题和输出设置。
 

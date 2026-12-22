@@ -2172,6 +2172,47 @@
       "builtPackageRegressionTestsPassed": 21,
       "resumeWhen": "Verify that the next release embeds all three subsets. The original application is needed for its reported end-to-end timing."
     },
+    "legacyIpadCanvasAreaDownload": {
+      "issue": 287,
+      "originalApplication": "https://clydedz.github.io/tweet-to-image/",
+      "originalApplicationRevision": "cff800e073722c7e2fb2888d25e55243f01da131",
+      "deployedBundle": "main.c3b69132.js",
+      "webkitLegacyMaximumPixels": 16777216,
+      "webkitReference": "https://bugs.webkit.org/show_bug.cgi?id=271002",
+      "desktopOriginalDownloadPixels": [4320, 4320],
+      "desktopOriginalPngBytes": 400336,
+      "simulatedLegacyAreaControlDownloadBytes": 0,
+      "simulatedLegacyAreaControlDataUrl": "data:,",
+      "ratio2DownloadPixels": [2160, 2160],
+      "ratio2PngBytes": 117772,
+      "resumeWhen": "Replay the original deployed button and the pixelRatio 2 control on an iPad running the reported iPadOS 15.5 and read back the downloaded files."
+    },
+    "g2plotCanvasReadyState": {
+      "issue": 383,
+      "g2plotVersion": "2.4.31",
+      "cssSize": [818, 446],
+      "backingSize": [1636, 892],
+      "legacyVersion": "1.11.11",
+      "publishedVersion": "2.1.0",
+      "nativeBarPixelsAfterData": 508740,
+      "webkitLegacyAndCandidateBarPixels": [0, 508740],
+      "webkitCandidateNativeChannelDifferences": 0,
+      "chromiumBothVersionsNativeChannelDifferences": 0,
+      "firefoxBothVersionsNativeChannelDifferences": 521758,
+      "allEmptyBeforeChartData": true,
+      "resumeWhen": "Obtain the reported Chromium application's G2Plot options and inspect the backing canvas at the original capture call."
+    },
+    "firstExportDashedIonicBorder": {
+      "issue": 432,
+      "originalProject": "https://stackblitz.com/edit/html-to-image-shadow-3goghm",
+      "ionicVersion": "5.0.5",
+      "replay": "Authored template, CSS and download handler with Ionic web components and the Angular click binding attached directly.",
+      "versions": ["1.11.11", "2.1.0"],
+      "firstAndSecondPngSize": [485, 394],
+      "topBorderBlackPixels": 807,
+      "topBorderDifferencesAcrossCapturesAndNative": 0,
+      "resumeWhen": "Observe the original application's first click with Firefox 117 and record its asset readiness and native SVG paint."
+    },
     "fractionalNestedBlockMargin": {
       "issue": 538,
       "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",

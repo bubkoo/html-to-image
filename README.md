@@ -633,6 +633,11 @@ reject capture. Custom resource resolver errors also reject capture.
 The pixel ratio of the captured image. Default use the actual pixel ratio of the device. Set `1` to
 use as initial-scale `1` for the image.
 
+For older iOS WebKit, budget up to 16,777,216 pixels after applying `pixelRatio`.
+A 1080×1080 canvas with `pixelRatio: 2` produces a 2160×2160 image. If `toPng()`
+returns `data:,`, reduce the canvas size or pixel ratio before retrying the
+download. [WebKit canvas limit change](https://bugs.webkit.org/show_bug.cgi?id=271002) · [Empty canvas data URLs](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toDataURL#return_value)
+
 ### stabilizationAttempts
 
 Rasterize the frozen SVG this many times and use the last result. This can
