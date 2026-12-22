@@ -2226,6 +2226,18 @@
       "enginesAndPackageCombinations": 6,
       "resumeWhen": "Obtain the full original loop settlement logic and a request or rendering-stage trace from a hung table in that application."
     },
+    "largeAngularMaterialCheckboxCapture": {
+      "issue": 255,
+      "originalProject": "https://stackblitz.com/edit/angular-ivy-bq1svc",
+      "angularAndMaterialVersion": "13.2.1",
+      "checkboxCounts": [400, 150],
+      "legacyVersion": "1.9.0",
+      "releaseCandidateVersion": "2.2.0",
+      "releaseCandidateRevision": "4aa1ee69ee5341479eb515c9f624661fda6edf42",
+      "originalButtonPngDownloads": 12,
+      "downloadedPngSize": [654, 400],
+      "resumeWhen": "Replay the rebuilt Angular application on the reported Windows Firefox 97.0.1 to reproduce the historical export rejection."
+    },
     "fractionalNestedBlockMargin": {
       "issue": 538,
       "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",

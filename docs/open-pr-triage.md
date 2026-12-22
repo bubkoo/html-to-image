@@ -58,6 +58,8 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#374](https://github.com/bubkoo/html-to-image/issues/374) 用表格的真实 HTTP 资源挂起做对照。1.11.11 在三引擎到 650 ms 仍等待。2.1.0 ESM／UMD 在 `timeout: 200` 下于 203–209 ms 拒绝并终止该请求，随后正常导出 72×32 表格。原 300 表循环仍需完整 Promise 收尾代码及挂起时的请求或渲染阶段记录。
 
+[#255](https://github.com/bubkoo/html-to-image/issues/255) 已找回原 StackBlitz 的 Angular 模块和模板，用声明的 Angular／Material 13.2.1 重建应用。原 Export 按钮在三引擎的 400 和 150 个复选框对照中均下载 654×400 PNG，1.9.0 和 2.2.0 发布候选包共通过 12 项。原 Windows Firefox 97.0.1 的失败仍需在该版本复验。[原项目](https://stackblitz.com/edit/angular-ivy-bq1svc)
+
 | 开放事项 | 恢复条件 |
 | --- | --- |
 | [#338](https://github.com/bubkoo/html-to-image/issues/338) | 当前输出依赖浏览器 DOM 布局、SVG 图像解码和 Canvas。若必须在纯 Node.js 中运行，需确定可接受的排版后端及需要保真的 CSS 子集。 |
