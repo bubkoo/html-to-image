@@ -1121,6 +1121,55 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "heavyDOMRelease": {
+      "version": "2.3.2",
+      "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+      "archiveBytes": 1055409,
+      "sha256": "8ba99cd6641377e772e34cb9fab7d3897d46e828421b82f3fec22b4667403fe2",
+      "integrity": "sha512-Q1hwtdathFJx85RAgx8y4o8Hfp1jEJYJ3WGWLLos7lxTRbVDzji0yozN19Hk9sbfcdF/45CKCkPsVFs6NVRgog==",
+      "matchesReleaseArtifact": true,
+      "issue": 536,
+      "state": "open",
+      "release": "https://github.com/bubkoo/html-to-image/releases/tag/v2.3.2",
+      "releasePublishedAt": "2026-12-22T18:43:59Z",
+      "releaseWorkflow": "https://github.com/bubkoo/html-to-image/actions/runs/51138695935",
+      "verifiedLatest": true,
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/4",
+      "earlierAttempts": [
+        {
+          "url": "https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/1",
+          "coverageFailure": "Three WebKit tests reported page.waitForLoadState('networkidle') timeouts in SVG style trace cleanup.",
+          "conclusion": "cancelled after the coverage failure logs were saved"
+        },
+        {
+          "url": "https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/2",
+          "conclusion": "cancelled during slow Ubuntu dependencies for Playwright"
+        },
+        {
+          "url": "https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/3",
+          "conclusion": "cancelled during slow Ubuntu dependencies for Playwright",
+          "lastAPTDownload": "Get:20 libcodec2-1.2 after 20 minutes"
+        }
+      ],
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/51123032691",
+      "coverageTestsPassed": 3770,
+      "sourceTestsPassed": 3649,
+      "browserPackageTestsPassed": 1329,
+      "formalReplay": "docs/evidence/issue-536-resource-step-yields.json",
+      "remainingInput": "The original Angular subtree, CSS and resources, Windows Firefox version and a performance trace around the freeze."
+    },
+    "svgMarkerAndRotationReplay": {
+      "issue": 555,
+      "state": "open",
+      "versions": ["1.11.0", "2.3.1"],
+      "cases": 72,
+      "validSVGs": 72,
+      "paintedMarkerCases": 60,
+      "independentRotateSerializations": 48,
+      "webkitDPR1DiamondMaskDifferences": 96,
+      "evidence": "docs/evidence/issue-555-marker-rotate-replay.json",
+      "resumeWhen": "Obtain the failing SVG around line 21, column 51, the matching minimal DOM and CSS, and the browser version."
+    },
     "polygonReadbackRelease": {
       "version": "2.3.1",
       "gitHead": "1c270161c0bf6c2c9506878ec54e7ee0cb872e3d",
@@ -3318,6 +3367,15 @@
     },
     "sequentialTableExportTimeout": {
       "issue": 374,
+      "sequentialBatchReplay": {
+        "npmVersion": "2.3.1",
+        "browserAndBuildCombinations": 6,
+        "batchCaptures": 1800,
+        "decodedPNGs": 1782,
+        "sameURLRecoveries": 18,
+        "wrapperObservationsPendingAfterInnerSettles": 12,
+        "evidence": "docs/evidence/issue-374-table-batch-replay.json"
+      },
       "legacyVersion": "1.11.11",
       "publishedVersion": "2.1.0",
       "legacyStillPendingAtMilliseconds": 650,

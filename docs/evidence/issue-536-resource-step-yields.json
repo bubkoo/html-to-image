@@ -257,6 +257,313 @@
     "browserTypes": "passed",
     "installedTarballSmoke": "passed"
   },
+  "publishedVerification": {
+    "release": {
+      "version": "2.3.2",
+      "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+      "archiveBytes": 1055409,
+      "sha256": "8ba99cd6641377e772e34cb9fab7d3897d46e828421b82f3fec22b4667403fe2",
+      "integrity": "sha512-Q1hwtdathFJx85RAgx8y4o8Hfp1jEJYJ3WGWLLos7lxTRbVDzji0yozN19Hk9sbfcdF/45CKCkPsVFs6NVRgog==",
+      "matchesReleaseArtifact": true,
+      "issue": 536,
+      "state": "open",
+      "release": "https://github.com/bubkoo/html-to-image/releases/tag/v2.3.2",
+      "releasePublishedAt": "2026-12-22T18:43:59Z",
+      "releaseWorkflow": "https://github.com/bubkoo/html-to-image/actions/runs/51138695935",
+      "verifiedLatest": true,
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/4",
+      "earlierAttempts": [
+        {
+          "url": "https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/1",
+          "coverageFailure": "Three WebKit tests reported page.waitForLoadState('networkidle') timeouts in SVG style trace cleanup.",
+          "conclusion": "cancelled after the coverage failure logs were saved"
+        },
+        {
+          "url": "https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/2",
+          "conclusion": "cancelled during slow Ubuntu dependencies for Playwright"
+        },
+        {
+          "url": "https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/3",
+          "conclusion": "cancelled during slow Ubuntu dependencies for Playwright",
+          "lastAPTDownload": "Get:20 libcodec2-1.2 after 20 minutes"
+        }
+      ],
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/51123032691",
+      "coverageTestsPassed": 3770,
+      "sourceTestsPassed": 3649,
+      "browserPackageTestsPassed": 1329,
+      "formalReplay": "docs/evidence/issue-536-resource-step-yields.json",
+      "remainingInput": "The original Angular subtree, CSS and resources, Windows Firefox version and a performance trace around the freeze."
+    },
+    "comparison": {
+      "version": "2.3.2",
+      "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+      "baselineVersion": "2.3.1",
+      "baselineGitHead": "1c270161c0bf6c2c9506878ec54e7ee0cb872e3d",
+      "engineVersions": {
+        "chromium": "156.0.8078.4",
+        "firefox": "157.0",
+        "webkit": "27.2"
+      },
+      "formats": [
+        "ESM",
+        "UMD"
+      ],
+      "fixtureNodes": 2073,
+      "timerIntervalMs": 4,
+      "balancedPairsPerEngineAndFormat": 8,
+      "jpegOutputSize": [
+        800,
+        1120
+      ],
+      "identicalJPEGCaptures": 96,
+      "firefoxLongestGapDecreasedInBothFormats": true,
+      "timing": {
+        "chromium": {
+          "ESM": {
+            "pairs": 8,
+            "oldGapSamplesMs": [
+              209,
+              437,
+              448,
+              463,
+              450,
+              454,
+              448,
+              448
+            ],
+            "publishedGapSamplesMs": [
+              437,
+              448,
+              441,
+              436,
+              334,
+              456,
+              450,
+              332
+            ],
+            "longestGapMsMedianBeforeAfter": [
+              448.0,
+              439.0
+            ],
+            "totalMsMedianBeforeAfter": [
+              940.0,
+              946.5
+            ],
+            "fasterLongestGapPairs": 4,
+            "jpegSha256": "88b19135d2fd24c854f1ab4376440867f49761f7f55c9acc5cdeaf97f9a4de1f"
+          },
+          "UMD": {
+            "pairs": 8,
+            "oldGapSamplesMs": [
+              469,
+              453,
+              455,
+              454,
+              452,
+              470,
+              456,
+              453
+            ],
+            "publishedGapSamplesMs": [
+              133,
+              130,
+              319,
+              319,
+              318,
+              322,
+              318,
+              313
+            ],
+            "longestGapMsMedianBeforeAfter": [
+              454.5,
+              318.0
+            ],
+            "totalMsMedianBeforeAfter": [
+              976.5,
+              975.0
+            ],
+            "fasterLongestGapPairs": 8,
+            "jpegSha256": "88b19135d2fd24c854f1ab4376440867f49761f7f55c9acc5cdeaf97f9a4de1f"
+          }
+        },
+        "firefox": {
+          "ESM": {
+            "pairs": 8,
+            "oldGapSamplesMs": [
+              240,
+              229,
+              240,
+              236,
+              228,
+              224,
+              228,
+              232
+            ],
+            "publishedGapSamplesMs": [
+              102,
+              98,
+              103,
+              95,
+              96,
+              100,
+              101,
+              94
+            ],
+            "longestGapMsMedianBeforeAfter": [
+              230.5,
+              99.0
+            ],
+            "totalMsMedianBeforeAfter": [
+              808.5,
+              768.0
+            ],
+            "fasterLongestGapPairs": 8,
+            "jpegSha256": "e97466dfae896793fba65106aa79c24912d7a912395f925994c323fa169555d6"
+          },
+          "UMD": {
+            "pairs": 8,
+            "oldGapSamplesMs": [
+              324,
+              323,
+              322,
+              317,
+              315,
+              310,
+              319,
+              362
+            ],
+            "publishedGapSamplesMs": [
+              136,
+              142,
+              135,
+              145,
+              166,
+              139,
+              137,
+              136
+            ],
+            "longestGapMsMedianBeforeAfter": [
+              320.5,
+              138.0
+            ],
+            "totalMsMedianBeforeAfter": [
+              942.0,
+              947.5
+            ],
+            "fasterLongestGapPairs": 8,
+            "jpegSha256": "e97466dfae896793fba65106aa79c24912d7a912395f925994c323fa169555d6"
+          }
+        },
+        "webkit": {
+          "ESM": {
+            "pairs": 8,
+            "oldGapSamplesMs": [
+              211,
+              219,
+              218,
+              210,
+              211,
+              205,
+              217,
+              215
+            ],
+            "publishedGapSamplesMs": [
+              115,
+              119,
+              115,
+              113,
+              116,
+              107,
+              115,
+              112
+            ],
+            "longestGapMsMedianBeforeAfter": [
+              213.0,
+              115.0
+            ],
+            "totalMsMedianBeforeAfter": [
+              878.0,
+              876.5
+            ],
+            "fasterLongestGapPairs": 8,
+            "jpegSha256": "4ace3e8dccb691a4e052ac4e371ad44a575f53c7943091858afcef40c47afa4c"
+          },
+          "UMD": {
+            "pairs": 8,
+            "oldGapSamplesMs": [
+              232,
+              225,
+              231,
+              226,
+              229,
+              220,
+              223,
+              228
+            ],
+            "publishedGapSamplesMs": [
+              121,
+              117,
+              117,
+              110,
+              121,
+              122,
+              115,
+              110
+            ],
+            "longestGapMsMedianBeforeAfter": [
+              227.0,
+              117.0
+            ],
+            "totalMsMedianBeforeAfter": [
+              926.0,
+              923.5
+            ],
+            "fasterLongestGapPairs": 8,
+            "jpegSha256": "4ace3e8dccb691a4e052ac4e371ad44a575f53c7943091858afcef40c47afa4c"
+          }
+        }
+      },
+      "resourceResolution": {
+        "browserAndFormatCombinations": 6,
+        "resolverCallsPerCapture": 1,
+        "rasterSize": [
+          176,
+          96
+        ],
+        "identicalPixelsAndResourceDiagnostics": 6,
+        "replacementRGBA": [
+          17,
+          170,
+          85,
+          255
+        ],
+        "abortedBeforeResourceRequestAndSerialization": 6,
+        "timeSliceDisabledCompleted": 6
+      }
+    },
+    "httpCancellationAndRetry": {
+      "current": {
+        "batchCancelledHTTPResponses": 6,
+        "exactAbortReasonPreserved": 6,
+        "batchCaptures": 12,
+        "decodedBatchPNGs": 6,
+        "batchFailures": 6,
+        "sameURLRecoveries": 6,
+        "exportRequests": 12
+      },
+      "baseline": {
+        "batchCancelledHTTPResponses": 6,
+        "exactAbortReasonPreserved": 6,
+        "batchCaptures": 12,
+        "decodedBatchPNGs": 6,
+        "batchFailures": 6,
+        "sameURLRecoveries": 6,
+        "exportRequests": 12
+      },
+      "scope": "AbortController called after the test server wrote the initial eight PNG bytes. The rejection retains the exact DOMException."
+    }
+  },
   "rawEvidenceFiles": [
     "trial-536.jsonl",
     "final-timing-balanced.jsonl",

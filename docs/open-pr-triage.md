@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 V2.3.2 发布与大 DOM 复验
+
+`a6fae8f` 的第 4 轮 CI 通过 3,770 项覆盖、3,649 项源码和 1,329 项打包回归，CodeQL 和覆盖上报通过。首轮 WebKit 有三项 SVG 资源跟踪清理超时，第 2、3 轮因 Ubuntu 浏览器依赖下载过慢而取消。自动发布的 npm `latest` 为 **2.3.2**，tarball 与发布流水线产物逐字节一致，GitHub 标签指向同一提交。[CI 第 4 轮](https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/4) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51123032691) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51138695935) · [v2.3.2](https://github.com/bubkoo/html-to-image/releases/tag/v2.3.2)
+
+#536 用正式 2.3.1 与 2.3.2 的 ESM／UMD 在 macOS 三引擎复跑。同一 2,073 节点报表每引擎、每种构建交错测试八对。Firefox 以 4 ms 定时器记录每次导出中的最长回调间隔，ESM 的中位数由 230.5 ms 降至 99.0 ms，UMD 由 320.5 ms 降至 138.0 ms，两种构建的八对结果均下降。Firefox 导出总耗时中位数，ESM 为 808.5→768.0 ms，UMD 为 942.0→947.5 ms。96 张 800×1120 JPEG 在各引擎内逐字节一致。共享资源每次只解析一次，替换像素和诊断一致。六组均在调用资源解析器和序列化前取消，六组挂起的 HTTP 响应均在取消时关闭并在同 URL 重试时成功导出。禁用时间片的导出也通过。原 Windows Firefox／Angular 场景保持开放，待实际子树、样式、资源响应和冻结时的性能记录。[原报告](https://github.com/bubkoo/html-to-image/issues/536) · [正式包验收](evidence/issue-536-resource-step-yields.json)
+
+#374 的批量表格导出与 #555 的 SVG 箭头及旋转已并行复验，保留原应用的复现条件。[表格导出](evidence/issue-374-table-batch-replay.json) · [SVG 箭头与旋转](evidence/issue-555-marker-rotate-replay.json)
+
 ## 2026-12-22 V2.3.1 发布与多边形复验
 
 `1c27016` 的第 3 轮 CI 通过 3,764 项覆盖、3,644 项源码和 1,329 项打包回归，CodeQL 通过。首轮只失败于 Firefox 根外边距 iframe 的回收断言。第 2 轮因 Ubuntu 依赖下载过慢而取消。自动发布的 npm `latest` 为 2.3.1，tarball 与流水线产物逐字节一致，GitHub 标签指向同一提交。[CI 第 3 轮](https://github.com/bubkoo/html-to-image/actions/runs/51096613301/attempts/3) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51096613323) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51121532531) · [v2.3.1](https://github.com/bubkoo/html-to-image/releases/tag/v2.3.1)
@@ -260,6 +268,8 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#374](https://github.com/bubkoo/html-to-image/issues/374) 用表格的真实 HTTP 资源挂起做对照。1.11.11 在三引擎到 650 ms 仍等待。2.1.0 ESM／UMD 在 `timeout: 200` 下于 203–209 ms 拒绝并终止该请求，随后正常导出 72×32 表格。原 300 表循环仍需完整 Promise 收尾代码及挂起时的请求或渲染阶段记录。
 
+用 npm 2.3.1 的 ESM／UMD 在三引擎各顺序导出 300 张表。1,800 次调用中，1,782 张 PNG 的图像、背景及当次表格标识像素正确。18 次注入的超时、主动取消及 HTTP 404 均在下一张同 URL 捕获恢复。12 次挂起响应在写入部分 PNG 数据后由客户端关闭。按原帖展示的代码包裹已成功或已拒绝的捕获，外层 Promise 在 100 ms 观察内均未结算。直接等待 `toBlob` 并在循环内处理单项错误可完成该夹具。原 Windows Brave／Angular 场景仍需完整循环和失败时的请求记录。[批量验收](evidence/issue-374-table-batch-replay.json)
+
 [#255](https://github.com/bubkoo/html-to-image/issues/255) 已找回原 StackBlitz 的 Angular 模块和模板，用声明的 Angular／Material 13.2.1 重建应用。原 Export 按钮在三引擎的 400 和 150 个复选框对照中均下载 654×400 PNG，1.9.0 和 2.2.0 正式包共通过 12 项。原 Windows Firefox 97.0.1 的失败仍需在该版本复验。[原项目](https://stackblitz.com/edit/angular-ivy-bq1svc)
 
 [#486](https://github.com/bubkoo/html-to-image/issues/486) 在两个真实 HTTP 源之间复验了跨域样式和多边形裁切。2.1.0 三引擎均保留页面已应用的裁切。用 `stylesheetFilter` 省略不可读取的样式表后，六个构建包对照均消除字体发现阶段的资源警告。Chromium 与 Firefox 逐通道一致，WebKit 仍有 160 个边缘通道差。原 Google Maps 部分需地图渲染方式和失败图片响应。
@@ -281,7 +291,7 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 | [#338](https://github.com/bubkoo/html-to-image/issues/338) | 当前输出依赖浏览器 DOM 布局、SVG 图像解码和 Canvas。若必须在纯 Node.js 中运行，需确定可接受的排版后端及需要保真的 CSS 子集。 |
 | [#329](https://github.com/bubkoo/html-to-image/issues/329) | 当前 HTML 导出嵌在 SVG `foreignObject` 中。需原始 SVG，确认 Figma 和 Illustrator 的图表与 HTML 图例导入行为，以及哪些部分必须可编辑。 |
 | [#564](https://github.com/bubkoo/html-to-image/issues/564) | 当前 Capture 冻结一个页面状态。恢复时需明确期望交付可交互文档还是动画帧序列，并提供需要保留的操作或过渡用例。 |
-| [#555](https://github.com/bubkoo/html-to-image/issues/555) | 需要包含报错行前后内容的最小生成 SVG，以及对应的 DOM 片段和样式，才能区分 XML 解析失败与 marker／旋转的绘制差异。 |
+| [#555](https://github.com/bubkoo/html-to-image/issues/555) | npm 1.11.0／2.3.1 的 72 组公开静态片段均可解析 SVG 并解码 PNG。带引用的 60 组绘出两种箭头，独立 `rotate: 45deg` 生效。WebKit DPR1 的 96 个边缘掩膜像素差可由默认 Canvas 独立复现。待原错误 SVG 第 21 行、第 51 列附近内容及最小 DOM/CSS、浏览器版本。[复验](evidence/issue-555-marker-rotate-replay.json) |
 | [#565](https://github.com/bubkoo/html-to-image/issues/565) | 需要可公开重放的 JointJS 图和导出选项。原截图可作为比对参考。 |
 | [#501](https://github.com/bubkoo/html-to-image/issues/501) | 需要 `data.className` 对应的样式、字体加载状态和 React Flow 的视口变换。用它们区分 `skipFonts: true` 后的字形度量和布局宽度。 |
 | [#414](https://github.com/bubkoo/html-to-image/issues/414) | 原调用用 `pixelRatio: 5`。需原图和容器尺寸、设备型号及 Safari 版本，对照实际位图面积、数据图像解码和最终原生画面。 |

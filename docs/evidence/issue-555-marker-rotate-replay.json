@@ -1,0 +1,215 @@
+{
+  "issue": 555,
+  "issueUrl": "https://github.com/bubkoo/html-to-image/issues/555",
+  "state": "open",
+  "originalEvidence": {
+    "version": "1.11.0",
+    "xmlError": "not well-formed",
+    "line": 21,
+    "column": 51,
+    "originalFileKnown": false,
+    "comments": "One triage bot reply. The report contains partial valid SVG marker and CSS samples."
+  },
+  "packages": [
+    {
+      "version": "1.11.0",
+      "gitHead": "4446626976b9489bf21ac0ed408c2a5a1838dc2f",
+      "gitHeadEvidence": "npm registry metadata. The tarball manifest omits gitHead.",
+      "archiveSHA256": "d39c6f6b1461387ac2ef9f9536e4d01addc01d5e790333fa5bb970afce863f46",
+      "distIntegrity": "sha512-XGFU540PAUVgw+ncSna3TM0PeKoeUaAbyvTVB+ZBXA9yYq1CAZDUe2NPsEBLye/cSQLitWVCQeFtcMm28734gg=="
+    },
+    {
+      "version": "2.3.1",
+      "gitHead": "1c270161c0bf6c2c9506878ec54e7ee0cb872e3d",
+      "archiveSHA256": "c9d1d6401597d47c77ef55015e9e99f073493fc8edc53a3803003ba87aa0a73a",
+      "distIntegrity": "sha512-rXdnDbmWsLG0meHe6FAACat2mmC3YM8+P6BQiAARz6xylDG/0hJNrFl4FHc9XohDD1mrzFNXGrptglwIPWR6UA==",
+      "matchesReleaseArtifact": true
+    }
+  ],
+  "browsers": {
+    "chromium": "156.0.8078.4",
+    "webkit": "27.2",
+    "firefox": "157.0"
+  },
+  "formats": [
+    "ESM",
+    "UMD"
+  ],
+  "replay": {
+    "cases": 72,
+    "authorStyleCases": 24,
+    "controlCases": 48,
+    "formatPairsWithEqualMetrics": 36,
+    "sourceDOMUnchanged": 72,
+    "dpr1PNGSize": [
+      460,
+      680
+    ],
+    "dpr2PNGSize": [
+      920,
+      1360
+    ],
+    "svgViewSize": [
+      460,
+      680
+    ],
+    "controls": [
+      "no marker references",
+      "no rotation",
+      "transform rotation",
+      "no pseudo-elements"
+    ]
+  },
+  "xml": {
+    "validDOMParserResults": 72,
+    "independentlyParsedSVGSamples": 12,
+    "decodableSVGImages": 72,
+    "decodablePNGs": 72
+  },
+  "markers": {
+    "retainedDefinitionsAndExpectedReferences": 72,
+    "casesWithBothArrowheadsPainted": 60,
+    "noMarkerControlsWithNoArrowheadPixels": 12,
+    "equalArrowheadMasksInSVGAndPNG": 72,
+    "equalColoredStrokeMasksInSVGAndPNG": 72
+  },
+  "rotation": {
+    "independentRotateSerializations": 48,
+    "equivalentTransformControls": 12,
+    "unrotatedControls": 12,
+    "rotatedDpr1MaskBounds": [
+      74,
+      209,
+      129,
+      264
+    ],
+    "uprightDpr1MaskBounds": [
+      82,
+      217,
+      121,
+      256
+    ],
+    "geometryPresentInBothOutputs": 72,
+    "equalSVGImageDiamondMasks": 72,
+    "webkitDpr1PNGColorMaskMismatch": 96
+  },
+  "pseudoElements": {
+    "paintedInBothOutputs": 60,
+    "disabledControlsWithoutColoredPixels": 12,
+    "webkitPNGMaximumMaskMismatchPerIndicator": 3
+  },
+  "firefox231FullPixelExactCases": 12,
+  "authorStylePixelComparison": {
+    "chromium": {
+      "dpr1": [
+        {
+          "version": "1.11.0",
+          "pngDifferentPixels": 896,
+          "svgImageDifferentPixels": 896,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        },
+        {
+          "version": "2.3.1",
+          "pngDifferentPixels": 258,
+          "svgImageDifferentPixels": 258,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        }
+      ],
+      "dpr2": [
+        {
+          "version": "1.11.0",
+          "pngDifferentPixels": 2494,
+          "svgImageDifferentPixels": 2494,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        },
+        {
+          "version": "2.3.1",
+          "pngDifferentPixels": 880,
+          "svgImageDifferentPixels": 880,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        }
+      ]
+    },
+    "firefox": {
+      "dpr1": [
+        {
+          "version": "1.11.0",
+          "pngDifferentPixels": 636,
+          "svgImageDifferentPixels": 636,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        },
+        {
+          "version": "2.3.1",
+          "pngDifferentPixels": 0,
+          "svgImageDifferentPixels": 0,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        }
+      ],
+      "dpr2": [
+        {
+          "version": "1.11.0",
+          "pngDifferentPixels": 1534,
+          "svgImageDifferentPixels": 1534,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        },
+        {
+          "version": "2.3.1",
+          "pngDifferentPixels": 0,
+          "svgImageDifferentPixels": 0,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        }
+      ]
+    },
+    "webkit": {
+      "dpr1": [
+        {
+          "version": "1.11.0",
+          "pngDifferentPixels": 7965,
+          "svgImageDifferentPixels": 5599,
+          "pngDiamondMaskDifferentPixels": 96,
+          "svgImageDiamondMaskDifferentPixels": 0
+        },
+        {
+          "version": "2.3.1",
+          "pngDifferentPixels": 7805,
+          "svgImageDifferentPixels": 4925,
+          "pngDiamondMaskDifferentPixels": 96,
+          "svgImageDiamondMaskDifferentPixels": 0
+        }
+      ],
+      "dpr2": [
+        {
+          "version": "1.11.0",
+          "pngDifferentPixels": 21880,
+          "svgImageDifferentPixels": 19118,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        },
+        {
+          "version": "2.3.1",
+          "pngDifferentPixels": 21332,
+          "svgImageDifferentPixels": 17513,
+          "pngDiamondMaskDifferentPixels": 0,
+          "svgImageDiamondMaskDifferentPixels": 0
+        }
+      ]
+    }
+  },
+  "webkitDpr1CanvasIsolation": {
+    "cases": 4,
+    "defaultCanvasEncodedPixelsEqualToPackagePNG": 4,
+    "packageDiamondMaskDifferentPixels": 96,
+    "readbackDiamondMaskDifferentPixels": 0,
+    "wholeImagePixelsDifferentAfterReadback231": 4925,
+    "engine": "WebKit 27.2"
+  },
+  "resumeWhen": "Obtain the actual exported SVG around line 21, column 51, with the corresponding minimal DOM/CSS and browser version. The reported XML failure is absent from these valid static fragments."
+}

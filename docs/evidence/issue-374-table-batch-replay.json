@@ -1,0 +1,375 @@
+{
+  "issue": 374,
+  "issueURL": "https://github.com/bubkoo/html-to-image/issues/374",
+  "status": "open",
+  "checkedAt": "2026-12-22T17:42:51.238822+00:00",
+  "scope": "batch",
+  "version": "2.3.1",
+  "gitHead": "1c270161c0bf6c2c9506878ec54e7ee0cb872e3d",
+  "npmArchiveSHA256": "c9d1d6401597d47c77ef55015e9e99f073493fc8edc53a3803003ba87aa0a73a",
+  "environment": {
+    "os": "macOS 26.5.2",
+    "architecture": "arm64",
+    "playwright": "1.64.1",
+    "viewportCSSPixels": [
+      640,
+      480
+    ],
+    "DPR": 1
+  },
+  "tablesPerBrowserBuild": 300,
+  "faultRows": {
+    "39": "timeout",
+    "153": "abort",
+    "222": "http"
+  },
+  "timeoutMilliseconds": 400,
+  "explicitAbort": "AbortController called after the test server wrote the initial eight PNG bytes. The rejection retains the exact DOMException.",
+  "resourceFixture": "One real loopback HTTP image URL per browser/build. Each success embeds one shared asset in an HTML img and a CSS background. The server alternates valid PNG colors by capture.",
+  "expectedPNGSize": [
+    128,
+    48
+  ],
+  "wrapObservation": "The outer promise of the shown async executor stayed pending for the 100 ms observation window after the inner capture fulfilled or rejected.",
+  "counts": {
+    "outerPromiseControlsStillPendingAfterInnerSettled": 12,
+    "wrapperCancelledHTTPResponses": 6,
+    "batchCancelledHTTPResponses": 12,
+    "exactAbortReasonPreserved": 6,
+    "http404Diagnostics": 6,
+    "batchCaptures": 1800,
+    "decodedBatchPNGs": 1782,
+    "batchFailures": 18,
+    "sameURLRecoveries": 18,
+    "exportRequests": 1812
+  },
+  "rawEvidence": "batch-2.3.1.json",
+  "replayFiles": [
+    "replay.mjs",
+    "verify.py",
+    "original.png",
+    "rose.png",
+    "turquoise.png"
+  ],
+  "byBrowserAndBuild": [
+    {
+      "engine": "chromium",
+      "browser": "156.0.8078.4",
+      "format": "ESM",
+      "rowResults": {
+        "png": 297,
+        "timeout": 1,
+        "abort": 1,
+        "http": 1
+      },
+      "observedMilliseconds": {
+        "timeout": 401,
+        "abort": 13,
+        "http": 5
+      },
+      "recoveries": [
+        {
+          "failure": "timeout",
+          "row": 39,
+          "recoveredAt": 40,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "abort",
+          "row": 153,
+          "recoveredAt": 154,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "http",
+          "row": 222,
+          "recoveredAt": 223,
+          "nextPhotoPixel": [
+            196,
+            62,
+            89,
+            255
+          ]
+        }
+      ],
+      "unmodifiedSourceTables": 300,
+      "exportRequests": 302
+    },
+    {
+      "engine": "chromium",
+      "browser": "156.0.8078.4",
+      "format": "UMD",
+      "rowResults": {
+        "png": 297,
+        "timeout": 1,
+        "abort": 1,
+        "http": 1
+      },
+      "observedMilliseconds": {
+        "timeout": 402,
+        "abort": 14,
+        "http": 5
+      },
+      "recoveries": [
+        {
+          "failure": "timeout",
+          "row": 39,
+          "recoveredAt": 40,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "abort",
+          "row": 153,
+          "recoveredAt": 154,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "http",
+          "row": 222,
+          "recoveredAt": 223,
+          "nextPhotoPixel": [
+            196,
+            62,
+            89,
+            255
+          ]
+        }
+      ],
+      "unmodifiedSourceTables": 300,
+      "exportRequests": 302
+    },
+    {
+      "engine": "firefox",
+      "browser": "157.0",
+      "format": "ESM",
+      "rowResults": {
+        "png": 297,
+        "timeout": 1,
+        "abort": 1,
+        "http": 1
+      },
+      "observedMilliseconds": {
+        "timeout": 405,
+        "abort": 14,
+        "http": 6
+      },
+      "recoveries": [
+        {
+          "failure": "timeout",
+          "row": 39,
+          "recoveredAt": 40,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "abort",
+          "row": 153,
+          "recoveredAt": 154,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "http",
+          "row": 222,
+          "recoveredAt": 223,
+          "nextPhotoPixel": [
+            196,
+            62,
+            89,
+            255
+          ]
+        }
+      ],
+      "unmodifiedSourceTables": 300,
+      "exportRequests": 302
+    },
+    {
+      "engine": "firefox",
+      "browser": "157.0",
+      "format": "UMD",
+      "rowResults": {
+        "png": 297,
+        "timeout": 1,
+        "abort": 1,
+        "http": 1
+      },
+      "observedMilliseconds": {
+        "timeout": 402,
+        "abort": 13,
+        "http": 7
+      },
+      "recoveries": [
+        {
+          "failure": "timeout",
+          "row": 39,
+          "recoveredAt": 40,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "abort",
+          "row": 153,
+          "recoveredAt": 154,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "http",
+          "row": 222,
+          "recoveredAt": 223,
+          "nextPhotoPixel": [
+            196,
+            62,
+            89,
+            255
+          ]
+        }
+      ],
+      "unmodifiedSourceTables": 300,
+      "exportRequests": 302
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "format": "ESM",
+      "rowResults": {
+        "png": 297,
+        "timeout": 1,
+        "abort": 1,
+        "http": 1
+      },
+      "observedMilliseconds": {
+        "timeout": 401,
+        "abort": 15,
+        "http": 7
+      },
+      "recoveries": [
+        {
+          "failure": "timeout",
+          "row": 39,
+          "recoveredAt": 40,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "abort",
+          "row": 153,
+          "recoveredAt": 154,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "http",
+          "row": 222,
+          "recoveredAt": 223,
+          "nextPhotoPixel": [
+            196,
+            62,
+            89,
+            255
+          ]
+        }
+      ],
+      "unmodifiedSourceTables": 300,
+      "exportRequests": 302
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "format": "UMD",
+      "rowResults": {
+        "png": 297,
+        "timeout": 1,
+        "abort": 1,
+        "http": 1
+      },
+      "observedMilliseconds": {
+        "timeout": 403,
+        "abort": 14,
+        "http": 6
+      },
+      "recoveries": [
+        {
+          "failure": "timeout",
+          "row": 39,
+          "recoveredAt": 40,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "abort",
+          "row": 153,
+          "recoveredAt": 154,
+          "nextPhotoPixel": [
+            29,
+            161,
+            155,
+            255
+          ]
+        },
+        {
+          "failure": "http",
+          "row": 222,
+          "recoveredAt": 223,
+          "nextPhotoPixel": [
+            196,
+            62,
+            89,
+            255
+          ]
+        }
+      ],
+      "unmodifiedSourceTables": 300,
+      "exportRequests": 302
+    }
+  ],
+  "resumeWhen": "Obtain the complete Angular callback and loop, including outer-promise settlement, plus the last capture stage and pending request trace from the reported Windows 10 / Brave 1.48.158 (Chromium 110) failure."
+}
