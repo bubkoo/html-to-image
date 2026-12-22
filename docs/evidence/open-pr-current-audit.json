@@ -1137,7 +1137,21 @@
           "defaultGlyphMaskDifferences": [9598, 9598, 9524],
           "physicalCropGlyphMaskDifferences": [0, 0, 0],
           "physicalCropOtherPixelDifferences": [0, 0, 21],
-          "resumeWhen": "Decide the default pixel crop boundary and verify it with transforms and additional DPRs."
+          "dprTransformReplay": {
+            "devicePixelRatios": [1, 1.25, 1.5, 2, 3],
+            "layoutVariants": ["none", "fractional-layout", "root-translate", "ancestor-translate", "root-scale", "root-rotate", "inner-translate", "ancestor-scale"],
+            "cases": 720,
+            "matchingFormatPairs": 360,
+            "sizeMatchesBeforeAfter": [96, 720],
+            "glyphMaskMatchesBeforeAfter": [134, 238],
+            "colorMatchesBeforeAfter": [32, 112],
+            "evidence": "docs/evidence/issue-378-crop-matrix.json",
+            "replay": "docs/evidence/issue-378-crop-replay.mjs",
+            "firefoxUntransformed": {"cases": 30, "matchingGlyphMasks": 30, "matchingColors": 20},
+            "webkitMatchingColors": 0,
+            "ancestorScaleMatchingGlyphMasks": 0
+          },
+          "resumeWhen": "Specify page-coordinate sampling and verify ancestor transforms and text rasterization against the physical viewport crop."
         },
         {
           "issue": 439,
@@ -1148,7 +1162,20 @@
           "fontsReadyExplicitCropSize": [550, 130],
           "fontsReadyExplicitCropGlyphMaskDifferences": [0, 0],
           "fontFeatureControls": ["ss01", "YTFI"],
-          "resumeWhen": "Decide the default startup capture timing and physical width rounding."
+          "fontReadinessReplay": {
+            "candidateSource": "20ec5474d095a2952b0680889f5d8125dbba8fb2",
+            "option": "waitForFonts",
+            "browserPackageChecksPassed": 6,
+            "dpr1BaselineCases": 30,
+            "dpr1CandidateCases": 30,
+            "dpr1GlyphMaskMatchesAfterWaiting": 6,
+            "dpr1ExplicitSizeMatches": 6,
+            "dpr1ExplicitCropChannelDifferences": {"chromium": 30, "firefox": 30, "webkit": 18},
+            "additionalDevicePixelRatios": [1.25, 1.5, 2, 3],
+            "additionalDprCasesMatchingBaselineAfterReadiness": 48,
+            "lateClonesAfterAbort": 0
+          },
+          "resumeWhen": "Verify a width-rounding policy across fractional origins and DPRs without changing the measured text layout."
         },
         {
           "issue": 524,
@@ -1157,6 +1184,11 @@
           "firefoxExactVersion": "146.0.1",
           "greenPixelsAtDPR1AndDPR2": [20000, 80000],
           "firefoxExactVersionOverlapChannelDifferences": [0, 0],
+          "minimalReproductionRequest": {
+            "author": "emil-sharkov",
+            "url": "https://github.com/bubkoo/html-to-image/issues/524#issuecomment-7953502511",
+            "postedAt": "2026-12-22T13:53:05Z"
+          },
           "resumeWhen": "Obtain the failing DOM, CSS, browser and capture options from the report."
         },
         {
@@ -1167,6 +1199,11 @@
           "firefoxExactVersionDPR1Sizes": [[240, 120], [859, 795], [1323, 794]],
           "firefoxExactVersionDPR2Size": [240, 120],
           "webkit225FixtureDifferences": [0, 0, 0, 0],
+          "minimalReproductionRequest": {
+            "author": "tif-calin",
+            "url": "https://github.com/bubkoo/html-to-image/issues/571#issuecomment-7953501765",
+            "postedAt": "2026-12-22T13:53:03Z"
+          },
           "resumeWhen": "Obtain the original Vite, React and Linaria build, page layout and export options."
         }
       ]

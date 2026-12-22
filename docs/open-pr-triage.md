@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 文字裁切与字体就绪
+
+以 npm 2.2.5 的 ESM 与 UMD 为基线，在 macOS 的 Chromium 156、Firefox 157、WebKit 27.2 上复验。
+
+- #378 的三个原例覆盖 DPR 1、1.25、1.5、2、3，以及无变换、分数布局、根节点与祖先的平移、根节点缩放与旋转、子节点平移和祖先缩放。720 组显式裁切的尺寸都符合原生页面按物理像素向外取整的范围。Firefox 无变换的 30 组字形均一致，其中 20 组整图一致。祖先缩放的 90 组仍有字形差异，WebKit 240 组仍有色值差异。继续推进需确定页面坐标下的取样规则，并验证祖先变换与各引擎的文字栅格。[原报告](https://github.com/bubkoo/html-to-image/issues/378) · [裁切矩阵](evidence/issue-378-crop-matrix.json)
+- #439 的首次导出可能在字体就绪前测量，再以已加载字体绘制。在 WebKit 同一轮插入使用网络字体的内容后，先读 `fonts.ready` 可得到上一轮已完成的 Promise。新增 `waitForFonts: true`，先让源节点参与布局，再等其所属文档的字体就绪后测量。六组打包用例覆盖 iframe、实际字体绘制、超时和取消。三引擎的源节点在字体仍加载时可正常回收，字体随后完成也未触发克隆。[选项用法](../README.md#waitforfonts)
+- #439 原例在 DPR1 的三引擎 ESM／UMD 中，等待后均为 **549×130**，两行字形掩膜与页面一致。显式取页面物理像素范围，并在 `onClone` 中恢复克隆根节点的计算 CSS 宽高，六组均为 **550×130**。两行字形掩膜仍一致，Chromium／Firefox 剩 30 个色通道差异，WebKit 剩 18 个。禁用 `ss01` 或 `YTFI` 会改变对应行。DPR 1.25、1.5、2、3 的 48 组候选与基线手动等字体后的尺寸和像素指标一致。自动宽度取整仍待解决分数坐标和不同 DPR 下的原生取样差异。[原报告](https://github.com/bubkoo/html-to-image/issues/439)
+
 ## 2026-12-22 V2.2.5 原帖继续复验
 
 [#432](https://github.com/bubkoo/html-to-image/issues/432) 已关闭。使用 Debian 12 Linux x86-64 容器、X11／Xvfb 和 Mozilla Firefox 117.0，重放原 StackBlitz 的模板、Ionic 5.0.5 与下载函数。在新会话中实际点击两次下载按钮。1.11.11 和 2.2.4 的首张在上沿采样区均为 0 个黑色虚线像素，第二张恢复至 807 个。2.2.5 的 ESM 与 UMD 首张均为 807 个，上沿与原生截图逐通道一致。两次下载的整个边框一致，与原生截图均差 6 个通道，等于旧版正常第二张的差异。四组均下载了两张 485×389 PNG。[原预览](https://stackblitz.com/edit/html-to-image-shadow-3goghm) · [Firefox 117 官方归档](https://archive.mozilla.org/pub/firefox/releases/117.0/linux-x86_64/en-US/)
@@ -10,8 +18,8 @@ GitHub 回读剩 69 个开放 Issue、4 个 PR 和 6 条专项验收。#432 评�
 
 - #378 的 18 组结果与 2.2.2 一致。Firefox DPR2 的三个原例默认输出高度为 268、336、336px，各少 2px，字形蒙版分别差 9,598、9,598、9,524 个像素。显式保留分数偏移并按物理像素边界裁切后，三个字形蒙版均归零，第三例另有 21 个像素色值不同。继续推进默认行为前，需确定裁切边界，并补变换与不同倍率的对照。[原报告](https://github.com/bubkoo/html-to-image/issues/378)
 - #439 的原脚本在两套字体加载中立即导出，三引擎输出尺寸为 732×130 或 734×194。等待字体就绪并按物理像素边界裁切后，六组均输出 550×130，两行字形蒙版与页面一致。单独关闭 `ss01`、`YTFI` 时对应行均发生变化。需确定首次捕获的默认时机及宽度取样规则。[原报告](https://github.com/bubkoo/html-to-image/issues/439)
-- #524 的精简示例在当前三个引擎和 Firefox 146.0.1 均绘出绿色矩形。Firefox 146.0.1 的 DPR1、DPR2 分别得到 20,000、80,000 个绿色像素，导出多一行纯白，重叠区域零通道差。1.11.11、1.11.13 与 2.2.5 的表现一致。继续复验需原故障页面的 DOM、CSS、浏览器及导出参数。[原报告](https://github.com/bubkoo/html-to-image/issues/524)
-- #571 在报告者同版 Firefox 146.0.1 中以原帖 CSS 测试三组 DPR1 尺寸和一组 DPR2 尺寸，2.2.5 两种构建及两个旧版的 PNG 均与各自原生截图逐字节一致。以原帖截图标注的尺寸做独立对照也保留了重复条纹，WebKit 27.2 的 2.2.5 对照归零。继续复验需原 Vite／React／Linaria 构建、完整布局及导出参数。[原报告](https://github.com/bubkoo/html-to-image/issues/571)
+- #524 的精简示例在当前三个引擎和 Firefox 146.0.1 均绘出绿色矩形。Firefox 146.0.1 的 DPR1、DPR2 分别得到 20,000、80,000 个绿色像素，导出多一行纯白，重叠区域零通道差。1.11.11、1.11.13 与 2.2.5 的表现一致。继续复验需原故障页面的 DOM、CSS、浏览器及导出参数。[原报告](https://github.com/bubkoo/html-to-image/issues/524) · [已请求原作者补最小复现](https://github.com/bubkoo/html-to-image/issues/524#issuecomment-7953502511)
+- #571 在报告者同版 Firefox 146.0.1 中以原帖 CSS 测试三组 DPR1 尺寸和一组 DPR2 尺寸，2.2.5 两种构建及两个旧版的 PNG 均与各自原生截图逐字节一致。以原帖截图标注的尺寸做独立对照也保留了重复条纹，WebKit 27.2 的 2.2.5 对照归零。继续复验需原 Vite／React／Linaria 构建、完整布局及导出参数。[原报告](https://github.com/bubkoo/html-to-image/issues/571) · [已请求原作者补最小复现](https://github.com/bubkoo/html-to-image/issues/571#issuecomment-7953501765)
 
 ## 2026-12-22 V2.2.5 发布与验收
 
