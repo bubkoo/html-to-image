@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { createRenderer, toBlob, toCanvas, toImageData, toJpeg, toSvg } from '../../src'
 
 import { setJpegDpi } from '../../src/jpeg-dpi'
@@ -605,6 +605,50 @@ test('clone time slicing can be disabled for a stable source', async () => {
   expect(observedDuringClone).toBe(false)
   expect(root.children).toHaveLength(300)
 })
+
+test.each([16, 0])(
+  'resource preparation respects cloneTimeSliceMs=%i before serialization',
+  async (cloneTimeSliceMs) => {
+    const root = attach(document.createElement('div'))
+    root.style.cssText = 'width:20px;height:20px;background:green'
+    const controller = new AbortController()
+    const reason = new Error('cancel at the resource boundary')
+    const nativeMessageChannel = window.MessageChannel
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+    vi.stubGlobal(
+      'MessageChannel',
+      class extends nativeMessageChannel {
+        constructor() {
+          super()
+          this.port1.addEventListener(
+            'message',
+            () => controller.abort(reason),
+            { once: true },
+          )
+        }
+      },
+    )
+    let serialized = false
+    try {
+      const snapshot = toSvg(root, {
+        cloneTimeSliceMs,
+        signal: controller.signal,
+        skipFonts: true,
+        onEvent(event) {
+          if (event.type !== 'stage') return
+          if (event.stage === 'resources') clock.mockReturnValue(20)
+          if (event.stage === 'serialize') serialized = true
+        },
+      })
+      if (cloneTimeSliceMs) await expect(snapshot).rejects.toBe(reason)
+      else await expect(snapshot).resolves.toMatch(/^data:image\/svg\+xml/)
+      expect(serialized).toBe(cloneTimeSliceMs === 0)
+    } finally {
+      clock.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  },
+)
 
 test('per-node style selection overrides the global computed-style list', async () => {
   const sheet = document.createElement('style')

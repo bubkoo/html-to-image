@@ -286,10 +286,9 @@ Use `skipFonts: true` when fallback fonts are acceptable. To omit a specific
 unreadable stylesheet, match its URL and `kind: 'stylesheet'` in
 `resources.resolve`, then return an empty `text/css` Blob.
 
-Cloning large trees yields to browser tasks after roughly 16 ms of work so the
-page can respond during capture. Set `cloneTimeSliceMs` to another non-negative
-number to adjust this interval, or `0` to disable yielding. Keep the source
-DOM stable until capture finishes if other page tasks can modify it.
+For large trees, use [`cloneTimeSliceMs`](#clonetimeslicems) to let other page
+tasks run during capture. Keep the source DOM stable until capture finishes
+if other page tasks can modify it.
 
 On WebKit, a large embedded image can be blank on the first rasterization.
 If affected, opt into repeated rasterization of the same snapshot:
@@ -657,10 +656,10 @@ decode contexts. The export uses the last result and remains subject to `timeout
 
 ### cloneTimeSliceMs
 
-Maximum uninterrupted clone time in milliseconds. The default is `16`;
-`0` disables yielding. Smaller values improve page responsiveness but may
-increase total capture time. This applies to DOM cloning, not SVG serialization
-or rasterization.
+Yield interval in milliseconds during DOM cloning and between resource steps.
+The default is `16`. Set it to `0` to disable these yields. Smaller values can
+improve responsiveness and increase total capture time. Individual resource,
+serialization, and raster steps can take longer than the interval.
 
 ### stylesheetFilter
 

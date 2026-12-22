@@ -235,6 +235,11 @@ export async function createCapture(
         task.getCloneSource(copy),
       )
       task.clearCloneSources()
+      // Native video and scrollbar readbacks still observe the live view.
+      // Other captures can yield after the source lookups are complete.
+      const canYieldResources = !firefoxVideo && !chromiumThumb
+      const yieldBeforeImages = canYieldResources && task.maybeYieldClone()
+      if (yieldBeforeImages) await yieldBeforeImages
       task.check()
       await embedImages(root, options)
       const styles = task.getClonedStyles(root)
@@ -243,6 +248,8 @@ export async function createCapture(
         cloneDocument,
         options,
       )
+      const yieldBeforeSerialize = canYieldResources && task.maybeYieldClone()
+      if (yieldBeforeSerialize) await yieldBeforeSerialize
       task.stage('serialize')
       finishMarginCascade(rootLayout?.cascade, root)
       finishContentVisibility(rootLayout?.visibility, root)

@@ -15,7 +15,7 @@ export interface Options {
   signal?: AbortSignal
   /** Timeout per operation in milliseconds; 0 disables it. Default: 30000. */
   timeout?: number
-  /** Maximum uninterrupted clone time in milliseconds; 0 disables yielding. Default: 16. */
+  /** Yield interval during cloning and between resource steps in milliseconds. Default: 16. Set 0 to disable. */
   cloneTimeSliceMs?: number
   /** Rasterize the frozen SVG this many times and use the last result. Default: 1. */
   stabilizationAttempts?: number
