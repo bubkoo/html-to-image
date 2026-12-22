@@ -1,0 +1,277 @@
+{
+  "issue": 520,
+  "issueUrl": "https://github.com/bubkoo/html-to-image/issues/520",
+  "state": "open",
+  "scope": "Controlled nested HTML in an SVG foreignObject, modeled on the reported gray rectangle. Original app and Chrome 133 were unavailable.",
+  "archives": {
+    "1.11.11": {
+      "gitHead": "efdf04338f3b943e9a0b27c4e1ee0b09d470c743",
+      "sha256": "8f53061e126fd5869b7e5ef4bdd47a8a9b9566ae3b727e530f597b7fe3180f1b"
+    },
+    "1.11.13": {
+      "gitHead": "995728147e4459a58188af51b5fcc3f8a7010207",
+      "sha256": "7c18169e02bb9160e9b6fdf3b8399f8b7f588ccb46be67f6c0c23028f91973d9"
+    },
+    "2.3.2": {
+      "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+      "sha256": "8ba99cd6641377e772e34cb9fab7d3897d46e828421b82f3fec22b4667403fe2"
+    }
+  },
+  "browserVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "formats": [
+    "ESM",
+    "UMD"
+  ],
+  "captureRoots": [
+    "SVG",
+    "outer HTML div"
+  ],
+  "styleSources": [
+    "stylesheet class",
+    "equivalent inline declarations"
+  ],
+  "fixture": {
+    "svgAndPNGSize": [
+      128,
+      88
+    ],
+    "foreignObjectBox": [
+      28,
+      16,
+      72,
+      48
+    ],
+    "backgroundRGBA": [
+      184,
+      62,
+      69,
+      255
+    ],
+    "panelCSS": "width: 72px; height: 48px; background: rgb(113, 113, 113)",
+    "markerCSS": "display: block; margin-left: 20px; width: 10px; height: 10px; background: rgb(24, 180, 60)",
+    "sampleCoordinates": [
+      [
+        38,
+        40
+      ],
+      [
+        52,
+        20
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "expectedRGBA": [
+      [
+        113,
+        113,
+        113,
+        255
+      ],
+      [
+        24,
+        180,
+        60,
+        255
+      ],
+      [
+        184,
+        62,
+        69,
+        255
+      ]
+    ],
+    "options": {
+      "pixelRatio": 1,
+      "skipFonts": true
+    }
+  },
+  "validSVGAndDecodedPNGCases": 72,
+  "results": [
+    {
+      "version": "1.11.11",
+      "styleSource": "stylesheet",
+      "cases": 12,
+      "exactNativePNGs": 12,
+      "differingChannelsPerCase": 0,
+      "grayPanelCSSInSVG": "rgb(113, 113, 113)",
+      "greenMarkerCSSInSVG": "rgb(24, 180, 60)",
+      "pngSamples": [
+        [
+          113,
+          113,
+          113,
+          255
+        ],
+        [
+          24,
+          180,
+          60,
+          255
+        ],
+        [
+          184,
+          62,
+          69,
+          255
+        ]
+      ]
+    },
+    {
+      "version": "1.11.11",
+      "styleSource": "inline",
+      "cases": 12,
+      "exactNativePNGs": 12,
+      "differingChannelsPerCase": 0,
+      "grayPanelCSSInSVG": "rgb(113, 113, 113)",
+      "greenMarkerCSSInSVG": "rgb(24, 180, 60)",
+      "pngSamples": [
+        [
+          113,
+          113,
+          113,
+          255
+        ],
+        [
+          24,
+          180,
+          60,
+          255
+        ],
+        [
+          184,
+          62,
+          69,
+          255
+        ]
+      ]
+    },
+    {
+      "version": "1.11.13",
+      "styleSource": "stylesheet",
+      "cases": 12,
+      "exactNativePNGs": 0,
+      "differingChannelsPerCase": 10368,
+      "grayPanelCSSInSVG": "",
+      "greenMarkerCSSInSVG": "",
+      "pngSamples": [
+        [
+          184,
+          62,
+          69,
+          255
+        ],
+        [
+          184,
+          62,
+          69,
+          255
+        ],
+        [
+          184,
+          62,
+          69,
+          255
+        ]
+      ]
+    },
+    {
+      "version": "1.11.13",
+      "styleSource": "inline",
+      "cases": 12,
+      "exactNativePNGs": 12,
+      "differingChannelsPerCase": 0,
+      "grayPanelCSSInSVG": "rgb(113, 113, 113)",
+      "greenMarkerCSSInSVG": "rgb(24, 180, 60)",
+      "pngSamples": [
+        [
+          113,
+          113,
+          113,
+          255
+        ],
+        [
+          24,
+          180,
+          60,
+          255
+        ],
+        [
+          184,
+          62,
+          69,
+          255
+        ]
+      ]
+    },
+    {
+      "version": "2.3.2",
+      "styleSource": "stylesheet",
+      "cases": 12,
+      "exactNativePNGs": 12,
+      "differingChannelsPerCase": 0,
+      "grayPanelCSSInSVG": "rgb(113, 113, 113)",
+      "greenMarkerCSSInSVG": "rgb(24, 180, 60)",
+      "pngSamples": [
+        [
+          113,
+          113,
+          113,
+          255
+        ],
+        [
+          24,
+          180,
+          60,
+          255
+        ],
+        [
+          184,
+          62,
+          69,
+          255
+        ]
+      ]
+    },
+    {
+      "version": "2.3.2",
+      "styleSource": "inline",
+      "cases": 12,
+      "exactNativePNGs": 12,
+      "differingChannelsPerCase": 0,
+      "grayPanelCSSInSVG": "rgb(113, 113, 113)",
+      "greenMarkerCSSInSVG": "rgb(24, 180, 60)",
+      "pngSamples": [
+        [
+          113,
+          113,
+          113,
+          255
+        ],
+        [
+          24,
+          180,
+          60,
+          255
+        ],
+        [
+          184,
+          62,
+          69,
+          255
+        ]
+      ]
+    }
+  ],
+  "sourceCause": {
+    "legacyChange": "https://github.com/bubkoo/html-to-image/commit/9aac2fd",
+    "observation": "The SVG deep clone skips per-descendant cloning and computed style copying. In the failing exports the HTML descendants are present with their classes and empty inline background styles."
+  },
+  "resumeWhen": "Obtain the original SVG, foreignObject HTML, and class styles, plus the export call, for a direct check of the reported app."
+}

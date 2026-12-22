@@ -1,0 +1,269 @@
+{
+  "issue": 391,
+  "issueUrl": "https://github.com/bubkoo/html-to-image/issues/391",
+  "state": "open",
+  "checkedAt": "2026-12-22T19:13:00.061607+00:00",
+  "reportedEnvironment": {
+    "OS": "Windows 11",
+    "Firefox": "111.0.1",
+    "htmlToImage": "1.11.11",
+    "Next": "13.2.3",
+    "React": "18.2.0"
+  },
+  "fixture": {
+    "scope": "A 640\u00d7400 profile-card reconstruction based on the posted capture options, layered background-image, dual mask declarations, and fixed/fill Next Image. React server rendered the real Next 13.2.3 image component. A loopback HTTP server supplied replacement source and optimization-route responses.",
+    "originalInputAvailability": "The posted JSX does not provide the backgroundCard import, getNameCard/getAvatarProfilePicture/getAvatarArtFromListByIndex implementations, or their actual responses. The reporter's related public repository and its published branches do not contain that UIDProfile capture path.",
+    "relatedRepository": "https://github.com/rushkii/abyss-card/tree/7c4183df6a32f9cd6b8bdfd03fa84e01ef65d166",
+    "relatedPublicBackground": {
+      "path": "assets/images/Sparkling.jpg",
+      "dimensions": [
+        1930,
+        610
+      ],
+      "sha256": "1cede70abb010844c7e522951688cf272b9048568eb6c8d4bffa042672121ff2",
+      "role": "Separate public asset probe. Its use in the original issue was not established."
+    },
+    "captureOptions": {
+      "includeQueryParams": true,
+      "quality": 1,
+      "width": "source.clientWidth",
+      "viewportDPR": 1
+    },
+    "matrixScenarios": [
+      "background-only",
+      "layered-background",
+      "masked-layered-background",
+      "next-image-only",
+      "combined-ready",
+      "combined-related-public-background",
+      "combined-capture-before-avatar-load",
+      "background-http-404",
+      "one-background-response-slow"
+    ]
+  },
+  "npmPackages": {
+    "original": {
+      "version": "1.11.11",
+      "gitHead": "efdf04338f3b943e9a0b27c4e1ee0b09d470c743",
+      "sha256": "8f53061e126fd5869b7e5ef4bdd47a8a9b9566ae3b727e530f597b7fe3180f1b"
+    },
+    "official": {
+      "version": "2.3.2",
+      "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+      "sha256": "8ba99cd6641377e772e34cb9fab7d3897d46e828421b82f3fec22b4667403fe2"
+    }
+  },
+  "environment": {
+    "os": "darwin",
+    "architecture": "arm64",
+    "next": "13.2.3",
+    "browserFramework": "playwright 1.64.1",
+    "viewportCSSPixels": [
+      1024,
+      640
+    ],
+    "DPR": 1
+  },
+  "browsers": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "primaryMatrix": {
+    "calls": 108,
+    "builds": [
+      "ESM",
+      "UMD"
+    ],
+    "officialPNGResolutions": 48,
+    "officialIntentionalTimeouts": 6,
+    "legacyPNGResolutions": 54,
+    "stillPendingAtFixtureCeiling": 0,
+    "byEngine": {
+      "chromium": {
+        "officialOutcomes": {
+          "resolved": 16,
+          "rejected": 2
+        },
+        "exactAgainstPageAtRead": 6,
+        "readyCombinedDifferingRGBAChannelsESMAndUMD": [
+          2766,
+          2766
+        ],
+        "readyCombinedSerializedSVGBytesESMAndUMD": [
+          60716,
+          60716
+        ],
+        "delayedAvatarCompletedAgainstLoadedPageDifferingRGBAChannelsESMAndUMD": [
+          2766,
+          2766
+        ],
+        "delayedAvatarSourceCompleteAtCaptureStart": [
+          false,
+          false
+        ],
+        "delayedAvatarSourceCompleteAtCaptureSettlement": [
+          false,
+          false
+        ],
+        "delayedAvatarCaptureMilliseconds": [
+          19,
+          20
+        ]
+      },
+      "firefox": {
+        "officialOutcomes": {
+          "resolved": 16,
+          "rejected": 2
+        },
+        "exactAgainstPageAtRead": 16,
+        "readyCombinedDifferingRGBAChannelsESMAndUMD": [
+          0,
+          0
+        ],
+        "readyCombinedSerializedSVGBytesESMAndUMD": [
+          76935,
+          76935
+        ],
+        "delayedAvatarCompletedAgainstLoadedPageDifferingRGBAChannelsESMAndUMD": [
+          0,
+          0
+        ],
+        "delayedAvatarSourceCompleteAtCaptureStart": [
+          false,
+          false
+        ],
+        "delayedAvatarSourceCompleteAtCaptureSettlement": [
+          true,
+          true
+        ],
+        "delayedAvatarCaptureMilliseconds": [
+          787,
+          855
+        ]
+      },
+      "webkit": {
+        "officialOutcomes": {
+          "resolved": 16,
+          "rejected": 2
+        },
+        "exactAgainstPageAtRead": 12,
+        "readyCombinedDifferingRGBAChannelsESMAndUMD": [
+          0,
+          0
+        ],
+        "readyCombinedSerializedSVGBytesESMAndUMD": [
+          61052,
+          61052
+        ],
+        "delayedAvatarCompletedAgainstLoadedPageDifferingRGBAChannelsESMAndUMD": [
+          0,
+          0
+        ],
+        "delayedAvatarSourceCompleteAtCaptureStart": [
+          false,
+          false
+        ],
+        "delayedAvatarSourceCompleteAtCaptureSettlement": [
+          false,
+          false
+        ],
+        "delayedAvatarCaptureMilliseconds": [
+          53,
+          28
+        ]
+      }
+    }
+  },
+  "failedResourceControls": {
+    "http404": {
+      "PNGWithResourceErrorDiagnostic": 6,
+      "backgroundFallbackRGBA": [
+        24,
+        28,
+        35,
+        255
+      ]
+    },
+    "delayedHTTP": {
+      "serverDelayMs": 1600,
+      "timeoutOptionMs": 450,
+      "timeoutErrors": 6,
+      "elapsedMsRange": [
+        451,
+        499
+      ],
+      "httpResponseClosedBeforeCompletion": 6
+    }
+  },
+  "webkitBackgroundPaint": {
+    "combinedFixtureDifferentRGBAChannelsESMAndUMD": [
+      478030,
+      478030
+    ],
+    "bodyWallSample": {
+      "expected": [
+        49,
+        49,
+        49,
+        255
+      ],
+      "png": [
+        24,
+        28,
+        35,
+        255
+      ]
+    },
+    "initialIsolationDifferentRGBAChannelsESMAndUMD": {
+      "related-jpeg-only": [
+        766189,
+        766189
+      ],
+      "related-jpeg-with-mask": [
+        0,
+        0
+      ],
+      "related-jpeg-redecode": [
+        0,
+        0
+      ],
+      "related-jpeg-cropped": [
+        477585,
+        477585
+      ],
+      "related-png-transcode": [
+        478060,
+        478060
+      ],
+      "related-jpeg-as-html-image": [
+        0,
+        0
+      ]
+    },
+    "frozenSVGContainsByteIdenticalJPEG": 6,
+    "frozenSnapshotChecks": {
+      "combined-related-public-background": [
+        478030,
+        478030
+      ],
+      "related-jpeg-only": [
+        0,
+        0
+      ],
+      "related-jpeg-redecode": [
+        0,
+        0
+      ]
+    },
+    "observation": "The same JPEG bytes were already embedded for the failing combined single-decode outputs. Three rasterization attempts of one frozen SVG restored both. A background-only single-decode variant showed intermittent missing paint across the two runs, and the static HTML img substitute had zero differences."
+  },
+  "resumeWhen": "Obtain the original Windows Firefox profile card or a runnable reproduction with exact CSS background and mask, selected Next Image URLs and their responses, and the last capture stage with the exception or pending request. The separate large-dendrogram report still needs its source and encoded SVG size.",
+  "rawLocalReplay": [
+    "replay.mjs",
+    "raw-results.json",
+    "ready-reference-isolation.json",
+    "webkit-jpeg-isolation.json",
+    "webkit-snapshot-asset.json"
+  ]
+}

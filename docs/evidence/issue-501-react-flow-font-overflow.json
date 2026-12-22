@@ -1,0 +1,332 @@
+{
+  "issue": 501,
+  "issueUrl": "https://github.com/bubkoo/html-to-image/issues/501",
+  "state": "open",
+  "officialPackage": {
+    "version": "2.3.2",
+    "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+    "sha256": "8ba99cd6641377e772e34cb9fab7d3897d46e828421b82f3fec22b4667403fe2"
+  },
+  "legacyFirefoxControl": {
+    "version": "1.11.13",
+    "registryIntegrity": "sha512-cuOPoI7WApyhBElTTb9oqsawRvZ0rHhaHwghRLlTuffoD1B2aDemlCruLeZrUIIdvG7gs9xeELEPm6PhuASqrg=="
+  },
+  "originalReport": {
+    "package": "1.11.13",
+    "browser": "Firefox 135.0",
+    "platform": "Arch Linux 6.13",
+    "capture": "toPng(document.querySelector('.react-flow__viewport'), {skipFonts: true})",
+    "followup": "Similar overflow with Chinese text."
+  },
+  "replay": {
+    "platform": "macOS arm64",
+    "reactFlow": "12.4.3",
+    "font": "@fontsource/noto-sans-sc@5.2.5",
+    "fontSizeAdjust": "65%",
+    "labels": [
+      "WMWMWMWM",
+      "文字方框中的标签"
+    ],
+    "labelBoxContentsWidthCSSPixels": 140,
+    "sourceFontsAlreadyLoaded": true,
+    "outputPixels": [
+      440,
+      250
+    ],
+    "format": [
+      "ESM",
+      "UMD"
+    ],
+    "zooms": [
+      1,
+      0.75
+    ],
+    "scope": "Uses the public four-handle custom node shape and original viewport capture call. Test styles, font metrics, labels, and zoom are controlled fixture inputs."
+  },
+  "counts": {
+    "publishedExports": 48,
+    "legacyFirefoxExports": 4,
+    "overflowWithSkipFonts": 12,
+    "overflowWithSkipFontsAndWaitForFonts": 12,
+    "defaultFontEmbeddingWithoutOverflow": 12,
+    "explicitFontEmbeddingWithoutOverflow": 12,
+    "explicitAndDefaultIdenticalRGBAPairs": 12,
+    "explicitAndDefaultByteIdenticalPNGPairs": 12,
+    "waitAndSkipIdenticalRGBAPairsWhileSourceFontWasReady": 12,
+    "waitAndSkipByteIdenticalPNGPairsWhileSourceFontWasReady": 12,
+    "esmAndUmdIdenticalRGBAPairs": 24,
+    "esmAndUmdByteIdenticalPNGPairs": 16
+  },
+  "browserResults": {
+    "chromium": {
+      "version": "156.0.8078.4",
+      "zooms": {
+        "1": {
+          "sourceViewportTransform": "matrix(1, 0, 0, 1, 0, 0)",
+          "advanceWidthWithLoadedWebfontAndFallbackCSSPixels": {
+            "latin": [
+              114.24,
+              184.79
+            ],
+            "chinese": [
+              135.2,
+              210.7
+            ]
+          },
+          "skipFontsTrue": {
+            "latin": {
+              "inkPixelsOutsideBox": 262,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 474,
+              "inkRows": 2
+            }
+          },
+          "embeddedFonts": {
+            "latin": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            }
+          },
+          "skipFontsPNGSHA256": "de094813cff0a8a5f808331814e1e389fb5be5e8b1254a9c8a4ddb7739298177",
+          "embeddedPNGSHA256": "e7511f1401419b1f80b2fbe62b57d47027493bc9c5b332e443e4a0d196c86d3d"
+        },
+        "0.75": {
+          "sourceViewportTransform": "matrix(0.75, 0, 0, 0.75, 24, 10)",
+          "advanceWidthWithLoadedWebfontAndFallbackCSSPixels": {
+            "latin": [
+              114.24,
+              184.79
+            ],
+            "chinese": [
+              135.2,
+              210.7
+            ]
+          },
+          "skipFontsTrue": {
+            "latin": {
+              "inkPixelsOutsideBox": 130,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 225,
+              "inkRows": 2
+            }
+          },
+          "embeddedFonts": {
+            "latin": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            }
+          },
+          "skipFontsPNGSHA256": "2910c726c2abc6d9695db4fbb63fae528e17e6c2dc77d63b448a3637b563b7e6",
+          "embeddedPNGSHA256": "1d04d1f476afeee48087413ea2239efada3b1451f470c5f57d8fb02dd89fe6d1"
+        }
+      }
+    },
+    "firefox": {
+      "version": "157.0",
+      "zooms": {
+        "1": {
+          "sourceViewportTransform": "matrix(1, 0, 0, 1, 0, 0)",
+          "advanceWidthWithLoadedWebfontAndFallbackCSSPixels": {
+            "latin": [
+              114.2,
+              184.73
+            ],
+            "chinese": [
+              135.2,
+              212.4
+            ]
+          },
+          "skipFontsTrue": {
+            "latin": {
+              "inkPixelsOutsideBox": 259,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 486,
+              "inkRows": 2
+            }
+          },
+          "embeddedFonts": {
+            "latin": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            }
+          },
+          "skipFontsPNGSHA256": "8d0397ade24e1053ce2dc626969afade9e55c84a0d829fe3d6f2fd1485c05041",
+          "embeddedPNGSHA256": "67b144a55fde06f87d084dc858eaf17f4deb22998e40114bf66879c4e32a1de2",
+          "legacy": {
+            "skip": {
+              "latin": {
+                "inkPixelsOutsideBox": 257,
+                "inkRows": 1
+              },
+              "chinese": {
+                "inkPixelsOutsideBox": 489,
+                "inkRows": 2
+              }
+            },
+            "embed": {
+              "latin": {
+                "inkPixelsOutsideBox": 0,
+                "inkRows": 1
+              },
+              "chinese": {
+                "inkPixelsOutsideBox": 0,
+                "inkRows": 1
+              }
+            }
+          }
+        },
+        "0.75": {
+          "sourceViewportTransform": "matrix(0.75, 0, 0, 0.75, 24, 10)",
+          "advanceWidthWithLoadedWebfontAndFallbackCSSPixels": {
+            "latin": [
+              114.2,
+              184.73
+            ],
+            "chinese": [
+              135.2,
+              212.4
+            ]
+          },
+          "skipFontsTrue": {
+            "latin": {
+              "inkPixelsOutsideBox": 125,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 253,
+              "inkRows": 2
+            }
+          },
+          "embeddedFonts": {
+            "latin": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            }
+          },
+          "skipFontsPNGSHA256": "fb0d8d4318561f0a258e86fc597a2d998e0bdef0b5165805fe70ead4344126b6",
+          "embeddedPNGSHA256": "06efcd44d6d7e85376eca729c9173f536151e5535349bf8b5e2dffa63fe41ce1",
+          "legacy": {
+            "skip": {
+              "latin": {
+                "inkPixelsOutsideBox": 127,
+                "inkRows": 1
+              },
+              "chinese": {
+                "inkPixelsOutsideBox": 245,
+                "inkRows": 2
+              }
+            },
+            "embed": {
+              "latin": {
+                "inkPixelsOutsideBox": 0,
+                "inkRows": 1
+              },
+              "chinese": {
+                "inkPixelsOutsideBox": 0,
+                "inkRows": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "zooms": {
+        "1": {
+          "sourceViewportTransform": "matrix(1, 0, 0, 1, 0, 0)",
+          "advanceWidthWithLoadedWebfontAndFallbackCSSPixels": {
+            "latin": [
+              114.24,
+              184.79
+            ],
+            "chinese": [
+              135.2,
+              208
+            ]
+          },
+          "skipFontsTrue": {
+            "latin": {
+              "inkPixelsOutsideBox": 265,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 515,
+              "inkRows": 2
+            }
+          },
+          "embeddedFonts": {
+            "latin": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            }
+          },
+          "skipFontsPNGSHA256": "356bb9ad361ab6aff90d3cea32f7bc6c3af34f520fae9e6c0a72d86218448182",
+          "embeddedPNGSHA256": "f8dda43b53471596a4185184a8c3d730b4e19663877e4000655c7f532be8251d"
+        },
+        "0.75": {
+          "sourceViewportTransform": "matrix(0.75, 0, 0, 0.75, 24, 10)",
+          "advanceWidthWithLoadedWebfontAndFallbackCSSPixels": {
+            "latin": [
+              114.24,
+              184.79
+            ],
+            "chinese": [
+              135.2,
+              208
+            ]
+          },
+          "skipFontsTrue": {
+            "latin": {
+              "inkPixelsOutsideBox": 144,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 250,
+              "inkRows": 2
+            }
+          },
+          "embeddedFonts": {
+            "latin": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            },
+            "chinese": {
+              "inkPixelsOutsideBox": 0,
+              "inkRows": 1
+            }
+          },
+          "skipFontsPNGSHA256": "b1e15923827fb0547ec13de40ab080af4ccaa49c48f3c12007b7137954d48765",
+          "embeddedPNGSHA256": "9dd87243c2612fe2b9d3556c30e5603d9e10a392372f9b503fb92efe63eb57d7"
+        }
+      }
+    }
+  },
+  "resumeWhen": "Obtain the original computed label styles for data.className, font face and its loading path, viewport transform and node width, and an original Firefox 135/Linux capture. Retest with default font embedding or JS-supplied fontEmbedCSS, depending on how the font is loaded."
+}

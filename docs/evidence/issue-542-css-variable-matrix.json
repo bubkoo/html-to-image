@@ -1,0 +1,717 @@
+{
+  "issue": 542,
+  "state": "open",
+  "source": "https://github.com/bubkoo/html-to-image/issues/542",
+  "originalEnvironment": {
+    "browser": "Google Chrome 138.0.7204.93",
+    "os": "macOS Sequoia 15.5",
+    "architecture": "arm64",
+    "packageVersion": "1.11.11",
+    "application": "Private or unspecified. No runnable DOM was supplied."
+  },
+  "upstreamCssomChange": "https://chromestatus.com/feature/5070655645155328",
+  "commentWithPropertyWhitelist": "https://github.com/bubkoo/html-to-image/issues/542#issuecomment-3249408793",
+  "environment": {
+    "os": "macOS 26.5.2",
+    "architecture": "arm64",
+    "chrome137And138Distribution": "Official Chrome for Testing mac-arm64 Headless Shell builds",
+    "downloadsIndex": "https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json",
+    "chromiumCurrentDistribution": "Playwright Chromium Headless Shell",
+    "chrome138FeatureOverride": "--enable-features=CSSEnumeratedCustomProperties"
+  },
+  "packages": {
+    "1.11.11": {
+      "format": "UMD",
+      "gitHead": "efdf04338f3b943e9a0b27c4e1ee0b09d470c743",
+      "archiveSHA256": "8f53061e126fd5869b7e5ef4bdd47a8a9b9566ae3b727e530f597b7fe3180f1b",
+      "archiveBytes": 67708
+    },
+    "1.11.13": {
+      "format": "UMD",
+      "gitHead": "995728147e4459a58188af51b5fcc3f8a7010207",
+      "archiveSHA256": "7c18169e02bb9160e9b6fdf3b8399f8b7f588ccb46be67f6c0c23028f91973d9",
+      "archiveBytes": 71077
+    },
+    "2.3.2": {
+      "format": "UMD",
+      "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+      "archiveSHA256": "8ba99cd6641377e772e34cb9fab7d3897d46e828421b82f3fec22b4667403fe2",
+      "archiveBytes": 1055409
+    }
+  },
+  "fixture": {
+    "type": "Synthetic grid without external resources. :root supplies numbered probe variables inherited by every grid cell. Separate color variables drive borders, alternating fills and optional ::before badges.",
+    "dpr": 1,
+    "jpegQuality": 0.9,
+    "measurement": "Counts only numbered probe declarations. Sizes are decoded SVG XML bytes. SVG rendering is compared with a native browser screenshot, and JPEG with the same screenshot encoded by each browser at the same quality.",
+    "whitelist": "Array.from(getComputedStyle(document.documentElement)).filter(name => !name.startsWith('--')); a fresh UMD instance per mode controls the 1.11.13 first-call property-list cache.",
+    "timing": "No timing or app responsiveness claim. Other browser replays were running in parallel."
+  },
+  "checks": {
+    "replayRows": 60,
+    "byteIdenticalJpegToNativeEncodingRows": 60,
+    "allSvgChannelsEqualToNativeScreenshotRows": 60,
+    "nativeAndCaptureDimensionsMatched": true
+  },
+  "replayCommand": "node .vitest/issue-542-enumerated-styles/replay.mjs > .vitest/issue-542-enumerated-styles/full-matrix.jsonl",
+  "rawSamplesPath": ".vitest/issue-542-enumerated-styles/full-matrix.jsonl",
+  "matrix": {
+    "chrome137": {
+      "version": "137.0.7151.119",
+      "fixtures": {
+        "240-flat": {
+          "htmlElementsIncludingRoot": 241,
+          "generatedPseudoElements": 0,
+          "declaredInheritedProbeProperties": 240,
+          "enumeratedChildProbeProperties": 0,
+          "enumeratedBeforeProbeProperties": 0,
+          "decodedDimensions": [
+            480,
+            160
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 1515991,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 1515991,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 1515991,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 1519808,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 1519808,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        },
+        "1440-flat": {
+          "htmlElementsIncludingRoot": 1441,
+          "generatedPseudoElements": 0,
+          "declaredInheritedProbeProperties": 360,
+          "enumeratedChildProbeProperties": 0,
+          "enumeratedBeforeProbeProperties": 0,
+          "decodedDimensions": [
+            480,
+            960
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 9062443,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 9062443,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 9062443,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 9085460,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 9085460,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        },
+        "480-pseudos": {
+          "htmlElementsIncludingRoot": 481,
+          "generatedPseudoElements": 480,
+          "declaredInheritedProbeProperties": 360,
+          "enumeratedChildProbeProperties": 0,
+          "enumeratedBeforeProbeProperties": 0,
+          "decodedDimensions": [
+            480,
+            320
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 7650107,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 7650107,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 7650107,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 7657764,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 7657764,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        }
+      }
+    },
+    "chrome138": {
+      "version": "138.0.7204.94",
+      "fixtures": {
+        "240-flat": {
+          "htmlElementsIncludingRoot": 241,
+          "generatedPseudoElements": 0,
+          "declaredInheritedProbeProperties": 240,
+          "enumeratedChildProbeProperties": 240,
+          "enumeratedBeforeProbeProperties": 240,
+          "decodedDimensions": [
+            480,
+            160
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 2520479,
+              "probeDeclarations": 57840,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 2504091,
+              "probeDeclarations": 57840,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 1515991,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 1526016,
+              "probeDeclarations": 240,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 1519808,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        },
+        "1440-flat": {
+          "htmlElementsIncludingRoot": 1441,
+          "generatedPseudoElements": 0,
+          "declaredInheritedProbeProperties": 360,
+          "enumeratedChildProbeProperties": 360,
+          "enumeratedBeforeProbeProperties": 360,
+          "decodedDimensions": [
+            480,
+            960
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 18181091,
+              "probeDeclarations": 518760,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 18083103,
+              "probeDeclarations": 518760,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 9062443,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 9104028,
+              "probeDeclarations": 360,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 9085460,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        },
+        "480-pseudos": {
+          "htmlElementsIncludingRoot": 481,
+          "generatedPseudoElements": 480,
+          "declaredInheritedProbeProperties": 360,
+          "enumeratedChildProbeProperties": 360,
+          "enumeratedBeforeProbeProperties": 360,
+          "decodedDimensions": [
+            480,
+            320
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 13731315,
+              "probeDeclarations": 345960,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 13665967,
+              "probeDeclarations": 345960,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 7650107,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 10705612,
+              "probeDeclarations": 173160,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 7657764,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        }
+      }
+    },
+    "chrome138-feature": {
+      "version": "138.0.7204.94",
+      "fixtures": {
+        "240-flat": {
+          "htmlElementsIncludingRoot": 241,
+          "generatedPseudoElements": 0,
+          "declaredInheritedProbeProperties": 240,
+          "enumeratedChildProbeProperties": 240,
+          "enumeratedBeforeProbeProperties": 240,
+          "decodedDimensions": [
+            480,
+            160
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 2520479,
+              "probeDeclarations": 57840,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 2504091,
+              "probeDeclarations": 57840,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 1515991,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 1526016,
+              "probeDeclarations": 240,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 1519808,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        },
+        "1440-flat": {
+          "htmlElementsIncludingRoot": 1441,
+          "generatedPseudoElements": 0,
+          "declaredInheritedProbeProperties": 360,
+          "enumeratedChildProbeProperties": 360,
+          "enumeratedBeforeProbeProperties": 360,
+          "decodedDimensions": [
+            480,
+            960
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 18181091,
+              "probeDeclarations": 518760,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 18083103,
+              "probeDeclarations": 518760,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 9062443,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 9104028,
+              "probeDeclarations": 360,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 9085460,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        },
+        "480-pseudos": {
+          "htmlElementsIncludingRoot": 481,
+          "generatedPseudoElements": 480,
+          "declaredInheritedProbeProperties": 360,
+          "enumeratedChildProbeProperties": 360,
+          "enumeratedBeforeProbeProperties": 360,
+          "decodedDimensions": [
+            480,
+            320
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 13731315,
+              "probeDeclarations": 345960,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 13665967,
+              "probeDeclarations": 345960,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 7650107,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 10705612,
+              "probeDeclarations": 173160,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 7657764,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        }
+      }
+    },
+    "chromium-current": {
+      "version": "156.0.8078.4",
+      "fixtures": {
+        "240-flat": {
+          "htmlElementsIncludingRoot": 241,
+          "generatedPseudoElements": 0,
+          "declaredInheritedProbeProperties": 240,
+          "enumeratedChildProbeProperties": 240,
+          "enumeratedBeforeProbeProperties": 240,
+          "decodedDimensions": [
+            480,
+            160
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 2783403,
+              "probeDeclarations": 57840,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 2767015,
+              "probeDeclarations": 57840,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 1778915,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 1720737,
+              "probeDeclarations": 240,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 1714529,
+              "probeDeclarations": 0,
+              "jpegSHA256": "2d0f64c728461e4a760e806661917429a6f911d91c6efacf98eef1fad0862c64",
+              "jpegBytes": 30055,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        },
+        "1440-flat": {
+          "htmlElementsIncludingRoot": 1441,
+          "generatedPseudoElements": 0,
+          "declaredInheritedProbeProperties": 360,
+          "enumeratedChildProbeProperties": 360,
+          "enumeratedBeforeProbeProperties": 360,
+          "decodedDimensions": [
+            480,
+            960
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 19753215,
+              "probeDeclarations": 518760,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 19655227,
+              "probeDeclarations": 518760,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 10634567,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 10268349,
+              "probeDeclarations": 360,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 10249781,
+              "probeDeclarations": 0,
+              "jpegSHA256": "d8623259f680c2e45a8be45e3b45fde1479069e26ac8b477d4678612d1dd8662",
+              "jpegBytes": 176342,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        },
+        "480-pseudos": {
+          "htmlElementsIncludingRoot": 481,
+          "generatedPseudoElements": 480,
+          "declaredInheritedProbeProperties": 360,
+          "enumeratedChildProbeProperties": 360,
+          "enumeratedBeforeProbeProperties": 360,
+          "decodedDimensions": [
+            480,
+            320
+          ],
+          "modes": {
+            "1.11.11/default": {
+              "svgXmlBytes": 15441679,
+              "probeDeclarations": 345960,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/default": {
+              "svgXmlBytes": 15376331,
+              "probeDeclarations": 345960,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "1.11.13/standard-property-whitelist": {
+              "svgXmlBytes": 9360471,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/default": {
+              "svgXmlBytes": 12279853,
+              "probeDeclarations": 173160,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            },
+            "2.3.2/standard-property-whitelist": {
+              "svgXmlBytes": 9232005,
+              "probeDeclarations": 0,
+              "jpegSHA256": "afc12648261766a0a93aae2baeb9eedafc438f4dbd0741837b6e920a8ade25b8",
+              "jpegBytes": 84216,
+              "svgChannelsDifferingFromBrowserScreenshot": 0,
+              "jpegEqualsNativeScreenshotEncodedAtSameQuality": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "resumeWhen": "Obtain the representative application DOM, style/theme rules and Chrome Performance recording during capture. Determine whether regular descendants or pseudo-element density dominates the remaining pause. The original app and crash remain unverified."
+}

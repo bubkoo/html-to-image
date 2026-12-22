@@ -1121,6 +1121,93 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "originalReportFollowups": [
+      {
+        "issue": 536,
+        "state": "open",
+        "publishedVersion": "2.3.2",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/536#issuecomment-7963891084",
+        "resumeWhen": "The reporter confirms the image and responsiveness with npm 2.3.2 in the original Windows Firefox/Angular app, with browser version and pause details where available."
+      },
+      {
+        "issue": 374,
+        "state": "open",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/374#issuecomment-7963892194",
+        "resumeWhen": "The reporter supplies generateImage and the complete calling loop, outer-promise settlement, and the last console message and request status or timing from a failed capture."
+      },
+      {
+        "issue": 555,
+        "state": "open",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/555#issuecomment-7963891601",
+        "resumeWhen": "The reporter supplies the exported SVG near line 21, column 51 with original escaping, its matching minimal DOM and CSS, and the browser version."
+      }
+    ],
+    "foreignObjectStylesheetReplay": {
+      "issue": 520,
+      "state": "open",
+      "versions": [
+        "1.11.11",
+        "1.11.13",
+        "2.3.2"
+      ],
+      "cases": 72,
+      "legacyMissingStylesheetPaintCases": 12,
+      "legacyDifferingChannelsPerCase": 10368,
+      "latestExactNativePNGs": 24,
+      "evidence": "docs/evidence/issue-520-foreignobject-css.json",
+      "resumeWhen": "Obtain the reported foreignObject HTML, the original SVG and class styles, and the export call."
+    },
+    "reactFlowFontOverflowReplay": {
+      "issue": 501,
+      "state": "open",
+      "npmVersion": "2.3.2",
+      "cases": 52,
+      "latestCases": 48,
+      "skipFontOverflowCases": 12,
+      "defaultAndExplicitEmbeddingExactPairs": 12,
+      "evidence": "docs/evidence/issue-501-react-flow-font-overflow.json",
+      "resumeWhen": "Obtain the original label class CSS, actual font loading path, viewport transform, node width, and Linux Firefox 135 capture."
+    },
+    "chromeCustomPropertyEnumerationReplay": {
+      "issue": 542,
+      "state": "open",
+      "npmVersion": "2.3.2",
+      "cases": 60,
+      "browserWithEnumeration": "Chrome for Testing 138.0.7204.94",
+      "probeDeclarationsBeforeAfter": [
+        518760,
+        360
+      ],
+      "svgBytesBeforeAfter": [
+        18181091,
+        9104028
+      ],
+      "pseudoElementProbesWithAndWithoutWhitelist": [
+        0,
+        173160
+      ],
+      "evidence": "docs/evidence/issue-542-css-variable-matrix.json",
+      "resumeWhen": "Obtain the application DOM, theme styles, and Chrome trace during the reported freeze or crash."
+    },
+    "firefoxBackgroundImageReplay": {
+      "issue": 391,
+      "state": "open",
+      "versions": [
+        "1.11.11",
+        "2.3.2"
+      ],
+      "matrixCases": 108,
+      "firefoxExactNativePNGsOnLatest": 16,
+      "currentHTTP404DiagnosticCases": 6,
+      "currentTimedOutCases": 6,
+      "webkitFrozenSVGBackgroundDifferingChannelsBeforeAfter": [
+        478030,
+        0
+      ],
+      "webkitStabilizationAttempts": 3,
+      "evidence": "docs/evidence/issue-391-background-replay.json",
+      "resumeWhen": "Obtain the original Windows Firefox profile card or a runnable reproduction with exact CSS background and mask, selected Next Image URLs and their responses, and the last capture stage with the exception or pending request. The separate large-dendrogram report still needs its source and encoded SVG size."
+    },
     "heavyDOMRelease": {
       "version": "2.3.2",
       "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",

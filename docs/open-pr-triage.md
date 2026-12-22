@@ -1,5 +1,21 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 原帖复验请求
+
+- #536 已回帖提供 npm 2.3.1 与 2.3.2 对照。请原作者在 Windows Firefox 的原 Angular 应用复测画面是否正确、停顿是否仍发生，收到结果后再决定是否关闭。[回帖](https://github.com/bubkoo/html-to-image/issues/536#issuecomment-7963891084)
+- #374 已请原作者补完整的导出函数和循环、外层 Promise 的结算位置，以及卡住时的循环位置、最后一条日志与请求记录。[回帖](https://github.com/bubkoo/html-to-image/issues/374#issuecomment-7963892194)
+- #555 已请原作者保留原转义，提供报错 SVG 第 21 行第 51 列附近片段及对应的最小 DOM、CSS 和浏览器版本。[回帖](https://github.com/bubkoo/html-to-image/issues/555#issuecomment-7963891601)
+
+### 正式包独立复验
+
+#520 将灰块和标记的样式只放在样式表中时，1.11.13 在三引擎的 12 组对照均丢失这两处颜色，PNG 每组与原生截图相差 10,368 个通道。生成 SVG 仍包含这两个节点，缺少计算后的颜色声明。把样式移到行内后，1.11.13 的 12 组均逐通道一致。1.11.11 和 2.3.2 的 48 组在两种样式来源下均逐通道一致。原应用仍需 SVG、对应 HTML 与样式表以及导出参数。[复验](evidence/issue-520-foreignobject-css.json)
+
+#501 用 React Flow 12.4.3 的实际节点结构复验。2.3.2 的三引擎、ESM／UMD 和两个缩放倍率中，仅用 `skipFonts: true` 的 12 组均复现文字溢出，等待字体就绪后结果一致。默认嵌入或保留 `skipFonts: true` 并传入 `fontEmbedCSS` 的 12 对输出逐字节一致，溢出均归零。原 Linux Firefox 135 页面仍需原节点类样式、字体和视口参数。[字体溢出对照](evidence/issue-501-react-flow-font-overflow.json)
+
+#542 的 macOS Chrome for Testing 137.0.7151.119 未枚举探针变量，138.0.7204.94 默认枚举继承的 CSS 自定义属性。Chrome 138.0.7204.94 的 1,441 节点、360 个探针变量用例中，1.11.11 与 2.3.2 的探针声明由 518,760 条降至 360 条，SVG 由 18.18 MB 降至 9.10 MB。480 个伪元素用例中的 173,160 条探针声明可用原帖属性白名单去除，该组 SVG 从 10.71 MB 降至 7.66 MB。60 组 SVG 像素与各自原生截图一致，JPEG 与各自截图以同参数编码后的结果逐字节一致。原 Chrome 138.0.7204.93 应用的停顿仍需实际 DOM、主题样式及性能记录。[自定义属性对照](evidence/issue-542-css-variable-matrix.json)
+
+#391 依据原帖 JSX/CSS 和 Next 13.2.3 Image 重建用例，1.11.11 与 2.3.2 在三引擎 ESM／UMD 共跑 108 次。Firefox 157 的 2.3.2 共输出 16 张 PNG，均与各自页面逐通道一致。三引擎的 6 组 HTTP 404 均输出 PNG 并记录资源错误，6 组有意拉长的响应均按 450 ms 配置超时。WebKit 27.2 在使用关联公开仓库图片的固定 SVG 用例中，单次栅格漏绘背景，两种构建均差 478,030 个通道。设置 `stabilizationAttempts: 3` 后两种构建均归零。原 Windows Firefox 111.0.1 的页面、实际图片和响应仍待取得。[背景与遮罩对照](evidence/issue-391-background-replay.json)
+
 ## 2026-12-22 V2.3.2 发布与大 DOM 复验
 
 `a6fae8f` 的第 4 轮 CI 通过 3,770 项覆盖、3,649 项源码和 1,329 项打包回归，CodeQL 和覆盖上报通过。首轮 WebKit 有三项 SVG 资源跟踪清理超时，第 2、3 轮因 Ubuntu 浏览器依赖下载过慢而取消。自动发布的 npm `latest` 为 **2.3.2**，tarball 与发布流水线产物逐字节一致，GitHub 标签指向同一提交。[CI 第 4 轮](https://github.com/bubkoo/html-to-image/actions/runs/51123032682/attempts/4) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51123032691) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51138695935) · [v2.3.2](https://github.com/bubkoo/html-to-image/releases/tag/v2.3.2)
