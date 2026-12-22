@@ -2299,6 +2299,27 @@
       "deniedResourceDiagnostic": "network",
       "resumeWhen": "Provide the original user/gallery response and caller origin to reproduce its permissions and fallback."
     },
+    "firstExportImageReadiness": {
+      "issue": 369,
+      "publishedVersion": "2.2.0",
+      "httpResourceDelayMilliseconds": 330,
+      "browserAndPackageCombinations": 6,
+      "checksPassed": 18,
+      "autoSizeBeforeDecode": [0, 0],
+      "autoSizeAfterDecode": [64, 64],
+      "fixedSizeBeforeDecodeOutput": [64, 64],
+      "resumeWhen": "Replay the original multi-image page and iOS first download when available."
+    },
+    "legacyChromiumInlineStyle": {
+      "issue": 381,
+      "browserVersion": "87.0.4280.0",
+      "chromiumSnapshot": 812851,
+      "legacyVersion": "1.11.4",
+      "publishedVersion": "2.2.0",
+      "cases": ["inline", "equivalent-class"],
+      "sameClonedColorAndRasterSamples": true,
+      "resumeWhen": "Obtain the original styled element, failed property, and its exact pre-88 Chromium environment."
+    },
     "fractionalNestedBlockMargin": {
       "closedIssue": 538,
       "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",

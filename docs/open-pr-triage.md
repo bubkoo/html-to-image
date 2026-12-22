@@ -73,6 +73,10 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#418](https://github.com/bubkoo/html-to-image/issues/418) 用真实跨域 HTTP 响应复验 `<image xlink:href>`。2.2.0 的三引擎 ESM／UMD 共通过 24 项。允许跨域时绘出源图。资源服务器拒绝跨域时，导出错误带上资源地址和失败原因，`filter` 与 `imagePlaceholder` 均能继续导出。原 `user/gallery/` 路径仍需实际响应来验证其权限和回退。
 
+[#369](https://github.com/bubkoo/html-to-image/issues/369) 的延迟图片对照说明，捕获尺寸依赖图片固有尺寸时，应先等待该图片 `decode()`。2.2.0 三引擎 ESM／UMD 中，自动尺寸在解码前为 0，解码后能输出 64×64。显式给出图片尺寸时，首次调用可自行等待资源并生成相同图像。原报告的多图和 iOS 首次空白仍需当时页面复验。
+
+[#381](https://github.com/bubkoo/html-to-image/issues/381) 用真 Chromium 87.0.4280.0 重放内联样式和作者提出的等价 class 对照。1.11.4 与 2.2.0 正式包均完整保留基础样式，两种用法的导出取样一致。待原故障中的节点样式、浏览器版本及失效属性。[Chromium 快照版本](https://chromium.googlesource.com/chromium/src/%2B/87.0.4280.88)
+
 | 开放事项 | 恢复条件 |
 | --- | --- |
 | [#338](https://github.com/bubkoo/html-to-image/issues/338) | 当前输出依赖浏览器 DOM 布局、SVG 图像解码和 Canvas。若必须在纯 Node.js 中运行，需确定可接受的排版后端及需要保真的 CSS 子集。 |
@@ -91,6 +95,16 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 | [#454](https://github.com/bubkoo/html-to-image/issues/454)、[#379](https://github.com/bubkoo/html-to-image/issues/379) | 需要原节点的文字阴影和盒阴影规则及对应 iOS 原生截图。#379 的原站目前返回 429。 |
 | [#413](https://github.com/bubkoo/html-to-image/issues/413)、[#349](https://github.com/bubkoo/html-to-image/issues/349) | 需要原地图渲染器、容器尺寸、缩放和图层配置。#413 另需首次和第二次点击时的实际瓦片及覆盖层状态。 |
 | [#466](https://github.com/bubkoo/html-to-image/issues/466)、[#438](https://github.com/bubkoo/html-to-image/issues/438)、[#278](https://github.com/bubkoo/html-to-image/issues/278) | 需要调用页面的来源、失败时实际请求地址和响应头。用正式包的资源诊断区分服务器权限与返回数据格式。 |
+| [#463](https://github.com/bubkoo/html-to-image/issues/463)、[#291](https://github.com/bubkoo/html-to-image/issues/291) | 需要更新完成后实际进入捕获的 DOM 和选择条件。#463 还需复现嵌套节点的动态样式，#291 需还原条件命中及 React 提交时机。 |
+| [#404](https://github.com/bubkoo/html-to-image/issues/404)、[#300](https://github.com/bubkoo/html-to-image/issues/300) | 需要文本原盒、所用字体及捕获后换行处的实际宽度。#404 还需 `filter` 排除的 class 和节点，#300 需有问题那次的 `clientWidth` 与 `scrollHeight`。 |
+| [#391](https://github.com/bubkoo/html-to-image/issues/391) | 需要原 Firefox 页面所用 `background-image`、mask 和 Next Image 的进程内资源值及实际响应，以区分下载、解码和合成问题。 |
+| [#348](https://github.com/bubkoo/html-to-image/issues/348) | 需要生成时 `setState` 放入的图片类型、解码状态和原 Safari 版本。现有 `link.click()` 片段可用来重放下载。 |
+| [#347](https://github.com/bubkoo/html-to-image/issues/347) | V2 已提供 `cloneTimeSliceMs`。需原 Angular PDF 导出节点和长任务分布，区分克隆阶段与序列化停顿。 |
+| [#339](https://github.com/bubkoo/html-to-image/issues/339) | 需要有问题的 styled-components 包装、传入捕获的 DOM 引用和原错误信息。 |
+| [#331](https://github.com/bubkoo/html-to-image/issues/331)、[#292](https://github.com/bubkoo/html-to-image/issues/292) | 需要初次与再次导出前各自的 DOM、图片和字体就绪状态。#292 还需实际出现问题的 iOS Safari 版本。 |
+| [#321](https://github.com/bubkoo/html-to-image/issues/321) | 需要 Capacitor 构建产物中相同的导出调用、页面 URL 协议和 Redmi 8 的 Android 10 WebView 复现。 |
+| [#307](https://github.com/bubkoo/html-to-image/issues/307) | 需要 iPadOS 13.7 上的 flex 节点布局和同次导出，以区分源布局和 SVG 图像的居中差异。 |
+| [#295](https://github.com/bubkoo/html-to-image/issues/295) | 2.2.0 发布入口未发现 `regeneratorRuntime.mark`、`wrap` 或 `async` 的直接引用。需原 `create-elm-app` 的锁文件、Babel 目标和报错的生产 bundle，区分转译产物和大节点崩溃。 |
 
 远端 `710b0ba` 的进度条与字体筛选用例已通过。Linux Chromium 的原生进度条与独立 SVG 图像在默认和自定义强调色下分别相差 4,472 和 4,764 个通道，重现上一轮的差异。源码检查余下的失败是 Firefox 根外边距用例的 iframe 回收断言。[源码 CI](https://github.com/bubkoo/html-to-image/actions/runs/50909428452)
 
