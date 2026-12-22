@@ -677,6 +677,10 @@ specifies several different formats for fonts in the CSS, for example:
 Instead of embedding each format, all formats other than the one specified will be discarded. If
 this option is not specified then all formats will be downloaded and embedded.
 
+A `src` declared as a plain `url(...)` embeds the full font. For a known set of
+report text, serving a WOFF2 subset with `format('woff2')` reduces the bytes to
+embed. Include every character that appears in the exported content.
+
 ### fontEmbedCSS
 
 When the export depends on web font metrics, await `node.ownerDocument.fonts.ready`

@@ -11,6 +11,49 @@ async function withRemoteFont(
   await fixture.withRemoteFont(run, entry)
 }
 
+test('preferredFontFormat embeds each used font face across repeated calls', async () => {
+  const root = document.createElement('div')
+  const style = document.createElement('style')
+  const families = ['ReportFontA', 'ReportFontB', 'ReportFontC']
+  style.textContent = families
+    .map(
+      (family) => `@font-face {
+        font-family: ${family};
+        src: url('/test/browser/fixtures/font-metrics.ttf?face=${family}') format('truetype'),
+          url('/test/browser/fixtures/font-metrics.ttf?fallback=${family}') format('woff');
+      }`,
+    )
+    .join('\n')
+  families.forEach((family) => {
+    const text = document.createElement('span')
+    text.style.fontFamily = family
+    text.textContent = 'Report'
+    root.append(text)
+  })
+  document.head.append(style)
+  document.body.append(root)
+  try {
+    const fonts: (string | null)[] = []
+    const options: api.Options = {
+      preferredFontFormat: 'truetype',
+      resources: {
+        resolve({ kind, url }) {
+          if (kind === 'font') fonts.push(new URL(url).searchParams.get('face'))
+          return undefined
+        },
+      },
+    }
+    const first = await api.getFontEmbedCSS(root, options)
+    const second = await api.getFontEmbedCSS(root, options)
+    expect(fonts).toEqual([...families, ...families])
+    expect(first.match(/data:font\/ttf;base64,/g)).toHaveLength(3)
+    expect(second).toEqual(first)
+  } finally {
+    style.remove()
+    root.remove()
+  }
+})
+
 test.each(['entry.css', 'redirect.css', 'conditional.css'])(
   'remote font CSS keeps import conditions, order and response URLs: %s',
   async (entry) => {
