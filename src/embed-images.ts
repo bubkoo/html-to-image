@@ -862,6 +862,9 @@ async function embedImageNode(
     )
     if (!verifiedPng) selection = undefined
   }
+  // An empty src can resolve to the document URL. Keep the styled image box
+  // and only embed it when it has a source or a selected responsive image.
+  if (image && !selection && !readDOMMethod(image, 'getAttribute')('src')) return
   let url = image
     ? selection?.url || readDOMProperty(image, 'src')
     : getSVGReference(clonedNode) || ''

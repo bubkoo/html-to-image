@@ -468,6 +468,35 @@ test('duplicate Content-Type values still embed image and CSS resources', async 
   expect(background.style.backgroundImage).toContain('asset:background')
 })
 
+test.each([null, ''])(
+  'an image without a source URL keeps its styled box (src: %s)',
+  async (src) => {
+    const root = attach(document.createElement('div'))
+    root.style.cssText = 'width:60px;height:40px;background:red'
+    const image = document.createElement('img')
+    image.alt = ''
+    image.style.cssText =
+      'display:block;width:40px;height:40px;background:green'
+    if (src !== null) image.setAttribute('src', src)
+    root.append(image)
+    const requests: string[] = []
+    const output = await toImageData(root, {
+      pixelRatio: 1,
+      skipFonts: true,
+      resources: {
+        resolve({ url }) {
+          requests.push(url)
+          return undefined
+        },
+      },
+    })
+    expect(requests).toEqual([])
+    expect(pixel(output, 34, 34)).toEqual([0, 128, 0, 255])
+    expect(pixel(output, 50, 34)).toEqual([255, 0, 0, 255])
+    expect(image.getAttribute('src')).toBe(src)
+  },
+)
+
 test('a failed image request uses the configured placeholder without changing the source', async () => {
   const root = attach(document.createElement('div'))
   root.style.cssText = 'width:20px;height:20px'
