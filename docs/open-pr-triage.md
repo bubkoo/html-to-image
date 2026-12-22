@@ -75,7 +75,9 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#369](https://github.com/bubkoo/html-to-image/issues/369) 的延迟图片对照说明，捕获尺寸依赖图片固有尺寸时，应先等待该图片 `decode()`。2.2.0 三引擎 ESM／UMD 中，自动尺寸在解码前为 0，解码后能输出 64×64。显式给出图片尺寸时，首次调用可自行等待资源并生成相同图像。原报告的多图和 iOS 首次空白仍需当时页面复验。
 
-[#381](https://github.com/bubkoo/html-to-image/issues/381) 用真 Chromium 87.0.4280.0 重放内联样式和作者提出的等价 class 对照。1.11.4 与 2.2.0 正式包均完整保留基础样式，两种用法的导出取样一致。待原故障中的节点样式、浏览器版本及失效属性。[Chromium 快照版本](https://chromium.googlesource.com/chromium/src/%2B/87.0.4280.88)
+[#381](https://github.com/bubkoo/html-to-image/issues/381) 用真 Chromium 87.0.4280.0 重放内联样式和作者提出的等价 class 对照。1.11.4 与 2.2.0 正式包均完整保留基础样式，两种用法的导出取样一致。待原故障中的节点样式、浏览器版本及失效属性。[Chromium 快照 812851](https://storage.googleapis.com/chromium-browser-snapshots/Mac/812851/REVISIONS)
+
+[#488](https://github.com/bubkoo/html-to-image/issues/488) 的首张空白已有真机对照。iPhone 16 Pro 的 800×800 PNG 在首次栅格透明，使用 `stabilizationAttempts` 后可得到正确的中心像素。原帖另外两种 SVG 图片和跨域场景仍需原资源 URL、响应头及 Safari 版本。[专项记录](v2-issue-pr-tracker.md)
 
 | 开放事项 | 恢复条件 |
 | --- | --- |

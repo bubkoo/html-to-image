@@ -570,6 +570,9 @@ Omit a dimension to measure it from the source node. Explicit `0` is preserved
 in SVG output; raster output rejects zero-sized captures. Negative or non-finite
 dimensions reject capture creation.
 
+If the measured size depends on a loading image, await its `decode()` before
+capturing the node. [Image decoding](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode)
+
 ### canvasWidth, canvasHeight
 
 Scale the captured image to this canvas size in CSS pixels. The pixel buffer's
@@ -640,15 +643,12 @@ download. [WebKit canvas limit change](https://bugs.webkit.org/show_bug.cgi?id=2
 
 ### stabilizationAttempts
 
-Rasterize the frozen SVG this many times and use the last result. This can
-help when Safari/WebKit produces a blank embedded image on an initial draw.
-Use `stabilizationAttempts: 3` on a single `toJpeg` or `toPng` call to rasterize
-one snapshot three times. The capture clones the DOM and fetches its resources once.
-Set an integer from `1` to `10`; the default is `1`. It does not re-read the
-source DOM. Each extra attempt uses a fresh SVG image decode context so the
-browser cannot keep reusing the first incomplete decode. The frozen SVG
-returned by `capture.toSvg()` stays unchanged. Extra attempts cost time and
-remain subject to `timeout`; they do not guarantee complete rendering.
+Use `stabilizationAttempts` when Safari/WebKit produces a blank embedded image
+on its first draw. Set an integer from `1` to `10`. The default is `1`.
+
+A single `toJpeg` or `toPng` call with `stabilizationAttempts: 3` clones the DOM
+and fetches resources once, then rasterizes the frozen SVG in three fresh image
+decode contexts. The export uses the last result and remains subject to `timeout`.
 
 ### cloneTimeSliceMs
 
