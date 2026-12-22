@@ -1,5 +1,14 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 V2.2.0 发布与验收
+
+`master` 的 `4aa1ee6` 通过常规 CI 和 CodeQL。npm `latest` 的 2.2.0 tarball 与发布流水线产物逐字节一致，GitHub 标签匹配。GitHub 回读剩 71 个 Issue、4 个 PR、6 条专项验收。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50930371548) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50933695118) · [v2.2.0](https://github.com/bubkoo/html-to-image/releases/tag/v2.2.0)
+
+| 已关闭 | 正式包验收 |
+| --- | --- |
+| [#375](https://github.com/bubkoo/html-to-image/issues/375) | 三引擎 ESM／UMD 验证 24 个 JPEG。Pillow 读回 240 或 300 DPI，像素尺寸可独立设置。六张默认 JPEG 与 2.1.0 逐字节一致。 |
+| [#538](https://github.com/bubkoo/html-to-image/issues/538) | 原 CodePen 的 PNG、SVG、JPEG 和 Canvas 共通过 24 项。Firefox 的第二行从第 23 行恢复到原生的第 63 行。JPEG 使用白底对照。Firefox 的导出为 524×80，原生截图为 524×81。[原预览](https://cdpn.io/chahu/fullpage/OJzrQYQ) |
+
 ## 2026-12-21 V2.1.0 发布与验收
 
 `master` 的 `95f2e0c` 通过常规 CI 和 CodeQL。npm `latest` 的 2.1.0 tarball 与发布流水线产物逐字节一致，GitHub 标签指向同一提交。下列验收使用该产物的 ESM／UMD，在 Chromium、Firefox 和 WebKit 复跑。GitHub 回读剩 74 个 Issue、4 个 PR、6 条专项验收。[CI](https://github.com/bubkoo/html-to-image/actions/runs/50925332192) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/50929182475) · [v2.1.0](https://github.com/bubkoo/html-to-image/releases/tag/v2.1.0)
@@ -44,11 +53,7 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#470](https://github.com/bubkoo/html-to-image/issues/470) 的原下载示例已复跑，2.0.5 在三引擎均恢复了默认插槽和页脚。macOS Chromium 的原生进度条已恢复，本地 ESM／UMD 均从相差 7,390 个通道降为 0，作者显式背景和边框仍生效。Linux Chromium 的原生对照在 `f1224fa` 上还有差异，后续修复按已验平台启用。在 Firefox 和 WebKit 的独立 SVG 图像中也有原生主题差异，继续跟踪可复用的主题绘制路径。[Chromium 原生控件样式选择](https://chromium.googlesource.com/chromium/src/%2B/b2cb08aba4e0b700007339e30c0aa2cd0d21bc1c/third_party/blink/renderer/core/layout/layout_theme.cc) · [Linux CI](https://github.com/bubkoo/html-to-image/actions/runs/50905467928)
 
-[#375](https://github.com/bubkoo/html-to-image/issues/375) 已加入 JPEG 的 `jpegDpi` 选项，修复提交为 `a0511a6`。三引擎 ESM／UMD 的 24 项构建包对照已通过。指定 300 DPI 后元数据为每英寸 300 像素，80×40 和 240×120 的输出尺寸分别保持。默认 JPEG 字节与 2.0.5 相同。待正式包读回复验。
-
 [#355](https://github.com/bubkoo/html-to-image/issues/355) 已关闭，README 的下载进度示例已合入 `master`。2.0.5 ESM／UMD 在三引擎通过 18 项真实 HTTP 分段对照。有可用长度时报告 6,210／12,420 和 12,420／12,420 字节。分块传输与 gzip 响应显示已收字节数，三种输出均与原图逐通道一致。[示例](https://github.com/bubkoo/html-to-image/blob/master/README.md#show-image-download-progress-during-export)
-
-[#538](https://github.com/bubkoo/html-to-image/issues/538) 已恢复原 CodePen。2.0.5 的 Firefox 原生间距为 40px，三个取整后的 offset 值算出 41px，导致导出丢失该间距。修复 `b346130` 后三引擎 ESM／UMD 的 PNG、SVG、JPEG 和 Canvas 都与原生文字行位置一致。JPEG 使用白底对照，显式高度控制通过。Firefox 的导出为 524×80，原生截图为 524×81。待正式包复验。[原预览](https://cdpn.io/chahu/fullpage/OJzrQYQ)
 
 [#448](https://github.com/bubkoo/html-to-image/issues/448) 已用原帖的三款思源黑体复验。原 OTF CSS 的嵌入内容约 66.6 MB。换成同字形的 WOFF2 子集后，2.1.0 的 `preferredFontFormat` 会因共享正则的位置漏掉 Medium。修复 `e77d947` 后，三引擎 ESM／UMD 均嵌入三款字重，约 20.5 KB，Canvas 与原生截图逐通道一致。复用 `fontEmbedCSS` 生成 JPEG 时未重新请求字体。尺寸和字形证据来自这份测试文本，原应用的导出耗时仍需原页面复测。待正式包复验。[原版字体](https://github.com/adobe-fonts/source-han-sans/tree/2.004R/OTF/SimplifiedChinese)
 
@@ -58,7 +63,9 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#374](https://github.com/bubkoo/html-to-image/issues/374) 用表格的真实 HTTP 资源挂起做对照。1.11.11 在三引擎到 650 ms 仍等待。2.1.0 ESM／UMD 在 `timeout: 200` 下于 203–209 ms 拒绝并终止该请求，随后正常导出 72×32 表格。原 300 表循环仍需完整 Promise 收尾代码及挂起时的请求或渲染阶段记录。
 
-[#255](https://github.com/bubkoo/html-to-image/issues/255) 已找回原 StackBlitz 的 Angular 模块和模板，用声明的 Angular／Material 13.2.1 重建应用。原 Export 按钮在三引擎的 400 和 150 个复选框对照中均下载 654×400 PNG，1.9.0 和 2.2.0 发布候选包共通过 12 项。原 Windows Firefox 97.0.1 的失败仍需在该版本复验。[原项目](https://stackblitz.com/edit/angular-ivy-bq1svc)
+[#255](https://github.com/bubkoo/html-to-image/issues/255) 已找回原 StackBlitz 的 Angular 模块和模板，用声明的 Angular／Material 13.2.1 重建应用。原 Export 按钮在三引擎的 400 和 150 个复选框对照中均下载 654×400 PNG，1.9.0 和 2.2.0 正式包共通过 12 项。原 Windows Firefox 97.0.1 的失败仍需在该版本复验。[原项目](https://stackblitz.com/edit/angular-ivy-bq1svc)
+
+针对 #255 评论中另一个空图片用例，2.2.0 会把缺失或空的 `src` 解析成页面地址并当作图片加载。修复 `545c491` 保留图片的布局和样式，三引擎 ESM／UMD 的 18 项空来源对照都能导出且没有页面地址请求。12 项 `srcset` 及真实 404 对照继续通过。此修复待正式包复验。
 
 [#486](https://github.com/bubkoo/html-to-image/issues/486) 在两个真实 HTTP 源之间复验了跨域样式和多边形裁切。2.1.0 三引擎均保留页面已应用的裁切。用 `stylesheetFilter` 省略不可读取的样式表后，六个构建包对照均消除字体发现阶段的资源警告。Chromium 与 Firefox 逐通道一致，WebKit 仍有 160 个边缘通道差。原 Google Maps 部分需地图渲染方式和失败图片响应。
 

@@ -1121,13 +1121,13 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
-    "checkedAt": "2026-12-21T23:59:02+00:00",
+    "checkedAt": "2026-12-22T00:28:34+00:00",
     "baseline": {
       "openIssues": 155,
       "openPullRequests": 26
     },
     "readback": {
-      "openIssues": 73,
+      "openIssues": 71,
       "openPullRequests": 4
     },
     "completedIssues": [
@@ -1157,6 +1157,7 @@
       362,
       363,
       370,
+      375,
       386,
       388,
       392,
@@ -1200,6 +1201,7 @@
       532,
       534,
       535,
+      538,
       539,
       543,
       548,
@@ -1282,6 +1284,21 @@
       "archiveBytes": 1029808,
       "archiveIntegrity": "sha512-bskYIFNIC/JYPEpNVpA9ZMQshwX+Cp8rYBNyAunhfL7A7onnKINtXRfnQcc0UfAPNWV4CBnX//OFg6oPRssc8w==",
       "recheckedAndClosedIssues": [314, 370, 523]
+    },
+    "currentPublishedRelease": {
+      "version": "2.2.0",
+      "testedSha": "4aa1ee69ee5341479eb515c9f624661fda6edf42",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/50930371548",
+      "codeql": "https://github.com/bubkoo/html-to-image/actions/runs/50930371550",
+      "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/50933695118",
+      "githubRelease": "https://github.com/bubkoo/html-to-image/releases/tag/v2.2.0",
+      "packageTestsPassed": 1324,
+      "sourceTestsPassed": 3595,
+      "coverageTestsPassed": 3715,
+      "npmLatestAndTarballVerified": true,
+      "archiveBytes": 1035670,
+      "archiveIntegrity": "sha512-okpdHyTDRKAevdMs/2Vpf2SjfcevCwHZtYZy1TuVruxErOCdPJ/NTXASonZILogjBx5RsbdfYi1/KTO/1eln5Q==",
+      "recheckedAndClosedIssues": [375, 538]
     },
     "additionalPackageChecks": {
       "version": "2.0.4",
@@ -2125,7 +2142,7 @@
       "nativeScrollbarTrackingIssue": 345
     },
     "jpegPrintDensity": {
-      "openIssue": 375,
+      "closedIssue": 375,
       "sourceCommit": "a0511a6b650bf9db5616640d35009e601c7e38b8",
       "option": "jpegDpi",
       "publishedBaseline": "2.0.5",
@@ -2137,7 +2154,7 @@
       "defaultJpegMatchesPublishedBaselineBytes": true,
       "coverageTestsPassed": 3774,
       "sourceTestsPassed": 3653,
-      "resumeWhen": "Verify the next published package with JPEG Blob and data URL output."
+      "publishedVerification": {"version": "2.2.0", "checksPassed": 24, "closedAt": "2026-12-22T00:28:26Z", "defaultJpegMatches2.1.0": true}
     },
     "imageDownloadProgress": {
       "closedIssue": 355,
@@ -2232,11 +2249,23 @@
       "angularAndMaterialVersion": "13.2.1",
       "checkboxCounts": [400, 150],
       "legacyVersion": "1.9.0",
-      "releaseCandidateVersion": "2.2.0",
-      "releaseCandidateRevision": "4aa1ee69ee5341479eb515c9f624661fda6edf42",
+      "publishedVersion": "2.2.0",
+      "publishedRevision": "4aa1ee69ee5341479eb515c9f624661fda6edf42",
       "originalButtonPngDownloads": 12,
       "downloadedPngSize": [654, 400],
       "resumeWhen": "Replay the rebuilt Angular application on the reported Windows Firefox 97.0.1 to reproduce the historical export rejection."
+    },
+    "emptyHtmlImageSource": {
+      "relatedIssue": 255,
+      "sourceCommit": "545c491ba4bb0e4bc7d578dc3cff30127290c4f2",
+      "publishedBaseline": "2.2.0",
+      "sourceRegressionCasesFailedBefore": 6,
+      "sourceRegressionCasesPassedAfter": 6,
+      "focusedImageTestsPassed": 313,
+      "sourceLessPackageCases": 18,
+      "documentUrlFetchesBeforeAfter": [18, 0],
+      "srcsetAndHttp404PackageControlsPassed": 12,
+      "resumeWhen": "Replay the next npm release with missing and empty img sources, clone callback source removal, srcset-only images, and a genuine 404."
     },
     "clipPathWithUnreadableStylesheet": {
       "issue": 486,
@@ -2251,7 +2280,7 @@
       "resumeWhen": "Obtain the original Google Maps rendering mode and the failing image responses, then isolate the remaining resource or clip behavior."
     },
     "fractionalNestedBlockMargin": {
-      "issue": 538,
+      "closedIssue": 538,
       "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",
       "legacyVersion": "1.9.0",
       "publishedBaseline": "2.0.5",
@@ -2268,7 +2297,7 @@
       "fullLocalCoverageTestsPassed": 3780,
       "fullLocalSourceTestsPassed": 3658,
       "fullLocalSourceFailure": "Existing Firefox root-margin-cascade GC assertion. Native control collected, captured document not collected. An isolated run passed.",
-      "resumeWhen": "Replay the original preview with the published package after the exact master CI and automatic release pass."
+      "publishedVerification": {"version": "2.2.0", "checksPassed": 24, "closedAt": "2026-12-22T00:28:33Z"}
     },
     "originalParagraphLayout": {
       "openIssue": 378,
