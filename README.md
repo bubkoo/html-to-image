@@ -642,6 +642,8 @@ download. [WebKit canvas limit change](https://bugs.webkit.org/show_bug.cgi?id=2
 
 Rasterize the frozen SVG this many times and use the last result. This can
 help when Safari/WebKit produces a blank embedded image on an initial draw.
+Use `stabilizationAttempts: 3` on a single `toJpeg` or `toPng` call to rasterize
+one snapshot three times. The capture clones the DOM and fetches its resources once.
 Set an integer from `1` to `10`; the default is `1`. It does not re-read the
 source DOM. Each extra attempt uses a fresh SVG image decode context so the
 browser cannot keep reusing the first incomplete decode. The frozen SVG

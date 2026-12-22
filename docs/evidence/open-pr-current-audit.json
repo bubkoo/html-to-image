@@ -2279,6 +2279,15 @@
       "filterRemovedStylesheetResourceWarnings": true,
       "resumeWhen": "Obtain the original Google Maps rendering mode and the failing image responses, then isolate the remaining resource or clip behavior."
     },
+    "thumbnailStabilizationReuse": {
+      "issue": 403,
+      "publishedVersion": "2.2.0",
+      "browserAndPackageCombinations": 6,
+      "cloneVisitsBeforeAfter": [1092, 364],
+      "imageRequestsBeforeAfter": [3, 1],
+      "finalJpegByteEqualInAllChecks": true,
+      "resumeWhen": "Obtain the Windows editor slide, browser configuration, and a performance trace from its thumbnail update."
+    },
     "fractionalNestedBlockMargin": {
       "closedIssue": 538,
       "originalFixture": "https://cdpn.io/chahu/fullpage/OJzrQYQ",

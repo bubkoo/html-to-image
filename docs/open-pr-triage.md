@@ -69,6 +69,8 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 
 [#486](https://github.com/bubkoo/html-to-image/issues/486) 在两个真实 HTTP 源之间复验了跨域样式和多边形裁切。2.1.0 三引擎均保留页面已应用的裁切。用 `stylesheetFilter` 省略不可读取的样式表后，六个构建包对照均消除字体发现阶段的资源警告。Chromium 与 Firefox 逐通道一致，WebKit 仍有 160 个边缘通道差。原 Google Maps 部分需地图渲染方式和失败图片响应。
 
+[#403](https://github.com/bubkoo/html-to-image/issues/403) 的缩略图代码连续调用三次 `toJpeg`。2.2.0 的静态幻灯片对照中，单次 `stabilizationAttempts: 3` 将捕获的节点处理由 1,092 次降至 364 次，应用图片请求由三次降至一次。三引擎两种包格式的最终 JPEG 字节一致。Windows 的实际编辑器卡顿仍需原页面和性能记录。
+
 | 开放事项 | 恢复条件 |
 | --- | --- |
 | [#338](https://github.com/bubkoo/html-to-image/issues/338) | 当前输出依赖浏览器 DOM 布局、SVG 图像解码和 Canvas。若必须在纯 Node.js 中运行，需确定可接受的排版后端及需要保真的 CSS 子集。 |
