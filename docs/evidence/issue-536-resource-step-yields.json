@@ -1,0 +1,267 @@
+{
+  "issue": 536,
+  "issueUrl": "https://github.com/bubkoo/html-to-image/issues/536",
+  "checkedAt": "2026-12-22T16:57:52.004491+00:00",
+  "state": "open",
+  "platform": "macOS 26.5.2 arm64",
+  "browsers": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "publishedProfile": {
+    "version": "2.3.0",
+    "gitHead": "d6d7fe41c1bde46a7d6c5b4b9d7c683ba907a91a",
+    "archiveSHA256": "29afa1b1f11167ef2c90b794ee0155e4c559c82df61a39afab9ad35bd2aa8ef7",
+    "instrumentedFirefoxResourceStageMsMedian": {
+      "symbols": 94,
+      "fonts": 0,
+      "sourceState": 0,
+      "images": 62,
+      "styles": 0
+    },
+    "instrumentedFirefoxSerializationMsMedian": 57,
+    "instrumentedFirefoxLongestGapMsMedian": 259
+  },
+  "sourceBaseline": "1c270161c0bf6c2c9506878ec54e7ee0cb872e3d",
+  "sourceBaselineBuild": "2e0c1dfaa0e3674139b5401acea45e095767ecfc",
+  "candidateSource": "eca66f3485adfcaf0cd3932478dc5281485ed8cf",
+  "candidateUMDSHA256": "cc046f445d7933fd464c5d90a2f3c68b3ff6801ac31524388db347a2a571f6e8",
+  "fixture": {
+    "elements": 2073,
+    "size": [
+      800,
+      1120
+    ],
+    "options": {
+      "pixelRatio": 1,
+      "quality": 0.9,
+      "skipFonts": true
+    },
+    "timerIntervalMs": 4,
+    "sampling": "One warmup per mode. Interleave same-browser candidates by alternating order for each repetition. Timer gaps report wall time, not browser long-task entries."
+  },
+  "standardTiming": {
+    "chromium-base": {
+      "trials": 7,
+      "longestGapMsMedian": 478,
+      "longestGapMsSamples": [
+        488,
+        207,
+        463,
+        482,
+        478,
+        471,
+        496
+      ],
+      "totalMsMedian": 993,
+      "cloneGapMsMedian": 34,
+      "resourceGapMsMedian": 131
+    },
+    "chromium-candidate": {
+      "trials": 7,
+      "longestGapMsMedian": 351,
+      "longestGapMsSamples": [
+        337,
+        351,
+        343,
+        353,
+        338,
+        357,
+        486
+      ],
+      "totalMsMedian": 991,
+      "cloneGapMsMedian": 34,
+      "resourceGapMsMedian": 118
+    },
+    "firefox-base": {
+      "trials": 7,
+      "longestGapMsMedian": 261,
+      "longestGapMsSamples": [
+        252,
+        261,
+        261,
+        252,
+        273,
+        262,
+        274
+      ],
+      "totalMsMedian": 889,
+      "cloneGapMsMedian": 19,
+      "resourceGapMsMedian": 164
+    },
+    "firefox-candidate": {
+      "trials": 7,
+      "longestGapMsMedian": 102,
+      "longestGapMsSamples": [
+        102,
+        109,
+        109,
+        101,
+        97,
+        102,
+        93
+      ],
+      "totalMsMedian": 851,
+      "cloneGapMsMedian": 21,
+      "resourceGapMsMedian": 94
+    },
+    "webkit-base": {
+      "trials": 7,
+      "longestGapMsMedian": 230,
+      "longestGapMsSamples": [
+        230,
+        223,
+        229,
+        225,
+        235,
+        240,
+        232
+      ],
+      "totalMsMedian": 919,
+      "cloneGapMsMedian": 18,
+      "resourceGapMsMedian": 127
+    },
+    "webkit-candidate": {
+      "trials": 7,
+      "longestGapMsMedian": 126,
+      "longestGapMsSamples": [
+        126,
+        115,
+        130,
+        125,
+        124,
+        129,
+        126
+      ],
+      "totalMsMedian": 926,
+      "cloneGapMsMedian": 18,
+      "resourceGapMsMedian": 118
+    }
+  },
+  "firefoxWith120InheritedCSSVariables": {
+    "firefox-base": {
+      "trials": 5,
+      "longestGapMsMedian": 255,
+      "longestGapMsSamples": [
+        256,
+        250,
+        256,
+        255,
+        255
+      ],
+      "totalMsMedian": 1051,
+      "cloneGapMsMedian": 19,
+      "resourceGapMsMedian": 159
+    },
+    "firefox-candidate": {
+      "trials": 5,
+      "longestGapMsMedian": 101,
+      "longestGapMsSamples": [
+        101,
+        109,
+        98,
+        103,
+        101
+      ],
+      "totalMsMedian": 1061,
+      "cloneGapMsMedian": 20,
+      "resourceGapMsMedian": 96
+    }
+  },
+  "firefoxWithCloneTimeSliceDisabled": {
+    "firefox-base0": {
+      "trials": 4,
+      "longestGapMsMedian": 895.5,
+      "longestGapMsSamples": [
+        875,
+        894,
+        914,
+        897
+      ],
+      "totalMsMedian": 904.0,
+      "cloneGapMsMedian": 630.0,
+      "resourceGapMsMedian": 165.0
+    },
+    "firefox-candidate0": {
+      "trials": 4,
+      "longestGapMsMedian": 822.5,
+      "longestGapMsSamples": [
+        813,
+        812,
+        838,
+        832
+      ],
+      "totalMsMedian": 828.5,
+      "cloneGapMsMedian": 573.0,
+      "resourceGapMsMedian": 158.5
+    }
+  },
+  "exactJPEGCaptures": 60,
+  "resourceControls": {
+    "builds": [
+      "ESM",
+      "UMD"
+    ],
+    "browserAndBuildCombinations": 6,
+    "outputSize": [
+      176,
+      96
+    ],
+    "rgbaExactAndSameDiagnostics": 6,
+    "sharedAssetResolverCallsPerCapture": 1,
+    "pluginColorSamplesRGBA": [
+      [
+        17,
+        170,
+        85,
+        255
+      ],
+      [
+        17,
+        170,
+        85,
+        255
+      ],
+      [
+        17,
+        170,
+        85,
+        255
+      ],
+      [
+        17,
+        170,
+        85,
+        255
+      ],
+      [
+        0,
+        85,
+        235,
+        255
+      ]
+    ],
+    "cancellationBeforeResolverAndSerialization": 6,
+    "sliceZeroCompletesWithoutYield": 6
+  },
+  "scope": "Two task boundaries after live source reads and before SVG serialization. Preserve the current timing in observed Firefox video and Chromium scrollbar paths.",
+  "resumeWhen": "Obtain the original Angular subtree, CSS and resource responses, Windows Firefox 126-or-current version, and the long task trace at the failing export. The tested SVG reference preflight and serialization still have their own synchronous cost.",
+  "localChecks": {
+    "coverageTestsPassed": 3836,
+    "sourceTestsPassed": 3715,
+    "builtPackageTestsPassed": 1400,
+    "builtPackageTestsSkipped": 130,
+    "focusedTestsPassed": 6,
+    "lint": "passed",
+    "browserTypes": "passed",
+    "installedTarballSmoke": "passed"
+  },
+  "rawEvidenceFiles": [
+    "trial-536.jsonl",
+    "final-timing-balanced.jsonl",
+    "final-timing-vars.jsonl",
+    "final-timing-disabled.jsonl",
+    "final-resource-controls.jsonl"
+  ]
+}

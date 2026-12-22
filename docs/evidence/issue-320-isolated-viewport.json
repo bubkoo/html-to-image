@@ -1,0 +1,157 @@
+{
+  "issue": "https://github.com/bubkoo/html-to-image/issues/320",
+  "publishedVersion": "2.3.0",
+  "testedSource": "d6d7fe41c1bde46a7d6c5b4b9d7c683ba907a91a",
+  "npmArchiveSha256": "29afa1b1f11167ef2c90b794ee0155e4c559c82df61a39afab9ad35bd2aa8ef7",
+  "platform": "macOS 26.5.2 arm64",
+  "playwright": "1.64.1",
+  "font": {
+    "family": "Roboto Flex",
+    "sourceWoff2Sha256": "1811804c736e15c08236b60b4ce96b15e4efb48acdadb8ee3815213a33e27c22"
+  },
+  "fixture": "Same-origin report document. 50% by 50% tile, color switches independently via size container query and viewport media query, text uses an actual web font.",
+  "formats": [
+    "ESM",
+    "UMD"
+  ],
+  "hostViewportsCSSPixels": [
+    [
+      640,
+      480
+    ],
+    [
+      1440,
+      900
+    ]
+  ],
+  "hostDevicePixelRatios": [
+    1,
+    2
+  ],
+  "targetViewportCSSPixels": [
+    1920,
+    1080
+  ],
+  "primaryMatrixCases": 66,
+  "totalCases": 90,
+  "sourceHostDOMScrollAndLayoutUnchanged": 90,
+  "isolatedViewport": {
+    "cases": 24,
+    "options": {
+      "pixelRatio": 1,
+      "waitForFonts": true
+    },
+    "outputSize": [
+      1920,
+      1080
+    ],
+    "tileSize": [
+      960,
+      540
+    ],
+    "mediaAndContainerQueryMatches": 24,
+    "nativeReference": "Independent native 1920x1080 top-level viewport screenshot on the same engine at DPR1, with the target stylesheet and font.",
+    "engines": {
+      "chromium": {
+        "version": "156.0.8078.4",
+        "cases": 8,
+        "decodedRGBASHA256": "a8e7d74322c34786803a741e4454fbf3c72a3067b8cbdfe25aec51132040b761",
+        "distinctPNGBinarySHA256s": 1,
+        "nativeComparison": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "outsideTitlePixels": 0,
+          "glyphMaskDifference": 0,
+          "maxChannelDelta": 0
+        },
+        "fontTextWidthCSSPixels": 466.90625
+      },
+      "firefox": {
+        "version": "157.0",
+        "cases": 8,
+        "decodedRGBASHA256": "0f2358f7ee80f48560b85d9217914c4b68c0dded023475eb9070f51bad426cf7",
+        "distinctPNGBinarySHA256s": 4,
+        "nativeComparison": {
+          "differentPixels": 0,
+          "differentChannels": 0,
+          "outsideTitlePixels": 0,
+          "glyphMaskDifference": 0,
+          "maxChannelDelta": 0
+        },
+        "fontTextWidthCSSPixels": 466.91668701171875
+      },
+      "webkit": {
+        "version": "27.2",
+        "cases": 8,
+        "decodedRGBASHA256": "89ebad47e71b0f71615a48964138f5ed356c505fb9df7b93c00ae44698316fd1",
+        "distinctPNGBinarySHA256s": 1,
+        "nativeComparison": {
+          "differentPixels": 27,
+          "differentChannels": 81,
+          "outsideTitlePixels": 0,
+          "glyphMaskDifference": 0,
+          "maxChannelDelta": 93
+        },
+        "fontTextWidthCSSPixels": 466.9018249511719
+      }
+    }
+  },
+  "relatedControls": {
+    "widthHeight": {
+      "cases": 12,
+      "outputSize": [
+        1920,
+        1080
+      ],
+      "frozenSourceTileSizes": [
+        [
+          320,
+          240
+        ],
+        [
+          720,
+          450
+        ]
+      ],
+      "bothQueryStylesFromSource": true
+    },
+    "onCloneNodePercentages": {
+      "cases": 12,
+      "tileSize": [
+        960,
+        540
+      ],
+      "queryColorsFromSource": true
+    },
+    "sameDocumentTargetSize": {
+      "cases": 12,
+      "tileSize": [
+        960,
+        540
+      ],
+      "containerQueryMatches": true,
+      "mediaQueryFollowsHost": true,
+      "pixelsDifferentOutsideTitle": 5280
+    },
+    "defaultPixelRatioAtDPR2": {
+      "cases": 6,
+      "outputSize": [
+        3840,
+        2160
+      ]
+    }
+  },
+  "supportedRecipe": "Load the actual report route in a same-origin offscreen iframe that lays out at a CSS viewport of 1920×1080. Wait for the report DOM and assets, then capture its content node with waitForFonts true and pixelRatio 1. Dispose the iframe after the PNG resolves.",
+  "openBehavior": "The root width/height options retain the frozen source subtree. Automatically relaying out the report at a new viewport would require a separate explicit contract covering app dependencies and responsive styles.",
+  "asyncApplicationControls": {
+    "cases": 24,
+    "targetAbsentAtIframeLoad": 24,
+    "reportMountDelayMilliseconds": 180,
+    "fontResponseDelayMilliseconds": 180,
+    "sourceFontLoadingBeforeCaptureAndReadyAtClone": 24,
+    "decodedPixelsIdenticalToStaticIsolatedViewport": 24,
+    "hostTypeFace": "monospace",
+    "isolatedReportTypeFace": "Roboto Flex",
+    "sourceHostDOMScrollAndLayoutUnchanged": 24
+  }
+}

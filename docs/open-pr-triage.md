@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-12-22 V2.3.1 发布与多边形复验
+
+`1c27016` 的第 3 轮 CI 通过 3,764 项覆盖、3,644 项源码和 1,329 项打包回归，CodeQL 通过。首轮只失败于 Firefox 根外边距 iframe 的回收断言。第 2 轮因 Ubuntu 依赖下载过慢而取消。自动发布的 npm `latest` 为 2.3.1，tarball 与流水线产物逐字节一致，GitHub 标签指向同一提交。[CI 第 3 轮](https://github.com/bubkoo/html-to-image/actions/runs/51096613301/attempts/3) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51096613323) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51121532531) · [v2.3.1](https://github.com/bubkoo/html-to-image/releases/tag/v2.3.1)
+
+#486 用正式 ESM／UMD 在 Chromium、Firefox、WebKit 完成 204 组裁切矩阵和 156 组资格对照，基线为 2.3.0。WebKit 26 组边缘差异归零，其他 178 组输出逐通道一致。标准斜边在 DPR1／2／3 的差从 160／320／480 个通道归零。60 张实际 PNG 中，36 组透明区的 alpha 为 0，24 组资源替换正确绘出 RGBA `[214, 70, 52, 255]`。Google Maps 用例保持开放，待原页面、渲染方式、导出调用及失败图片响应。[正式包验收](evidence/issue-486-webkit-polygon-readback.json)
+
+#536 的资源步骤时间片修复通过本地覆盖、源码和三引擎全量打包回归。#320 的同源目标视口方案与异步报表就绪对照已收录，原自动重排诉求保持开放。[停顿对照](evidence/issue-536-resource-step-yields.json) · [排版对照](evidence/issue-320-isolated-viewport.json)
+
 ## 2026-12-22 V2.3.0 发布与字体原帖复验
 
 npm 官方 `latest` 为 **2.3.0**，tarball 与自动发布产物逐字节一致，GitHub 标签指向 `d6d7fe4`。其第 2 轮远端 CI 全部通过，包括 3,764 项覆盖、3,644 项源码、1,329 项打包回归及覆盖上报。CodeQL 通过。首轮源码只失败于 Firefox 的 iframe 源文档回收断言。保存原日志后原样重跑，同提交通过。[第 2 轮 CI](https://github.com/bubkoo/html-to-image/actions/runs/51086172825/attempts/2) · [首轮 CI](https://github.com/bubkoo/html-to-image/actions/runs/51086172825/attempts/1) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51086172570) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51094519491) · [v2.3.0](https://github.com/bubkoo/html-to-image/releases/tag/v2.3.0)
@@ -58,6 +66,8 @@ npm `latest` 已更新为 2.2.5，tarball 与发布验收产物逐字节一致�
 [#536](https://github.com/bubkoo/html-to-image/issues/536) 的原 Angular 节点未随报告提供。用 2,073 节点的报表夹具沿用原帖 JPEG 参数，逐引擎预热后交错测试三次。Firefox 157 的主线程回调最长间隔中位数，1.11.11 为 806 ms，2.2.4 默认设置为 315 ms，2.2.4 关闭克隆分片后为 938 ms。三种 2.2.4 分片设置生成的 JPEG 在各引擎内逐字节一致。
 
 Firefox 默认设置的克隆阶段最长回调间隔为 18 ms，资源阶段为 240 ms，三次总耗时中位数为 977 ms。单独取样观察到 SVG 引用检查耗时 89 ms，图片资源处理耗时 55 ms。继续减小克隆分片至 4 ms 时，克隆间隔中位数为 13 ms，全程最长间隔仍为 309 ms。待在原 Windows Firefox 环境对照 Angular 节点、实际资源与阶段耗时。[克隆分片选项](../README.md#clonetimeslicems)
+
+2.3.0 的 Firefox 阶段采样显示，SVG 引用检查、图片处理和序列化的耗时中位数分别为 94、62 与 57 ms。复用时间片在资源步骤之间让出主线程后，同一源码基线的 7 次交错试验中，2,073 节点的总最长定时回调间隔中位数从 261 ms 降至 102 ms，总耗时从 889 ms 到 851 ms。三引擎的 60 张 JPEG 逐字节一致。共享资源请求、实际换色、取消与禁用时间片的对照均通过。仍需原 Windows Firefox／Angular 页面及性能记录确认冻结场景。[资源阶段对照](evidence/issue-536-resource-step-yields.json)
 
 ## 2026-12-22 首次背景绘制、文字渐变与字体复用
 
@@ -310,6 +320,40 @@ GitHub 回读剩 77 个 Issue、4 个 PR、6 条专项验收。master `f381da7` 
 [#378](https://github.com/bubkoo/html-to-image/issues/378) 的三个原段落例已复跑。2.0.5 的 Chromium 字形掩膜与原生一致，WebKit 最多差 1 个字形像素。Firefox 将源节点对齐到物理像素后，三个例子的字形掩膜都归零。仍需复验分数原点下的字形采样和底部 2px 尺寸差。
 
 [#320](https://github.com/bubkoo/html-to-image/issues/320) 的 1920×1080 用例已复现。导出选项调整根盒，百分比子节点仍用原计算尺寸。克隆回调可恢复百分比，实际以目标尺寸排版后再捕获则同时触发容器查询。自动响应式排版需要在目标视口和样式环境中验收。
+
+用正式包 2.3.0 在三引擎补做 90 组对照，覆盖两种宿主视口、两种 DPR、ESM／UMD 及异步挂载。48 组同源隔离视口的报告按 1920×1080 CSS 像素实际排版，媒体查询与容器查询均生效。设 `pixelRatio: 1` 后输出为 1920×1080，同引擎内的解码像素一致。Chromium 和 Firefox 与独立原生截图逐通道一致，WebKit 有 27 个文字边缘像素差异，字形掩膜一致。[尺寸与就绪对照](evidence/issue-320-isolated-viewport.json)
+
+可将应用的同源报表路由放到离屏 iframe。异步报表让路由提供 `reportReady` Promise，等数据和目标 DOM 就绪后再捕获。`waitForFonts` 会等该文档的字体布局。
+
+```js
+import { toPng } from 'html-to-image'
+
+async function exportReportAt1920(url) {
+  const frame = document.createElement('iframe')
+  frame.style.cssText =
+    'position:fixed;left:-2100px;top:0;width:1920px;height:1080px;' +
+    'border:0;pointer-events:none'
+  frame.tabIndex = -1
+  frame.setAttribute('aria-hidden', 'true')
+  const loaded = new Promise((resolve) => {
+    frame.addEventListener('load', resolve, { once: true })
+  })
+  frame.src = url
+  document.body.append(frame)
+  try {
+    await loaded
+    await frame.contentWindow.reportReady
+    const report = frame.contentDocument.querySelector('.report')
+    if (!report) throw new Error('The report did not render')
+    return await toPng(report, {
+      pixelRatio: 1,
+      waitForFonts: true,
+    })
+  } finally {
+    frame.remove()
+  }
+}
+```
 
 [#213](https://github.com/bubkoo/html-to-image/issues/213) 的程序化字体在 2.0.5 加入 `fontEmbedCSS` 后与三引擎原生截图逐通道一致。浏览器的 `FontFace` 提供描述符和加载状态，自动发现仍需要应用提供字体来源。[CSS Font Loading](https://www.w3.org/TR/css-font-loading-3/#fontface-interface)
 

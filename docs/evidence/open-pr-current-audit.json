@@ -1121,6 +1121,48 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "polygonReadbackRelease": {
+      "version": "2.3.1",
+      "gitHead": "1c270161c0bf6c2c9506878ec54e7ee0cb872e3d",
+      "archiveBytes": 1054740,
+      "sha256": "c9d1d6401597d47c77ef55015e9e99f073493fc8edc53a3803003ba87aa0a73a",
+      "integrity": "sha512-rXdnDbmWsLG0meHe6FAACat2mmC3YM8+P6BQiAARz6xylDG/0hJNrFl4FHc9XohDD1mrzFNXGrptglwIPWR6UA==",
+      "matchesReleaseArtifact": true,
+      "issue": 486,
+      "state": "open",
+      "release": "https://github.com/bubkoo/html-to-image/releases/tag/v2.3.1",
+      "releasePublishedAt": "2026-12-22T17:25:14Z",
+      "releaseWorkflow": "https://github.com/bubkoo/html-to-image/actions/runs/51121532531",
+      "verifiedLatest": true,
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/51096613301/attempts/3",
+      "earlierAttempts": [
+        {
+          "url": "https://github.com/bubkoo/html-to-image/actions/runs/51096613301/attempts/1",
+          "sourceFailure": "Firefox root-margin-lifetime: native iframe document collected and captured iframe document still alive",
+          "browserPackageTestsPassed": 1329
+        },
+        {
+          "url": "https://github.com/bubkoo/html-to-image/actions/runs/51096613301/attempts/2",
+          "conclusion": "cancelled during slow Ubuntu package downloads for Playwright browser dependencies"
+        }
+      ],
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/51096613323",
+      "coverageTestsPassed": 3764,
+      "sourceTestsPassed": 3644,
+      "browserPackageTestsPassed": 1329,
+      "formalReplay": "docs/evidence/issue-486-webkit-polygon-readback.json",
+      "remainingInput": "The Google Maps report still needs the rendering mode, source page, export call, and failed image responses."
+    },
+    "responsiveViewportReplay": {
+      "issue": 320,
+      "state": "open",
+      "npmVersion": "2.3.0",
+      "cases": 90,
+      "isolatedViewportMatches": 48,
+      "publishedOutputSize": [1920, 1080],
+      "evidence": "docs/evidence/issue-320-isolated-viewport.json",
+      "resumeWhen": "Define an explicit automatic re-layout contract that preserves the app's viewport styles and dependencies."
+    },
     "fontReadinessRelease": {
       "version": "2.3.0",
       "gitHead": "d6d7fe41c1bde46a7d6c5b4b9d7c683ba907a91a",
@@ -1371,6 +1413,15 @@
     },
     "heavyDOMResponsiveness": {
       "issue": 536,
+      "resourceStepYieldReplay": {
+        "source": "eca66f3485adfcaf0cd3932478dc5281485ed8cf",
+        "sourceBaseline": "1c270161c0bf6c2c9506878ec54e7ee0cb872e3d",
+        "fixtureElements": 2073,
+        "firefoxLongestCallbackGapMsBeforeAfter": [261, 102],
+        "firefoxTotalTimeMsBeforeAfter": [889, 851],
+        "matchingJPEGs": 60,
+        "evidence": "docs/evidence/issue-536-resource-step-yields.json"
+      },
       "state": "open",
       "fixtureElements": 2073,
       "format": "UMD JPEG, pixelRatio 1, quality 0.9",

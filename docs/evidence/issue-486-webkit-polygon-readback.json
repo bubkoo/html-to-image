@@ -120,5 +120,131 @@
     "coverageTestsPassed": 3830,
     "sourceTestsPassed": 3709,
     "builtPackageTestsPassed": 1400
+  },
+  "publishedVerification": {
+    "version": "2.3.1",
+    "gitHead": "1c270161c0bf6c2c9506878ec54e7ee0cb872e3d",
+    "baseline": "2.3.0",
+    "engineVersions": {
+      "chromium": "156.0.8078.4",
+      "firefox": "157.0",
+      "webkit": "27.2"
+    },
+    "formats": [
+      "ESM",
+      "UMD"
+    ],
+    "matrixCases": 204,
+    "pixelIdenticalMatrixPairs": 178,
+    "webkitCasesImprovedToNative": 26,
+    "nativeMatchesByEngineBeforeAfter": {
+      "chromium": [
+        58,
+        58
+      ],
+      "firefox": [
+        68,
+        68
+      ],
+      "webkit": [
+        16,
+        42
+      ]
+    },
+    "webkitTriangleChannelsBeforeAfterByDPR": {
+      "1": [
+        160,
+        0
+      ],
+      "2": [
+        320,
+        0
+      ],
+      "3": [
+        480,
+        0
+      ]
+    },
+    "controlCases": 156,
+    "webkitAdditionalControlsImprovedToNative": 12,
+    "pixelIdenticalControls": 144,
+    "decodedPublishedPNGChecks": 60,
+    "transparentOutsidePNGChecks": 36,
+    "resourceRecolorPNGChecks": 24,
+    "pngSamples": {
+      "transparent-background": {
+        "inner": [
+          38,
+          162,
+          105,
+          255
+        ],
+        "outer": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "clipped-root": {
+        "inner": [
+          38,
+          162,
+          105,
+          255
+        ],
+        "outer": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "image-child": {
+        "inner": [
+          40,
+          70,
+          216,
+          255
+        ],
+        "outer": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "resource-plugin": {
+        "inner": [
+          214,
+          70,
+          52,
+          255
+        ],
+        "outer": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "transparent-resource-plugin": {
+        "inner": [
+          214,
+          70,
+          52,
+          255
+        ],
+        "outer": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "stylesheetDiagnosticsMatch": true,
+    "npmArchiveSHA256": "c9d1d6401597d47c77ef55015e9e99f073493fc8edc53a3803003ba87aa0a73a",
+    "release": "https://github.com/bubkoo/html-to-image/releases/tag/v2.3.1"
   }
 }
