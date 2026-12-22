@@ -135,6 +135,18 @@ export function safeDensityRules(
   })
 }
 
+const polygonPoint =
+  /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%)\s+-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|%)$/
+
+function isSimplePolygon(value: string) {
+  const points = /^polygon\((.*)\)$/.exec(value)?.[1].split(',')
+  return (
+    !!points &&
+    points.length >= 3 &&
+    points.every((point) => polygonPoint.test(point.trim()))
+  )
+}
+
 function hasStableRasterGeometry(
   root: HTMLElement,
   rulesSafe: boolean,
@@ -146,6 +158,7 @@ function hasStableRasterGeometry(
     sizeContainment?: boolean
   },
   allowStaticRoot = false,
+  allowPolygonClip = false,
 ) {
   const bitmap = embeddedImage?.node
   const rootImage = root.localName === 'img'
@@ -179,6 +192,7 @@ function hasStableRasterGeometry(
     const style = node.style
     const value = (name: string) => style.getPropertyValue(name)
     const background = value('background-image')
+    const polygonClip = allowPolygonClip && isSimplePolygon(value('clip-path'))
     const ordinaryGradient =
       transparent &&
       /^linear-gradient\(/i.test(background) &&
@@ -232,6 +246,7 @@ function hasStableRasterGeometry(
       (!initial(value('isolation'), 'auto') &&
         !(transparent && index === 0 && value('isolation') === 'isolate')) ||
       (!initial(background, 'none') && !ordinaryGradient) ||
+      (!initial(value('clip-path'), 'none') && !polygonClip) ||
       (value('display') === 'inline-block' &&
         value('vertical-align') !== 'top') ||
       (['auto', 'scroll'].some(
@@ -250,7 +265,6 @@ function hasStableRasterGeometry(
         'backdrop-filter',
         'box-shadow',
         'text-shadow',
-        'clip-path',
         'border-image-source',
         'mask-image',
         'mask-border-source',
@@ -278,6 +292,10 @@ function hasStableRasterGeometry(
             (value(name).match(/[a-z-]+\s*\(/gi) || []).some(
               (match) =>
                 !/^rgba?\s*\($/i.test(match) &&
+                !(
+                  polygonClip &&
+                  ['clip-path', '-webkit-clip-path'].includes(name)
+                ) &&
                 !(
                   ordinaryGradient &&
                   name === 'background-image' &&
@@ -683,5 +701,30 @@ export function hasRoundedSolidFills(root: HTMLElement) {
       ),
     ) &&
     hasStableRasterGeometry(root, true, true, false)
+  )
+}
+
+/** A polygon over only solid CSS boxes has no external paint to resample. */
+export function hasSolidPolygonClip(root: HTMLElement) {
+  const children = Array.from(root.children) as HTMLElement[]
+  const boxes = [root, ...children]
+  return (
+    root.childNodes.length === children.length &&
+    children.length <= 127 &&
+    children.every(
+      (node) =>
+        node.namespaceURI === root.namespaceURI &&
+        node.localName === 'div' &&
+        !node.childNodes.length,
+    ) &&
+    boxes.every(
+      ({ style }) =>
+        /^rgba?\([\d.,\s]+\)$/.test(style.backgroundColor) &&
+        initial(style.backgroundImage, 'none') &&
+        initial(style.backgroundClip, 'border-box') &&
+        initial(style.outlineStyle, 'none'),
+    ) &&
+    boxes.some(({ style }) => isSimplePolygon(style.clipPath)) &&
+    hasStableRasterGeometry(root, true, true, false, undefined, true, true)
   )
 }

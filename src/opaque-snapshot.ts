@@ -10,6 +10,7 @@ import {
   canScaleEmbeddedImage,
   canScaleSnapshot,
   hasRoundedSolidFills,
+  hasSolidPolygonClip,
   safeDensityRules,
   denseAutoImage,
 } from './snapshot-density.js'
@@ -816,9 +817,19 @@ export function prepareRasterSnapshot(
     [1, 2].includes(nativeRatio) &&
     pixelRatio === nativeRatio &&
     /border-(?:top|bottom)-(?:left|right)-radius/i.test(source)
+  const polygonCandidate =
+    macSafari &&
+    eligible &&
+    coverageEligible &&
+    boundedNativeViewport &&
+    pixelRatio === nativeRatio &&
+    /clip-path%3a(?:%20)*polygon\(/i.test(source)
   const touchCallout =
     safari &&
-    (safariGradient || densityEligible || roundedCandidate) &&
+    (safariGradient ||
+      densityEligible ||
+      roundedCandidate ||
+      polygonCandidate) &&
     CSS.supports('-webkit-touch-callout', 'none')
   const desktopSafariGradient = safariGradient && !touchCallout
   const roundedReadback = roundedCandidate && !touchCallout
@@ -931,6 +942,18 @@ export function prepareRasterSnapshot(
           nativeRatio,
           embeddedImagePhase.alignedPicture,
         )))
+  if (!readFrequently && polygonCandidate && !touchCallout) {
+    // Extra parsing for this readback must not select other raster paths.
+    const polygonSVG = svg ?? parseSnapshot(source)
+    if (
+      polygonSVG?.children.length === 1 &&
+      !polygonSVG.querySelector('style, link')
+    ) {
+      const contents = viewportContents(polygonSVG, width, height)
+      // WebKit's readback surface matches the native polygon edge sampling.
+      readFrequently = !!contents && hasSolidPolygonClip(contents.root)
+    }
+  }
   const opaque = inspectOpaqueSnapshot(
     coverageEligible ? svg : undefined,
     width,

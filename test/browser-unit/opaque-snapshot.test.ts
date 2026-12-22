@@ -376,6 +376,66 @@ function scene() {
   return { root, viewport }
 }
 
+test.runIf(
+  supportedSafari272() &&
+    navigator.platform.startsWith('Mac') &&
+    !CSS.supports('-webkit-touch-callout', 'none'),
+)(
+  'preserves native solid polygon edges without making the capture opaque',
+  async () => {
+    const root = document.createElement('div')
+    root.id = 'polygon-clip-' + ++sequence
+    root.style.cssText = 'width:80px;height:80px;background:white'
+    const child = document.createElement('div')
+    child.style.cssText =
+      'width:80px;height:80px;background:rgb(38,162,105);clip-path:polygon(0% 0%,100% 0%,0% 100%)'
+    root.append(child)
+    document.body.append(root)
+    const renderer = createRenderer({ pixelRatio: 1 })
+    try {
+      const native = await raster(
+        'data:image/png;base64,' +
+          (await commands.screenshotScrollSource('#' + root.id)),
+        80,
+      )
+      const capture = await renderer.capture(root)
+      const actual = await capture.toImageData()
+      const differences = actual.data.reduce(
+        (count, channel, i) => count + Number(channel !== native.data[i]),
+        0,
+      )
+      expect(differences).toBe(0)
+
+      root.style.background = 'transparent'
+      const transparent = await renderer.capture(root)
+      const transparentPixels = (await transparent.toImageData()).data
+      const sample = (x: number, y: number) => {
+        const offset = (80 * y + x) * 4
+        return [...transparentPixels.slice(offset, offset + 4)]
+      }
+      expect(sample(12, 12)).toEqual([38, 162, 105, 255])
+      expect(sample(68, 68)).toEqual([0, 0, 0, 0])
+      const snapshot = await transparent.toSvg()
+      const prepared = prepareRasterSnapshot(snapshot, 80, 80, 1, 80, 80, 1)
+      expect(prepared.readFrequently).toBe(true)
+      expect(prepared.opaque).toBe(false)
+
+      child.textContent = 'Mixed content'
+      const mixed = await renderer.capture(root)
+      expect(
+        prepareRasterSnapshot(await mixed.toSvg(), 80, 80, 1, 80, 80, 1)
+          .readFrequently,
+      ).toBeUndefined()
+      expect(
+        prepareRasterSnapshot(snapshot, 80, 80, 1, 40, 40, 1).readFrequently,
+      ).toBeUndefined()
+    } finally {
+      renderer.dispose()
+      root.remove()
+    }
+  },
+)
+
 test.each(modes)(
   'final opaque coverage preserves %s output and transparency',
   async (mode) => {
