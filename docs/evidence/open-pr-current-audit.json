@@ -1121,6 +1121,40 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "webkitBackgroundAndPseudoStyleRelease": {
+      "version": "2.3.3",
+      "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+      "archiveBytes": 1061333,
+      "sha256": "ed5c572c990c4888566c52c37e3cd2d8ea581f17db9e4d724175a23448404277",
+      "integrity": "sha512-lTwzePx6/J7EKJpiWJzA2PFDt/qMr6qSczD1IYpzmJNcyNwWaaSy3fhxecXODAyl1GD/aal9Ar728MCCKLOpfQ==",
+      "releaseArtifactComparison": "release workflow compared the npm archive with its build using cmp",
+      "releaseWorkflow": "https://github.com/bubkoo/html-to-image/actions/runs/51241953985",
+      "ci": "https://github.com/bubkoo/html-to-image/actions/runs/51238938657/attempts/1",
+      "attempt": 1,
+      "codeQL": "https://github.com/bubkoo/html-to-image/actions/runs/51238938608",
+      "coverageTestsPassed": 3797,
+      "sourceTestsPassed": 3676,
+      "browserPackageTestsPassed": 1330,
+      "reports": {
+        "Coveralls": "success",
+        "Codecov": "success"
+      },
+      "release": "https://github.com/bubkoo/html-to-image/releases/tag/v2.3.3",
+      "releasePublishedAt": "2026-12-23T03:59:42Z",
+      "verifiedLatest": true,
+      "npmTarballMatchesReleaseArtifact": true,
+      "installedArchiveChecks": [
+        "ESM",
+        "CJS",
+        "UMD",
+        "TypeScript 4.9",
+        "current TypeScript"
+      ],
+      "formalReplay": [
+        "docs/evidence/issue-391-webkit-css-bitmap-background.json",
+        "docs/evidence/issue-542-pseudo-style-sharing.json"
+      ]
+    },
     "desktopWebKitBitmapBackgroundStabilization": {
       "issue": 391,
       "state": "open",

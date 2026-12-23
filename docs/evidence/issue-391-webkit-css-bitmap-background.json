@@ -235,5 +235,126 @@
     },
     "observation": "A fresh decode with unchanged frozen markup works after its preceding paint starts CSS bitmap decoding. The PNG controls require a third default draw through the package entry point."
   },
+  "publishedVerification": {
+    "version": "2.3.3",
+    "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+    "baselineVersion": "2.3.2",
+    "engineVersions": {
+      "chromium": "156.0.8078.4",
+      "firefox": "157.0",
+      "webkit": "27.2"
+    },
+    "formats": [
+      "ESM",
+      "UMD"
+    ],
+    "matrixCaptureCalls": 232,
+    "counts": {
+      "decodedPNGComparisons": 104,
+      "byteIdenticalPNGPairs": 72,
+      "unchangedSingleDrawPNGPixelPairs": 78,
+      "http404ResponsesWithPNGAndDiagnostic": 6,
+      "configuredTimeoutRejections": 6,
+      "exactAbortRejections": 6,
+      "frozenSVGRasterRetryPairs": 26,
+      "exactLoadedAvatarSamples": 6,
+      "nativeExactLoadedAvatarPNGs": 4
+    },
+    "repairedPNGPairs": 12,
+    "unchangedPNGPairs": 92,
+    "combinedFixtureDifferingChannelsBeforeAfter": [
+      478030,
+      0
+    ],
+    "residualQualifiedPairs": [
+      {
+        "scenario": "bmp-combined-1930x610-png",
+        "build": "ESM",
+        "differentChannelsComparedWithNative": 480699,
+        "rasterizationPasses": 3
+      },
+      {
+        "scenario": "bmp-combined-1930x610-png",
+        "build": "UMD",
+        "differentChannelsComparedWithNative": 480699,
+        "rasterizationPasses": 3
+      }
+    ],
+    "defaultStabilizationLimits": [
+      {
+        "scenario": "bmp-combined-1930x610-png",
+        "sourcePixels": [
+          1930,
+          610
+        ],
+        "imageFormat": "PNG",
+        "2.3.2DefaultDifferingChannels": {
+          "ESM": 480699,
+          "UMD": 480699
+        },
+        "2.3.3DefaultDifferingChannels": {
+          "ESM": 480699,
+          "UMD": 480699
+        },
+        "2.3.3ExplicitAttempts": 10,
+        "2.3.3ExplicitDifferingChannels": {
+          "ESM": 0,
+          "UMD": 0
+        },
+        "2.3.3ParallelDefaultDifferingChannels": {
+          "ESM": 480699,
+          "UMD": 480699
+        }
+      },
+      {
+        "scenario": "bmp-combined-1930x610-jpg",
+        "sourcePixels": [
+          1930,
+          610
+        ],
+        "imageFormat": "JPEG",
+        "2.3.2DefaultDifferingChannels": {
+          "ESM": 480716,
+          "UMD": 480716
+        },
+        "2.3.3DefaultDifferingChannels": {
+          "ESM": 0,
+          "UMD": 0
+        },
+        "2.3.3ExplicitAttempts": 10,
+        "2.3.3ExplicitDifferingChannels": {
+          "ESM": 0,
+          "UMD": 0
+        },
+        "2.3.3ParallelDefaultDifferingChannels": {
+          "ESM": 0,
+          "UMD": 480716
+        }
+      },
+      {
+        "scenario": "stress-solid-png",
+        "sourcePixels": [
+          3072,
+          1536
+        ],
+        "imageFormat": "PNG",
+        "2.3.2DefaultDifferingChannels": {
+          "ESM": 475916,
+          "UMD": 475916
+        },
+        "2.3.3DefaultDifferingChannels": {
+          "ESM": 475916,
+          "UMD": 475916
+        },
+        "2.3.3ExplicitAttempts": 10,
+        "2.3.3ExplicitDifferingChannels": {
+          "ESM": 0,
+          "UMD": 0
+        }
+      }
+    ],
+    "observation": "The strict all-synthetic-images-exact assertion failed on the 1930×610 PNG with the official package. The frozen SVG and its resources were unchanged across the retry passes. The 1930×610 JPEG also retained a difference in the parallel UMD run.",
+    "resumeWhen": "Find an observable readiness signal for nested WebKit CSS bitmaps or verify a rendering treatment that reproduces native pixels for the failing inputs without increasing the global retry budget."
+  },
   "resumeWhen": "Retest the original Windows Firefox 111.0.1 UIDProfile after obtaining its source, exact asset responses and capture options. Physical iOS coverage is tracked separately."
 }

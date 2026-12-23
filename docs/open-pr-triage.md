@@ -1,5 +1,17 @@
 # 开放 PR 处理台账
 
+## 2026-12-23 V2.3.3 发布与正式包验收
+
+`3fa1d6d` 的远端 CI 首轮通过 3,797 项覆盖、3,676 项源码和 1,330 项打包回归。CodeQL、Coveralls 与 Codecov 通过。npm `latest` 已更新为 **2.3.3**，发布流水线确认正式包与待发布归档逐字节一致，GitHub 标签指向同一提交。[CI 首轮](https://github.com/bubkoo/html-to-image/actions/runs/51238938657/attempts/1) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51238938608) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51241953985) · [v2.3.3](https://github.com/bubkoo/html-to-image/releases/tag/v2.3.3)
+
+#391 用正式 2.3.2 和 2.3.3 的 ESM／UMD 在三引擎复跑 232 次。隔离复跑的 104 对 PNG 中，12 对在桌面 WebKit 恢复背景，其余 92 对像素一致。原组合夹具的两种构建均由 478,030 个色通道差异归零。HTTP 404、超时及取消各 6 组均通过。完成导出的位图对照保持相同的资源请求次数。[正式包验收](evidence/issue-391-webkit-css-bitmap-background.json)
+
+默认重绘次数在 1930×610 和 3072×1536 的两张合成 PNG 上仍可能漏绘。1930×610 的 JPEG 在隔离复跑中归零，并行复跑时 UMD 仍有 480,716 个色通道差异。这三组在显式设置 `stabilizationAttempts: 10` 后，两种构建均逐通道一致。恢复这部分工作需找到可观测的嵌套位图解码就绪信号，或在保持原生像素的前提下验证其他绘制路径。#391 原 Windows Firefox 111.0.1 报告仍待页面、资源响应与导出调用。[默认重绘边界](evidence/issue-391-webkit-css-bitmap-background.json)
+
+#542 用两个正式包在 Chromium、Firefox、WebKit 和 Chrome for Testing 138.0.7204.94 完成 ESM／UMD 共 8 对复验。Chrome 138 的 480 个伪元素用例中，SVG 从 10.71 MB 降至 3.10 MB，减少 71%。探针声明从 173,160 条降到 1,080 条，生成的伪元素规则从 480 条降到 2 条。各组像素与 JPEG 字节一致。原 Chrome 138.0.7204.93 应用的停顿仍待实际 DOM、主题样式和性能记录。[正式包验收](evidence/issue-542-pseudo-style-sharing.json)
+
+当前有 69 个开放 Issue、4 个开放 PR 和 6 项专项验收待办。#536 等原 Angular 应用复测，#374 等导出循环和失败请求记录，#555 等报错 SVG 与对应 DOM/CSS。[开放 Issue](https://github.com/bubkoo/html-to-image/issues?q=is%3Aissue%20is%3Aopen) · [开放 PR](https://github.com/bubkoo/html-to-image/pulls?q=is%3Apr+is%3Aopen) · [验收台账](evidence/open-pr-current-audit.json)
+
 ## 2026-12-23 桌面 Safari 背景与伪元素样式
 
 #391 的桌面 WebKit 复验中，外层 SVG 已解码，第一次绘制才触发内嵌 CSS 位图的解码。默认对超过 500 KiB 解码大小的静态 JPEG 背景绘制两次，PNG 背景绘制三次。每次使用同一份冻结快照，显式 `stabilizationAttempts` 优先。2.3.2 与本地候选共复跑 232 次，104 对 PNG 中 14 对恢复漏绘背景，其余 90 对像素一致。原组合用例的两种构建均由 478,030 个色通道差异归零。6 组 HTTP 404、6 组超时及 6 组取消均符合原有行为。原 Windows Firefox 111 的页面和资源响应仍待取得。[复验](evidence/issue-391-webkit-css-bitmap-background.json) · [WebKit 位图解码条件](https://github.com/WebKit/WebKit/blob/348c9324d4c80d8921b841fbb4fa1363048eed9e/Source/WebCore/loader/images/bitmap/BitmapImageSource.cpp#L346-L350)

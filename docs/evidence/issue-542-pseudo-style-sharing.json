@@ -59,6 +59,85 @@
     "build": "passed",
     "tarballSmoke": "passed"
   },
+  "publishedVerification": {
+    "version": "2.3.3",
+    "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+    "baselineVersion": "2.3.2",
+    "baselineGitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+    "browserAndBuildPairs": 8,
+    "formats": [
+      "ESM",
+      "UMD"
+    ],
+    "outputPixels": [
+      480,
+      320
+    ],
+    "allPairsEqualPixelsAndJPEGBytes": true,
+    "allOutputsEqualNativePixelsAndJPEGEncoding": true,
+    "engineResults": {
+      "chromium": {
+        "browser": "156.0.8078.4",
+        "svgBytesBeforeAfter": [
+          12279853,
+          3493496
+        ],
+        "probeDeclarationsBeforeAfter": [
+          173160,
+          1080
+        ],
+        "pseudoRulesBeforeAfter": [
+          480,
+          2
+        ]
+      },
+      "firefox": {
+        "browser": "157.0",
+        "svgBytesBeforeAfter": [
+          10355753,
+          2941734
+        ],
+        "probeDeclarationsBeforeAfter": [
+          173160,
+          1080
+        ],
+        "pseudoRulesBeforeAfter": [
+          480,
+          2
+        ]
+      },
+      "webkit": {
+        "browser": "27.2",
+        "svgBytesBeforeAfter": [
+          11675499,
+          3512932
+        ],
+        "probeDeclarationsBeforeAfter": [
+          173160,
+          1080
+        ],
+        "pseudoRulesBeforeAfter": [
+          480,
+          2
+        ]
+      },
+      "chrome138": {
+        "browser": "138.0.7204.94",
+        "svgBytesBeforeAfter": [
+          10705612,
+          3099915
+        ],
+        "probeDeclarationsBeforeAfter": [
+          173160,
+          1080
+        ],
+        "pseudoRulesBeforeAfter": [
+          480,
+          2
+        ]
+      }
+    }
+  },
   "resumeWhen": "Obtain the reporter's original Chrome 138.0.7204.93 application DOM, theme stylesheet, and Chrome performance profile to measure responsiveness in that application.",
   "results": [
     {
