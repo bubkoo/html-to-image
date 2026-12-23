@@ -1,0 +1,72 @@
+{
+  "issue": 311,
+  "sourceRevision": "f013d84cf43015031f736ac49200610cff7d7243",
+  "applicationSource": {
+    "exportHelper": "https://github.com/leonhma/obsidian-functionplot/blob/f013d84cf43015031f736ac49200610cff7d7243/src/utils.ts#L34-L41",
+    "plotCreation": "https://github.com/leonhma/obsidian-functionplot/blob/f013d84cf43015031f736ac49200610cff7d7243/src/main.ts#L79-L109",
+    "behavior": "The original renderAsImage creates a div, populates it with an SVG, calls toPng and removes it without first attaching the div."
+  },
+  "environment": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "publishedPackages": [
+    {
+      "name": "function-plot",
+      "version": "1.22.9-0",
+      "integrity": "sha512-S9GgtOSkCd8DuzhapBIel43oJ04tbP+uHrQjnJHqYPu+itHrSvRYgN4sO7Ns3nSdXDf6AFBnM69m7y7qaMlUKA=="
+    },
+    {
+      "name": "html-to-image",
+      "version": "1.10.6",
+      "integrity": "sha512-+iFUWRJDmRRB92IxEAVoiuYQQXRp91yuI4Om7+lswwL3OOzoQ+H7laGLuZFK6ks2Z6Nz0wYm0UzahIO+D1Zxag=="
+    },
+    {
+      "name": "html-to-image",
+      "version": "2.3.3",
+      "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406"
+    }
+  ],
+  "fontCases": [
+    "no external font",
+    "reachable WOFF2",
+    "HTTP 404 font",
+    "unregistered app: scheme font in desktop browsers"
+  ],
+  "tests": 72,
+  "detached": {
+    "num": 24,
+    "targetClientDimensions": [
+      0,
+      0
+    ],
+    "svgDimensions": [
+      550,
+      350
+    ],
+    "legacyEmptyDataUrls": 12,
+    "modernExplicitErrors": 12,
+    "modernError": "Cannot rasterize a zero-sized capture"
+  },
+  "connected": {
+    "pngs": 48,
+    "pngDimensions": [
+      [
+        550,
+        353
+      ],
+      [
+        550,
+        354
+      ]
+    ],
+    "minNonTransparentContrastPixels": 11865,
+    "pairedMountOrdersWithSamePixels": 24,
+    "modernFontOmissionsAfterHttp404": 6,
+    "modernFontOmissionsAfterAppSchemeFailure": 6
+  },
+  "isolatedCause": "The unmounted export div measures zero in this source-level replay. The same chart and capture call produces a nonblank PNG when the div is attached before capture, including when fonts fail. A successful font fetch does not give the detached legacy target a layout box.",
+  "scope": "The pinned chart and export functions were executed with a controlled desktop page and original locked packages. Obsidian UI/CSS, the reported Electron build, and the app: protocol handler were outside the replay.",
+  "resumeWhen": "Recheck attachment and measured client size in the reporter\u2019s Obsidian environment, use a laid-out host through capture, and compare any remaining font failures using the original app: handler or HTTP fallback."
+}

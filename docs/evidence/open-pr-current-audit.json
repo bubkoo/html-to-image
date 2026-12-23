@@ -1413,7 +1413,61 @@
       },
       "resumeWhen": "Use the public fixture and a multiple-SVG gradient fixture to isolate clone cost, then confirm any change against the original two-device scene with exact output comparisons."
     },
+    "functionplotDetachedLayoutReplay": {
+      "issue": 311,
+      "state": "open",
+      "sourceRevision": "f013d84cf43015031f736ac49200610cff7d7243",
+      "tests": 72,
+      "legacyEmptyDataUrls": 12,
+      "modernExplicitErrors": 12,
+      "mountedPNGs": 48,
+      "evidence": "docs/evidence/issue-311-functionplot.json",
+      "resumeWhen": "Recheck attachment and measured client size in the reporter’s Obsidian environment, use a laid-out host through capture, and compare any remaining font failures using the original app: handler or HTTP fallback."
+    },
+    "imageDownloadReadyLayoutReplay": {
+      "issue": 348,
+      "state": "open",
+      "downloadsEqualToExport": 30,
+      "outputsMatchingSettledDOM": 24,
+      "zeroIntrinsicImageBoxCaptures": 6,
+      "evidence": "docs/evidence/issue-348-image-download.json",
+      "resumeWhen": "Recover the original image and Safari version, source image readiness and layout at the click, and the exact SVG or PNG selected by the generated download link."
+    },
+    "stackedImageAndFontReadinessReplay": {
+      "issue": 556,
+      "state": "open",
+      "pngExports": 108,
+      "baseAndOverlayAlreadyReady": 8,
+      "captureRefetchedHeldSourceRequests": 24,
+      "missingImageSources": 24,
+      "bothSourcesMissingUsernameOnly": 8,
+      "readyRecapturesMatchingBaseline": 48,
+      "captureFont404WithBothImageLayers": 4,
+      "evidence": "docs/evidence/issue-556-font-image-readiness.json",
+      "resumeWhen": "Obtain the original iPhone Safari version, the two populated img currentSrc values and decode state at export, the font and image requests during capture, and the PNG before share/download. Test these together in the original application on iOS."
+    },
     "originalReportFollowups": [
+      {
+        "issue": 687,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7982312538",
+        "resumeWhen": "The reporter compares default and path-specific style selection in the original share-image scene on Pixel 6 and iPhone 11, reports image fidelity and interleaved median timings, and includes clone stage timings if available."
+      },
+      {
+        "issue": 519,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/519#issuecomment-7982311907",
+        "resumeWhen": "The reporter supplies the original Markmap SVG, theme stylesheet and export timing relative to layout and the label fade, with the label opacity at capture if available."
+      },
+      {
+        "issue": 294,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/294#issuecomment-7982311439",
+        "resumeWhen": "The reporter provides a usable image URL, the failed export request and its response details, and the relevant CSS and toBlob options."
+      },
       {
         "issue": 391,
         "state": "open",

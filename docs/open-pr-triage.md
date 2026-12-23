@@ -4,6 +4,9 @@
 
 - #391 已回帖提供 npm 2.3.2 与 2.3.3 的桌面 WebKit 背景对照及较大位图的默认重绘边界。请作者用 2.3.3 在原 Windows Firefox 应用复测，确认导出是否完成、背景是否出现，并补页面、资源响应和导出参数。收到结果后再决定是否关闭。[回帖](https://github.com/bubkoo/html-to-image/issues/391#issuecomment-7981933250)
 - #542 已回帖提供 2.3.3 的 SVG 体积和像素对照。请作者在原 Chrome 138 应用用 2.3.3 复测 JPEG 画面与停顿，补 Chrome DevTools Performance 记录。收到结果后再决定是否关闭。[回帖](https://github.com/bubkoo/html-to-image/issues/542#issuecomment-7981934412)
+- #687 已回帖提供 2.3.3 的 SVG 路径样式对照。请作者在 Pixel 6 和 iPhone 11 的同一分享图场景，对照默认配置与按路径选择样式，保持 `pixelRatio: 4` 和 `skipFonts: true`，核对画面及导出中位耗时。[回帖](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7982312538)
+- #519 已回帖提供 Markmap 标签淡入的对照。请作者补原 SVG、主题样式，以及导出相对于布局和标签动画的时机。[回帖](https://github.com/bubkoo/html-to-image/issues/519#issuecomment-7982311907)
+- #294 已回帖提供 CSS 背景与 HTML 图片的请求对照。请作者补可用图片地址、导出时失败的请求记录及实际 CSS 和 `toBlob()` 参数。[回帖](https://github.com/bubkoo/html-to-image/issues/294#issuecomment-7982311439)
 
 #687 作者已补两台设备的复测。2.2.5 与 2.0.0 在两台设备上的输出逐像素一致。Pixel 6 原应用的 2.2.5 中位耗时为 957 ms，使用 MIME 修补的 1.11.13 为 370 ms。iPhone 11 静态副本分别为 634 ms 与 209 ms。Pixel 的独立阶段采样显示，2.2.5 的克隆为 680 ms，序列化已从 441 ms 降到 76 ms。作者扩大样式合组的实验进一步缩小了 SVG，耗时变化有限。剩余优化优先验证克隆阶段。[作者复测](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7953886250)
 
@@ -14,6 +17,15 @@
 - #294 用 2.3.3 正式 ESM／UMD 在三引擎完成 84 次捕获，60 张 PNG 与页面逐通道一致。受控服务在 `cacheBust` 改写查询后返回 403，跨域缺少允许头则以 200 返回图片但导出请求无法读取。这两类失败各有 6 次省略 CSS 背景、6 次拒绝 HTML 图片导出。关闭 `cacheBust` 并设 `fetchRequestInit: { cache: 'no-cache' }` 保留查询和画面。原 iStock 地址仍返回 400，待原响应、CSS、导出选项和失败请求记录。[复验矩阵](evidence/issue-294-background-blob.json)
 
 回读仍有 69 个开放 Issue、4 个开放 PR 和 6 项专项验收待办。#536、#374、#555、#524、#571 继续等待原作者资料。
+
+
+## 2026-12-23 下载与布局就绪复验
+
+- #311 按原帖固定提交的 Functionplot 绘图和导出代码，用 1.10.6 和 2.3.3 在三引擎完成 72 组。未挂载的容器尺寸为 0×0，内部已有 550×350 的 SVG。1.10.6 的 12 组均返回 `data:,`，包括字体请求成功的组。2.3.3 的 12 组明确报告零尺寸。捕获前挂载同一节点后，48 组均有非空 PNG，HTTP 404 和 `app:` 字体失败也可导出。原 Obsidian／Electron 环境仍需复核捕获时的尺寸和字体协议。[原导出代码](https://github.com/leonhma/obsidian-functionplot/blob/f013d84cf43015031f736ac49200610cff7d7243/src/utils.ts#L34-L41) · [证据](evidence/issue-311-functionplot.json)
+- #348 用公开的 `toPng()` 和链接下载调用，在三引擎对 1.11.2、2.3.3 完成 30 次实际点击下载。下载文件与当次导出的 PNG 逐字节一致，24 张与页面稳定后逐通道一致。其余 6 次在图片仍为 0×0 时捕获，栅格 SVG 已嵌入图片数据，布局仍为零，PNG 生成时已经缺图。等 `decode()` 完成或提前给足宽高后，对照归零。原 Safari 场景仍需图片、点击时布局和实际 SVG 或 PNG。[证据](evidence/issue-348-image-download.json)
+- #556 用 2.3.3、Arial 与正式 TikTok Sans 对照，得到 108 张可解码的 PNG。24 组在原页面请求仍挂起但地址已赋值时，导出另行获取了可读图像，两层像素与就绪基准一致。24 组有地址尚未赋值，其中两层都未赋值的 8 组只剩用户名。赋值并解码后的 48 次复验均与基准一致。4 组只让导出字体请求返回 404 的对照均保留了两层图片和文字。原 iPhone 仍需记录两层 `currentSrc`、解码状态、资源响应和下载前的 PNG。[证据](evidence/issue-556-font-image-readiness.json)
+
+核对仍有 69 个开放 Issue、4 个开放 PR 和 6 项专项验收待办。
 
 
 ## 2026-12-23 V2.3.3 发布与正式包验收

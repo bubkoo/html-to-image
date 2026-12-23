@@ -1,0 +1,94 @@
+{
+  "issue": 348,
+  "source": "https://github.com/bubkoo/html-to-image/issues/348",
+  "packages": {
+    "1.11.2": {
+      "gitHead": "563926583735182b1e7e2182f9a41803e41c69f2",
+      "bundleSha256": "be1fa7b0cb8d7364f53b15ca87c388ef0ba4e42c3fd950e6aefd09c439f5f1a9",
+      "registryIntegrity": "sha512-M4D58k0RWRH65J+XzuBzxgWjoSf4mgSrMrqab7LwGXt3b5GY43qRPKM3iIrI0MrCToBcsQYcIqbIZDMVFh+dMw=="
+    },
+    "2.3.3": {
+      "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+      "bundleSha256": "4aac730a01ff081321d4fd0e4281a846db20376ce2f6cf2c8e9c33658732122b",
+      "registryIntegrity": "sha512-lTwzePx6/J7EKJpiWJzA2PFDt/qMr6qSczD1IYpzmJNcyNwWaaSy3fhxecXODAyl1GD/aal9Ar728MCCKLOpfQ=="
+    }
+  },
+  "browsers": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "flow": "Actual clicked button, toPng(node, {}), set link.download and link.href, link.click(), browser download event and file readback.",
+  "outputPixelSize": [
+    64,
+    52
+  ],
+  "sourceImagePixelSize": [
+    48,
+    36
+  ],
+  "sourceImageDelayMs": 400,
+  "downloadCount": 30,
+  "downloadsEqualToExport": 30,
+  "outputsMatchingSettledDOM": 24,
+  "cases": [
+    {
+      "name": "same-origin",
+      "downloads": 6,
+      "sourceCompleteAtCapture": true,
+      "rasterSVGImageBox": [
+        "48px",
+        "36px"
+      ],
+      "differingRGBAChannelsVsSettledDOM": 0,
+      "downloadVsExportPNG": "identical bytes and RGBA"
+    },
+    {
+      "name": "cors-readable",
+      "downloads": 6,
+      "sourceCompleteAtCapture": true,
+      "rasterSVGImageBox": [
+        "48px",
+        "36px"
+      ],
+      "differingRGBAChannelsVsSettledDOM": 0,
+      "downloadVsExportPNG": "identical bytes and RGBA"
+    },
+    {
+      "name": "pending-intrinsic",
+      "downloads": 6,
+      "sourceCompleteAtCapture": false,
+      "rasterSVGImageBox": [
+        "0px",
+        "0px"
+      ],
+      "differingRGBAChannelsVsSettledDOM": 5184,
+      "downloadVsExportPNG": "identical bytes and RGBA"
+    },
+    {
+      "name": "wait-for-decode",
+      "downloads": 6,
+      "sourceCompleteAtCapture": true,
+      "rasterSVGImageBox": [
+        "48px",
+        "36px"
+      ],
+      "differingRGBAChannelsVsSettledDOM": 0,
+      "downloadVsExportPNG": "identical bytes and RGBA"
+    },
+    {
+      "name": "pending-explicit-box",
+      "downloads": 6,
+      "sourceCompleteAtCapture": false,
+      "rasterSVGImageBox": [
+        "48px",
+        "36px"
+      ],
+      "differingRGBAChannelsVsSettledDOM": 0,
+      "downloadVsExportPNG": "identical bytes and RGBA"
+    }
+  ],
+  "observation": "The source PNG is embedded in all raster input SVGs. Only the delayed image with no explicit box is absent from the returned PNG, because its copied image geometry is 0 by 0. The download preserves those PNG bytes.",
+  "scope": "Controlled local images in desktop Playwright Chromium, Firefox and WebKit. Original Safari and asset not replayed.",
+  "originalReportResumeCondition": "Recover the original image and Safari version, source image readiness and layout at the click, and the exact SVG or PNG selected by the generated download link."
+}

@@ -1,0 +1,119 @@
+{
+  "issue": 556,
+  "state": "open",
+  "source": "https://github.com/bubkoo/html-to-image/issues/556",
+  "fontComment": "https://github.com/bubkoo/html-to-image/issues/556#issuecomment-3473054274",
+  "publishedPackage": {
+    "version": "2.3.3",
+    "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+    "build": "UMD"
+  },
+  "importedFont": {
+    "package": "@fontsource/tiktok-sans",
+    "version": "5.3.1",
+    "fontFile": "tiktok-sans-latin-400-normal.woff2",
+    "comparedWith": "Arial"
+  },
+  "environment": {
+    "browserVersions": {
+      "webkit": "27.2",
+      "chromium": "156.0.8078.4",
+      "firefox": "157.0"
+    },
+    "deviceScaleFactors": {
+      "chromium": [
+        1
+      ],
+      "firefox": [
+        1
+      ],
+      "webkit": [
+        1,
+        3
+      ]
+    },
+    "realIOSDeviceTested": false
+  },
+  "capture": {
+    "entrypoint": "toPng",
+    "options": {
+      "cacheBust": true,
+      "timeout": 2500
+    },
+    "wait": "document.fonts.ready before each PNG export",
+    "cssPixels": [
+      128,
+      110
+    ],
+    "scope": "Reconstructed username plus two stacked same-origin PNG img elements, using controlled HTTP responses. Decoded PNG measured immediately after capture, before downloading or sharing."
+  },
+  "counts": {
+    "pngExports": 108,
+    "baseAndOverlayAlreadyReady": 8,
+    "captureRefetchedHeldSourceRequests": 24,
+    "missingImageSources": 24,
+    "bothSourcesMissingUsernameOnly": 8,
+    "readyRecapturesMatchingBaseline": 48,
+    "captureFont404WithBothImageLayers": 4
+  },
+  "pixels": {
+    "backdrop": [
+      243,
+      241,
+      239,
+      255
+    ],
+    "base": [
+      56,
+      128,
+      239,
+      255
+    ],
+    "overlay": [
+      217,
+      55,
+      96,
+      255
+    ]
+  },
+  "font404": [
+    {
+      "engine": "webkit",
+      "dpr": 1,
+      "browserFontLoaded": true,
+      "captureFontStatus": 404,
+      "fallback": "omit",
+      "bothImageLayersPresent": true
+    },
+    {
+      "engine": "webkit",
+      "dpr": 3,
+      "browserFontLoaded": true,
+      "captureFontStatus": 404,
+      "fallback": "omit",
+      "bothImageLayersPresent": true
+    },
+    {
+      "engine": "chromium",
+      "dpr": 1,
+      "browserFontLoaded": true,
+      "captureFontStatus": 404,
+      "fallback": "omit",
+      "bothImageLayersPresent": true
+    },
+    {
+      "engine": "firefox",
+      "dpr": 1,
+      "browserFontLoaded": true,
+      "captureFontStatus": 404,
+      "fallback": "omit",
+      "bothImageLayersPresent": true
+    }
+  ],
+  "conclusions": [
+    "With readable URLs already assigned, the capture resource fetch filled both layers even when one or both original image responses were held pending. These exports matched the fully loaded output pixel for pixel within each browser, DPR and font.",
+    "When the application had not supplied one or both img sources, only the assigned layers appeared. Eight captures with neither source assigned retained only the username over the backdrop. Assigning both sources and decoding restored the exact fully loaded pixels.",
+    "A capture-only HTTP 404 for the imported font emitted a font resource warning with omit fallback. Both image layers and visible text remained in all four runs."
+  ],
+  "resumeWhen": "Obtain the original iPhone Safari version, the two populated img currentSrc values and decode state at export, the font and image requests during capture, and the PNG before share/download. Test these together in the original application on iOS."
+}
