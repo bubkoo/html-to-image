@@ -1,0 +1,239 @@
+{
+  "issue": 391,
+  "issueUrl": "https://github.com/bubkoo/html-to-image/issues/391",
+  "state": "open",
+  "purpose": "Desktop WebKit CSS background recovery found during the independent #391 replay.",
+  "baselineOfficialPackage": {
+    "version": "2.3.2",
+    "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+    "archiveBytes": 1055409,
+    "sha256": "8ba99cd6641377e772e34cb9fab7d3897d46e828421b82f3fec22b4667403fe2",
+    "integrity": "sha512-Q1hwtdathFJx85RAgx8y4o8Hfp1jEJYJ3WGWLLos7lxTRbVDzji0yozN19Hk9sbfcdF/45CKCkPsVFs6NVRgog==",
+    "matchesReleaseArtifact": true
+  },
+  "localSource": "194514ec7d9802ed3c3a20c72ac0a36fc7bae79b",
+  "engineVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "formats": [
+    "ESM",
+    "UMD"
+  ],
+  "scope": "macOS WebKit 27.2 with a static embedded bitmap CSS background on the frozen HTML tree. JPEG and PNG decoded areas above 128,000 pixels qualify. Explicit stabilizationAttempts take precedence.",
+  "backgroundDecodePath": "https://github.com/WebKit/WebKit/blob/348c9324d4c80d8921b841fbb4fa1363048eed9e/Source/WebCore/loader/images/bitmap/BitmapImageSource.cpp#L346-L350",
+  "matrixCaptureCalls": 232,
+  "counts": {
+    "decodedPNGComparisons": 104,
+    "byteIdenticalPNGPairs": 70,
+    "unchangedSingleDrawPNGPixelPairs": 78,
+    "http404ResponsesWithPNGAndDiagnostic": 6,
+    "configuredTimeoutRejections": 6,
+    "exactAbortRejections": 6,
+    "frozenSVGRasterRetryPairs": 26,
+    "exactLoadedAvatarSamples": 6,
+    "nativeExactLoadedAvatarPNGs": 4
+  },
+  "correctedImages": [
+    {
+      "scenario": "combined-related-public-background",
+      "build": "ESM",
+      "differingChannelsBeforeAfter": [
+        478030,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        2
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "combined-related-public-background",
+      "build": "UMD",
+      "differingChannelsBeforeAfter": [
+        478030,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        2
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "bmp-simple-640x400-png",
+      "build": "ESM",
+      "differingChannelsBeforeAfter": [
+        768000,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        3
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "bmp-simple-640x400-jpg",
+      "build": "ESM",
+      "differingChannelsBeforeAfter": [
+        768000,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        2
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "bmp-combined-1930x610-png",
+      "build": "ESM",
+      "differingChannelsBeforeAfter": [
+        480699,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        3
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "bmp-combined-1930x610-jpg",
+      "build": "ESM",
+      "differingChannelsBeforeAfter": [
+        480716,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        2
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "bmp-simple-640x400-png",
+      "build": "UMD",
+      "differingChannelsBeforeAfter": [
+        768000,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        3
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "bmp-simple-640x400-jpg",
+      "build": "UMD",
+      "differingChannelsBeforeAfter": [
+        768000,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        2
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "bmp-combined-1930x610-png",
+      "build": "UMD",
+      "differingChannelsBeforeAfter": [
+        480699,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        3
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "bmp-combined-1930x610-jpg",
+      "build": "UMD",
+      "differingChannelsBeforeAfter": [
+        480716,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        2
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "related-jpeg-cropped",
+      "build": "ESM",
+      "differingChannelsBeforeAfter": [
+        477585,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        2
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "related-png-transcode",
+      "build": "ESM",
+      "differingChannelsBeforeAfter": [
+        478060,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        3
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "related-jpeg-cropped",
+      "build": "UMD",
+      "differingChannelsBeforeAfter": [
+        477585,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        2
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    },
+    {
+      "scenario": "related-png-transcode",
+      "build": "UMD",
+      "differingChannelsBeforeAfter": [
+        478060,
+        0
+      ],
+      "rasterizationsBeforeAfter": [
+        1,
+        3
+      ],
+      "embeddedResourceRequestsUnchanged": true
+    }
+  ],
+  "firstPaintIsolation": {
+    "photographColdRunsPerMode": 8,
+    "firstPaintDifferentChannels": 478030,
+    "beforeFirstPaintWaitDifferentChannels": 478030,
+    "sameTaskRedrawDifferentChannels": 478030,
+    "redrawAfterMessageTaskDifferentChannels": 0,
+    "largePNGTwoFreshRasterizations": {
+      "combinedFixtureFailuresOfSix": 6,
+      "plainBackgroundFailuresOfSix": 6
+    },
+    "largePNGThreeFreshRasterizations": {
+      "combinedFixtureExactOfSix": 6,
+      "plainBackgroundExactOfSix": 6
+    },
+    "observation": "A fresh decode with unchanged frozen markup works after its preceding paint starts CSS bitmap decoding. The PNG controls require a third default draw through the package entry point."
+  },
+  "resumeWhen": "Retest the original Windows Firefox 111.0.1 UIDProfile after obtaining its source, exact asset responses and capture options. Physical iOS coverage is tracked separately."
+}

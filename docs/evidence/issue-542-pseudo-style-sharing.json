@@ -1,0 +1,587 @@
+{
+  "issue": 542,
+  "state": "open",
+  "baseline": {
+    "version": "2.3.2",
+    "gitHead": "a6fae8fa842e93f94b08967e36b23f00dacacc7c",
+    "archiveSHA256": "8ba99cd6641377e772e34cb9fab7d3897d46e828421b82f3fec22b4667403fe2"
+  },
+  "candidateGitHead": "fd21e4ed9aaa873fc7d221011d9500ba938037c9",
+  "environment": {
+    "macOS": "26.5.2",
+    "architecture": "arm64",
+    "chrome138Download": "https://storage.googleapis.com/chrome-for-testing-public/138.0.7204.94/mac-arm64/chrome-headless-shell-mac-arm64.zip",
+    "chrome138DownloadSHA256": "a99d8d525ca76eaba522f9eac05ceb20d004c631ee01a14e38391d8525236b87"
+  },
+  "fixture": {
+    "cssPixels": [
+      480,
+      320
+    ],
+    "pixelRatio": 1,
+    "jpegQuality": 0.9,
+    "pseudoElements": 480,
+    "inheritedProbeVariables": 360,
+    "localPaintVariants": 2,
+    "nativeReference": "Browser screenshot, with the same JPEG quality and in-browser encoding for the JPEG comparison."
+  },
+  "scope": "Share exact generated pseudo style declaration blocks in ordinary captures with only generated unchanged stylesheets. Selected styles, clone hooks, author sheets and base-dependent declarations have their original copy path.",
+  "inheritanceCounterexample": {
+    "chrome": "156.0.8078.4",
+    "case": "An equal host and pseudo variable value with @property inherits:false, an authored pseudo declaration and a retained important var() paint rule.",
+    "unguardedInheritanceElisionRGBA": [
+      0,
+      128,
+      0,
+      255
+    ],
+    "test": "test/browser-unit/css-variables.test.ts",
+    "baselineSourceGitHead": "aa93b8b73e9cb30a5ccfb559b3a7604754192f26",
+    "baselineSourceRGBA": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "candidateSourceRGBA": [
+      255,
+      0,
+      0,
+      255
+    ]
+  },
+  "checks": {
+    "focusedSourceTests": 255,
+    "focusedPackageTests": 18,
+    "publishedToCandidatePairs": 8,
+    "lint": "passed",
+    "browserTestTypes": "passed",
+    "build": "passed",
+    "tarballSmoke": "passed"
+  },
+  "resumeWhen": "Obtain the reporter's original Chrome 138.0.7204.93 application DOM, theme stylesheet, and Chrome performance profile to measure responsiveness in that application.",
+  "results": [
+    {
+      "engine": "chromium",
+      "browser": "156.0.8078.4",
+      "format": "ESM",
+      "lane": "official",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 12279853,
+      "probes": 173160,
+      "pseudoRules": 480,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "chromium",
+      "browser": "156.0.8078.4",
+      "format": "ESM",
+      "lane": "candidate",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 3493496,
+      "probes": 1080,
+      "pseudoRules": 2,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "chromium",
+      "browser": "156.0.8078.4",
+      "format": "UMD",
+      "lane": "official",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 12279853,
+      "probes": 173160,
+      "pseudoRules": 480,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "chromium",
+      "browser": "156.0.8078.4",
+      "format": "UMD",
+      "lane": "candidate",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 3493496,
+      "probes": 1080,
+      "pseudoRules": 2,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "firefox",
+      "browser": "157.0",
+      "format": "ESM",
+      "lane": "official",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 10355753,
+      "probes": 173160,
+      "pseudoRules": 480,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "6903481af6aa9c3b39a21f1773d278277bcde08ca4b94cfa920a3829e91d6af2",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "firefox",
+      "browser": "157.0",
+      "format": "ESM",
+      "lane": "candidate",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 2941734,
+      "probes": 1080,
+      "pseudoRules": 2,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "6903481af6aa9c3b39a21f1773d278277bcde08ca4b94cfa920a3829e91d6af2",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "firefox",
+      "browser": "157.0",
+      "format": "UMD",
+      "lane": "official",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 10355753,
+      "probes": 173160,
+      "pseudoRules": 480,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "6903481af6aa9c3b39a21f1773d278277bcde08ca4b94cfa920a3829e91d6af2",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "firefox",
+      "browser": "157.0",
+      "format": "UMD",
+      "lane": "candidate",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 2941734,
+      "probes": 1080,
+      "pseudoRules": 2,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "6903481af6aa9c3b39a21f1773d278277bcde08ca4b94cfa920a3829e91d6af2",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "format": "ESM",
+      "lane": "official",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 11675499,
+      "probes": 173160,
+      "pseudoRules": 480,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "d4cfc92b8c84eaaa895ca13049282db4ca78ea590d645408ee5481872d70943d",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "format": "ESM",
+      "lane": "candidate",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 3512932,
+      "probes": 1080,
+      "pseudoRules": 2,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "d4cfc92b8c84eaaa895ca13049282db4ca78ea590d645408ee5481872d70943d",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "format": "UMD",
+      "lane": "official",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 11675499,
+      "probes": 173160,
+      "pseudoRules": 480,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "d4cfc92b8c84eaaa895ca13049282db4ca78ea590d645408ee5481872d70943d",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "webkit",
+      "browser": "27.2",
+      "format": "UMD",
+      "lane": "candidate",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 3512932,
+      "probes": 1080,
+      "pseudoRules": 2,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "d4cfc92b8c84eaaa895ca13049282db4ca78ea590d645408ee5481872d70943d",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "chrome138",
+      "browser": "138.0.7204.94",
+      "format": "ESM",
+      "lane": "official",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 10705612,
+      "probes": 173160,
+      "pseudoRules": 480,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "chrome138",
+      "browser": "138.0.7204.94",
+      "format": "ESM",
+      "lane": "candidate",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 3099915,
+      "probes": 1080,
+      "pseudoRules": 2,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "chrome138",
+      "browser": "138.0.7204.94",
+      "format": "UMD",
+      "lane": "official",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 10705612,
+      "probes": 173160,
+      "pseudoRules": 480,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+      "jpegExactNativeEncoding": true
+    },
+    {
+      "engine": "chrome138",
+      "browser": "138.0.7204.94",
+      "format": "UMD",
+      "lane": "candidate",
+      "enumeratedProbeCount": 360,
+      "size": [
+        480,
+        320
+      ],
+      "bytes": 3099915,
+      "probes": 1080,
+      "pseudoRules": 2,
+      "differentChannels": 0,
+      "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+      "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+      "jpegExactNativeEncoding": true
+    }
+  ],
+  "downstreamAudit": {
+    "testGitHead": "49767477afea08baa681d193a55cf68996d2481d",
+    "testsPassed": 211,
+    "testsSkipped": 8,
+    "browserTestTypes": "passed",
+    "targetedLint": "passed",
+    "ordinaryPseudoRules": "An actual generated selector list and the same declarations serialized as single selectors produced identical RGBA and both qualified as opaque on the ordinary raster path. Adding the second origin class to the capture root rejected opacity qualification.",
+    "privateNativeScrollRules": "Two identical native float snap-target declarations appeared as separate rules in the private layer. The dense DPR2 raster preserved two green sampled points. Manually joining the two selectors kept opacity qualification and disabled the dense source.",
+    "qualification": "Private native-scroll rules qualify as individual selectors in safeDensityRules and safeInsetShadowRules. The grouping guard excludes clonedStyles, and the native layer is inserted outside the grouped HTML subtree."
+  },
+  "integratedReplay": {
+    "gitHead": "194514ec7d9802ed3c3a20c72ac0a36fc7bae79b",
+    "baselineVersion": "2.3.2",
+    "browserAndBuildPairs": 6,
+    "allPairsEqualPixelsAndJPEGBytes": true,
+    "results": [
+      {
+        "engine": "chromium",
+        "browser": "156.0.8078.4",
+        "format": "ESM",
+        "lane": "official",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 12279853,
+        "probes": 173160,
+        "pseudoRules": 480,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "chromium",
+        "browser": "156.0.8078.4",
+        "format": "ESM",
+        "lane": "candidate",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 3493496,
+        "probes": 1080,
+        "pseudoRules": 2,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "chromium",
+        "browser": "156.0.8078.4",
+        "format": "UMD",
+        "lane": "official",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 12279853,
+        "probes": 173160,
+        "pseudoRules": 480,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "chromium",
+        "browser": "156.0.8078.4",
+        "format": "UMD",
+        "lane": "candidate",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 3493496,
+        "probes": 1080,
+        "pseudoRules": 2,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "51ce99862ad3b24fc983c71127581c46cbe4bb9f42adeae1c2910c4912fabacb",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "firefox",
+        "browser": "157.0",
+        "format": "ESM",
+        "lane": "official",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 10355753,
+        "probes": 173160,
+        "pseudoRules": 480,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "6903481af6aa9c3b39a21f1773d278277bcde08ca4b94cfa920a3829e91d6af2",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "firefox",
+        "browser": "157.0",
+        "format": "ESM",
+        "lane": "candidate",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 2941734,
+        "probes": 1080,
+        "pseudoRules": 2,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "6903481af6aa9c3b39a21f1773d278277bcde08ca4b94cfa920a3829e91d6af2",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "firefox",
+        "browser": "157.0",
+        "format": "UMD",
+        "lane": "official",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 10355753,
+        "probes": 173160,
+        "pseudoRules": 480,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "6903481af6aa9c3b39a21f1773d278277bcde08ca4b94cfa920a3829e91d6af2",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "firefox",
+        "browser": "157.0",
+        "format": "UMD",
+        "lane": "candidate",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 2941734,
+        "probes": 1080,
+        "pseudoRules": 2,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "6903481af6aa9c3b39a21f1773d278277bcde08ca4b94cfa920a3829e91d6af2",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "webkit",
+        "browser": "27.2",
+        "format": "ESM",
+        "lane": "official",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 11675499,
+        "probes": 173160,
+        "pseudoRules": 480,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "d4cfc92b8c84eaaa895ca13049282db4ca78ea590d645408ee5481872d70943d",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "webkit",
+        "browser": "27.2",
+        "format": "ESM",
+        "lane": "candidate",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 3512932,
+        "probes": 1080,
+        "pseudoRules": 2,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "d4cfc92b8c84eaaa895ca13049282db4ca78ea590d645408ee5481872d70943d",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "webkit",
+        "browser": "27.2",
+        "format": "UMD",
+        "lane": "official",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 11675499,
+        "probes": 173160,
+        "pseudoRules": 480,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "d4cfc92b8c84eaaa895ca13049282db4ca78ea590d645408ee5481872d70943d",
+        "jpegExactNativeEncoding": true
+      },
+      {
+        "engine": "webkit",
+        "browser": "27.2",
+        "format": "UMD",
+        "lane": "candidate",
+        "enumeratedProbeCount": 360,
+        "size": [
+          480,
+          320
+        ],
+        "bytes": 3512932,
+        "probes": 1080,
+        "pseudoRules": 2,
+        "differentChannels": 0,
+        "rgbaSHA256": "8f77c0740633422a3fb19891c79b8b36744b38670dd82305259dc4ad856bbf53",
+        "jpegSHA256": "d4cfc92b8c84eaaa895ca13049282db4ca78ea590d645408ee5481872d70943d",
+        "jpegExactNativeEncoding": true
+      }
+    ]
+  }
+}

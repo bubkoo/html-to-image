@@ -1,5 +1,13 @@
 # 开放 PR 处理台账
 
+## 2026-12-23 桌面 Safari 背景与伪元素样式
+
+#391 的桌面 WebKit 复验中，外层 SVG 已解码，第一次绘制才触发内嵌 CSS 位图的解码。默认对超过 500 KiB 解码大小的静态 JPEG 背景绘制两次，PNG 背景绘制三次。每次使用同一份冻结快照，显式 `stabilizationAttempts` 优先。2.3.2 与本地候选共复跑 232 次，104 对 PNG 中 14 对恢复漏绘背景，其余 90 对像素一致。原组合用例的两种构建均由 478,030 个色通道差异归零。6 组 HTTP 404、6 组超时及 6 组取消均符合原有行为。原 Windows Firefox 111 的页面和资源响应仍待取得。[复验](evidence/issue-391-webkit-css-bitmap-background.json) · [WebKit 位图解码条件](https://github.com/WebKit/WebKit/blob/348c9324d4c80d8921b841fbb4fa1363048eed9e/Source/WebCore/loader/images/bitmap/BitmapImageSource.cpp#L346-L350)
+
+#542 共享声明完全相同的生成伪元素规则，局部变量仍显式声明。合组保留克隆定制、显式样式选择及原生滚动的私有样式路径。Chrome for Testing 138 的 480 个徽标对照从 10.71 MB 降到 3.10 MB，探针声明从 173,160 条降到 1,080 条。Chrome 138 与当前三引擎的 ESM／UMD 对照均逐通道一致，JPEG 字节一致。原应用实际停顿仍需 Chrome 138.0.7204.93 的 DOM、样式和性能记录。[复验](evidence/issue-542-pseudo-style-sharing.json)
+
+基线 `aa93b8b` 的两轮远端 CI 都在 Firefox 的移除 iframe 回收断言失败。原生对照已回收，持有快照的对照仍未回收。两处修复的验收保留该回归检查。[基线 CI 第 2 轮](https://github.com/bubkoo/html-to-image/actions/runs/51146192937/attempts/2)
+
 ## 2026-12-22 原帖复验请求
 
 - #536 已回帖提供 npm 2.3.1 与 2.3.2 对照。请原作者在 Windows Firefox 的原 Angular 应用复测画面是否正确、停顿是否仍发生，收到结果后再决定是否关闭。[回帖](https://github.com/bubkoo/html-to-image/issues/536#issuecomment-7963891084)

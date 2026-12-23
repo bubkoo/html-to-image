@@ -1121,6 +1121,39 @@
     "archiveBytes": 1021897
   },
   "latestMaintenanceBatch": {
+    "desktopWebKitBitmapBackgroundStabilization": {
+      "issue": 391,
+      "state": "open",
+      "code": "194514ec7d9802ed3c3a20c72ac0a36fc7bae79b",
+      "baselineVersion": "2.3.2",
+      "matrixCaptureCalls": 232,
+      "repairedPNGPairs": 14,
+      "webkitCombinedDifferencesBeforeAfter": [
+        478030,
+        0
+      ],
+      "defaultRasterizationPasses": {
+        "largeJPEG": 2,
+        "largePNG": 3
+      },
+      "evidence": "docs/evidence/issue-391-webkit-css-bitmap-background.json",
+      "resumeWhen": "Retest the original Windows Firefox 111.0.1 UIDProfile after obtaining its source, exact asset responses and capture options. Physical iOS coverage is tracked separately."
+    },
+    "sharedPseudoElementDeclarations": {
+      "issue": 542,
+      "state": "open",
+      "code": "194514ec7d9802ed3c3a20c72ac0a36fc7bae79b",
+      "chrome138SVGBytesBeforeAfter": [
+        10705612,
+        3099915
+      ],
+      "probeDeclarationsBeforeAfter": [
+        173160,
+        1080
+      ],
+      "nativeScrollDensityQualificationPreserved": true,
+      "evidence": "docs/evidence/issue-542-pseudo-style-sharing.json"
+    },
     "originalReportFollowups": [
       {
         "issue": 536,
