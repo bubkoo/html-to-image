@@ -309,6 +309,7 @@ export async function createCapture(
         rasterRoot,
         options.stabilizationAttempts,
       )
+      // The private density and inset-shadow proofs use individual scroll rules.
       if (
         canRearrangeSnapshot &&
         !clonedStyles &&

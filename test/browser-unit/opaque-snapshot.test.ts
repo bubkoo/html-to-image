@@ -1,7 +1,7 @@
 import { supportedSafari272 } from '../../src/webkit-fractional-grid'
 import { expect, test, vi } from 'vitest'
 import { commands, server } from 'vitest/browser'
-import { createRenderer } from '../../src'
+import { createRenderer, toSvg } from '../../src'
 import {
   isOpaqueSnapshot,
   prepareRasterSnapshot,
@@ -184,6 +184,116 @@ test.each([
   expect(prepareRasterSnapshot(source, 40, 40, 1, 40, 40, 0, true).source).toBe(
     source,
   )
+})
+
+test('grouped generated pseudo rules preserve opacity and the ordinary raster path', async () => {
+  const sheet = document.createElement('style')
+  sheet.textContent =
+    '.density-pseudo::before{content:"";display:block;width:8px;height:8px;background:blue}'
+  const root = document.createElement('div')
+  root.style.cssText =
+    'position:absolute;left:0;top:0;width:40px;height:40px;background-color:white'
+  root.innerHTML =
+    '<div class="density-pseudo" style="width:10px;height:10px"></div>'.repeat(
+      2,
+    )
+  document.head.append(sheet)
+  document.body.append(root)
+  try {
+    const source = await toSvg(root, { skipFonts: true, pixelRatio: 1 })
+    const header = source.slice(0, source.indexOf(',') + 1)
+    const svg = new DOMParser().parseFromString(
+      decodeURIComponent(source.slice(header.length)),
+      'image/svg+xml',
+    )
+    const merged = svg.querySelector('foreignObject style')!
+    const rule = merged.textContent!
+    const brace = rule.indexOf('{')
+    const selectors = rule.slice(0, brace).split(',')
+    expect(selectors).toHaveLength(2)
+    const serialize = () =>
+      header + encodeURIComponent(new XMLSerializer().serializeToString(svg))
+    merged.textContent = selectors
+      .map((selector) => selector + rule.slice(brace))
+      .join('')
+    const separate = serialize()
+
+    const variants = [source, separate]
+    variants.forEach((variant) => {
+      expect(prepareRasterSnapshot(variant, 40, 40, 1, 40, 40, 2)).toEqual({
+        source: variant,
+        opaque: true,
+      })
+    })
+    const actual = await raster(source, 40)
+    const expected = await raster(separate, 40)
+    expect(actual.data.every((value, i) => value === expected.data[i])).toBe(
+      true,
+    )
+
+    merged.textContent = rule
+    const captureRoot = svg.querySelector('foreignObject')!.firstElementChild!
+    captureRoot.classList.add(selectors[1].slice(1).split('::')[0])
+    expect(isOpaqueSnapshot(serialize(), 40, 40)).toBe(false)
+  } finally {
+    root.remove()
+    sheet.remove()
+  }
+})
+
+test('identical native scroll targets stay separate for the dense raster proof', async () => {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'position:absolute;left:0;top:0;width:40px;height:40px;background-color:white'
+  root.innerHTML =
+    '<div style="width:40px;height:20px;overflow:hidden;scrollbar-width:none"><div style="width:40px;height:10px;background-color:red"></div><div style="width:40px;height:40px;background-color:lime"></div></div>'.repeat(
+      2,
+    ) +
+    '<div style="position:absolute;left:.5px;top:.5px;width:2px;height:2px;background-color:blue"></div>'
+  document.body.append(root)
+
+  try {
+    Array.from(root.children)
+      .slice(0, 2)
+      .forEach((panel) => {
+        panel.scrollTop = 10
+        expect(panel.scrollTop).toBe(10)
+      })
+    const source = await toSvg(root, { skipFonts: true, pixelRatio: 1 })
+    const xml = decodeURIComponent(source.slice(source.indexOf(',') + 1))
+    const svg = new DOMParser().parseFromString(xml, 'image/svg+xml')
+    const layer = svg.documentElement.firstElementChild!
+    expect(layer.localName).toBe('style')
+    const privateStyle = layer.textContent!
+    const rules = Array.from(
+      privateStyle.matchAll(/(\.u[a-z0-9]+::before)\{([^{}]+)\}/g),
+    )
+    expect(rules).toHaveLength(2)
+    expect(rules[0][2]).toBe(rules[1][2])
+    expect(rules[0][2]).toContain('float:left!important')
+
+    const prepared = prepareRasterSnapshot(source, 40, 40, 1, 40, 40, 2)
+    expect(prepared.denseSource).toBeTypeOf('string')
+    const image = await raster(prepared.denseSource!, 80)
+    ;[20, 60].forEach((y) => {
+      const offset = 4 * (y * 80 + 20)
+      expect(Array.from(image.data.slice(offset, offset + 4))).toEqual([
+        0, 255, 0, 255,
+      ])
+    })
+
+    layer.textContent = privateStyle
+      .replace(rules[1][0], '')
+      .replace(rules[0][0], `${rules[0][1]},${rules[1][1]}{${rules[0][2]}}`)
+    const merged =
+      source.slice(0, source.indexOf(',') + 1) +
+      encodeURIComponent(new XMLSerializer().serializeToString(svg))
+    const hypothetical = prepareRasterSnapshot(merged, 40, 40, 1, 40, 40, 2)
+    expect(hypothetical.opaque).toBe(true)
+    expect(hypothetical.denseSource).toBeUndefined()
+  } finally {
+    root.remove()
+  }
 })
 
 test('a qualified dense snapshot preserves physical geometry and the original serialization', async () => {
