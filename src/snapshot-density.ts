@@ -452,6 +452,41 @@ export function staticPngSize(source: string, opaque = false) {
   }
 }
 
+export function staticBitmapSize(source: string) {
+  const prefix = 'data:image/jpeg;base64,'
+  if (!source.startsWith(prefix)) return staticPngSize(source)
+  try {
+    const bytes = atob(source.slice(prefix.length))
+    if (!bytes.startsWith('\xff\xd8')) return undefined
+    const readShort = (offset: number) =>
+      bytes.charCodeAt(offset) * 0x100 + bytes.charCodeAt(offset + 1)
+    for (let offset = 2; offset + 4 <= bytes.length;) {
+      if (bytes.charCodeAt(offset) !== 0xff) return undefined
+      while (bytes.charCodeAt(offset) === 0xff) offset += 1
+      const marker = bytes.charCodeAt(offset)
+      offset += 1
+      if (marker === 0xd9 || marker === 0xda) return undefined
+      if (marker === 0x01) continue
+      const size = readShort(offset)
+      if (!Number.isInteger(size) || size < 2 || offset + size > bytes.length)
+        return undefined
+      // Exclude the table and extension markers in the start-of-frame range.
+      if (
+        marker >= 0xc0 &&
+        marker <= 0xcf &&
+        ![0xc4, 0xc8, 0xcc].includes(marker)
+      )
+        return size >= 8
+          ? { width: readShort(offset + 5), height: readShort(offset + 3) }
+          : undefined
+      offset += size
+    }
+  } catch {
+    // Let the normal image decoder handle malformed data.
+  }
+  return undefined
+}
+
 function isStillBitmap(source: string) {
   const mime = /^data:image\/(png|jpeg);base64,/i.exec(source)
   if (!mime) return false

@@ -10,6 +10,8 @@ import type { CaptureTask } from './task.js'
 import { prepareRasterSnapshot } from './opaque-snapshot.js'
 import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
 import type { SolidBand } from './solid-band-region.js'
+import { staticBitmapSize } from './snapshot-density.js'
+import { rewriteSVGStyleURLs } from './svg-style-imports.js'
 import {
   rasterWithChromiumThumb,
   type readChromiumThumb,
@@ -19,6 +21,7 @@ import type { FirefoxVideoFrame } from './firefox-video-raster.js'
 import type { VideoRaster } from './webkit-video-raster.js'
 import {
   useWebKitGrid,
+  supportedSafari272,
   type EmbeddedImagePhase,
 } from './webkit-fractional-grid.js'
 import {
@@ -74,12 +77,51 @@ export interface CaptureSnapshot {
   readonly chromiumThumb?: ReturnType<typeof readChromiumThumb>
 }
 
+function webKitBackgroundAttempts(root: HTMLElement) {
+  const seen = new Set<string>()
+  let attempts = 1
+  const inspectBackground = (node: Element) => {
+    const style = readDOMProperty(node as HTMLElement, 'style')
+    const background = readDOMProperty(style, 'backgroundImage')
+    if (!/data:image\/(?:jpeg|png);base64,/i.test(background)) return false
+    rewriteSVGStyleURLs(background, (url) => {
+      if (attempts === 3 || seen.has(url)) return undefined
+      seen.add(url)
+      const source = url.replace(/^data:image\/(?:jpeg|png);base64,/i, (prefix) =>
+        prefix.toLowerCase(),
+      )
+      const size = staticBitmapSize(source)
+      // WebKit uses asynchronous decoding above 500 KiB of decoded RGBA.
+      if (size && size.width * size.height * 4 > 500 * 1024)
+        attempts = Math.max(attempts, source.startsWith('data:image/png;') ? 3 : 2)
+      return undefined
+    })
+    return attempts === 3
+  }
+  if (inspectBackground(root)) return attempts
+  const descendants = copyDOMCollection(
+    readDOMMethod(root, 'querySelectorAll')('[style*="data:image/" i]'),
+  )
+  for (const node of descendants) {
+    if (inspectBackground(node)) break
+  }
+  return attempts
+}
+
 export function getStabilizationAttempts(
   root: HTMLElement,
   explicitAttempts?: number,
 ) {
   if (explicitAttempts != null) return explicitAttempts
-  if (!/\bFirefox\/117\./.test(navigator.userAgent)) return 1
+  if (!/\bFirefox\/117\./.test(navigator.userAgent)) {
+    // The first paint starts decoding large CSS bitmaps inside the SVG.
+    // A fresh raster of the frozen source avoids the incomplete initial image.
+    return supportedSafari272() &&
+      navigator.platform.startsWith('Mac') &&
+      !CSS.supports('-webkit-touch-callout', 'none')
+      ? webKitBackgroundAttempts(root)
+      : 1
+  }
 
   // Firefox 117 can finish decoding the outer SVG before its nested SVG
   // background paints. A second decode of the same capture restores it.

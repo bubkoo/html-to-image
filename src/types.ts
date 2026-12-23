@@ -17,7 +17,7 @@ export interface Options {
   timeout?: number
   /** Yield interval during cloning and between resource steps in milliseconds. Default: 16. Set 0 to disable. */
   cloneTimeSliceMs?: number
-  /** Rasterize the frozen SVG this many times and use the last result. Default: 1. */
+  /** Rasterize the frozen SVG this many times and use the last result. Overrides the browser default. */
   stabilizationAttempts?: number
   /** Observe capture stages, warnings, and completed outputs. */
   onEvent?: (event: CaptureEvent) => void
