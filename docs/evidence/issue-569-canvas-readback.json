@@ -1,0 +1,108 @@
+{
+  "issue": 569,
+  "report": "https://github.com/bubkoo/html-to-image/issues/569",
+  "nestedCanvasReport": "https://github.com/bubkoo/html-to-image/issues/569#issuecomment-3742974939",
+  "publishedPackage": {
+    "version": "2.3.3",
+    "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+    "format": "UMD"
+  },
+  "platform": "macOS desktop Playwright, DPR 1, headless default browser configurations",
+  "browsers": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "exportPNGs": 42,
+  "sourceCanvasPixels": [
+    48,
+    32
+  ],
+  "outputPixels": [
+    88,
+    64
+  ],
+  "sourceReadbacksMatchingExportForWholeCanvasRegion": 41,
+  "afterCompositingWithoutBufferPreservation": {
+    "captures": 6,
+    "sourceTransparentPixelsPerCapture": 1536,
+    "nativeScreenshotRGBAAtTwoCanvasPoints": [
+      [
+        32,
+        144,
+        232,
+        255
+      ],
+      [
+        224,
+        64,
+        72,
+        255
+      ]
+    ],
+    "sourceReadbackRGBAAtSamePoints": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "exportRGBAAtSamePoints": [
+      [
+        244,
+        238,
+        226,
+        255
+      ],
+      [
+        244,
+        238,
+        226,
+        255
+      ]
+    ],
+    "nativeVsExportDifferingChannelsPerCapture": 4608,
+    "sourceVsExportDifferingChannelsPerCapture": 0
+  },
+  "afterCompositingWithBufferPreservation": {
+    "captures": 6,
+    "nativeVsExportDifferingChannelsPerCapture": 0
+  },
+  "redrawImmediatelyBeforeCaptureWithoutBufferPreservation": {
+    "captures": 6,
+    "nativeVsExportDifferingChannelsPerCapture": 0
+  },
+  "painted2DCanvas": {
+    "captures": 6,
+    "nativeVsExportDifferingChannelsPerCapture": 0
+  },
+  "fresh2DWebKitObservation": {
+    "unusualSourceReadbacks": 1,
+    "coldSourcePngPixels": [
+      1,
+      1
+    ],
+    "coldSourcePngPixelRGBA": [
+      0,
+      0,
+      0,
+      255
+    ],
+    "sourceElementPixels": [
+      48,
+      32
+    ],
+    "independentColdNativeChecks": 8,
+    "normalSizedFreshAndPostPaintReadbacksInIndependentChecks": 8,
+    "interpretation": "One test had an unexpected source readback size. The separate native checks did not reproduce it."
+  },
+  "reference": "https://registry.khronos.org/webgl/specs/latest/1.0/#DRAWING_BUFFER",
+  "resumeWhen": "Obtain the original Hydrogen page, Safari version and platform, affected asset or canvas type and context options, with the displayed frame and canvas.toDataURL() output from the time of the export."
+}

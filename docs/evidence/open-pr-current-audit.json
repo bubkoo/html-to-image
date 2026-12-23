@@ -1446,7 +1446,88 @@
       "evidence": "docs/evidence/issue-556-font-image-readiness.json",
       "resumeWhen": "Obtain the original iPhone Safari version, the two populated img currentSrc values and decode state at export, the font and image requests during capture, and the PNG before share/download. Test these together in the original application on iOS."
     },
+    "nestedCanvasExportDimensionsReplay": {
+      "issue": 463,
+      "state": "open",
+      "captures": 18,
+      "nativeExactAtSourceSize": 12,
+      "reportedOutputPixels": [
+        160,
+        160
+      ],
+      "firefoxNonproportionalOuterSVGDifferingChannelsBeforeAfter": [
+        70328,
+        0
+      ],
+      "legacyBaseline": "Rebuilt from exact v1.8.0 tag because the published archive has no executable JavaScript.",
+      "evidence": "docs/evidence/issue-463-nested-layout.json",
+      "resumeWhen": "Compare the original PDFTron DOM/CSS and exact display and output dimensions after its dynamic update has committed. Use the source width and height, or proportionally scaled dimensions, to isolate any remaining style problem."
+    },
+    "nestedCanvasSourceReadbackReplay": {
+      "issue": 569,
+      "state": "open",
+      "pngs": 42,
+      "transparentWebGLSourceCases": 6,
+      "sourceReadbackChannelDifference": 0,
+      "visiblePageChannelDifference": 4608,
+      "painted2DPixelExactCaptures": 6,
+      "evidence": "docs/evidence/issue-569-canvas-readback.json",
+      "resumeWhen": "Obtain the original Hydrogen page, Safari version and platform, affected asset or canvas type and context options, with the displayed frame and canvas.toDataURL() output from the time of the export."
+    },
+    "styledComponentDownloadReplay": {
+      "issue": 339,
+      "state": "open",
+      "cases": 30,
+      "byMode": {
+        "plain": 6,
+        "styled-cssom": 6,
+        "styled-text": 6,
+        "styled-hidden": 6,
+        "styled-revealed": 6
+      },
+      "validPngDownloads": 24,
+      "byteIdenticalEncoderToDownload": 24,
+      "styledOutputsPixelIdenticalToPlain": 18,
+      "legacyZeroByteDownloadsWithHiddenAncestor": 3,
+      "modernExplicitErrorsWithHiddenAncestor": 3,
+      "successfulCapturesAfterRevealingSameNode": 6,
+      "evidence": "docs/evidence/issue-339-styled-components.json",
+      "resumeWhen": "Obtain the original CardGradient CSS, export call, ref element layout and dimensions at capture, the returned data URL media type and length, and the actual problematic downloaded PNG. Compare again with the original app and 2.3.3."
+    },
+    "documentationCommitFirefoxLifetimeReadback": {
+      "gitHead": "c4431f45290a44c7597e755b619b752b35da8014",
+      "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/51267755882/job/158364907363",
+      "scope": "The recorded release and this documentation commit have identical runtime, browser-test and workflow files.",
+      "sourceTestFailures": [
+        "test/browser-unit/capture-lifetime.test.ts",
+        "test/browser-unit/root-margin-lifetime.test.ts"
+      ],
+      "nativeCollected": true,
+      "capturedCollected": false,
+      "resumeWhen": "Match a native owner chain to the retained wrapper in the Firefox content process of the same failure."
+    },
     "originalReportFollowups": [
+      {
+        "issue": 311,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/311#issuecomment-7983628368",
+        "resumeWhen": "The reporter mounts the original Functionplot export target in a laid-out host within Obsidian, retests with 2.3.3, and confirms the target client size, PNG output and any remaining font diagnostics."
+      },
+      {
+        "issue": 348,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/348#issuecomment-7983628876",
+        "resumeWhen": "The reporter awaits the preview image decode before export and download on the original Safari setup with 2.3.3, and shares the Safari version, source image and exported PNG."
+      },
+      {
+        "issue": 556,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/556#issuecomment-7983629380",
+        "resumeWhen": "The reporter retests on the original iPhone with 2.3.3, recording currentSrc, decode state and resource responses for both image layers, plus the PNG returned before sharing."
+      },
       {
         "issue": 687,
         "state": "open",

@@ -1,0 +1,215 @@
+{
+  "issue": 463,
+  "state": "open",
+  "source": "https://github.com/bubkoo/html-to-image/issues/463",
+  "scope": "Controlled non-square DOM and desktop Playwright; the original PDFTron app, its CSS and updates remain confirmation inputs.",
+  "packages": {
+    "1.8.0": {
+      "version": "1.8.0",
+      "gitHead": "fcab85eb494e8d0b4be963d111313a7c0e27dd1c",
+      "bundleSHA256": "a5fbf7bf15f152e1b7a19bd691cb01b759f91df6d4effb6e013776432e7d958e",
+      "registryIntegrity": "sha512-80wByFjj88gqq0zD1nLs/MPcTiMuFnylmut/Q2s/f0KRS1764xUUTxT3fdtEYu0nwmCgyY3yNcjv+0csrJ0g9g==",
+      "bundleSource": "rebuilt from exact v1.8.0 source tag; official npm tarball has no executable JavaScript",
+      "toolchain": {
+        "typescript": "5.9.3",
+        "rollup": "4.67.4"
+      }
+    },
+    "2.3.3": {
+      "version": "2.3.3",
+      "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+      "bundleSHA256": "4aac730a01ff081321d4fd0e4281a846db20376ce2f6cf2c8e9c33658732122b"
+    }
+  },
+  "sourcePixels": [
+    320,
+    160
+  ],
+  "captureCount": 18,
+  "pixelExactAtSourceSize": 12,
+  "styleUpdate": {
+    "correctInitialMarkerAndNoChildBeforeCommit": 6,
+    "newComputedMarkerColorAndNewNestedChildAfterCommit": 6,
+    "newComputedMarkerColorAndNewNestedChildInSquareCapture": 6
+  },
+  "reportedDimensions": {
+    "options": {
+      "canvasWidth": 160,
+      "canvasHeight": 160,
+      "width": 320,
+      "height": 160
+    },
+    "outputPixels": [
+      160,
+      160
+    ],
+    "observations": [
+      {
+        "engine": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "markerBox": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "differingChannelsComparedToStretchedNative": 0
+      },
+      {
+        "engine": "firefox",
+        "browserVersion": "157.0",
+        "markerBox": [
+          52,
+          72,
+          40,
+          12
+        ],
+        "differingChannelsComparedToStretchedNative": 70328
+      },
+      {
+        "engine": "webkit",
+        "browserVersion": "27.2",
+        "markerBox": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "differingChannelsComparedToStretchedNative": 0
+      }
+    ]
+  },
+  "svgControls": {
+    "settings": "Same 320×160 viewBox with or without preserveAspectRatio=\"none\", drawn directly into a 160×160 Canvas",
+    "measurements": [
+      {
+        "engine": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "plainSVGMarkerDefault": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "plainSVGMarkerNone": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "outerSVGMarkerDefault": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "outerSVGMarkerNone": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "outerSVGDefaultChannelsVsStretchedReference": 0,
+        "outerSVGNoneChannelsVsStretchedReference": 0,
+        "rasterThenResizeChannelsVsStretchedReference": 0,
+        "proportionalMarker": [
+          52,
+          32,
+          40,
+          12
+        ],
+        "proportionalOutputDimensions": [
+          160,
+          80
+        ],
+        "proportionalChannelsVsReference": 0
+      },
+      {
+        "engine": "firefox",
+        "browserVersion": "157.0",
+        "plainSVGMarkerDefault": [
+          52,
+          72,
+          40,
+          12
+        ],
+        "plainSVGMarkerNone": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "outerSVGMarkerDefault": [
+          52,
+          72,
+          40,
+          12
+        ],
+        "outerSVGMarkerNone": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "outerSVGDefaultChannelsVsStretchedReference": 70328,
+        "outerSVGNoneChannelsVsStretchedReference": 0,
+        "rasterThenResizeChannelsVsStretchedReference": 0,
+        "proportionalMarker": [
+          52,
+          32,
+          40,
+          12
+        ],
+        "proportionalOutputDimensions": [
+          160,
+          80
+        ],
+        "proportionalChannelsVsReference": 0
+      },
+      {
+        "engine": "webkit",
+        "browserVersion": "27.2",
+        "plainSVGMarkerDefault": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "plainSVGMarkerNone": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "outerSVGMarkerDefault": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "outerSVGMarkerNone": [
+          52,
+          64,
+          40,
+          24
+        ],
+        "outerSVGDefaultChannelsVsStretchedReference": 0,
+        "outerSVGNoneChannelsVsStretchedReference": 0,
+        "rasterThenResizeChannelsVsStretchedReference": 0,
+        "proportionalMarker": [
+          52,
+          32,
+          40,
+          12
+        ],
+        "proportionalOutputDimensions": [
+          160,
+          80
+        ],
+        "proportionalChannelsVsReference": 0
+      }
+    ]
+  },
+  "resumeWhen": "Compare the original PDFTron DOM/CSS and exact display and output dimensions after its dynamic update has committed. Use the source width and height, or proportionally scaled dimensions, to isolate any remaining style problem.",
+  "followUpForIntentionalStretch": "The nonuniform resize difference is independently reproducible with native drawImage and a plain SVG. Any library fix would need to scope the aspect behavior to intentional nonproportional raster sizing and verify existing proportional and public SVG outputs."
+}

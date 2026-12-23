@@ -7,6 +7,9 @@
 - #687 已回帖提供 2.3.3 的 SVG 路径样式对照。请作者在 Pixel 6 和 iPhone 11 的同一分享图场景，对照默认配置与按路径选择样式，保持 `pixelRatio: 4` 和 `skipFonts: true`，核对画面及导出中位耗时。[回帖](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7982312538)
 - #519 已回帖提供 Markmap 标签淡入的对照。请作者补原 SVG、主题样式，以及导出相对于布局和标签动画的时机。[回帖](https://github.com/bubkoo/html-to-image/issues/519#issuecomment-7982311907)
 - #294 已回帖提供 CSS 背景与 HTML 图片的请求对照。请作者补可用图片地址、导出时失败的请求记录及实际 CSS 和 `toBlob()` 参数。[回帖](https://github.com/bubkoo/html-to-image/issues/294#issuecomment-7982311439)
+- #311 已回帖提供零尺寸容器的对照。请作者在原 Obsidian 应用用 2.3.3，把图表容器挂载到可排版的节点下再导出，确认容器尺寸、PNG 和字体诊断。[回帖](https://github.com/bubkoo/html-to-image/issues/311#issuecomment-7983628368)
+- #348 已回帖提供 PNG 生成和下载字节的对照。请作者在原 Safari 场景用 2.3.3，等待图片 `decode()` 后再生成并下载，补原图与导出的 PNG。[回帖](https://github.com/bubkoo/html-to-image/issues/348#issuecomment-7983628876)
+- #556 已回帖提供叠图与字体请求的对照。请作者在原 iPhone 用 2.3.3，补两层图片的 `currentSrc`、解码状态、实际响应及分享前的 PNG。[回帖](https://github.com/bubkoo/html-to-image/issues/556#issuecomment-7983629380)
 
 #687 作者已补两台设备的复测。2.2.5 与 2.0.0 在两台设备上的输出逐像素一致。Pixel 6 原应用的 2.2.5 中位耗时为 957 ms，使用 MIME 修补的 1.11.13 为 370 ms。iPhone 11 静态副本分别为 634 ms 与 209 ms。Pixel 的独立阶段采样显示，2.2.5 的克隆为 680 ms，序列化已从 441 ms 降到 76 ms。作者扩大样式合组的实验进一步缩小了 SVG，耗时变化有限。剩余优化优先验证克隆阶段。[作者复测](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7953886250)
 
@@ -17,6 +20,17 @@
 - #294 用 2.3.3 正式 ESM／UMD 在三引擎完成 84 次捕获，60 张 PNG 与页面逐通道一致。受控服务在 `cacheBust` 改写查询后返回 403，跨域缺少允许头则以 200 返回图片但导出请求无法读取。这两类失败各有 6 次省略 CSS 背景、6 次拒绝 HTML 图片导出。关闭 `cacheBust` 并设 `fetchRequestInit: { cache: 'no-cache' }` 保留查询和画面。原 iStock 地址仍返回 400，待原响应、CSS、导出选项和失败请求记录。[复验矩阵](evidence/issue-294-background-blob.json)
 
 回读仍有 69 个开放 Issue、4 个开放 PR 和 6 项专项验收待办。#536、#374、#555、#524、#571 继续等待原作者资料。
+
+
+## 2026-12-23 画布与嵌套布局复验
+
+- #463 复跑原帖的 `canvasWidth: this.canvas.height`。320×160 的页面按该参数导出为 160×160。18 组中，12 组原尺寸输出与页面逐通道一致，已提交的深层样式和新增节点均被保留。非等比的正方形对照中，Firefox 默认等比居中，单独给外层 SVG 设置 `preserveAspectRatio="none"` 后，与拉伸参考的 70,328 个通道差异归零。三引擎的 160×80 等比控制均归零。正式 1.8.0 包缺可执行代码，旧版实验使用 `v1.8.0` 标签源码重建。原 PDFTron 场景仍需实际尺寸、样式与更新时序。[证据](evidence/issue-463-nested-layout.json)
+- #569 用 2.3.3 在三引擎复跑 42 张 PNG。6 次默认 WebGL 缓冲在合成后读回全透明，页面截图仍有内容。导出与捕获时的源读回逐通道一致。保留绘图缓冲和同任务内重绘后捕获，各 6 次与页面逐通道一致。稳定绘制的嵌套 2D Canvas 也通过 6 次对照。WebKit 曾发生一次 1×1 黑图读回，另做八次冷启动无复现。原 Hydrogen 页面仍需 Canvas 类型、参数、Safari 版本和导出时源读回。[证据](evidence/issue-569-canvas-readback.json)
+- #339 用 React 18.2、styled-components 5.3.6 和两版导出包完成 30 组复验。24 组有布局的用例均下载有效 PNG，18 组 styled-components 输出与各自普通 DOM 对照逐像素一致。隐藏祖先令引用的内层 DOM 尺寸为 0×0，1.10.8 下载 0 字节文件，2.3.3 报告零尺寸。显示同一节点后，两个版本的六组均恢复导出。原帖仍需实际 `CardGradient` 样式、调用时尺寸和失败文件。[证据](evidence/issue-339-styled-components.json)
+
+仅更新台账的 `c4431f4` 在远端源码测试中触发了两条 Firefox iframe 回收断言，原生对照已回收，持有快照的对照未回收。继续跟踪同次失败进程里的原生持有链。[CI](https://github.com/bubkoo/html-to-image/actions/runs/51267755882/job/158364907363)
+
+当前有 69 个开放 Issue、4 个开放 PR 和 6 项专项验收待办。
 
 
 ## 2026-12-23 下载与布局就绪复验

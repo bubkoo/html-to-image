@@ -1,0 +1,89 @@
+{
+  "issue": 339,
+  "state": "open",
+  "source": "https://github.com/bubkoo/html-to-image/issues/339",
+  "authorScreenshotObservations": [
+    "The posted JSX attaches the ref to the native inner wrapper-card div under CardGradient.",
+    "The second screenshot is Windows Photos reporting an unsupported or corrupted PNG."
+  ],
+  "sourceScreenshotUrls": [
+    "https://user-images.githubusercontent.com/39693803/204438339-684851ca-b2c8-45c2-b36c-eb511e5c222d.png",
+    "https://user-images.githubusercontent.com/39693803/204438553-099c26a4-b113-400f-bb9d-1c4b7185e8b5.png"
+  ],
+  "packages": {
+    "react": {
+      "version": "18.2.0",
+      "integrity": "sha512-/3IjMdb2L9QbBdWiW5e3P2/npwMBaU9mHCSCUzNln0ZCYbcfTsGbTJrU/kGemdH2IWmB2ioZ+zkxtmq6g09fGQ=="
+    },
+    "react-dom": {
+      "version": "18.2.0",
+      "integrity": "sha512-6IMTriUmvsjHUjNtEDudZfuDQUoWXVxKHhlEGSk81n4YFS+r/Kl99wXiwlVXtPBtJenozv2P+hxDsw9eA7Xo6g=="
+    },
+    "react-is": {
+      "version": "18.2.0",
+      "integrity": "sha512-xWGDIW6x921xtzPkhiULtthJHoJvBbF3q26fzloPCK0hsvxtPVelvftw3zjbHWSkR2km9Z+4uxbDDK/6Zw9B8w=="
+    },
+    "styled-components": {
+      "version": "5.3.6",
+      "integrity": "sha512-hGTZquGAaTqhGWldX7hhfzjnIYBZ0IXQXkCYdvF1Sq3DsUaLx6+NTHC5Jj1ooM2F68sBiVz3lvhfwQs/S3l6qg=="
+    },
+    "html-to-image": {
+      "format": "UMD",
+      "1.10.8": {
+        "integrity": "sha512-t+JyFJwKDCp4ZwBp4iC/wqw0meQDDc77Qs8OFl5P7RGlIP3LQMvwpD7VXxqQfC7/TfC+GKYlFP6WDYfXTmXHfw==",
+        "scope": "Most recent npm release as of the issue report date"
+      },
+      "2.3.3": {
+        "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+        "integrity": "sha512-lTwzePx6/J7EKJpiWJzA2PFDt/qMr6qSczD1IYpzmJNcyNwWaaSy3fhxecXODAyl1GD/aal9Ar728MCCKLOpfQ=="
+      }
+    }
+  },
+  "browsers": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "scope": "Desktop browsers replay a real React component with the reported styled ancestor and a ref to its inner native div. The fixture controls the CSS, layout and download call.",
+  "capturedDimPixels": [
+    184,
+    104
+  ],
+  "counts": {
+    "cases": 30,
+    "byMode": {
+      "plain": 6,
+      "styled-cssom": 6,
+      "styled-text": 6,
+      "styled-hidden": 6,
+      "styled-revealed": 6
+    },
+    "validPngDownloads": 24,
+    "byteIdenticalEncoderToDownload": 24,
+    "styledOutputsPixelIdenticalToPlain": 18,
+    "legacyZeroByteDownloadsWithHiddenAncestor": 3,
+    "modernExplicitErrorsWithHiddenAncestor": 3,
+    "successfulCapturesAfterRevealingSameNode": 6
+  },
+  "nativeScreenshotChannelDifferencesPerEngineAndVersion": {
+    "1.10.8": {
+      "chromium": 4913,
+      "firefox": 4879,
+      "webkit": 5098
+    },
+    "2.3.3": {
+      "chromium": 0,
+      "firefox": 0,
+      "webkit": 2112
+    }
+  },
+  "observedWithHiddenAncestor": {
+    "clientDimensions": [
+      0,
+      0
+    ],
+    "legacyDataUrl": "data:,",
+    "modernError": "Cannot rasterize a zero-sized capture"
+  },
+  "resumeWhen": "Obtain the original CardGradient CSS, export call, ref element layout and dimensions at capture, the returned data URL media type and length, and the actual problematic downloaded PNG. Compare again with the original app and 2.3.3."
+}
