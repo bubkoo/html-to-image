@@ -98,14 +98,11 @@ function webKitBackgroundAttempts(root: HTMLElement) {
     })
     return attempts === 3
   }
-  if (inspectBackground(root)) return attempts
+  if (inspectBackground(root)) return 3
   const descendants = copyDOMCollection(
     readDOMMethod(root, 'querySelectorAll')('[style*="data:image/" i]'),
   )
-  for (const node of descendants) {
-    if (inspectBackground(node)) break
-  }
-  return attempts
+  return descendants.some(inspectBackground) ? 3 : attempts
 }
 
 export function getStabilizationAttempts(
