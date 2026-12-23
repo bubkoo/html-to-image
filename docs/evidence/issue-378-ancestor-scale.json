@@ -1,0 +1,341 @@
+{
+  "issue": 378,
+  "state": "open",
+  "source": "https://github.com/bubkoo/html-to-image/issues/378",
+  "originalFixture": "https://cdpn.io/creativeinteractivemedia/fullpage/BaORKBy",
+  "fixtureSha256": "463fb85ba50e1ff005a31eedd2b46dc1b9269e5f4bb321f84642337c1f8bf146",
+  "priorMatrix": "https://github.com/bubkoo/html-to-image/blob/3eb8b1ef6652c54a7d89d1772965bdfde8637ca0/docs/evidence/issue-378-crop-matrix.json",
+  "publishedPackage": {
+    "version": "2.3.3",
+    "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+    "format": "ESM",
+    "tarballSHA256": "ed5c572c990c4888566c52c37e3cd2d8ea581f17db9e4d724175a23448404277"
+  },
+  "viewportCSSPixels": [
+    640,
+    500
+  ],
+  "scope": "One original CodePen paragraph. The controlled variant adds body transform: scale(.9) with transform-origin: 0 0. Native reference is the live viewport capture cropped to [floor(left*DPR), floor(top*DPR), ceil(right*DPR), ceil(bottom*DPR)].",
+  "glyphCriterion": "XOR of the RGB<90 black-text presence mask from the prior matrix, composited onto white",
+  "strategies": {
+    "default": "toCanvas(captureNode) at device pixel ratio",
+    "borderBoxCrop": "requested outward physical crop with cloned original layout size and subpixel phase",
+    "cropAndRestoreScale": "same crop with the source ancestor's uniform scale reapplied on the clone root",
+    "viewportRegion": "renderer.capture(document.documentElement, viewport size and DPR).toCanvas({region: source getBoundingClientRect()})",
+    "viewportThenCrop": "same full viewport capture, then crop at integer physical bounds"
+  },
+  "cases": [
+    {
+      "browser": {
+        "engine": "firefox",
+        "version": "157.0",
+        "pixelRatio": 2
+      },
+      "ancestorScale": 0.9,
+      "sourceRectCSSPixels": [
+        8,
+        47.68333435058594,
+        561.5999755859375,
+        120.96665954589844
+      ],
+      "nativePhysicalCrop": [
+        16,
+        95,
+        1124,
+        243
+      ],
+      "fullRasterPixels": [
+        1280,
+        1000
+      ],
+      "strategies": {
+        "default": {
+          "outputPixels": [
+            1248,
+            268
+          ],
+          "glyphMaskDifferentPixels": 65198,
+          "differentRGBChannels": 329370
+        },
+        "borderBoxCrop": {
+          "outputPixels": [
+            1124,
+            243
+          ],
+          "glyphMaskDifferentPixels": 65652,
+          "differentRGBChannels": 331524
+        },
+        "cropAndRestoreScale": {
+          "outputPixels": [
+            1124,
+            243
+          ],
+          "glyphMaskDifferentPixels": 8494,
+          "differentRGBChannels": 65478
+        },
+        "viewportRegion": {
+          "outputPixels": [
+            1124,
+            243
+          ],
+          "glyphMaskDifferentPixels": 0,
+          "differentRGBChannels": 0
+        }
+      }
+    },
+    {
+      "browser": {
+        "engine": "firefox",
+        "version": "157.0",
+        "pixelRatio": 1.5
+      },
+      "ancestorScale": 0.9,
+      "sourceRectCSSPixels": [
+        8,
+        47.68333435058594,
+        561.5999755859375,
+        120.96665954589844
+      ],
+      "nativePhysicalCrop": [
+        12,
+        71,
+        843,
+        182
+      ],
+      "fullRasterPixels": [
+        960,
+        750
+      ],
+      "strategies": {
+        "default": {
+          "outputPixels": [
+            936,
+            201
+          ],
+          "glyphMaskDifferentPixels": 35729,
+          "differentRGBChannels": 204588
+        },
+        "borderBoxCrop": {
+          "outputPixels": [
+            843,
+            182
+          ],
+          "glyphMaskDifferentPixels": 35987,
+          "differentRGBChannels": 202710
+        },
+        "cropAndRestoreScale": {
+          "outputPixels": [
+            843,
+            182
+          ],
+          "glyphMaskDifferentPixels": 10016,
+          "differentRGBChannels": 83337
+        },
+        "viewportRegion": {
+          "outputPixels": [
+            843,
+            182
+          ],
+          "glyphMaskDifferentPixels": 0,
+          "differentRGBChannels": 0
+        }
+      }
+    },
+    {
+      "browser": {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "pixelRatio": 2
+      },
+      "ancestorScale": 0.9,
+      "sourceRectCSSPixels": [
+        8,
+        46.599998474121094,
+        561.5999755859375,
+        113.4000015258789
+      ],
+      "nativePhysicalCrop": [
+        16,
+        93,
+        1124,
+        227
+      ],
+      "fullRasterPixels": [
+        1280,
+        1000
+      ],
+      "strategies": {
+        "default": {
+          "outputPixels": [
+            1248,
+            252
+          ],
+          "glyphMaskDifferentPixels": 64760,
+          "differentRGBChannels": 328254
+        },
+        "borderBoxCrop": {
+          "outputPixels": [
+            1124,
+            227
+          ],
+          "glyphMaskDifferentPixels": 64760,
+          "differentRGBChannels": 328254
+        },
+        "cropAndRestoreScale": {
+          "outputPixels": [
+            1124,
+            227
+          ],
+          "glyphMaskDifferentPixels": 2736,
+          "differentRGBChannels": 27897
+        },
+        "viewportRegion": {
+          "outputPixels": [
+            1124,
+            227
+          ],
+          "glyphMaskDifferentPixels": 0,
+          "differentRGBChannels": 0
+        }
+      }
+    },
+    {
+      "browser": {
+        "engine": "webkit",
+        "version": "27.2",
+        "pixelRatio": 2
+      },
+      "ancestorScale": 0.9,
+      "sourceRectCSSPixels": [
+        8,
+        46.599998474121094,
+        561.5999755859375,
+        113.4000015258789
+      ],
+      "nativePhysicalCrop": [
+        16,
+        93,
+        1124,
+        227
+      ],
+      "fullRasterPixels": [
+        1280,
+        1000
+      ],
+      "strategies": {
+        "default": {
+          "outputPixels": [
+            1248,
+            252
+          ],
+          "glyphMaskDifferentPixels": 65792,
+          "differentRGBChannels": 326937
+        },
+        "borderBoxCrop": {
+          "outputPixels": [
+            1124,
+            227
+          ],
+          "glyphMaskDifferentPixels": 65408,
+          "differentRGBChannels": 327606
+        },
+        "cropAndRestoreScale": {
+          "outputPixels": [
+            1124,
+            227
+          ],
+          "glyphMaskDifferentPixels": 22585,
+          "differentRGBChannels": 189234
+        },
+        "viewportRegion": {
+          "outputPixels": [
+            1124,
+            227
+          ],
+          "glyphMaskDifferentPixels": 11696,
+          "differentRGBChannels": 154344
+        }
+      }
+    },
+    {
+      "browser": {
+        "engine": "firefox",
+        "version": "157.0",
+        "pixelRatio": 2
+      },
+      "ancestorScale": 1,
+      "sourceRectCSSPixels": [
+        8,
+        51.19999694824219,
+        624,
+        134.40000915527344
+      ],
+      "nativePhysicalCrop": [
+        16,
+        102,
+        1248,
+        270
+      ],
+      "fullRasterPixels": [
+        1280,
+        1000
+      ],
+      "strategies": {
+        "default": {
+          "outputPixels": [
+            1248,
+            268
+          ],
+          "glyphMaskDifferentPixels": 9598,
+          "differentRGBChannels": 76431
+        },
+        "borderBoxCrop": {
+          "outputPixels": [
+            1248,
+            270
+          ],
+          "glyphMaskDifferentPixels": 0,
+          "differentRGBChannels": 0
+        },
+        "cropAndRestoreScale": {
+          "outputPixels": [
+            1248,
+            270
+          ],
+          "glyphMaskDifferentPixels": 0,
+          "differentRGBChannels": 0
+        },
+        "viewportRegion": {
+          "outputPixels": [
+            1248,
+            270
+          ],
+          "glyphMaskDifferentPixels": 0,
+          "differentRGBChannels": 0
+        }
+      }
+    }
+  ],
+  "viewportRegions": {
+    "sameBytesAsManualCropForCases": 5,
+    "requiresFullRasterForCases": 5,
+    "pixelExactScaledCases": 3,
+    "scaledCases": 4
+  },
+  "observations": [
+    "Correct crop bounds alone matched the untransformed Firefox control and retained a large glyph-mask difference when the source ancestor was scaled.",
+    "Reapplying the scale to the cloned target alone reduced the differences in these scaled cases.",
+    "Keeping the full ancestor and viewport through the existing region API matched native RGB and glyph pixels in Firefox DPR 1.5 and 2 and Chromium DPR 2. WebKit DPR 2 retained 11,696 glyph mask pixels and 154,344 RGB channel differences."
+  ],
+  "resumeWhen": "Find a browser-paint equivalent for WebKit and validate additional transforms and DPRs before changing any default crop behavior. Viewport-region output for this fixture still needs the full viewport raster, so verify source area before treating it as a memory-saving path.",
+  "replay": {
+    "script": ".vitest/issue-378-ancestor-scale/probe.mjs",
+    "fixture": "Save originalFixture as codepen.html beside probe.mjs.",
+    "arguments": [
+      "unpacked package directory",
+      "browser",
+      "DPR",
+      "ancestor scale"
+    ]
+  }
+}

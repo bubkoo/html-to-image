@@ -1504,9 +1504,92 @@
       ],
       "nativeCollected": true,
       "capturedCollected": false,
+      "subsequentCheck": {
+        "gitHead": "3eb8b1ef6652c54a7d89d1772965bdfde8637ca0",
+        "workflow": "https://github.com/bubkoo/html-to-image/actions/runs/51276163070/job/158392436225",
+        "sourceTestFailure": "test/browser-unit/root-margin-lifetime.test.ts",
+        "nativeCollected": true,
+        "capturedCollected": false
+      },
       "resumeWhen": "Match a native owner chain to the retained wrapper in the Firefox content process of the same failure."
     },
+    "base64HighPixelRatioReplay": {
+      "issue": 414,
+      "state": "open",
+      "pngs": 18,
+      "samePixelsBase64AndSameOriginPairs": 9,
+      "ratioFiveOutputPixels": [
+        400,
+        280
+      ],
+      "longEdgeControl": {
+        "sourceCSSPixels": [
+          3400,
+          8
+        ],
+        "requestedPixels": [
+          17000,
+          40
+        ],
+        "outputPixels": [
+          16384,
+          38
+        ],
+        "pngs": 6,
+        "diagnostic": "canvas-auto-scaled"
+      },
+      "evidence": "docs/evidence/issue-414-base64-high-dpr.json",
+      "resumeWhen": "Obtain the original device and browser version, the decoded image and its natural dimensions, the image and container layout at capture, the requested and actual Canvas sizes, and the blank PNG or error. Retest the same decoded input at pixel ratios 1 and 5 in the original app."
+    },
+    "ancestorScaleViewportCropReplay": {
+      "issue": 378,
+      "state": "open",
+      "sameBytesAsManualCropForCases": 5,
+      "requiresFullRasterForCases": 5,
+      "pixelExactScaledCases": 3,
+      "scaledCases": 4,
+      "evidence": "docs/evidence/issue-378-ancestor-scale.json",
+      "resumeWhen": "Find a browser-paint equivalent for WebKit and validate additional transforms and DPRs before changing any default crop behavior. Viewport-region output for this fixture still needs the full viewport raster, so verify source area before treating it as a memory-saving path."
+    },
+    "jointConnectorFillReplay": {
+      "issue": 565,
+      "state": "open",
+      "publishedVersion": "2.3.3",
+      "jointJSVersion": "4.2.1",
+      "threeEnginePNGs": 12,
+      "chromiumCSSOnlyFillBlackPixelsBeforeAfter": [
+        2377,
+        0
+      ],
+      "chromiumCSSOnlyFillDifferingChannelsBeforeAfter": [
+        7623,
+        0
+      ],
+      "evidence": "docs/evidence/issue-565-jointjs.json",
+      "resumeWhen": "Obtain the original JointJS paper and link, computed connector fill, source attributes and styles, export options, browser and html-to-image version to replay the reported diagram."
+    },
     "originalReportFollowups": [
+      {
+        "issue": 463,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/463#issuecomment-7986835001",
+        "resumeWhen": "The reporter exports at the source aspect ratio in PDFTron with 2.3.3 and provides the measured source and output dimensions, relevant styles, and update timing relative to capture."
+      },
+      {
+        "issue": 569,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/569#issuecomment-7986836532",
+        "resumeWhen": "The reporter supplies the original Hydrogen page, Safari version, canvas context type and drawing buffer settings, and source canvas readback at export after retesting with 2.3.3."
+      },
+      {
+        "issue": 339,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/339#issuecomment-7986834376",
+        "resumeWhen": "The reporter retests with 2.3.3 and supplies CardGradient styles, the referenced DOM element size at capture, and the actual PNG that fails to open."
+      },
       {
         "issue": 311,
         "state": "open",

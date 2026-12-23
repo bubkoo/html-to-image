@@ -1,0 +1,486 @@
+{
+  "issue": 565,
+  "state": "open",
+  "source": "https://github.com/bubkoo/html-to-image/issues/565",
+  "reportAttachments": {
+    "sourceUrl": "https://github.com/user-attachments/assets/deb22bf1-9274-48ae-b845-ba52d7b1520b",
+    "source": {
+      "dimensions": [
+        1388,
+        1298
+      ],
+      "opaqueBlack": 0,
+      "transparent": 0,
+      "partlyTransparent": 0,
+      "longestOpaqueBlackRow": {
+        "length": 0,
+        "x": 0,
+        "y": 0
+      },
+      "samples": [
+        {
+          "x": 30,
+          "y": 30,
+          "rgba": [
+            18,
+            18,
+            18,
+            255
+          ]
+        }
+      ]
+    },
+    "problemUrl": "https://github.com/user-attachments/assets/ffbf7d4c-44a4-4ec1-9bb2-40cc87240626",
+    "problem": {
+      "dimensions": [
+        623,
+        750
+      ],
+      "opaqueBlack": 79999,
+      "transparent": 0,
+      "partlyTransparent": 0,
+      "longestOpaqueBlackRow": {
+        "length": 211,
+        "x": 301,
+        "y": 448
+      },
+      "samples": [
+        {
+          "x": 260,
+          "y": 191,
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 426,
+          "y": 430,
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 117,
+          "y": 380,
+          "rgba": [
+            18,
+            18,
+            18,
+            255
+          ]
+        },
+        {
+          "x": 590,
+          "y": 390,
+          "rgba": [
+            18,
+            18,
+            18,
+            255
+          ]
+        },
+        {
+          "x": 30,
+          "y": 30,
+          "rgba": [
+            18,
+            18,
+            18,
+            255
+          ]
+        }
+      ]
+    },
+    "observation": "The problem attachment shows filled black wedges bounded by connector segments and a diagonal. Both attachments are fully opaque, with different dimensions and layouts."
+  },
+  "packages": {
+    "jointjs": {
+      "name": "@joint/core",
+      "version": "4.2.1",
+      "registryIntegrity": "sha512-E8dt0a2hwA/GI9bQ3gsYGkIE2qrY/niqBafqUBnS41VTIS9sudsPhMI7gu7TaczuFp3bx2qywWPTieUzHQdTOA=="
+    },
+    "htmlToImage": {
+      "2.3.3": {
+        "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+        "umdSHA256": "4aac730a01ff081321d4fd0e4281a846db20376ce2f6cf2c8e9c33658732122b"
+      },
+      "1.11.13": {
+        "umdSHA256": "a90b42909d80964269ef6d5f3d1e4a5a7e2a4c263a5d2a76a9e7151901343262"
+      }
+    }
+  },
+  "outputPixels": [
+    320,
+    220
+  ],
+  "packageCaptures": {
+    "2.3.3": 12,
+    "1.11.13": 1
+  },
+  "cssOnlyConnectorFillNone": {
+    "legacyChromium": {
+      "engine": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "case": "css-only-fill-none",
+      "linkFillAttribute": null,
+      "sourceComputedFill": "none",
+      "capturedInlineFill": "",
+      "opaqueBlackPixels": 2377,
+      "fullyTransparentPixels": 0,
+      "sampleInsidePotentialWedge": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 7623,
+          "maxChannelDifference": 19
+        },
+        "dark": {
+          "differentChannels": 7623,
+          "maxChannelDifference": 19
+        }
+      },
+      "rgbaSHA256": "2910ab16437fb9a2b2539a34f50e0e36f96bc1b86bb3c55abae521aa292078c0"
+    },
+    "published2.3.3": [
+      {
+        "engine": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "case": "css-only-fill-none",
+        "linkFillAttribute": null,
+        "sourceComputedFill": "none",
+        "capturedInlineFill": "none",
+        "opaqueBlackPixels": 0,
+        "fullyTransparentPixels": 0,
+        "sampleInsidePotentialWedge": [
+          19,
+          19,
+          19,
+          255
+        ],
+        "nativeSameMatte": {
+          "light": {
+            "differentChannels": 0,
+            "maxChannelDifference": 0
+          },
+          "dark": {
+            "differentChannels": 0,
+            "maxChannelDifference": 0
+          }
+        },
+        "rgbaSHA256": "bab397d77aa63d7e4f40e0a05e5a2779dd0da3858cd056dd99e34ad684173061"
+      },
+      {
+        "engine": "firefox",
+        "browserVersion": "157.0",
+        "case": "css-only-fill-none",
+        "linkFillAttribute": null,
+        "sourceComputedFill": "none",
+        "capturedInlineFill": "none",
+        "opaqueBlackPixels": 0,
+        "fullyTransparentPixels": 0,
+        "sampleInsidePotentialWedge": [
+          19,
+          19,
+          19,
+          255
+        ],
+        "nativeSameMatte": {
+          "light": {
+            "differentChannels": 0,
+            "maxChannelDifference": 0
+          },
+          "dark": {
+            "differentChannels": 0,
+            "maxChannelDifference": 0
+          }
+        },
+        "rgbaSHA256": "bab397d77aa63d7e4f40e0a05e5a2779dd0da3858cd056dd99e34ad684173061"
+      },
+      {
+        "engine": "webkit",
+        "browserVersion": "27.2",
+        "case": "css-only-fill-none",
+        "linkFillAttribute": null,
+        "sourceComputedFill": "none",
+        "capturedInlineFill": "none",
+        "opaqueBlackPixels": 0,
+        "fullyTransparentPixels": 0,
+        "sampleInsidePotentialWedge": [
+          19,
+          19,
+          19,
+          255
+        ],
+        "nativeSameMatte": {
+          "light": {
+            "differentChannels": 34,
+            "maxChannelDifference": 4
+          },
+          "dark": {
+            "differentChannels": 34,
+            "maxChannelDifference": 4
+          }
+        },
+        "rgbaSHA256": "19dc3dec6715a50d7a705ef535dbcb2c0e0e3f952af21eb2451367cf57e82ac2"
+      }
+    ],
+    "legacySameDecodedRGBAAsIntentionalMissingFillControl": true
+  },
+  "other2.3.3Controls": [
+    {
+      "engine": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "case": "transparent",
+      "linkFillAttribute": "none",
+      "sourceComputedFill": "none",
+      "capturedInlineFill": "none",
+      "opaqueBlackPixels": 0,
+      "fullyTransparentPixels": 58040,
+      "sampleInsidePotentialWedge": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        },
+        "dark": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        }
+      },
+      "rgbaSHA256": "7c1237d9dcbaec7aa9051750fc3696d2ddab9c27f377a2e4f7ce905725150c3d"
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "case": "opaque",
+      "linkFillAttribute": "none",
+      "sourceComputedFill": "none",
+      "capturedInlineFill": "none",
+      "opaqueBlackPixels": 0,
+      "fullyTransparentPixels": 0,
+      "sampleInsidePotentialWedge": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        },
+        "dark": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        }
+      },
+      "rgbaSHA256": "bab397d77aa63d7e4f40e0a05e5a2779dd0da3858cd056dd99e34ad684173061"
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "case": "fill-missing",
+      "linkFillAttribute": null,
+      "sourceComputedFill": "rgb(0, 0, 0)",
+      "capturedInlineFill": "rgb(0, 0, 0)",
+      "opaqueBlackPixels": 2377,
+      "fullyTransparentPixels": 0,
+      "sampleInsidePotentialWedge": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        },
+        "dark": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        }
+      },
+      "rgbaSHA256": "2910ab16437fb9a2b2539a34f50e0e36f96bc1b86bb3c55abae521aa292078c0"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "157.0",
+      "case": "transparent",
+      "linkFillAttribute": "none",
+      "sourceComputedFill": "none",
+      "capturedInlineFill": "none",
+      "opaqueBlackPixels": 0,
+      "fullyTransparentPixels": 58040,
+      "sampleInsidePotentialWedge": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        },
+        "dark": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        }
+      },
+      "rgbaSHA256": "7c1237d9dcbaec7aa9051750fc3696d2ddab9c27f377a2e4f7ce905725150c3d"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "157.0",
+      "case": "opaque",
+      "linkFillAttribute": "none",
+      "sourceComputedFill": "none",
+      "capturedInlineFill": "none",
+      "opaqueBlackPixels": 0,
+      "fullyTransparentPixels": 0,
+      "sampleInsidePotentialWedge": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        },
+        "dark": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        }
+      },
+      "rgbaSHA256": "bab397d77aa63d7e4f40e0a05e5a2779dd0da3858cd056dd99e34ad684173061"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "157.0",
+      "case": "fill-missing",
+      "linkFillAttribute": null,
+      "sourceComputedFill": "rgb(0, 0, 0)",
+      "capturedInlineFill": "rgb(0, 0, 0)",
+      "opaqueBlackPixels": 2377,
+      "fullyTransparentPixels": 0,
+      "sampleInsidePotentialWedge": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        },
+        "dark": {
+          "differentChannels": 0,
+          "maxChannelDifference": 0
+        }
+      },
+      "rgbaSHA256": "2910ab16437fb9a2b2539a34f50e0e36f96bc1b86bb3c55abae521aa292078c0"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "27.2",
+      "case": "transparent",
+      "linkFillAttribute": "none",
+      "sourceComputedFill": "none",
+      "capturedInlineFill": "none",
+      "opaqueBlackPixels": 0,
+      "fullyTransparentPixels": 58042,
+      "sampleInsidePotentialWedge": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 42,
+          "maxChannelDifference": 4
+        },
+        "dark": {
+          "differentChannels": 42,
+          "maxChannelDifference": 5
+        }
+      },
+      "rgbaSHA256": "6b24d408f3def0c871c658b679e7469a8d84a47154272c0a9b726379960a3272"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "27.2",
+      "case": "opaque",
+      "linkFillAttribute": "none",
+      "sourceComputedFill": "none",
+      "capturedInlineFill": "none",
+      "opaqueBlackPixels": 0,
+      "fullyTransparentPixels": 0,
+      "sampleInsidePotentialWedge": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 34,
+          "maxChannelDifference": 4
+        },
+        "dark": {
+          "differentChannels": 34,
+          "maxChannelDifference": 4
+        }
+      },
+      "rgbaSHA256": "19dc3dec6715a50d7a705ef535dbcb2c0e0e3f952af21eb2451367cf57e82ac2"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "27.2",
+      "case": "fill-missing",
+      "linkFillAttribute": null,
+      "sourceComputedFill": "rgb(0, 0, 0)",
+      "capturedInlineFill": "rgb(0, 0, 0)",
+      "opaqueBlackPixels": 2365,
+      "fullyTransparentPixels": 0,
+      "sampleInsidePotentialWedge": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "nativeSameMatte": {
+        "light": {
+          "differentChannels": 308,
+          "maxChannelDifference": 4
+        },
+        "dark": {
+          "differentChannels": 308,
+          "maxChannelDifference": 4
+        }
+      },
+      "rgbaSHA256": "293a4d344dcbb1b216e9904c5889f130510bd702cbb6e146ab8a9d5131bafe43"
+    }
+  ],
+  "interpretation": "A reduced JointJS link with an open, bent SVG path reproduces the same class of black wedge when its CSS-only fill:none is lost by the legacy SVG descendant clone. In the published 2.3.3 the CSS-only fill is frozen into the link path, and the transparent controls contain clear pixels without opaque black. Deliberately removing fill:none yields black wedges in both the native rendering and the exported image.",
+  "resumeWhen": "Get the original JointJS diagram or reduced DOM, affected connector path and its computed fill and CSS at capture, exact library versions and export call, plus the original returned PNG. Compare the same diagram using npm 2.3.3 before deciding whether this mechanism explains the report."
+}

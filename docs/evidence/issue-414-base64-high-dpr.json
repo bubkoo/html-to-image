@@ -1,0 +1,72 @@
+{
+  "issue": 414,
+  "state": "open",
+  "source": "https://github.com/bubkoo/html-to-image/issues/414",
+  "publishedPackage": {
+    "version": "2.3.3",
+    "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+    "format": "UMD",
+    "bundleSHA256": "4aac730a01ff081321d4fd0e4281a846db20376ce2f6cf2c8e9c33658732122b"
+  },
+  "browsers": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "fixturePNG": {
+    "width": 80,
+    "height": 56,
+    "sha256": "9259384c33f98b8213e93eef565f8fde687f563355921b07362a3ad333f21cbf"
+  },
+  "options": {
+    "quality": 1,
+    "cacheBust": true,
+    "pixelRatios": [
+      1,
+      5
+    ],
+    "readiness": "Source img.decode() completed before capture in every case."
+  },
+  "captures": 18,
+  "crossSourcePixelIdenticalPairs": 9,
+  "correctImageColorProbesPerOutput": 4,
+  "normalLayout": {
+    "sourceCSSPixels": [
+      80,
+      56
+    ],
+    "ratio1OutputPixels": [
+      80,
+      56
+    ],
+    "ratio5OutputPixels": [
+      400,
+      280
+    ],
+    "pngs": 12,
+    "diagnostics": []
+  },
+  "longEdgeControl": {
+    "sourceCSSPixels": [
+      3400,
+      8
+    ],
+    "requestedPixels": [
+      17000,
+      40
+    ],
+    "outputPixels": [
+      16384,
+      38
+    ],
+    "pngs": 6,
+    "diagnostic": "canvas-auto-scaled"
+  },
+  "networkPerCapture": {
+    "base64SourceRequests": 0,
+    "sameOriginPageRequests": 1,
+    "sameOriginCaptureRequestsWithCacheBust": 1
+  },
+  "scope": "Controlled desktop Chromium, Firefox and Playwright WebKit. A narrow long-edge control tests the library size diagnostic with conservative Canvas area. Original mobile browser, asset and layout require a device retest.",
+  "resumeWhen": "Obtain the original device and browser version, the decoded image and its natural dimensions, the image and container layout at capture, the requested and actual Canvas sizes, and the blank PNG or error. Retest the same decoded input at pixel ratios 1 and 5 in the original app."
+}

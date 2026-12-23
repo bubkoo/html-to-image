@@ -10,6 +10,9 @@
 - #311 已回帖提供零尺寸容器的对照。请作者在原 Obsidian 应用用 2.3.3，把图表容器挂载到可排版的节点下再导出，确认容器尺寸、PNG 和字体诊断。[回帖](https://github.com/bubkoo/html-to-image/issues/311#issuecomment-7983628368)
 - #348 已回帖提供 PNG 生成和下载字节的对照。请作者在原 Safari 场景用 2.3.3，等待图片 `decode()` 后再生成并下载，补原图与导出的 PNG。[回帖](https://github.com/bubkoo/html-to-image/issues/348#issuecomment-7983628876)
 - #556 已回帖提供叠图与字体请求的对照。请作者在原 iPhone 用 2.3.3，补两层图片的 `currentSrc`、解码状态、实际响应及分享前的 PNG。[回帖](https://github.com/bubkoo/html-to-image/issues/556#issuecomment-7983629380)
+- #463 已回帖请作者用 2.3.3 按原宽高比导出，补 PDFTron 场景的源尺寸、输出尺寸、嵌套样式和提交更新的时机。[回帖](https://github.com/bubkoo/html-to-image/issues/463#issuecomment-7986835001)
+- #569 已回帖请作者用 2.3.3 复验原 Hydrogen 页面，补 Safari 版本、Canvas 类型和缓冲设置，以及导出时的源 Canvas 读回。[回帖](https://github.com/bubkoo/html-to-image/issues/569#issuecomment-7986836532)
+- #339 已回帖请作者用 2.3.3 复测，补 `CardGradient` 样式、导出时引用的节点尺寸和打不开的 PNG。[回帖](https://github.com/bubkoo/html-to-image/issues/339#issuecomment-7986834376)
 
 #687 作者已补两台设备的复测。2.2.5 与 2.0.0 在两台设备上的输出逐像素一致。Pixel 6 原应用的 2.2.5 中位耗时为 957 ms，使用 MIME 修补的 1.11.13 为 370 ms。iPhone 11 静态副本分别为 634 ms 与 209 ms。Pixel 的独立阶段采样显示，2.2.5 的克隆为 680 ms，序列化已从 441 ms 降到 76 ms。作者扩大样式合组的实验进一步缩小了 SVG，耗时变化有限。剩余优化优先验证克隆阶段。[作者复测](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7953886250)
 
@@ -20,6 +23,17 @@
 - #294 用 2.3.3 正式 ESM／UMD 在三引擎完成 84 次捕获，60 张 PNG 与页面逐通道一致。受控服务在 `cacheBust` 改写查询后返回 403，跨域缺少允许头则以 200 返回图片但导出请求无法读取。这两类失败各有 6 次省略 CSS 背景、6 次拒绝 HTML 图片导出。关闭 `cacheBust` 并设 `fetchRequestInit: { cache: 'no-cache' }` 保留查询和画面。原 iStock 地址仍返回 400，待原响应、CSS、导出选项和失败请求记录。[复验矩阵](evidence/issue-294-background-blob.json)
 
 回读仍有 69 个开放 Issue、4 个开放 PR 和 6 项专项验收待办。#536、#374、#555、#524、#571 继续等待原作者资料。
+
+
+## 2026-12-23 Base64、连接器与文字裁切复验
+
+- #414 用正式 2.3.3 在三引擎得到 18 张 PNG，Base64 与同源图片地址的 9 对输出逐像素一致。80×56 源布局在 `pixelRatio: 5` 输出 400×280。6 组窄幅长边对照从请求的 17,000×40 缩到 16,384×38，保留图像并报告 `canvas-auto-scaled`。原手机场景仍需设备与浏览器版本、解码的源图、布局和失败 PNG。[证据](evidence/issue-414-base64-high-dpr.json)
+- #565 原帖问题 PNG 的黑楔为不透明纯黑。真实 JointJS 4.2.1 的开放折线移除填充声明时，原生画面及导出都会出现黑楔。Chromium 的 CSS-only `fill: none` 对照中，1.11.13 的冻结 SVG 丢失填充样式，导出含 2,377 个黑像素，与原生相差 7,623 个通道。2.3.3 保留该样式，两项归零。原图仍需连接器路径、属性和实际 CSS 才能确认为同一原因。[证据](evidence/issue-565-jointjs.json)
+- #378 复用原 BaORKBy 段落，在祖先 `scale(.9)` 时用 `capture(document.documentElement)` 保留原布局，再用区域导出裁切。Firefox DPR 1.5、2 和 Chromium DPR 2 均与原生逐像素一致。WebKit DPR 2 仍差 11,696 个字形像素。五组区域 PNG 都与整视口导出后手工裁切逐字节一致，且均需要整视口栅格。继续调整默认行为前，需隔离 WebKit 的文字取样并验收其他变换。[证据](evidence/issue-378-ancestor-scale.json)
+
+上一份台账 `3eb8b1e` 的远端源码测试再次报 Firefox 根外边距 iframe 回收断言，原生对照已回收，捕获组未回收。[CI](https://github.com/bubkoo/html-to-image/actions/runs/51276163070/job/158392436225)
+
+当前有 69 个开放 Issue、4 个开放 PR 和 6 项专项验收待办。
 
 
 ## 2026-12-23 画布与嵌套布局复验
