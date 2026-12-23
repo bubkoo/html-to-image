@@ -1,6 +1,11 @@
 import type { Options } from './types.js'
 import { getTask } from './task.js'
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  copyDOMCollection,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { uuid, getStyleProperties } from './util.js'
 
@@ -117,4 +122,46 @@ export function clonePseudoElements<T extends HTMLElement>(
 ) {
   clonePseudoElement(nativeNode, clonedNode, ':before', selected, options)
   clonePseudoElement(nativeNode, clonedNode, ':after', selected, options)
+}
+
+/** Share unchanged generated rules when the copy has no author stylesheet. */
+export function sharePseudoStyles(root: Element) {
+  const styles = copyDOMCollection(
+    readDOMMethod(root, 'querySelectorAll')('style,link'),
+  )
+  if (
+    styles.length < 2 ||
+    styles.some((style) => !isUnchangedPseudoStyle(style))
+  )
+    return
+
+  const groups = new Map<string, { selector: string; style: Element }[]>()
+  styles.forEach((style) => {
+    const text = readDOMProperty(style, 'textContent')!
+    const brace = text.indexOf('{')
+    const declarations = text.slice(brace)
+    const member = { selector: text.slice(0, brace), style }
+    const group = groups.get(declarations)
+    if (group) group.push(member)
+    else groups.set(declarations, [member])
+  })
+
+  groups.forEach((group, declarations) => {
+    // Share only self-contained declaration blocks.
+    if (
+      group.length < 2 ||
+      /[{}@\\]|(?:url|src|image(?:-set)?|var|attr|env)\s*\(/i.test(
+        declarations.slice(1, -1),
+      )
+    )
+      return
+
+    const selectors = group.map(({ selector }) => selector).join(',')
+    group.forEach(({ style }, index) => {
+      // Keep each helper in place so the clone's child structure is stable.
+      const text = index === 0 ? selectors + declarations : '/**/'
+      writeDOMProperty(style, 'textContent', text)
+      generatedPseudoStyles.set(style, text)
+    })
+  })
 }

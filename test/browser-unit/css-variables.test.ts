@@ -185,3 +185,107 @@ test('direct child cloning compares inherited and overridden variables', async (
     parent.remove()
   }
 })
+
+test('matching pseudo rules share declarations without changing variable paint', async () => {
+  const stylesheet = document.createElement('style')
+  stylesheet.textContent = `
+    .capture-variable-pseudo::before {
+      content: ''; display: block; width: 20px; height: 20px;
+      background: var(--pseudo-paint, rgb(0,0,255));
+    }
+    .capture-variable-pseudo-local::before {
+      --pseudo-paint: var(--pseudo-missing, rgb(255,0,0));
+    }
+  `
+  document.head.append(stylesheet)
+  const root = document.createElement('div')
+  root.style.cssText = 'display:flex;width:120px;height:20px;--pseudo-probe:4px'
+  root.innerHTML = `
+    <div class="capture-variable-pseudo" style="--pseudo-paint:rgb(0,128,0)"></div>
+    <div class="capture-variable-pseudo capture-variable-pseudo-local" style="--pseudo-paint:rgb(0,128,0)"></div>
+    <div class="capture-variable-pseudo"></div>
+  `.repeat(2)
+  document.body.append(root)
+
+  try {
+    const options = { skipFonts: true, pixelRatio: 1 }
+    async function pseudoRules(selection = {}) {
+      const output = await fetch(
+        await toSvg(root, { ...options, ...selection }),
+      ).then((response) => response.text())
+      const svg = new DOMParser().parseFromString(output, 'image/svg+xml')
+      expect(svg.querySelector('parsererror')).toBeNull()
+      return Array.from(
+        svg.querySelectorAll('.capture-variable-pseudo > style'),
+      ).map((rule) => rule.textContent!)
+    }
+    const rules = await pseudoRules()
+    expect(rules).toHaveLength(6)
+    const [inherited, local] = rules
+    expect(rules.filter((rule) => /::before\{/.test(rule))).toHaveLength(3)
+    if (
+      Array.from(getComputedStyle(root.children[1], '::before')).includes(
+        '--pseudo-paint',
+      )
+    ) {
+      expect(inherited).toMatch(/--pseudo-paint:\s*rgb\(0,\s*128,\s*0\)/)
+      expect(local).toMatch(/--pseudo-paint:\s*rgb\(255,\s*0,\s*0\)/)
+    }
+
+    const image = await toImageData(root, options)
+    ;[0, 60].forEach((offset) => {
+      expect(pixel(image, offset + 10, 10)).toEqual([0, 128, 0, 255])
+      expect(pixel(image, offset + 30, 10)).toEqual([255, 0, 0, 255])
+      expect(pixel(image, offset + 50, 10)).toEqual([0, 0, 255, 255])
+    })
+
+    const properties = ['content', '--pseudo-probe', '--pseudo-paint']
+    const [selected] = await pseudoRules({ includeStyleProperties: properties })
+    expect(selected).toContain('--pseudo-probe: 4px')
+    expect(selected).toMatch(/--pseudo-paint:\s*rgb\(0,\s*128,\s*0\)/)
+    const [, selectedLocal] = await pseudoRules({
+      stylePropertiesForNode: (node: Element) =>
+        node === root.children[1] ? properties : undefined,
+    })
+    expect(selectedLocal).toContain('--pseudo-probe: 4px')
+    expect(selectedLocal).toMatch(/--pseudo-paint:\s*rgb\(255,\s*0,\s*0\)/)
+  } finally {
+    root.remove()
+    stylesheet.remove()
+  }
+})
+
+test('a retained stylesheet can use a non-inheriting pseudo variable', async () => {
+  const setup = document.createElement('style')
+  setup.textContent = `
+    .capture-registered-pseudo::before {
+      --capture-non-inherited-paint: rgb(255,0,0);
+      content: ''; display: block; width: 20px; height: 20px;
+    }
+  `
+  document.head.append(setup)
+  const root = document.createElement('div')
+  root.style.cssText = 'width:20px;height:20px'
+  root.innerHTML = `
+    <style>
+      @property --capture-non-inherited-paint {
+        syntax: "<color>";
+        inherits: false;
+        initial-value: rgb(0,128,0);
+      }
+      .capture-registered-pseudo::before {
+        background: var(--capture-non-inherited-paint) !important;
+      }
+    </style>
+    <div class="capture-registered-pseudo" style="--capture-non-inherited-paint:rgb(255,0,0)"></div>
+  `
+  document.body.append(root)
+
+  try {
+    const image = await toImageData(root, { skipFonts: true, pixelRatio: 1 })
+    expect(pixel(image, 10, 10)).toEqual([255, 0, 0, 255])
+  } finally {
+    root.remove()
+    setup.remove()
+  }
+})

@@ -2,6 +2,7 @@ import { readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type { Capture, CaptureNode, Options } from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
+import { sharePseudoStyles } from './clone-pseudos.js'
 import { applyStyle } from './apply-style.js'
 import {
   prepareDocumentViewport,
@@ -308,6 +309,13 @@ export async function createCapture(
         rasterRoot,
         options.stabilizationAttempts,
       )
+      if (
+        canRearrangeSnapshot &&
+        !clonedStyles &&
+        !options.includeStyleProperties &&
+        !options.stylePropertiesForNode
+      )
+        sharePseudoStyles(rasterRoot)
       const svg = await nodeToDataURL(
         rasterRoot,
         width,
