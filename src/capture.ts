@@ -1,3 +1,4 @@
+import { getRasterStabilizationPlan } from './raster-stabilization.js'
 import { readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type { Capture, CaptureNode, Options } from './types.js'
@@ -16,10 +17,7 @@ import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import type { CaptureTask } from './task.js'
 import { createCaptureOutput } from './capture-output.js'
-import {
-  getStabilizationAttempts,
-  type CaptureSnapshot,
-} from './capture-raster.js'
+import { type CaptureSnapshot } from './capture-raster.js'
 import { mayHaveOpaqueBackground } from './opaque-snapshot.js'
 import { solidBandRegions } from './solid-band-region.js'
 import { readChromiumThumb } from './chromium-scrollbar-thumb.js'
@@ -305,7 +303,7 @@ export async function createCapture(
               Math.trunc(canvasHeight * pixelRatio),
             )
           : undefined
-      const stabilizationAttempts = getStabilizationAttempts(
+      const stabilizationPlan = getRasterStabilizationPlan(
         rasterRoot,
         options.stabilizationAttempts,
       )
@@ -339,7 +337,7 @@ export async function createCapture(
         canvasHeight,
         pixelRatio,
         nativeRatio,
-        stabilizationAttempts,
+        stabilizationPlan,
         embeddedImagePhase,
         svgShapeReadback,
         fractionalFixed: task.fractionalFixed.size

@@ -13,6 +13,7 @@ import {
   hasSolidPolygonClip,
   safeDensityRules,
   denseAutoImage,
+  staticBitmapSize,
 } from './snapshot-density.js'
 import {
   hasLocalTransform,
@@ -72,6 +73,7 @@ function coversViewport(
   width: number,
   height: number,
   onlyFixedImage = false,
+  allowBitmapBackground = false,
 ) {
   const style = root.style
   const value = (name: string) => style.getPropertyValue(name)
@@ -93,7 +95,7 @@ function coversViewport(
     !initial(value('position-visibility'), 'anchors-visible') ||
     !initial(value('background-clip'), 'border-box') ||
     !initial(value('-webkit-background-clip'), 'border-box') ||
-    !initial(value('background-image'), 'none') ||
+    (!allowBitmapBackground && !initial(value('background-image'), 'none')) ||
     !initial(value('animation-name'), 'none')
   )
     return false
@@ -309,6 +311,90 @@ function viewportContents(svg: Element, width: number, height: number) {
   return { foreign, root }
 }
 
+// Fast path for an isolated, unscaled opaque bitmap covering the whole
+// capture. A bitmap decoded directly by Canvas avoids nested CSS decoding.
+// Not a general CSS background renderer: any other geometry or content keeps
+// the normal frozen SVG path. Opacity and natural size are checked at draw time.
+export function plainBitmapBackground(
+  source: string,
+  width: number,
+  height: number,
+) {
+  if (
+    source.length > 1_000_000 ||
+    ![width, height].every(Number.isSafeInteger) ||
+    width <= 0 ||
+    height <= 0 ||
+    width * height > 1024 * 1024
+  )
+    return undefined
+  try {
+    const svg = parseSnapshot(source)
+    if (!svg || svg.childNodes.length !== 1 || svg.querySelector('style, link'))
+      return undefined
+    const contents = viewportContents(svg, width, height)
+    if (!contents || contents.foreign.childNodes.length !== 1) return undefined
+    const { root } = contents
+    if (root.childNodes.length > 1) return undefined
+    const child = root.firstElementChild as HTMLElement | null
+    if (
+      (root.childNodes.length && !child) ||
+      (child && child.childNodes.length)
+    )
+      return undefined
+    const image = child || root
+    const nodes = child ? [root, child] : [root]
+    for (let i = 0; i < nodes.length; i += 1) {
+      const node = nodes[i]
+      const style = node.style
+      const value = (name: string) => style.getPropertyValue(name)
+      if (
+        node.namespaceURI !== htmlNS ||
+        node.localName !== 'div' ||
+        !onlyAttributes(node, ['style', 'id', 'class']) ||
+        !coversViewport(node, width, height, true, node === image) ||
+        value('position') !== 'static' ||
+        value('display') !== 'block' ||
+        value('overflow-x') !== 'visible' ||
+        value('overflow-y') !== 'visible' ||
+        !initial(value('image-orientation'), 'from-image') ||
+        !initial(value('image-rendering'), 'auto') ||
+        !initial(value('background-blend-mode'), 'normal') ||
+        !initial(value('box-shadow'), 'none') ||
+        !initial(value('outline-style'), 'none') ||
+        !initial(value('border-image-source'), 'none') ||
+        !initial(value('content-visibility'), 'visible') ||
+        !['top', 'right', 'bottom', 'left'].every((side) =>
+          zero(value('padding-' + side)),
+        )
+      )
+        return undefined
+    }
+    const style = image.style
+    const value = (name: string) => style.getPropertyValue(name)
+    if (
+      !['auto', 'auto auto'].includes(value('background-size')) ||
+      !['0% 0%', '0px 0px', '0 0'].includes(value('background-position')) ||
+      !['repeat', 'no-repeat'].includes(value('background-repeat')) ||
+      value('background-attachment') !== 'scroll' ||
+      value('background-origin') !== 'padding-box'
+    )
+      return undefined
+    const url =
+      /^url\(["']?(data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)["']?\)$/.exec(
+        value('background-image'),
+      )?.[1]
+    if (!url) return undefined
+    const size = staticBitmapSize(url)
+    return size && size.width >= width && size.height >= height
+      ? { url, ...size }
+      : undefined
+  } catch {
+    // An unsupported snapshot is still rendered using the original SVG.
+    return undefined
+  }
+}
+
 function reframeUpsampledContain(
   svg: Element,
   contents: NonNullable<ReturnType<typeof viewportContents>>,
@@ -330,7 +416,10 @@ function reframeUpsampledContain(
         opaqueColor(style.backgroundColor) &&
         initial(style.backgroundImage, 'none') &&
         initial(style.backgroundClip, 'border-box') &&
-        initial(style.getPropertyValue('-webkit-background-clip'), 'border-box') &&
+        initial(
+          style.getPropertyValue('-webkit-background-clip'),
+          'border-box',
+        ) &&
         initial(style.outlineStyle, 'none'),
     )
   )
@@ -673,7 +762,8 @@ function foldFractionalFixed(
   )
   if (!fixed.length || fixed.length !== fractional.size) return false
   const children = Array.from(contents.root.children)
-  const changes: { style: CSSStyleDeclaration; left: string; top: string }[] = []
+  const changes: { style: CSSStyleDeclaration; left: string; top: string }[] =
+    []
   let changed = false
   for (let index = 0; index < fixed.length; index += 1) {
     const node = fixed[index]
@@ -684,9 +774,7 @@ function foldFractionalFixed(
     if (style.position !== 'fixed') return false
     const matrix = style.transform
     if (matrix === 'none') continue
-    const match = /^matrix\(1, 0, 0, 1, ([^,]+), ([^)]+)\)$/.exec(
-      matrix,
-    )
+    const match = /^matrix\(1, 0, 0, 1, ([^,]+), ([^)]+)\)$/.exec(matrix)
     if (
       !match ||
       Number(match[1]) !== transform.x ||

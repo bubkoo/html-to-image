@@ -1,17 +1,17 @@
-import {
-  copyDOMCollection,
-  readDOMMethod,
-  readDOMProperty,
-  writeDOMProperty,
-} from './dom.js'
+import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import { readDocumentMethod } from './document.js'
 import type { CaptureRegion, Options } from './types.js'
 import type { CaptureTask } from './task.js'
-import { prepareRasterSnapshot } from './opaque-snapshot.js'
+import {
+  plainBitmapBackground,
+  prepareRasterSnapshot,
+} from './opaque-snapshot.js'
 import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
 import type { SolidBand } from './solid-band-region.js'
-import { staticBitmapSize } from './snapshot-density.js'
-import { rewriteSVGStyleURLs } from './svg-style-imports.js'
+import {
+  yieldAfterRasterPaint,
+  type RasterStabilizationPlan,
+} from './raster-stabilization.js'
 import {
   rasterWithChromiumThumb,
   type readChromiumThumb,
@@ -21,7 +21,6 @@ import type { FirefoxVideoFrame } from './firefox-video-raster.js'
 import type { VideoRaster } from './webkit-video-raster.js'
 import {
   useWebKitGrid,
-  supportedSafari272,
   type EmbeddedImagePhase,
 } from './webkit-fractional-grid.js'
 import {
@@ -63,7 +62,7 @@ export interface CaptureSnapshot {
   readonly canvasHeight: number
   readonly pixelRatio: number
   readonly nativeRatio: number
-  readonly stabilizationAttempts: number
+  readonly stabilizationPlan: RasterStabilizationPlan
   readonly embeddedImagePhase?: EmbeddedImagePhase
   readonly svgShapeReadback?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
@@ -75,68 +74,6 @@ export interface CaptureSnapshot {
     import('./root-fixed-origin.js').FractionalFixedTransform
   >
   readonly chromiumThumb?: ReturnType<typeof readChromiumThumb>
-}
-
-function webKitBackgroundAttempts(root: HTMLElement) {
-  const seen = new Set<string>()
-  let attempts = 1
-  const inspectBackground = (node: Element) => {
-    const style = readDOMProperty(node as HTMLElement, 'style')
-    const background = readDOMProperty(style, 'backgroundImage')
-    if (!/data:image\/(?:jpeg|png);base64,/i.test(background)) return false
-    rewriteSVGStyleURLs(background, (url) => {
-      if (attempts === 3 || seen.has(url)) return undefined
-      seen.add(url)
-      const source = url.replace(/^data:image\/(?:jpeg|png);base64,/i, (prefix) =>
-        prefix.toLowerCase(),
-      )
-      const size = staticBitmapSize(source)
-      // WebKit uses asynchronous decoding above 500 KiB of decoded RGBA.
-      if (size && size.width * size.height * 4 > 500 * 1024)
-        attempts = Math.max(attempts, source.startsWith('data:image/png;') ? 3 : 2)
-      return undefined
-    })
-    return attempts === 3
-  }
-  if (inspectBackground(root)) return 3
-  const descendants = copyDOMCollection(
-    readDOMMethod(root, 'querySelectorAll')('[style*="data:image/" i]'),
-  )
-  return descendants.some(inspectBackground) ? 3 : attempts
-}
-
-export function getStabilizationAttempts(
-  root: HTMLElement,
-  explicitAttempts?: number,
-) {
-  if (explicitAttempts != null) return explicitAttempts
-  if (!/\bFirefox\/117\./.test(navigator.userAgent)) {
-    // The first paint starts decoding large CSS bitmaps inside the SVG.
-    // A fresh raster of the frozen source avoids the incomplete initial image.
-    return supportedSafari272() &&
-      navigator.platform.startsWith('Mac') &&
-      !CSS.supports('-webkit-touch-callout', 'none')
-      ? webKitBackgroundAttempts(root)
-      : 1
-  }
-
-  // Firefox 117 can finish decoding the outer SVG before its nested SVG
-  // background paints. A second decode of the same capture restores it.
-  const usesSVGBackground = (element: Element) =>
-    /url\(\s*['"]?data:image\/svg\+xml[;,]/i.test(
-      readDOMProperty(
-        readDOMProperty(element as HTMLElement, 'style'),
-        'backgroundImage',
-      ),
-    )
-  const candidates = readDOMMethod(
-    root,
-    'querySelectorAll',
-  )('[style*="data:image/svg+xml" i]')
-  return usesSVGBackground(root) ||
-    copyDOMCollection(candidates).some(usesSVGBackground)
-    ? 2
-    : 1
 }
 
 function regionPixels(
@@ -201,13 +138,14 @@ export function createCaptureRaster(
     canvasHeight,
     pixelRatio,
     nativeRatio,
-    stabilizationAttempts: attempts,
+    stabilizationPlan,
     embeddedImagePhase,
     svgShapeReadback,
     legacyVideoViewport,
     insetScrollbarShadow,
     chromiumThumb,
   } = snapshot
+  const { attempts, kind } = stabilizationPlan
   let solidBands = snapshot.solidBands
   const regionRequiresFullRaster = !solidBands
   let videoRaster = snapshot.videoRaster
@@ -260,6 +198,74 @@ export function createCaptureRaster(
             }),
           )
           task.check()
+        }
+        if (
+          kind === 'webkit-bitmap-background' &&
+          !autoScaled &&
+          pixelRatio === 1 &&
+          nativeRatio === 1 &&
+          width === canvasWidth &&
+          height === canvasHeight &&
+          !options.backgroundColor &&
+          !embeddedImagePhase &&
+          !svgShapeReadback &&
+          !legacyVideoViewport &&
+          !insetScrollbarShadow &&
+          !chromiumThumb &&
+          !videoRaster &&
+          !firefoxVideoFrame &&
+          !fractionalFixed
+        ) {
+          const bitmap = plainBitmapBackground(source, width, height)
+          if (bitmap) {
+            try {
+              const image = await createImage(bitmap.url, options)
+              task.check()
+              if (
+                readDOMProperty(image, 'naturalWidth') === bitmap.width &&
+                readDOMProperty(image, 'naturalHeight') === bitmap.height
+              ) {
+                const direct = readDocumentMethod(
+                  document,
+                  'createElement',
+                )('canvas')
+                writeDOMProperty(direct, 'width', outputWidth)
+                writeDOMProperty(direct, 'height', outputHeight)
+                const ctx = getContext(direct)
+                ctx.drawImage(image, 0, 0)
+                const { data } = ctx.getImageData(
+                  0,
+                  0,
+                  outputWidth,
+                  outputHeight,
+                )
+                // A transparent pixel may expose a CSS layer beneath the bitmap.
+                // Never discard those layers unless the direct result proves
+                // complete coverage of the output.
+                let opaque = true
+                for (let i = 3; i < data.length; i += 4) {
+                  if (data[i] !== 255) {
+                    opaque = false
+                    break
+                  }
+                }
+                if (opaque) {
+                  const style = readDOMProperty(direct, 'style')
+                  writeDOMProperty(style, 'width', `${canvasWidth}px`)
+                  writeDOMProperty(style, 'height', `${canvasHeight}px`)
+                  return {
+                    canvas: direct,
+                    requestedWidth: inputWidth,
+                    requestedHeight: inputHeight,
+                  }
+                }
+              }
+            } catch {
+              // A direct-decode failure is not a new export failure. Respect
+              // cancellation, then fall back to the unchanged frozen SVG.
+              task.check()
+            }
+          }
         }
         let videoViewport: CaptureSnapshot['legacyVideoViewport']
         if (legacyVideoViewport) {
@@ -422,6 +428,10 @@ export function createCaptureRaster(
             attempt + 1 >= attempts
           ) {
             replaceOpaquePictureLayer(ctx, image, prepared.pictureLayer)
+          }
+          if (kind === 'webkit-bitmap-background' && attempt + 1 < attempts) {
+            // eslint-disable-next-line no-await-in-loop
+            await yieldAfterRasterPaint(task)
           }
         }
         return {

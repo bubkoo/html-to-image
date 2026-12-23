@@ -1857,6 +1857,140 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results.every(Boolean)).toBe(true)
   })
 
+  test(`built ${format} directly decodes a proven opaque bitmap background`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== 'webkit',
+      'The private raster proof targets desktop WebKit',
+    )
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.exposeFunction(
+      'readBitmapBackgroundNative',
+      async (id: string) =>
+        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
+          'base64',
+        ),
+    )
+    const results = await page.evaluate(async (build) => {
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        readBitmapBackgroundNative: (id: string) => Promise<string>
+      }
+      const endpoint = '/es/index.js'
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      Object.defineProperty(navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15',
+      })
+      Object.defineProperty(navigator, 'platform', {
+        configurable: true,
+        value: 'MacIntel',
+      })
+      Object.defineProperty(navigator, 'vendor', {
+        configurable: true,
+        value: 'Apple Computer, Inc.',
+      })
+      const cases = [
+        ['image/jpeg', 640, 201],
+        ['image/png', 1930, 610],
+      ] as const
+      // A live screenshot must not race fixture insertion/removal in the same page.
+      const results: Array<{
+        type: string
+        mismatch: number
+        nativeHasColor: boolean
+        width: number
+        height: number
+        frozen: boolean
+        sourceUnchanged: boolean
+      }> = []
+      await cases.reduce(async (previous, [type, width, height], index) => {
+        await previous
+        const bitmap = document.createElement('canvas')
+        bitmap.width = width
+        bitmap.height = height
+        const context = bitmap.getContext('2d')!
+        const gradient = context.createLinearGradient(0, 0, width, height)
+        gradient.addColorStop(0, '#c83214')
+        gradient.addColorStop(1, '#1092d2')
+        context.fillStyle = gradient
+        context.fillRect(0, 0, width, height)
+        context.fillStyle = '#19e060'
+        for (let y = 0; y < 64; y += 7)
+          for (let x = 0; x < 96; x += 7)
+            if ((x + y) % 2) context.fillRect(x, y, 3, 3)
+        const url = bitmap.toDataURL(type)
+        const root = document.createElement('div')
+        root.id = 'bitmap-native-' + index
+        root.style.cssText = 'width:96px;height:64px;background:black'
+        const child = document.createElement('div')
+        child.style.cssText = 'width:96px;height:64px'
+        child.style.backgroundImage = `url("${url}")`
+        root.append(child)
+        document.body.append(root)
+        const original = root.outerHTML
+        const ready = new Image()
+        ready.src = url
+        await ready.decode()
+        const native = new Image()
+        native.src =
+          'data:image/png;base64,' +
+          (await browser.readBitmapBackgroundNative(root.id))
+        await native.decode()
+        const reference = document.createElement('canvas')
+        reference.width = native.naturalWidth
+        reference.height = native.naturalHeight
+        const referenceContext = reference.getContext('2d')!
+        referenceContext.drawImage(native, 0, 0)
+        const expected = referenceContext.getImageData(0, 0, 96, 64).data
+        const renderer = api.createRenderer({
+          skipFonts: true,
+          pixelRatio: 1,
+        })
+        const capture = await renderer.capture(root)
+        try {
+          const svg = await capture.toSvg()
+          const actual = await capture.toImageData()
+          results.push({
+            type,
+            mismatch: actual.data.findIndex(
+              (channel, index) => channel !== expected[index],
+            ),
+            nativeHasColor: expected[0] > 175,
+            width: actual.width,
+            height: actual.height,
+            frozen: svg === (await capture.toSvg()),
+            sourceUnchanged: root.outerHTML === original,
+          })
+        } finally {
+          capture.dispose()
+          renderer.dispose()
+          root.remove()
+        }
+      }, Promise.resolve())
+      return results
+    }, format)
+    expect(results).toEqual(
+      ['image/jpeg', 'image/png'].map((type) => ({
+        type,
+        mismatch: -1,
+        nativeHasColor: true,
+        width: 96,
+        height: 64,
+        frozen: true,
+        sourceUnchanged: true,
+      })),
+    )
+  })
+
   test(`built ${format} preserves intrinsic size and art direction`, async ({
     page,
   }) => {
@@ -1882,14 +2016,47 @@ test('built UMD preserves fractional font size and text line metrics', async ({
       const { checkArtDirectedImage, artDirectedImageModes } = await import(
         /* @vite-ignore */ fixtureURL
       )
-      return Promise.all(
+      // Native screenshot acquisition is a separate serial reference phase.
+      // Concurrent fixtures move when siblings are inserted/removed, while
+      // locator screenshots scroll and read the shared page asynchronously.
+      // Keep the parallel capture stress, but compare it to isolated native
+      // references for the same deterministic fixture and browser.
+      const references = new Map<string, string>()
+      const serial = []
+      for (let i = 0; i < artDirectedImageModes.length; i += 1) {
+        serial.push(
+          // eslint-disable-next-line no-await-in-loop
+          await checkArtDirectedImage(
+            api,
+            artDirectedImageModes[i],
+            async (id: string) => {
+              const png = await browser.readArtDirectionNative(id)
+              references.set(id, png)
+              return png
+            },
+          ),
+        )
+      }
+      const parallel = await Promise.all(
         artDirectedImageModes.map((mode: string) =>
-          checkArtDirectedImage(api, mode, browser.readArtDirectionNative),
+          checkArtDirectedImage(
+            api,
+            mode,
+            (id: string) => {
+              const png = references.get(id)
+              if (!png)
+                throw new Error('Missing isolated native reference: ' + id)
+              return png
+            },
+            null,
+          ),
         ),
       )
+      return { serial, parallel }
     }, format)
-    expect(results).toHaveLength(36)
-    expect(results.every(Boolean)).toBe(true)
+    expect(results.serial).toHaveLength(36)
+    expect(results.parallel).toHaveLength(36)
+    expect([...results.serial, ...results.parallel].every(Boolean)).toBe(true)
   })
 
   const checkIntrinsicSelection = async (page: Page, dpr: 1 | 2) => {

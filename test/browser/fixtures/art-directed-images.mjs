@@ -326,6 +326,7 @@ export async function checkArtDirectedImage(
   { createRenderer },
   mode,
   readNative,
+  readLiveNative = readNative,
 ) {
   if (mode.endsWith('-source-list') || mode.endsWith('-fallback-list'))
     return checkPictureCandidateList(createRenderer, mode, readNative)
@@ -528,8 +529,43 @@ export async function checkArtDirectedImage(
       })
       if (width !== size || height !== size || mismatch !== -1) {
         const pixel = Math.floor(mismatch / 4)
+        const frozen = new DOMParser().parseFromString(
+          decodeURIComponent(
+            (await capture.toSvg()).split(',').slice(1).join(','),
+          ),
+          'image/svg+xml',
+        )
+        const frozenImage = frozen.querySelector('img')
+        const frozenSource = frozen.querySelector('source')
+        let nativeAfter
+        if (native && readLiveNative) {
+          try {
+            nativeAfter = await screenshotPixels(await readLiveNative(root.id))
+          } catch {
+            // Preserve the original mismatch when a diagnostic screenshot fails.
+          }
+        }
+        const diagnosis = {
+          size: [width, height],
+          actual: Array.from(data.slice(4 * pixel, 4 * pixel + 4)),
+          native:
+            native && Array.from(native.data.slice(4 * pixel, 4 * pixel + 4)),
+          nativeAfter:
+            nativeAfter &&
+            Array.from(nativeAfter.data.slice(4 * pixel, 4 * pixel + 4)),
+          sourceStillSelected: image.currentSrc === selected,
+          naturalSize: [image.naturalWidth, image.naturalHeight],
+          imageBox: [
+            image.getBoundingClientRect().width,
+            image.getBoundingClientRect().height,
+          ],
+          frozenSourcePinned:
+            frozenSource?.getAttribute('srcset') === wide + descriptor,
+          frozenSourceSizes: frozenSource?.getAttribute('sizes'),
+          frozenImageSrcMatches: frozenImage?.getAttribute('src') === wide,
+        }
         throw new Error(
-          `${mode} did not preserve the ${expected} art direction and image box. First differing pixel at ${pixel % size}, ${Math.floor(pixel / size)}: ${data.slice(4 * pixel, 4 * pixel + 4)}`,
+          `${mode} did not preserve the ${expected} art direction and image box. First differing pixel at ${pixel % size}, ${Math.floor(pixel / size)}: ${JSON.stringify(diagnosis)}`,
         )
       }
       const svg = await capture.toSvg()

@@ -1,0 +1,90 @@
+{
+  "base": "0faca59ee9ba6b0cf8c70191497c159536e1142f",
+  "ciFailure": "https://github.com/bubkoo/html-to-image/actions/runs/51296960038/job/158462014754",
+  "environment": "Debian 13, Playwright 1.64.1, headless WebKit 27.2 (Linux WPE); desktop Safari UA/platform mocked for the existing browser-specific policy. Not physical macOS or iOS Safari.",
+  "coldBitmapProbe": {
+    "cases": [
+      "640x201 JPEG",
+      "1930x610 PNG",
+      "3072x1536 PNG"
+    ],
+    "runsPerCaseAndMode": 6,
+    "criterion": "Known solid foreground red channel greater than 175; not full pixel parity.",
+    "failedFirstDraws": [
+      4,
+      6,
+      6
+    ],
+    "failedAfterIndependentImageDecode": [
+      4,
+      6,
+      6
+    ],
+    "failedAfterSVGImageWrapper": [
+      0,
+      0,
+      0
+    ],
+    "failedWithBaselineDefaultRetries": [
+      0,
+      0,
+      0
+    ]
+  },
+  "wrapperParity": {
+    "comparisons": 48,
+    "reference": "Original bitmap CSS with 10 raster attempts; not native screenshot.",
+    "result": "Do not apply wrapper globally: cover, fractional positioning, repeated scaling and some DPR2/3 natural draws differ. Maximum tested channel delta 224. DPR1 natural origin was exact for both formats."
+  },
+  "postPaintYield": {
+    "concurrentCapturesPerFormatPerMode": 24,
+    "reference": "Old explicit 2 JPEG / 3 PNG draws, versus same default retry count with a posted task after each prior paint.",
+    "failuresBeforeAfter": [
+      0,
+      0
+    ],
+    "meanMsBeforeAfter": {
+      "jpeg": [
+        165,
+        185
+      ],
+      "png": [
+        399,
+        446
+      ]
+    },
+    "observation": "No correctness improvement established here; a posted task is bounded scheduling, not a nested decoder readiness guarantee. Kept scoped to the existing WebKit CSS bitmap retry path, never all captures."
+  },
+  "directBitmapRaster": {
+    "scope": "Only a frozen isolated div or only child div covering the entire bounded DPR1 viewport with natural-size, origin-aligned, static embedded PNG/JPEG and no competing paint or geometry. Direct draw must match declared natural dimensions and prove every output alpha channel is opaque; otherwise fall back to original frozen SVG. Explicit stabilizationAttempts always retain their original behavior.",
+    "concurrentCapturesPerFormatPerMode": 24,
+    "failuresBeforeAfter": [
+      0,
+      0
+    ],
+    "meanMsBeforeAfter": {
+      "jpeg": [
+        162,
+        155
+      ],
+      "png": [
+        405,
+        337
+      ]
+    },
+    "criterion": "Known solid red foreground only. A separate built ESM/UMD test compares every RGBA channel of patterned bitmap captures to serial native screenshots.",
+    "limits": "No global claim for scaled backgrounds, transparent content, DPR2/3, complex layouts, large snapshots beyond the proof bound, or physical Safari devices."
+  },
+  "artDirection": {
+    "observedBuiltFailure": "2x-scale-down at 20,20: captured [0,0,255,255], initial native [0,23,255,255], later native [0,0,255,255]. Frozen source pinned, selected source unchanged, natural size 20x20, box 60x60.",
+    "change": "Acquire native references on an isolated serial fixture. Repeat all 36 captures concurrently against those exact per-mode reference screenshots rather than racing screenshot scroll/layout changes against sibling fixture removal. Keep frozen source assertions and both passes strict.",
+    "limit": "This diagnoses the reproduced screenshot-reference mismatch, not every possible responsive-image regression."
+  },
+  "localVerification": {
+    "sourceWebKit": "167 passed, 1 skipped across five focused files (bitmap stabilization, opaque snapshot, responsive images, capture regions and cancellation)",
+    "sourceChromium": "164 passed, 4 skipped across the same five focused files (Chrome for Testing 156.0.8078.4 headless shell)",
+    "builtWebKit": "4/4 focused tests passed (ESM/UMD native bitmap pixel comparison and ESM/UMD serial plus concurrent responsive-image comparison)",
+    "firefox": "Browser downloaded but cloud process could not find profile directory; exact GitHub CI required.",
+    "lintAndTypes": "Full repository lint and browser test types passed; ESM/CJS/UMD build and installed tarball smoke (TS 4.9 and current) passed"
+  }
+}

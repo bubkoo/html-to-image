@@ -648,9 +648,13 @@ download. [WebKit canvas limit change](https://bugs.webkit.org/show_bug.cgi?id=2
 Use `stabilizationAttempts` when Safari/WebKit produces a blank embedded image
 on its first draw. Set an integer from `1` to `10`. Desktop Safari 27.2 defaults
 to two draws for large embedded JPEG backgrounds and three draws for large
-embedded PNG backgrounds. Firefox 117 uses two draws for embedded SVG
-backgrounds. Other captures default to one draw, and an explicit value takes
-precedence.
+embedded PNG backgrounds when the frozen SVG requires raster retries. A
+strictly qualified, opaque, natural-size bitmap covering an isolated DPR1
+viewport can instead be drawn directly from the embedded resource. This
+private raster path leaves `toSvg()` unchanged. More complex backgrounds
+continue through the frozen SVG, with a task boundary between WebKit retry
+draws. Firefox 117 uses two draws for embedded SVG backgrounds. Other
+captures default to one draw, and an explicit value takes precedence.
 
 A single `toJpeg` or `toPng` call with `stabilizationAttempts: 3` clones the DOM
 and fetches resources once, then rasterizes the frozen SVG in three fresh image
