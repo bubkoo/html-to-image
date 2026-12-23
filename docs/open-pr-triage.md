@@ -1,5 +1,21 @@
 # 开放 PR 处理台账
 
+## 2026-12-23 原应用复验请求
+
+- #391 已回帖提供 npm 2.3.2 与 2.3.3 的桌面 WebKit 背景对照及较大位图的默认重绘边界。请作者用 2.3.3 在原 Windows Firefox 应用复测，确认导出是否完成、背景是否出现，并补页面、资源响应和导出参数。收到结果后再决定是否关闭。[回帖](https://github.com/bubkoo/html-to-image/issues/391#issuecomment-7981933250)
+- #542 已回帖提供 2.3.3 的 SVG 体积和像素对照。请作者在原 Chrome 138 应用用 2.3.3 复测 JPEG 画面与停顿，补 Chrome DevTools Performance 记录。收到结果后再决定是否关闭。[回帖](https://github.com/bubkoo/html-to-image/issues/542#issuecomment-7981934412)
+
+#687 作者已补两台设备的复测。2.2.5 与 2.0.0 在两台设备上的输出逐像素一致。Pixel 6 原应用的 2.2.5 中位耗时为 957 ms，使用 MIME 修补的 1.11.13 为 370 ms。iPhone 11 静态副本分别为 634 ms 与 209 ms。Pixel 的独立阶段采样显示，2.2.5 的克隆为 680 ms，序列化已从 441 ms 降到 76 ms。作者扩大样式合组的实验进一步缩小了 SVG，耗时变化有限。剩余优化优先验证克隆阶段。[作者复测](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7953886250)
+
+### 并行复验
+
+- #687 用 npm 2.2.5 与 2.3.3 对照原帖 400 路径和重建的 4 个 SVG、334 路径、262 渐变引用用例。三引擎共 144 张计时输出，同一引擎和用例内逐像素一致，克隆耗时接近。2.3.3 用 `stylePropertiesForNode` 在这两组已知路径上只复制 `fill`、`stroke`、`stroke-width` 时，96 张计时输出仍逐像素一致。多 SVG 克隆中位数在 Chromium、Firefox、WebKit 分别为 69.7→17、57.5→27.5、49→15 ms。原应用仍需用实际 SVG 和 CSS 确认可选属性，再补真机对照。[作者输入](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7953886250) · [正式包测量](evidence/open-pr-current-audit.json)
+- #519 用实际 npm Markmap 0.18.10 和 D3 7.9.0 复跑。2.3.3 在默认 500 ms 标签淡入刚开始时，三引擎导出的完全不透明字色像素均为 0。等标签的计算样式 `opacity` 达到 1 后，分别恢复 563、560、333 个。单独等待 Markmap 的 `fit()` 在复验中仍早于标签动画结束。浅色和深色的稳定状态共 12 张图、60 个标签区，均有预期字色。原应用仍需补 SVG、主题样式、导出调用及捕获时的标签 `opacity`。[正式包测量](evidence/issue-519-markmap-official.json)
+- #294 用 2.3.3 正式 ESM／UMD 在三引擎完成 84 次捕获，60 张 PNG 与页面逐通道一致。受控服务在 `cacheBust` 改写查询后返回 403，跨域缺少允许头则以 200 返回图片但导出请求无法读取。这两类失败各有 6 次省略 CSS 背景、6 次拒绝 HTML 图片导出。关闭 `cacheBust` 并设 `fetchRequestInit: { cache: 'no-cache' }` 保留查询和画面。原 iStock 地址仍返回 400，待原响应、CSS、导出选项和失败请求记录。[复验矩阵](evidence/issue-294-background-blob.json)
+
+回读仍有 69 个开放 Issue、4 个开放 PR 和 6 项专项验收待办。#536、#374、#555、#524、#571 继续等待原作者资料。
+
+
 ## 2026-12-23 V2.3.3 发布与正式包验收
 
 `3fa1d6d` 的远端 CI 首轮通过 3,797 项覆盖、3,676 项源码和 1,330 项打包回归。CodeQL、Coveralls 与 Codecov 通过。npm `latest` 已更新为 **2.3.3**，发布流水线确认正式包与待发布归档逐字节一致，GitHub 标签指向同一提交。[CI 首轮](https://github.com/bubkoo/html-to-image/actions/runs/51238938657/attempts/1) · [CodeQL](https://github.com/bubkoo/html-to-image/actions/runs/51238938608) · [自动发布](https://github.com/bubkoo/html-to-image/actions/runs/51241953985) · [v2.3.3](https://github.com/bubkoo/html-to-image/releases/tag/v2.3.3)

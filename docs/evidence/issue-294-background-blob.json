@@ -1,0 +1,352 @@
+{
+  "issue": 294,
+  "status": "open",
+  "publishedPackage": {
+    "version": "2.3.3",
+    "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406"
+  },
+  "browserVersions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "webkit": "27.2"
+  },
+  "builds": [
+    "ESM",
+    "UMD"
+  ],
+  "originalResponse": {
+    "checkedAt": "2026-12-23T06:20:24Z",
+    "url": "https://media.istockphoto.com/photos/global-connection-picture-id1335295270",
+    "httpStatus": 400,
+    "contentType": null
+  },
+  "caseCount": 84,
+  "sourceAndOutputPixels": [
+    48,
+    36
+  ],
+  "sourceCenterRGBA": [
+    57,
+    163,
+    110,
+    255
+  ],
+  "transparentFailureRenderedOverFallbackRGBA": [
+    223,
+    225,
+    239,
+    255
+  ],
+  "pixelExactPNGs": 60,
+  "PNGsWithMissingBackground": 12,
+  "imageCaptureRejections": 12,
+  "matrix": {
+    "normal-png": {
+      "captures": 12,
+      "background": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "img": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "httpStatuses": [
+        200
+      ],
+      "responseContentTypes": [
+        "image/png"
+      ],
+      "corsAllowOrigin": null,
+      "queryBeforeCacheNonce": "?label=two%20words&variant=blue%2Bgreen&part=first&part=second",
+      "nonceAdded": false
+    },
+    "literal-query-default": {
+      "captures": 12,
+      "background": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "img": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "httpStatuses": [
+        200
+      ],
+      "responseContentTypes": [
+        "image/png"
+      ],
+      "corsAllowOrigin": null,
+      "queryBeforeCacheNonce": "?label=two%20words&variant=blue%2Bgreen&part=first&part=second",
+      "nonceAdded": false
+    },
+    "literal-query-bust": {
+      "captures": 12,
+      "background": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 0,
+        "rgbaChannelDifferences": [
+          5184
+        ],
+        "pngBytes": [
+          157,
+          200,
+          267
+        ],
+        "warnings": [
+          {
+            "reason": "http",
+            "httpStatus": 403,
+            "fallback": "omit",
+            "count": 6
+          }
+        ]
+      },
+      "img": {
+        "outputs": 0,
+        "rejections": 6,
+        "pixelExactOutputs": 0,
+        "rgbaChannelDifferences": [],
+        "pngBytes": [],
+        "warnings": [
+          {
+            "reason": "http",
+            "httpStatus": 403,
+            "fallback": "reject",
+            "count": 6
+          }
+        ]
+      },
+      "httpStatuses": [
+        403
+      ],
+      "responseContentTypes": [
+        "text/plain"
+      ],
+      "corsAllowOrigin": null,
+      "queryBeforeCacheNonce": "?label=two+words&variant=blue%2Bgreen&part=first&part=second",
+      "nonceAdded": true
+    },
+    "literal-query-revalidate": {
+      "captures": 12,
+      "background": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "img": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "httpStatuses": [
+        200
+      ],
+      "responseContentTypes": [
+        "image/png"
+      ],
+      "corsAllowOrigin": null,
+      "queryBeforeCacheNonce": "?label=two%20words&variant=blue%2Bgreen&part=first&part=second",
+      "nonceAdded": false,
+      "fetchOptions": {
+        "cacheBust": false,
+        "fetchRequestInit": {
+          "cache": "no-cache"
+        }
+      },
+      "requestCacheControl": [
+        "max-age=0"
+      ]
+    },
+    "cross-origin-allowed": {
+      "captures": 12,
+      "background": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "img": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "httpStatuses": [
+        200
+      ],
+      "responseContentTypes": [
+        "image/png"
+      ],
+      "corsAllowOrigin": "*",
+      "queryBeforeCacheNonce": "?label=two%20words&variant=blue%2Bgreen&part=first&part=second",
+      "nonceAdded": false
+    },
+    "cross-origin-denied": {
+      "captures": 12,
+      "background": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 0,
+        "rgbaChannelDifferences": [
+          5184
+        ],
+        "pngBytes": [
+          157,
+          200,
+          267
+        ],
+        "warnings": [
+          {
+            "reason": "network",
+            "httpStatus": null,
+            "fallback": "omit",
+            "count": 6
+          }
+        ]
+      },
+      "img": {
+        "outputs": 0,
+        "rejections": 6,
+        "pixelExactOutputs": 0,
+        "rgbaChannelDifferences": [],
+        "pngBytes": [],
+        "warnings": [
+          {
+            "reason": "network",
+            "httpStatus": null,
+            "fallback": "reject",
+            "count": 6
+          }
+        ]
+      },
+      "httpStatuses": [
+        200
+      ],
+      "responseContentTypes": [
+        "image/png"
+      ],
+      "corsAllowOrigin": null,
+      "queryBeforeCacheNonce": "?label=two%20words&variant=blue%2Bgreen&part=first&part=second",
+      "nonceAdded": false
+    },
+    "extensionless-binary-mime": {
+      "captures": 12,
+      "background": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "img": {
+        "outputs": 6,
+        "rejections": 0,
+        "pixelExactOutputs": 6,
+        "rgbaChannelDifferences": [
+          0
+        ],
+        "pngBytes": [
+          222,
+          242,
+          323
+        ],
+        "warnings": []
+      },
+      "httpStatuses": [
+        200
+      ],
+      "responseContentTypes": [
+        "application/octet-stream"
+      ],
+      "corsAllowOrigin": null,
+      "queryBeforeCacheNonce": "?label=two%20words&variant=blue%2Bgreen&part=first&part=second",
+      "nonceAdded": false
+    }
+  },
+  "replayBoundary": "The native page rendered the fixture PNG in every CSS-background and img case. Controlled HTTP responses distinguish the capture fetch from native page visibility. The original asset location currently returns HTTP 400.",
+  "resumeWhen": "Obtain a working original asset URL or response fixture, the actual CSS and toBlob options, and the browser network record of the export. With literal-query URLs, compare the fetched URL with cacheBust off and fetchRequestInit.cache set to no-cache; cross-origin assets need a response that authorizes the page origin."
+}

@@ -1,0 +1,283 @@
+{
+  "issue": "https://github.com/bubkoo/html-to-image/issues/519",
+  "scope": "Author-like SVG produced by actual Markmap with its built-in light and dark styles. Original application was unavailable.",
+  "environment": {
+    "macOS": "26.5.2 arm64",
+    "browsers": {
+      "chromium": "156.0.8078.4",
+      "firefox": "157.0",
+      "webkit": "27.2"
+    }
+  },
+  "markmapView": {
+    "version": "0.18.10",
+    "integrity": "sha512-2Wi/HpOHwhDjw+Lj6/CoZzWtxvAF2ymkjCpexJKC1uYQERqMhja8Rr5d5hww7oVAith80Bsr6h+ZIYQGgxnhdQ=="
+  },
+  "d3": {
+    "version": "7.9.0",
+    "integrity": "sha512-e1U46jVP+w7Iut8Jt8ri1YsPOvFpg46k+K8TpCb0P+zjCkjkPnV7WzfDJzMHy1LnA+wj5pLT1wjO901gLXeEhA=="
+  },
+  "htmlToImageVersions": {
+    "1.11.13": {
+      "integrity": "sha512-cuOPoI7WApyhBElTTb9oqsawRvZ0rHhaHwghRLlTuffoD1B2aDemlCruLeZrUIIdvG7gs9xeELEPm6PhuASqrg=="
+    },
+    "2.3.3": {
+      "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+      "integrity": "sha512-lTwzePx6/J7EKJpiWJzA2PFDt/qMr6qSczD1IYpzmJNcyNwWaaSy3fhxecXODAyl1GD/aal9Ar728MCCKLOpfQ=="
+    }
+  },
+  "build": "UMD",
+  "entrypoint": "toPng(svg)",
+  "outputPixels": [
+    640,
+    320
+  ],
+  "settledCaptureCount": 12,
+  "settledLabelProbeCount": 60,
+  "settled": [
+    {
+      "engine": "chromium",
+      "theme": "light",
+      "version": "1.11.13",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        43,
+        269,
+        50,
+        45,
+        87
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 8010
+    },
+    {
+      "engine": "chromium",
+      "theme": "light",
+      "version": "2.3.3",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        57,
+        273,
+        65,
+        70,
+        98
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 0
+    },
+    {
+      "engine": "chromium",
+      "theme": "dark",
+      "version": "1.11.13",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        43,
+        269,
+        50,
+        45,
+        87
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 8364
+    },
+    {
+      "engine": "chromium",
+      "theme": "dark",
+      "version": "2.3.3",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        57,
+        273,
+        65,
+        70,
+        98
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 3269
+    },
+    {
+      "engine": "firefox",
+      "theme": "light",
+      "version": "1.11.13",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        43,
+        269,
+        50,
+        42,
+        97
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 8115
+    },
+    {
+      "engine": "firefox",
+      "theme": "light",
+      "version": "2.3.3",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        57,
+        273,
+        65,
+        70,
+        95
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 0
+    },
+    {
+      "engine": "firefox",
+      "theme": "dark",
+      "version": "1.11.13",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        43,
+        269,
+        50,
+        42,
+        97
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 8468
+    },
+    {
+      "engine": "firefox",
+      "theme": "dark",
+      "version": "2.3.3",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        57,
+        273,
+        65,
+        70,
+        95
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 3289
+    },
+    {
+      "engine": "webkit",
+      "theme": "light",
+      "version": "1.11.13",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        27,
+        255,
+        16,
+        13,
+        38
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 8699
+    },
+    {
+      "engine": "webkit",
+      "theme": "light",
+      "version": "2.3.3",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        32,
+        253,
+        12,
+        17,
+        19
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 3599
+    },
+    {
+      "engine": "webkit",
+      "theme": "dark",
+      "version": "1.11.13",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        84,
+        290,
+        73,
+        75,
+        135
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 8828
+    },
+    {
+      "engine": "webkit",
+      "theme": "dark",
+      "version": "2.3.3",
+      "expectedOpaqueGlyphPixelsPerLabel": [
+        94,
+        290,
+        76,
+        77,
+        132
+      ],
+      "differingLabelRGBAChannelsAfterCompositingOverPageBackground": 4080
+    }
+  ],
+  "defaultFade": {
+    "durationMs": 500,
+    "perEngine": {
+      "chromium": {
+        "labelOpacitiesAtCaptureStart": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "labelOpacitiesAfterFit": [
+          0.990721,
+          0.990721,
+          0.990721,
+          0.990721,
+          0.990721
+        ],
+        "labelOpacitiesAtReadyCaptureStart": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "opaqueDefaultTextPixelsBeforeAndAfterLabelReadiness": [
+          0,
+          563
+        ]
+      },
+      "firefox": {
+        "labelOpacitiesAtCaptureStart": [
+          2.56e-07,
+          2.56e-07,
+          2.56e-07,
+          2.56e-07,
+          2.56e-07
+        ],
+        "labelOpacitiesAfterFit": [
+          0.993791,
+          0.993791,
+          0.993791,
+          0.993791,
+          0.993791
+        ],
+        "labelOpacitiesAtReadyCaptureStart": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "opaqueDefaultTextPixelsBeforeAndAfterLabelReadiness": [
+          0,
+          560
+        ]
+      },
+      "webkit": {
+        "labelOpacitiesAtCaptureStart": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "labelOpacitiesAfterFit": [
+          0.995839,
+          0.995839,
+          0.995839,
+          0.995839,
+          0.995839
+        ],
+        "labelOpacitiesAtReadyCaptureStart": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "opaqueDefaultTextPixelsBeforeAndAfterLabelReadiness": [
+          0,
+          333
+        ]
+      }
+    }
+  },
+  "testInterpretation": "Markmap enters foreignObject labels with opacity zero and transitions them to one. Initial toPng captured transparent labels in all three engines. The fit operation could resolve before the label transition ended. Once the live label opacities were one, every engine captured the expected glyph color.",
+  "resumeWhen": "Obtain the original Markmap and browser versions, runnable #mindmap SVG with theme CSS, export options, and source label opacities at the time of export. Replay after label opacity has settled if the original capture starts during the fade."
+}

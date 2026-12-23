@@ -1188,7 +1188,246 @@
       "nativeScrollDensityQualificationPreserved": true,
       "evidence": "docs/evidence/issue-542-pseudo-style-sharing.json"
     },
+    "inlineSVGCloneReplay": {
+      "issue": 687,
+      "state": "open",
+      "packages": {
+        "2.2.5": {
+          "gitHead": "3770f6e3dd8a40bc60c0ff112e5ff8cbabfe6dcd",
+          "format": "UMD"
+        },
+        "2.3.3": {
+          "gitHead": "3fa1d6dcaebdb373098d16efffabfbf10a116406",
+          "format": "UMD"
+        }
+      },
+      "comparison": "Original 400-path fixture and reconstructed four-SVG fixture with 334 paths and 262 local gradient references.",
+      "publishedVersionCaptures": 144,
+      "selectedPathStyleCaptures": 96,
+      "allOutputsEqualWithinFixtureAndEngine": true,
+      "selectedPathProperties": [
+        "fill",
+        "stroke",
+        "stroke-width"
+      ],
+      "fixtures": [
+        {
+          "engine": "chromium",
+          "browser": "156.0.8078.4",
+          "fixture": "reported-400-paths",
+          "outputPixels": [
+            800,
+            800
+          ],
+          "releasedCloneMsByVersion": {
+            "2.2.5": 65.9,
+            "2.3.3": 68.3
+          },
+          "selectedPathStyleCloneMsBeforeAfter": [
+            69.8,
+            9.2
+          ],
+          "selectedPathStyleTotalMsBeforeAfter": [
+            90.9,
+            21
+          ],
+          "defaultOutputDifferingChannelsFromNative": 0
+        },
+        {
+          "engine": "chromium",
+          "browser": "156.0.8078.4",
+          "fixture": "four-svg-334-paths-262-gradient-references",
+          "outputPixels": [
+            1600,
+            1600
+          ],
+          "releasedCloneMsByVersion": {
+            "2.2.5": 68,
+            "2.3.3": 68
+          },
+          "selectedPathStyleCloneMsBeforeAfter": [
+            69.7,
+            17
+          ],
+          "selectedPathStyleTotalMsBeforeAfter": [
+            194.4,
+            38
+          ],
+          "defaultOutputDifferingChannelsFromNative": 225753
+        },
+        {
+          "engine": "firefox",
+          "browser": "157.0",
+          "fixture": "reported-400-paths",
+          "outputPixels": [
+            800,
+            800
+          ],
+          "releasedCloneMsByVersion": {
+            "2.2.5": 55,
+            "2.3.3": 54
+          },
+          "selectedPathStyleCloneMsBeforeAfter": [
+            59,
+            21.5
+          ],
+          "selectedPathStyleTotalMsBeforeAfter": [
+            102,
+            53.5
+          ],
+          "defaultOutputDifferingChannelsFromNative": 0
+        },
+        {
+          "engine": "firefox",
+          "browser": "157.0",
+          "fixture": "four-svg-334-paths-262-gradient-references",
+          "outputPixels": [
+            1600,
+            1600
+          ],
+          "releasedCloneMsByVersion": {
+            "2.2.5": 55,
+            "2.3.3": 55
+          },
+          "selectedPathStyleCloneMsBeforeAfter": [
+            57.5,
+            27.5
+          ],
+          "selectedPathStyleTotalMsBeforeAfter": [
+            137,
+            69.5
+          ],
+          "defaultOutputDifferingChannelsFromNative": 0
+        },
+        {
+          "engine": "webkit",
+          "browser": "27.2",
+          "fixture": "reported-400-paths",
+          "outputPixels": [
+            800,
+            800
+          ],
+          "releasedCloneMsByVersion": {
+            "2.2.5": 43,
+            "2.3.3": 44
+          },
+          "selectedPathStyleCloneMsBeforeAfter": [
+            43.5,
+            8
+          ],
+          "selectedPathStyleTotalMsBeforeAfter": [
+            64.5,
+            22
+          ],
+          "defaultOutputDifferingChannelsFromNative": 0
+        },
+        {
+          "engine": "webkit",
+          "browser": "27.2",
+          "fixture": "four-svg-334-paths-262-gradient-references",
+          "outputPixels": [
+            1600,
+            1600
+          ],
+          "releasedCloneMsByVersion": {
+            "2.2.5": 50,
+            "2.3.3": 50
+          },
+          "selectedPathStyleCloneMsBeforeAfter": [
+            49,
+            15
+          ],
+          "selectedPathStyleTotalMsBeforeAfter": [
+            107.5,
+            32
+          ],
+          "defaultOutputDifferingChannelsFromNative": 1540420
+        }
+      ],
+      "resumeWhen": "Obtain the original share card SVG and styles to establish its required properties and recheck the scoped selection on the original devices."
+    },
+    "markmapLabelAnimationReplay": {
+      "issue": 519,
+      "state": "open",
+      "defaultMarkmapFadeMs": 500,
+      "opaqueGlyphPixelsBeforeAfterLabelReadiness": {
+        "chromium": [
+          0,
+          563
+        ],
+        "firefox": [
+          0,
+          560
+        ],
+        "webkit": [
+          0,
+          333
+        ]
+      },
+      "settledCaptures": 12,
+      "settledLabelAreas": 60,
+      "evidence": "docs/evidence/issue-519-markmap-official.json",
+      "resumeWhen": "Obtain the original Markmap and browser versions, runnable #mindmap SVG with theme CSS, export options, and source label opacities at the time of export. Replay after label opacity has settled if the original capture starts during the fade."
+    },
+    "toBlobCSSBackgroundRequestsReplay": {
+      "issue": 294,
+      "state": "open",
+      "captures": 84,
+      "exactPNGs": 60,
+      "cssBackgroundOmissions": 12,
+      "htmlImageRejections": 12,
+      "originalAssetHTTPStatus": 400,
+      "evidence": "docs/evidence/issue-294-background-blob.json",
+      "resumeWhen": "Obtain a working original asset URL or response fixture, the actual CSS and toBlob options, and the browser network record of the export. With literal-query URLs, compare the fetched URL with cacheBust off and fetchRequestInit.cache set to no-cache; cross-origin assets need a response that authorizes the page origin."
+    },
+    "inlineSVGReporterFollowup": {
+      "issue": 687,
+      "state": "open",
+      "comment": "https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7953886250",
+      "testedVersion": "2.2.5",
+      "baseline": "1.11.13 with the MIME fix from #602, per the reporter",
+      "reportedMedianMs": {
+        "Pixel6LiveAppWebView159": {
+          "baseline": 370,
+          "2.2.5": 957
+        },
+        "iPhone11StaticCopySafari26.2": {
+          "baseline": 209,
+          "2.2.5": 634
+        }
+      },
+      "pixelOutcome": "The reporter found 2.2.4 and 2.2.5 pixel-identical to 2.0.0 on both devices.",
+      "separatePixel6StageMedianMs": {
+        "2.0.0": {
+          "clone": 785,
+          "resources": 143,
+          "serialize": 441,
+          "render": 119
+        },
+        "2.2.5": {
+          "clone": 680,
+          "resources": 115,
+          "serialize": 76,
+          "render": 114
+        }
+      },
+      "resumeWhen": "Use the public fixture and a multiple-SVG gradient fixture to isolate clone cost, then confirm any change against the original two-device scene with exact output comparisons."
+    },
     "originalReportFollowups": [
+      {
+        "issue": 391,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/391#issuecomment-7981933250",
+        "resumeWhen": "The reporter retests the original application on Windows Firefox with npm 2.3.3 and supplies the page, actual image responses, browser version and exact export call and options."
+      },
+      {
+        "issue": 542,
+        "state": "open",
+        "publishedVersion": "2.3.3",
+        "comment": "https://github.com/bubkoo/html-to-image/issues/542#issuecomment-7981934412",
+        "resumeWhen": "The reporter retests the original application on Chrome 138 with npm 2.3.3 and supplies the Chrome DevTools Performance recording, export settings and the JPEG fidelity and stall results."
+      },
       {
         "issue": 536,
         "state": "open",
