@@ -1901,6 +1901,63 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results.every(Boolean)).toBe(true)
   })
 
+  test(`built ${format} preserves existing image query bytes with cacheBust`, async ({
+    page,
+  }) => {
+    const query = 'q=a%20b~&flag&v=x&v=y'
+    const requests: string[] = []
+    await page.route('**/query.svg?*', async (route) => {
+      const search = new URL(route.request().url()).search
+      requests.push(search)
+      await route.fulfill({
+        status: search.split('&_htmlToImage=')[0] === '?' + query ? 200 : 403,
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="lime"/></svg>',
+      })
+    })
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const pixel = await page.evaluate(
+      async ({ format, query }) => {
+        const esmURL = '/es/index.js'
+        const api: typeof import('../../src') =
+          format === 'ESM'
+            ? await import(/* @vite-ignore */ esmURL)
+            : (
+                window as typeof window & {
+                  htmlToImage: typeof import('../../src')
+                }
+              ).htmlToImage
+        const root = document.querySelector<HTMLElement>('#capture')!
+        const image = new Image()
+        root.appendChild(image)
+        image.src = '/query.svg?' + query
+        await image.decode()
+        const out = new Image()
+        out.src = await api.toJpeg(root, {
+          cacheBust: true,
+          pixelRatio: 1.4,
+          skipFonts: true,
+        })
+        await out.decode()
+        const ctx = document.createElement('canvas').getContext('2d')!
+        ctx.drawImage(out, 0, 0)
+        return Array.from(ctx.getImageData(20, 20, 1, 1).data)
+      },
+      { format, query },
+    )
+    expect(
+      requests.some(
+        (search) =>
+          search.startsWith('?' + query + '&_htmlToImage=') &&
+          /&_htmlToImage=\d+$/.test(search),
+      ),
+    ).toBe(true)
+    expect(pixel[1]).toBeGreaterThan(245)
+    expect(pixel[0] + pixel[2]).toBeLessThan(10)
+  })
+
   test(`built ${format} preserves intrinsic size and art direction`, async ({
     page,
   }) => {
