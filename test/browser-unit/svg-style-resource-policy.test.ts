@@ -8,7 +8,10 @@ declare module 'vitest/browser' {
       marker: string,
       blobURLs?: string[],
     ): Promise<void>
-    endSVGStyleResourceTrace(marker: string): Promise<string[]>
+    endSVGStyleResourceTrace(
+      marker: string,
+      discard?: boolean,
+    ): Promise<string[]>
   }
 }
 
@@ -78,8 +81,8 @@ test('external SVG style evaluation neither preloads resources nor executes cont
     const control = new URL(imageURL)
     control.searchParams.set('control', '1')
     await fetch(control, { cache: 'no-store' })
-    const network = await commands.endSVGStyleResourceTrace(marker)
     stopped = true
+    const network = await commands.endSVGStyleResourceTrace(marker)
     const result = {
       browser: server.browser,
       network,
@@ -99,7 +102,7 @@ test('external SVG style evaluation neither preloads resources nor executes cont
     expect(network).toEqual([control.pathname + control.search])
     expect(state.__htiSVGStyleScript).toBe(0)
   } finally {
-    if (!stopped) await commands.endSVGStyleResourceTrace(marker)
+    if (!stopped) await commands.endSVGStyleResourceTrace(marker, true)
     renderer.dispose()
     root.remove()
     delete state.__htiSVGStyleScript
@@ -143,4 +146,28 @@ test('aborting external SVG style evaluation releases its isolated document', as
     renderer.dispose()
     root.remove()
   }
+})
+
+test('SVG style traces ignore unrelated pending media requests', async () => {
+  const marker = 'svg-trace-' + crypto.randomUUID()
+  const url = '/test/browser/fixtures/svg-styles/plain.svg?scope=' + marker
+  const controller = new AbortController()
+  const media = fetch('/test/browser/fixtures/video-pending.mp4', {
+    cache: 'no-store',
+    signal: controller.signal,
+  })
+    .then((response) => response.arrayBuffer())
+    .catch((error: Error) => error.name)
+  let tracing = false
+  try {
+    await commands.startSVGStyleResourceTrace(marker)
+    tracing = true
+    await fetch(url, { cache: 'no-store' })
+    tracing = false
+    expect(await commands.endSVGStyleResourceTrace(marker)).toEqual([url])
+  } finally {
+    controller.abort()
+    if (tracing) await commands.endSVGStyleResourceTrace(marker, true)
+  }
+  expect(await media).toBe('AbortError')
 })

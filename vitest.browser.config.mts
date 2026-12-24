@@ -1,3 +1,4 @@
+import { traceSVGStyleResources } from './test/browser/svg-style-trace.mjs'
 import { svgPaintURLTokenServer } from './test/browser/fixtures/svg-paint-url-tokens-server.mjs'
 import { svgResponseURLServer } from './test/browser/fixtures/svg-response-url-server.mjs'
 import { videoReadinessServer } from './test/browser/fixtures/video-readiness-server.mjs'
@@ -43,8 +44,10 @@ const fixtureTypes: Record<string, string> = {
 const root = process.cwd()
 const resourcePolicy = resourcePolicyServer(root)
 const scrollbarStyleResources = scrollbarStyleResourcesServer()
-const svgStyleTraces = new Map<string, string[]>()
-const svgStyleBlobStops = new Map<string, () => void>()
+const svgStyleTraces = new Map<
+  string,
+  ReturnType<typeof traceSVGStyleResources>
+>()
 
 export default defineConfig({
   define: {
@@ -90,9 +93,7 @@ export default defineConfig({
         server.httpServer?.once('close', () => cssOrigin.close())
         server.middlewares.use(async (request, response, next) => {
           const path = request.url || ''
-          svgStyleTraces.forEach((urls, marker) => {
-            if (path.includes(marker)) urls.push(path)
-          })
+          svgStyleTraces.forEach((trace) => trace.receive(path))
           if (svgPaintURLTokenServer(request, response)) return
           if (svgResponseURLServer(request, response)) return
           if (videoReadinessServer(request, response)) return
@@ -209,23 +210,19 @@ export default defineConfig({
           marker: string,
           blobURLs: string[] = [],
         ) {
-          const received: string[] = []
-          svgStyleTraces.set(marker, received)
-          const listener = (response: { url(): string }) => {
-            if (blobURLs.includes(response.url()))
-              received.push('blob-response:' + response.url())
-          }
-          page.on('response', listener)
-          svgStyleBlobStops.set(marker, () => page.off('response', listener))
+          svgStyleTraces.set(
+            marker,
+            traceSVGStyleResources(page, marker, blobURLs),
+          )
         },
-        async endSVGStyleResourceTrace({ page }, marker: string) {
-          await page.waitForLoadState('networkidle', { timeout: 5000 })
+        async endSVGStyleResourceTrace(_, marker: string, discard = false) {
           const trace = svgStyleTraces.get(marker)
           if (!trace) throw new Error('SVG style trace is missing')
-          svgStyleTraces.delete(marker)
-          svgStyleBlobStops.get(marker)?.()
-          svgStyleBlobStops.delete(marker)
-          return trace
+          try {
+            return await trace.end(discard)
+          } finally {
+            svgStyleTraces.delete(marker)
+          }
         },
         async captureGCFailureHeap({ page }, record) {
           return captureGCFailureHeap(page, record)

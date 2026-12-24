@@ -1936,17 +1936,22 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           ? await import(/* @vite-ignore */ endpoint)
           : browser.htmlToImage
       const fixtureURL = '/test/browser/fixtures/art-directed-images.mjs'
-      const { checkArtDirectedImage, artDirectedImageModes } = await import(
-        /* @vite-ignore */ fixtureURL
-      )
-      return Promise.all(
-        artDirectedImageModes.map((mode: string) =>
-          checkArtDirectedImage(api, mode, browser.readArtDirectionNative),
-        ),
+      const { checkArtDirectedImage, artDirectedImageModes, checkImageModes } =
+        await import(/* @vite-ignore */ fixtureURL)
+      return checkImageModes(
+        api,
+        artDirectedImageModes,
+        checkArtDirectedImage,
+        browser.readArtDirectionNative,
       )
     }, format)
-    expect(results).toHaveLength(36)
-    expect(results.every(Boolean)).toBe(true)
+    expect(results.serial).toHaveLength(36)
+    expect(results.parallel).toHaveLength(36)
+    expect(
+      [...results.serial, ...results.parallel].every(
+        ({ result }) => result === true,
+      ),
+    ).toBe(true)
   })
 
   const checkIntrinsicSelection = async (page: Page, dpr: 1 | 2) => {
@@ -1970,25 +1975,21 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             ? await import(/* @vite-ignore */ endpoint)
             : browser.htmlToImage
         const fixtureURL = '/test/browser/fixtures/art-directed-images.mjs'
-        const { checkIntrinsicSrcset, intrinsicSrcsetModes } = await import(
-          /* @vite-ignore */ fixtureURL
-        )
+        const { checkIntrinsicSrcset, intrinsicSrcsetModes, checkImageModes } =
+          await import(/* @vite-ignore */ fixtureURL)
         const modes = dpr === 2 ? ['same-url-density'] : intrinsicSrcsetModes
-        return Promise.all(
-          modes.map(async (mode: string) => ({
-            mode,
-            result: await checkIntrinsicSrcset(
-              api,
-              mode,
-              browser.readIntrinsicSrcsetNative,
-            ),
-          })),
+        return checkImageModes(
+          api,
+          modes,
+          checkIntrinsicSrcset,
+          browser.readIntrinsicSrcsetNative,
         )
       },
       { build: format, dpr },
     )
-    expect(results).toHaveLength(dpr === 2 ? 1 : 9)
-    results.forEach(
+    expect(results.serial).toHaveLength(dpr === 2 ? 1 : 9)
+    expect(results.parallel).toHaveLength(dpr === 2 ? 1 : 9)
+    ;[...results.serial, ...results.parallel].forEach(
       ({
         mode,
         result,

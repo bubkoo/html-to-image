@@ -5,20 +5,28 @@ name: 🏷️　Label(Title and Body)
 on:
   issues:
     types: [opened]
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
+permissions:
+  pull-requests: write
 jobs:
   run:
+    if: >-
+      github.event_name == 'issues' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.actor != 'dependabot[bot]' &&
+       github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     steps:
-      - uses: bubkoo/use-app-token@v1
+      - if: github.event_name == 'issues'
+        uses: bubkoo/use-app-token@f02365b9b38097b2fa0256c860475c0b1877c4f0 # v1
         with:
           app_id: ${{ secrets.APP_ID }}
           private_key: ${{ secrets.PRIVATE_KEY }}
           variable_name: bot_token
-      - uses: Naturalclar/issue-action@v2.0.1
+      - uses: Naturalclar/issue-action@f229cdaeb3b46a9b152a7b8a123a04f520a76b48 # v2.0.1
         with:
-          github-token: ${{ env.bot_token }}
+          github-token: ${{ github.event_name == 'issues' && env.bot_token || github.token }}
           title-or-body: title
           parameters: >
             [

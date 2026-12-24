@@ -1,18 +1,19 @@
 name: 🏷️　Label(Status)
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, closed, edited, reopened, synchronize, ready_for_review]
   pull_request_review:
     types: [submitted, dismissed]
+permissions:
+  pull-requests: write
 jobs:
   triage:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: bubkoo/use-app-token@v1
+      - uses: bubkoo/pr-triage@7e468dd091675bc349d47bb5bce2b2197f396d0f # v1
         with:
-          app_id: ${{ secrets.APP_ID }}
-          private_key: ${{ secrets.PRIVATE_KEY }}
-          env_name: bot_token
-      - uses: bubkoo/pr-triage@v1
-        with:
-          GITHUB_TOKEN: ${{ env.bot_token }}
+          GITHUB_TOKEN: ${{ github.token }}
