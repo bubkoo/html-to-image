@@ -1,24 +1,25 @@
 name: 🏷️　Label(Patch Size)
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 concurrency:
   group: pr-size-${{ github.event.pull_request.number }}
   cancel-in-progress: true
+permissions:
+  pull-requests: write
 jobs:
   run:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: bubkoo/use-app-token@v1
-        with:
-          app_id: ${{ secrets.APP_ID }}
-          private_key: ${{ secrets.PRIVATE_KEY }}
-          variable_name: bot_token
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           IGNORED: "!.gitignore\npnpm-lock.yaml"
         with:
-          github-token: "${{ env.bot_token }}"
+          github-token: "${{ github.token }}"
           script: |
             if (!['opened', 'synchronize', 'reopened'].includes(context.payload.action)) return
             if (process.env.IGNORED !== '!.gitignore\npnpm-lock.yaml') {

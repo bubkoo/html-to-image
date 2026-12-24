@@ -87,6 +87,34 @@ async function screenshotPixels(png) {
   return context.getImageData(0, 0, canvas.width, canvas.height)
 }
 
+// A locator screenshot can scroll the page while a sibling case removes
+// its root. Take the native references in isolation, then keep the same
+// pixel comparisons during concurrent captures in this browser and DPR.
+export async function checkImageModes(api, modes, check, readNative) {
+  const references = new Map()
+  const record = async (id) => {
+    const png = await readNative(id)
+    references.set(id, png)
+    return png
+  }
+  const replay = (id) => {
+    const png = references.get(id)
+    if (!png) throw new Error('Missing native image reference: ' + id)
+    return png
+  }
+  const run = async (mode, read) => ({
+    mode,
+    result: await check(api, mode, read),
+  })
+  const serial = []
+  for (let i = 0; i < modes.length; i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    serial.push(await run(modes[i], record))
+  }
+  const parallel = await Promise.all(modes.map((mode) => run(mode, replay)))
+  return { serial, parallel }
+}
+
 export async function checkIntrinsicSrcset(
   { createRenderer },
   mode,

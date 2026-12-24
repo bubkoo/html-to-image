@@ -304,13 +304,14 @@ test('a shadow slot renders fallback content until a node is assigned', async ()
   host.style.cssText = 'display:block;width:40px;height:20px'
   const shadow = host.attachShadow({ mode: 'open' })
   shadow.innerHTML =
-    '<slot><div id="fallback" style="width:40px;height:20px;background:green">fallback</div></slot>'
+    '<slot><div id="fallback" style="width:40px;height:20px;background:green;font:10px/12px sans-serif">fallback</div></slot>'
 
   const fallback = await toImageData(host, {
     pixelRatio: 1,
     skipFonts: true,
   })
-  expect(pixel(fallback, 20, 10)).toEqual([0, 128, 0, 255])
+  // Sample the background below the text, away from the fallback glyphs.
+  expect(pixel(fallback, 20, 18)).toEqual([0, 128, 0, 255])
 
   const assigned = document.createElement('div')
   assigned.id = 'assigned'
