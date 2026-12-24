@@ -127,10 +127,21 @@ export class ResourceLoader {
   }
 
   private key(url: string, kind: ResourceKind, contentType?: string) {
-    // Full URLs identify resources by default. The legacy option remains opt-in.
+    // The built-in HTTP GET strips fragments before fetching font bytes.
+    // Custom resolvers can use the full URL to select different resources.
+    const shareFont =
+      kind === 'font' &&
+      /^https?:\/\//i.test(url) &&
+      (this.options.fetchRequestInit?.method ?? 'GET').toUpperCase() === 'GET' &&
+      !this.options.resources?.resolve &&
+      !this.options.plugins?.some((plugin) => plugin.resolveResource)
     const identity =
       this.options.includeQueryParams === false ? url.replace(/\?.*/, '') : url
-    return JSON.stringify([identity, kind, contentType])
+    return JSON.stringify([
+      shareFont ? identity.split('#', 1)[0] : identity,
+      kind,
+      contentType,
+    ])
   }
 
   responseURL(url: string, kind: ResourceKind, contentType?: string) {
