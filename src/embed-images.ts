@@ -868,7 +868,15 @@ async function embedImageNode(
   let url = image
     ? selection?.url || readDOMProperty(image, 'src')
     : getSVGReference(clonedNode) || ''
-  if (isSVGImage && !url) return
+  // Fragment-only feImage links paint SVG elements. The SVG reference
+  // pass already handled their targets, including copied definitions.
+  if (
+    isSVGImage &&
+    (!url ||
+      (readDOMProperty(clonedNode, 'localName') === 'feImage' &&
+        url.startsWith('#')))
+  )
+    return
   if (!isDataUrl(url)) {
     try {
       url = new URL(url, readDOMProperty(clonedNode, 'baseURI')).href

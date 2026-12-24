@@ -1264,6 +1264,20 @@ async function runSVGReferences(state: SVGReferenceState) {
       return value
     }
     if (!definition) {
+      // Flattening a shadow tree can make an unresolved filter input bind
+      // to an unrelated element. Preserve already localized iframe aliases.
+      if (
+        link &&
+        readDOMProperty(link, 'localName') === 'feImage' &&
+        state.ids.has(id) &&
+        getSVGReference(original) === value
+      ) {
+        const collision = readDOMMethod(state.root, 'querySelector')(
+          '#' + CSS.escape(id),
+        )
+        const origin = collision && state.origins.get(collision)
+        if (origin && origin.scope !== scope) return '#' + privateId()
+      }
       // A previous iframe pass may already have localized this reference.
       return value
     }
@@ -1496,16 +1510,17 @@ async function runSVGReferences(state: SVGReferenceState) {
     const scope = origin?.scope || fallback
     if (readDOMProperty(node, 'namespaceURI') === svgNamespace) {
       const href = getSVGReference(node)
-      if (href && definitionLinks.has(readDOMProperty(node, 'localName')))
+      const name = readDOMProperty(node, 'localName')
+      if (
+        href &&
+        (definitionLinks.has(name) ||
+          (name === 'feImage' && href.startsWith('#')))
+      )
         setSVGReference(
           node,
           state.afterAwait(await reference(href, original, scope, node)),
         )
-      else if (
-        href &&
-        scope.external &&
-        ['image', 'feImage'].includes(readDOMProperty(node, 'localName'))
-      )
+      else if (href && scope.external && ['image', 'feImage'].includes(name))
         setSVGReference(node, new URL(href, baseFor(original, scope)).href)
       const attributes = copyDOMCollection(readDOMProperty(node, 'attributes'))
       for (let index = 0; index < attributes.length; index += 1) {
