@@ -745,6 +745,42 @@ An array of style property names. Can be used to manually specify which style pr
 
 A synchronous callback that selects computed style property names for each source element and its pseudo elements. Returning `[]` copies no computed properties; returning `undefined` copies all of them, overriding `includeStyleProperties` for that element. Existing inline styles on the copy remain.
 
+For a known SVG-heavy scene, limit the computed styles of its paths while
+leaving the rest of the capture unchanged. For example, in a chart whose paths
+only need these six computed paint properties:
+
+```js
+const pathStyles = [
+  'fill',
+  'fill-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+]
+
+const canvas = await toCanvas(node, {
+  stylePropertiesForNode: (element) =>
+    element.namespaceURI === 'http://www.w3.org/2000/svg' &&
+    element.localName === 'path' &&
+    element.closest('svg[data-chart]')
+      ? pathStyles
+      : undefined,
+})
+```
+
+Mark the known chart SVGs with `data-chart` before capture. This is a
+scene-specific optimization, not a complete SVG property list. Include any
+additional properties the scene uses (for example, opacity, transforms,
+markers, clip paths, masks, or CSS-driven geometry). Compare the exported
+pixels with the default capture before enabling it. Return `[]` only when
+the retained inline styles and stylesheets are sufficient, including when
+filters remove nodes. In [issue #687](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7988184528),
+this six-property selection nearly halved capture time on three phones
+without changing a pixel; omitting the fill rule and stroke cap/join or
+dropping all computed styles changed pixels when the stylesheet was filtered
+out. Default capture behavior is unchanged.
+
 ## Browsers
 
 Only standard lib is currently used, but make sure your browser supports:

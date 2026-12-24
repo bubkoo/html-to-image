@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { toImageData, toSvg } from '../../src'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
@@ -108,8 +108,11 @@ test('normalizes a computed clip path from a stylesheet', async () => {
   }
 })
 
+const unavailableSVG = 'https://example.invalid/external.svg'
+const unavailableClip = `${unavailableSVG}#capture-clip`
+
 test.each([
-  'https://example.invalid/external.svg#capture-clip',
+  unavailableClip,
   `${new URL(document.URL).origin}/another-page#capture-clip`,
   `${new URL(document.URL).origin}${
     new URL(document.URL).pathname
@@ -117,12 +120,24 @@ test.each([
 ])(
   'keeps a different-document clip-path reference unchanged: %s',
   async (reference) => {
+    // Exercise the network failure fallback without waiting for DNS or a proxy.
+    let rejected = false
+    if (reference === unavailableClip) {
+      const original = window.fetch
+      vi.spyOn(window, 'fetch').mockImplementation((input, init) => {
+        if (String(input) !== unavailableSVG)
+          return original.call(window, input, init)
+        rejected = true
+        return Promise.reject(new TypeError('External SVG unavailable'))
+      })
+    }
     const { root } = fixture(reference, false)
     const dataURL = await toSvg(root, { skipFonts: true })
     const output = await fetch(dataURL).then((response) => response.text())
     const copy = new DOMParser()
       .parseFromString(output, 'image/svg+xml')
       .querySelector('[data-test="color"]')!
+    expect(rejected).toBe(reference === unavailableClip)
     expect(copy.getAttribute('clip-path')).toBe(`url("${reference}")`)
   },
 )
