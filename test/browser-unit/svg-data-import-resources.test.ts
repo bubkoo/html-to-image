@@ -62,13 +62,14 @@ test.each(['cycle', 'reject', 'http-child', 'opaque-relative'])(
         const control = new URL(httpURL)
         control.searchParams.set('control', '1')
         await fetch(control, { cache: 'no-store' })
-        const network = await commands.endSVGStyleResourceTrace(marker)
         stopped = true
+        const network = await commands.endSVGStyleResourceTrace(marker)
         expect(network).toEqual([control.pathname + control.search])
       }
       expect(Array.from(document.querySelectorAll('iframe'))).toEqual(frames)
     } finally {
-      if (trace && !stopped) await commands.endSVGStyleResourceTrace(marker)
+      if (trace && !stopped)
+        await commands.endSVGStyleResourceTrace(marker, true)
     }
   },
 )
