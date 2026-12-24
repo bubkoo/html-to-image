@@ -10,6 +10,24 @@ import type {
   ResourceResolver,
 } from './types.js'
 
+// Mutating URL.searchParams would also re-encode unrelated fields (e.g. %20 as +).
+function replaceCacheBuster(url: URL, replacements: string[]) {
+  const previous: string[] = []
+  const fields = url.search ? url.search.slice(1).split('&') : []
+  const next: string[] = []
+  const insert = () => replacements.forEach((item) => next.push(item))
+  fields.forEach((field) => {
+    // Prefix with & so a literal leading ? is part of the name.
+    if (new URLSearchParams('&' + field).has('_htmlToImage')) {
+      if (!previous.length) insert()
+      previous.push(field)
+    } else next.push(field)
+  })
+  if (!previous.length) insert()
+  url.search = next.length ? '?' + next.join('&') : ''
+  return previous
+}
+
 async function resolveWithAbort(
   resolver: ResourceResolver,
   request: ResourceRequest,
@@ -195,11 +213,11 @@ export class ResourceLoader {
     const requestURL = new URL(url, readDocumentProperty(document, 'baseURI'))
     requestURL.hash = ''
     const originalURL = requestURL.href
-    const originalNonce = requestURL.searchParams.getAll('_htmlToImage')
+    let originalNonce: string[] = []
     let nonce: string | undefined
     if (this.options.cacheBust) {
       nonce = String(Date.now())
-      requestURL.searchParams.set('_htmlToImage', nonce)
+      originalNonce = replaceCacheBuster(requestURL, ['_htmlToImage=' + nonce])
     }
     let response: Response
     try {
@@ -219,10 +237,7 @@ export class ResourceLoader {
     }
     const finalURL = new URL(response.url || requestURL.href)
     if (nonce && finalURL.searchParams.get('_htmlToImage') === nonce) {
-      finalURL.searchParams.delete('_htmlToImage')
-      originalNonce.forEach((value) =>
-        finalURL.searchParams.append('_htmlToImage', value),
-      )
+      replaceCacheBuster(finalURL, originalNonce)
     }
     let blob = await response.blob()
     // Some engines omit charset parameters from Response.blob().type. CSS
