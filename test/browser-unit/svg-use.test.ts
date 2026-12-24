@@ -428,3 +428,112 @@ test('an SVG image without a reference has no pixels and needs no resource', asy
   expect(imagePixel(image)).toEqual([0, 0, 0, 0])
   expect(requests).toEqual([])
 })
+
+test.each(['href', 'xlink:href'])(
+  'feImage %s resolves a local definition without fetching the page',
+  async (attribute) => {
+    const { root, use } = scene('')
+    const svg = use.parentElement!
+    svg.innerHTML =
+      '<defs><rect id="local-tile" width="20" height="20" fill="lime"/>' +
+      '<filter id="local-filter" x="0" y="0" width="100%" height="100%">' +
+      `<feImage ${attribute}="#local-tile" width="20" height="20"/></filter></defs>` +
+      '<rect width="20" height="20" filter="url(#local-filter)"/>'
+    if (attribute === 'xlink:href') {
+      // Exercise a dependency outside the captured subtree as well.
+      const extra = attach(document.createElementNS(namespace, 'svg'))
+      extra.append(svg.querySelector('#local-tile')!)
+    }
+    const before = root.outerHTML
+    const requests: string[] = []
+    const source = await toSvg(root, {
+      skipFonts: true,
+      resources: {
+        resolve: ({ url }) => {
+          requests.push(url)
+          return undefined
+        },
+      },
+    })
+    const doc = new DOMParser().parseFromString(
+      decodeURIComponent(source.slice(source.indexOf(',') + 1)),
+      'image/svg+xml',
+    )
+    const href = doc.querySelector('feImage')!.getAttribute('href')!
+    expect(href.startsWith('#')).toBe(true)
+    expect(doc.getElementById(href.slice(1))?.localName).toBe('rect')
+    expect(requests).toEqual([])
+    expect(root.outerHTML).toBe(before)
+  },
+)
+
+test('external feImage still uses the image resolver', async () => {
+  const { root, use } = scene('')
+  use.parentElement!.innerHTML =
+    '<defs><filter id="external-filter"><feImage href="https://example.test/tile.svg#tile"/></filter></defs>'
+  const requests: string[] = []
+  const source = await toSvg(root, {
+    skipFonts: true,
+    resources: {
+      resolve: ({ url }) => {
+        requests.push(url)
+        return new Blob(
+          [
+            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect id="tile" width="20" height="20"/></svg>',
+          ],
+          { type: 'image/svg+xml' },
+        )
+      },
+    },
+  })
+  expect(requests).toEqual(['https://example.test/tile.svg#tile'])
+  const doc = new DOMParser().parseFromString(
+    decodeURIComponent(source.slice(source.indexOf(',') + 1)),
+    'image/svg+xml',
+  )
+  expect(doc.querySelector('feImage')?.getAttribute('href')).toMatch(
+    /^data:image\/svg\+xml/,
+  )
+})
+
+test('missing shadow feImage cannot bind to the outer tree after flattening', async () => {
+  const root = attach(document.createElement('div'))
+  root.style.cssText = 'width:20px;height:20px;background:white'
+  root.innerHTML =
+    '<svg style="position:absolute;width:0;height:0"><defs>' +
+    '<rect id="outer-tile" width="20" height="20" fill="blue"/></defs></svg><div></div>'
+  const shadow = root.lastElementChild!.attachShadow({ mode: 'open' })
+  shadow.innerHTML =
+    '<svg width="20" height="20"><defs><filter id="local-fx" x="0" y="0" width="100%" height="100%">' +
+    '<feImage href="#outer-tile" width="20" height="20"/></filter></defs>' +
+    '<rect width="20" height="20" filter="url(#local-fx)"/></svg>'
+  const options = { skipFonts: true, pixelRatio: 1 }
+  const source = await toSvg(root, options)
+  const doc = new DOMParser().parseFromString(
+    decodeURIComponent(source.slice(source.indexOf(',') + 1)),
+    'image/svg+xml',
+  )
+  const href = doc.querySelector('feImage')!.getAttribute('href')!
+  expect(href.startsWith('#')).toBe(true)
+  expect(doc.getElementById(href.slice(1))).toBeNull()
+  expect(doc.getElementById('outer-tile')).not.toBeNull()
+  expect(imagePixel(await toImageData(root, options))).toEqual([
+    255, 255, 255, 255,
+  ])
+})
+
+test('a rejected external feImage resolver remains fatal', async () => {
+  const { root, use } = scene('')
+  use.parentElement!.innerHTML =
+    '<defs><filter id="remote-fx"><feImage href="/missing.svg#tile"/></filter></defs>'
+  await expect(
+    toSvg(root, {
+      skipFonts: true,
+      resources: {
+        resolve: () => {
+          throw new Error('resolver failure')
+        },
+      },
+    }),
+  ).rejects.toThrow('Custom resource resolver failed')
+})

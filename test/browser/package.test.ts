@@ -2822,6 +2822,66 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format} preserves local feImage pixels without fetching the document`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.locator('#capture').evaluate((root) => {
+      root.style.cssText = 'width:20px;height:20px;background:white'
+      root.innerHTML =
+        '<svg width="20" height="20"><defs><rect id="tile" width="20" height="20" fill="lime"/>' +
+        '<filter id="fx" x="0" y="0" width="100%" height="100%">' +
+        '<feImage xlink:href="#tile" width="20" height="20"/></filter></defs>' +
+        '<rect width="20" height="20" fill="red" filter="url(#fx)"/></svg>'
+    })
+    const native = await page.locator('#capture').screenshot()
+    const result = await page.evaluate(
+      async ({ build, reference }) => {
+        const esmURL = '/es/index.js'
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+        }
+        const api: typeof import('../../src') =
+          build === 'ESM'
+            ? await import(/* @vite-ignore */ esmURL)
+            : browser.htmlToImage
+        const root = document.querySelector<HTMLElement>('#capture')!
+        const requests: string[] = []
+        const png = await api.toPng(root, {
+          skipFonts: true,
+          pixelRatio: 1,
+          resources: {
+            resolve: ({ url }) => {
+              requests.push(url)
+              return undefined
+            },
+          },
+        })
+        const pixels = async (src: string) => {
+          const img = new Image()
+          img.src = src
+          await img.decode()
+          const ctx = document.createElement('canvas').getContext('2d')!
+          ctx.drawImage(img, 0, 0)
+          return ctx.getImageData(0, 0, 20, 20).data
+        }
+        const expected = await pixels(reference)
+        const actual = await pixels(png)
+        return {
+          requests,
+          mismatch: actual.findIndex((v, i) => v !== expected[i]),
+        }
+      },
+      {
+        build: format,
+        reference: 'data:image/png;base64,' + native.toString('base64'),
+      },
+    )
+    expect(result).toEqual({ requests: [], mismatch: -1 })
+  })
+
   test(`built ${format} keeps direct SVG pattern fallback and resource contracts`, async ({
     page,
   }) => {
