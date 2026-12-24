@@ -35,3 +35,28 @@ Chromium 在垃圾回收后额外重复 20 次导出，JS 堆增量约为基线 
 2026-11-10 用 `node scripts/benchmark-serialization.mjs` 对构建后 UMD 生成 2000 个 20×2 节点的 SVG，并用三引擎验证编码后可还原相同 XML、栅格化后像素仍为绿色。单轮捕获的 SVG 原文约 11.8–14.2 MB；`serialize` 阶段从开始到 `toSvg` 返回约 139–153 ms，整个捕获约 781–926 ms。把同一原文改用 `FileReader` 生成 Base64 data URL，URL 长度仅比当前百分号编码短约 3–4%，三次编码计时快约 10–16 ms。两种 URL 的解码和栅格化都正确，但单机短时计时不能证明真实页面或 iOS 的收益。
 
 因此暂不改变公开 `toSvg` 的 URL 格式：编码并非此合成场景的主要耗时来源，轻微收益不足以抵消调用方可能依赖现有 URL 表示的兼容风险。更大的成本是逐节点复制计算样式并形成多 MB 的 XML；在获得 Issue #542/#536 的真实 DOM、样式与资源 fixture 前，不把该合成场景的改进等同于原帖冻结已修复。
+
+## 大量 SVG path 的按节点样式选择（#687）
+
+2026-12-23，[报告者真机复测](https://github.com/bubkoo/html-to-image/issues/687#issuecomment-7988184528)确认 npm 2.3.3 使用 `stylePropertiesForNode` 的六属性选项适用于其分享图（334 个 path）。相同设备和场景，`toCanvas({ pixelRatio: 4, skipFonts: true })`，预热后交错运行 10 次取中位数；clone 耗时为另 5 次的中位数。1.11.13 基线包含 PR #602 的修复。以下为报告者测量，不是维护者独立真机测量。
+
+| 设备 | 补丁版 1.11.13 | 2.3.3 默认 | 2.3.3 选择性样式 | clone 默认 → 选择性 |
+| --- | ---: | ---: | ---: | ---: |
+| Pixel 6 / Android WebView 159 | 325 ms | 907 ms | 480 ms | 618 → 284 ms |
+| iPhone 11 / Safari 26.2 | 210 ms | 626 ms | 314 ms | 374 → 176 ms |
+| Samsung A53 / Chrome 159 | 700 ms | 2060 ms | 988 ms | 1323 → 630 ms |
+
+六项为 `fill`、`fill-rule`、`stroke`、`stroke-width`、`stroke-linecap`、`stroke-linejoin`，其余节点仍使用默认复制。三个设备的选项和默认导出逐像素一致，Pixel 6 在原 App 的另一个 320 path 场景也是如此（858 → 452 ms）。原分享图保留自身 SVG 样式表时，path 返回空数组也一致；过滤掉样式表后，仅三项导致 Pixel / iPhone 分别 70 / 380 个像素不同，空列表导致各约 50 万像素不同。因此不能把六项（尤其是空数组）设为全局默认；如业务使用其他样式，需补足对应属性并做默认导出像素对照。报告者确认其场景已解决。
+
+默认全样式复制仍是长期优化目标：先分离计算样式读取、属性写入、SVG 序列化的阶段耗时，再对不同样式、渐变引用、继承、外部样式、优先级和自定义属性验证完整输出。不得以旧版漏样式的较低耗时作为等价基线，也不得从此单一场景推断所有 SVG 都可安全省略计算样式。
+
+### 独立合成基准
+
+基于 `0faca59` 的 UMD（运行时代码未修改），另提供 `node scripts/benchmark-svg-path-styles.mjs`。334 个 path、262 个渐变引用，过滤原 SVG 的样式表，DPR 4 输出 1600×1360。每种模式预热一次、交错测量 10 次；两引擎共 44 张输出逐 RGBA 通道一致，且源 DOM 未变。Linux Cloud，Playwright 1.64.1；下表为各阶段独立中位数，非真机结果，也不是报告者原 App。
+
+| 引擎 | 总耗时默认→选择性 | clone | resources | serialize | render |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chromium 156.0.8078.4 | 1681→1220 ms | 757→527 | 183→137 | 60→47 | 651→457 |
+| WebKit 27.2 | 1443→1031 ms | 744→545 | 184→139 | 66→48 | 429→292 |
+
+默认模式中 clone 是最大单阶段，渲染也是显著成本；这不能证明单独优化某个 CSSOM 调用就会给出同等端到端收益。新增回归测试确认六属性像素一致、三属性和空列表确有差异；Chromium/WebKit 通过，Firefox 157.0 本机启动失败（找不到 profile），仍需 CI。详见[原始测量](evidence/svg-path-style-selection-2026-12-23.json)。
