@@ -753,6 +753,50 @@ cases.forEach((name) => {
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} shares a font GET across fragment-only variants per capture`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const requests: string[] = []
+    page.on('request', (request) => {
+      if (
+        request.resourceType() === 'fetch' &&
+        request.url().includes('font-metrics.ttf')
+      )
+        requests.push(request.url())
+    })
+    const counts = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      const style = document.createElement('style')
+      style.textContent = [100, 200, 300, 400]
+        .map(
+          (weight) =>
+            `@font-face{font-family:Batch; font-weight:${weight};src:url("/test/browser/fixtures/font-metrics.ttf?v=1#face${weight}") format("truetype")}`,
+        )
+        .join('')
+      document.head.append(style)
+      const root = document.querySelector<HTMLElement>('#capture')!
+      root.style.font = '20px Batch'
+      root.textContent = 'AA'
+      const css = await api.getFontEmbedCSS(root)
+      const next = await api.getFontEmbedCSS(root, { cacheBust: true })
+      return [css, next].map((value) => (value.match(/base64,/g) || []).length)
+    }, format)
+    expect(counts).toEqual([4, 4])
+    expect(requests).toHaveLength(2)
+    expect(new URL(requests[0]).search).toBe('?v=1')
+    expect(new URL(requests[1]).searchParams.has('_htmlToImage')).toBe(true)
+  })
+
   test(`built ${format} keeps the source's conditional SVG font faces`, async ({
     page,
   }) => {
