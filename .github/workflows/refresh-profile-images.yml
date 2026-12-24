@@ -5,7 +5,7 @@ on:
     branches:
       - '**'
   create:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, closed]
   issues:
     types: [opened, reopened, closed]
@@ -21,6 +21,9 @@ jobs:
   refresh:
     if: >-
       github.actor == 'bubkoo' &&
+      (github.event_name != 'pull_request' ||
+        (github.event.pull_request.head.repo.full_name == github.repository &&
+         github.event.pull_request.user.login != 'dependabot[bot]')) &&
       (github.event_name != 'create' || github.event.ref_type == 'branch') &&
       (github.event_name != 'push' || !github.event.deleted)
     runs-on: ubuntu-latest
