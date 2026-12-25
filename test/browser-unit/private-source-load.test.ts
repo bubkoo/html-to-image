@@ -70,3 +70,47 @@ test.each(['timeout', 'abort', 'abort after fallback'])(
     }
   },
 )
+
+test('a throwing original URL setter rejects and releases both handlers', async () => {
+  const img = new Image()
+  const reason = new Error('Original URL assignment failed')
+  const source = vi.spyOn(img, 'src', 'set').mockImplementation((url) => {
+    if (url === good) throw reason
+  })
+  try {
+    const result = createImage(bad, {}, img, good)
+    const rejected = expect(result).rejects.toBe(reason)
+    img.dispatchEvent(new Event('error'))
+    await rejected
+    expect(img.onload).toBeNull()
+    expect(img.onerror).toBeNull()
+    img.dispatchEvent(new Event('error'))
+    expect(source.mock.calls.map(([url]) => url)).toEqual([bad, good, ''])
+  } finally {
+    source.mockRestore()
+  }
+})
+
+test('a coincident private load error cannot start a fallback after abort', async () => {
+  const img = new Image()
+  const controller = new AbortController()
+  const reason = Object.freeze({ cancelled: true })
+  const source = vi.spyOn(img, 'src', 'set').mockImplementation(() => {})
+  // Arrange an error while the signal is aborted, before the image listener runs.
+  controller.signal.addEventListener(
+    'abort',
+    () => img.dispatchEvent(new Event('error')),
+    { once: true },
+  )
+  try {
+    const result = createImage(bad, { signal: controller.signal }, img, good)
+    const rejected = expect(result).rejects.toBe(reason)
+    controller.abort(reason)
+    await rejected
+    expect(img.onload).toBeNull()
+    expect(img.onerror).toBeNull()
+    expect(source.mock.calls.map(([url]) => url)).toEqual([bad, ''])
+  } finally {
+    source.mockRestore()
+  }
+})

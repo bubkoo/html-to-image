@@ -1187,7 +1187,45 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
     encodeURIComponent(url),
     encodeURIComponent(image),
   )
+  const sibling = encodeURIComponent('<div/>')
+  const extraRoot = original.replace(
+    '%3C%2FforeignObject',
+    sibling + '%3C%2FforeignObject',
+  )
+  expect(inspect(extraRoot)).toBeUndefined()
+  expect(inspect(source('', '<div/><div/>'))).toBeUndefined()
+  // A CSSOM exception must leave the ordinary SVG path available.
+  const property = vi
+    .spyOn(CSSStyleDeclaration.prototype, 'getPropertyValue')
+    .mockImplementationOnce(() => {
+      throw new Error('Private CSSOM unavailable')
+    })
+  try {
+    expect(inspect(original)).toBeUndefined()
+    expect(property).toHaveBeenCalled()
+  } finally {
+    property.mockRestore()
+  }
+  // XML decoding accepts both spellings. Only the canonical insertion point is safe.
+  const alternative = original.replace('%3CforeignObject', '%3cforeignObject')
+  expect(inspect(alternative)?.url).toBe(image)
+  expect(firstJPEGPass(alternative, 40, 40)).toBeUndefined()
   const first = firstJPEGPass(original, 40, 40)!
+  const layerSize = first.length - original.length
+  const emptyId = original.replace(
+    '%3Cdiv%20',
+    encodeURIComponent('<div id="" '),
+  )
+  const pad = (extra: number) =>
+    emptyId.replace(
+      'id%3D%22%22',
+      'id%3D%22' +
+        'x'.repeat(1_000_000 - layerSize - emptyId.length + extra) +
+        '%22',
+    )
+  expect(firstJPEGPass(pad(0), 40, 40)?.length).toBe(1_000_000)
+  expect(inspect(pad(1))?.url).toBe(image)
+  expect(firstJPEGPass(pad(1), 40, 40)).toBeUndefined()
   const start = first.indexOf('%3CforeignObject%20')
   const end = first.indexOf('%3CforeignObject%20', start + 1)
   expect(end).toBeGreaterThan(start)
