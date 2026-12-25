@@ -414,6 +414,23 @@ export function plainBitmapBackground(
   }
 }
 
+// On a high-density device exporting at 1x, leave the final SVG untouched.
+// WebKit can synchronously decode the identical JPEG in a preceding layer
+// during the existing first draw. That canvas is always discarded.
+export function firstJPEGPass(source: string, width: number, height: number) {
+  const bitmap = plainBitmapBackground(source, width, height)
+  if (!bitmap || !bitmap.url.startsWith('data:image/jpeg;base64,')) return
+  const start = source.indexOf('%3CforeignObject%20')
+  if (start < 0) return
+  const layer = encodeURIComponent(
+    `<foreignObject width="${width}" height="${height}">` +
+      `<img xmlns="${htmlNS}" decoding="sync" style="display:block;width:${bitmap.width}px;height:${bitmap.height}px" src="${bitmap.url}"/>` +
+      '</foreignObject>',
+  )
+  if (source.length + layer.length > 1_000_000) return
+  return source.slice(0, start) + layer + source.slice(start)
+}
+
 function reframeUpsampledContain(
   svg: Element,
   contents: NonNullable<ReturnType<typeof viewportContents>>,

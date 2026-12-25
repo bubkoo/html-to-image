@@ -341,10 +341,10 @@ export async function createCapture(
         stabilizationAttempts,
         // Only the desktop Safari bitmap policy can select multiple default
         // draws with a known WebKit device ratio. Explicit attempts always win.
-        allowBitmapBackground:
+        isolatedBitmapCandidate:
           stabilizationAttempts > 1 &&
           options.stabilizationAttempts == null &&
-          nativeRatio === 1 &&
+          (nativeRatio === 1 || nativeRatio === 2) &&
           pixelRatio === 1 &&
           width === canvasWidth &&
           height === canvasHeight &&

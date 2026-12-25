@@ -9,6 +9,7 @@ import type { CaptureRegion, Options } from './types.js'
 import type { CaptureTask } from './task.js'
 import {
   plainBitmapBackground,
+  firstJPEGPass,
   prepareRasterSnapshot,
 } from './opaque-snapshot.js'
 import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
@@ -67,7 +68,7 @@ export interface CaptureSnapshot {
   readonly pixelRatio: number
   readonly nativeRatio: number
   readonly stabilizationAttempts: number
-  readonly allowBitmapBackground: boolean
+  readonly isolatedBitmapCandidate: boolean
   readonly embeddedImagePhase?: EmbeddedImagePhase
   readonly svgShapeReadback?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
@@ -306,7 +307,9 @@ export function createCaptureRaster(
           )
           task.check()
         }
-        if (snapshot.allowBitmapBackground && !autoScaled && !legacyVideoViewport) {
+        const isolatedBitmap =
+          snapshot.isolatedBitmapCandidate && !autoScaled && !legacyVideoViewport
+        if (isolatedBitmap && nativeRatio === 1) {
           const direct = await drawBitmapBackground(
             source,
             width,
@@ -386,6 +389,15 @@ export function createCaptureRaster(
           width * pixelRatio <= 2048 &&
           height * pixelRatio <= 2048 &&
           width * height * pixelRatio * pixelRatio <= 1024 * 1024
+        // At 2x the final CSS raster must retain its own sampling. Only the
+        // first, discarded pass may carry a synchronous JPEG copy.
+        const firstSource =
+          isolatedBitmap &&
+          nativeRatio === 2 &&
+          attempts === 2 &&
+          rasterSource === serialized
+            ? firstJPEGPass(rasterSource, width, height)
+            : undefined
         task.check()
         for (let attempt = 0; attempt < attempts; attempt += 1) {
           // Re-rasterize the same serialized SVG. Re-cloning would capture a
@@ -398,9 +410,14 @@ export function createCaptureRaster(
                 ',',
                 `,${encodeURIComponent(`<!-- html-to-image retry ${uuid()} -->`)}`,
               )
-            : rasterSource
+            : firstSource ?? rasterSource
           // eslint-disable-next-line no-await-in-loop
-          const image = await createImage(renderSource, options)
+          const image = await createImage(
+            renderSource,
+            options,
+            undefined,
+            attempt === 0 && firstSource ? rasterSource : undefined,
+          )
           task.check()
           if (attempt) {
             canvas = readDocumentMethod(document, 'createElement')('canvas')

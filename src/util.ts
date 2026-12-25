@@ -245,6 +245,7 @@ export function createImage(
   url: string,
   options: Options,
   image?: HTMLImageElement,
+  originalSource?: string,
 ): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = image || new Image()
@@ -294,9 +295,21 @@ export function createImage(
           resolve(img)
         }, fail)
     })
-    writeDOMProperty(img, 'onerror', () =>
-      fail(new Error('Image could not be loaded')),
-    )
+    // Only the private first-pass image can have an unmodified source.
+    // Preserve the existing deadline, abort listener and number of draws.
+    let fallback = originalSource
+    writeDOMProperty(img, 'onerror', () => {
+      if (signal?.aborted) return abort()
+      if (fallback === undefined)
+        return fail(new Error('Image could not be loaded'))
+      const source = fallback
+      fallback = undefined
+      try {
+        writeDOMProperty(img, 'src', source)
+      } catch (error) {
+        fail(error)
+      }
+    })
     writeDOMProperty(img, 'crossOrigin', 'anonymous')
     // WebKit can paint a nested image inside the exported SVG before an
     // async-decoded data URL is ready, leaving canvas and video pixels blank.

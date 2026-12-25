@@ -5,6 +5,7 @@ import { createRenderer, toSvg } from '../../src'
 import {
   isOpaqueSnapshot,
   plainBitmapBackground,
+  firstJPEGPass,
   prepareRasterSnapshot,
 } from '../../src/opaque-snapshot'
 
@@ -1174,5 +1175,44 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
   expect(inspect(source('', 'text'))).toBeUndefined()
   expect(inspect(source('', '<span/>'))).toBeUndefined()
   expect(inspect(source().padEnd(1_000_001))).toBeUndefined()
+  expect(firstJPEGPass(source(), 40, 40)).toBeUndefined()
+  // Only the discarded draw gets a copy. Removing it restores the frozen input.
+  const jpeg = (width: number, height: number) => {
+    bitmap.width = width
+    bitmap.height = height
+    return bitmap.toDataURL('image/jpeg')
+  }
+  const image = jpeg(640, 201)
+  const original = source().replace(
+    encodeURIComponent(url),
+    encodeURIComponent(image),
+  )
+  const first = firstJPEGPass(original, 40, 40)!
+  const start = first.indexOf('%3CforeignObject%20')
+  const end = first.indexOf('%3CforeignObject%20', start + 1)
+  expect(end).toBeGreaterThan(start)
+  expect(first.slice(0, start) + first.slice(end)).toBe(original)
+  expect(decodeURIComponent(first.slice(start, end))).toContain(
+    `decoding="sync" style="display:block;width:640px;height:201px" src="${image}"`,
+  )
+  expect(
+    firstJPEGPass(original.replace('block', 'none'), 40, 40),
+  ).toBeUndefined()
+  expect(
+    inspect(
+      source().replace(
+        encodeURIComponent(url),
+        encodeURIComponent(jpeg(39, 40)),
+      ),
+    ),
+  ).toBeUndefined()
+  expect(
+    inspect(
+      source().replace(
+        encodeURIComponent(url),
+        encodeURIComponent(jpeg(2049, 2048)),
+      ),
+    ),
+  ).toBeUndefined()
   expect(inspect('data:image/svg+xml,%FF')).toBeUndefined()
 })

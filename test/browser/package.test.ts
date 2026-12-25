@@ -2108,7 +2108,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               dpr === 1
                 ? ['direct']
                 : type === 'image/jpeg'
-                  ? ['svg', 'svg']
+                  ? ['sync', 'svg']
                   : ['svg', 'svg', 'svg'],
             mismatch: -1,
             nativeHasColor: true,

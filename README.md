@@ -651,7 +651,9 @@ to two draws for large embedded JPEG backgrounds and three draws for large
 embedded PNG backgrounds when the frozen SVG requires raster retries. A
 strictly qualified, opaque, natural-size bitmap covering an isolated DPR1
 viewport can instead be drawn directly from the embedded resource. This
-private raster path leaves `toSvg()` unchanged. More complex backgrounds
+private raster path leaves `toSvg()` unchanged. On a 2× desktop display with
+`pixelRatio: 1`, a similarly isolated JPEG can use a synchronous copy in the
+first discarded draw. The final draw uses the original SVG. Complex backgrounds
 continue through the frozen SVG. Firefox 117 uses two draws for embedded
 SVG backgrounds. Other captures default to one draw, and an explicit value
 takes precedence.
