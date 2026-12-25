@@ -1979,7 +1979,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               await page.locator('#' + id).screenshot({ scale: 'css' })
             ).toString('base64'),
         )
-        const results = await page.evaluate(async (build) => {
+        const { results, sampling } = await page.evaluate(async (build) => {
           const browser = window as typeof window & {
             htmlToImage: typeof import('../../src')
             readBitmapBackgroundNative: (id: string) => Promise<string>
@@ -2002,6 +2002,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             configurable: true,
             value: 'Apple Computer, Inc.',
           })
+          let sampling = ''
           const cases = [
             ['image/jpeg', 640, 201],
             ['image/jpeg', 2048, 1536],
@@ -2155,12 +2156,86 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               const referenceContext = reference.getContext('2d')!
               referenceContext.drawImage(native, 0, 0)
               const expected = referenceContext.getImageData(0, 0, 96, 64).data
+              const mismatch = actual.data.findIndex(
+                (channel, offset) => channel !== expected[offset],
+              )
+              // Compare sampling modes only after the cold export and native
+              // screenshot. These measurements never replace either result.
+              if (scaled && mismatch !== -1) {
+                const image = new Image()
+                image.src = url
+                await image.decode()
+                const differences: Record<string, number> = {}
+                const compare = (name: string, data: Uint8ClampedArray) => {
+                  differences[name] = data.reduce(
+                    (count, value, i) => count + Number(value !== expected[i]),
+                    0,
+                  )
+                }
+                compare('capture', actual.data)
+                const sample = (
+                  input: HTMLImageElement | HTMLCanvasElement,
+                  ratio: number,
+                  quality: ImageSmoothingQuality,
+                  crop: boolean,
+                  read: boolean,
+                ) => {
+                  const tile = document.createElement('canvas')
+                  tile.width = 96 * ratio
+                  tile.height = 64 * ratio
+                  const ctx = tile.getContext('2d', {
+                    willReadFrequently: read,
+                  })!
+                  ctx.imageSmoothingQuality = quality
+                  const scale = input === image ? width / 320 : 2
+                  if (crop)
+                    ctx.drawImage(
+                      input,
+                      0,
+                      0,
+                      96 * scale,
+                      64 * scale,
+                      0,
+                      0,
+                      tile.width,
+                      tile.height,
+                    )
+                  else
+                    ctx.drawImage(
+                      input,
+                      0,
+                      0,
+                      (input.width * ratio) / scale,
+                      (input.height * ratio) / scale,
+                    )
+                  return tile
+                }
+                const inspect = (name: string, tile: HTMLCanvasElement) =>
+                  compare(
+                    name,
+                    tile.getContext('2d')!.getImageData(0, 0, 96, 64).data,
+                  )
+                const modes = ['low', 'medium', 'high'] as const
+                modes.forEach((mode) => {
+                  inspect(mode, sample(image, 1, mode, true, true))
+                  inspect(mode + '-default', sample(image, 1, mode, true, false))
+                  inspect(mode + '-full', sample(image, 1, mode, false, true))
+                  const device = sample(image, 2, mode, true, true)
+                  modes.forEach((last) =>
+                    inspect(mode + '-' + last, sample(device, 1, last, true, true)),
+                  )
+                })
+                sampling = JSON.stringify({
+                  mismatch,
+                  actual: actual.data[mismatch],
+                  expected: expected[mismatch],
+                  differences,
+                })
+              }
               results.push({
                 type,
                 route,
-                mismatch: actual.data.findIndex(
-                  (channel, index) => channel !== expected[index],
-                ),
+                mismatch,
                 nativeHasColor:
                   expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] > 175,
                 width: actual.width,
@@ -2175,9 +2250,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               if (flex) document.body.style.removeProperty('display')
             }
           }, Promise.resolve())
-          return results
+          return { results, sampling }
         }, format)
-        expect(results).toEqual(
+        expect(results, sampling || undefined).toEqual(
           [
             'image/jpeg',
             'image/jpeg',
