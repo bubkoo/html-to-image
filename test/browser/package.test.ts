@@ -2030,8 +2030,15 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const gradient = context.createLinearGradient(0, 0, width, height)
             gradient.addColorStop(0, '#c83214')
             gradient.addColorStop(1, '#1092d2')
+            // macOS dithers large gradients. Keep the PNG's off-crop area
+            // solid so its serialized URL fits the private bitmap size limit.
+            if (type === 'image/png') {
+              context.fillStyle = '#c83214'
+              context.fillRect(0, 0, width, height)
+            }
             context.fillStyle = gradient
-            context.fillRect(0, 0, width, height)
+            if (type === 'image/png') context.fillRect(0, 0, 96, 64)
+            else context.fillRect(0, 0, width, height)
             context.fillStyle = '#19e060'
             for (let y = 0; y < 64; y += 7)
               for (let x = 0; x < 96; x += 7)
