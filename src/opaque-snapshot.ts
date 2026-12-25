@@ -75,15 +75,27 @@ export function mayHaveOpaqueBackground(root: HTMLElement) {
 
 function coversViewport(
   root: HTMLElement,
-  width: number,
-  height: number,
+  viewportWidth: number,
+  viewportHeight: number,
   onlyFixedImage = false,
   allowBitmapBackground = false,
-  discardedFlowRoot = false,
+  preparation?: 'wrapper' | 'layer',
 ) {
   const style = root.style
   const value = (name: string) => style.getPropertyValue(name)
+  const layer = preparation === 'layer'
+  const validClip = (name: string) =>
+    initial(value(name), 'border-box') ||
+    (layer && ['content-box', 'border-box, border-box'].includes(value(name)))
+  // A smaller child can leave a transparent gap. Only the discarded layer
+  // may use its own box. Direct pixels must still cover the whole viewport.
+  const width = layer ? parseFloat(value('width')) : viewportWidth
+  const height = layer ? parseFloat(value('height')) : viewportHeight
   if (
+    (layer &&
+      (!integralViewport(width, height) ||
+        width > viewportWidth ||
+        height > viewportHeight)) ||
     value('width') !== `${width}px` ||
     value('height') !== `${height}px` ||
     !['block', 'flow-root'].includes(value('display')) ||
@@ -99,8 +111,8 @@ function coversViewport(
     !initial(value('position-area'), 'none') ||
     !initial(value('position-try'), 'none') ||
     !initial(value('position-visibility'), 'anchors-visible') ||
-    !initial(value('background-clip'), 'border-box') ||
-    !initial(value('-webkit-background-clip'), 'border-box') ||
+    !validClip('background-clip') ||
+    !validClip('-webkit-background-clip') ||
     (!allowBitmapBackground && !initial(value('background-image'), 'none')) ||
     !initial(value('animation-name'), 'none')
   )
@@ -167,7 +179,19 @@ function coversViewport(
     'offset-path',
     '-webkit-box-reflect',
   ]
-  if (absentOrNone.some((name) => !initial(value(name), 'none'))) return false
+  if (
+    absentOrNone.some((name) => {
+      const text = value(name)
+      if (
+        layer &&
+        name === 'clip-path' &&
+        /^inset\(\d+px(?: \d+px){0,3}\)$/.test(text)
+      )
+        return false
+      return !initial(text, 'none')
+    })
+  )
+    return false
   if (
     ['mask-border', '-webkit-mask-box-image'].some((name) => {
       const mask = value(name)
@@ -210,7 +234,8 @@ function coversViewport(
     return false
   return ['min-width', 'min-height', 'min-inline-size', 'min-block-size'].every(
     (name) =>
-      zero(value(name)) || (discardedFlowRoot && value(name) === 'auto'),
+      zero(value(name)) ||
+      (preparation === 'wrapper' && value(name) === 'auto'),
   )
 }
 
@@ -335,6 +360,7 @@ function isolatedBitmap(
   width: number,
   height: number,
   pass: 'direct' | 'discarded',
+  naturalSecondLayer = false,
 ) {
   if (
     source.length > 1_000_000 ||
@@ -359,6 +385,7 @@ function isolatedBitmap(
     )
       return undefined
     const image = child || root
+    const prepareChild = pass === 'discarded' && !!child
     const nodes = child ? [root, child] : [root]
     for (let i = 0; i < nodes.length; i += 1) {
       const node = nodes[i]
@@ -367,6 +394,15 @@ function isolatedBitmap(
       // A flex/grid item can serialize as an independent flow-root with
       // automatic minimums. Only the discarded pass may prepare that resource.
       // Leave the final crop, minimums and layout to the original SVG.
+      const layer = prepareChild && node === image
+      const contentClip =
+        layer &&
+        value('background-clip') === 'content-box' &&
+        value('box-sizing') === 'border-box'
+      const allowedPadding = (side: string) => {
+        const text = value('padding-' + side)
+        return zero(text) || (contentClip && /^\d+px$/.test(text))
+      }
       const discardedFlowRoot =
         pass === 'discarded' &&
         node === root &&
@@ -382,7 +418,7 @@ function isolatedBitmap(
           height,
           true,
           node === image,
-          discardedFlowRoot,
+          discardedFlowRoot ? 'wrapper' : layer ? 'layer' : undefined,
         ) ||
         value('position') !== 'static' ||
         (!discardedFlowRoot && value('display') !== 'block') ||
@@ -390,37 +426,67 @@ function isolatedBitmap(
         value('overflow-y') !== 'visible' ||
         !initial(value('image-orientation'), 'from-image') ||
         !initial(value('image-rendering'), 'auto') ||
-        !initial(value('background-blend-mode'), 'normal') ||
+        (layer && !initial(value('image-resolution'), '1dppx')) ||
+        (!initial(value('background-blend-mode'), 'normal') &&
+          !(
+            layer &&
+            naturalSecondLayer &&
+            value('background-blend-mode') === 'normal, normal'
+          )) ||
         !initial(value('box-shadow'), 'none') ||
         !initial(value('outline-style'), 'none') ||
         !initial(value('border-image-source'), 'none') ||
         !initial(value('content-visibility'), 'visible') ||
-        !['top', 'right', 'bottom', 'left'].every((side) =>
-          zero(value('padding-' + side)),
-        ) ||
+        !['top', 'right', 'bottom', 'left'].every(allowedPadding) ||
         // A clone callback can append logical declarations after the copied
         // physical longhands. Inert CSSOM does not resolve that cascade.
         !['inline-start', 'inline-end', 'block-start', 'block-end'].every(
           (side) =>
-            zero(value('padding-' + side)) &&
-            zero(value('border-' + side + '-width')),
+            allowedPadding(side) && zero(value('border-' + side + '-width')),
         )
       )
         return undefined
     }
     const style = image.style
     const value = (name: string) => style.getPropertyValue(name)
+    let background = value('background-image')
+    const layered = prepareChild && naturalSecondLayer
+    if (layered) {
+      const layers = splitCssList(background)
+      if (
+        layers.length !== 2 ||
+        !/^linear-gradient\(/i.test(layers[0]) ||
+        !/^\d+px \d+px, auto(?: auto)?$/.test(value('background-size'))
+      )
+        return undefined
+      background = layers[1]
+    }
+    const paint = (name: string) => {
+      const text = value('background-' + name)
+      if (!layered) return text
+      const list = splitCssList(text)
+      return list[1] ?? list[0]
+    }
+    const position = paint('position')
+    const repeat = paint('repeat')
+    // A primed scaled image can change WebKit's sampling, even when its
+    // original draw succeeded. Keep the natural CSS size in both passes.
     if (
-      !['auto', 'auto auto'].includes(value('background-size')) ||
-      !['0% 0%', '0px 0px', '0 0'].includes(value('background-position')) ||
-      !['repeat', 'no-repeat'].includes(value('background-repeat')) ||
-      value('background-attachment') !== 'scroll' ||
-      value('background-origin') !== 'padding-box'
+      !['auto', 'auto auto'].includes(paint('size')) ||
+      (!['0% 0%', '0px 0px', '0 0'].includes(position) &&
+        !(
+          prepareChild &&
+          repeat === 'no-repeat' &&
+          /^\d+px \d+px$/.test(position)
+        )) ||
+      !['repeat', 'no-repeat'].includes(repeat) ||
+      paint('attachment') !== 'scroll' ||
+      paint('origin') !== 'padding-box'
     )
       return undefined
     const url =
       /^url\(["']?(data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)["']?\)$/.exec(
-        value('background-image'),
+        background,
       )?.[1]
     if (!url) return undefined
     const size = staticBitmapSize(url)
@@ -443,8 +509,19 @@ function isolatedBitmap(
 // On a high-density device exporting at 1x, leave the final SVG untouched.
 // WebKit can synchronously decode the identical JPEG in a preceding layer
 // during the existing first draw. That canvas is always discarded.
-export function firstJPEGPass(source: string, width: number, height: number) {
-  const bitmap = isolatedBitmap(source, width, height, 'discarded')
+export function firstJPEGPass(
+  source: string,
+  width: number,
+  height: number,
+  naturalSecondLayer = false,
+) {
+  const bitmap = isolatedBitmap(
+    source,
+    width,
+    height,
+    'discarded',
+    naturalSecondLayer,
+  )
   if (!bitmap || !bitmap.url.startsWith('data:image/jpeg;base64,')) return
   const start = source.indexOf('%3CforeignObject%20')
   if (start < 0) return

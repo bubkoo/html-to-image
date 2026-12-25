@@ -434,6 +434,15 @@ function cloneCSSStyle<T extends HTMLElement>(
 
         // Computed styles contain resolved values. Restore authored inline
         // priorities from the source declaration after copying those values.
+        if (
+          name === 'background-size' &&
+          task?.naturalSecondLayers &&
+          /^\d+px \d+px, auto(?: auto)?$/.test(value)
+        ) {
+          // WebKit can serialize a single repeated size as "size, auto".
+          // Remember explicit second-layer sizing before writing the clone.
+          task.naturalSecondLayers.add(clonedNode)
+        }
         setProperty(name, value)
         if (priority) recordCopiedInlineStyle(priority, name, value)
       })

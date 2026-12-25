@@ -69,6 +69,7 @@ export interface CaptureSnapshot {
   readonly nativeRatio: number
   readonly stabilizationAttempts: number
   readonly isolatedBitmapCandidate: boolean
+  readonly naturalSecondLayer?: boolean
   readonly embeddedImagePhase?: EmbeddedImagePhase
   readonly svgShapeReadback?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
@@ -396,7 +397,12 @@ export function createCaptureRaster(
           nativeRatio === 2 &&
           attempts === 2 &&
           rasterSource === serialized
-            ? firstJPEGPass(rasterSource, width, height)
+            ? firstJPEGPass(
+                rasterSource,
+                width,
+                height,
+                snapshot.naturalSecondLayer,
+              )
             : undefined
         task.check()
         for (let attempt = 0; attempt < attempts; attempt += 1) {

@@ -2006,7 +2006,11 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             ['image/jpeg', 640, 201],
             ['image/jpeg', 2048, 1536],
             ...(window.devicePixelRatio === 2
-              ? [['image/jpeg', 2048, 1536] as const]
+              ? [
+                  ['image/jpeg', 2048, 1536] as const,
+                  ['image/jpeg', 640, 201] as const,
+                  ['image/jpeg', 640, 201] as const,
+                ]
               : []),
             ['image/png', 1930, 610],
           ] as const
@@ -2045,7 +2049,15 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 if ((x + y) % 2) context.fillRect(x, y, 3, 3)
             // A distinct off-crop marker keeps the flex case cold.
             const flex = window.devicePixelRatio === 2 && index === 2
+            const clipped = window.devicePixelRatio === 2 && index === 3
+            const layered = window.devicePixelRatio === 2 && index === 4
             if (flex) context.fillRect(width - 48, height - 48, 32, 32)
+            if (clipped || layered)
+              context.fillRect(width - index * 48, height - 48, 32, 32)
+            if (clipped || layered) {
+              context.fillStyle = '#c83214'
+              context.fillRect(12, 12, 20, 20)
+            }
             const url = bitmap.toDataURL(type)
             const root = document.createElement('div')
             root.id = 'bitmap-native-' + index
@@ -2053,6 +2065,17 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const child = document.createElement('div')
             child.style.cssText = 'width:96px;height:64px'
             child.style.backgroundImage = `url("${url}")`
+            if (clipped) {
+              child.style.width = '86px'
+              child.style.backgroundRepeat = 'no-repeat'
+              child.style.backgroundPosition = '3px 4px'
+              child.style.clipPath = 'inset(2px 3px 4px 1px)'
+            }
+            if (layered) {
+              child.style.backgroundImage = `linear-gradient(blue,blue),url("${url}")`
+              child.style.backgroundRepeat = 'no-repeat, no-repeat'
+              child.style.backgroundSize = '4px 16px, auto'
+            }
             root.append(child)
             if (flex) {
               root.style.flex = 'none'
@@ -2083,9 +2106,30 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                   src.set!.call(this, value)
                 },
               })
-              const actual = await capture.toImageData().finally(() => {
+              let actual: ImageData
+              try {
+                actual = await capture.toImageData()
+                if (layered) {
+                  // A shared size and an explicit second-layer auto can
+                  // serialize identically. Only the explicit one is eligible.
+                  const shared = root.cloneNode(true) as HTMLDivElement
+                  shared.removeAttribute('id')
+                  document.body.append(shared)
+                  try {
+                    const layer = shared.firstElementChild as HTMLElement
+                    layer.style.backgroundSize = '4px 16px'
+                    const start = route.length
+                    await renderer.toCanvas(shared)
+                    const fallback = route.splice(start)
+                    if (fallback.join(',') !== 'svg,svg')
+                      throw new Error('Unexpected shared size route: ' + fallback)
+                  } finally {
+                    shared.remove()
+                  }
+                }
+              } finally {
                 Object.defineProperty(proto, 'src', src)
-              })
+              }
               // Take the reference after the cold export so it cannot prime the JPEG.
               const native = new Image()
               native.src =
@@ -2104,7 +2148,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 mismatch: actual.data.findIndex(
                   (channel, index) => channel !== expected[index],
                 ),
-                nativeHasColor: expected[0] > 175,
+                nativeHasColor:
+                  expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] > 175,
                 width: actual.width,
                 height: actual.height,
                 frozen: svg === (await capture.toSvg()),
@@ -2123,7 +2168,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           [
             'image/jpeg',
             'image/jpeg',
-            ...(dpr === 2 ? ['image/jpeg'] : []),
+            ...(dpr === 2 ? ['image/jpeg', 'image/jpeg', 'image/jpeg'] : []),
             'image/png',
           ].map((type) => ({
             type,

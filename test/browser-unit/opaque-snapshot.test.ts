@@ -1258,6 +1258,49 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
   )
   expect(inspect(wrapped)).toBeUndefined()
   expect(firstJPEGPass(wrapped, 40, 40)).toContain('decoding%3D%22sync%22')
+  // Only the discarded pass may prepare a JPEG under these effects.
+  // Painting the bitmap directly would bypass the child's crop or overlay.
+  const child = decodeURIComponent(original.split(',')[1]).match(
+    /<div .*<\/div>/,
+  )![0]
+  const nested = (style: string) =>
+    source('background-image:none', child.replace('">', style + '">'))
+  const gradient = `background-image:linear-gradient(red,blue),url('${image}');`
+  const layered = nested(
+    gradient + 'background-size:4px 16px,auto;background-blend-mode:normal,normal',
+  )
+  expect(inspect(layered)).toBeUndefined()
+  expect(firstJPEGPass(layered, 40, 40)).toBeUndefined()
+  expect(firstJPEGPass(layered, 40, 40, true)).toContain('decoding%3D%22sync%22')
+  const prepared = [
+    'width:32px',
+    'background-position:3px 4px',
+    'clip-path:inset(1px 2px)',
+    'box-sizing:border-box;padding:2px;background-clip:content-box',
+  ]
+  prepared.forEach((style) => {
+    const frozen = nested(style)
+    expect(inspect(frozen), style).toBeUndefined()
+    expect(firstJPEGPass(frozen, 40, 40), style).toContain(
+      'decoding%3D%22sync%22',
+    )
+  })
+  const unchanged = [
+    gradient + 'background-size:4px 16px,auto',
+    'background-size:320px auto',
+    'background-size:cover',
+    'background-size:contain',
+    gradient + 'background-size:auto,320px auto',
+    gradient + 'background-size:320px auto',
+    'background-position:1.5px 2px',
+    'clip-path:circle(40%)',
+    'width:40.5px',
+    'height:41px',
+    'padding-inline-end:1px',
+  ]
+  unchanged.forEach((style) => {
+    expect(firstJPEGPass(nested(style), 40, 40), style).toBeUndefined()
+  })
   const constrained = wrapped.replace('min-width%3Aauto', 'min-width%3A50px')
   expect(firstJPEGPass(constrained, 40, 40)).toBeUndefined()
   expect(inspect(constrained)).toBeUndefined()
