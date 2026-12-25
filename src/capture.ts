@@ -20,7 +20,10 @@ import {
   getStabilizationAttempts,
   type CaptureSnapshot,
 } from './capture-raster.js'
-import { mayHaveOpaqueBackground } from './opaque-snapshot.js'
+import {
+  mayHaveDownscaledBackground,
+  mayHaveOpaqueBackground,
+} from './opaque-snapshot.js'
 import { solidBandRegions } from './solid-band-region.js'
 import { readChromiumThumb } from './chromium-scrollbar-thumb.js'
 import { observeFirefoxVideo } from './firefox-video-raster.js'
@@ -354,6 +357,10 @@ export async function createCapture(
         pixelRatio,
         nativeRatio,
         stabilizationAttempts,
+        fixedBitmapWidth:
+          stabilizationAttempts === 2 &&
+          !!task.naturalSecondLayers &&
+          mayHaveDownscaledBackground(bitmapChild ?? rasterRoot),
         naturalSecondLayer:
           !!bitmapChild && task.naturalSecondLayers?.has(bitmapChild),
         // Only the desktop Safari bitmap policy can select multiple default
