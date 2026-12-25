@@ -87,6 +87,34 @@ async function screenshotPixels(png) {
   return context.getImageData(0, 0, canvas.width, canvas.height)
 }
 
+// A locator screenshot can scroll the page while a sibling case removes
+// its root. Take the native references in isolation, then keep the same
+// pixel comparisons during concurrent captures in this browser and DPR.
+export async function checkImageModes(api, modes, check, readNative) {
+  const references = new Map()
+  const record = async (id) => {
+    const png = await readNative(id)
+    references.set(id, png)
+    return png
+  }
+  const replay = (id) => {
+    const png = references.get(id)
+    if (!png) throw new Error('Missing native image reference: ' + id)
+    return png
+  }
+  const run = async (mode, read) => ({
+    mode,
+    result: await check(api, mode, read),
+  })
+  const serial = []
+  for (let i = 0; i < modes.length; i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    serial.push(await run(modes[i], record))
+  }
+  const parallel = await Promise.all(modes.map((mode) => run(mode, replay)))
+  return { serial, parallel }
+}
+
 export async function checkIntrinsicSrcset(
   { createRenderer },
   mode,
@@ -326,7 +354,6 @@ export async function checkArtDirectedImage(
   { createRenderer },
   mode,
   readNative,
-  readLiveNative = readNative,
 ) {
   if (mode.endsWith('-source-list') || mode.endsWith('-fallback-list'))
     return checkPictureCandidateList(createRenderer, mode, readNative)
@@ -529,43 +556,8 @@ export async function checkArtDirectedImage(
       })
       if (width !== size || height !== size || mismatch !== -1) {
         const pixel = Math.floor(mismatch / 4)
-        const frozen = new DOMParser().parseFromString(
-          decodeURIComponent(
-            (await capture.toSvg()).split(',').slice(1).join(','),
-          ),
-          'image/svg+xml',
-        )
-        const frozenImage = frozen.querySelector('img')
-        const frozenSource = frozen.querySelector('source')
-        let nativeAfter
-        if (native && readLiveNative) {
-          try {
-            nativeAfter = await screenshotPixels(await readLiveNative(root.id))
-          } catch {
-            // Preserve the original mismatch when a diagnostic screenshot fails.
-          }
-        }
-        const diagnosis = {
-          size: [width, height],
-          actual: Array.from(data.slice(4 * pixel, 4 * pixel + 4)),
-          native:
-            native && Array.from(native.data.slice(4 * pixel, 4 * pixel + 4)),
-          nativeAfter:
-            nativeAfter &&
-            Array.from(nativeAfter.data.slice(4 * pixel, 4 * pixel + 4)),
-          sourceStillSelected: image.currentSrc === selected,
-          naturalSize: [image.naturalWidth, image.naturalHeight],
-          imageBox: [
-            image.getBoundingClientRect().width,
-            image.getBoundingClientRect().height,
-          ],
-          frozenSourcePinned:
-            frozenSource?.getAttribute('srcset') === wide + descriptor,
-          frozenSourceSizes: frozenSource?.getAttribute('sizes'),
-          frozenImageSrcMatches: frozenImage?.getAttribute('src') === wide,
-        }
         throw new Error(
-          `${mode} did not preserve the ${expected} art direction and image box. First differing pixel at ${pixel % size}, ${Math.floor(pixel / size)}: ${JSON.stringify(diagnosis)}`,
+          `${mode} did not preserve the ${expected} art direction and image box. First differing pixel at ${pixel % size}, ${Math.floor(pixel / size)}: ${data.slice(4 * pixel, 4 * pixel + 4)}`,
         )
       }
       const svg = await capture.toSvg()

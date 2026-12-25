@@ -141,3 +141,65 @@ test('clearing a pending custom result does not restore its provenance', async (
   await pending
   expect(loader.isCustomResponse(url, 'image')).toBe(false)
 })
+
+test('default font GET shares fragment variants within one capture only', async () => {
+  const fetch = vi
+    .spyOn(window, 'fetch')
+    .mockImplementation(async () => new Response('font'))
+  const loader = new ResourceLoader(
+    {},
+    { signal: new AbortController().signal },
+  )
+  const url = 'https://example.test/font.ttf?v=1'
+  const first = loader.load(url + '#regular', 'font')
+  expect(loader.load(url + '#bold', 'font')).toBe(first)
+  await first
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(loader.responseURL(url + '#bold', 'font')).toBe(url)
+  await loader.load(url + '2#regular', 'font')
+  await loader.load(url + '#regular', 'image')
+  await loader.load(url + '#bold', 'image')
+  expect(fetch).toHaveBeenCalledTimes(4)
+  loader.clear()
+  await loader.load(url + '#regular', 'font')
+  expect(fetch).toHaveBeenCalledTimes(5)
+})
+
+test.each(['plugin', 'resolver'])(
+  'font fragment identity reaches each %s',
+  async (kind) => {
+    const resolve = vi.fn(({ url }: { url: string }) => new Blob([url]))
+    const loader = new ResourceLoader(
+      kind === 'resolver'
+        ? { resources: { resolve } }
+        : { plugins: [{ name: 'faces', resolveResource: resolve }] },
+      { signal: new AbortController().signal },
+    )
+    const base = 'https://example.test/font.ttf#'
+    const a = await loader.load(base + 'A', 'font')
+    const b = await loader.load(base + 'B', 'font')
+    expect(await a.text()).toBe(base + 'A')
+    expect(await b.text()).toBe(base + 'B')
+    expect(resolve).toHaveBeenCalledTimes(2)
+  },
+)
+
+test('non-GET font requests and failed fetches do not share results', async () => {
+  const fetch = vi
+    .spyOn(window, 'fetch')
+    .mockImplementation(async () => new Response('font'))
+  const context = { signal: new AbortController().signal }
+  const loader = new ResourceLoader(
+    { fetchRequestInit: { method: 'POST' } },
+    context,
+  )
+  const url = 'https://example.test/font.ttf#'
+  await loader.load(url + '1', 'font')
+  await loader.load(url + '2', 'font')
+  expect(fetch).toHaveBeenCalledTimes(2)
+  const retry = new ResourceLoader({}, context)
+  fetch.mockResolvedValueOnce(new Response(null, { status: 503 }))
+  await expect(retry.load(url + '1', 'font')).rejects.toThrow(/503/)
+  await retry.load(url + '2', 'font')
+  expect(fetch).toHaveBeenCalledTimes(4)
+})

@@ -753,6 +753,50 @@ cases.forEach((name) => {
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} shares a font GET across fragment-only variants per capture`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const requests: string[] = []
+    page.on('request', (request) => {
+      if (
+        request.resourceType() === 'fetch' &&
+        request.url().includes('font-metrics.ttf')
+      )
+        requests.push(request.url())
+    })
+    const counts = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      const style = document.createElement('style')
+      style.textContent = [100, 200, 300, 400]
+        .map(
+          (weight) =>
+            `@font-face{font-family:Batch; font-weight:${weight};src:url("/test/browser/fixtures/font-metrics.ttf?v=1#face${weight}") format("truetype")}`,
+        )
+        .join('')
+      document.head.append(style)
+      const root = document.querySelector<HTMLElement>('#capture')!
+      root.style.font = '20px Batch'
+      root.textContent = 'AA'
+      const css = await api.getFontEmbedCSS(root)
+      const next = await api.getFontEmbedCSS(root, { cacheBust: true })
+      return [css, next].map((value) => (value.match(/base64,/g) || []).length)
+    }, format)
+    expect(counts).toEqual([4, 4])
+    expect(requests).toHaveLength(2)
+    expect(new URL(requests[0]).search).toBe('?v=1')
+    expect(new URL(requests[1]).searchParams.has('_htmlToImage')).toBe(true)
+  })
+
   test(`built ${format} keeps the source's conditional SVG font faces`, async ({
     page,
   }) => {
@@ -1857,6 +1901,63 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results.every(Boolean)).toBe(true)
   })
 
+  test(`built ${format} preserves existing image query bytes with cacheBust`, async ({
+    page,
+  }) => {
+    const query = 'q=a%20b~&flag&v=x&v=y'
+    const requests: string[] = []
+    await page.route('**/query.svg?*', async (route) => {
+      const search = new URL(route.request().url()).search
+      requests.push(search)
+      await route.fulfill({
+        status: search.split('&_htmlToImage=')[0] === '?' + query ? 200 : 403,
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="lime"/></svg>',
+      })
+    })
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const pixel = await page.evaluate(
+      async ({ format, query }) => {
+        const esmURL = '/es/index.js'
+        const api: typeof import('../../src') =
+          format === 'ESM'
+            ? await import(/* @vite-ignore */ esmURL)
+            : (
+                window as typeof window & {
+                  htmlToImage: typeof import('../../src')
+                }
+              ).htmlToImage
+        const root = document.querySelector<HTMLElement>('#capture')!
+        const image = new Image()
+        root.appendChild(image)
+        image.src = '/query.svg?' + query
+        await image.decode()
+        const out = new Image()
+        out.src = await api.toJpeg(root, {
+          cacheBust: true,
+          pixelRatio: 1.4,
+          skipFonts: true,
+        })
+        await out.decode()
+        const ctx = document.createElement('canvas').getContext('2d')!
+        ctx.drawImage(out, 0, 0)
+        return Array.from(ctx.getImageData(20, 20, 1, 1).data)
+      },
+      { format, query },
+    )
+    expect(
+      requests.some(
+        (search) =>
+          search.startsWith('?' + query + '&_htmlToImage=') &&
+          /&_htmlToImage=\d+$/.test(search),
+      ),
+    ).toBe(true)
+    expect(pixel[1]).toBeGreaterThan(245)
+    expect(pixel[0] + pixel[2]).toBeLessThan(10)
+  })
+
   test(`built ${format} directly decodes a proven opaque bitmap background`, async ({
     page,
     browserName,
@@ -2013,50 +2114,22 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           ? await import(/* @vite-ignore */ endpoint)
           : browser.htmlToImage
       const fixtureURL = '/test/browser/fixtures/art-directed-images.mjs'
-      const { checkArtDirectedImage, artDirectedImageModes } = await import(
-        /* @vite-ignore */ fixtureURL
+      const { checkArtDirectedImage, artDirectedImageModes, checkImageModes } =
+        await import(/* @vite-ignore */ fixtureURL)
+      return checkImageModes(
+        api,
+        artDirectedImageModes,
+        checkArtDirectedImage,
+        browser.readArtDirectionNative,
       )
-      // Native screenshot acquisition is a separate serial reference phase.
-      // Concurrent fixtures move when siblings are inserted/removed, while
-      // locator screenshots scroll and read the shared page asynchronously.
-      // Keep the parallel capture stress, but compare it to isolated native
-      // references for the same deterministic fixture and browser.
-      const references = new Map<string, string>()
-      const serial = []
-      for (let i = 0; i < artDirectedImageModes.length; i += 1) {
-        serial.push(
-          // eslint-disable-next-line no-await-in-loop
-          await checkArtDirectedImage(
-            api,
-            artDirectedImageModes[i],
-            async (id: string) => {
-              const png = await browser.readArtDirectionNative(id)
-              references.set(id, png)
-              return png
-            },
-          ),
-        )
-      }
-      const parallel = await Promise.all(
-        artDirectedImageModes.map((mode: string) =>
-          checkArtDirectedImage(
-            api,
-            mode,
-            (id: string) => {
-              const png = references.get(id)
-              if (!png)
-                throw new Error('Missing isolated native reference: ' + id)
-              return png
-            },
-            null,
-          ),
-        ),
-      )
-      return { serial, parallel }
     }, format)
     expect(results.serial).toHaveLength(36)
     expect(results.parallel).toHaveLength(36)
-    expect([...results.serial, ...results.parallel].every(Boolean)).toBe(true)
+    expect(
+      [...results.serial, ...results.parallel].every(
+        ({ result }) => result === true,
+      ),
+    ).toBe(true)
   })
 
   const checkIntrinsicSelection = async (page: Page, dpr: 1 | 2) => {
@@ -2080,25 +2153,21 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             ? await import(/* @vite-ignore */ endpoint)
             : browser.htmlToImage
         const fixtureURL = '/test/browser/fixtures/art-directed-images.mjs'
-        const { checkIntrinsicSrcset, intrinsicSrcsetModes } = await import(
-          /* @vite-ignore */ fixtureURL
-        )
+        const { checkIntrinsicSrcset, intrinsicSrcsetModes, checkImageModes } =
+          await import(/* @vite-ignore */ fixtureURL)
         const modes = dpr === 2 ? ['same-url-density'] : intrinsicSrcsetModes
-        return Promise.all(
-          modes.map(async (mode: string) => ({
-            mode,
-            result: await checkIntrinsicSrcset(
-              api,
-              mode,
-              browser.readIntrinsicSrcsetNative,
-            ),
-          })),
+        return checkImageModes(
+          api,
+          modes,
+          checkIntrinsicSrcset,
+          browser.readIntrinsicSrcsetNative,
         )
       },
       { build: format, dpr },
     )
-    expect(results).toHaveLength(dpr === 2 ? 1 : 9)
-    results.forEach(
+    expect(results.serial).toHaveLength(dpr === 2 ? 1 : 9)
+    expect(results.parallel).toHaveLength(dpr === 2 ? 1 : 9)
+    ;[...results.serial, ...results.parallel].forEach(
       ({
         mode,
         result,
@@ -2931,6 +3000,66 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format} preserves local feImage pixels without fetching the document`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.locator('#capture').evaluate((root) => {
+      root.style.cssText = 'width:20px;height:20px;background:white'
+      root.innerHTML =
+        '<svg width="20" height="20"><defs><rect id="tile" width="20" height="20" fill="lime"/>' +
+        '<filter id="fx" x="0" y="0" width="100%" height="100%">' +
+        '<feImage xlink:href="#tile" width="20" height="20"/></filter></defs>' +
+        '<rect width="20" height="20" fill="red" filter="url(#fx)"/></svg>'
+    })
+    const native = await page.locator('#capture').screenshot()
+    const result = await page.evaluate(
+      async ({ build, reference }) => {
+        const esmURL = '/es/index.js'
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+        }
+        const api: typeof import('../../src') =
+          build === 'ESM'
+            ? await import(/* @vite-ignore */ esmURL)
+            : browser.htmlToImage
+        const root = document.querySelector<HTMLElement>('#capture')!
+        const requests: string[] = []
+        const png = await api.toPng(root, {
+          skipFonts: true,
+          pixelRatio: 1,
+          resources: {
+            resolve: ({ url }) => {
+              requests.push(url)
+              return undefined
+            },
+          },
+        })
+        const pixels = async (src: string) => {
+          const img = new Image()
+          img.src = src
+          await img.decode()
+          const ctx = document.createElement('canvas').getContext('2d')!
+          ctx.drawImage(img, 0, 0)
+          return ctx.getImageData(0, 0, 20, 20).data
+        }
+        const expected = await pixels(reference)
+        const actual = await pixels(png)
+        return {
+          requests,
+          mismatch: actual.findIndex((v, i) => v !== expected[i]),
+        }
+      },
+      {
+        build: format,
+        reference: 'data:image/png;base64,' + native.toString('base64'),
+      },
+    )
+    expect(result).toEqual({ requests: [], mismatch: -1 })
+  })
+
   test(`built ${format} keeps direct SVG pattern fallback and resource contracts`, async ({
     page,
   }) => {

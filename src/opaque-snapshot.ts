@@ -1,4 +1,5 @@
 import { splitCssList } from './css-list.js'
+import { readDOMProperty } from './dom.js'
 import { frozenPictureLayer } from './picture-layer-readback.js'
 import {
   normalizeInsetShadows,
@@ -57,11 +58,15 @@ function opaqueColor(value: string) {
 }
 
 export function mayHaveOpaqueBackground(root: HTMLElement) {
+  // The detached clone can still use the source iframe's DOM prototypes.
+  // Keep their getters out of Firefox's property access caches.
   try {
     return (
-      root.namespaceURI === htmlNS &&
-      root.localName === 'div' &&
-      opaqueColor(root.style.backgroundColor)
+      readDOMProperty(root, 'namespaceURI') === htmlNS &&
+      readDOMProperty(root, 'localName') === 'div' &&
+      opaqueColor(
+        readDOMProperty(readDOMProperty(root, 'style'), 'backgroundColor'),
+      )
     )
   } catch {
     return true
