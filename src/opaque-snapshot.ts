@@ -86,7 +86,7 @@ function coversViewport(
   const layer = preparation === 'layer'
   const validClip = (name: string) =>
     initial(value(name), 'border-box') ||
-    (layer && value(name) === 'content-box')
+    (layer && ['content-box', 'border-box, border-box'].includes(value(name)))
   // A smaller child can leave a transparent gap. Only the discarded layer
   // may use its own box. Direct pixels must still cover the whole viewport.
   const width = layer ? parseFloat(value('width')) : viewportWidth
@@ -360,6 +360,7 @@ function isolatedBitmap(
   width: number,
   height: number,
   pass: 'direct' | 'discarded',
+  naturalSecondLayer = false,
 ) {
   if (
     source.length > 1_000_000 ||
@@ -425,7 +426,13 @@ function isolatedBitmap(
         value('overflow-y') !== 'visible' ||
         !initial(value('image-orientation'), 'from-image') ||
         !initial(value('image-rendering'), 'auto') ||
-        !initial(value('background-blend-mode'), 'normal') ||
+        (layer && !initial(value('image-resolution'), '1dppx')) ||
+        (!initial(value('background-blend-mode'), 'normal') &&
+          !(
+            layer &&
+            naturalSecondLayer &&
+            value('background-blend-mode') === 'normal, normal'
+          )) ||
         !initial(value('box-shadow'), 'none') ||
         !initial(value('outline-style'), 'none') ||
         !initial(value('border-image-source'), 'none') ||
@@ -442,12 +449,30 @@ function isolatedBitmap(
     }
     const style = image.style
     const value = (name: string) => style.getPropertyValue(name)
-    const position = value('background-position')
-    const repeat = value('background-repeat')
+    let background = value('background-image')
+    const layered = prepareChild && naturalSecondLayer
+    if (layered) {
+      const layers = splitCssList(background)
+      if (
+        layers.length !== 2 ||
+        !/^linear-gradient\(/i.test(layers[0]) ||
+        !/^\d+px \d+px, auto(?: auto)?$/.test(value('background-size'))
+      )
+        return undefined
+      background = layers[1]
+    }
+    const paint = (name: string) => {
+      const text = value('background-' + name)
+      if (!layered) return text
+      const list = splitCssList(text)
+      return list[1] ?? list[0]
+    }
+    const position = paint('position')
+    const repeat = paint('repeat')
     // A primed scaled image can change WebKit's sampling, even when its
     // original draw succeeded. Keep the natural CSS size in both passes.
     if (
-      !['auto', 'auto auto'].includes(value('background-size')) ||
+      !['auto', 'auto auto'].includes(paint('size')) ||
       (!['0% 0%', '0px 0px', '0 0'].includes(position) &&
         !(
           prepareChild &&
@@ -455,13 +480,13 @@ function isolatedBitmap(
           /^\d+px \d+px$/.test(position)
         )) ||
       !['repeat', 'no-repeat'].includes(repeat) ||
-      value('background-attachment') !== 'scroll' ||
-      value('background-origin') !== 'padding-box'
+      paint('attachment') !== 'scroll' ||
+      paint('origin') !== 'padding-box'
     )
       return undefined
     const url =
       /^url\(["']?(data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)["']?\)$/.exec(
-        value('background-image'),
+        background,
       )?.[1]
     if (!url) return undefined
     const size = staticBitmapSize(url)
@@ -484,8 +509,19 @@ function isolatedBitmap(
 // On a high-density device exporting at 1x, leave the final SVG untouched.
 // WebKit can synchronously decode the identical JPEG in a preceding layer
 // during the existing first draw. That canvas is always discarded.
-export function firstJPEGPass(source: string, width: number, height: number) {
-  const bitmap = isolatedBitmap(source, width, height, 'discarded')
+export function firstJPEGPass(
+  source: string,
+  width: number,
+  height: number,
+  naturalSecondLayer = false,
+) {
+  const bitmap = isolatedBitmap(
+    source,
+    width,
+    height,
+    'discarded',
+    naturalSecondLayer,
+  )
   if (!bitmap || !bitmap.url.startsWith('data:image/jpeg;base64,')) return
   const start = source.indexOf('%3CforeignObject%20')
   if (start < 0) return

@@ -199,6 +199,18 @@ export async function createCapture(
       rootLayout = html
         ? prepareRootLayout(source, options, viewport, allowFractionalFixed)
         : undefined
+      if (
+        nativeRatio === 2 &&
+        pixelRatio === 1 &&
+        options.stabilizationAttempts == null &&
+        !hasCloneCallbacks &&
+        !options.includeStyleProperties &&
+        !options.stylePropertiesForNode &&
+        !options.backgroundColor &&
+        width === canvasWidth &&
+        height === canvasHeight
+      )
+        task.naturalSecondLayers = new WeakSet()
       const root = (await cloneNode(
         source,
         options,
@@ -327,6 +339,9 @@ export async function createCapture(
         canRearrangeSnapshot,
       )
       task.check()
+      const bitmapChild = task.naturalSecondLayers
+        ? readDOMProperty(rasterRoot, 'firstElementChild')
+        : null
       const snapshot: CaptureSnapshot = {
         svg,
         solidBands,
@@ -339,6 +354,8 @@ export async function createCapture(
         pixelRatio,
         nativeRatio,
         stabilizationAttempts,
+        naturalSecondLayer:
+          !!bitmapChild && task.naturalSecondLayers?.has(bitmapChild),
         // Only the desktop Safari bitmap policy can select multiple default
         // draws with a known WebKit device ratio. Explicit attempts always win.
         isolatedBitmapCandidate:

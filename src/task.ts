@@ -44,6 +44,8 @@ export function copyOptions(
 
 export class CaptureTask {
   readonly cssAnimations = new CSSAnimationSnapshots()
+  naturalSecondLayers?: WeakSet<Element>
+
   progressAuthorStyles?: WeakMap<Document, string[] | null>
   readonly textStroke = {
     rules: new WeakMap<Node, boolean>(),
@@ -148,6 +150,7 @@ export class CaptureTask {
   clearSnapshotResources() {
     this.cssAnimations.clear()
     this.fractionalFixed.clear()
+    this.naturalSecondLayers = undefined
     this.svgShapeGrid = undefined
     this.svgShapePaint = false
     this.clonedStyles = []

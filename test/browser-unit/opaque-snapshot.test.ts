@@ -1266,6 +1266,12 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
   const nested = (style: string) =>
     source('background-image:none', child.replace('">', style + '">'))
   const gradient = `background-image:linear-gradient(red,blue),url('${image}');`
+  const layered = nested(
+    gradient + 'background-size:4px 16px,auto;background-blend-mode:normal,normal',
+  )
+  expect(inspect(layered)).toBeUndefined()
+  expect(firstJPEGPass(layered, 40, 40)).toBeUndefined()
+  expect(firstJPEGPass(layered, 40, 40, true)).toContain('decoding%3D%22sync%22')
   const prepared = [
     'width:32px',
     'background-position:3px 4px',
