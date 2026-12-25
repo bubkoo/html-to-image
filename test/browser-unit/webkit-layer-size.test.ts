@@ -123,7 +123,23 @@ test.runIf(server.browser === 'webkit').each([
       if (mode === 'quality unavailable') quality.mockImplementation(() => {})
       const draw = vi.spyOn(proto, 'drawImage')
       const pixels = await capture.toImageData()
-      const route = draw.mock.calls.map(([image]) => {
+      const calls = draw.mock.calls
+      // Only the first eligible capture probes a 4x4 pattern. Neither draw
+      // may touch the content canvas or count as a second JPEG render.
+      const probe = calls[0][0] instanceof HTMLCanvasElement
+      if (probe) {
+        expect(mode).toBe('half width')
+        const pattern = calls[0][0] as HTMLCanvasElement
+        expect([pattern.width, pattern.height]).toEqual([4, 4])
+        expect(calls.slice(0, 2)).toEqual([
+          [pattern, 0, 0, 1, 1],
+          [pattern, 1, 0, 1, 1],
+        ])
+        expect(draw.mock.contexts[0]).toBe(draw.mock.contexts[1])
+        expect(draw.mock.contexts[0]).not.toBe(draw.mock.contexts[2])
+      }
+      const content = calls.slice(probe ? 2 : 0)
+      const route = content.map(([image]) => {
         if (!(image instanceof HTMLImageElement)) return 'other'
         if (image.src === url) return 'jpeg'
         return image.src.startsWith('data:image/svg+xml') ? 'svg' : 'other'
@@ -131,7 +147,7 @@ test.runIf(server.browser === 'webkit').each([
       if (mode === 'half width') {
         expect(route).toEqual(['jpeg'])
         expect(quality).toHaveBeenCalledWith('high')
-        expect(draw.mock.calls[0].slice(1)).toEqual([0, 0, 32, 32, 0, 0, 16, 16])
+        expect(content[0].slice(1)).toEqual([0, 0, 32, 32, 0, 0, 16, 16])
         expect(pixels.data[0]).toBeGreaterThan(245)
         expect(pixels.data[3]).toBe(255)
       } else {
@@ -140,7 +156,7 @@ test.runIf(server.browser === 'webkit').each([
         expect(route).toEqual(['svg', 'svg'])
       }
       await capture.toPng()
-      expect(draw).toHaveBeenCalledTimes(route.length)
+      expect(draw).toHaveBeenCalledTimes(route.length + (probe ? 2 : 0))
       expect(await capture.toSvg()).toBe(svg)
     } finally {
       capture.dispose()

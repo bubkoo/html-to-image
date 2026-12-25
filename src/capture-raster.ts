@@ -146,6 +146,35 @@ export function getStabilizationAttempts(
     : 1
 }
 
+// The same CSS background uses different interpolation on WebKit ports.
+// On Skia the default and medium modes are linear, while high is Catmull-Rom.
+// Across the middle of [0, 128, 128, 0] those kernels yield 128 and 144.
+// Keep the high-quality Core Graphics path unless we see both exact values.
+let linearDownscale: boolean | undefined
+
+function usesLinearDownscale() {
+  if (linearDownscale != null) return linearDownscale
+  const create = readDocumentMethod(document, 'createElement')
+  const pattern = create('canvas')
+  pattern.width = pattern.height = 4
+  const source = getContext(pattern, false, true)
+  source.fillRect(0, 0, 4, 4)
+  source.fillStyle = '#808080'
+  source.fillRect(1, 0, 2, 4)
+
+  const strip = create('canvas')
+  strip.width = 2
+  strip.height = 1
+  const sample = getContext(strip, false, true)
+  sample.imageSmoothingQuality = 'medium'
+  sample.drawImage(pattern, 0, 0, 1, 1)
+  sample.imageSmoothingQuality = 'high'
+  sample.drawImage(pattern, 1, 0, 1, 1)
+  const { data } = sample.getImageData(0, 0, 2, 1)
+  linearDownscale = data[0] === 128 && data[4] === 144
+  return linearDownscale
+}
+
 // Decode only the resource in the frozen SVG. A failed or partially transparent
 // probe must never contaminate the canvas used for normal SVG rendering.
 async function drawBitmapBackground(
@@ -177,6 +206,10 @@ async function drawBitmapBackground(
       if (!('imageSmoothingQuality' in ctx)) return
       ctx.imageSmoothingQuality = 'high'
       if (ctx.imageSmoothingQuality !== 'high') return
+      if (usesLinearDownscale()) {
+        ctx.imageSmoothingQuality = 'medium'
+        if (ctx.imageSmoothingQuality !== 'medium') return
+      }
       ctx.drawImage(
         image,
         0,
