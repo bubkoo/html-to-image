@@ -343,23 +343,43 @@ function viewportContents(svg: Element, width: number, height: number) {
   return { foreign, root }
 }
 
-// Fast path for an isolated, unscaled opaque bitmap covering the whole
-// capture. A bitmap decoded directly by Canvas avoids nested CSS decoding.
+const fixedBackgroundWidth = /^(\d+)px(?: auto)?$/
+
+// Avoid reparsing the frozen SVG for ordinary backgrounds. This hint never
+// replaces the layout and resource checks on the serialized snapshot.
+export function mayHaveDownscaledBackground(node: Element) {
+  try {
+    if (readDOMProperty(node, 'localName') !== 'div') return false
+    const style = readDOMProperty(node as HTMLElement, 'style')
+    return fixedBackgroundWidth.test(readDOMProperty(style, 'backgroundSize'))
+  } catch {
+    return false
+  }
+}
+
+// A single bitmap must cover the entire capture. An optional JPEG
+// downscale uses the visible source rectangle for WebKit's CSS sampling.
 // Not a general CSS background renderer: any other geometry or content keeps
 // the normal frozen SVG path. Opacity and natural size are checked at draw time.
 export function plainBitmapBackground(
   source: string,
   width: number,
   height: number,
+  downscaleOnly = false,
 ) {
-  return isolatedBitmap(source, width, height, 'direct')
+  return isolatedBitmap(
+    source,
+    width,
+    height,
+    downscaleOnly ? 'sampled' : 'direct',
+  )
 }
 
 function isolatedBitmap(
   source: string,
   width: number,
   height: number,
-  pass: 'direct' | 'discarded',
+  pass: 'direct' | 'sampled' | 'discarded',
   naturalSecondLayer = false,
 ) {
   if (
@@ -426,7 +446,11 @@ function isolatedBitmap(
         value('overflow-y') !== 'visible' ||
         !initial(value('image-orientation'), 'from-image') ||
         !initial(value('image-rendering'), 'auto') ||
-        (layer && !initial(value('image-resolution'), '1dppx')) ||
+        (pass === 'sampled' &&
+          (!initial(value('column-count'), 'auto') ||
+            !initial(value('column-width'), 'auto'))) ||
+        ((layer || pass === 'sampled') &&
+          !initial(value('image-resolution'), '1dppx')) ||
         (!initial(value('background-blend-mode'), 'normal') &&
           !(
             layer &&
@@ -469,10 +493,17 @@ function isolatedBitmap(
     }
     const position = paint('position')
     const repeat = paint('repeat')
-    // A primed scaled image can change WebKit's sampling, even when its
-    // original draw succeeded. Keep the natural CSS size in both passes.
+    // Never prime a scaled bitmap on the discarded pass. Only a single
+    // non-repeating, origin-aligned image may be sampled directly.
+    const cssSize = paint('size')
+    const scaled =
+      pass === 'sampled' &&
+      repeat === 'no-repeat' &&
+      fixedBackgroundWidth.exec(cssSize)
     if (
-      !['auto', 'auto auto'].includes(paint('size')) ||
+      (pass === 'sampled'
+        ? !scaled
+        : !['auto', 'auto auto'].includes(cssSize)) ||
       (!['0% 0%', '0px 0px', '0 0'].includes(position) &&
         !(
           prepareChild &&
@@ -499,7 +530,30 @@ function isolatedBitmap(
       size.width * size.height > 2048 * 2048
     )
       return undefined
-    return { url, ...size }
+    if (scaled) {
+      const tileWidth = Number(scaled[1])
+      const tileHeight = (tileWidth * size.height) / size.width
+      if (
+        !url.startsWith('data:image/jpeg;base64,') ||
+        !integralViewport(tileWidth, tileHeight) ||
+        // Fractional tile heights and reductions smaller than 2x can
+        // diverge from CSS even with high-quality source sampling.
+        tileWidth * 2 > size.width ||
+        tileWidth * 8 < size.width ||
+        tileWidth < width ||
+        tileHeight < height
+      )
+        return undefined
+      return {
+        url,
+        ...size,
+        crop: {
+          width: (width * size.width) / tileWidth,
+          height: (height * size.height) / tileHeight,
+        },
+      }
+    }
+    return { url, ...size, crop: undefined }
   } catch {
     // An unsupported snapshot is still rendered using the original SVG.
     return undefined

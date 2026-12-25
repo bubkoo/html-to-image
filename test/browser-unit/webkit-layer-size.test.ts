@@ -1,4 +1,4 @@
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { server } from 'vitest/browser'
 import { createRenderer } from '../../src'
 
@@ -9,6 +9,14 @@ vi.mock(import('../../src/webkit-fractional-grid.js'), async (original) => ({
   sourceWebKitRatio: () => 2,
 }))
 
+beforeEach(() => {
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+    'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15',
+  )
+  vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+  vi.spyOn(navigator, 'vendor', 'get').mockReturnValue('Apple Computer, Inc.')
+})
+
 test.runIf(server.browser === 'webkit').each([
   { mode: 'explicit auto', first: 'sync' },
   { mode: 'shared size', first: 'svg' },
@@ -16,12 +24,6 @@ test.runIf(server.browser === 'webkit').each([
   { mode: 'root layers', first: 'svg' },
   { mode: 'explicit attempts', first: 'svg' },
 ])('preserves second-layer sizing for $mode', async ({ mode, first }) => {
-  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
-    'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15',
-  )
-  vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
-  vi.spyOn(navigator, 'vendor', 'get').mockReturnValue('Apple Computer, Inc.')
-
   const bitmap = document.createElement('canvas')
   bitmap.width = 640
   bitmap.height = 201
@@ -74,6 +76,71 @@ test.runIf(server.browser === 'webkit').each([
       expect(route).toEqual([first, 'svg'])
       await capture.toPng()
       expect(route).toEqual([first, 'svg'])
+      expect(await capture.toSvg()).toBe(svg)
+    } finally {
+      capture.dispose()
+    }
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+})
+
+test.runIf(server.browser === 'webkit').each([
+  'half width',
+  'fractional height',
+  'repeated',
+  'quality unavailable',
+  'explicit attempts',
+])('samples only an eligible JPEG crop for %s', async (mode) => {
+  const bitmap = document.createElement('canvas')
+  bitmap.width = 640
+  bitmap.height = mode === 'fractional height' ? 201 : 400
+  const context = bitmap.getContext('2d')!
+  context.fillStyle = 'red'
+  context.fillRect(0, 0, bitmap.width, bitmap.height)
+  const url = bitmap.toDataURL('image/jpeg')
+  const root = document.createElement('div')
+  const child = document.createElement('div')
+  root.style.cssText = 'width:16px;height:16px;background:black'
+  child.style.cssText = 'width:16px;height:16px'
+  child.style.backgroundImage = `url("${url}")`
+  child.style.backgroundSize = '320px auto'
+  child.style.backgroundRepeat = mode === 'repeated' ? 'repeat' : 'no-repeat'
+  root.append(child)
+  document.body.append(root)
+  const renderer = createRenderer({ skipFonts: true, pixelRatio: 1 })
+  try {
+    const capture = await renderer.capture(root, {
+      stabilizationAttempts: mode === 'explicit attempts' ? 2 : undefined,
+    })
+    try {
+      const svg = await capture.toSvg()
+      child.style.backgroundSize = 'auto'
+      root.remove()
+      const proto = CanvasRenderingContext2D.prototype
+      const quality = vi.spyOn(proto, 'imageSmoothingQuality', 'set')
+      if (mode === 'quality unavailable') quality.mockImplementation(() => {})
+      const draw = vi.spyOn(proto, 'drawImage')
+      const pixels = await capture.toImageData()
+      const route = draw.mock.calls.map(([image]) => {
+        if (!(image instanceof HTMLImageElement)) return 'other'
+        if (image.src === url) return 'jpeg'
+        return image.src.startsWith('data:image/svg+xml') ? 'svg' : 'other'
+      })
+      if (mode === 'half width') {
+        expect(route).toEqual(['jpeg'])
+        expect(quality).toHaveBeenCalledWith('high')
+        expect(draw.mock.calls[0].slice(1)).toEqual([0, 0, 32, 32, 0, 0, 16, 16])
+        expect(pixels.data[0]).toBeGreaterThan(245)
+        expect(pixels.data[3]).toBe(255)
+      } else {
+        if (mode === 'quality unavailable')
+          expect(quality).toHaveBeenCalledWith('high')
+        expect(route).toEqual(['svg', 'svg'])
+      }
+      await capture.toPng()
+      expect(draw).toHaveBeenCalledTimes(route.length)
       expect(await capture.toSvg()).toBe(svg)
     } finally {
       capture.dispose()

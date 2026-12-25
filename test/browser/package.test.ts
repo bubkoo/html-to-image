@@ -2010,6 +2010,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                   ['image/jpeg', 2048, 1536] as const,
                   ['image/jpeg', 640, 201] as const,
                   ['image/jpeg', 640, 201] as const,
+                  ['image/jpeg', 2048, 1536] as const,
                 ]
               : []),
             ['image/png', 1930, 610],
@@ -2051,6 +2052,14 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const flex = window.devicePixelRatio === 2 && index === 2
             const clipped = window.devicePixelRatio === 2 && index === 3
             const layered = window.devicePixelRatio === 2 && index === 4
+            const scaled = window.devicePixelRatio === 2 && index === 5
+            if (scaled) {
+              context.fillStyle = '#c83214'
+              context.fillRect(0, 0, 16, 16)
+              context.fillRect(330, 30, 37, 43)
+              context.fillStyle = '#2147cf'
+              context.fillRect(124, 154, 19, 21)
+            }
             if (flex) context.fillRect(width - 48, height - 48, 32, 32)
             if (clipped || layered)
               context.fillRect(width - index * 48, height - 48, 32, 32)
@@ -2065,6 +2074,10 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const child = document.createElement('div')
             child.style.cssText = 'width:96px;height:64px'
             child.style.backgroundImage = `url("${url}")`
+            if (scaled) {
+              child.style.backgroundSize = '320px auto'
+              child.style.backgroundRepeat = 'no-repeat'
+            }
             if (clipped) {
               child.style.width = '86px'
               child.style.backgroundRepeat = 'no-repeat'
@@ -2168,12 +2181,14 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           [
             'image/jpeg',
             'image/jpeg',
-            ...(dpr === 2 ? ['image/jpeg', 'image/jpeg', 'image/jpeg'] : []),
+            ...(dpr === 2
+              ? ['image/jpeg', 'image/jpeg', 'image/jpeg', 'image/jpeg']
+              : []),
             'image/png',
-          ].map((type) => ({
+          ].map((type, index) => ({
             type,
             route:
-              dpr === 1
+              dpr === 1 || index === 5
                 ? ['direct']
                 : type === 'image/jpeg'
                   ? ['sync', 'svg']

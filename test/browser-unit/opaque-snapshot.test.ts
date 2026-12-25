@@ -1182,6 +1182,47 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
     bitmap.height = height
     return bitmap.toDataURL('image/jpeg')
   }
+  const scaledImage = jpeg(640, 400)
+  const resized = (extra: string, jpegURL = scaledImage) =>
+    source(extra).replace(encodeURIComponent(url), encodeURIComponent(jpegURL))
+  const downscale = (style: string) =>
+    plainBitmapBackground(resized(style), 40, 40, true)
+  const sample = 'background-size:128px auto'
+  expect(downscale(sample)?.crop).toEqual({ width: 200, height: 200 })
+  expect(downscale('background-size:320px auto')?.crop).toEqual({
+    width: 80,
+    height: 80,
+  })
+  expect(inspect(resized(sample))).toBeUndefined()
+  expect(firstJPEGPass(resized(sample), 40, 40)).toBeUndefined()
+  const unsupported = [
+    'background-size:auto',
+    'background-size:400px auto',
+    'background-size:64px auto',
+    'background-size:319px auto',
+    'background-size:320px 200px',
+    'background-size:50% auto',
+    'background-size:contain',
+    'background-size:cover',
+    sample + ';background-position:1px 0',
+    sample + ';background-repeat:repeat',
+    sample + ';clip-path:inset(1px)',
+    sample + ';background-blend-mode:multiply',
+    sample + ';opacity:0.99',
+    sample + ';column-count:2',
+    sample + ';column-width:10px',
+  ]
+  unsupported.forEach((style) => {
+    expect(downscale(style), style).toBeUndefined()
+  })
+  expect(
+    plainBitmapBackground(resized(sample, bitmap.toDataURL()), 40, 40, true),
+  ).toBeUndefined()
+  const scaledChild = decodeURIComponent(resized(sample).split(',')[1]).match(
+    /<div .*<\/div>/,
+  )![0]
+  const columns = source('column-count:2;background-image:none', scaledChild)
+  expect(plainBitmapBackground(columns, 40, 40, true)).toBeUndefined()
   const image = jpeg(640, 201)
   const original = source().replace(
     encodeURIComponent(url),

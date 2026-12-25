@@ -70,6 +70,7 @@ export interface CaptureSnapshot {
   readonly stabilizationAttempts: number
   readonly isolatedBitmapCandidate: boolean
   readonly naturalSecondLayer?: boolean
+  readonly fixedBitmapWidth?: boolean
   readonly embeddedImagePhase?: EmbeddedImagePhase
   readonly svgShapeReadback?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
@@ -153,8 +154,9 @@ async function drawBitmapBackground(
   height: number,
   options: Options,
   task: CaptureTask,
+  downscaleOnly: boolean,
 ) {
-  const bitmap = plainBitmapBackground(source, width, height)
+  const bitmap = plainBitmapBackground(source, width, height, downscaleOnly)
   if (!bitmap) return
   try {
     const image = await createImage(bitmap.url, options)
@@ -168,8 +170,27 @@ async function drawBitmapBackground(
     const canvas = readDocumentMethod(document, 'createElement')('canvas')
     writeDOMProperty(canvas, 'width', width)
     writeDOMProperty(canvas, 'height', height)
-    const ctx = getContext(canvas)
-    ctx.drawImage(image, 0, 0)
+    const ctx = getContext(canvas, false, !!bitmap.crop)
+    if (bitmap.crop) {
+      // WebKit applies different edge sampling to a full image scaled and
+      // then clipped by the canvas. Crop in source space before scaling.
+      if (!('imageSmoothingQuality' in ctx)) return
+      ctx.imageSmoothingQuality = 'high'
+      if (ctx.imageSmoothingQuality !== 'high') return
+      ctx.drawImage(
+        image,
+        0,
+        0,
+        bitmap.crop.width,
+        bitmap.crop.height,
+        0,
+        0,
+        width,
+        height,
+      )
+    } else {
+      ctx.drawImage(image, 0, 0)
+    }
     // Any transparent pixel could expose a CSS layer below this image.
     const { data } = ctx.getImageData(0, 0, width, height)
     for (let i = 3; i < data.length; i += 4) {
@@ -310,13 +331,20 @@ export function createCaptureRaster(
         }
         const isolatedBitmap =
           snapshot.isolatedBitmapCandidate && !autoScaled && !legacyVideoViewport
-        if (isolatedBitmap && nativeRatio === 1) {
+        const downscaleOnly =
+          nativeRatio === 2 &&
+          attempts === 2 &&
+          !!snapshot.fixedBitmapWidth &&
+          !snapshot.naturalSecondLayer &&
+          source === serialized
+        if (isolatedBitmap && (nativeRatio === 1 || downscaleOnly)) {
           const direct = await drawBitmapBackground(
             source,
             width,
             height,
             options,
             task,
+            downscaleOnly,
           )
           task.check()
           if (direct) {
