@@ -310,13 +310,12 @@ export async function createCapture(
         options.stabilizationAttempts,
       )
       // The private density and inset-shadow proofs use individual scroll rules.
-      if (
+      const completeStyles =
         canRearrangeSnapshot &&
         !clonedStyles &&
         !options.includeStyleProperties &&
         !options.stylePropertiesForNode
-      )
-        sharePseudoStyles(rasterRoot)
+      if (completeStyles) sharePseudoStyles(rasterRoot)
       const svg = await nodeToDataURL(
         rasterRoot,
         width,
@@ -340,6 +339,20 @@ export async function createCapture(
         pixelRatio,
         nativeRatio,
         stabilizationAttempts,
+        // Only the desktop Safari bitmap policy can select multiple default
+        // draws with a known WebKit device ratio. Explicit attempts always win.
+        isolatedBitmapCandidate:
+          stabilizationAttempts > 1 &&
+          options.stabilizationAttempts == null &&
+          (nativeRatio === 1 || nativeRatio === 2) &&
+          pixelRatio === 1 &&
+          width === canvasWidth &&
+          height === canvasHeight &&
+          rasterRoot === root &&
+          completeStyles &&
+          !svgTransform &&
+          !preserveInsetOrder &&
+          !options.backgroundColor,
         embeddedImagePhase,
         svgShapeReadback,
         fractionalFixed: task.fractionalFixed.size

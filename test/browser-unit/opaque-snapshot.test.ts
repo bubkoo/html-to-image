@@ -4,6 +4,8 @@ import { commands, server } from 'vitest/browser'
 import { createRenderer, toSvg } from '../../src'
 import {
   isOpaqueSnapshot,
+  plainBitmapBackground,
+  firstJPEGPass,
   prepareRasterSnapshot,
 } from '../../src/opaque-snapshot'
 
@@ -1134,4 +1136,130 @@ test('aligned SVG pattern edges use the bounded readback context', () => {
   expect(
     prepare(svg('', '<circle xmlns="urn:other"/>')).readFrequently,
   ).toBeUndefined()
+})
+
+test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', () => {
+  const bitmap = document.createElement('canvas')
+  bitmap.width = 40
+  bitmap.height = 40
+  const url = bitmap.toDataURL()
+  const source = (extra = '', content = '') =>
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">' +
+        '<foreignObject width="100%" height="100%" x="0" y="0">' +
+        '<div xmlns="http://www.w3.org/1999/xhtml" style="display:block;position:static;width:40px;height:40px;overflow:visible;' +
+        'background-size:auto;background-position:0% 0%;background-repeat:no-repeat;background-origin:padding-box;background-attachment:scroll;' +
+        `background-image:url('${url}');${extra}">${content}</div></foreignObject></svg>`,
+    )
+  const inspect = (svg: string) => plainBitmapBackground(svg, 40, 40)
+  expect(inspect(source())).toMatchObject({ url, width: 40, height: 40 })
+  const rejected = [
+    'padding-inline-end:1px',
+    'border-block-end:1px solid red',
+    'background-position:1px 0',
+    'background-size:contain',
+    'background-attachment:fixed',
+    'background-blend-mode:multiply',
+    'background-origin:content-box',
+    'opacity:0.9',
+    'box-shadow:inset 0 0 1px black',
+    'transform:translateX(1px)',
+    'border-radius:2px',
+    'content-visibility:hidden',
+    `background-image:url('${url}'),url('${url}')`,
+  ]
+  rejected.forEach((style) =>
+    expect(inspect(source(style)), style).toBeUndefined(),
+  )
+  expect(inspect(source('', 'text'))).toBeUndefined()
+  expect(inspect(source('', '<span/>'))).toBeUndefined()
+  expect(inspect(source().padEnd(1_000_001))).toBeUndefined()
+  expect(firstJPEGPass(source(), 40, 40)).toBeUndefined()
+  // Only the discarded draw gets a copy. Removing it restores the frozen input.
+  const jpeg = (width: number, height: number) => {
+    bitmap.width = width
+    bitmap.height = height
+    return bitmap.toDataURL('image/jpeg')
+  }
+  const image = jpeg(640, 201)
+  const original = source().replace(
+    encodeURIComponent(url),
+    encodeURIComponent(image),
+  )
+  const sibling = encodeURIComponent('<div/>')
+  const extraRoot = original.replace(
+    '%3C%2FforeignObject',
+    sibling + '%3C%2FforeignObject',
+  )
+  expect(inspect(extraRoot)).toBeUndefined()
+  expect(inspect(source('', '<div/><div/>'))).toBeUndefined()
+  // A CSSOM exception must leave the ordinary SVG path available.
+  const property = vi
+    .spyOn(CSSStyleDeclaration.prototype, 'getPropertyValue')
+    .mockImplementationOnce(() => {
+      throw new Error('Private CSSOM unavailable')
+    })
+  try {
+    expect(inspect(original)).toBeUndefined()
+    expect(property).toHaveBeenCalled()
+  } finally {
+    property.mockRestore()
+  }
+  // XML decoding accepts both spellings. Only the canonical insertion point is safe.
+  const alternative = original.replace('%3CforeignObject', '%3cforeignObject')
+  expect(inspect(alternative)?.url).toBe(image)
+  expect(firstJPEGPass(alternative, 40, 40)).toBeUndefined()
+  const first = firstJPEGPass(original, 40, 40)!
+  const layerSize = first.length - original.length
+  const emptyId = original.replace(
+    '%3Cdiv%20',
+    encodeURIComponent('<div id="" '),
+  )
+  const pad = (extra: number) =>
+    emptyId.replace(
+      'id%3D%22%22',
+      'id%3D%22' +
+        'x'.repeat(1_000_000 - layerSize - emptyId.length + extra) +
+        '%22',
+    )
+  expect(firstJPEGPass(pad(0), 40, 40)?.length).toBe(1_000_000)
+  expect(inspect(pad(1))?.url).toBe(image)
+  expect(firstJPEGPass(pad(1), 40, 40)).toBeUndefined()
+  const start = first.indexOf('%3CforeignObject%20')
+  const end = first.indexOf('%3CforeignObject%20', start + 1)
+  expect(end).toBeGreaterThan(start)
+  expect(first.slice(0, start) + first.slice(end)).toBe(original)
+  expect(decodeURIComponent(first.slice(start, end))).toContain(
+    `decoding="sync" style="display:block;width:640px;height:201px" src="${image}"`,
+  )
+  expect(
+    firstJPEGPass(original.replace('block', 'none'), 40, 40),
+  ).toBeUndefined()
+  expect(
+    inspect(
+      source().replace(
+        encodeURIComponent(url),
+        encodeURIComponent(jpeg(39, 40)),
+      ),
+    ),
+  ).toBeUndefined()
+  expect(
+    inspect(
+      source().replace(
+        encodeURIComponent(url),
+        encodeURIComponent(jpeg(2049, 2048)),
+      ),
+    ),
+  ).toBeUndefined()
+  const wrapped = source(
+    'display:flow-root;min-width:auto;min-height:auto;min-inline-size:auto;min-block-size:auto;background-image:none',
+    decodeURIComponent(original.split(',')[1]).match(/<div .*<\/div>/)![0],
+  )
+  expect(inspect(wrapped)).toBeUndefined()
+  expect(firstJPEGPass(wrapped, 40, 40)).toContain('decoding%3D%22sync%22')
+  const constrained = wrapped.replace('min-width%3Aauto', 'min-width%3A50px')
+  expect(firstJPEGPass(constrained, 40, 40)).toBeUndefined()
+  expect(inspect(constrained)).toBeUndefined()
+  expect(inspect('data:image/svg+xml,%FF')).toBeUndefined()
 })

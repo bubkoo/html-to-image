@@ -14,6 +14,7 @@ import {
   hasSolidPolygonClip,
   safeDensityRules,
   denseAutoImage,
+  staticBitmapSize,
 } from './snapshot-density.js'
 import {
   hasLocalTransform,
@@ -77,6 +78,8 @@ function coversViewport(
   width: number,
   height: number,
   onlyFixedImage = false,
+  allowBitmapBackground = false,
+  discardedFlowRoot = false,
 ) {
   const style = root.style
   const value = (name: string) => style.getPropertyValue(name)
@@ -98,7 +101,7 @@ function coversViewport(
     !initial(value('position-visibility'), 'anchors-visible') ||
     !initial(value('background-clip'), 'border-box') ||
     !initial(value('-webkit-background-clip'), 'border-box') ||
-    !initial(value('background-image'), 'none') ||
+    (!allowBitmapBackground && !initial(value('background-image'), 'none')) ||
     !initial(value('animation-name'), 'none')
   )
     return false
@@ -206,7 +209,8 @@ function coversViewport(
   if (dimensions.some(([name, expected]) => !initial(value(name), expected)))
     return false
   return ['min-width', 'min-height', 'min-inline-size', 'min-block-size'].every(
-    (name) => zero(value(name)),
+    (name) =>
+      zero(value(name)) || (discardedFlowRoot && value(name) === 'auto'),
   )
 }
 
@@ -312,6 +316,145 @@ function viewportContents(svg: Element, width: number, height: number) {
   )
     return
   return { foreign, root }
+}
+
+// Fast path for an isolated, unscaled opaque bitmap covering the whole
+// capture. A bitmap decoded directly by Canvas avoids nested CSS decoding.
+// Not a general CSS background renderer: any other geometry or content keeps
+// the normal frozen SVG path. Opacity and natural size are checked at draw time.
+export function plainBitmapBackground(
+  source: string,
+  width: number,
+  height: number,
+) {
+  return isolatedBitmap(source, width, height, 'direct')
+}
+
+function isolatedBitmap(
+  source: string,
+  width: number,
+  height: number,
+  pass: 'direct' | 'discarded',
+) {
+  if (
+    source.length > 1_000_000 ||
+    ![width, height].every(Number.isSafeInteger) ||
+    width <= 0 ||
+    height <= 0 ||
+    width * height > 1024 * 1024
+  )
+    return undefined
+  try {
+    const svg = parseSnapshot(source)
+    if (!svg || svg.childNodes.length !== 1 || svg.querySelector('style, link'))
+      return undefined
+    const contents = viewportContents(svg, width, height)
+    if (!contents || contents.foreign.childNodes.length !== 1) return undefined
+    const { root } = contents
+    if (root.childNodes.length > 1) return undefined
+    const child = root.firstElementChild as HTMLElement | null
+    if (
+      (root.childNodes.length && !child) ||
+      (child && child.childNodes.length)
+    )
+      return undefined
+    const image = child || root
+    const nodes = child ? [root, child] : [root]
+    for (let i = 0; i < nodes.length; i += 1) {
+      const node = nodes[i]
+      const style = node.style
+      const value = (name: string) => style.getPropertyValue(name)
+      // A flex/grid item can serialize as an independent flow-root with
+      // automatic minimums. Only the discarded pass may prepare that resource.
+      // Leave the final crop, minimums and layout to the original SVG.
+      const discardedFlowRoot =
+        pass === 'discarded' &&
+        node === root &&
+        !!child &&
+        value('display') === 'flow-root'
+      if (
+        node.namespaceURI !== htmlNS ||
+        node.localName !== 'div' ||
+        !onlyAttributes(node, ['style', 'id', 'class']) ||
+        !coversViewport(
+          node,
+          width,
+          height,
+          true,
+          node === image,
+          discardedFlowRoot,
+        ) ||
+        value('position') !== 'static' ||
+        (!discardedFlowRoot && value('display') !== 'block') ||
+        value('overflow-x') !== 'visible' ||
+        value('overflow-y') !== 'visible' ||
+        !initial(value('image-orientation'), 'from-image') ||
+        !initial(value('image-rendering'), 'auto') ||
+        !initial(value('background-blend-mode'), 'normal') ||
+        !initial(value('box-shadow'), 'none') ||
+        !initial(value('outline-style'), 'none') ||
+        !initial(value('border-image-source'), 'none') ||
+        !initial(value('content-visibility'), 'visible') ||
+        !['top', 'right', 'bottom', 'left'].every((side) =>
+          zero(value('padding-' + side)),
+        ) ||
+        // A clone callback can append logical declarations after the copied
+        // physical longhands. Inert CSSOM does not resolve that cascade.
+        !['inline-start', 'inline-end', 'block-start', 'block-end'].every(
+          (side) =>
+            zero(value('padding-' + side)) &&
+            zero(value('border-' + side + '-width')),
+        )
+      )
+        return undefined
+    }
+    const style = image.style
+    const value = (name: string) => style.getPropertyValue(name)
+    if (
+      !['auto', 'auto auto'].includes(value('background-size')) ||
+      !['0% 0%', '0px 0px', '0 0'].includes(value('background-position')) ||
+      !['repeat', 'no-repeat'].includes(value('background-repeat')) ||
+      value('background-attachment') !== 'scroll' ||
+      value('background-origin') !== 'padding-box'
+    )
+      return undefined
+    const url =
+      /^url\(["']?(data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)["']?\)$/.exec(
+        value('background-image'),
+      )?.[1]
+    if (!url) return undefined
+    const size = staticBitmapSize(url)
+    // Bound the decoded input as well as the viewport. A small data URL
+    // can still describe an image with a very large backing store.
+    if (
+      !size ||
+      size.width < width ||
+      size.height < height ||
+      size.width * size.height > 2048 * 2048
+    )
+      return undefined
+    return { url, ...size }
+  } catch {
+    // An unsupported snapshot is still rendered using the original SVG.
+    return undefined
+  }
+}
+
+// On a high-density device exporting at 1x, leave the final SVG untouched.
+// WebKit can synchronously decode the identical JPEG in a preceding layer
+// during the existing first draw. That canvas is always discarded.
+export function firstJPEGPass(source: string, width: number, height: number) {
+  const bitmap = isolatedBitmap(source, width, height, 'discarded')
+  if (!bitmap || !bitmap.url.startsWith('data:image/jpeg;base64,')) return
+  const start = source.indexOf('%3CforeignObject%20')
+  if (start < 0) return
+  const layer = encodeURIComponent(
+    `<foreignObject width="${width}" height="${height}">` +
+      `<img xmlns="${htmlNS}" decoding="sync" style="display:block;width:${bitmap.width}px;height:${bitmap.height}px" src="${bitmap.url}"/>` +
+      '</foreignObject>',
+  )
+  if (source.length + layer.length > 1_000_000) return
+  return source.slice(0, start) + layer + source.slice(start)
 }
 
 function reframeUpsampledContain(

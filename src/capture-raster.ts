@@ -7,7 +7,11 @@ import {
 import { readDocumentMethod } from './document.js'
 import type { CaptureRegion, Options } from './types.js'
 import type { CaptureTask } from './task.js'
-import { prepareRasterSnapshot } from './opaque-snapshot.js'
+import {
+  plainBitmapBackground,
+  firstJPEGPass,
+  prepareRasterSnapshot,
+} from './opaque-snapshot.js'
 import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
 import type { SolidBand } from './solid-band-region.js'
 import { staticBitmapSize } from './snapshot-density.js'
@@ -64,6 +68,7 @@ export interface CaptureSnapshot {
   readonly pixelRatio: number
   readonly nativeRatio: number
   readonly stabilizationAttempts: number
+  readonly isolatedBitmapCandidate: boolean
   readonly embeddedImagePhase?: EmbeddedImagePhase
   readonly svgShapeReadback?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
@@ -137,6 +142,47 @@ export function getStabilizationAttempts(
     copyDOMCollection(candidates).some(usesSVGBackground)
     ? 2
     : 1
+}
+
+// Decode only the resource in the frozen SVG. A failed or partially transparent
+// probe must never contaminate the canvas used for normal SVG rendering.
+async function drawBitmapBackground(
+  source: string,
+  width: number,
+  height: number,
+  options: Options,
+  task: CaptureTask,
+) {
+  const bitmap = plainBitmapBackground(source, width, height)
+  if (!bitmap) return
+  try {
+    const image = await createImage(bitmap.url, options)
+    task.check()
+    if (
+      readDOMProperty(image, 'naturalWidth') !== bitmap.width ||
+      readDOMProperty(image, 'naturalHeight') !== bitmap.height
+    )
+      return
+
+    const canvas = readDocumentMethod(document, 'createElement')('canvas')
+    writeDOMProperty(canvas, 'width', width)
+    writeDOMProperty(canvas, 'height', height)
+    const ctx = getContext(canvas)
+    ctx.drawImage(image, 0, 0)
+    // Any transparent pixel could expose a CSS layer below this image.
+    const { data } = ctx.getImageData(0, 0, width, height)
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] !== 255) return
+    }
+    const style = readDOMProperty(canvas, 'style')
+    writeDOMProperty(style, 'width', `${width}px`)
+    writeDOMProperty(style, 'height', `${height}px`)
+    return canvas
+  } catch {
+    // Fall back on a decode, draw or readback failure. Propagate cancellation.
+    task.check()
+    return undefined
+  }
 }
 
 function regionPixels(
@@ -261,6 +307,25 @@ export function createCaptureRaster(
           )
           task.check()
         }
+        const isolatedBitmap =
+          snapshot.isolatedBitmapCandidate && !autoScaled && !legacyVideoViewport
+        if (isolatedBitmap && nativeRatio === 1) {
+          const direct = await drawBitmapBackground(
+            source,
+            width,
+            height,
+            options,
+            task,
+          )
+          task.check()
+          if (direct) {
+            return {
+              canvas: direct,
+              requestedWidth: inputWidth,
+              requestedHeight: inputHeight,
+            }
+          }
+        }
         let videoViewport: CaptureSnapshot['legacyVideoViewport']
         if (legacyVideoViewport) {
           if (!autoScaled) {
@@ -324,6 +389,15 @@ export function createCaptureRaster(
           width * pixelRatio <= 2048 &&
           height * pixelRatio <= 2048 &&
           width * height * pixelRatio * pixelRatio <= 1024 * 1024
+        // At 2x the final CSS raster must retain its own sampling. Only the
+        // first, discarded pass may carry a synchronous JPEG copy.
+        const firstSource =
+          isolatedBitmap &&
+          nativeRatio === 2 &&
+          attempts === 2 &&
+          rasterSource === serialized
+            ? firstJPEGPass(rasterSource, width, height)
+            : undefined
         task.check()
         for (let attempt = 0; attempt < attempts; attempt += 1) {
           // Re-rasterize the same serialized SVG. Re-cloning would capture a
@@ -336,9 +410,14 @@ export function createCaptureRaster(
                 ',',
                 `,${encodeURIComponent(`<!-- html-to-image retry ${uuid()} -->`)}`,
               )
-            : rasterSource
+            : firstSource ?? rasterSource
           // eslint-disable-next-line no-await-in-loop
-          const image = await createImage(renderSource, options)
+          const image = await createImage(
+            renderSource,
+            options,
+            undefined,
+            attempt === 0 && firstSource ? rasterSource : undefined,
+          )
           task.check()
           if (attempt) {
             canvas = readDocumentMethod(document, 'createElement')('canvas')
