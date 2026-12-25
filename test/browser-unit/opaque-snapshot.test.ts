@@ -4,6 +4,7 @@ import { commands, server } from 'vitest/browser'
 import { createRenderer, toSvg } from '../../src'
 import {
   isOpaqueSnapshot,
+  mayHaveDownscaledBackground,
   plainBitmapBackground,
   firstJPEGPass,
   prepareRasterSnapshot,
@@ -1138,6 +1139,17 @@ test('aligned SVG pattern edges use the bounded readback context', () => {
   ).toBeUndefined()
 })
 
+test('the downscale hint rejects other elements and unavailable styles', () => {
+  expect(mayHaveDownscaledBackground(document.createElement('img'))).toBe(false)
+  const node = document.createElement('div')
+  Object.defineProperty(node, 'style', {
+    get() {
+      throw new Error('Private CSSOM unavailable')
+    },
+  })
+  expect(mayHaveDownscaledBackground(node)).toBe(false)
+})
+
 test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', () => {
   const bitmap = document.createElement('canvas')
   bitmap.width = 40
@@ -1193,6 +1205,12 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
     width: 80,
     height: 80,
   })
+  const eighth = 'background-size:80px auto'
+  expect(downscale(eighth)?.crop).toEqual({ width: 320, height: 320 })
+  // At the same scale a shorter JPEG leaves the bottom 10px uncovered.
+  expect(
+    plainBitmapBackground(resized(eighth, jpeg(640, 240)), 40, 40, true),
+  ).toBeUndefined()
   expect(inspect(resized(sample))).toBeUndefined()
   expect(firstJPEGPass(resized(sample), 40, 40)).toBeUndefined()
   const unsupported = [
