@@ -398,9 +398,16 @@ export function plainBitmapBackground(
       )?.[1]
     if (!url) return undefined
     const size = staticBitmapSize(url)
-    return size && size.width >= width && size.height >= height
-      ? { url, ...size }
-      : undefined
+    // Bound the decoded input as well as the viewport. A small data URL
+    // can still describe an image with a very large backing store.
+    if (
+      !size ||
+      size.width < width ||
+      size.height < height ||
+      size.width * size.height > 2048 * 2048
+    )
+      return undefined
+    return { url, ...size }
   } catch {
     // An unsupported snapshot is still rendered using the original SVG.
     return undefined
@@ -428,10 +435,7 @@ function reframeUpsampledContain(
         opaqueColor(style.backgroundColor) &&
         initial(style.backgroundImage, 'none') &&
         initial(style.backgroundClip, 'border-box') &&
-        initial(
-          style.getPropertyValue('-webkit-background-clip'),
-          'border-box',
-        ) &&
+        initial(style.getPropertyValue('-webkit-background-clip'), 'border-box') &&
         initial(style.outlineStyle, 'none'),
     )
   )
@@ -774,8 +778,7 @@ function foldFractionalFixed(
   )
   if (!fixed.length || fixed.length !== fractional.size) return false
   const children = Array.from(contents.root.children)
-  const changes: { style: CSSStyleDeclaration; left: string; top: string }[] =
-    []
+  const changes: { style: CSSStyleDeclaration; left: string; top: string }[] = []
   let changed = false
   for (let index = 0; index < fixed.length; index += 1) {
     const node = fixed[index]
@@ -786,7 +789,9 @@ function foldFractionalFixed(
     if (style.position !== 'fixed') return false
     const matrix = style.transform
     if (matrix === 'none') continue
-    const match = /^matrix\(1, 0, 0, 1, ([^,]+), ([^)]+)\)$/.exec(matrix)
+    const match = /^matrix\(1, 0, 0, 1, ([^,]+), ([^)]+)\)$/.exec(
+      matrix,
+    )
     if (
       !match ||
       Number(match[1]) !== transform.x ||

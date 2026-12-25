@@ -1,4 +1,3 @@
-import { getRasterStabilizationPlan } from './raster-stabilization.js'
 import { readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type { Capture, CaptureNode, Options } from './types.js'
@@ -17,7 +16,10 @@ import { embedWebFonts } from './embed-webfonts.js'
 import { embedImages, embedClonedStyles } from './embed-images.js'
 import type { CaptureTask } from './task.js'
 import { createCaptureOutput } from './capture-output.js'
-import { type CaptureSnapshot } from './capture-raster.js'
+import {
+  getStabilizationAttempts,
+  type CaptureSnapshot,
+} from './capture-raster.js'
 import { mayHaveOpaqueBackground } from './opaque-snapshot.js'
 import { solidBandRegions } from './solid-band-region.js'
 import { readChromiumThumb } from './chromium-scrollbar-thumb.js'
@@ -303,18 +305,17 @@ export async function createCapture(
               Math.trunc(canvasHeight * pixelRatio),
             )
           : undefined
-      const stabilizationPlan = getRasterStabilizationPlan(
+      const stabilizationAttempts = getStabilizationAttempts(
         rasterRoot,
         options.stabilizationAttempts,
       )
       // The private density and inset-shadow proofs use individual scroll rules.
-      if (
+      const completeStyles =
         canRearrangeSnapshot &&
         !clonedStyles &&
         !options.includeStyleProperties &&
         !options.stylePropertiesForNode
-      )
-        sharePseudoStyles(rasterRoot)
+      if (completeStyles) sharePseudoStyles(rasterRoot)
       const svg = await nodeToDataURL(
         rasterRoot,
         width,
@@ -337,7 +338,21 @@ export async function createCapture(
         canvasHeight,
         pixelRatio,
         nativeRatio,
-        stabilizationPlan,
+        stabilizationAttempts,
+        // Only the desktop Safari bitmap policy can select multiple default
+        // draws with a known WebKit device ratio. Explicit attempts always win.
+        allowBitmapBackground:
+          stabilizationAttempts > 1 &&
+          options.stabilizationAttempts == null &&
+          nativeRatio === 1 &&
+          pixelRatio === 1 &&
+          width === canvasWidth &&
+          height === canvasHeight &&
+          rasterRoot === root &&
+          completeStyles &&
+          !svgTransform &&
+          !preserveInsetOrder &&
+          !options.backgroundColor,
         embeddedImagePhase,
         svgShapeReadback,
         fractionalFixed: task.fractionalFixed.size

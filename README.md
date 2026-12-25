@@ -652,9 +652,9 @@ embedded PNG backgrounds when the frozen SVG requires raster retries. A
 strictly qualified, opaque, natural-size bitmap covering an isolated DPR1
 viewport can instead be drawn directly from the embedded resource. This
 private raster path leaves `toSvg()` unchanged. More complex backgrounds
-continue through the frozen SVG, with a task boundary between WebKit retry
-draws. Firefox 117 uses two draws for embedded SVG backgrounds. Other
-captures default to one draw, and an explicit value takes precedence.
+continue through the frozen SVG. Firefox 117 uses two draws for embedded
+SVG backgrounds. Other captures default to one draw, and an explicit value
+takes precedence.
 
 A single `toJpeg` or `toPng` call with `stabilizationAttempts: 3` clones the DOM
 and fetches resources once, then rasterizes the frozen SVG in three fresh image

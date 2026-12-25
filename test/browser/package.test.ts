@@ -1958,138 +1958,168 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(pixel[0] + pixel[2]).toBeLessThan(10)
   })
 
-  test(`built ${format} directly decodes a proven opaque bitmap background`, async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(
-      browserName !== 'webkit',
-      'The private raster proof targets desktop WebKit',
-    )
-    await page.goto('/test/browser/umd.html')
-    if (format === 'UMD')
-      await page.addScriptTag({ url: '/dist/html-to-image.js' })
-    await page.exposeFunction(
-      'readBitmapBackgroundNative',
-      async (id: string) =>
-        (await page.locator('#' + id).screenshot({ scale: 'css' })).toString(
-          'base64',
-        ),
-    )
-    const results = await page.evaluate(async (build) => {
-      const browser = window as typeof window & {
-        htmlToImage: typeof import('../../src')
-        readBitmapBackgroundNative: (id: string) => Promise<string>
-      }
-      const endpoint = '/es/index.js'
-      const api: typeof import('../../src') =
-        build === 'ESM'
-          ? await import(/* @vite-ignore */ endpoint)
-          : browser.htmlToImage
-      Object.defineProperty(navigator, 'userAgent', {
-        configurable: true,
-        value:
-          'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15',
-      })
-      Object.defineProperty(navigator, 'platform', {
-        configurable: true,
-        value: 'MacIntel',
-      })
-      Object.defineProperty(navigator, 'vendor', {
-        configurable: true,
-        value: 'Apple Computer, Inc.',
-      })
-      const cases = [
-        ['image/jpeg', 640, 201],
-        ['image/png', 1930, 610],
-      ] as const
-      // A live screenshot must not race fixture insertion/removal in the same page.
-      const results: Array<{
-        type: string
-        mismatch: number
-        nativeHasColor: boolean
-        width: number
-        height: number
-        frozen: boolean
-        sourceUnchanged: boolean
-      }> = []
-      await cases.reduce(async (previous, [type, width, height], index) => {
-        await previous
-        const bitmap = document.createElement('canvas')
-        bitmap.width = width
-        bitmap.height = height
-        const context = bitmap.getContext('2d')!
-        const gradient = context.createLinearGradient(0, 0, width, height)
-        gradient.addColorStop(0, '#c83214')
-        gradient.addColorStop(1, '#1092d2')
-        context.fillStyle = gradient
-        context.fillRect(0, 0, width, height)
-        context.fillStyle = '#19e060'
-        for (let y = 0; y < 64; y += 7)
-          for (let x = 0; x < 96; x += 7)
-            if ((x + y) % 2) context.fillRect(x, y, 3, 3)
-        const url = bitmap.toDataURL(type)
-        const root = document.createElement('div')
-        root.id = 'bitmap-native-' + index
-        root.style.cssText = 'width:96px;height:64px;background:black'
-        const child = document.createElement('div')
-        child.style.cssText = 'width:96px;height:64px'
-        child.style.backgroundImage = `url("${url}")`
-        root.append(child)
-        document.body.append(root)
-        const original = root.outerHTML
-        const ready = new Image()
-        ready.src = url
-        await ready.decode()
-        const native = new Image()
-        native.src =
-          'data:image/png;base64,' +
-          (await browser.readBitmapBackgroundNative(root.id))
-        await native.decode()
-        const reference = document.createElement('canvas')
-        reference.width = native.naturalWidth
-        reference.height = native.naturalHeight
-        const referenceContext = reference.getContext('2d')!
-        referenceContext.drawImage(native, 0, 0)
-        const expected = referenceContext.getImageData(0, 0, 96, 64).data
-        const renderer = api.createRenderer({
-          skipFonts: true,
-          pixelRatio: 1,
-        })
-        const capture = await renderer.capture(root)
-        try {
-          const svg = await capture.toSvg()
-          const actual = await capture.toImageData()
-          results.push({
-            type,
-            mismatch: actual.data.findIndex(
-              (channel, index) => channel !== expected[index],
-            ),
-            nativeHasColor: expected[0] > 175,
-            width: actual.width,
-            height: actual.height,
-            frozen: svg === (await capture.toSvg()),
-            sourceUnchanged: root.outerHTML === original,
+  ;([1, 2] as const).forEach((dpr) => {
+    test.describe(`WebKit background at device ratio ${dpr}`, () => {
+      test.use({ deviceScaleFactor: dpr })
+      test(`built ${format} preserves cold opaque bitmap backgrounds`, async ({
+        page,
+        browserName,
+      }) => {
+        test.skip(
+          browserName !== 'webkit',
+          'The private raster proof targets desktop WebKit',
+        )
+        await page.goto('/test/browser/umd.html')
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        await page.exposeFunction(
+          'readBitmapBackgroundNative',
+          async (id: string) =>
+            (
+              await page.locator('#' + id).screenshot({ scale: 'css' })
+            ).toString('base64'),
+        )
+        const results = await page.evaluate(async (build) => {
+          const browser = window as typeof window & {
+            htmlToImage: typeof import('../../src')
+            readBitmapBackgroundNative: (id: string) => Promise<string>
+          }
+          const endpoint = '/es/index.js'
+          const api: typeof import('../../src') =
+            build === 'ESM'
+              ? await import(/* @vite-ignore */ endpoint)
+              : browser.htmlToImage
+          Object.defineProperty(navigator, 'userAgent', {
+            configurable: true,
+            value:
+              'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15',
           })
-        } finally {
-          capture.dispose()
-          renderer.dispose()
-          root.remove()
-        }
-      }, Promise.resolve())
-      return results
-    }, format)
-    expect(results).toEqual(
-      ['image/jpeg', 'image/png'].map((type) => ({
-        type,
-        mismatch: -1,
-        nativeHasColor: true,
-        width: 96,
-        height: 64,
-        frozen: true,
-        sourceUnchanged: true,
-      })),
-    )
+          Object.defineProperty(navigator, 'platform', {
+            configurable: true,
+            value: 'MacIntel',
+          })
+          Object.defineProperty(navigator, 'vendor', {
+            configurable: true,
+            value: 'Apple Computer, Inc.',
+          })
+          const cases = [
+            ['image/jpeg', 640, 201],
+            ['image/jpeg', 2048, 1536],
+            ['image/png', 1930, 610],
+          ] as const
+          // A live screenshot must not race fixture insertion/removal in the same page.
+          const results: Array<{
+            type: string
+            mismatch: number
+            route: string[]
+            nativeHasColor: boolean
+            width: number
+            height: number
+            frozen: boolean
+            sourceUnchanged: boolean
+          }> = []
+          await cases.reduce(async (previous, [type, width, height], index) => {
+            await previous
+            const bitmap = document.createElement('canvas')
+            bitmap.width = width
+            bitmap.height = height
+            const context = bitmap.getContext('2d')!
+            const gradient = context.createLinearGradient(0, 0, width, height)
+            gradient.addColorStop(0, '#c83214')
+            gradient.addColorStop(1, '#1092d2')
+            context.fillStyle = gradient
+            context.fillRect(0, 0, width, height)
+            context.fillStyle = '#19e060'
+            for (let y = 0; y < 64; y += 7)
+              for (let x = 0; x < 96; x += 7)
+                if ((x + y) % 2) context.fillRect(x, y, 3, 3)
+            const url = bitmap.toDataURL(type)
+            const root = document.createElement('div')
+            root.id = 'bitmap-native-' + index
+            root.style.cssText = 'width:96px;height:64px;background:black'
+            const child = document.createElement('div')
+            child.style.cssText = 'width:96px;height:64px'
+            child.style.backgroundImage = `url("${url}")`
+            root.append(child)
+            document.body.append(root)
+            const original = root.outerHTML
+            const renderer = api.createRenderer({
+              skipFonts: true,
+              pixelRatio: 1,
+            })
+            const capture = await renderer.capture(root)
+            try {
+              const svg = await capture.toSvg()
+              const proto = HTMLImageElement.prototype
+              const src = Object.getOwnPropertyDescriptor(proto, 'src')!
+              const route: string[] = []
+              Object.defineProperty(proto, 'src', {
+                ...src,
+                set(this: HTMLImageElement, value: string) {
+                  if (value === url) route.push('direct')
+                  if (value.startsWith('data:image/svg+xml')) {
+                    const xml = decodeURIComponent(
+                      value.slice(value.indexOf(',') + 1),
+                    )
+                    route.push(xml.includes('decoding="sync"') ? 'sync' : 'svg')
+                  }
+                  src.set!.call(this, value)
+                },
+              })
+              const actual = await capture.toImageData().finally(() => {
+                Object.defineProperty(proto, 'src', src)
+              })
+              // Take the reference after the cold export so it cannot prime the JPEG.
+              const native = new Image()
+              native.src =
+                'data:image/png;base64,' +
+                (await browser.readBitmapBackgroundNative(root.id))
+              await native.decode()
+              const reference = document.createElement('canvas')
+              reference.width = native.naturalWidth
+              reference.height = native.naturalHeight
+              const referenceContext = reference.getContext('2d')!
+              referenceContext.drawImage(native, 0, 0)
+              const expected = referenceContext.getImageData(0, 0, 96, 64).data
+              results.push({
+                type,
+                route,
+                mismatch: actual.data.findIndex(
+                  (channel, index) => channel !== expected[index],
+                ),
+                nativeHasColor: expected[0] > 175,
+                width: actual.width,
+                height: actual.height,
+                frozen: svg === (await capture.toSvg()),
+                sourceUnchanged: root.outerHTML === original,
+              })
+            } finally {
+              capture.dispose()
+              renderer.dispose()
+              root.remove()
+            }
+          }, Promise.resolve())
+          return results
+        }, format)
+        expect(results).toEqual(
+          ['image/jpeg', 'image/jpeg', 'image/png'].map((type) => ({
+            type,
+            route:
+              dpr === 1
+                ? ['direct']
+                : type === 'image/jpeg'
+                  ? ['svg', 'svg']
+                  : ['svg', 'svg', 'svg'],
+            mismatch: -1,
+            nativeHasColor: true,
+            width: 96,
+            height: 64,
+            frozen: true,
+            sourceUnchanged: true,
+          })),
+        )
+      })
+    })
   })
 
   test(`built ${format} preserves intrinsic size and art direction`, async ({
