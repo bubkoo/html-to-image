@@ -2005,6 +2005,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           const cases = [
             ['image/jpeg', 640, 201],
             ['image/jpeg', 2048, 1536],
+            ...(window.devicePixelRatio === 2
+              ? [['image/jpeg', 2048, 1536] as const]
+              : []),
             ['image/png', 1930, 610],
           ] as const
           // A live screenshot must not race fixture insertion/removal in the same page.
@@ -2033,6 +2036,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             for (let y = 0; y < 64; y += 7)
               for (let x = 0; x < 96; x += 7)
                 if ((x + y) % 2) context.fillRect(x, y, 3, 3)
+            // A distinct off-crop marker keeps the flex case cold.
+            const flex = window.devicePixelRatio === 2 && index === 2
+            if (flex) context.fillRect(width - 48, height - 48, 32, 32)
             const url = bitmap.toDataURL(type)
             const root = document.createElement('div')
             root.id = 'bitmap-native-' + index
@@ -2041,6 +2047,10 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             child.style.cssText = 'width:96px;height:64px'
             child.style.backgroundImage = `url("${url}")`
             root.append(child)
+            if (flex) {
+              root.style.flex = 'none'
+              document.body.style.display = 'flex'
+            }
             document.body.append(root)
             const original = root.outerHTML
             const renderer = api.createRenderer({
@@ -2097,12 +2107,18 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               capture.dispose()
               renderer.dispose()
               root.remove()
+              if (flex) document.body.style.removeProperty('display')
             }
           }, Promise.resolve())
           return results
         }, format)
         expect(results).toEqual(
-          ['image/jpeg', 'image/jpeg', 'image/png'].map((type) => ({
+          [
+            'image/jpeg',
+            'image/jpeg',
+            ...(dpr === 2 ? ['image/jpeg'] : []),
+            'image/png',
+          ].map((type) => ({
             type,
             route:
               dpr === 1

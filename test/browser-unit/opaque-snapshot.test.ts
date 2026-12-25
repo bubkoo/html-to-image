@@ -1214,5 +1214,14 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
       ),
     ),
   ).toBeUndefined()
+  const wrapped = source(
+    'display:flow-root;min-width:auto;min-height:auto;min-inline-size:auto;min-block-size:auto;background-image:none',
+    decodeURIComponent(original.split(',')[1]).match(/<div .*<\/div>/)![0],
+  )
+  expect(inspect(wrapped)).toBeUndefined()
+  expect(firstJPEGPass(wrapped, 40, 40)).toContain('decoding%3D%22sync%22')
+  const constrained = wrapped.replace('min-width%3Aauto', 'min-width%3A50px')
+  expect(firstJPEGPass(constrained, 40, 40)).toBeUndefined()
+  expect(inspect(constrained)).toBeUndefined()
   expect(inspect('data:image/svg+xml,%FF')).toBeUndefined()
 })

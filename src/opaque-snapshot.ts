@@ -79,6 +79,7 @@ function coversViewport(
   height: number,
   onlyFixedImage = false,
   allowBitmapBackground = false,
+  discardedFlowRoot = false,
 ) {
   const style = root.style
   const value = (name: string) => style.getPropertyValue(name)
@@ -208,7 +209,8 @@ function coversViewport(
   if (dimensions.some(([name, expected]) => !initial(value(name), expected)))
     return false
   return ['min-width', 'min-height', 'min-inline-size', 'min-block-size'].every(
-    (name) => zero(value(name)),
+    (name) =>
+      zero(value(name)) || (discardedFlowRoot && value(name) === 'auto'),
   )
 }
 
@@ -325,6 +327,15 @@ export function plainBitmapBackground(
   width: number,
   height: number,
 ) {
+  return isolatedBitmap(source, width, height, 'direct')
+}
+
+function isolatedBitmap(
+  source: string,
+  width: number,
+  height: number,
+  pass: 'direct' | 'discarded',
+) {
   if (
     source.length > 1_000_000 ||
     ![width, height].every(Number.isSafeInteger) ||
@@ -353,13 +364,28 @@ export function plainBitmapBackground(
       const node = nodes[i]
       const style = node.style
       const value = (name: string) => style.getPropertyValue(name)
+      // A flex/grid item can serialize as an independent flow-root with
+      // automatic minimums. Only the discarded pass may prepare that resource.
+      // Leave the final crop, minimums and layout to the original SVG.
+      const discardedFlowRoot =
+        pass === 'discarded' &&
+        node === root &&
+        !!child &&
+        value('display') === 'flow-root'
       if (
         node.namespaceURI !== htmlNS ||
         node.localName !== 'div' ||
         !onlyAttributes(node, ['style', 'id', 'class']) ||
-        !coversViewport(node, width, height, true, node === image) ||
+        !coversViewport(
+          node,
+          width,
+          height,
+          true,
+          node === image,
+          discardedFlowRoot,
+        ) ||
         value('position') !== 'static' ||
-        value('display') !== 'block' ||
+        (!discardedFlowRoot && value('display') !== 'block') ||
         value('overflow-x') !== 'visible' ||
         value('overflow-y') !== 'visible' ||
         !initial(value('image-orientation'), 'from-image') ||
@@ -418,7 +444,7 @@ export function plainBitmapBackground(
 // WebKit can synchronously decode the identical JPEG in a preceding layer
 // during the existing first draw. That canvas is always discarded.
 export function firstJPEGPass(source: string, width: number, height: number) {
-  const bitmap = plainBitmapBackground(source, width, height)
+  const bitmap = isolatedBitmap(source, width, height, 'discarded')
   if (!bitmap || !bitmap.url.startsWith('data:image/jpeg;base64,')) return
   const start = source.indexOf('%3CforeignObject%20')
   if (start < 0) return
