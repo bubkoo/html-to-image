@@ -113,8 +113,33 @@ test.each([
     draws: 3,
     transparent: true,
   },
+  ...[
+    'padding-inline-start',
+    'padding-block-start',
+    'border-inline-start',
+    'border-block-start',
+  ].map((property) => ({
+    type: 'image/png',
+    height: 201,
+    background: true,
+    attempts: undefined,
+    draws: 3,
+    property,
+    scaled: false,
+    transparent: false,
+    failReadback: false,
+  })),
+  {
+    type: 'image/png',
+    height: 201,
+    background: true,
+    attempts: undefined,
+    draws: 3,
+    failReadback: true,
+    property: undefined,
+  },
 ])(
-  'draws $draws times on desktop Safari for a 640×$height $type with background=$background, attempts=$attempts, scaled=$scaled, transparent=$transparent',
+  'draws $draws times on desktop Safari for a 640×$height $type with background=$background, attempts=$attempts, scaled=$scaled, transparent=$transparent, property=$property, failReadback=$failReadback',
   async ({
     type,
     height,
@@ -123,6 +148,8 @@ test.each([
     draws,
     scaled,
     transparent,
+    property,
+    failReadback,
   }) => {
     const bitmap = document.createElement('canvas')
     bitmap.width = 640
@@ -165,6 +192,15 @@ test.each([
     const renderer = createRenderer({ skipFonts: true, pixelRatio: 1 })
     try {
       const capture = await renderer.capture(root, {
+        onCloneNode(original, copy) {
+          if (original === root && property) {
+            copy.style.setProperty(
+              property,
+              property.startsWith('border') ? '8px solid black' : '8px',
+              'important',
+            )
+          }
+        },
         stabilizationAttempts: attempts,
       })
       try {
@@ -176,7 +212,32 @@ test.each([
               source.src.startsWith('data:image/svg+xml;charset=utf-8,'),
           )
         expect(snapshotDraws()).toHaveLength(0)
-        const pixels = await capture.toImageData()
+        const readback = failReadback
+          ? vi
+              .spyOn(CanvasRenderingContext2D.prototype, 'getImageData')
+              .mockImplementationOnce(() => {
+                throw new Error('Direct bitmap readback failed')
+              })
+          : undefined
+        const pixels = await capture
+          .toImageData()
+          .finally(() => readback?.mockRestore())
+        if (property || failReadback) {
+          const vertical = property?.includes('block')
+          for (let i = 0; i < 256; i += 1) {
+            const black =
+              property && (vertical ? Math.floor(i / 16) : i % 16) < 8
+            expect(Array.from(pixels.data.slice(i * 4, i * 4 + 4))).toEqual(
+              black ? [0, 0, 0, 255] : [200, 50, 20, 255],
+            )
+          }
+          expect(
+            draw.mock.calls.filter(
+              ([image]) =>
+                image instanceof HTMLImageElement && image.src === url,
+            ),
+          ).toHaveLength(failReadback ? 1 : 0)
+        }
         expect(snapshotDraws()).toHaveLength(draws)
         if (draws === 0) {
           expect(

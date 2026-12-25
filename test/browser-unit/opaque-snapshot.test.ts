@@ -4,6 +4,7 @@ import { commands, server } from 'vitest/browser'
 import { createRenderer, toSvg } from '../../src'
 import {
   isOpaqueSnapshot,
+  plainBitmapBackground,
   prepareRasterSnapshot,
 } from '../../src/opaque-snapshot'
 
@@ -1134,4 +1135,44 @@ test('aligned SVG pattern edges use the bounded readback context', () => {
   expect(
     prepare(svg('', '<circle xmlns="urn:other"/>')).readFrequently,
   ).toBeUndefined()
+})
+
+test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', () => {
+  const bitmap = document.createElement('canvas')
+  bitmap.width = 40
+  bitmap.height = 40
+  const url = bitmap.toDataURL()
+  const source = (extra = '', content = '') =>
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">' +
+        '<foreignObject width="100%" height="100%" x="0" y="0">' +
+        '<div xmlns="http://www.w3.org/1999/xhtml" style="display:block;position:static;width:40px;height:40px;overflow:visible;' +
+        'background-size:auto;background-position:0% 0%;background-repeat:no-repeat;background-origin:padding-box;background-attachment:scroll;' +
+        `background-image:url('${url}');${extra}">${content}</div></foreignObject></svg>`,
+    )
+  const inspect = (svg: string) => plainBitmapBackground(svg, 40, 40)
+  expect(inspect(source())).toMatchObject({ url, width: 40, height: 40 })
+  const rejected = [
+    'padding-inline-end:1px',
+    'border-block-end:1px solid red',
+    'background-position:1px 0',
+    'background-size:contain',
+    'background-attachment:fixed',
+    'background-blend-mode:multiply',
+    'background-origin:content-box',
+    'opacity:0.9',
+    'box-shadow:inset 0 0 1px black',
+    'transform:translateX(1px)',
+    'border-radius:2px',
+    'content-visibility:hidden',
+    `background-image:url('${url}'),url('${url}')`,
+  ]
+  rejected.forEach((style) =>
+    expect(inspect(source(style)), style).toBeUndefined(),
+  )
+  expect(inspect(source('', 'text'))).toBeUndefined()
+  expect(inspect(source('', '<span/>'))).toBeUndefined()
+  expect(inspect(source().padEnd(1_000_001))).toBeUndefined()
+  expect(inspect('data:image/svg+xml,%FF')).toBeUndefined()
 })

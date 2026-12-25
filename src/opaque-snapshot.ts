@@ -371,6 +371,13 @@ export function plainBitmapBackground(
         !initial(value('content-visibility'), 'visible') ||
         !['top', 'right', 'bottom', 'left'].every((side) =>
           zero(value('padding-' + side)),
+        ) ||
+        // A clone callback can append logical declarations after the copied
+        // physical longhands. Inert CSSOM does not resolve that cascade.
+        !['inline-start', 'inline-end', 'block-start', 'block-end'].every(
+          (side) =>
+            zero(value('padding-' + side)) &&
+            zero(value('border-' + side + '-width')),
         )
       )
         return undefined
