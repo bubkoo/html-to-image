@@ -76,6 +76,45 @@ test('query-omitting legacy cache keeps metadata with the bytes actually reused'
   loader.clear()
 })
 
+test.each(['resolver', 'plugin'])(
+  'query omission preserves the fragment passed to each %s',
+  async (kind) => {
+    const resolve = vi.fn(({ url }: { url: string }) => new Blob([url]))
+    const loader = new ResourceLoader(
+      {
+        includeQueryParams: false,
+        ...(kind === 'resolver'
+          ? { resources: { resolve } }
+          : { plugins: [{ name: 'swatches', resolveResource: resolve }] }),
+      },
+      { signal: new AbortController().signal },
+    )
+    const base = 'https://assets.invalid/pixel'
+    const first = base + '?v=1#red'
+    const urls = [
+      first,
+      base + '?v=2#blue',
+      base + '?v=3#red',
+      base + '#red?one',
+      base + '#red?two',
+      base + '#red',
+    ]
+    const pending = urls.map((url) => loader.load(url, 'image'))
+    expect(pending[2]).toBe(pending[0])
+    expect(pending[5]).toBe(pending[0])
+    const expected = [first, urls[1], first, urls[3], urls[4], first]
+    const blobs = await Promise.all(pending)
+    expect(await Promise.all(blobs.map((blob) => blob.text()))).toEqual(
+      expected,
+    )
+    expect(urls.map((url) => loader.responseURL(url, 'image'))).toEqual(
+      expected,
+    )
+    expect(resolve).toHaveBeenCalledTimes(4)
+    loader.clear()
+  },
+)
+
 test('clearing an in-flight fetch does not restore stale response metadata', async () => {
   let release!: (response: Response) => void
   const response = new Response('<svg/>', {

@@ -154,7 +154,9 @@ export class ResourceLoader {
       !this.options.resources?.resolve &&
       !this.options.plugins?.some((plugin) => plugin.resolveResource)
     const identity =
-      this.options.includeQueryParams === false ? url.replace(/\?.*/, '') : url
+      this.options.includeQueryParams === false
+        ? url.replace(/^([^?#]*)\?[^#]*/, '$1')
+        : url
     return JSON.stringify([
       shareFont ? identity.split('#', 1)[0] : identity,
       kind,
