@@ -190,17 +190,22 @@ async function drawBitmapBackground(
   try {
     const image = await createImage(bitmap.url, options)
     task.check()
-    if (
-      readDOMProperty(image, 'naturalWidth') !== bitmap.width ||
-      readDOMProperty(image, 'naturalHeight') !== bitmap.height
-    )
-      return
+    const imageWidth = readDOMProperty(image, 'naturalWidth')
+    const imageHeight = readDOMProperty(image, 'naturalHeight')
+    let crop = bitmap.crop
+    if (imageWidth !== bitmap.width || imageHeight !== bitmap.height) {
+      // A JPEG decoder can apply EXIF orientation. Only accept an exact
+      // transposition that also satisfies every downscale and coverage bound.
+      if (imageWidth !== bitmap.height || imageHeight !== bitmap.width) return
+      crop = bitmap.transposedCrop
+      if (!crop) return
+    }
 
     const canvas = readDocumentMethod(document, 'createElement')('canvas')
     writeDOMProperty(canvas, 'width', width)
     writeDOMProperty(canvas, 'height', height)
-    const ctx = getContext(canvas, false, !!bitmap.crop)
-    if (bitmap.crop) {
+    const ctx = getContext(canvas, false, !!crop)
+    if (crop) {
       // WebKit applies different edge sampling to a full image scaled and
       // then clipped by the canvas. Crop in source space before scaling.
       if (!('imageSmoothingQuality' in ctx)) return
@@ -210,17 +215,7 @@ async function drawBitmapBackground(
         ctx.imageSmoothingQuality = 'medium'
         if (ctx.imageSmoothingQuality !== 'medium') return
       }
-      ctx.drawImage(
-        image,
-        0,
-        0,
-        bitmap.crop.width,
-        bitmap.crop.height,
-        0,
-        0,
-        width,
-        height,
-      )
+      ctx.drawImage(image, 0, 0, crop.width, crop.height, 0, 0, width, height)
     } else {
       ctx.drawImage(image, 0, 0)
     }
