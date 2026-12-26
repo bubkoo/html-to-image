@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { createRenderer } from '../../src'
+import { createRenderer, toCanvas, toSvg } from '../../src'
 
 test.each([
   {
@@ -114,6 +114,56 @@ test.each([
       }
     } finally {
       renderer.dispose()
+      frame.remove()
+    }
+  },
+)
+
+test.each([
+  ['transparent root', '', '', {}, 255],
+  ['transparent foreground', '', 'opacity:0', {}, 255],
+  ['ordinary opacity', '', 'opacity:1', {}, 255],
+  ['painted root', 'background:white', '', {}, 128],
+  ['paint containment', '', 'contain:paint', {}, 128],
+  ['explicit width', '', '', { width: 40 }, 128],
+  ['clone hook', '', '', { onClone: () => undefined }, 128],
+  // Keep translucent colors on the existing single-layer path.
+  ['translucent color', '', 'background-color:rgba(20,40,60,.5)', {}, 64],
+] as const)(
+  'solid body background with %s',
+  async (_, rootStyle, bodyStyle, options, alpha) => {
+    const frame = document.createElement('iframe')
+    frame.style.cssText = 'border:0;width:40px;height:20px'
+    frame.srcdoc = `<!doctype html><html style="overflow:hidden;${rootStyle}">
+    <body style="margin:0;width:100%;height:200vh;opacity:.5;background-color:rgb(20,40,60);${bodyStyle}">
+      <div style="width:8px;height:8px;background:rgb(60,80,100)"></div>
+    </body></html>`
+    const loaded = new Promise<void>((resolve) => {
+      frame.onload = () => resolve()
+    })
+    document.body.append(frame)
+    try {
+      await loaded
+      const doc = frame.contentDocument!
+      const before = doc.documentElement.outerHTML
+      const canvas = await toCanvas(doc.body, { pixelRatio: 1, ...options })
+      const context = canvas.getContext('2d')!
+      const pixel = (x: number, y: number) =>
+        Array.from(context.getImageData(x, y, 1, 1).data)
+      expect([canvas.width, canvas.height]).toEqual([40, 40])
+      expect(pixel(20, 30)[3]).toBe(alpha)
+      if (doc.body.style.opacity === '0') {
+        expect(pixel(4, 4)).toEqual([20, 40, 60, 255])
+      } else if (doc.body.style.opacity === '1') {
+        const svg = decodeURIComponent(await toSvg(doc.body))
+        expect(svg.match(/<foreignObject\b/g)).toHaveLength(1)
+        expect(pixel(4, 4)).toEqual([60, 80, 100, 255])
+      } else if (alpha === 255) {
+        expect(pixel(20, 30)).toEqual([20, 40, 60, 255])
+        expect(pixel(4, 4)).toEqual([40, 60, 80, 255])
+      }
+      expect(doc.documentElement.outerHTML).toBe(before)
+    } finally {
       frame.remove()
     }
   },
