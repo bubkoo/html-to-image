@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { server } from 'vitest/browser'
 import { createRenderer } from '../../src'
+import { backgroundEdgeAlpha } from '../../src/capture-raster'
 import { staticBitmapSize } from '../../src/snapshot-density'
 
 // The source suite runs at 1x. Substitute only the source device ratio.
@@ -16,6 +17,24 @@ beforeEach(() => {
   )
   vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
   vi.spyOn(navigator, 'vendor', 'get').mockReturnValue('Apple Computer, Inc.')
+})
+
+test('predicts a single half-row alpha for each sampling mode and crop', () => {
+  // Both tiles have the same source rectangle. In float precision the
+  // reconstructed widths are 216.00001525878906 and exactly 264.
+  const crop = { width: 400 - 2 ** -15, height: 640 }
+  expect(backgroundEdgeAlpha(false, crop, 400, 640, 216, 345.5)).toBe(63)
+  expect(backgroundEdgeAlpha(false, crop, 400, 640, 264, 422.5)).toBe(127)
+  expect(backgroundEdgeAlpha(true, crop, 400, 640, 216, 345.5)).toBe(128)
+  expect(backgroundEdgeAlpha(true, crop, 400, 640, 264, 422.5)).toBe(128)
+
+  // A full source needs no extra clip even when float scaling overshoots.
+  const full = { width: 336, height: 512 }
+  expect(backgroundEdgeAlpha(false, full, 336, 512, 96, 146.5)).toBe(127)
+  // Vertical overflow stays outside this proof. Any unexpected measured
+  // coverage will still discard the private surface.
+  const both = { width: 800 - 2 ** -14, height: 1200 }
+  expect(backgroundEdgeAlpha(false, both, 800, 1200, 453, 679.5)).toBe(127)
 })
 
 test.runIf(server.browser === 'webkit').each([
@@ -110,6 +129,9 @@ test
     'rotated half row tail pixel',
     'rotated half row tail missing edge',
     'rotated half row alpha 63',
+    'rotated half row with clip',
+    'rotated half row with clip alpha 127',
+    'rotated half row with clip bad pixel',
     'rotated integer gap',
     'plain half row',
     'plain rounded scale',
@@ -147,14 +169,17 @@ test
   const covered = mode.includes('covered')
   const plain = mode.startsWith('plain')
   const integerGap = mode === 'rotated integer gap'
-  const dimEdge = mode === 'rotated half row alpha 63'
+  const clipped = mode.includes('with clip')
+  const badPixel = mode.endsWith('bad pixel')
+  const badEdge = badPixel || mode.includes('alpha ')
+  const tileHeight = clipped ? 345.5 : 422.5
   const tailPixel = mode === 'rotated half row tail pixel'
   const missingEdge = mode.endsWith('missing edge')
   const tall = plain || mode.includes('half row') || covered || integerGap
   const rounded = mode === 'plain rounded scale'
   const viewport = () => {
     if (rounded) return [168, 106]
-    if (dimEdge) return [216, 347]
+    if (clipped) return [216, 347]
     if (integerGap) return [160, 423]
     if (mode.includes('tail')) return [264, 480]
     if (mode === 'rotated half row extra gap') return [264, 424]
@@ -228,16 +253,18 @@ test
       const getImageData = proto.getImageData
       const read = vi.spyOn(proto, 'getImageData')
       let injected = false
-      if (dimEdge) {
-        // Reproduce the 216px Core Graphics edge on either WebKit port.
+      if (badEdge) {
+        // A different geometry's coverage must fail even for a single pixel.
         read.mockImplementation(function (
           this: CanvasRenderingContext2D,
           ...args
         ) {
           const data = Reflect.apply(getImageData, this, args)
           if (!injected && data.width === width && data.height === height) {
-            for (let x = 0; x < width; x++)
-              data.data[(345 * width + x) * 4 + 3] = 63
+            const end = (Math.floor(tileHeight) + 1) * width * 4
+            const start = end - (badPixel ? 4 : width * 4)
+            for (let i = start + 3; i < end; i += 4)
+              data.data[i] = clipped ? 127 : 63
             injected = true
           }
           return data
@@ -335,29 +362,33 @@ test
       } else if (
         mode === 'rotated half row' ||
         mode === 'rotated half row extra gap' ||
-        mode === 'rotated half row long tail'
+        mode === 'rotated half row long tail' ||
+        mode === 'rotated half row with clip'
       ) {
         expect(route).toEqual(['jpeg'])
-        expect([pixels.width, pixels.height]).toEqual([264, height])
+        expect([pixels.width, pixels.height]).toEqual([width, height])
         expect(quality).toHaveBeenCalledWith('high')
         expect(content[0].slice(1)).toEqual([
           0,
           0,
-          Math.fround(264 / Math.fround(264 / 400)),
+          Math.fround(width / Math.fround(width / 400)),
           640,
           0,
           0,
-          264,
-          422.5,
+          width,
+          tileHeight,
         ])
-        // Row 422 shows half the JPEG. All later rows show only the child.
-        const last = 422 * 264 * 4
-        const tail = last + 264 * 4
+        const last = Math.floor(tileHeight) * width * 4
+        const tail = last + width * 4
         const jpeg = draw.mock.contexts[probe ? 2 : 0]
+        // Ignore the separate interpolation probe's medium-quality draw.
+        const linear = quality.mock.calls.some(
+          ([q], i) => quality.mock.contexts[i] === jpeg && q === 'medium',
+        )
         const first = read.mock.contexts.indexOf(jpeg)
         const raw: Uint8ClampedArray = read.mock.results[first].value.data
         const alpha = raw[last + 3]
-        expect([127, 128]).toContain(alpha)
+        expect(alpha).toBe(linear ? 128 : clipped ? 63 : 127)
         expect(
           raw.subarray(last, tail).every((v, i) => i % 4 !== 3 || v === alpha),
         ).toBe(true)
@@ -365,7 +396,9 @@ test
         expect(composite).toHaveBeenCalledWith('destination-over')
         expect(pixels.data[0]).toBeGreaterThan(245)
         expect(pixels.data[3]).toBe(255)
-        expect([126, 127, 128]).toContain(pixels.data[last])
+        expect(alpha === 63 ? [62, 63] : [126, 127, 128]).toContain(
+          pixels.data[last],
+        )
         expect(pixels.data[last + 1]).toBeLessThan(3)
         expect(pixels.data[last + 3]).toBe(255)
         expect(
@@ -382,10 +415,10 @@ test
         mode.endsWith('empty draw') ||
         missingEdge ||
         tailPixel ||
-        dimEdge
+        badEdge
       ) {
         // Filling first would hide a failed JPEG draw from the alpha check.
-        if (dimEdge) expect(injected).toBe(true)
+        if (badEdge) expect(injected).toBe(true)
         expect(route).toEqual(['jpeg', 'svg', 'svg'])
         expect(content[1][0]).toHaveProperty('src', svg)
         expect(composite).not.toHaveBeenCalledWith('destination-over')
