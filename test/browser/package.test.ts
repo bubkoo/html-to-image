@@ -2011,6 +2011,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                   ['image/jpeg', 640, 201] as const,
                   ['image/jpeg', 640, 201] as const,
                   ['image/jpeg', 2048, 1536] as const,
+                  ['image/jpeg', 700, 490] as const,
                 ]
               : []),
             ['image/png', 1930, 610],
@@ -2052,7 +2053,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const flex = window.devicePixelRatio === 2 && index === 2
             const clipped = window.devicePixelRatio === 2 && index === 3
             const layered = window.devicePixelRatio === 2 && index === 4
-            const scaled = window.devicePixelRatio === 2 && index === 5
+            const rotated = window.devicePixelRatio === 2 && index === 6
+            const scaled =
+              (window.devicePixelRatio === 2 && index === 5) || rotated
             if (scaled) {
               context.fillStyle = '#c83214'
               context.fillRect(0, 0, 16, 16)
@@ -2067,7 +2070,27 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               context.fillStyle = '#c83214'
               context.fillRect(12, 12, 20, 20)
             }
-            const url = bitmap.toDataURL(type)
+            if (rotated) {
+              // At 2/7 scale the high-contrast rows detect crop rounding errors.
+              context.fillStyle = '#2147cf'
+              for (let y = 0; y < 320; y += 7)
+                context.fillRect(0, height - y - 3, 224, 3)
+              // Skia and Core Graphics can crop different ends of the JPEG.
+              // Full-height stripes become horizontal after EXIF rotation 6.
+              context.fillRect(56, 0, 32, height)
+              context.fillStyle = '#c83214'
+              context.fillRect(0, 0, 24, height)
+            }
+            let url = bitmap.toDataURL(type)
+            if (rotated) {
+              const jpeg = atob(url.split(',')[1])
+              const app1 = atob(
+                '/+EAIkV4aWYAAElJKgAIAAAAAQASAQMAAQAAAAYAAAAAAAAA',
+              )
+              url =
+                'data:image/jpeg;base64,' +
+                btoa(jpeg.slice(0, 2) + app1 + jpeg.slice(2))
+            }
             const root = document.createElement('div')
             root.id = 'bitmap-native-' + index
             root.style.cssText = 'width:96px;height:64px;background:black'
@@ -2075,7 +2098,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             child.style.cssText = 'width:96px;height:64px'
             child.style.backgroundImage = `url("${url}")`
             if (scaled) {
-              child.style.backgroundSize = '320px auto'
+              child.style.backgroundSize = rotated ? '140px auto' : '320px auto'
               child.style.backgroundRepeat = 'no-repeat'
             }
             if (clipped) {
@@ -2173,7 +2196,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                     }
                   : {}),
                 nativeHasColor:
-                  expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] > 175,
+                  expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] > 175 &&
+                  (!rotated || expected[20 * 96 * 4 + 2] > 175),
                 width: actual.width,
                 height: actual.height,
                 frozen: svg === (await capture.toSvg()),
@@ -2193,13 +2217,19 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             'image/jpeg',
             'image/jpeg',
             ...(dpr === 2
-              ? ['image/jpeg', 'image/jpeg', 'image/jpeg', 'image/jpeg']
+              ? [
+                  'image/jpeg',
+                  'image/jpeg',
+                  'image/jpeg',
+                  'image/jpeg',
+                  'image/jpeg',
+                ]
               : []),
             'image/png',
           ].map((type, index) => ({
             type,
             route:
-              dpr === 1 || index === 5
+              dpr === 1 || index === 5 || index === 6
                 ? ['direct']
                 : type === 'image/jpeg'
                   ? ['sync', 'svg']

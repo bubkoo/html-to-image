@@ -1205,6 +1205,27 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
     width: 80,
     height: 80,
   })
+  // Both JPEG orientations must pass the original crop checks. The
+  // decoded 400×640 image needs a different crop than the 640×400 header.
+  expect(downscale('background-size:160px auto')?.transposedCrop).toEqual({
+    width: 100,
+    height: 100,
+  })
+  expect(
+    downscale('background-size:320px auto')?.transposedCrop,
+  ).toBeUndefined()
+  expect(downscale(sample)?.transposedCrop).toBeUndefined()
+  // A 4/15 scale rounds up in a FloatSize. The visible source edge
+  // falls one float step below 150 pixels for a 40px viewport.
+  const edge = 150 - 2 ** -16
+  expect(
+    plainBitmapBackground(
+      resized('background-size:160px auto', jpeg(600, 450)),
+      40,
+      40,
+      true,
+    )?.crop,
+  ).toEqual({ width: edge, height: edge })
   const eighth = 'background-size:80px auto'
   expect(downscale(eighth)?.crop).toEqual({ width: 320, height: 320 })
   // At the same scale a shorter JPEG leaves the bottom 10px uncovered.

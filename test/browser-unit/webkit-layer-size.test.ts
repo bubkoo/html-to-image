@@ -88,6 +88,8 @@ test.runIf(server.browser === 'webkit').each([
 
 test.runIf(server.browser === 'webkit').each([
   'half width',
+  'rotated',
+  'rotated beyond half width',
   'fractional height',
   'repeated',
   'quality unavailable',
@@ -99,13 +101,22 @@ test.runIf(server.browser === 'webkit').each([
   const context = bitmap.getContext('2d')!
   context.fillStyle = 'red'
   context.fillRect(0, 0, bitmap.width, bitmap.height)
-  const url = bitmap.toDataURL('image/jpeg')
+  const rotated = mode.startsWith('rotated')
+  let url = bitmap.toDataURL('image/jpeg')
+  if (rotated) {
+    // A big-endian EXIF orientation 8 swaps the decoded dimensions.
+    const jpeg = atob(url.split(',')[1])
+    const app1 = atob('/+EAIkV4aWYAAE1NACoAAAAIAAEBEgADAAAAAQAIAAAAAAAA')
+    url =
+      'data:image/jpeg;base64,' + btoa(jpeg.slice(0, 2) + app1 + jpeg.slice(2))
+  }
   const root = document.createElement('div')
   const child = document.createElement('div')
   root.style.cssText = 'width:16px;height:16px;background:black'
   child.style.cssText = 'width:16px;height:16px'
   child.style.backgroundImage = `url("${url}")`
-  child.style.backgroundSize = '320px auto'
+  const tile = mode === 'rotated' ? 160 : rotated ? 264 : 320
+  child.style.backgroundSize = `${tile}px auto`
   child.style.backgroundRepeat = mode === 'repeated' ? 'repeat' : 'no-repeat'
   root.append(child)
   document.body.append(root)
@@ -144,10 +155,13 @@ test.runIf(server.browser === 'webkit').each([
         if (image.src === url) return 'jpeg'
         return image.src.startsWith('data:image/svg+xml') ? 'svg' : 'other'
       })
-      if (mode === 'half width') {
+      if (mode === 'half width' || mode === 'rotated') {
         expect(route).toEqual(['jpeg'])
         expect(quality).toHaveBeenCalledWith('high')
-        expect(content[0].slice(1)).toEqual([0, 0, 32, 32, 0, 0, 16, 16])
+        const sourceSize = rotated ? 40 : 32
+        expect(content[0].slice(1)).toEqual([
+          0, 0, sourceSize, sourceSize, 0, 0, 16, 16,
+        ])
         expect(pixels.data[0]).toBeGreaterThan(245)
         expect(pixels.data[3]).toBe(255)
       } else {

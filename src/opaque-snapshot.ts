@@ -531,29 +531,39 @@ function isolatedBitmap(
     )
       return undefined
     if (scaled) {
+      if (!url.startsWith('data:image/jpeg;base64,')) return undefined
       const tileWidth = Number(scaled[1])
-      const tileHeight = (tileWidth * size.height) / size.width
-      if (
-        !url.startsWith('data:image/jpeg;base64,') ||
-        !integralViewport(tileWidth, tileHeight) ||
+      const cropFor = (imageWidth: number, imageHeight: number) => {
+        const tileHeight = (tileWidth * imageHeight) / imageWidth
         // Fractional tile heights and reductions smaller than 2x can
         // diverge from CSS even with high-quality source sampling.
-        tileWidth * 2 > size.width ||
-        tileWidth * 8 < size.width ||
-        tileWidth < width ||
-        tileHeight < height
-      )
-        return undefined
+        if (
+          !integralViewport(tileWidth, tileHeight) ||
+          tileWidth * 2 > imageWidth ||
+          tileWidth * 8 < imageWidth ||
+          tileWidth < width ||
+          tileHeight < height
+        )
+          return undefined
+        // WebKit's Image::drawTiled stores the scale in a FloatSize before
+        // dividing the visible rect by it. Rounding only the result changes
+        // samples at ratios such as 2/7.
+        return {
+          width: Math.fround(width / Math.fround(tileWidth / imageWidth)),
+          height: Math.fround(height / Math.fround(tileHeight / imageHeight)),
+        }
+      }
+      // Never start a new decode for an otherwise unsupported background.
+      const crop = cropFor(size.width, size.height)
+      if (!crop) return undefined
       return {
         url,
         ...size,
-        crop: {
-          width: (width * size.width) / tileWidth,
-          height: (height * size.height) / tileHeight,
-        },
+        crop,
+        transposedCrop: cropFor(size.height, size.width),
       }
     }
-    return { url, ...size, crop: undefined }
+    return { url, ...size, crop: undefined, transposedCrop: undefined }
   } catch {
     // An unsupported snapshot is still rendered using the original SVG.
     return undefined
