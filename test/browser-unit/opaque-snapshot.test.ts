@@ -1198,15 +1198,15 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
   const resized = (extra: string, jpegURL = scaledImage) =>
     source(extra).replace(encodeURIComponent(url), encodeURIComponent(jpegURL))
   const downscale = (style: string) =>
-    plainBitmapBackground(resized(style), 40, 40, true)
+    plainBitmapBackground(resized(style), 40, 40, 'unaligned')
   const sample = 'background-size:128px auto'
   expect(downscale(sample)?.crop).toEqual({ width: 200, height: 200 })
   expect(downscale('background-size:320px auto')?.crop).toEqual({
     width: 80,
     height: 80,
   })
-  // Both JPEG orientations must pass the original crop checks. The
-  // decoded 400×640 image needs a different crop than the 640×400 header.
+  // Without an aligned source, both orientations must still pass the
+  // original bounds. A decoded 400×640 JPEG needs a different crop.
   expect(downscale('background-size:160px auto')?.transposedCrop).toEqual({
     width: 100,
     height: 100,
@@ -1215,6 +1215,32 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
     downscale('background-size:320px auto')?.transposedCrop,
   ).toBeUndefined()
   expect(downscale(sample)?.transposedCrop).toBeUndefined()
+  // Only an already eligible JPEG can use the decoded orientation. At
+  // DPR 2 its 422.4px tile snaps to 422.5px before source cropping.
+  const aligned = (tile: number, url = scaledImage) =>
+    plainBitmapBackground(
+      resized(`background-size:${tile}px auto`, url),
+      40,
+      40,
+      'aligned',
+    )
+  expect(aligned(264)?.transposedCrop).toEqual({
+    width: Math.fround(40 / Math.fround(264 / 400)),
+    height: Math.fround(40 / Math.fround(422.5 / 640)),
+  })
+  expect(aligned(320)?.transposedCrop).toEqual({ width: 50, height: 50 })
+  expect(aligned(320, jpeg(640, 320))?.transposedCrop).toBeUndefined()
+  expect(aligned(320, jpeg(640, 300))?.transposedCrop).toBeUndefined()
+  // Positive half-device-pixel ties round up. Never round up to
+  // establish coverage when the original scaled image is too short.
+  expect(aligned(180, jpeg(430, 1376))?.transposedCrop?.height).toBe(
+    Math.fround(40 / Math.fround(56.5 / 430)),
+  )
+  expect(aligned(80, jpeg(240, 483))?.transposedCrop).toBeUndefined()
+  expect(aligned(80, jpeg(240, 720))?.transposedCrop).toBeUndefined()
+  expect(aligned(320, jpeg(640, 201))).toBeUndefined()
+  expect(aligned(400)).toBeUndefined()
+  expect(aligned(72)).toBeUndefined()
   // A 4/15 scale rounds up in a FloatSize. The visible source edge
   // falls one float step below 150 pixels for a 40px viewport.
   const edge = 150 - 2 ** -16
@@ -1223,14 +1249,14 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
       resized('background-size:160px auto', jpeg(600, 450)),
       40,
       40,
-      true,
+      'unaligned',
     )?.crop,
   ).toEqual({ width: edge, height: edge })
   const eighth = 'background-size:80px auto'
   expect(downscale(eighth)?.crop).toEqual({ width: 320, height: 320 })
   // At the same scale a shorter JPEG leaves the bottom 10px uncovered.
   expect(
-    plainBitmapBackground(resized(eighth, jpeg(640, 240)), 40, 40, true),
+    plainBitmapBackground(resized(eighth, jpeg(640, 240)), 40, 40, 'unaligned'),
   ).toBeUndefined()
   expect(inspect(resized(sample))).toBeUndefined()
   expect(firstJPEGPass(resized(sample), 40, 40)).toBeUndefined()
@@ -1255,13 +1281,18 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
     expect(downscale(style), style).toBeUndefined()
   })
   expect(
-    plainBitmapBackground(resized(sample, bitmap.toDataURL()), 40, 40, true),
+    plainBitmapBackground(
+      resized(sample, bitmap.toDataURL()),
+      40,
+      40,
+      'unaligned',
+    ),
   ).toBeUndefined()
   const scaledChild = decodeURIComponent(resized(sample).split(',')[1]).match(
     /<div .*<\/div>/,
   )![0]
   const columns = source('column-count:2;background-image:none', scaledChild)
-  expect(plainBitmapBackground(columns, 40, 40, true)).toBeUndefined()
+  expect(plainBitmapBackground(columns, 40, 40, 'unaligned')).toBeUndefined()
   const image = jpeg(640, 201)
   const original = source().replace(
     encodeURIComponent(url),

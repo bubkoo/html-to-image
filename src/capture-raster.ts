@@ -9,6 +9,7 @@ import type { CaptureRegion, Options } from './types.js'
 import type { CaptureTask } from './task.js'
 import {
   plainBitmapBackground,
+  type BitmapSampling,
   firstJPEGPass,
   prepareRasterSnapshot,
 } from './opaque-snapshot.js'
@@ -70,7 +71,7 @@ export interface CaptureSnapshot {
   readonly stabilizationAttempts: number
   readonly isolatedBitmapCandidate: boolean
   readonly naturalSecondLayer?: boolean
-  readonly fixedBitmapWidth?: boolean
+  readonly bitmapSampling?: BitmapSampling
   readonly embeddedImagePhase?: EmbeddedImagePhase
   readonly svgShapeReadback?: EmbeddedImagePhase
   readonly legacyVideoViewport?: { width: number; height: number }
@@ -183,9 +184,9 @@ async function drawBitmapBackground(
   height: number,
   options: Options,
   task: CaptureTask,
-  downscaleOnly: boolean,
+  sampling?: BitmapSampling,
 ) {
-  const bitmap = plainBitmapBackground(source, width, height, downscaleOnly)
+  const bitmap = plainBitmapBackground(source, width, height, sampling)
   if (!bitmap) return
   try {
     const image = await createImage(bitmap.url, options)
@@ -195,7 +196,7 @@ async function drawBitmapBackground(
     let crop = bitmap.crop
     if (imageWidth !== bitmap.width || imageHeight !== bitmap.height) {
       // A JPEG decoder can apply EXIF orientation. Only accept an exact
-      // transposition that also satisfies every downscale and coverage bound.
+      // transposition with a valid crop for the decoded dimensions.
       if (imageWidth !== bitmap.height || imageHeight !== bitmap.width) return
       crop = bitmap.transposedCrop
       if (!crop) return
@@ -359,20 +360,21 @@ export function createCaptureRaster(
         }
         const isolatedBitmap =
           snapshot.isolatedBitmapCandidate && !autoScaled && !legacyVideoViewport
-        const downscaleOnly =
+        const sampling =
           nativeRatio === 2 &&
           attempts === 2 &&
-          !!snapshot.fixedBitmapWidth &&
           !snapshot.naturalSecondLayer &&
           source === serialized
-        if (isolatedBitmap && (nativeRatio === 1 || downscaleOnly)) {
+            ? snapshot.bitmapSampling
+            : undefined
+        if (isolatedBitmap && (nativeRatio === 1 || sampling)) {
           const direct = await drawBitmapBackground(
             source,
             width,
             height,
             options,
             task,
-            downscaleOnly,
+            sampling,
           )
           task.check()
           if (direct) {

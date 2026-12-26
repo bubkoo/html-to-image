@@ -51,6 +51,40 @@ import {
 } from './content-visibility.js'
 import { getImageSize, getPixelRatio, nodeToDataURL } from './util.js'
 
+// Fractional background tiles snap both edges to device pixels. Check the
+// origin before cloning, since resource loads and callbacks can move the page.
+function alignedBitmapOrigin(source: Element, width: number, height: number) {
+  try {
+    if (
+      elementProperty(source, 'localName') !== 'div' ||
+      elementProperty(source, 'childElementCount') > 1
+    )
+      return false
+    const child = elementProperty(source, 'firstElementChild')
+    if (child && elementProperty(child, 'localName') !== 'div') return false
+    const bounds = readDOMProperty(Element.prototype, 'getBoundingClientRect')
+    const root = Reflect.apply(bounds, source, []) as DOMRect
+    if (
+      root.width !== width ||
+      root.height !== height ||
+      !Number.isInteger(root.left * 2) ||
+      !Number.isInteger(root.top * 2)
+    )
+      return false
+    if (!child) return true
+    // A sibling outside the capture can displace a clearing child.
+    const layer = Reflect.apply(bounds, child, []) as DOMRect
+    return (
+      layer.left === root.left &&
+      layer.top === root.top &&
+      layer.width === width &&
+      layer.height === height
+    )
+  } catch {
+    return false
+  }
+}
+
 async function waitForFontLayout(
   ready: Promise<FontFaceSet>,
   signal: AbortSignal,
@@ -202,6 +236,7 @@ export async function createCapture(
       rootLayout = html
         ? prepareRootLayout(source, options, viewport, allowFractionalFixed)
         : undefined
+      let sampling: CaptureSnapshot['bitmapSampling']
       if (
         nativeRatio === 2 &&
         pixelRatio === 1 &&
@@ -212,8 +247,12 @@ export async function createCapture(
         !options.backgroundColor &&
         width === canvasWidth &&
         height === canvasHeight
-      )
+      ) {
         task.naturalSecondLayers = new WeakSet()
+        sampling = alignedBitmapOrigin(source, width, height)
+          ? 'aligned'
+          : 'unaligned'
+      }
       const root = (await cloneNode(
         source,
         options,
@@ -357,10 +396,12 @@ export async function createCapture(
         pixelRatio,
         nativeRatio,
         stabilizationAttempts,
-        fixedBitmapWidth:
+        bitmapSampling:
           stabilizationAttempts === 2 &&
-          !!task.naturalSecondLayers &&
-          mayHaveDownscaledBackground(bitmapChild ?? rasterRoot),
+          sampling &&
+          mayHaveDownscaledBackground(bitmapChild ?? rasterRoot)
+            ? sampling
+            : undefined,
         naturalSecondLayer:
           !!bitmapChild && task.naturalSecondLayers?.has(bitmapChild),
         // Only the desktop Safari bitmap policy can select multiple default
