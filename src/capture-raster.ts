@@ -10,7 +10,7 @@ import type { CaptureTask } from './task.js'
 import {
   plainBitmapBackground,
   type BitmapSampling,
-  firstJPEGPass,
+  firstBitmapPass,
   prepareRasterSnapshot,
 } from './opaque-snapshot.js'
 import { replaceOpaquePictureLayer } from './picture-layer-readback.js'
@@ -511,17 +511,18 @@ export function createCaptureRaster(
           height * pixelRatio <= 2048 &&
           width * height * pixelRatio * pixelRatio <= 1024 * 1024
         // At 2x the final CSS raster must retain its own sampling. Only the
-        // first, discarded pass may carry a synchronous JPEG copy.
+        // first, discarded pass may carry a synchronous bitmap copy.
         const firstSource =
           isolatedBitmap &&
           nativeRatio === 2 &&
-          attempts === 2 &&
+          (attempts === 2 || attempts === 3) &&
           rasterSource === serialized
-            ? firstJPEGPass(
+            ? firstBitmapPass(
                 rasterSource,
                 width,
                 height,
                 snapshot.naturalSecondLayer,
+                attempts === 3 ? 'png' : 'jpeg',
               )
             : undefined
         task.check()

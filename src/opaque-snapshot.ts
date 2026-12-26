@@ -15,6 +15,7 @@ import {
   safeDensityRules,
   denseAutoImage,
   staticBitmapSize,
+  staticPngSize,
 } from './snapshot-density.js'
 import {
   hasLocalTransform,
@@ -376,7 +377,7 @@ function isolatedBitmap(
   source: string,
   width: number,
   height: number,
-  pass: 'direct' | BitmapSampling | 'discarded',
+  pass: 'direct' | BitmapSampling | 'discarded' | 'png',
   naturalSecondLayer = false,
 ) {
   if (
@@ -513,7 +514,10 @@ function isolatedBitmap(
         background,
       )?.[1]
     if (!url) return undefined
-    const size = staticBitmapSize(url)
+    // Preserve the original decode path for color-managed PNGs. Warming a
+    // gAMA image can change the final SVG-to-canvas rounding in WebKit.
+    const size =
+      pass === 'png' ? staticPngSize(url, 'alpha') : staticBitmapSize(url)
     // Bound the decoded input as well as the viewport. A small data URL
     // can still describe an image with a very large backing store.
     if (
@@ -642,22 +646,25 @@ function isolatedBitmap(
 }
 
 // On a high-density device exporting at 1x, leave the final SVG untouched.
-// WebKit can synchronously decode the identical JPEG in a preceding layer
+// WebKit can synchronously decode the same bitmap in a preceding layer
 // during the existing first draw. That canvas is always discarded.
-export function firstJPEGPass(
+export function firstBitmapPass(
   source: string,
   width: number,
   height: number,
   naturalSecondLayer = false,
+  format: 'jpeg' | 'png' = 'jpeg',
 ) {
+  // PNG preparation is limited to the simple, unscaled single-layer proof.
+  // The extra layout cases supported for JPEG remain separate.
   const bitmap = isolatedBitmap(
     source,
     width,
     height,
-    'discarded',
+    format === 'png' ? 'png' : 'discarded',
     naturalSecondLayer,
   )
-  if (!bitmap || !bitmap.url.startsWith('data:image/jpeg;base64,')) return
+  if (!bitmap || !bitmap.url.startsWith(`data:image/${format};base64,`)) return
   const start = source.indexOf('%3CforeignObject%20')
   if (start < 0) return
   const layer = encodeURIComponent(
@@ -668,6 +675,9 @@ export function firstJPEGPass(
   if (source.length + layer.length > 1_000_000) return
   return source.slice(0, start) + layer + source.slice(start)
 }
+
+// Preserve the original deep import and its JPEG-only default.
+export { firstBitmapPass as firstJPEGPass }
 
 function reframeUpsampledContain(
   svg: Element,

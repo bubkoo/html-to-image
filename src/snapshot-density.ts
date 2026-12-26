@@ -437,13 +437,16 @@ function pngInteger(bytes: string, offset: number) {
   )
 }
 
-export function staticPngSize(source: string, opaque = false) {
+export function staticPngSize(
+  source: string,
+  requirement: boolean | 'alpha' = false,
+) {
   const prefix = 'data:image/png;base64,'
   if (!source.startsWith(prefix)) return undefined
   try {
     const bytes = stillPng(
       source.slice(prefix.length),
-      opaque ? 'opaque' : undefined,
+      requirement === 'alpha' ? 'alpha' : requirement ? 'opaque' : undefined,
     )
     if (!bytes || bytes.slice(12, 16) !== 'IHDR') return undefined
     return { width: pngInteger(bytes, 16), height: pngInteger(bytes, 20) }

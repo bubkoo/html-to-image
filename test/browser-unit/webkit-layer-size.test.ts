@@ -38,6 +38,85 @@ test('predicts a single half-row alpha for each sampling mode and crop', () => {
 })
 
 test.runIf(server.browser === 'webkit').each([
+  { mode: 'natural', route: ['sync', 'svg', 'svg'] },
+  { mode: 'explicit', route: ['svg', 'svg', 'svg'] },
+  { mode: 'scaled', route: ['svg', 'svg', 'svg'] },
+  { mode: 'offset', route: ['svg', 'svg', 'svg'] },
+  { mode: 'private load failure', route: ['sync', 'svg', 'svg', 'svg'] },
+])('prepares a 1x PNG on a 2x device for $mode', async ({ mode, route }) => {
+  const bitmap = document.createElement('canvas')
+  bitmap.width = 640
+  bitmap.height = 201
+  const context = bitmap.getContext('2d')!
+  context.fillStyle = '#c83214'
+  context.fillRect(0, 0, bitmap.width, bitmap.height)
+  context.clearRect(15, 15, 1, 1)
+  const url = bitmap.toDataURL()
+  const root = document.createElement('div')
+  root.style.cssText = 'width:16px;height:16px;background:blue'
+  const child = document.createElement('div')
+  child.style.cssText = 'width:16px;height:16px'
+  child.style.backgroundImage = `url("${url}")`
+  if (mode === 'scaled') child.style.backgroundSize = '320px auto'
+  if (mode === 'offset') child.style.backgroundPosition = '1px 1px'
+  root.append(child)
+  document.body.append(root)
+  const renderer = createRenderer({ skipFonts: true, pixelRatio: 1 })
+  try {
+    const capture = await renderer.capture(root, {
+      stabilizationAttempts: mode === 'explicit' ? 3 : undefined,
+    })
+    try {
+      const svg = await capture.toSvg()
+      child.style.background = 'green'
+      root.remove()
+      const set = Object.getOwnPropertyDescriptor(
+        HTMLImageElement.prototype,
+        'src',
+      )!.set!
+      const loads: string[] = []
+      const setSource = vi
+        .spyOn(HTMLImageElement.prototype, 'src', 'set')
+        .mockImplementation(function (this: HTMLImageElement, src: string) {
+          const sync = src.includes('decoding%3D%22sync%22')
+          loads.push(
+            sync
+              ? 'sync'
+              : src.startsWith('data:image/svg+xml')
+                ? 'svg'
+                : 'direct',
+          )
+          if (sync && mode === 'private load failure') {
+            this.dispatchEvent(new Event('error'))
+            return
+          }
+          set.call(this, src)
+        })
+      const pixels = await capture.toImageData()
+      expect(loads).toEqual(route)
+      expect(await capture.toSvg()).toBe(svg)
+      const original = decodeURIComponent(svg.slice(svg.indexOf(',') + 1))
+      expect(original).not.toContain('decoding="sync"')
+      setSource.mock.calls.slice(1).forEach(([src]) => {
+        const xml = decodeURIComponent(src.slice(src.indexOf(',') + 1))
+        expect(xml.replace(/^<!-- html-to-image retry [^>]*-->/, '')).toBe(
+          original,
+        )
+      })
+      if (mode === 'natural') {
+        expect(Array.from(pixels.data.slice(0, 4))).toEqual([200, 50, 20, 255])
+        expect(Array.from(pixels.data.slice(-4))).toEqual([0, 0, 255, 255])
+      }
+    } finally {
+      capture.dispose()
+    }
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+})
+
+test.runIf(server.browser === 'webkit').each([
   { mode: 'explicit auto', first: 'sync' },
   { mode: 'shared size', first: 'svg' },
   { mode: 'radial gradient', first: 'svg' },
