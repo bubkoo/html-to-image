@@ -610,7 +610,9 @@ function isolatedBitmap(
           return { url, ...size, crop: undefined, transposedCrop }
         const tileHeight =
           Math.round((2 * tileWidth * size.width) / size.height) / 2
-        if (tileHeight !== height - 0.5) return undefined
+        // A half-covered row can also be followed by empty rows.
+        if (tileHeight >= height || Number.isInteger(tileHeight))
+          return undefined
         return {
           url,
           ...size,

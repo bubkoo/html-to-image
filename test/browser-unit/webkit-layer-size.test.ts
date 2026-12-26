@@ -106,6 +106,11 @@ test
     'rotated half row missing edge',
     'rotated half row unrotated decode',
     'rotated half row extra gap',
+    'rotated half row long tail',
+    'rotated half row tail pixel',
+    'rotated half row tail missing edge',
+    'rotated half row alpha 63',
+    'rotated integer gap',
     'plain half row',
     'plain rounded scale',
     'plain translucent',
@@ -141,16 +146,21 @@ test
   const child = document.createElement('div')
   const covered = mode.includes('covered')
   const plain = mode.startsWith('plain')
-  const tall = plain || mode.includes('half row') || covered
+  const integerGap = mode === 'rotated integer gap'
+  const dimEdge = mode === 'rotated half row alpha 63'
+  const tailPixel = mode === 'rotated half row tail pixel'
+  const missingEdge = mode.endsWith('missing edge')
+  const tall = plain || mode.includes('half row') || covered || integerGap
   const rounded = mode === 'plain rounded scale'
-  const width = rounded ? 168 : 264
-  const height = rounded
-    ? 106
-    : covered
-      ? 422
-      : mode === 'rotated half row extra gap'
-        ? 424
-        : 423
+  const viewport = () => {
+    if (rounded) return [168, 106]
+    if (dimEdge) return [216, 347]
+    if (integerGap) return [160, 423]
+    if (mode.includes('tail')) return [264, 480]
+    if (mode === 'rotated half row extra gap') return [264, 424]
+    return [264, covered ? 422 : 423]
+  }
+  const [width, height] = viewport()
   const box = tall
     ? `width:${width}px;height:${height}px`
     : 'width:16px;height:16px'
@@ -215,7 +225,24 @@ test
       if (mode.endsWith('quality unavailable'))
         quality.mockImplementation(() => {})
       const composite = vi.spyOn(proto, 'globalCompositeOperation', 'set')
+      const getImageData = proto.getImageData
       const read = vi.spyOn(proto, 'getImageData')
+      let injected = false
+      if (dimEdge) {
+        // Reproduce the 216px Core Graphics edge on either WebKit port.
+        read.mockImplementation(function (
+          this: CanvasRenderingContext2D,
+          ...args
+        ) {
+          const data = Reflect.apply(getImageData, this, args)
+          if (!injected && data.width === width && data.height === height) {
+            for (let x = 0; x < width; x++)
+              data.data[(345 * width + x) * 4 + 3] = 63
+            injected = true
+          }
+          return data
+        })
+      }
       const drawImage = proto.drawImage
       const draw = vi.spyOn(proto, 'drawImage')
       if (mode.endsWith('unrotated decode')) {
@@ -230,10 +257,7 @@ test
           'get',
         ).mockReturnValue(400)
       }
-      if (
-        mode.endsWith('empty draw') ||
-        mode === 'rotated half row missing edge'
-      )
+      if (mode.endsWith('empty draw') || missingEdge || tailPixel)
         draw.mockImplementation(function (
           this: CanvasRenderingContext2D,
           image,
@@ -242,7 +266,8 @@ test
           const jpeg = image instanceof HTMLImageElement && image.src === url
           if (jpeg && mode.endsWith('empty draw')) return
           Reflect.apply(drawImage, this, [image, ...args])
-          if (jpeg) this.clearRect(0, 422, 1, 1)
+          if (jpeg && missingEdge) this.clearRect(0, 422, 1, 1)
+          if (jpeg && tailPixel) this.fillRect(width - 1, height - 1, 1, 1)
         })
       const pixels = await capture.toImageData()
       const calls = draw.mock.calls
@@ -307,8 +332,13 @@ test
         const last = 421 * 264 * 4
         expect(pixels.data[last]).toBeGreaterThan(245)
         expect(pixels.data[last + 3]).toBe(255)
-      } else if (mode === 'rotated half row') {
+      } else if (
+        mode === 'rotated half row' ||
+        mode === 'rotated half row extra gap' ||
+        mode === 'rotated half row long tail'
+      ) {
         expect(route).toEqual(['jpeg'])
+        expect([pixels.width, pixels.height]).toEqual([264, height])
         expect(quality).toHaveBeenCalledWith('high')
         expect(content[0].slice(1)).toEqual([
           0,
@@ -320,24 +350,42 @@ test
           264,
           422.5,
         ])
-        // The last half pixel reveals the child's black over the lime parent.
+        // Row 422 shows half the JPEG. All later rows show only the child.
         const last = 422 * 264 * 4
+        const tail = last + 264 * 4
         const jpeg = draw.mock.contexts[probe ? 2 : 0]
         const first = read.mock.contexts.indexOf(jpeg)
-        expect([127, 128]).toContain(
-          read.mock.results[first].value.data[last + 3],
-        )
+        const raw: Uint8ClampedArray = read.mock.results[first].value.data
+        const alpha = raw[last + 3]
+        expect([127, 128]).toContain(alpha)
+        expect(
+          raw.subarray(last, tail).every((v, i) => i % 4 !== 3 || v === alpha),
+        ).toBe(true)
+        expect(raw.subarray(tail).every((v) => v === 0)).toBe(true)
         expect(composite).toHaveBeenCalledWith('destination-over')
         expect(pixels.data[0]).toBeGreaterThan(245)
         expect(pixels.data[3]).toBe(255)
         expect([126, 127, 128]).toContain(pixels.data[last])
         expect(pixels.data[last + 1]).toBeLessThan(3)
         expect(pixels.data[last + 3]).toBe(255)
+        expect(
+          pixels.data
+            .subarray(last, tail)
+            .every((v, i) => v === pixels.data[last + (i % 4)]),
+        ).toBe(true)
+        expect(
+          pixels.data
+            .subarray(tail)
+            .every((v, i) => v === (i % 4 === 3 ? 255 : 0)),
+        ).toBe(true)
       } else if (
         mode.endsWith('empty draw') ||
-        mode === 'rotated half row missing edge'
+        missingEdge ||
+        tailPixel ||
+        dimEdge
       ) {
         // Filling first would hide a failed JPEG draw from the alpha check.
+        if (dimEdge) expect(injected).toBe(true)
         expect(route).toEqual(['jpeg', 'svg', 'svg'])
         expect(content[1][0]).toHaveProperty('src', svg)
         expect(composite).not.toHaveBeenCalledWith('destination-over')
@@ -368,7 +416,8 @@ test
         if (mode === 'plain load error') {
           expect(load.mock.calls[0]).toEqual([url])
           expect(content[0][0]).toHaveProperty('src', svg)
-        } else if (plain) expect(load).not.toHaveBeenCalledWith(url)
+        } else if (plain || integerGap)
+          expect(load).not.toHaveBeenCalledWith(url)
         expect(route).toEqual(['svg', 'svg'])
       }
       await capture.toPng()

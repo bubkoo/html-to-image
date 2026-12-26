@@ -234,9 +234,13 @@ async function drawBitmapBackground(
         // Skia and Core Graphics round half coverage in opposite directions.
         const { data } = ctx.getImageData(0, 0, width, height)
         const rows = Math.floor(drawHeight)
-        const edge = Number.isInteger(drawHeight) ? 0 : linear ? 128 : 127
-        for (let i = 3; i < data.length; i += 4) {
-          if (data[i] !== (i < rows * width * 4 ? 255 : edge)) return
+        const edgeAlpha = linear ? 128 : 127
+        for (let y = 0; y < height; y += 1) {
+          const alpha = y < rows ? 255 : y < drawHeight ? edgeAlpha : 0
+          const end = (y + 1) * width * 4
+          for (let i = y * width * 4 + 3; i < end; i += 4) {
+            if (data[i] !== alpha) return
+          }
         }
         ctx.save()
         ctx.globalCompositeOperation = 'destination-over'
