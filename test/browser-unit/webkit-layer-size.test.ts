@@ -107,6 +107,11 @@ test
     'rotated half row unrotated decode',
     'rotated half row extra gap',
     'plain half row',
+    'plain rounded scale',
+    'plain translucent',
+    'plain offset',
+    'plain empty draw',
+    'plain load error',
     'fractional height',
     'repeated',
     'quality unavailable',
@@ -135,29 +140,40 @@ test
   const root = document.createElement('div')
   const child = document.createElement('div')
   const covered = mode.includes('covered')
-  const tall = mode.includes('half row') || covered
-  const height = covered ? 422 : mode === 'rotated half row extra gap' ? 424 : 423
+  const plain = mode.startsWith('plain')
+  const tall = plain || mode.includes('half row') || covered
+  const rounded = mode === 'plain rounded scale'
+  const width = rounded ? 168 : 264
+  const height = rounded
+    ? 106
+    : covered
+      ? 422
+      : mode === 'rotated half row extra gap'
+        ? 424
+        : 423
   const box = tall
-    ? `width:264px;height:${height}px`
+    ? `width:${width}px;height:${height}px`
     : 'width:16px;height:16px'
-  root.style.cssText =
-    box + (tall ? ';background:lime' : ';background:black')
+  root.style.cssText = box + (tall ? ';background:lime' : ';background:black')
   child.style.cssText = box
   if (tall)
-    child.style.backgroundColor =
-      mode === 'rotated half row translucent' ? 'rgba(0,0,0,.5)' : 'black'
+    child.style.backgroundColor = mode.endsWith('translucent')
+      ? 'rgba(0,0,0,.5)'
+      : mode === 'plain half row'
+        ? '#25cf39'
+        : 'black'
   child.style.backgroundImage = `url("${url}")`
   const tile =
     mode === 'rotated'
       ? 160
       : (rotated || tall) && bitmap.height === 400
-        ? 264
+        ? width
         : 320
   child.style.backgroundSize = `${tile}px auto`
   child.style.backgroundRepeat = mode === 'repeated' ? 'repeat' : 'no-repeat'
   root.append(child)
   const parent = document.createElement('div')
-  if (mode === 'rotated offset') parent.style.paddingTop = '0.25px'
+  if (mode.endsWith('offset')) parent.style.paddingTop = '0.25px'
   if (mode === 'rotated cleared child') {
     const obstacle = document.createElement('div')
     obstacle.style.cssText = 'float:left;width:2px;height:0.25px'
@@ -177,7 +193,7 @@ test
       if (event.type !== 'stage' || event.stage !== 'serialize') return
       // Moving the live layout after cloning cannot change the sampled tile.
       if (mode === 'rotated snapped') parent.style.paddingTop = '0.25px'
-      if (mode === 'rotated offset') parent.style.paddingTop = '0px'
+      if (mode.endsWith('offset')) parent.style.paddingTop = '0px'
     },
   })
   try {
@@ -187,7 +203,13 @@ test
     try {
       const svg = await capture.toSvg()
       child.style.backgroundSize = 'auto'
+      if (plain) child.style.backgroundColor = 'red'
       root.remove()
+      const load = vi.spyOn(HTMLImageElement.prototype, 'src', 'set')
+      if (mode === 'plain load error')
+        load.mockImplementationOnce(function (this: HTMLImageElement) {
+          this.dispatchEvent(new Event('error'))
+        })
       const proto = CanvasRenderingContext2D.prototype
       const quality = vi.spyOn(proto, 'imageSmoothingQuality', 'set')
       if (mode.endsWith('quality unavailable'))
@@ -209,7 +231,7 @@ test
         ).mockReturnValue(400)
       }
       if (
-        mode === 'rotated half row empty draw' ||
+        mode.endsWith('empty draw') ||
         mode === 'rotated half row missing edge'
       )
         draw.mockImplementation(function (
@@ -218,7 +240,7 @@ test
           ...args: number[]
         ) {
           const jpeg = image instanceof HTMLImageElement && image.src === url
-          if (jpeg && mode === 'rotated half row empty draw') return
+          if (jpeg && mode.endsWith('empty draw')) return
           Reflect.apply(drawImage, this, [image, ...args])
           if (jpeg) this.clearRect(0, 422, 1, 1)
         })
@@ -244,7 +266,32 @@ test
         if (image.src === url) return 'jpeg'
         return image.src.startsWith('data:image/svg+xml') ? 'svg' : 'other'
       })
-      if (mode === 'rotated covered') {
+      if (mode === 'plain covered' || mode === 'plain half row' || rounded) {
+        const rows = rounded ? 105 : 165
+        expect(route).toEqual(['jpeg'])
+        expect(quality).toHaveBeenCalledWith('high')
+        expect(content[0].slice(1)).toEqual([
+          0,
+          0,
+          Math.fround(width / Math.fround(width / 640)),
+          // A FloatSize scale of 168/640 gives a source extent just above 400.
+          rounded ? 400 + 2 ** -15 : 400,
+          0,
+          0,
+          width,
+          rows,
+        ])
+        // Verify every exposed row of the frozen layer's own color.
+        expect([pixels.width, pixels.height]).toEqual([width, height])
+        const gap = rows * width * 4
+        expect(pixels.data[0]).toBeGreaterThan(245)
+        expect(pixels.data[gap - 4]).toBeGreaterThan(245)
+        const color =
+          mode === 'plain half row' ? [37, 207, 57, 255] : [0, 0, 0, 255]
+        expect(
+          pixels.data.subarray(gap).findIndex((v, i) => v !== color[i % 4]),
+        ).toBe(-1)
+      } else if (mode === 'rotated covered') {
         expect(route).toEqual(['jpeg'])
         expect(content[0].slice(1)).toEqual([
           0,
@@ -287,11 +334,12 @@ test
         expect(pixels.data[last + 1]).toBeLessThan(3)
         expect(pixels.data[last + 3]).toBe(255)
       } else if (
-        mode === 'rotated half row empty draw' ||
+        mode.endsWith('empty draw') ||
         mode === 'rotated half row missing edge'
       ) {
         // Filling first would hide a failed JPEG draw from the alpha check.
         expect(route).toEqual(['jpeg', 'svg', 'svg'])
+        expect(content[1][0]).toHaveProperty('src', svg)
         expect(composite).not.toHaveBeenCalledWith('destination-over')
       } else if (
         mode === 'half width' ||
@@ -317,6 +365,10 @@ test
       } else {
         if (mode.endsWith('quality unavailable'))
           expect(quality).toHaveBeenCalledWith('high')
+        if (mode === 'plain load error') {
+          expect(load.mock.calls[0]).toEqual([url])
+          expect(content[0][0]).toHaveProperty('src', svg)
+        } else if (plain) expect(load).not.toHaveBeenCalledWith(url)
         expect(route).toEqual(['svg', 'svg'])
       }
       await capture.toPng()
@@ -331,26 +383,44 @@ test
   }
 })
 
-test('requires a single EXIF swap hint before the JPEG frame header', () => {
+test('distinguishes encoded and transposed dimensions before the JPEG frame header', () => {
   const header = (metadata: string) =>
     'data:image/jpeg;base64,' +
     btoa('\xff\xd8' + metadata + '\xff\xc0\x00\x08\x08\x01\x90\x02\x80\x03')
   const be = atob('/+EAIkV4aWYAAE1NACoAAAAIAAEBEgADAAAAAQAIAAAAAAAA')
   const le = atob('/+EAIkV4aWYAAElJKgAIAAAAAQASAQMAAQAAAAgAAAAAAAAA')
   const size = { width: 640, height: 400 }
-  expect(staticBitmapSize(header(be), true)).toEqual(size)
-  expect(staticBitmapSize(header(le), true)).toEqual(size)
-  // Malformed hints must not change the ordinary SOF size check.
+  const encoded = { ...size, orientation: 'encoded' }
+  const transposed = { ...size, orientation: 'transposed' }
+  expect(staticBitmapSize(header(le), true)).toEqual(transposed)
+  expect(staticBitmapSize(header(''), true)).toEqual(encoded)
   const withBytes = (offset: number, ...bytes: number[]) =>
     be.slice(0, offset) +
     String.fromCharCode(...bytes) +
     be.slice(offset + bytes.length)
+  // An APP1 segment without an orientation tag must not hide a later one.
+  const noOrientation = withBytes(21, 3)
+  expect(staticBitmapSize(header(noOrientation), true)).toEqual(encoded)
+  expect(staticBitmapSize(header(noOrientation + le), true)).toEqual(transposed)
+  for (let orientation = 1; orientation <= 8; orientation++) {
+    const source = header(withBytes(29, orientation))
+    expect(staticBitmapSize(source)).toEqual(size)
+    expect(staticBitmapSize(source, true)).toEqual(
+      orientation <= 4 ? encoded : transposed,
+    )
+  }
   // Add one byte of padding before IFD0 and update both the marker length
   // and the directory offset to keep this odd offset within the APP1 segment.
   const longer = withBytes(3, 35)
   const invalid = [
-    '',
     be + le,
+    withBytes(29, 1) + withBytes(29, 1),
+    withBytes(29, 1) + le,
+    // Two orientation entries inside one IFD0.
+    withBytes(3, 46).slice(0, 19) +
+      '\x02' +
+      be.slice(20, 32).repeat(2) +
+      be.slice(32),
     withBytes(32, 255, 255, 255, 255), // next directory
     longer.slice(0, 17) + String.fromCharCode(9, 0) + longer.slice(18),
     withBytes(10, 0x58, 0x58), // byte order
@@ -358,9 +428,11 @@ test('requires a single EXIF swap hint before the JPEG frame header', () => {
     withBytes(17, 255), // directory offset
     withBytes(19, 2), // entry count
     withBytes(23, 4), // tag type
-    withBytes(29, 4), // orientation without a swap
+    withBytes(27, 2), // value count
+    withBytes(29, 0), // unknown orientation
     withBytes(29, 9), // unknown orientation
   ]
+  // Malformed hints must not change the ordinary SOF size check.
   invalid.forEach((marker) => {
     expect(staticBitmapSize(header(marker))).toEqual(size)
     expect(staticBitmapSize(header(marker), true)).toBeUndefined()

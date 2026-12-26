@@ -193,7 +193,6 @@ async function drawBitmapBackground(
     task.check()
     const imageWidth = readDOMProperty(image, 'naturalWidth')
     const imageHeight = readDOMProperty(image, 'naturalHeight')
-    const backdrop = 'backdrop' in bitmap ? bitmap.backdrop : undefined
     let crop = bitmap.crop
     if (imageWidth !== bitmap.width || imageHeight !== bitmap.height) {
       // A JPEG decoder can apply EXIF orientation. Only accept an exact
@@ -218,6 +217,7 @@ async function drawBitmapBackground(
         ctx.imageSmoothingQuality = 'medium'
         if (ctx.imageSmoothingQuality !== 'medium') return
       }
+      const drawHeight = 'drawHeight' in bitmap ? bitmap.drawHeight : height
       ctx.drawImage(
         image,
         0,
@@ -227,22 +227,22 @@ async function drawBitmapBackground(
         0,
         0,
         width,
-        backdrop ? height - 0.5 : height,
+        drawHeight,
       )
-      if (backdrop) {
+      if ('backdrop' in bitmap) {
         // Painting the color first would mask an incomplete image draw.
         // Skia and Core Graphics round half coverage in opposite directions.
         const { data } = ctx.getImageData(0, 0, width, height)
-        const last = data.length - 4 * width
-        const edge = linear ? 128 : 127
+        const rows = Math.floor(drawHeight)
+        const edge = Number.isInteger(drawHeight) ? 0 : linear ? 128 : 127
         for (let i = 3; i < data.length; i += 4) {
-          if (data[i] !== (i < last ? 255 : edge)) return
+          if (data[i] !== (i < rows * width * 4 ? 255 : edge)) return
         }
         ctx.save()
         ctx.globalCompositeOperation = 'destination-over'
         if (ctx.globalCompositeOperation !== 'destination-over') return
-        ctx.fillStyle = backdrop
-        ctx.fillRect(0, height - 1, width, 1)
+        ctx.fillStyle = bitmap.backdrop
+        ctx.fillRect(0, rows, width, height - rows)
         ctx.restore()
       }
     } else {
