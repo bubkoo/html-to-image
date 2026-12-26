@@ -4,6 +4,7 @@ import type { Options } from './types.js'
 import { hasLocalTransform } from './webkit-fractional-grid.js'
 
 interface CanvasBackground {
+  solid: boolean
   left: number
   top: number
   width: number
@@ -43,9 +44,14 @@ export function prepareBodyCanvasBackground(
   const rootValue = readDOMMethod(computed(root), 'getPropertyValue')
   const bodyValue = readDOMMethod(computed(body), 'getPropertyValue')
   const image = bodyValue('background-image')
+  const solid = image === 'none'
+  // A propagated color paints behind the body's opacity group. Ordinary
+  // opaque bodies do not need a separate layer for a solid background.
   if (
     !image ||
-    image === 'none' ||
+    (solid &&
+      (bodyValue('opacity') === '1' ||
+        !/^rgb\(\d+, \d+, \d+\)$/.test(bodyValue('background-color')))) ||
     rootValue('background-image') !== 'none' ||
     !['transparent', 'rgba(0, 0, 0, 0)'].includes(
       rootValue('background-color'),
@@ -92,6 +98,7 @@ export function prepareBodyCanvasBackground(
     .map((side) => `${side}px`)
     .join(' ')
   return {
+    solid,
     left: Math.min(0, x),
     top: Math.min(0, y),
     width: rootWidth,
@@ -109,7 +116,8 @@ export function paintBodyCanvasBackground(
   const bodyStyle = readDOMProperty(body, 'style')
   const value = readDOMMethod(bodyStyle, 'getPropertyValue')
   const image = value('background-image')
-  if (!foreground || !image || image === 'none') return
+  // A missing embedded image must not opt into the solid-color path.
+  if (!foreground || !image || (image === 'none') !== background.solid) return
 
   const owner = readDOMProperty(svg, 'ownerDocument')
   const layer = readDOMMethod(foreground, 'cloneNode')(false)
