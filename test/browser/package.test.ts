@@ -753,6 +753,40 @@ cases.forEach((name) => {
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} exports a decodable PNG with HTML directives`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      const node = document.createElement('div')
+      node.style.cssText = 'width:20px;height:20px'
+      node.innerHTML =
+        '<div x-bind:class="active" @click="go" style="height:100%;background:red"></div>'
+      document.body.append(node)
+      try {
+        const image = new Image()
+        image.src = await api.toPng(node, { pixelRatio: 1, skipFonts: true })
+        await image.decode()
+        const context = document.createElement('canvas').getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return Array.from(context.getImageData(10, 10, 1, 1).data)
+      } finally {
+        node.remove()
+      }
+    }, format)
+    expect(result).toEqual([255, 0, 0, 255])
+  })
+
   test(`built ${format} shares a font GET across fragment-only variants per capture`, async ({
     page,
   }) => {

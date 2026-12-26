@@ -6,7 +6,7 @@ import {
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import {
-  preserveStyleAttributes,
+  prepareSnapshotAttributes,
   serializeStyle,
   shareSVGPathStyles,
 } from './style-serialization.js'
@@ -430,7 +430,7 @@ export async function nodeToDataURL(
   return svgToDataURL(svg, (input) => {
     const snapshot = transform?.(input) || input
     if (preserveInsetOrder) preserveInlineInsetOrder(snapshot)
-    preserveStyleAttributes(snapshot)
+    prepareSnapshotAttributes(snapshot)
     if (sharePathStyles) shareSVGPathStyles(snapshot, uuid)
     return snapshot
   })

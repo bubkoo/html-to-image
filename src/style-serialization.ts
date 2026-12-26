@@ -243,19 +243,58 @@ export function serializeStyleRules(rules: CSSRuleList): string {
   return copyDOMCollection(rules).map(serializeStyleRule).join('\n')
 }
 
-export function preserveStyleAttributes(root: Element) {
+// HTML permits directive names such as @click and :class. XMLSerializer
+// writes them literally, making the entire SVG unreadable. Check only ASCII
+// name restrictions here so non-ASCII names survive unchanged.
+const namePart = /^[a-zA-Z_\u0080-\uFFFF][a-zA-Z0-9_.\u0080-\uFFFF-]*$/
+
+function hasBinding(node: Element, prefix: string) {
+  if (prefix === 'xml' || prefix === 'xmlns') return true
+  if (Node.prototype.lookupNamespaceURI.call(node, prefix)) return true
+  // In HTML, xmlns:app can itself be a null-namespace attribute. Resolve
+  // these declarations on the final ancestor chain, never across siblings.
+  return (
+    Element.prototype.closest.call(
+      node,
+      '[' + CSS.escape('xmlns:' + prefix) + ']',
+    ) != null
+  )
+}
+
+function removeInvalidAttributes(node: Element) {
+  // A named form control can shadow these methods on its parent.
+  const names: string[] = Element.prototype.getAttributeNames.call(node)
+  for (let i = 0; i < names.length; i += 1) {
+    const name = names[i]
+    if (
+      namePart.test(name) ||
+      !Element.prototype.hasAttributeNS.call(node, null, name)
+    )
+      continue
+    const parts = name.split(':')
+    if (
+      parts.length === 2 &&
+      parts.every((part) => namePart.test(part)) &&
+      hasBinding(node, parts[0])
+    )
+      continue
+    Element.prototype.removeAttributeNS.call(node, null, name)
+  }
+}
+
+export function prepareSnapshotAttributes(root: Element) {
   const elements = [
     root,
-    ...copyDOMCollection(readDOMMethod(root, 'querySelectorAll')('[style]')),
+    ...copyDOMCollection(readDOMMethod(root, 'querySelectorAll')('*')),
   ]
   for (let i = 0; i < elements.length; i += 1) {
     const node = elements[i]
-    if (!hasDOMProperty('style', node)) continue
-    const style = readDOMProperty(node as HTMLElement, 'style')
+    removeInvalidAttributes(node)
     // Use the existing attribute so other serialization repairs, such as the
     // inline inset order, survive unchanged.
-    const native = readDOMMethod(node, 'getAttribute')('style')
-    if (native == null) continue
+    const native = Element.prototype.getAttribute.call(node, 'style')
+    if (native == null || !hasDOMProperty('style', node)) continue
+    const style = readDOMProperty(node as HTMLElement, 'style')
     const serialized = serializeStyle(style, native)
     if (serialized !== native)
       readDOMMethod(node, 'setAttribute')('style', serialized)
