@@ -2071,13 +2071,15 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               context.fillRect(12, 12, 20, 20)
             }
             if (rotated) {
-              // EXIF orientation 6 moves the lower-left corner to the top left.
               // At 2/7 scale the high-contrast rows detect crop rounding errors.
               context.fillStyle = '#2147cf'
               for (let y = 0; y < 320; y += 7)
                 context.fillRect(0, height - y - 3, 224, 3)
+              // Skia and Core Graphics can crop different ends of the JPEG.
+              // Full-height stripes become horizontal after EXIF rotation 6.
+              context.fillRect(56, 0, 32, height)
               context.fillStyle = '#c83214'
-              context.fillRect(0, height - 24, 24, 24)
+              context.fillRect(0, 0, 24, height)
             }
             let url = bitmap.toDataURL(type)
             if (rotated) {
@@ -2194,7 +2196,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                     }
                   : {}),
                 nativeHasColor:
-                  expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] > 175,
+                  expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] > 175 &&
+                  (!rotated || expected[20 * 96 * 4 + 2] > 175),
                 width: actual.width,
                 height: actual.height,
                 frozen: svg === (await capture.toSvg()),
