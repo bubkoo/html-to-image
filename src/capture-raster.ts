@@ -193,6 +193,7 @@ async function drawBitmapBackground(
     task.check()
     const imageWidth = readDOMProperty(image, 'naturalWidth')
     const imageHeight = readDOMProperty(image, 'naturalHeight')
+    const backdrop = 'backdrop' in bitmap ? bitmap.backdrop : undefined
     let crop = bitmap.crop
     if (imageWidth !== bitmap.width || imageHeight !== bitmap.height) {
       // A JPEG decoder can apply EXIF orientation. Only accept an exact
@@ -200,7 +201,7 @@ async function drawBitmapBackground(
       if (imageWidth !== bitmap.height || imageHeight !== bitmap.width) return
       crop = bitmap.transposedCrop
       if (!crop) return
-    }
+    } else if (backdrop) return
 
     const canvas = readDocumentMethod(document, 'createElement')('canvas')
     writeDOMProperty(canvas, 'width', width)
@@ -212,11 +213,38 @@ async function drawBitmapBackground(
       if (!('imageSmoothingQuality' in ctx)) return
       ctx.imageSmoothingQuality = 'high'
       if (ctx.imageSmoothingQuality !== 'high') return
-      if (usesLinearDownscale()) {
+      const linear = usesLinearDownscale()
+      if (linear) {
         ctx.imageSmoothingQuality = 'medium'
         if (ctx.imageSmoothingQuality !== 'medium') return
       }
-      ctx.drawImage(image, 0, 0, crop.width, crop.height, 0, 0, width, height)
+      ctx.drawImage(
+        image,
+        0,
+        0,
+        crop.width,
+        crop.height,
+        0,
+        0,
+        width,
+        backdrop ? height - 0.5 : height,
+      )
+      if (backdrop) {
+        // Painting the color first would mask an incomplete image draw.
+        // Skia and Core Graphics round half coverage in opposite directions.
+        const { data } = ctx.getImageData(0, 0, width, height)
+        const last = data.length - 4 * width
+        const edge = linear ? 128 : 127
+        for (let i = 3; i < data.length; i += 4) {
+          if (data[i] !== (i < last ? 255 : edge)) return
+        }
+        ctx.save()
+        ctx.globalCompositeOperation = 'destination-over'
+        if (ctx.globalCompositeOperation !== 'destination-over') return
+        ctx.fillStyle = backdrop
+        ctx.fillRect(0, height - 1, width, 1)
+        ctx.restore()
+      }
     } else {
       ctx.drawImage(image, 0, 0)
     }

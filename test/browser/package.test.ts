@@ -2016,7 +2016,10 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               : []),
             ['image/png', 1930, 610],
             ...(window.devicePixelRatio === 2
-              ? [['image/jpeg', 640, 400] as const]
+              ? [
+                  ['image/jpeg', 640, 400] as const,
+                  ['image/jpeg', 640, 400] as const,
+                ]
               : []),
           ] as const
           // A live screenshot must not race fixture insertion/removal in the same page.
@@ -2057,6 +2060,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const clipped = window.devicePixelRatio === 2 && index === 3
             const layered = window.devicePixelRatio === 2 && index === 4
             const fractional = width === 640 && height === 400
+            const edge = fractional && index === 9
             const rotated =
               (window.devicePixelRatio === 2 && index === 6) || fractional
             const scaled =
@@ -2081,7 +2085,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               for (let y = 0; y < 320; y += 7)
                 context.fillRect(0, height - y - 3, 224, 3)
               // Skia and Core Graphics can crop different ends of the JPEG.
-              // Full-height stripes become horizontal after EXIF rotation 6.
+              // The stripes appear at the top with EXIF 6 and bottom with EXIF 8.
               context.fillRect(fractional ? 26 : 56, 0, 32, height)
               context.fillStyle = '#c83214'
               context.fillRect(0, 0, 24, height)
@@ -2090,7 +2094,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             if (rotated) {
               const jpeg = atob(url.split(',')[1])
               const app1 = atob(
-                '/+EAIkV4aWYAAElJKgAIAAAAAQASAQMAAQAAAAYAAAAAAAAA',
+                edge
+                  ? '/+EAIkV4aWYAAElJKgAIAAAAAQASAQMAAQAAAAgAAAAAAAAA'
+                  : '/+EAIkV4aWYAAElJKgAIAAAAAQASAQMAAQAAAAYAAAAAAAAA',
               )
               url =
                 'data:image/jpeg;base64,' +
@@ -2098,12 +2104,17 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             }
             const root = document.createElement('div')
             root.id = 'bitmap-native-' + index
-            root.style.cssText = 'width:96px;height:64px;background:black'
+            // The last row of a 423px box exposes the color under the 422.5px tile.
+            const size = edge
+              ? 'width:264px;height:423px'
+              : 'width:96px;height:64px'
+            root.style.cssText = size + ';background:black'
             const child = document.createElement('div')
-            child.style.cssText = 'width:96px;height:64px'
+            child.style.cssText = size
+            if (edge) child.style.backgroundColor = 'black'
             child.style.backgroundImage = `url("${url}")`
             if (scaled) {
-              // Orientation 6 turns the 640×400 JPEG into a 400×640 image.
+              // Orientations 6 and 8 turn the 640×400 JPEG into a 400×640 image.
               // The 264px tile has a CSS height of 422.4px before snapping.
               child.style.backgroundSize = fractional
                 ? '264px auto'
@@ -2169,7 +2180,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                     await renderer.toCanvas(shared)
                     const fallback = route.splice(start)
                     if (fallback.join(',') !== 'svg,svg')
-                      throw new Error('Unexpected shared size route: ' + fallback)
+                      throw new Error(
+                        'Unexpected shared size route: ' + fallback,
+                      )
                   } finally {
                     shared.remove()
                   }
@@ -2188,7 +2201,17 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               reference.height = native.naturalHeight
               const referenceContext = reference.getContext('2d')!
               referenceContext.drawImage(native, 0, 0)
-              const expected = referenceContext.getImageData(0, 0, 96, 64).data
+              if (
+                reference.width !== actual.width ||
+                reference.height !== actual.height
+              )
+                throw new Error('Unexpected native bitmap dimensions')
+              const expected = referenceContext.getImageData(
+                0,
+                0,
+                reference.width,
+                reference.height,
+              ).data
               const mismatch = actual.data.findIndex(
                 (channel, offset) => channel !== expected[offset],
               )
@@ -2201,14 +2224,18 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                       actual: actual.data[mismatch],
                       expected: expected[mismatch],
                       differences: actual.data.reduce(
-                        (count, value, i) => count + Number(value !== expected[i]),
+                        (count, value, i) =>
+                          count + Number(value !== expected[i]),
                         0,
                       ),
                     }
                   : {}),
-                nativeHasColor:
-                  expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] > 175 &&
-                  (!rotated || expected[20 * 96 * 4 + 2] > 175),
+                nativeHasColor: edge
+                  ? expected[(423 - 10) * 264 * 4] > 175 &&
+                    expected[(423 - 20) * 264 * 4 + 2] > 175
+                  : expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] >
+                      175 &&
+                    (!rotated || expected[20 * 96 * 4 + 2] > 175),
                 width: actual.width,
                 height: actual.height,
                 frozen: svg === (await capture.toSvg()),
@@ -2237,19 +2264,19 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 ]
               : []),
             'image/png',
-            ...(dpr === 2 ? ['image/jpeg'] : []),
+            ...(dpr === 2 ? ['image/jpeg', 'image/jpeg'] : []),
           ].map((type, index) => ({
             type,
             route:
-              dpr === 1 || index === 5 || index === 6 || index === 8
+              dpr === 1 || [5, 6, 8, 9].includes(index)
                 ? ['direct']
                 : type === 'image/jpeg'
                   ? ['sync', 'svg']
                   : ['svg', 'svg', 'svg'],
             mismatch: -1,
             nativeHasColor: true,
-            width: 96,
-            height: 64,
+            width: index === 9 ? 264 : 96,
+            height: index === 9 ? 423 : 64,
             frozen: true,
             sourceUnchanged: true,
           })),

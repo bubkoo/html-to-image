@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { server } from 'vitest/browser'
 import { createRenderer } from '../../src'
+import { staticBitmapSize } from '../../src/snapshot-density'
 
 // The source suite runs at 1x. Substitute only the source device ratio.
 // The package suite also checks the pixels in a real 2x WebKit context.
@@ -86,19 +87,28 @@ test.runIf(server.browser === 'webkit').each([
   }
 })
 
-test.runIf(server.browser === 'webkit').each([
-  'half width',
-  'rotated',
-  'rotated snapped',
-  'rotated offset',
-  'rotated cleared child',
-  'rotated full width',
-  'rotated quality unavailable',
-  'fractional height',
-  'repeated',
-  'quality unavailable',
-  'explicit attempts',
-])('samples only an eligible JPEG crop for %s', async (mode) => {
+test
+  .runIf(server.browser === 'webkit')
+  .each([
+    'half width',
+    'rotated',
+    'rotated snapped',
+    'rotated offset',
+    'rotated cleared child',
+    'rotated full width',
+    'rotated quality unavailable',
+    'rotated half row',
+    'rotated half row translucent',
+    'rotated half row empty draw',
+    'rotated half row missing edge',
+    'rotated half row unrotated decode',
+    'rotated half row extra gap',
+    'plain half row',
+    'fractional height',
+    'repeated',
+    'quality unavailable',
+    'explicit attempts',
+  ])('samples only an eligible JPEG crop for %s', async (mode) => {
   const bitmap = document.createElement('canvas')
   bitmap.width = 640
   bitmap.height =
@@ -121,11 +131,24 @@ test.runIf(server.browser === 'webkit').each([
   }
   const root = document.createElement('div')
   const child = document.createElement('div')
-  root.style.cssText = 'width:16px;height:16px;background:black'
-  child.style.cssText = 'width:16px;height:16px'
+  const halfRow = mode.includes('half row')
+  const height = mode === 'rotated half row extra gap' ? 424 : 423
+  const box = halfRow
+    ? `width:264px;height:${height}px`
+    : 'width:16px;height:16px'
+  root.style.cssText =
+    box + (halfRow ? ';background:lime' : ';background:black')
+  child.style.cssText = box
+  if (halfRow)
+    child.style.backgroundColor =
+      mode === 'rotated half row translucent' ? 'rgba(0,0,0,.5)' : 'black'
   child.style.backgroundImage = `url("${url}")`
   const tile =
-    mode === 'rotated' ? 160 : rotated && bitmap.height === 400 ? 264 : 320
+    mode === 'rotated'
+      ? 160
+      : (rotated || halfRow) && bitmap.height === 400
+        ? 264
+        : 320
   child.style.backgroundSize = `${tile}px auto`
   child.style.backgroundRepeat = mode === 'repeated' ? 'repeat' : 'no-repeat'
   root.append(child)
@@ -165,14 +188,43 @@ test.runIf(server.browser === 'webkit').each([
       const quality = vi.spyOn(proto, 'imageSmoothingQuality', 'set')
       if (mode.endsWith('quality unavailable'))
         quality.mockImplementation(() => {})
+      const composite = vi.spyOn(proto, 'globalCompositeOperation', 'set')
+      const read = vi.spyOn(proto, 'getImageData')
+      const drawImage = proto.drawImage
       const draw = vi.spyOn(proto, 'drawImage')
+      if (mode === 'rotated half row unrotated decode') {
+        vi.spyOn(
+          HTMLImageElement.prototype,
+          'naturalWidth',
+          'get',
+        ).mockReturnValue(640)
+        vi.spyOn(
+          HTMLImageElement.prototype,
+          'naturalHeight',
+          'get',
+        ).mockReturnValue(400)
+      }
+      if (
+        mode === 'rotated half row empty draw' ||
+        mode === 'rotated half row missing edge'
+      )
+        draw.mockImplementation(function (
+          this: CanvasRenderingContext2D,
+          image,
+          ...args: number[]
+        ) {
+          const jpeg = image instanceof HTMLImageElement && image.src === url
+          if (jpeg && mode === 'rotated half row empty draw') return
+          Reflect.apply(drawImage, this, [image, ...args])
+          if (jpeg) this.clearRect(0, 422, 1, 1)
+        })
       const pixels = await capture.toImageData()
       const calls = draw.mock.calls
       // Only the first eligible capture probes a 4x4 pattern. Neither draw
       // may touch the content canvas or count as a second JPEG render.
       const probe = calls[0][0] instanceof HTMLCanvasElement
       if (probe) {
-        expect(mode).toBe('half width')
+        if (!halfRow) expect(mode).toBe('half width')
         const pattern = calls[0][0] as HTMLCanvasElement
         expect([pattern.width, pattern.height]).toEqual([4, 4])
         expect(calls.slice(0, 2)).toEqual([
@@ -188,7 +240,40 @@ test.runIf(server.browser === 'webkit').each([
         if (image.src === url) return 'jpeg'
         return image.src.startsWith('data:image/svg+xml') ? 'svg' : 'other'
       })
-      if (
+      if (mode === 'rotated half row') {
+        expect(route).toEqual(['jpeg'])
+        expect(quality).toHaveBeenCalledWith('high')
+        expect(content[0].slice(1)).toEqual([
+          0,
+          0,
+          Math.fround(264 / Math.fround(264 / 400)),
+          640,
+          0,
+          0,
+          264,
+          422.5,
+        ])
+        // The last half pixel reveals the child's black over the lime parent.
+        const last = 422 * 264 * 4
+        const jpeg = draw.mock.contexts[probe ? 2 : 0]
+        const first = read.mock.contexts.indexOf(jpeg)
+        expect([127, 128]).toContain(
+          read.mock.results[first].value.data[last + 3],
+        )
+        expect(composite).toHaveBeenCalledWith('destination-over')
+        expect(pixels.data[0]).toBeGreaterThan(245)
+        expect(pixels.data[3]).toBe(255)
+        expect([126, 127, 128]).toContain(pixels.data[last])
+        expect(pixels.data[last + 1]).toBeLessThan(3)
+        expect(pixels.data[last + 3]).toBe(255)
+      } else if (
+        mode === 'rotated half row empty draw' ||
+        mode === 'rotated half row missing edge'
+      ) {
+        // Filling first would hide a failed JPEG draw from the alpha check.
+        expect(route).toEqual(['jpeg', 'svg', 'svg'])
+        expect(composite).not.toHaveBeenCalledWith('destination-over')
+      } else if (
         mode === 'half width' ||
         mode === 'rotated' ||
         mode === 'rotated snapped'
@@ -224,4 +309,33 @@ test.runIf(server.browser === 'webkit').each([
     renderer.dispose()
     parent.remove()
   }
+})
+
+test('requires a single EXIF swap hint before the JPEG frame header', () => {
+  const header = (metadata: string) =>
+    'data:image/jpeg;base64,' +
+    btoa('\xff\xd8' + metadata + '\xff\xc0\x00\x08\x08\x01\x90\x02\x80\x03')
+  const be = atob('/+EAIkV4aWYAAE1NACoAAAAIAAEBEgADAAAAAQAIAAAAAAAA')
+  const le = atob('/+EAIkV4aWYAAElJKgAIAAAAAQASAQMAAQAAAAgAAAAAAAAA')
+  const size = { width: 640, height: 400 }
+  expect(staticBitmapSize(header(be), true)).toEqual(size)
+  expect(staticBitmapSize(header(le), true)).toEqual(size)
+  // Malformed hints must not change the ordinary SOF size check.
+  const invalid = [
+    '',
+    be + le,
+    be.slice(0, -4) + '\xff\xff\xff\xff',
+    be.replace('"', '#').replace('\x08\x00\x01', '\x09\x00\x00\x01'),
+    be.replace('MM', 'XX'),
+    be.replace('*', '!'),
+    be.replace('\x08\x00\x01', '\xff\x00\x01'),
+    be.replace('\x01\x01\x12', '\x02\x01\x12'),
+    be.replace('\x12\x00\x03', '\x12\x00\x04'),
+    be.replace('\x01\x00\x08', '\x01\x00\x04'),
+    be.replace('\x01\x00\x08', '\x01\x00\x09'),
+  ]
+  invalid.forEach((marker) => {
+    expect(staticBitmapSize(header(marker))).toEqual(size)
+    expect(staticBitmapSize(header(marker), true)).toBeUndefined()
+  })
 })

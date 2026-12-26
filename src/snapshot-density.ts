@@ -452,12 +452,42 @@ export function staticPngSize(source: string, opaque = false) {
   }
 }
 
-export function staticBitmapSize(source: string) {
+// An EXIF hint may justify probing an otherwise ineligible JPEG. It never
+// determines the draw size. Confirm the actual swap with the decoder too.
+function transposedExif(tiff: string) {
+  const little = tiff.startsWith('II')
+  if (!little && !tiff.startsWith('MM')) return false
+  const bytes = new DataView(
+    Uint8Array.from(tiff, (c) => c.charCodeAt(0)).buffer,
+  )
+  const short = (i: number) => bytes.getUint16(i, little)
+  const long = (i: number) => bytes.getUint32(i, little)
+  if (tiff.length < 8 || short(2) !== 42) return false
+  const start = long(4)
+  if (start < 8 || start % 2 || start + 2 > tiff.length) return false
+  const end = start + 2 + 12 * short(start)
+  // Keep chained directories (e.g. an embedded thumbnail) on the SVG path.
+  if (end + 4 > tiff.length || long(end) !== 0) return false
+  let swap = false
+  for (let i = start + 2; i < end; i += 12) {
+    if (short(i) !== 0x112) continue
+    if (swap || short(i + 2) !== 3 || long(i + 4) !== 1) return false
+    const orientation = short(i + 8)
+    if (orientation < 5 || orientation > 8) return false
+    swap = true
+  }
+  // Canvas JPEGs on macOS can also contain an APP1 without orientation.
+  return swap || undefined
+}
+
+export function staticBitmapSize(source: string, requireSwap = false) {
   const prefix = 'data:image/jpeg;base64,'
-  if (!source.startsWith(prefix)) return staticPngSize(source)
+  if (!source.startsWith(prefix))
+    return requireSwap ? undefined : staticPngSize(source)
   try {
     const bytes = atob(source.slice(prefix.length))
     if (!bytes.startsWith('\xff\xd8')) return undefined
+    let swap = false
     const readShort = (offset: number) =>
       bytes.charCodeAt(offset) * 0x100 + bytes.charCodeAt(offset + 1)
     for (let offset = 2; offset + 4 <= bytes.length;) {
@@ -470,13 +500,22 @@ export function staticBitmapSize(source: string) {
       const size = readShort(offset)
       if (!Number.isInteger(size) || size < 2 || offset + size > bytes.length)
         return undefined
+      if (
+        requireSwap &&
+        marker === 0xe1 &&
+        bytes.startsWith('Exif\0\0', offset + 2)
+      ) {
+        const hint = transposedExif(bytes.slice(offset + 8, offset + size))
+        if (hint === false || (swap && hint)) return undefined
+        if (hint) swap = true
+      }
       // Exclude the table and extension markers in the start-of-frame range.
       if (
         marker >= 0xc0 &&
         marker <= 0xcf &&
         ![0xc4, 0xc8, 0xcc].includes(marker)
       )
-        return size >= 8
+        return size >= 8 && (!requireSwap || swap)
           ? { width: readShort(offset + 5), height: readShort(offset + 3) }
           : undefined
       offset += size

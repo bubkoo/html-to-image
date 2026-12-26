@@ -359,7 +359,7 @@ export function mayHaveDownscaledBackground(node: Element) {
 
 export type BitmapSampling = 'aligned' | 'unaligned'
 
-// A single bitmap must cover the entire capture. An optional JPEG
+// A single opaque layer must cover the entire capture. An optional JPEG
 // downscale uses the visible source rectangle for WebKit's CSS sampling.
 // Not a general CSS background renderer: any other geometry or content keeps
 // the normal frozen SVG path. Opacity and natural size are checked at draw time.
@@ -519,7 +519,7 @@ function isolatedBitmap(
     if (
       !size ||
       size.width < width ||
-      size.height < height ||
+      (!scaled && size.height < height) ||
       size.width * size.height > 2048 * 2048
     )
       return undefined
@@ -561,9 +561,39 @@ function isolatedBitmap(
           height: Math.fround(height / Math.fround(tileHeight / imageHeight)),
         }
       }
-      // Never start a new decode for an otherwise unsupported background.
       const crop = cropFor(size.width, size.height)
-      if (!crop) return undefined
+      if (!crop) {
+        // An aligned, transposed JPEG can end halfway through the last
+        // row. Only its own opaque color may show through that edge.
+        const backdrop = value('background-color')
+        const tileHeight =
+          Math.round((2 * tileWidth * size.width) / size.height) / 2
+        if (
+          pass !== 'aligned' ||
+          tileWidth !== width ||
+          size.width <= size.height ||
+          tileWidth * 8 < size.width ||
+          tileWidth * 2 > size.width ||
+          tileWidth >= size.height ||
+          !Number.isInteger((tileWidth * size.height) / size.width) ||
+          tileHeight !== height - 0.5 ||
+          !opaqueColor(backdrop) ||
+          !staticBitmapSize(url, true)
+        )
+          return undefined
+        return {
+          url,
+          ...size,
+          crop: undefined,
+          transposedCrop: {
+            width: Math.fround(width / Math.fround(tileWidth / size.height)),
+            height: Math.fround(
+              tileHeight / Math.fround(tileHeight / size.width),
+            ),
+          },
+          backdrop,
+        }
+      }
       return {
         url,
         ...size,
