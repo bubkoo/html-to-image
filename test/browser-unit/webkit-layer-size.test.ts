@@ -341,18 +341,25 @@ test('requires a single EXIF swap hint before the JPEG frame header', () => {
   expect(staticBitmapSize(header(be), true)).toEqual(size)
   expect(staticBitmapSize(header(le), true)).toEqual(size)
   // Malformed hints must not change the ordinary SOF size check.
+  const withBytes = (offset: number, ...bytes: number[]) =>
+    be.slice(0, offset) +
+    String.fromCharCode(...bytes) +
+    be.slice(offset + bytes.length)
+  // Add one byte of padding before IFD0 and update both the marker length
+  // and the directory offset to keep this odd offset within the APP1 segment.
+  const longer = withBytes(3, 35)
   const invalid = [
     '',
     be + le,
-    be.slice(0, -4) + '\xff\xff\xff\xff',
-    be.replace('"', '#').replace('\x08\x00\x01', '\x09\x00\x00\x01'),
-    be.replace('MM', 'XX'),
-    be.replace('*', '!'),
-    be.replace('\x08\x00\x01', '\xff\x00\x01'),
-    be.replace('\x01\x01\x12', '\x02\x01\x12'),
-    be.replace('\x12\x00\x03', '\x12\x00\x04'),
-    be.replace('\x01\x00\x08', '\x01\x00\x04'),
-    be.replace('\x01\x00\x08', '\x01\x00\x09'),
+    withBytes(32, 255, 255, 255, 255), // next directory
+    longer.slice(0, 17) + String.fromCharCode(9, 0) + longer.slice(18),
+    withBytes(10, 0x58, 0x58), // byte order
+    withBytes(13, 33), // TIFF magic
+    withBytes(17, 255), // directory offset
+    withBytes(19, 2), // entry count
+    withBytes(23, 4), // tag type
+    withBytes(29, 4), // orientation without a swap
+    withBytes(29, 9), // unknown orientation
   ]
   invalid.forEach((marker) => {
     expect(staticBitmapSize(header(marker))).toEqual(size)
