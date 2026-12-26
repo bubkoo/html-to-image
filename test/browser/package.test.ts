@@ -3281,6 +3281,64 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format} preserves image fragments when ignoring query parameters`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const source = document.querySelector<HTMLElement>('#capture')!
+      const requests: string[] = []
+      const image = await api.toImageData(source, {
+        skipFonts: true,
+        pixelRatio: 1,
+        includeQueryParams: false,
+        onClone({ root }) {
+          root.innerHTML = ['?v=1#lime', '?v=2#blue', '?v=3#lime']
+            .map(
+              (suffix) =>
+                `<img style="display:block;width:8px;height:8px" src="asset:pixel${suffix}">`,
+            )
+            .join('')
+        },
+        resources: {
+          resolve({ url }) {
+            requests.push(url)
+            const color = new URL(url).hash.slice(1)
+            return new Blob(
+              [
+                `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${color}"/></svg>`,
+              ],
+              { type: 'image/svg+xml' },
+            )
+          },
+        },
+      })
+      const colors = [4, 12, 20].map((y) => {
+        const start = 4 * (y * image.width + 4)
+        return Array.from(image.data.slice(start, start + 4))
+      })
+      return { requests: requests.sort(), colors }
+    }, format)
+    expect(result).toEqual({
+      requests: ['asset:pixel?v=1#lime', 'asset:pixel?v=2#blue'],
+      colors: [
+        [0, 255, 0, 255],
+        [0, 0, 255, 255],
+        [0, 255, 0, 255],
+      ],
+    })
+  })
+
   test(`built ${format} preserves local feImage pixels without fetching the document`, async ({
     page,
   }) => {
