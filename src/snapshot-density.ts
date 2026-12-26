@@ -452,9 +452,11 @@ export function staticPngSize(source: string, opaque = false) {
   }
 }
 
-// An EXIF hint may justify probing an otherwise ineligible JPEG. It never
-// determines the draw size. Confirm the actual swap with the decoder too.
-function transposedExif(tiff: string) {
+// Orientation is only a hint for selecting the candidate geometry. The
+// decoder must still confirm the resulting dimensions before drawing.
+type JpegOrientation = 'encoded' | 'transposed'
+
+function exifOrientation(tiff: string) {
   const little = tiff.startsWith('II')
   if (!little && !tiff.startsWith('MM')) return false
   const bytes = new DataView(
@@ -468,26 +470,30 @@ function transposedExif(tiff: string) {
   const end = start + 2 + 12 * short(start)
   // Keep chained directories (e.g. an embedded thumbnail) on the SVG path.
   if (end + 4 > tiff.length || long(end) !== 0) return false
-  let swap = false
+  let orientation: JpegOrientation | undefined
   for (let i = start + 2; i < end; i += 12) {
     if (short(i) !== 0x112) continue
-    if (swap || short(i + 2) !== 3 || long(i + 4) !== 1) return false
-    const orientation = short(i + 8)
-    if (orientation < 5 || orientation > 8) return false
-    swap = true
+    if (orientation || short(i + 2) !== 3 || long(i + 4) !== 1) return false
+    const value = short(i + 8)
+    if (value < 1 || value > 8) return false
+    orientation = value >= 5 ? 'transposed' : 'encoded'
   }
   // Canvas JPEGs on macOS can also contain an APP1 without orientation.
-  return swap || undefined
+  return orientation
 }
 
-export function staticBitmapSize(source: string, requireSwap = false) {
+export function staticBitmapSize(
+  source: string,
+  inspectOrientation = false,
+):
+  { width: number; height: number; orientation?: JpegOrientation } | undefined {
   const prefix = 'data:image/jpeg;base64,'
   if (!source.startsWith(prefix))
-    return requireSwap ? undefined : staticPngSize(source)
+    return inspectOrientation ? undefined : staticPngSize(source)
   try {
     const bytes = atob(source.slice(prefix.length))
     if (!bytes.startsWith('\xff\xd8')) return undefined
-    let swap = false
+    let orientation: JpegOrientation | undefined
     const readShort = (offset: number) =>
       bytes.charCodeAt(offset) * 0x100 + bytes.charCodeAt(offset + 1)
     for (let offset = 2; offset + 4 <= bytes.length;) {
@@ -501,23 +507,29 @@ export function staticBitmapSize(source: string, requireSwap = false) {
       if (!Number.isInteger(size) || size < 2 || offset + size > bytes.length)
         return undefined
       if (
-        requireSwap &&
+        inspectOrientation &&
         marker === 0xe1 &&
         bytes.startsWith('Exif\0\0', offset + 2)
       ) {
-        const hint = transposedExif(bytes.slice(offset + 8, offset + size))
-        if (hint === false || (swap && hint)) return undefined
-        if (hint) swap = true
+        const hint = exifOrientation(bytes.slice(offset + 8, offset + size))
+        if (hint === false || (orientation && hint)) return undefined
+        if (hint) orientation = hint
       }
       // Exclude the table and extension markers in the start-of-frame range.
       if (
         marker >= 0xc0 &&
         marker <= 0xcf &&
         ![0xc4, 0xc8, 0xcc].includes(marker)
-      )
-        return size >= 8 && (!requireSwap || swap)
-          ? { width: readShort(offset + 5), height: readShort(offset + 3) }
-          : undefined
+      ) {
+        if (size < 8) return undefined
+        const dimensions = {
+          width: readShort(offset + 5),
+          height: readShort(offset + 3),
+        }
+        return inspectOrientation
+          ? { ...dimensions, orientation: orientation ?? 'encoded' }
+          : dimensions
+      }
       offset += size
     }
   } catch {

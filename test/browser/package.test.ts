@@ -1979,14 +1979,24 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               await page.locator('#' + id).screenshot({ scale: 'css' })
             ).toString('base64'),
         )
-        const results = await page.evaluate(async (build) => {
+        const tiles =
+          dpr === 2
+            ? [
+                { height: 423, rotated: true, color: 'black' },
+                { height: 422, rotated: true, color: 'black' },
+                { height: 423, rotated: false, color: '#36b1ad' },
+                { height: 424, rotated: true, color: '#36b1ad' },
+              ]
+            : []
+        const fixtures = { format, tiles }
+        const results = await page.evaluate(async (input) => {
           const browser = window as typeof window & {
             htmlToImage: typeof import('../../src')
             readBitmapBackgroundNative: (id: string) => Promise<string>
           }
           const endpoint = '/es/index.js'
           const api: typeof import('../../src') =
-            build === 'ESM'
+            input.format === 'ESM'
               ? await import(/* @vite-ignore */ endpoint)
               : browser.htmlToImage
           Object.defineProperty(navigator, 'userAgent', {
@@ -2016,12 +2026,11 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               : []),
             ['image/png', 1930, 610],
             ...(window.devicePixelRatio === 2
-              ? [
-                  ['image/jpeg', 640, 400] as const,
-                  ['image/jpeg', 640, 400] as const,
-                  ['image/jpeg', 640, 400] as const,
-                ]
+              ? [['image/jpeg', 640, 400] as const]
               : []),
+            ...input.tiles.map(
+              (tile) => ['image/jpeg', 640, 400, tile] as const,
+            ),
           ] as const
           // A live screenshot must not race fixture insertion/removal in the same page.
           const results: Array<{
@@ -2034,8 +2043,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             frozen: boolean
             sourceUnchanged: boolean
           }> = []
-          await cases.reduce(async (previous, [type, width, height], index) => {
+          await cases.reduce(async (previous, entry, index) => {
             await previous
+            const [type, width, height, tile] = entry
             const bitmap = document.createElement('canvas')
             bitmap.width = width
             bitmap.height = height
@@ -2060,13 +2070,18 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const flex = window.devicePixelRatio === 2 && index === 2
             const clipped = window.devicePixelRatio === 2 && index === 3
             const layered = window.devicePixelRatio === 2 && index === 4
-            const fractional = width === 640 && height === 400
-            const edge = fractional && (index === 9 || index === 10)
-            const edgeHeight = index === 10 ? 422 : 423
+            const tile264 = width === 640 && height === 400
+            const unrotated = tile?.rotated === false
+            const edge = tile?.rotated
+            const tail = edge && tile.height === 424
+            const edgeHeight = tile?.height === 422 ? 422 : 423
             const rotated =
-              (window.devicePixelRatio === 2 && index === 6) || fractional
+              (window.devicePixelRatio === 2 && index === 6) ||
+              (tile264 && !unrotated)
             const scaled =
-              (window.devicePixelRatio === 2 && index === 5) || rotated
+              (window.devicePixelRatio === 2 && index === 5) ||
+              rotated ||
+              unrotated
             if (scaled) {
               context.fillStyle = '#c83214'
               context.fillRect(0, 0, 16, 16)
@@ -2088,11 +2103,12 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 context.fillRect(0, height - y - 3, 224, 3)
               // Skia and Core Graphics can crop different ends of the JPEG.
               // The stripes appear at the top with EXIF 6 and bottom with EXIF 8.
-              context.fillRect(fractional ? 26 : 56, 0, 32, height)
+              context.fillRect(tile264 ? 26 : 56, 0, 32, height)
               context.fillStyle = '#c83214'
               context.fillRect(0, 0, 24, height)
-              // Use different JPEG bytes for the adjacent fully covered case.
-              if (index === 10) context.fillRect(215, 32, 16, 18)
+              // Keep adjacent viewport heights cold with different JPEG bytes.
+              if (tile?.height === 422) context.fillRect(215, 32, 16, 18)
+              if (tail) context.fillRect(240, 32, 16, 18)
             }
             let url = bitmap.toDataURL(type)
             if (rotated) {
@@ -2108,19 +2124,18 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             }
             const root = document.createElement('div')
             root.id = 'bitmap-native-' + index
-            // The last row of a 423px box exposes the color under the 422.5px tile.
-            const size = edge
-              ? 'width:264px;height:' + edgeHeight + 'px'
+            const size = tile
+              ? 'width:264px;height:' + tile.height + 'px'
               : 'width:96px;height:64px'
             root.style.cssText = size + ';background:black'
             const child = document.createElement('div')
             child.style.cssText = size
-            if (edge) child.style.backgroundColor = 'black'
+            if (tile) child.style.backgroundColor = tile.color
             child.style.backgroundImage = `url("${url}")`
             if (scaled) {
               // Orientations 6 and 8 turn the 640×400 JPEG into a 400×640 image.
-              // The 264px tile has a CSS height of 422.4px before snapping.
-              child.style.backgroundSize = fractional
+              // The 264px tile is 422.4px tall before snapping, or 165px without EXIF.
+              child.style.backgroundSize = tile264
                 ? '264px auto'
                 : rotated
                   ? '140px auto'
@@ -2216,6 +2231,33 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 reference.width,
                 reference.height,
               ).data
+              if (unrotated || tail) {
+                const color = [0x36, 0xb1, 0xad, 255]
+                const stride = 264 * 4
+                const firstEmpty = tail ? 423 : 165
+                if (
+                  (unrotated && expected[(68 * 264 + 55) * 4 + 2] <= 175) ||
+                  !expected
+                    .subarray(firstEmpty * stride)
+                    .every((channel, i) => channel === color[i % 4])
+                )
+                  throw new Error('Missing native bitmap marker or backdrop')
+                // Every channel on the half row must mix the solid red stripe
+                // above it with the child's color below it. Alpha stays opaque.
+                if (tail) {
+                  const half = expected.subarray(422 * stride, 423 * stride)
+                  const mixed = half.every((value, i) => {
+                    if (i % 4 === 3) return value === 255
+                    const stripe = expected[421 * stride + i]
+                    const bg = color[i % 4]
+                    return (
+                      Math.min(stripe, bg) < value &&
+                      value < Math.max(stripe, bg)
+                    )
+                  })
+                  if (!mixed) throw new Error('Missing native half-row blend')
+                }
+              }
               const mismatch = actual.data.findIndex(
                 (channel, offset) => channel !== expected[offset],
               )
@@ -2253,7 +2295,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             }
           }, Promise.resolve())
           return results
-        }, format)
+        }, fixtures)
         expect(results).toEqual(
           [
             'image/jpeg',
@@ -2268,19 +2310,20 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 ]
               : []),
             'image/png',
-            ...(dpr === 2 ? ['image/jpeg', 'image/jpeg', 'image/jpeg'] : []),
-          ].map((type, index) => ({
-            type,
+            ...(dpr === 2 ? ['image/jpeg'] : []),
+            ...tiles,
+          ].map((item, index) => ({
+            type: typeof item === 'string' ? item : 'image/jpeg',
             route:
-              dpr === 1 || [5, 6, 8, 9, 10].includes(index)
+              dpr === 1 || [5, 6, 8].includes(index) || typeof item !== 'string'
                 ? ['direct']
-                : type === 'image/jpeg'
+                : item === 'image/jpeg'
                   ? ['sync', 'svg']
                   : ['svg', 'svg', 'svg'],
             mismatch: -1,
             nativeHasColor: true,
-            width: index === 9 || index === 10 ? 264 : 96,
-            height: index === 10 ? 422 : index === 9 ? 423 : 64,
+            width: typeof item === 'string' ? 96 : 264,
+            height: typeof item === 'string' ? 64 : item.height,
             frozen: true,
             sourceUnchanged: true,
           })),

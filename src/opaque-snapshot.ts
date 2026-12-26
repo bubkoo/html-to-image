@@ -526,6 +526,20 @@ function isolatedBitmap(
     if (scaled) {
       if (!url.startsWith('data:image/jpeg;base64,')) return undefined
       const tileWidth = Number(scaled[1])
+      // WebKit's Image::drawTiled stores the scale in a FloatSize before
+      // dividing the visible rect by it. Even a complete tile can sample
+      // differently if the result is clamped to the encoded dimensions.
+      const sourceRect = (
+        imageWidth: number,
+        imageHeight: number,
+        tileHeight: number,
+        visibleHeight = height,
+      ) => ({
+        width: Math.fround(width / Math.fround(tileWidth / imageWidth)),
+        height: Math.fround(
+          visibleHeight / Math.fround(tileHeight / imageHeight),
+        ),
+      })
       const cropFor = (
         imageWidth: number,
         imageHeight: number,
@@ -553,22 +567,12 @@ function isolatedBitmap(
         const tileHeight = snap
           ? Math.round(heightAtScale * 2) / 2
           : heightAtScale
-        // WebKit's Image::drawTiled stores the scale in a FloatSize before
-        // dividing the visible rect by it. Rounding only the result changes
-        // samples at ratios such as 2/7.
-        return {
-          width: Math.fround(width / Math.fround(tileWidth / imageWidth)),
-          height: Math.fround(height / Math.fround(tileHeight / imageHeight)),
-        }
+        return sourceRect(imageWidth, imageHeight, tileHeight)
       }
       const crop = cropFor(size.width, size.height)
       if (!crop) {
-        // An oriented JPEG can cover the viewport even when its encoded
-        // aspect ratio would leave a gap. Check coverage before snapping.
-        const transposedCrop = cropFor(size.height, size.width, true)
         const backdrop = value('background-color')
-        const tileHeight =
-          Math.round((2 * tileWidth * size.width) / size.height) / 2
+        const scaledHeight = (tileWidth * size.height) / size.width
         if (
           pass !== 'aligned' ||
           tileWidth !== width ||
@@ -576,25 +580,50 @@ function isolatedBitmap(
           tileWidth * 8 < size.width ||
           tileWidth * 2 > size.width ||
           tileWidth >= size.height ||
-          !Number.isInteger((tileWidth * size.height) / size.width) ||
-          (!transposedCrop && tileHeight !== height - 0.5) ||
-          !opaqueColor(backdrop) ||
-          !staticBitmapSize(url, true)
+          !Number.isInteger(scaledHeight) ||
+          !opaqueColor(backdrop)
         )
           return undefined
+        const metadata = staticBitmapSize(url, true)
+        if (!metadata) return undefined
+        if (metadata.orientation === 'encoded') {
+          // The full tile ends on a row boundary. Only its own opaque
+          // background color may show through below it.
+          if (scaledHeight >= height) return undefined
+          return {
+            url,
+            ...size,
+            crop: sourceRect(
+              size.width,
+              size.height,
+              scaledHeight,
+              scaledHeight,
+            ),
+            transposedCrop: undefined,
+            drawHeight: scaledHeight,
+            backdrop,
+          }
+        }
+        // An oriented JPEG may cover the viewport after all.
+        const transposedCrop = cropFor(size.height, size.width, true)
         if (transposedCrop)
           return { url, ...size, crop: undefined, transposedCrop }
-        // Only the layer's own opaque color may show through a half row.
+        const tileHeight =
+          Math.round((2 * tileWidth * size.width) / size.height) / 2
+        // A half-covered row can also be followed by empty rows.
+        if (tileHeight >= height || Number.isInteger(tileHeight))
+          return undefined
         return {
           url,
           ...size,
           crop: undefined,
-          transposedCrop: {
-            width: Math.fround(width / Math.fround(tileWidth / size.height)),
-            height: Math.fround(
-              tileHeight / Math.fround(tileHeight / size.width),
-            ),
-          },
+          transposedCrop: sourceRect(
+            size.height,
+            size.width,
+            tileHeight,
+            tileHeight,
+          ),
+          drawHeight: tileHeight,
           backdrop,
         }
       }
