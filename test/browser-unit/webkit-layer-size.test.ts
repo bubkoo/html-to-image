@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { server } from 'vitest/browser'
 import { createRenderer } from '../../src'
+import { backgroundEdgeAlpha } from '../../src/capture-raster'
 import { staticBitmapSize } from '../../src/snapshot-density'
 
 // The source suite runs at 1x. Substitute only the source device ratio.
@@ -16,6 +17,24 @@ beforeEach(() => {
   )
   vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
   vi.spyOn(navigator, 'vendor', 'get').mockReturnValue('Apple Computer, Inc.')
+})
+
+test('predicts a single half-row alpha for each sampling mode and crop', () => {
+  // Both tiles have the same source rectangle. In float precision the
+  // reconstructed widths are 216.00001525878906 and exactly 264.
+  const crop = { width: 400 - 2 ** -15, height: 640 }
+  expect(backgroundEdgeAlpha(false, crop, 400, 640, 216, 345.5)).toBe(63)
+  expect(backgroundEdgeAlpha(false, crop, 400, 640, 264, 422.5)).toBe(127)
+  expect(backgroundEdgeAlpha(true, crop, 400, 640, 216, 345.5)).toBe(128)
+  expect(backgroundEdgeAlpha(true, crop, 400, 640, 264, 422.5)).toBe(128)
+
+  // A full source needs no extra clip even when float scaling overshoots.
+  const full = { width: 336, height: 512 }
+  expect(backgroundEdgeAlpha(false, full, 336, 512, 96, 146.5)).toBe(127)
+  // Vertical overflow stays outside this proof. Any unexpected measured
+  // coverage will still discard the private surface.
+  const both = { width: 800 - 2 ** -14, height: 1200 }
+  expect(backgroundEdgeAlpha(false, both, 800, 1200, 453, 679.5)).toBe(127)
 })
 
 test.runIf(server.browser === 'webkit').each([
