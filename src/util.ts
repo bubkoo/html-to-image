@@ -186,8 +186,9 @@ export function exceedsCanvasDimensions(width: number, height: number) {
 }
 
 function scaleShortCanvasAxis(size: number, longSide: number) {
-  // Canvas dimensions truncate fractions. Keep nonempty axes drawable.
-  return size === 0 ? 0 : Math.max(1, size * (canvasDimensionLimit / longSide))
+  // Multiply by the power-of-two limit before dividing. Rounding the ratio
+  // first can put an exact integer just below the canvas truncation boundary.
+  return size === 0 ? 0 : Math.max(1, (size * canvasDimensionLimit) / longSide)
 }
 
 export function checkCanvasDimensions(canvas: HTMLCanvasElement) {

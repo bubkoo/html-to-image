@@ -1228,6 +1228,20 @@ test('built UMD validates explicit dimensions and preserves the scaled pixel buf
 ;(['ESM', 'UMD'] as const).forEach((format) => {
   ;[
     { kind: 'tall', width: 40, height: 20000, size: [32, 16384] },
+    {
+      kind: 'tall',
+      shortSide: 49,
+      width: 49,
+      height: 25088,
+      size: [32, 16384],
+    },
+    {
+      kind: 'wide',
+      shortSide: 49,
+      width: 25088,
+      height: 49,
+      size: [16384, 32],
+    },
     { kind: 'tall', shortSide: 1, width: 1, height: 20000, size: [1, 16384] },
     { kind: 'wide', shortSide: 1, width: 17000, height: 1, size: [16384, 1] },
   ].forEach(({ kind, shortSide, width, height, size }) => {
@@ -1238,7 +1252,7 @@ test('built UMD validates explicit dimensions and preserves the scaled pixel buf
       if (format === 'UMD')
         await page.addScriptTag({ url: '/dist/html-to-image.js' })
       const result = await page.evaluate(
-        async ({ format, kind, shortSide }) => {
+        async ({ format, kind, shortSide, longSide }) => {
           const esmURL = '/es/index.js'
           const fixtureURL = '/test/browser/fixtures/auto-scale-dimensions.mjs'
           const api =
@@ -1250,9 +1264,15 @@ test('built UMD validates explicit dimensions and preserves the scaled pixel buf
                   }
                 ).htmlToImage
           const fixture = await import(/* @vite-ignore */ fixtureURL)
-          return fixture.checkAutoScaleDimensions(api, kind, false, shortSide)
+          return fixture.checkAutoScaleDimensions(
+            api,
+            kind,
+            false,
+            shortSide,
+            longSide,
+          )
         },
-        { format, kind, shortSide },
+        { format, kind, shortSide, longSide: kind === 'wide' ? width : height },
       )
       expect(result).toEqual({
         size,
