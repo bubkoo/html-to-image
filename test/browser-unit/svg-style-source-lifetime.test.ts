@@ -2,6 +2,7 @@
 
 import { expect, test } from 'vitest'
 import { commands, server } from 'vitest/browser'
+import { readDOMMethod, readDOMProperty } from '../../src/dom'
 import { createSVGStyleEnvironment } from '../../src/svg-style-scope'
 import {
   cssAnimationGCWitnessEnabled,
@@ -10,7 +11,16 @@ import {
 
 function fontState(doc: Document) {
   const state: string[] = []
-  doc.fonts.forEach((font) => state.push(font.family + ':' + font.status))
+  // Keep Firefox's property caches in this test helper from retaining
+  // foreign DOM getters and methods across the collection checks.
+  readDOMMethod(
+    readDOMProperty(doc, 'fonts'),
+    'forEach',
+  )((font) =>
+    state.push(
+      readDOMProperty(font, 'family') + ':' + readDOMProperty(font, 'status'),
+    ),
+  )
   return state
 }
 
