@@ -2015,6 +2015,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 ]
               : []),
             ['image/png', 1930, 610],
+            ...(window.devicePixelRatio === 2
+              ? [['image/jpeg', 640, 400] as const]
+              : []),
           ] as const
           // A live screenshot must not race fixture insertion/removal in the same page.
           const results: Array<{
@@ -2053,7 +2056,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const flex = window.devicePixelRatio === 2 && index === 2
             const clipped = window.devicePixelRatio === 2 && index === 3
             const layered = window.devicePixelRatio === 2 && index === 4
-            const rotated = window.devicePixelRatio === 2 && index === 6
+            const fractional = width === 640 && height === 400
+            const rotated =
+              (window.devicePixelRatio === 2 && index === 6) || fractional
             const scaled =
               (window.devicePixelRatio === 2 && index === 5) || rotated
             if (scaled) {
@@ -2071,13 +2076,13 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               context.fillRect(12, 12, 20, 20)
             }
             if (rotated) {
-              // At 2/7 scale the high-contrast rows detect crop rounding errors.
+              // High-contrast rows detect errors in the visible source rectangle.
               context.fillStyle = '#2147cf'
               for (let y = 0; y < 320; y += 7)
                 context.fillRect(0, height - y - 3, 224, 3)
               // Skia and Core Graphics can crop different ends of the JPEG.
               // Full-height stripes become horizontal after EXIF rotation 6.
-              context.fillRect(56, 0, 32, height)
+              context.fillRect(fractional ? 26 : 56, 0, 32, height)
               context.fillStyle = '#c83214'
               context.fillRect(0, 0, 24, height)
             }
@@ -2098,7 +2103,13 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             child.style.cssText = 'width:96px;height:64px'
             child.style.backgroundImage = `url("${url}")`
             if (scaled) {
-              child.style.backgroundSize = rotated ? '140px auto' : '320px auto'
+              // Orientation 6 turns the 640×400 JPEG into a 400×640 image.
+              // The 264px tile has a CSS height of 422.4px before snapping.
+              child.style.backgroundSize = fractional
+                ? '264px auto'
+                : rotated
+                  ? '140px auto'
+                  : '320px auto'
               child.style.backgroundRepeat = 'no-repeat'
             }
             if (clipped) {
@@ -2226,10 +2237,11 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 ]
               : []),
             'image/png',
+            ...(dpr === 2 ? ['image/jpeg'] : []),
           ].map((type, index) => ({
             type,
             route:
-              dpr === 1 || index === 5 || index === 6
+              dpr === 1 || index === 5 || index === 6 || index === 8
                 ? ['direct']
                 : type === 'image/jpeg'
                   ? ['sync', 'svg']

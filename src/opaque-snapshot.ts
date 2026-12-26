@@ -357,6 +357,8 @@ export function mayHaveDownscaledBackground(node: Element) {
   }
 }
 
+export type BitmapSampling = 'aligned' | 'unaligned'
+
 // A single bitmap must cover the entire capture. An optional JPEG
 // downscale uses the visible source rectangle for WebKit's CSS sampling.
 // Not a general CSS background renderer: any other geometry or content keeps
@@ -365,21 +367,16 @@ export function plainBitmapBackground(
   source: string,
   width: number,
   height: number,
-  downscaleOnly = false,
+  sampling?: BitmapSampling,
 ) {
-  return isolatedBitmap(
-    source,
-    width,
-    height,
-    downscaleOnly ? 'sampled' : 'direct',
-  )
+  return isolatedBitmap(source, width, height, sampling ?? 'direct')
 }
 
 function isolatedBitmap(
   source: string,
   width: number,
   height: number,
-  pass: 'direct' | 'sampled' | 'discarded',
+  pass: 'direct' | BitmapSampling | 'discarded',
   naturalSecondLayer = false,
 ) {
   if (
@@ -405,6 +402,7 @@ function isolatedBitmap(
     )
       return undefined
     const image = child || root
+    const sampled = pass === 'aligned' || pass === 'unaligned'
     const prepareChild = pass === 'discarded' && !!child
     const nodes = child ? [root, child] : [root]
     for (let i = 0; i < nodes.length; i += 1) {
@@ -446,11 +444,10 @@ function isolatedBitmap(
         value('overflow-y') !== 'visible' ||
         !initial(value('image-orientation'), 'from-image') ||
         !initial(value('image-rendering'), 'auto') ||
-        (pass === 'sampled' &&
+        (sampled &&
           (!initial(value('column-count'), 'auto') ||
             !initial(value('column-width'), 'auto'))) ||
-        ((layer || pass === 'sampled') &&
-          !initial(value('image-resolution'), '1dppx')) ||
+        ((layer || sampled) && !initial(value('image-resolution'), '1dppx')) ||
         (!initial(value('background-blend-mode'), 'normal') &&
           !(
             layer &&
@@ -497,13 +494,9 @@ function isolatedBitmap(
     // non-repeating, origin-aligned image may be sampled directly.
     const cssSize = paint('size')
     const scaled =
-      pass === 'sampled' &&
-      repeat === 'no-repeat' &&
-      fixedBackgroundWidth.exec(cssSize)
+      sampled && repeat === 'no-repeat' && fixedBackgroundWidth.exec(cssSize)
     if (
-      (pass === 'sampled'
-        ? !scaled
-        : !['auto', 'auto auto'].includes(cssSize)) ||
+      (sampled ? !scaled : !['auto', 'auto auto'].includes(cssSize)) ||
       (!['0% 0%', '0px 0px', '0 0'].includes(position) &&
         !(
           prepareChild &&
@@ -533,18 +526,33 @@ function isolatedBitmap(
     if (scaled) {
       if (!url.startsWith('data:image/jpeg;base64,')) return undefined
       const tileWidth = Number(scaled[1])
-      const cropFor = (imageWidth: number, imageHeight: number) => {
-        const tileHeight = (tileWidth * imageHeight) / imageWidth
-        // Fractional tile heights and reductions smaller than 2x can
-        // diverge from CSS even with high-quality source sampling.
+      const cropFor = (
+        imageWidth: number,
+        imageHeight: number,
+        transposed = false,
+      ) => {
+        const heightAtScale = (tileWidth * imageHeight) / imageWidth
         if (
-          !integralViewport(tileWidth, tileHeight) ||
-          tileWidth * 2 > imageWidth ||
           tileWidth * 8 < imageWidth ||
           tileWidth < width ||
-          tileHeight < height
+          heightAtScale < height
         )
           return undefined
+
+        // Keep the original eligibility test before decoding. Only a confirmed
+        // swap at a device-aligned origin can use the wider downscale range.
+        const snap = transposed && pass === 'aligned'
+        if (
+          snap
+            ? tileWidth >= imageWidth
+            : tileWidth * 2 > imageWidth || !Number.isInteger(heightAtScale)
+        )
+          return undefined
+        // At DPR 2 WebKit snaps the background tile's far edge to the
+        // nearest device pixel before computing the visible source rectangle.
+        const tileHeight = snap
+          ? Math.round(heightAtScale * 2) / 2
+          : heightAtScale
         // WebKit's Image::drawTiled stores the scale in a FloatSize before
         // dividing the visible rect by it. Rounding only the result changes
         // samples at ratios such as 2/7.
@@ -560,7 +568,7 @@ function isolatedBitmap(
         url,
         ...size,
         crop,
-        transposedCrop: cropFor(size.height, size.width),
+        transposedCrop: cropFor(size.height, size.width, true),
       }
     }
     return { url, ...size, crop: undefined, transposedCrop: undefined }

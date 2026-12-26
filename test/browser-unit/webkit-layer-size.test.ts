@@ -89,7 +89,11 @@ test.runIf(server.browser === 'webkit').each([
 test.runIf(server.browser === 'webkit').each([
   'half width',
   'rotated',
-  'rotated beyond half width',
+  'rotated snapped',
+  'rotated offset',
+  'rotated cleared child',
+  'rotated full width',
+  'rotated quality unavailable',
   'fractional height',
   'repeated',
   'quality unavailable',
@@ -97,7 +101,12 @@ test.runIf(server.browser === 'webkit').each([
 ])('samples only an eligible JPEG crop for %s', async (mode) => {
   const bitmap = document.createElement('canvas')
   bitmap.width = 640
-  bitmap.height = mode === 'fractional height' ? 201 : 400
+  bitmap.height =
+    mode === 'fractional height'
+      ? 201
+      : mode === 'rotated full width'
+        ? 320
+        : 400
   const context = bitmap.getContext('2d')!
   context.fillStyle = 'red'
   context.fillRect(0, 0, bitmap.width, bitmap.height)
@@ -115,12 +124,35 @@ test.runIf(server.browser === 'webkit').each([
   root.style.cssText = 'width:16px;height:16px;background:black'
   child.style.cssText = 'width:16px;height:16px'
   child.style.backgroundImage = `url("${url}")`
-  const tile = mode === 'rotated' ? 160 : rotated ? 264 : 320
+  const tile =
+    mode === 'rotated' ? 160 : rotated && bitmap.height === 400 ? 264 : 320
   child.style.backgroundSize = `${tile}px auto`
   child.style.backgroundRepeat = mode === 'repeated' ? 'repeat' : 'no-repeat'
   root.append(child)
-  document.body.append(root)
-  const renderer = createRenderer({ skipFonts: true, pixelRatio: 1 })
+  const parent = document.createElement('div')
+  if (mode === 'rotated offset') parent.style.paddingTop = '0.25px'
+  if (mode === 'rotated cleared child') {
+    const obstacle = document.createElement('div')
+    obstacle.style.cssText = 'float:left;width:2px;height:0.25px'
+    parent.append(obstacle)
+    child.style.clear = 'both'
+  }
+  parent.append(root)
+  document.body.append(parent)
+  if (mode === 'rotated cleared child')
+    expect(
+      child.getBoundingClientRect().top - root.getBoundingClientRect().top,
+    ).toBe(0.25)
+  const renderer = createRenderer({
+    skipFonts: true,
+    pixelRatio: 1,
+    onEvent(event) {
+      if (event.type !== 'stage' || event.stage !== 'serialize') return
+      // Moving the live layout after cloning cannot change the sampled tile.
+      if (mode === 'rotated snapped') parent.style.paddingTop = '0.25px'
+      if (mode === 'rotated offset') parent.style.paddingTop = '0px'
+    },
+  })
   try {
     const capture = await renderer.capture(root, {
       stabilizationAttempts: mode === 'explicit attempts' ? 2 : undefined,
@@ -131,7 +163,8 @@ test.runIf(server.browser === 'webkit').each([
       root.remove()
       const proto = CanvasRenderingContext2D.prototype
       const quality = vi.spyOn(proto, 'imageSmoothingQuality', 'set')
-      if (mode === 'quality unavailable') quality.mockImplementation(() => {})
+      if (mode.endsWith('quality unavailable'))
+        quality.mockImplementation(() => {})
       const draw = vi.spyOn(proto, 'drawImage')
       const pixels = await capture.toImageData()
       const calls = draw.mock.calls
@@ -155,17 +188,29 @@ test.runIf(server.browser === 'webkit').each([
         if (image.src === url) return 'jpeg'
         return image.src.startsWith('data:image/svg+xml') ? 'svg' : 'other'
       })
-      if (mode === 'half width' || mode === 'rotated') {
+      if (
+        mode === 'half width' ||
+        mode === 'rotated' ||
+        mode === 'rotated snapped'
+      ) {
         expect(route).toEqual(['jpeg'])
         expect(quality).toHaveBeenCalledWith('high')
         const sourceSize = rotated ? 40 : 32
+        const snapped = mode === 'rotated snapped'
         expect(content[0].slice(1)).toEqual([
-          0, 0, sourceSize, sourceSize, 0, 0, 16, 16,
+          0,
+          0,
+          snapped ? Math.fround(16 / Math.fround(264 / 400)) : sourceSize,
+          snapped ? Math.fround(16 / Math.fround(422.5 / 640)) : sourceSize,
+          0,
+          0,
+          16,
+          16,
         ])
         expect(pixels.data[0]).toBeGreaterThan(245)
         expect(pixels.data[3]).toBe(255)
       } else {
-        if (mode === 'quality unavailable')
+        if (mode.endsWith('quality unavailable'))
           expect(quality).toHaveBeenCalledWith('high')
         expect(route).toEqual(['svg', 'svg'])
       }
@@ -177,6 +222,6 @@ test.runIf(server.browser === 'webkit').each([
     }
   } finally {
     renderer.dispose()
-    root.remove()
+    parent.remove()
   }
 })
