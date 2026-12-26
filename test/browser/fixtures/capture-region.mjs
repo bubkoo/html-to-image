@@ -180,6 +180,11 @@ export async function checkMixedRegion(api) {
       capture.toCanvas({ region }),
       capture.toCanvas(),
     ])
+    const corner = await capture.toCanvas({
+      region: { x: 79.9, y: 99.9, width: 0.1, height: 0.1 },
+    })
+    if (corner.width !== 1 || corner.height !== 1)
+      throw new Error('Expected the last pixel of the 320x100 raster')
     const expected = read(full, 12, 4, 122, 21)
     const firstDifferences = differences(read(a), expected)
     let maximumDifference = 0

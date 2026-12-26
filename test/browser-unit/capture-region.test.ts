@@ -131,6 +131,41 @@ test('scaled opaque rows preserve DPR2 pixels for a fractional region', async ()
   })
 })
 
+test.each([1, 2])(
+  'decimal regions reach the last CSS pixel at ratio %i',
+  async (pixelRatio) => {
+    const root = document.createElement('div')
+    root.style.cssText =
+      'width:32px;height:32px;position:relative;background:red'
+    const marker = document.createElement('div')
+    marker.style.cssText =
+      'position:absolute;right:0;bottom:0;width:1px;height:1px;background:blue'
+    root.append(marker)
+    document.body.append(root)
+    const renderer = api.createRenderer({ pixelRatio, skipFonts: true })
+    try {
+      const capture = await renderer.capture(root)
+      try {
+        root.remove()
+        const region = { x: 31.1, y: 31.1, width: 0.9, height: 0.9 }
+        const corner = await capture.toCanvas({ region })
+        expect([corner.width, corner.height]).toEqual([pixelRatio, pixelRatio])
+        const pixels = corner
+          .getContext('2d')!
+          .getImageData(0, 0, pixelRatio, pixelRatio)
+        expect(Array.from(pixels.data)).toEqual(
+          Array(pixelRatio ** 2).fill([0, 0, 255, 255]).flat(),
+        )
+      } finally {
+        capture.dispose()
+      }
+    } finally {
+      renderer.dispose()
+      root.remove()
+    }
+  },
+)
+
 test('region options reject malformed input without rendering', async () => {
   const root = document.createElement('div')
   root.style.cssText = 'width:32px;height:32px;background:red'
@@ -147,6 +182,19 @@ test('region options reject malformed input without rendering', async () => {
         region: { x: 30, y: 0, width: 3, height: 1 },
       }),
     ).rejects.toThrow(RangeError)
+    // Keep true overflows invalid, even if addition hides the excess.
+    const outside = [
+      { x: 31, y: 0, width: 1 + Number.EPSILON, height: 1 },
+      { x: 0, y: 31.1, width: 1, height: 0.9000000000000001 },
+      { x: 32, y: 0, width: Number.MIN_VALUE, height: 1 },
+      { x: 32 - 1e-7, y: 0, width: 1.1e-7, height: 1 },
+    ]
+    for (let index = 0; index < outside.length; index += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await expect(
+        capture.toCanvas({ region: outside[index] }),
+      ).rejects.toThrow(RangeError)
+    }
     capture.dispose()
   } finally {
     renderer.dispose()
