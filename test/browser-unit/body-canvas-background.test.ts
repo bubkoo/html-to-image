@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { createRenderer, toCanvas, toSvg } from '../../src'
+import { paintBodyCanvasBackground } from '../../src/body-canvas-background'
 
 test.each([
   {
@@ -166,5 +167,33 @@ test.each([
     } finally {
       frame.remove()
     }
+  },
+)
+
+test.each([
+  { solid: false, image: 'none' },
+  { solid: true, image: 'linear-gradient(red, blue)' },
+])(
+  'keeps the foreground intact if embedding changed the prepared layer to $image',
+  ({ solid, image }) => {
+    const ns = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(ns, 'svg')
+    const foreground = document.createElementNS(ns, 'foreignObject')
+    const body = document.createElement('body')
+    body.style.cssText = `opacity:.5;background-color:green;background-image:${image}`
+    foreground.append(body)
+    svg.append(foreground)
+    const before = svg.outerHTML
+
+    paintBodyCanvasBackground(svg, body, {
+      solid,
+      width: 40,
+      height: 40,
+      left: 0,
+      top: 0,
+      padding: '0px',
+    })
+
+    expect(svg.outerHTML).toBe(before)
   },
 )
