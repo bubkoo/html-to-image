@@ -2019,6 +2019,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               ? [
                   ['image/jpeg', 640, 400] as const,
                   ['image/jpeg', 640, 400] as const,
+                  ['image/jpeg', 640, 400] as const,
                 ]
               : []),
           ] as const
@@ -2060,7 +2061,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const clipped = window.devicePixelRatio === 2 && index === 3
             const layered = window.devicePixelRatio === 2 && index === 4
             const fractional = width === 640 && height === 400
-            const edge = fractional && index === 9
+            const edge = fractional && (index === 9 || index === 10)
+            const edgeHeight = index === 10 ? 422 : 423
             const rotated =
               (window.devicePixelRatio === 2 && index === 6) || fractional
             const scaled =
@@ -2089,6 +2091,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               context.fillRect(fractional ? 26 : 56, 0, 32, height)
               context.fillStyle = '#c83214'
               context.fillRect(0, 0, 24, height)
+              // Use different JPEG bytes for the adjacent fully covered case.
+              if (index === 10) context.fillRect(215, 32, 16, 18)
             }
             let url = bitmap.toDataURL(type)
             if (rotated) {
@@ -2106,7 +2110,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             root.id = 'bitmap-native-' + index
             // The last row of a 423px box exposes the color under the 422.5px tile.
             const size = edge
-              ? 'width:264px;height:423px'
+              ? 'width:264px;height:' + edgeHeight + 'px'
               : 'width:96px;height:64px'
             root.style.cssText = size + ';background:black'
             const child = document.createElement('div')
@@ -2231,8 +2235,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                     }
                   : {}),
                 nativeHasColor: edge
-                  ? expected[(423 - 10) * 264 * 4] > 175 &&
-                    expected[(423 - 20) * 264 * 4 + 2] > 175
+                  ? expected[(edgeHeight - 10) * 264 * 4] > 175 &&
+                    expected[(edgeHeight - 20) * 264 * 4 + 2] > 175
                   : expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] >
                       175 &&
                     (!rotated || expected[20 * 96 * 4 + 2] > 175),
@@ -2264,19 +2268,19 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 ]
               : []),
             'image/png',
-            ...(dpr === 2 ? ['image/jpeg', 'image/jpeg'] : []),
+            ...(dpr === 2 ? ['image/jpeg', 'image/jpeg', 'image/jpeg'] : []),
           ].map((type, index) => ({
             type,
             route:
-              dpr === 1 || [5, 6, 8, 9].includes(index)
+              dpr === 1 || [5, 6, 8, 9, 10].includes(index)
                 ? ['direct']
                 : type === 'image/jpeg'
                   ? ['sync', 'svg']
                   : ['svg', 'svg', 'svg'],
             mismatch: -1,
             nativeHasColor: true,
-            width: index === 9 ? 264 : 96,
-            height: index === 9 ? 423 : 64,
+            width: index === 9 || index === 10 ? 264 : 96,
+            height: index === 10 ? 422 : index === 9 ? 423 : 64,
             frozen: true,
             sourceUnchanged: true,
           })),

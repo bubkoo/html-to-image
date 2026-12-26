@@ -563,8 +563,9 @@ function isolatedBitmap(
       }
       const crop = cropFor(size.width, size.height)
       if (!crop) {
-        // An aligned, transposed JPEG can end halfway through the last
-        // row. Only its own opaque color may show through that edge.
+        // An oriented JPEG can cover the viewport even when its encoded
+        // aspect ratio would leave a gap. Check coverage before snapping.
+        const transposedCrop = cropFor(size.height, size.width, true)
         const backdrop = value('background-color')
         const tileHeight =
           Math.round((2 * tileWidth * size.width) / size.height) / 2
@@ -576,11 +577,14 @@ function isolatedBitmap(
           tileWidth * 2 > size.width ||
           tileWidth >= size.height ||
           !Number.isInteger((tileWidth * size.height) / size.width) ||
-          tileHeight !== height - 0.5 ||
+          (!transposedCrop && tileHeight !== height - 0.5) ||
           !opaqueColor(backdrop) ||
           !staticBitmapSize(url, true)
         )
           return undefined
+        if (transposedCrop)
+          return { url, ...size, crop: undefined, transposedCrop }
+        // Only the layer's own opaque color may show through a half row.
         return {
           url,
           ...size,

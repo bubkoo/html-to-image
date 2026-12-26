@@ -98,6 +98,9 @@ test
     'rotated full width',
     'rotated quality unavailable',
     'rotated half row',
+    'rotated covered',
+    'rotated covered unrotated decode',
+    'plain covered',
     'rotated half row translucent',
     'rotated half row empty draw',
     'rotated half row missing edge',
@@ -131,22 +134,23 @@ test
   }
   const root = document.createElement('div')
   const child = document.createElement('div')
-  const halfRow = mode.includes('half row')
-  const height = mode === 'rotated half row extra gap' ? 424 : 423
-  const box = halfRow
+  const covered = mode.includes('covered')
+  const tall = mode.includes('half row') || covered
+  const height = covered ? 422 : mode === 'rotated half row extra gap' ? 424 : 423
+  const box = tall
     ? `width:264px;height:${height}px`
     : 'width:16px;height:16px'
   root.style.cssText =
-    box + (halfRow ? ';background:lime' : ';background:black')
+    box + (tall ? ';background:lime' : ';background:black')
   child.style.cssText = box
-  if (halfRow)
+  if (tall)
     child.style.backgroundColor =
       mode === 'rotated half row translucent' ? 'rgba(0,0,0,.5)' : 'black'
   child.style.backgroundImage = `url("${url}")`
   const tile =
     mode === 'rotated'
       ? 160
-      : (rotated || halfRow) && bitmap.height === 400
+      : (rotated || tall) && bitmap.height === 400
         ? 264
         : 320
   child.style.backgroundSize = `${tile}px auto`
@@ -192,7 +196,7 @@ test
       const read = vi.spyOn(proto, 'getImageData')
       const drawImage = proto.drawImage
       const draw = vi.spyOn(proto, 'drawImage')
-      if (mode === 'rotated half row unrotated decode') {
+      if (mode.endsWith('unrotated decode')) {
         vi.spyOn(
           HTMLImageElement.prototype,
           'naturalWidth',
@@ -224,7 +228,7 @@ test
       // may touch the content canvas or count as a second JPEG render.
       const probe = calls[0][0] instanceof HTMLCanvasElement
       if (probe) {
-        if (!halfRow) expect(mode).toBe('half width')
+        if (!tall) expect(mode).toBe('half width')
         const pattern = calls[0][0] as HTMLCanvasElement
         expect([pattern.width, pattern.height]).toEqual([4, 4])
         expect(calls.slice(0, 2)).toEqual([
@@ -240,7 +244,23 @@ test
         if (image.src === url) return 'jpeg'
         return image.src.startsWith('data:image/svg+xml') ? 'svg' : 'other'
       })
-      if (mode === 'rotated half row') {
+      if (mode === 'rotated covered') {
+        expect(route).toEqual(['jpeg'])
+        expect(content[0].slice(1)).toEqual([
+          0,
+          0,
+          Math.fround(264 / Math.fround(264 / 400)),
+          Math.fround(422 / Math.fround(422.5 / 640)),
+          0,
+          0,
+          264,
+          422,
+        ])
+        expect(composite).not.toHaveBeenCalledWith('destination-over')
+        const last = 421 * 264 * 4
+        expect(pixels.data[last]).toBeGreaterThan(245)
+        expect(pixels.data[last + 3]).toBe(255)
+      } else if (mode === 'rotated half row') {
         expect(route).toEqual(['jpeg'])
         expect(quality).toHaveBeenCalledWith('high')
         expect(content[0].slice(1)).toEqual([

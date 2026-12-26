@@ -201,7 +201,7 @@ async function drawBitmapBackground(
       if (imageWidth !== bitmap.height || imageHeight !== bitmap.width) return
       crop = bitmap.transposedCrop
       if (!crop) return
-    } else if (backdrop) return
+    } else if (!crop && bitmap.transposedCrop) return
 
     const canvas = readDocumentMethod(document, 'createElement')('canvas')
     writeDOMProperty(canvas, 'width', width)
