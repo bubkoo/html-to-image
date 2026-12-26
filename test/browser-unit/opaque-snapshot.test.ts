@@ -7,6 +7,7 @@ import {
   mayHaveDownscaledBackground,
   plainBitmapBackground,
   firstJPEGPass,
+  firstBitmapPass,
   prepareRasterSnapshot,
 } from '../../src/opaque-snapshot'
 
@@ -1188,6 +1189,14 @@ test('direct bitmap proof requires an isolated, bounded, unscaled CSS layer', ()
   expect(inspect(source('', '<span/>'))).toBeUndefined()
   expect(inspect(source().padEnd(1_000_001))).toBeUndefined()
   expect(firstJPEGPass(source(), 40, 40)).toBeUndefined()
+  expect(firstBitmapPass(source(), 40, 40, false, 'png')).toContain(
+    'decoding%3D%22sync%22',
+  )
+  // A static 40x40 RGBA PNG carrying gAMA=1 must retain ordinary SVG draws.
+  const gamma = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABGdBTUEAAYagMeiWXwAAABxJREFUeJztwQEBAAAAgiD/r25IQAEAAAAAAHwaGSgAAWCdGXYAAAAASUVORK5CYII='
+  const managed = source().replace(encodeURIComponent(url), encodeURIComponent(gamma))
+  expect(inspect(managed)?.url).toBe(gamma)
+  expect(firstBitmapPass(managed, 40, 40, false, 'png')).toBeUndefined()
   // Only the discarded draw gets a copy. Removing it restores the frozen input.
   const jpeg = (width: number, height: number) => {
     bitmap.width = width
