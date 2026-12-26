@@ -298,6 +298,24 @@ async function drawBitmapBackground(
   }
 }
 
+// A decimal crop can end exactly on the CSS edge even when subtraction
+// rounds the remaining space down (32 - 31.1 < 0.9). Check only rejected
+// spans. A rounded sum alone would also accept 31 + (1 + Number.EPSILON).
+function endsAtDecimalEdge(start: number, span: number, limit: number) {
+  if (start >= limit || span >= limit) return false
+  const values = [start, span, limit].map(String)
+  if (values.some((value) => value.includes('e'))) return false
+
+  const parts = values.map((value) => value.split('.'))
+  const places = Math.max(...parts.map(([, digits = '']) => digits.length))
+  const [offset, size, edge] = parts.map(([whole, digits = '']) =>
+    Number(whole + digits.padEnd(places, '0')),
+  )
+  return (
+    [offset, size, edge].every(Number.isSafeInteger) && offset + size === edge
+  )
+}
+
 function regionPixels(
   region: CaptureRegion,
   width: number,
@@ -323,8 +341,8 @@ function regionPixels(
     regionHeight <= 0 ||
     x > width ||
     y > height ||
-    regionWidth > width - x ||
-    regionHeight > height - y
+    (regionWidth > width - x && !endsAtDecimalEdge(x, regionWidth, width)) ||
+    (regionHeight > height - y && !endsAtDecimalEdge(y, regionHeight, height))
   )
     throw new RangeError('Canvas region must be inside the capture')
   const right = x + regionWidth
