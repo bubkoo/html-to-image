@@ -234,7 +234,18 @@ async function drawBitmapBackground(
         // Skia and Core Graphics round half coverage in opposite directions.
         const { data } = ctx.getImageData(0, 0, width, height)
         const rows = Math.floor(drawHeight)
-        const edgeAlpha = linear ? 128 : 127
+        // Core Graphics clips the entire destination when expanding a
+        // fractional source rect overshoots its width (GraphicsContextCG).
+        // With an exact vertical extent the draw and clip each cover half
+        // of the edge row. Require that coverage instead of accepting both.
+        const clipped =
+          crop.width < imageWidth &&
+          Math.ceil(crop.width) === imageWidth &&
+          crop.height === imageHeight &&
+          Math.fround(imageWidth * Math.fround(width / crop.width)) > width &&
+          Math.fround(imageHeight * Math.fround(drawHeight / crop.height)) ===
+            drawHeight
+        const edgeAlpha = linear ? 128 : clipped ? 63 : 127
         for (let y = 0; y < height; y += 1) {
           const alpha = y < rows ? 255 : y < drawHeight ? edgeAlpha : 0
           const end = (y + 1) * width * 4

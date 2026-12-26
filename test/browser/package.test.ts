@@ -1982,10 +1982,11 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         const tiles =
           dpr === 2
             ? [
-                { height: 423, rotated: true, color: 'black' },
-                { height: 422, rotated: true, color: 'black' },
-                { height: 423, rotated: false, color: '#36b1ad' },
-                { height: 424, rotated: true, color: '#36b1ad' },
+                { width: 264, height: 423, rotated: true, color: 'black' },
+                { width: 264, height: 422, rotated: true, color: 'black' },
+                { width: 264, height: 423, rotated: false, color: '#36b1ad' },
+                { width: 264, height: 424, rotated: true, color: '#36b1ad' },
+                { width: 216, height: 347, rotated: true, color: '#36b1ad' },
               ]
             : []
         const fixtures = { format, tiles }
@@ -2070,14 +2071,15 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const flex = window.devicePixelRatio === 2 && index === 2
             const clipped = window.devicePixelRatio === 2 && index === 3
             const layered = window.devicePixelRatio === 2 && index === 4
-            const tile264 = width === 640 && height === 400
+            const wideJPEG = width === 640 && height === 400
+            const tileWidth = tile?.width ?? 264
             const unrotated = tile?.rotated === false
             const edge = tile?.rotated
-            const tail = edge && tile.height === 424
-            const edgeHeight = tile?.height === 422 ? 422 : 423
+            const tail = edge && (tile.height === 424 || tile.height === 347)
+            const edgeHeight = tile ? tile.height - (tail ? 1 : 0) : 0
             const rotated =
               (window.devicePixelRatio === 2 && index === 6) ||
-              (tile264 && !unrotated)
+              (wideJPEG && !unrotated)
             const scaled =
               (window.devicePixelRatio === 2 && index === 5) ||
               rotated ||
@@ -2103,12 +2105,13 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 context.fillRect(0, height - y - 3, 224, 3)
               // Skia and Core Graphics can crop different ends of the JPEG.
               // The stripes appear at the top with EXIF 6 and bottom with EXIF 8.
-              context.fillRect(tile264 ? 26 : 56, 0, 32, height)
+              context.fillRect(wideJPEG ? 26 : 56, 0, 32, height)
               context.fillStyle = '#c83214'
               context.fillRect(0, 0, 24, height)
               // Keep adjacent viewport heights cold with different JPEG bytes.
               if (tile?.height === 422) context.fillRect(215, 32, 16, 18)
-              if (tail) context.fillRect(240, 32, 16, 18)
+              if (tail)
+                context.fillRect(tileWidth === 216 ? 264 : 240, 32, 16, 18)
             }
             let url = bitmap.toDataURL(type)
             if (rotated) {
@@ -2125,7 +2128,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             const root = document.createElement('div')
             root.id = 'bitmap-native-' + index
             const size = tile
-              ? 'width:264px;height:' + tile.height + 'px'
+              ? 'width:' + tile.width + 'px;height:' + tile.height + 'px'
               : 'width:96px;height:64px'
             root.style.cssText = size + ';background:black'
             const child = document.createElement('div')
@@ -2134,9 +2137,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             child.style.backgroundImage = `url("${url}")`
             if (scaled) {
               // Orientations 6 and 8 turn the 640×400 JPEG into a 400×640 image.
-              // The 264px tile is 422.4px tall before snapping, or 165px without EXIF.
-              child.style.backgroundSize = tile264
-                ? '264px auto'
+              // At DPR 2, 264px snaps up to 422.5px tall and 216px down to 345.5px.
+              child.style.backgroundSize = wideJPEG
+                ? tileWidth + 'px auto'
                 : rotated
                   ? '140px auto'
                   : '320px auto'
@@ -2233,10 +2236,11 @@ test('built UMD preserves fractional font size and text line metrics', async ({
               ).data
               if (unrotated || tail) {
                 const color = [0x36, 0xb1, 0xad, 255]
-                const stride = 264 * 4
-                const firstEmpty = tail ? 423 : 165
+                const stride = tileWidth * 4
+                const firstEmpty = tail ? edgeHeight : 165
                 if (
-                  (unrotated && expected[(68 * 264 + 55) * 4 + 2] <= 175) ||
+                  (unrotated &&
+                    expected[(68 * tileWidth + 55) * 4 + 2] <= 175) ||
                   !expected
                     .subarray(firstEmpty * stride)
                     .every((channel, i) => channel === color[i % 4])
@@ -2245,10 +2249,13 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                 // Every channel on the half row must mix the solid red stripe
                 // above it with the child's color below it. Alpha stays opaque.
                 if (tail) {
-                  const half = expected.subarray(422 * stride, 423 * stride)
+                  const half = expected.subarray(
+                    (firstEmpty - 1) * stride,
+                    firstEmpty * stride,
+                  )
                   const mixed = half.every((value, i) => {
                     if (i % 4 === 3) return value === 255
-                    const stripe = expected[421 * stride + i]
+                    const stripe = expected[(firstEmpty - 2) * stride + i]
                     const bg = color[i % 4]
                     return (
                       Math.min(stripe, bg) < value &&
@@ -2277,8 +2284,8 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                     }
                   : {}),
                 nativeHasColor: edge
-                  ? expected[(edgeHeight - 10) * 264 * 4] > 175 &&
-                    expected[(edgeHeight - 20) * 264 * 4 + 2] > 175
+                  ? expected[(edgeHeight - 10) * tileWidth * 4] > 175 &&
+                    expected[(edgeHeight - 20) * tileWidth * 4 + 2] > 175
                   : expected[clipped || layered ? (20 * 96 + 20) * 4 : 0] >
                       175 &&
                     (!rotated || expected[20 * 96 * 4 + 2] > 175),
@@ -2322,7 +2329,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
                   : ['svg', 'svg', 'svg'],
             mismatch: -1,
             nativeHasColor: true,
-            width: typeof item === 'string' ? 96 : 264,
+            width: typeof item === 'string' ? 96 : item.width,
             height: typeof item === 'string' ? 64 : item.height,
             frozen: true,
             sourceUnchanged: true,
