@@ -75,7 +75,8 @@ Resource requests and their deduplication belong to one capture. Concurrent
 captures cannot share a stale response or a mutable option cache. Full URLs,
 including query strings, distinguish resources by default. Set
 `includeQueryParams: false` for the legacy identity rule. `cacheBust: true`
-appends a new query value to the actual fetch URL. No process-wide cache is
+appends a new query value to the actual fetch URL. Blob object URLs keep
+their original lookup keys. No process-wide cache is
 retained. Browser HTTP caching is separate: `fetchRequestInit.cache` controls
 the normal fetch, and a resolver owns the options of its own requests.
 Disposal clears library references and cancels work, without forcing browser

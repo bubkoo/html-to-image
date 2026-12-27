@@ -3532,7 +3532,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       const fixture = await import(/* @vite-ignore */ fixtureURL)
       return fixture.runDirectPatternPaintCases(api)
     }, format)
-    expect(rows).toHaveLength(9)
+    expect(rows).toHaveLength(11)
     rows.forEach((result: { option?: string; rejection?: boolean }) => {
       const label = JSON.stringify(result)
       expect(result, label).toMatchObject({
@@ -3570,7 +3570,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
       const fixture = await import(/* @vite-ignore */ fixtureURL)
       return fixture.runHostedPatternPaintCases(api)
     }, format)
-    expect(rows).toHaveLength(6)
+    expect(rows).toHaveLength(9)
     rows.forEach((result: object) => {
       expect(result, JSON.stringify(result)).toMatchObject({
         dimensions: [60, 20],

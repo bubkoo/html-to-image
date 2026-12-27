@@ -1139,6 +1139,12 @@ async function runSVGReferences(state: SVGReferenceState) {
     if (escaped === id) return '#' + escaped
     return '#' + encodeLocalSVGFragment(id, escaped, await fragmentMode(kind))
   }
+  // A native observation only applies when neither the external carrier nor
+  // its target receives a cache buster. Object URLs keep their original keys.
+  const changesRequest = (scope: Scope, href: string) =>
+    state.options.cacheBust &&
+    (!href.startsWith('blob:') ||
+      (scope.external && !scope.url.startsWith('blob:')))
   const reference = async (
     value: string,
     original: Element,
@@ -1299,7 +1305,7 @@ async function runSVGReferences(state: SVGReferenceState) {
       !state.options.onClone &&
       !state.options.onCloneNode &&
       !state.options.fetchRequestInit &&
-      !state.options.cacheBust &&
+      !changesRequest(scope, target.href) &&
       state.options.includeQueryParams !== false &&
       !state.options.plugins?.some(({ transformClone }) => transformClone) &&
       !readDocumentMethod(state.scopeRoot(scope), 'querySelector')(svgMotion) &&
@@ -1355,7 +1361,6 @@ async function runSVGReferences(state: SVGReferenceState) {
       state.options.onCloneNode ||
       state.options.style?.fill !== undefined ||
       state.options.fetchRequestInit ||
-      state.options.cacheBust ||
       state.options.includeQueryParams === false ||
       state.options.plugins?.some(({ transformClone }) => transformClone)
     )
@@ -1372,7 +1377,8 @@ async function runSVGReferences(state: SVGReferenceState) {
     try {
       const base = baseFor(original, scope)
       const href = new URL(fill.url, base).href
-      if (new URL(authored.url, base).href !== href) return undefined
+      if (changesRequest(scope, href) || new URL(authored.url, base).href !== href)
+        return undefined
       if (scope.external) {
         const host = scope.styleHost
         const native = host && task?.getCloneSource(host)

@@ -608,7 +608,9 @@ const blob = await htmlToImage.toBlob(node, { type: 'image/jpeg', jpegDpi: 300 }
 
 ### cacheBust
 
-Set to true to append the current time as a query string to URL requests to enable cache busting.
+Set to `true` to append the current time to the request URL to bypass the cache.
+Blob object URLs keep their original address because adding a query would
+invalidate the browser's lookup key.
 
 Defaults to `false`
 

@@ -66,7 +66,7 @@ export interface Options {
   jpegDpi?: number
   /**
    * Set to `true` to append the current time as a query string to URL
-   * requests to enable cache busting.
+   * requests to enable cache busting. Blob object URLs stay unchanged.
    */
   cacheBust?: boolean
   /** Full URL is the resource identity by default. Set false for legacy query stripping. */
