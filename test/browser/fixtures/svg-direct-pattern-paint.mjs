@@ -14,6 +14,8 @@ const directPatternPaintCases = [
   ['missed', 'request'],
   ['missed', undefined, 'blob'],
   ['painted', undefined, 'blob'],
+  ['missed', undefined, 'blob', true],
+  ['painted', undefined, 'blob', true],
 ]
 
 // Only substitute the new hit-test observation. The real resource loader,
@@ -48,7 +50,13 @@ function simulateProbe(mode) {
   }
 }
 
-async function checkDirectPatternPaint(api, mode, option, transport) {
+async function checkDirectPatternPaint(
+  api,
+  mode,
+  option,
+  transport,
+  cacheBust,
+) {
   const blob = transport === 'blob' ? patternBlob('paint', 'green') : undefined
   const asset =
     blob ||
@@ -74,6 +82,7 @@ async function checkDirectPatternPaint(api, mode, option, transport) {
   const renderer = api.createRenderer({
     pixelRatio: 1,
     skipFonts: true,
+    cacheBust,
     resources: {
       resolve({ url }) {
         requests.push(url)
@@ -161,10 +170,16 @@ async function checkDirectPatternPaint(api, mode, option, transport) {
 export async function runDirectPatternPaintCases(api) {
   const results = []
   for (let i = 0; i < directPatternPaintCases.length; i += 1) {
-    const [mode, option, transport] = directPatternPaintCases[i]
+    const [mode, option, transport, cacheBust] = directPatternPaintCases[i]
     // eslint-disable-next-line no-await-in-loop
-    const result = await checkDirectPatternPaint(api, mode, option, transport)
-    results.push({ mode, option, transport, ...result })
+    const result = await checkDirectPatternPaint(
+      api,
+      mode,
+      option,
+      transport,
+      cacheBust,
+    )
+    results.push({ mode, option, transport, cacheBust, ...result })
   }
   return results
 }
@@ -185,7 +200,12 @@ function patternBlob(id, color) {
   return svgBlob(`<defs>${patternMarkup(id, color)}</defs>`)
 }
 
-async function checkHostedPatternPaint(api, mode, transport) {
+async function checkHostedPatternPaint(
+  api,
+  mode,
+  transport,
+  cacheBust = false,
+) {
   const { readNativeSVGFixturePolicy } = await import('./svg-native-styles.mjs')
   const { page } = await readNativeSVGFixturePolicy()
   const base = '/test/browser/fixtures/svg-relative-paint/'
@@ -227,6 +247,7 @@ async function checkHostedPatternPaint(api, mode, transport) {
   const renderer = api.createRenderer({
     pixelRatio: 1,
     skipFonts: true,
+    cacheBust,
     resources: {
       resolve({ url }) {
         requests.push(url)
@@ -255,7 +276,7 @@ async function checkHostedPatternPaint(api, mode, transport) {
     const fallback = mode === 'missed' && !page
     const colors = [
       fallback ? purple : green,
-      fallback ? purple : [255, 0, 0, 255],
+      fallback && !cacheBust ? purple : [255, 0, 0, 255],
       blobPaint ? blue : green,
     ]
     differentChannels = result.data.reduce((count, value, index) => {
@@ -276,6 +297,7 @@ async function checkHostedPatternPaint(api, mode, transport) {
   return {
     mode,
     transport,
+    cacheBust,
     dimensions,
     differentChannels,
     measuredAsExpected: measured === !page,
@@ -301,6 +323,8 @@ export async function runHostedPatternPaintCases(api) {
     results.push(await checkHostedPatternPaint(api, modes[i], 'http'))
     // eslint-disable-next-line no-await-in-loop
     results.push(await checkHostedPatternPaint(api, modes[i], 'blob'))
+    // eslint-disable-next-line no-await-in-loop
+    results.push(await checkHostedPatternPaint(api, modes[i], 'blob', true))
   }
   return results
 }

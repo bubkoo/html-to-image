@@ -698,11 +698,7 @@ async function checkSrcsetRecovery({ createRenderer }, mode) {
     root.remove()
     URL.revokeObjectURL(url)
     const { data, width, height } = await capture.toImageData()
-    const expected = cacheBust
-      ? pixels.red
-      : broken || otherTag
-        ? pixels.lime
-        : pixels.blue
+    const expected = broken || otherTag ? pixels.lime : pixels.blue
     if (
       width !== 16 ||
       height !== 16 ||
@@ -710,7 +706,7 @@ async function checkSrcsetRecovery({ createRenderer }, mode) {
     )
       throw new Error(`Unexpected ${mode} pixels: ${data.slice(0, 4)}`)
     if (
-      requests.length !== (otherTag || cacheBust || inline ? 0 : 1) ||
+      requests.length !== (otherTag || inline ? 0 : 1) ||
       requests.some(([key, kind]) => key !== url || kind !== 'image') ||
       errors !== (broken || otherTag ? 1 : 0) ||
       decodeURIComponent(svg).includes(url)

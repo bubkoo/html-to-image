@@ -461,14 +461,13 @@ export function rememberResponsiveImage(
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
     unitDensity,
-    // Don't send fetchRequestInit to a new network destination. Cache busting
-    // changes Blob object URLs and embedding drops their SVG fragments.
+    // Don't send fetchRequestInit to a new network destination. Embedding
+    // a Blob URL also drops its SVG fragment.
     localRecovery:
       !!options.onImageErrorHandler &&
       !sources.length &&
       unitDensity &&
-      (isDataUrl(url) ||
-        (!options.cacheBust && /^blob:/i.test(url) && !url.includes('#'))) &&
+      (isDataUrl(url) || (/^blob:/i.test(url) && !url.includes('#'))) &&
       readDOMProperty(source, 'naturalWidth') > 0 &&
       readDOMProperty(source, 'naturalHeight') > 0,
     densityCandidate: densityCandidate ?? auto?.densityCandidate,

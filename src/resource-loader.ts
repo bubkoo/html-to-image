@@ -239,7 +239,8 @@ export class ResourceLoader {
     const originalURL = requestURL.href
     let originalNonce: string[] = []
     let nonce: string | undefined
-    if (this.options.cacheBust) {
+    // A query string changes an object URL's lookup key in the Blob URL store.
+    if (this.options.cacheBust && requestURL.protocol !== 'blob:') {
       nonce = String(Date.now())
       originalNonce = replaceCacheBuster(requestURL, ['_htmlToImage=' + nonce])
     }
