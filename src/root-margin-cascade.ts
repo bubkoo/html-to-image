@@ -1,6 +1,11 @@
 import { getRootLayerContext } from './root-layer-context.js'
 import { resolveNestedSelector } from './css-nesting.js'
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  readDOMMethod,
+  readDOMProperty,
+  readRuleStyle,
+  writeDOMProperty,
+} from './dom.js'
 import {
   elementProperty,
   elementStyle,
@@ -255,7 +260,7 @@ function parseRules(text: string): ParsedStyles | undefined {
           // Inline baseline removal is observable by literal style-attribute rules.
           if (/\[\s*(?:[^\]"']*\|)?style(?:\s|[~|^$*]?=|\])/i.test(canonical))
             return false
-          const css = readDOMProperty(parsed as CSSStyleRule, 'style')
+          const css = readRuleStyle(parsed)
           const children = readDOMProperty(
             parsed as CSSStyleRule & { cssRules?: CSSRuleList },
             'cssRules',
@@ -454,7 +459,7 @@ export function prepareMarginCascade(
         ) {
           const rule = readDOMProperty(rules, index)
           if (readDOMProperty(rule, 'type') === 1) {
-            const declaration = readDOMProperty(rule as CSSStyleRule, 'style')
+            const declaration = readRuleStyle(rule)
             if (
               physical.some(
                 (property) =>

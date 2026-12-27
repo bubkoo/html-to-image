@@ -6,12 +6,77 @@ import { elementProperty } from './style-parent.js'
 // The handler has no prototype or traps, and no proxy is retained after use.
 const handler: ProxyHandler<object> = Object.freeze(Object.create(null))
 
-export function readDOMProperty<T, K extends keyof T>(target: T, key: K): T[K] {
+// An HTML form exposes its named controls as virtual own properties. They
+// have descriptors but are absent from ownKeys, unlike explicit overrides.
+function namedFormStyle(form: HTMLFormElement) {
+  let fields: HTMLFormControlsCollection
+  try {
+    // Native metadata works across frames and cannot itself be shadowed
+    // by controls named localName or namespaceURI.
+    if (
+      elementProperty(form, 'localName') !== 'form' ||
+      elementProperty(form, 'namespaceURI') !== 'http://www.w3.org/1999/xhtml'
+    )
+      return
+    fields = Reflect.get(HTMLFormElement.prototype, 'elements', form)
+  } catch {
+    // Non-element objects and proxies retain their normal property access.
+    return
+  }
+  const named = HTMLFormControlsCollection.prototype.namedItem.call(
+    fields,
+    'style',
+  )
+  // A named image can hide style even if it is absent from form.elements.
+  const field =
+    named ||
+    HTMLCollection.prototype.namedItem.call(
+      Element.prototype.getElementsByTagNameNS.call(
+        form,
+        'http://www.w3.org/1999/xhtml',
+        'img',
+      ),
+      'style',
+    )
+  // Reading the named property, even its descriptor, adds a past name that
+  // can keep hiding the style after a hook renames a single control.
+  if (field && !Reflect.ownKeys(form).includes('style')) return true
+  // Chromium can prioritize a current field over an explicit getter. A
+  // previously accessed field can also remain visible after being renamed.
+  const descriptor = Object.getOwnPropertyDescriptor(form, 'style')
+  if (
+    descriptor?.value &&
+    (field
+      ? descriptor.value === field
+      : !Reflect.ownKeys(form).includes('style'))
+  )
+    return true
+}
+
+function readProperty<T, K extends keyof T>(
+  target: T,
+  key: K,
+  lookup: T = target,
+): T[K] {
   // Array-like and prototype helpers also accept erased primitive values.
   // Box the lookup target while preserving the original accessor receiver;
   // nullish targets must still throw instead of becoming empty objects.
-  const object = target == null ? target : Object(target)
+  const object = lookup == null ? lookup : Object(lookup)
   return Reflect.get(new Proxy(object as object, handler), key, target) as T[K]
+}
+
+// Rules also expose style, but cannot have named controls. Keep their
+// transparent reads free of element brand checks in stylesheet walks.
+export function readRuleStyle(rule: CSSRule) {
+  return readProperty(rule as CSSStyleRule, 'style')
+}
+
+export function readDOMProperty<T, K extends keyof T>(target: T, key: K): T[K] {
+  // Skip only the named property. Use the actual prototype and receiver
+  // so a customized form's inherited style getter keeps its normal behavior.
+  if (key === 'style' && namedFormStyle(target as HTMLFormElement))
+    return readProperty(target, key, Object.getPrototypeOf(target))
+  return readProperty(target, key)
 }
 
 // DOM collections can expose an iterator from their source realm. Indexing

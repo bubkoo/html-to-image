@@ -3,6 +3,7 @@ import {
   copyDOMCollection,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
   writeDOMProperty,
 } from './dom.js'
 import { readRootStyleRules, rootCascadeKey } from './root-margin-cascade.js'
@@ -204,7 +205,7 @@ function rulesFor(
       readDOMProperty(styleRule, 'cssRules')?.length
     )
       return
-    const style = readDOMProperty(styleRule, 'style')
+    const style = readRuleStyle(styleRule)
     const value = readDOMMethod(style, 'getPropertyValue')
     const logical =
       scope.allowLogical && logicalSides.some((side) => value(side))
@@ -416,7 +417,7 @@ function overlaps(
     if (group?.length && overlaps(root, group, original, scope, true))
       return true
     const styleRule = rule as CSSStyleRule
-    const style = readDOMProperty(styleRule, 'style')
+    const style = readRuleStyle(styleRule)
     if (!style) return false
     const value = readDOMMethod(style, 'getPropertyValue')
     const priority = readDOMMethod(style, 'getPropertyPriority')

@@ -3,6 +3,7 @@ import {
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
 } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import { elementProperty, elementStyle, nodeRoot } from './style-parent.js'
@@ -39,7 +40,7 @@ function authorPaintSelectors(document: Document): string[] | null {
       } else if (type === CSSRule.STYLE_RULE) {
         const styleRule = rule as CSSStyleRule
         if (readDOMProperty(styleRule, 'cssRules')?.length) return null
-        if (declaresControlPaint(readDOMProperty(styleRule, 'style'))) {
+        if (declaresControlPaint(readRuleStyle(styleRule))) {
           selectors.push(readDOMProperty(styleRule, 'selectorText'))
         }
       } else if (

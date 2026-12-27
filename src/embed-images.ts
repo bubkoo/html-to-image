@@ -5,6 +5,7 @@ import {
   queryElements,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
@@ -152,7 +153,7 @@ async function embedStyleRules(
       await Promise.all(
         copyDOMCollection(rules).map(async (rule) => {
           if (readDOMProperty(rule, 'type') === CSSRule.STYLE_RULE) {
-            const style = readDOMProperty(rule as CSSStyleRule, 'style')
+            const style = readRuleStyle(rule)
             changed =
               (await embedBackground(style, baseURI, options)) || changed
           }
