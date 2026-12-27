@@ -296,6 +296,8 @@ test.skipIf(server.browser !== 'webkit')(
 test.each([
   'density',
   'srcset-only',
+  'srcset-root-handler',
+  'srcset-root-recovery',
   'sizes',
   'sizes-auto',
   'sizes-auto-contain',
