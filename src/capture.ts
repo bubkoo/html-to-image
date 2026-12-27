@@ -1,4 +1,9 @@
-import { readDOMMethod, readDOMProperty } from './dom.js'
+import {
+  queryElements,
+  readDOMMethod,
+  readDOMProperty,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type { Capture, CaptureNode, Options } from './types.js'
 import { cloneNode, ensureSVGSymbols } from './clone-node.js'
@@ -286,6 +291,17 @@ export async function createCapture(
       }
       task.stage('resources')
       await ensureSVGSymbols(node as HTMLElement, root, options)
+      // SVG tref can render even a hidden ancestor's text. Check the assembled
+      // tree, including slotted content, before changing any style text.
+      if (
+        task.disabledStyles.length &&
+        queryElements(root, 'tref').length === 0
+      ) {
+        // Keep attributes and :empty selector matches intact.
+        task.disabledStyles.forEach((style) =>
+          writeDOMProperty(style, 'textContent', '/* disabled */'),
+        )
+      }
       task.clearInheritedStyles()
       const bodyHasStylesheet =
         bodyBackground &&
