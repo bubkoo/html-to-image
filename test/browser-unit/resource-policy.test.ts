@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import * as api from '../../src'
-import { ResourceLoader } from '../../src/resource-loader'
+import { blobToDataURL, ResourceLoader } from '../../src/resource-loader'
 
 const moduleURL = '/test/browser/fixtures/resource-policy.mjs'
 
@@ -16,6 +16,29 @@ test.each([false, true])(
     ])
   },
 )
+
+test.each([false, true])(
+  'image MIME parameters cannot truncate a data URL with plugin=%s',
+  async (plugin) => {
+    const fixture = await import(/* @vite-ignore */ moduleURL)
+    expect(await fixture.checkImageParameters(api, plugin)).toEqual([
+      '0,255,0,255',
+      '0,0,255,255',
+    ])
+  },
+)
+
+test('escapes image parameters after selecting the first media type', async () => {
+  const type = 'image/svg+xml;charset=utf-8;name="a;Base64,b%2c#c", image/png'
+  const blob = new Blob([Uint8Array.of(1, 2, 3)], { type })
+  expect(await blobToDataURL(blob)).toBe(
+    'data:image/svg+xml;charset=utf-8;name="a;base64%2cb%2c%23c";base64,AQID',
+  )
+  const custom = new Blob(['x'], { type: 'image/x#a;name=plain' })
+  expect(await blobToDataURL(custom)).toBe(
+    'data:image/x#a;name=plain;base64,eA==',
+  )
+})
 
 test('HTTP resources deduplicate without clone preloads and expire with captures', async () => {
   const fixture = await import(/* @vite-ignore */ moduleURL)
