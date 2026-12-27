@@ -2,6 +2,7 @@ import type { Options } from './types.js'
 import { getTask } from './task.js'
 import {
   copyDOMCollection,
+  queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
   writeDOMProperty,
@@ -127,7 +128,7 @@ export function clonePseudoElements<T extends HTMLElement>(
 /** Share unchanged generated rules when the copy has no author stylesheet. */
 export function sharePseudoStyles(root: Element) {
   const styles = copyDOMCollection(
-    readDOMMethod(root, 'querySelectorAll')('style,link'),
+    queryCaptureRoot(root, 'querySelectorAll', 'style,link'),
   )
   if (
     styles.length < 2 ||
