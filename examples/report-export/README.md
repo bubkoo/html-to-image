@@ -75,3 +75,50 @@ next resolver or browser fetch. Returning a different blob changes the
 corresponding exported asset. Set `resources.resolve` on a single capture to
 try a report-specific lookup before the shared plugin. Forward the resolver's
 `signal` if it makes an asynchronous request. [Customization contract](../../docs/v2-architecture.md#customization-contract)
+
+## Render at a target viewport
+
+To run the report's media and container queries at a different width, render
+the same trusted, read-only report in a same-origin iframe. The browser lays out
+the report there before capture. Setting `width` and `height` alone changes
+the cloned root box while keeping computed descendant styles from the page.
+`canvasWidth` and `canvasHeight` scale the resulting bitmap.
+
+Copy the [viewport helper](viewport.js) into your app. Supply an export route
+that renders the same data, stylesheets, fonts and assets. The route defines
+`window.reportReady(signal)` and returns the mounted report element once
+the application and layout-affecting images are ready.
+
+```js
+import { toPng } from 'html-to-image'
+import { exportReportAtViewport } from './viewport.js'
+
+const controller = new AbortController()
+const png = await exportReportAtViewport(toPng, {
+  url: '/reports/42/export',
+  width: 1920,
+  height: 1080,
+  signal: controller.signal,
+  ready: (doc, signal) => doc.defaultView.reportReady(signal),
+})
+```
+
+The helper captures the measured report element. For a 1920×1080 PNG, remove
+body margins in the export route, size the report to `100vw` by `100vh` with
+`box-sizing: border-box`, and choose how overflow should behave. Keep the iframe
+in layout. The helper sets `pixelRatio: 1` and opts into `waitForFonts`. Canvas
+auto-scaling can still limit large outputs.
+
+Call `controller.abort()` to cancel. The default 30-second deadline covers
+navigation, application readiness and capture. The helper removes the iframe
+after success, failure or cancellation. Have the route honor the signal for
+its own asynchronous work.
+
+Only use routes you control. Same-origin frames can share state and credentials
+with the host page. Relative URLs use the report document as their base.
+Cross-origin resources still need appropriate access. Resolution queries such
+as `@media (min-resolution: 2dppx)` use the host device pixel ratio. Use a
+separate browser context to control device features and user preferences.
+
+See the [test route](../../test/browser/fixtures/responsive-export-route.html)
+for a small example of asynchronous mounting and image decoding.

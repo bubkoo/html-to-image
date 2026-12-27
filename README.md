@@ -93,6 +93,10 @@ export async function createPdf(node: HTMLElement) {
 
 [Report export example (PNG, JPEG, and SVG)](examples/report-export/README.md)
 
+For [live slide thumbnails](examples/live-thumbnail/README.md), make one capture
+per update and cancel earlier work on each edit. Check that the result still
+belongs to the latest request before updating the thumbnail.
+
 The existing functions remain the shortest path for one image. Create a renderer
 when several captures share defaults, and create a capture when the same DOM
 snapshot needs several formats:
@@ -297,7 +301,8 @@ If affected, opt into repeated rasterization of the same snapshot:
 const png = await htmlToImage.toPng(node, { stabilizationAttempts: 3 });
 ```
 
-This adds rendering time and is capped at 10 attempts. The default is one.
+Extra draws take time. The maximum is 10 attempts. See the
+[browser-specific defaults](#stabilizationattempts) before overriding them.
 
 Go with the following examples.
 
@@ -354,15 +359,11 @@ htmlToImage
 ```
 
 #### toSvg
-Get an SVG data URL, but filter out all the `<i>` elements:
+Get an SVG data URL with all descendant `<i>` elements excluded.
 
 ```js
-function filter (node) {
-  return (node.tagName !== 'i');
-}
-
 htmlToImage
-  .toSvg(document.getElementById('my-node'), { filter: filter })
+  .toSvg(document.getElementById('my-node'), { exclude: ['i'] })
   .then(function (dataUrl) {
     /* do something */
   });
@@ -564,6 +565,9 @@ Width and height in pixels to be applied to node before rendering.
 Capture copies the source's computed descendant styles. For responsive layouts,
 render the target at the desired size before capture. Set individual relative
 dimensions with `onCloneNode` when you control the clone's layout.
+For media and container queries, render the report in a
+[separate same-origin viewport](examples/report-export/README.md#render-at-a-target-viewport)
+before capture.
 
 Omit a dimension to measure it from the source node. Explicit `0` is preserved
 in SVG output; raster output rejects zero-sized captures. Negative or non-finite
@@ -712,6 +716,10 @@ layout before measuring and cloning the node. The wait uses the capture's
 ```js
 const blob = await htmlToImage.toBlob(node, { waitForFonts: true })
 ```
+
+For variable fonts or OpenType features, a first capture can measure fallback
+text before the custom font loads. Waiting before measurement lets the browser
+lay out the text with the loaded font and its selected axes and features.
 
 Set `waitForFonts` on a renderer to apply it to each capture. Font embedding
 is controlled separately by `skipFonts` and `fontEmbedCSS`. [FontFaceSet.ready](https://developer.mozilla.org/en-US/docs/Web/API/FontFaceSet/ready)

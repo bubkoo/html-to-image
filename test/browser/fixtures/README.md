@@ -32,6 +32,17 @@ font is used directly by tests; Python and FontTools are not required by CI
 or by library consumers.
 
 
+# Variable font fixture
+
+`font-variable-settings.ttf` is an original MIT-licensed face with two
+rectangular glyphs for A. The `ss01` stylistic set selects a shorter glyph.
+Increasing the custom `YTFI` axis from 0 to 500 widens either glyph by 500
+units. The advance stays at 1000 units. The browser test checks both changes
+separately and together in exported pixels.
+
+Regenerate with FontTools 4.61.1 using
+`python test/browser/fixtures/generate-variable-font.py`.
+
 # Resource policy fixture
 
 `resource-policy-server.mjs` serves bounded, isolated test sessions for both

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="./responsive-export-route.css" />
+    <script type="module">
+      window.reportReady = () =>
+        new Promise((resolve, reject) => {
+          setTimeout(async () => {
+            try {
+              const report = document.createElement('article')
+              report.id = 'report'
+              report.innerHTML =
+                '<section id="tile"><div id="container-color"></div></section><div id="media-color"></div><div id="resolution-color"></div><img id="asset" src="./responsive-export-route.png"><p id="title">AAA</p>'
+              document.body.append(report)
+              await report.querySelector('img').decode()
+              resolve(report)
+            } catch (error) {
+              reject(error)
+            }
+          }, 30)
+        })
+    </script>
+  </head>
+  <body></body>
+</html>
