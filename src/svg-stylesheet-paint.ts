@@ -3,6 +3,7 @@ import {
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { rewriteSVGStyleURLs } from './svg-style-imports.js'
@@ -61,7 +62,7 @@ export function stylesheetPaintRules(
           ))
       )
         return { unknown: true, rules: [] }
-      const style = readDOMProperty(rule, 'style')
+      const style = readRuleStyle(rule)
       const item: PaintRule = { selector: name }
       const names = copyDOMCollection(style)
       if (

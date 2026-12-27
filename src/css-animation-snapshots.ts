@@ -4,6 +4,7 @@ import {
   queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
@@ -182,7 +183,7 @@ function parse(text: string): Rule[] {
       if (readDOMProperty(rule, 'type') === CSSRule.KEYFRAMES_RULE) {
         const keyframes = rule as CSSKeyframesRule
         Array.from(readDOMProperty(keyframes, 'cssRules')).forEach((frame) => {
-          const style = readDOMProperty(frame as CSSKeyframeRule, 'style')
+          const style = readRuleStyle(frame)
           if (
             !/^translateX\([-+]?(?:\d+\.?\d*|\.\d+)px\)$/.test(
               property(style, 'transform'),
@@ -205,7 +206,7 @@ function parse(text: string): Rule[] {
       if (readDOMProperty(rule, 'type') !== CSSRule.STYLE_RULE) return reject()
       const styleRule = rule as CSSStyleRule & { cssRules?: CSSRuleList }
       if (readDOMProperty(styleRule, 'cssRules')?.length) return reject()
-      const style = readDOMProperty(styleRule, 'style')
+      const style = readRuleStyle(styleRule)
       if (property(style, 'all')) return reject()
       const sel = String(readDOMProperty(styleRule, 'selectorText')),
         parsed = selector(sel)

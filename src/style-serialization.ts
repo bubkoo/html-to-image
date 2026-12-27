@@ -3,6 +3,7 @@ import {
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod } from './document.js'
@@ -214,7 +215,7 @@ function serializeStyleRule(rule: CSSRule): string {
   const brace = boundaries(text, '{')?.[0]
   let cursor = brace == null ? 0 : brace + 1
   if (hasDOMProperty('style', rule)) {
-    const style = readDOMProperty(rule as CSSStyleRule, 'style')
+    const style = readRuleStyle(rule)
     const before = readDOMProperty(style, 'cssText')
     const after = serializeStyle(style)
     if (before) {

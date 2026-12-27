@@ -6,6 +6,7 @@ import {
   queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
   writeDOMProperty,
 } from './dom.js'
 import type { Options } from './types.js'
@@ -463,7 +464,7 @@ function takeRulesSnapshot(
     // not be mistaken for an empty grouping rule.
     if (type === CSSRule.STYLE_RULE) {
       const styleRule = rule as CSSStyleRule
-      const style = readDOMProperty(styleRule, 'style')
+      const style = readRuleStyle(styleRule)
       return {
         kind: 'style',
         selector: readDOMProperty(styleRule, 'selectorText'),
@@ -499,12 +500,7 @@ function takeRulesSnapshot(
     if (type === 0 && hasDOMProperty('style', rule))
       return {
         kind: 'declarations',
-        declarations: takeDeclarations(
-          readDOMProperty(
-            rule as CSSRule & { style: CSSStyleDeclaration },
-            'style',
-          ),
-        ),
+        declarations: takeDeclarations(readRuleStyle(rule)),
       }
     const text = readDOMProperty(rule, 'cssText')
     if (hasDOMProperty('cssRules', rule)) {

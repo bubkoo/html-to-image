@@ -3,6 +3,7 @@ import {
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
@@ -172,7 +173,7 @@ export function relativePaintRules(
       if (seen.has(rule)) continue
       seen.add(rule)
       if (hasDOMProperty('style', rule)) {
-        const style = readDOMProperty(rule as CSSStyleRule, 'style')
+        const style = readRuleStyle(rule)
         copyDOMCollection(style).forEach((name) => {
           if (/^(?:-webkit-)?transition(?:-|$)/.test(name))
             result.transitions = true

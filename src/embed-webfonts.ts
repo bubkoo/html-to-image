@@ -3,6 +3,7 @@ import {
   hasDOMProperty,
   readDOMMethod,
   readDOMProperty,
+  readRuleStyle,
   readOptionalDOMMethod,
   writeDOMProperty,
 } from './dom.js'
@@ -103,10 +104,7 @@ function collectFontScopes(node: Element, source: Element, options: Options) {
       if (readDOMProperty(rule, 'type') === CSSRule.STYLE_RULE) {
         addUsed(
           scope,
-          readDOMMethod(
-            readDOMProperty(rule as CSSStyleRule, 'style'),
-            'getPropertyValue',
-          )('font-family'),
+          readDOMMethod(readRuleStyle(rule), 'getPropertyValue')('font-family'),
         )
       } else if (hasDOMProperty('cssRules', rule)) {
         visitStyleRules(
@@ -262,7 +260,7 @@ async function collectFontRules(scope: FontScope, options: Options) {
       const rule = readDOMProperty(items, i)
       const type = readDOMProperty(rule, 'type')
       if (type === CSSRule.FONT_FACE_RULE) {
-        const style = readDOMProperty(rule as CSSFontFaceRule, 'style')
+        const style = readRuleStyle(rule)
         if (readDOMMethod(style, 'getPropertyValue')('src')) {
           rules.push({
             cssText: readDOMProperty(rule, 'cssText'),
@@ -552,8 +550,7 @@ function applyFontScopes(scopes: FontScope[]) {
             readDOMMethod(parent, 'deleteRule')(i)
             changed = true
           } else if (readDOMProperty(rule, 'type') === CSSRule.STYLE_RULE) {
-            changed =
-              rename(readDOMProperty(rule as CSSStyleRule, 'style')) || changed
+            changed = rename(readRuleStyle(rule)) || changed
           } else if (hasDOMProperty('cssRules', rule)) {
             changed = visit(rule as CSSGroupingRule) || changed
           }
@@ -581,10 +578,7 @@ function declaredFontFamilies(cssText: string) {
       if (readDOMProperty(rule, 'type') === CSSRule.FONT_FACE_RULE) {
         names.add(
           normalizeFontFamily(
-            readDOMMethod(
-              readDOMProperty(rule as CSSFontFaceRule, 'style'),
-              'getPropertyValue',
-            )('font-family'),
+            readDOMMethod(readRuleStyle(rule), 'getPropertyValue')('font-family'),
           ),
         )
       } else if (hasDOMProperty('cssRules', rule)) {

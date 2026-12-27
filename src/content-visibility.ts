@@ -1,4 +1,9 @@
-import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import {
+  readDOMMethod,
+  readDOMProperty,
+  readRuleStyle,
+  writeDOMProperty,
+} from './dom.js'
 import { readDocumentProperty } from './document.js'
 import { elementProperty, elementStyle, nodeProperty } from './style-parent.js'
 
@@ -273,7 +278,7 @@ function parseLiteralSheet(node: Element): Sheet | undefined {
         n / 2,
       ) as CSSStyleRule
       if (readDOMProperty(parsed, 'type') !== 1) return
-      const css = readDOMProperty(parsed, 'style')
+      const css = readRuleStyle(parsed)
       if (property(css, 'all')) return
       const selector = text.slice(previous, open).trim()
       const selectors = branches(selector)
