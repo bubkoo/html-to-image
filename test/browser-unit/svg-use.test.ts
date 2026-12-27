@@ -467,6 +467,125 @@ test.each(['href', 'xlink:href'])(
   },
 )
 
+async function filterFrame(attribute: string) {
+  const host = attach(document.createElement('div'))
+  host.style.cssText = 'width:20px;height:20px'
+  const frame = document.createElement('iframe')
+  frame.style.cssText = 'display:block;width:20px;height:20px;border:0'
+  const loaded = new Promise<void>((resolve) => {
+    frame.onload = () => resolve()
+  })
+  frame.srcdoc =
+    '<base href="/test/resources/images/"><style>body{margin:0}</style>' +
+    '<svg width="20" height="20"><defs><filter id="frame-filter">' +
+    `<feImage ${attribute}="image.png"/></filter></defs></svg>`
+  host.append(frame)
+  await loaded
+  const body = frame.contentDocument!.body
+  const source = body.querySelector('feImage')!
+  return { host, frame, body, source }
+}
+
+function filterOptions(requests: string[]) {
+  return {
+    skipFonts: true,
+    resources: {
+      resolve({ url }: { url: string }) {
+        requests.push(url)
+        return new Blob(
+          ['<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"/>'],
+          { type: 'image/svg+xml' },
+        )
+      },
+    },
+  }
+}
+
+test.each(['href', 'xlink:href'])(
+  'feImage %s uses the source base when exporting an iframe or its ancestor',
+  async (attribute) => {
+    const { host, frame, body, source } = await filterFrame(attribute)
+    const expected = new URL('image.png', source.baseURI).href
+    expect(expected).not.toBe(new URL('image.png', document.baseURI).href)
+    const requests: string[] = []
+    const options = filterOptions(requests)
+    await toSvg(body, options)
+    await toSvg(frame, options)
+    await toSvg(host, {
+      ...options,
+      onClone({ root }) {
+        const copy = root.querySelector('feImage')!
+        expect(copy.getAttribute(attribute)).toBe('image.png')
+        if (attribute === 'xlink:href')
+          expect(copy.hasAttribute('href')).toBe(false)
+      },
+    })
+    expect(requests).toEqual([expected, expected, expected])
+    expect(source.getAttribute(attribute)).toBe('image.png')
+  },
+)
+
+test.each(['href', 'xlink:href'])(
+  'a changed feImage %s or clone base keeps the new destination',
+  async (attribute) => {
+    const { host, source } = await filterFrame(attribute)
+    const requests: string[] = []
+    const options = filterOptions(requests)
+    await toSvg(host, {
+      ...options,
+      onCloneNode(original, copy) {
+        if (original !== source) return
+        if (attribute === 'href') copy.setAttribute('href', 'new.png')
+        else
+          copy.setAttributeNS(
+            'http://www.w3.org/1999/xlink',
+            attribute,
+            'new.png',
+          )
+      },
+    })
+    const replacement = new URL('/replacement/', document.baseURI)
+    await toSvg(host, {
+      ...options,
+      onClone({ root }) {
+        root.ownerDocument.querySelector('base')!.href = replacement.href
+      },
+    })
+    await toSvg(host, {
+      ...options,
+      plugins: [
+        {
+          name: 'remove-filter-input',
+          transformClone({ root }) {
+            root.querySelector('feImage')!.removeAttribute(attribute)
+          },
+        },
+      ],
+    })
+    expect(requests).toEqual([
+      new URL('new.png', document.baseURI).href,
+      new URL('image.png', replacement).href,
+    ])
+    expect(source.getAttribute(attribute)).toBe('image.png')
+  },
+)
+
+test('moving the source base after cloning does not redirect a frozen feImage', async () => {
+  const { host, source } = await filterFrame('href')
+  const expected = new URL('image.png', source.baseURI).href
+  const requests: string[] = []
+  await toSvg(host, {
+    ...filterOptions(requests),
+    onClone() {
+      source.ownerDocument.querySelector('base')!.href = new URL(
+        '/other/',
+        document.baseURI,
+      ).href
+    },
+  })
+  expect(requests).toEqual([expected])
+})
+
 test('external feImage still uses the image resolver', async () => {
   const { root, use } = scene('')
   use.parentElement!.innerHTML =

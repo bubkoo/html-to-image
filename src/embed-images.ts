@@ -183,6 +183,22 @@ async function embedStyleRules(
 
 type ImageDensityCandidate = { sourceIndex?: number; descriptor: string }
 
+// An iframe body is imported into the outer capture document. Keep the
+// original base without rewriting href or hiding XLink from clone hooks.
+const filterImageBases = new WeakMap<
+  Element,
+  { href: string; sourceBase: string; copyBase: string }
+>()
+
+export function rememberFilterImage(node: Element, copy: Element) {
+  const href = getSVGReference(node)
+  if (!href || href.startsWith('#') || isDataUrl(href)) return
+  const sourceBase = readDOMProperty(node, 'baseURI')
+  const copyBase = readDOMProperty(copy, 'baseURI')
+  if (sourceBase !== copyBase)
+    filterImageBases.set(copy, { href, sourceBase, copyBase })
+}
+
 const responsiveImages = new WeakMap<
   HTMLImageElement,
   {
@@ -1036,7 +1052,14 @@ async function embedImageNode(
     return
   if (!isDataUrl(url)) {
     try {
-      url = new URL(url, readDOMProperty(clonedNode, 'baseURI')).href
+      const base = readDOMProperty(clonedNode, 'baseURI')
+      const saved = isSVGImage ? filterImageBases.get(clonedNode) : undefined
+      url = new URL(
+        url,
+        saved?.href === url && saved.copyBase === base
+          ? saved.sourceBase
+          : base,
+      ).href
     } catch {
       // Let the resource loader and image error handler recover invalid URLs.
     }

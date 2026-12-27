@@ -3820,6 +3820,117 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 
+  test(`built ${format} uses the iframe's relative feImage in the first PNG`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const images = await page.evaluate(() =>
+      ['lime', 'blue'].map((color) => {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 20
+        const context = canvas.getContext('2d')!
+        context.fillStyle = color
+        context.fillRect(0, 0, 20, 20)
+        return canvas.toDataURL().split(',')[1]
+      }),
+    )
+    const child = '/test/browser/filter-frame/'
+    await page.route('**/filter-input.png', (route) =>
+      route.fulfill({
+        contentType: 'image/png',
+        body: Buffer.from(
+          images[
+            new URL(route.request().url()).pathname.startsWith(child) ? 0 : 1
+          ],
+          'base64',
+        ),
+      }),
+    )
+    await page.route('**/filter-frame/index.html', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body:
+          '<!doctype html><style>body{margin:0}</style>' +
+          '<svg width="20" height="20" style="display:block">' +
+          '<defs><filter id="tile" x="0" y="0" width="100%" height="100%">' +
+          '<feImage xlink:href="filter-input.png" width="20" height="20"/></filter></defs>' +
+          '<rect width="20" height="20" fill="red" filter="url(#tile)"/></svg>',
+      }),
+    )
+    const root = page.locator('#capture')
+    await root.evaluate(async (host, path) => {
+      host.style.cssText = 'width:20px;height:20px'
+      const frame = document.createElement('iframe')
+      frame.style.cssText = 'border:0;display:block;width:20px;height:20px'
+      const loaded = new Promise<void>((resolve) => {
+        frame.onload = () => resolve()
+      })
+      frame.src = path + 'index.html'
+      host.append(frame)
+      await loaded
+    }, child)
+    const native = (await root.screenshot({ scale: 'css' })).toString('base64')
+    const result = await page.evaluate(
+      async ({ build, native }) => {
+        const esmURL = '/es/index.js'
+        const browser = window as typeof window & {
+          htmlToImage: typeof import('../../src')
+        }
+        const api: typeof import('../../src') =
+          build === 'ESM'
+            ? await import(/* @vite-ignore */ esmURL)
+            : browser.htmlToImage
+        const requests: string[] = []
+        const png = await api.toPng(
+          document.querySelector<HTMLElement>('#capture')!,
+          {
+            skipFonts: true,
+            pixelRatio: 1,
+            resources: {
+              resolve({ url }) {
+                requests.push(new URL(url).pathname)
+                return undefined
+              },
+            },
+          },
+        )
+        const pixels = async (url: string) => {
+          const image = new Image()
+          image.src = url
+          await image.decode()
+          const context = document.createElement('canvas').getContext('2d')!
+          context.drawImage(image, 0, 0)
+          return {
+            size: [image.naturalWidth, image.naturalHeight],
+            data: context.getImageData(0, 0, 20, 20).data,
+          }
+        }
+        const expected = await pixels('data:image/png;base64,' + native)
+        const actual = await pixels(png)
+        return {
+          requests,
+          sizes: [expected.size, actual.size],
+          center: Array.from(expected.data.slice(840, 844)),
+          mismatch: actual.data.findIndex(
+            (value, i) => value !== expected.data[i],
+          ),
+        }
+      },
+      { build: format, native },
+    )
+    expect(result).toEqual({
+      requests: [child + 'filter-input.png'],
+      sizes: [
+        [20, 20],
+        [20, 20],
+      ],
+      center: [0, 255, 0, 255],
+      mismatch: -1,
+    })
+  })
+
   test(`built ${format} preserves local feImage pixels without fetching the document`, async ({
     page,
   }) => {
