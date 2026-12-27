@@ -64,6 +64,49 @@ const init = () => ({
   cache: 'no-store',
 })
 
+export async function checkMimeHints(api, plugin) {
+  const node = document.createElement('div')
+  node.style.cssText = 'display:flex;width:32px;height:8px;background:red'
+  document.body.append(node)
+  const hints = {}
+  const resolve = ({ url, contentType }) => {
+    hints[url] = contentType
+    const color = contentType?.startsWith('image/') ? 'blue' : 'lime'
+    return new Blob(
+      [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${color}"/></svg>`,
+      ],
+      { type: 'image/svg+xml' },
+    )
+  }
+  try {
+    const image = await api.toImageData(node, {
+      pixelRatio: 1,
+      skipFonts: true,
+      onClone({ root }) {
+        root.innerHTML = ['constructor', '__proto__', 'unknown', 'PNG']
+          .map(
+            (suffix) =>
+              `<img style="display:block;width:8px;height:8px" src="asset:pixel.${suffix}">`,
+          )
+          .join('')
+      },
+      ...(plugin
+        ? { plugins: [{ name: 'colors', resolveResource: resolve }] }
+        : { resources: { resolve } }),
+    })
+    assert(
+      ['constructor', '__proto__', 'unknown'].every(
+        (key) => hints['asset:pixel.' + key] === '',
+      ) && hints['asset:pixel.PNG'] === 'image/png',
+      'Expected string MIME hints for known and unknown extensions',
+    )
+    return [4, 12, 20, 28].map((x) => pixel(image, x, 4))
+  } finally {
+    node.remove()
+  }
+}
+
 export async function checkResourceCache(api) {
   const session = await fixture()
   const root = scene(session.image, true)

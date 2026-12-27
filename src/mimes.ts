@@ -21,5 +21,7 @@ function getExtension(url: string): string {
 
 export function getMimeType(url: string): string {
   const extension = getExtension(url).toLowerCase()
-  return mimes[extension] || ''
+  return Object.prototype.hasOwnProperty.call(mimes, extension)
+    ? mimes[extension]
+    : ''
 }
