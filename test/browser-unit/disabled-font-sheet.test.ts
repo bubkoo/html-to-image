@@ -107,20 +107,38 @@ test.each(['same', 'unrelated'])(
       family,
       'url("/test/browser/fixtures/font-metrics.ttf")',
     )
+    const control = node.cloneNode(true) as HTMLSpanElement
     try {
       document.head.append(style)
       style.disabled = true
-      document.body.append(node)
       fonts.add(manual)
       await manual.load()
+      const loaded = await fonts.load(`24px ${family}`, node.textContent)
+      expect(loaded).toContain(manual)
+
+      // WebKit can report a fractional advance for the fixture. Measure
+      // both font choices at the same position before comparing DOMRects.
+      document.body.append(control)
+      control.style.fontFamily = `${family}, monospace`
+      const registered = control.getBoundingClientRect().width
+      control.style.fontFamily = 'monospace'
+      const fallback = control.getBoundingClientRect().width
+      control.replaceWith(node)
+      expect(registered).toBeGreaterThan(fallback)
       const width = node.getBoundingClientRect().width
-      if (mode === 'same') expect(width).toBe(216)
-      else expect(width).toBeLessThan(216)
+      if (mode === 'same') {
+        expect(node.offsetWidth).toBe(216)
+        expect(width).toBe(registered)
+      } else {
+        expect(width).toBeLessThan(216)
+        expect(width).toBe(fallback)
+      }
       const css = await api.getFontEmbedCSS(node)
       if (mode === 'same') expect(css).toContain('data:')
       else expect(css).toBe('')
     } finally {
       fonts.delete(manual)
+      control.remove()
       style.remove()
       node.remove()
     }
