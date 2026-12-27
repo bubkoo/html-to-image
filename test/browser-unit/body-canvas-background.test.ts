@@ -197,3 +197,83 @@ test.each([
     expect(svg.outerHTML).toBe(before)
   },
 )
+
+test.each([
+  ['pixelated', '', 'pixelated'],
+  ['pixelated', 'pixelated !important', 'pixelated'],
+  ['crisp-edges', '', 'crisp-edges'],
+  ['auto', 'pixelated', ''],
+  ['pixelated', 'auto !important', ''],
+  ['auto', '', ''],
+])(
+  'propagated image sampling with HTML %s and body "%s"',
+  async (rootRule, bodyRule, expected) => {
+    const image = document.createElement('canvas')
+    image.width = 2
+    image.height = 1
+    const paint = image.getContext('2d')!
+    paint.fillStyle = 'red'
+    paint.fillRect(0, 0, 1, 1)
+    paint.fillStyle = 'blue'
+    paint.fillRect(1, 0, 1, 1)
+    const frame = document.createElement('iframe')
+    frame.style.cssText = 'border:0;width:32px;height:8px'
+    frame.srcdoc = `<!doctype html><html style="overflow:hidden;image-rendering:${rootRule}">
+      <body style="margin:0;height:200vh;opacity:.5;background:url(${image.toDataURL()}) center/cover;image-rendering:${bodyRule}"></body></html>`
+    const loaded = new Promise<void>((resolve) => {
+      frame.onload = () => resolve()
+    })
+    document.body.append(frame)
+    try {
+      await loaded
+      const doc = frame.contentDocument!
+      const before = doc.documentElement.outerHTML
+      if (expected) {
+        const canvas = await toCanvas(doc.body, { pixelRatio: 1 })
+        expect([canvas.width, canvas.height]).toEqual([32, 16])
+        const { data } = canvas.getContext('2d')!.getImageData(0, 0, 32, 16)
+        for (let i = 0; i < data.length; i += 4) {
+          const red = (i / 4) % 32 < 16
+          expect(Array.from(data.slice(i, i + 4))).toEqual(
+            red ? [255, 0, 0, 255] : [0, 0, 255, 255],
+          )
+        }
+      }
+      const url = await toSvg(doc.body)
+      const svg = new DOMParser().parseFromString(
+        decodeURIComponent(url.slice(url.indexOf(',') + 1)),
+        'image/svg+xml',
+      )
+      const layers = svg.querySelectorAll('foreignObject')
+      expect(layers).toHaveLength(2)
+      const plate = layers[0].firstElementChild as HTMLElement
+      expect(plate.style.imageRendering).toBe(expected)
+      expect(doc.documentElement.outerHTML).toBe(before)
+    } finally {
+      frame.remove()
+    }
+  },
+)
+
+test('does not reapply an earlier sampling mode to a changed clone', () => {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  const foreground = document.createElementNS(ns, 'foreignObject')
+  const body = document.createElement('body')
+  body.style.cssText = 'image-rendering:auto;background-image:url(data:,image)'
+  foreground.append(body)
+  svg.append(foreground)
+  paintBodyCanvasBackground(svg, body, {
+    solid: false,
+    width: 40,
+    height: 40,
+    left: 0,
+    top: 0,
+    padding: '0px',
+    imageRendering: 'pixelated',
+  })
+  expect(svg.childElementCount).toBe(2)
+  const plate = svg.firstElementChild!.firstElementChild as HTMLElement
+  expect(plate.style.imageRendering).toBe('')
+  expect(body.style.imageRendering).toBe('auto')
+})

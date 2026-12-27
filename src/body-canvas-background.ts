@@ -10,6 +10,7 @@ interface CanvasBackground {
   width: number
   height: number
   padding: string
+  imageRendering?: string
 }
 
 export function prepareBodyCanvasBackground(
@@ -97,8 +98,18 @@ export function prepareBodyCanvasBackground(
   ]
     .map((side) => `${side}px`)
     .join(' ')
+  // Engines can consult either HTML or body for propagated image sampling.
+  // Keep the existing default when their computed values disagree.
+  const sampling = rootValue('image-rendering')
+  const imageRendering =
+    !solid &&
+    (sampling === 'pixelated' || sampling === 'crisp-edges') &&
+    sampling === bodyValue('image-rendering')
+      ? sampling
+      : undefined
   return {
     solid,
+    imageRendering,
     left: Math.min(0, x),
     top: Math.min(0, y),
     width: rootWidth,
@@ -145,6 +156,10 @@ export function paintBodyCanvasBackground(
     'background-blend-mode',
   ]
   properties.forEach((name) => set(name, value(name)))
+  const { imageRendering } = background
+  if (imageRendering && value('image-rendering') === imageRendering) {
+    set('image-rendering', imageRendering)
+  }
   const setForeground = readDOMMethod(bodyStyle, 'setProperty')
   setForeground('background-image', 'none')
   setForeground('background-color', 'transparent')
