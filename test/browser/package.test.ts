@@ -2547,6 +2547,29 @@ test('built UMD preserves fractional font size and text line metrics', async ({
       test(`built ${format} preserves intrinsic IMG size and selection`, ({
         page,
       }) => checkIntrinsicSelection(page, dpr))
+      if (format === 'UMD' && dpr === 2) {
+        test('built UMD reads PNG dimensions in a windows-1252 document', async ({
+          page,
+        }) => {
+          // Classic scripts without a charset inherit the document encoding.
+          await page.route('**/test/browser/umd.html', (route) =>
+            route.fulfill({
+              contentType: 'text/html',
+              body: '<!doctype html><meta charset="windows-1252"><body>',
+            }),
+          )
+          await page.route('**/dist/html-to-image.js', (route) =>
+            route.fulfill({
+              contentType: 'text/javascript',
+              path: 'dist/html-to-image.js',
+            }),
+          )
+          await checkIntrinsicSelection(page, dpr)
+          expect(await page.evaluate(() => document.characterSet)).toBe(
+            'windows-1252',
+          )
+        })
+      }
     })
   })
 })
