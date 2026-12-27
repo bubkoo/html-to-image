@@ -1,6 +1,7 @@
 import {
   copyDOMCollection,
   hasDOMProperty,
+  queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMMethod,
@@ -12,7 +13,7 @@ import { getResourceLoader } from './dataurl.js'
 import { ResourceResolverError } from './resource-loader.js'
 import { getTask } from './task.js'
 import { getMimeType } from './mimes.js'
-import { isInstanceOfElement, uuid } from './util.js'
+import { uuid } from './util.js'
 import { getSVGStyleFontCSS } from './embed-webfonts.js'
 import {
   prepareSVGFileStyle,
@@ -301,27 +302,6 @@ class SVGReferenceState {
   }
 }
 
-function queryCaptureRoot(root: Element, selector: string): Element | null {
-  const query = readDOMProperty(root, 'querySelector')
-  if (
-    typeof query === 'object' &&
-    query !== null &&
-    isInstanceOfElement(root, HTMLFormElement)
-  ) {
-    // Only bypass a named control or RadioNodeList, not a clone override.
-    // Another control may shadow the form's elements property as well.
-    const fields = Reflect.get(HTMLFormElement.prototype, 'elements', root)
-    if (
-      HTMLFormControlsCollection.prototype.namedItem.call(
-        fields,
-        'querySelector',
-      ) === query
-    )
-      return Element.prototype.querySelector.call(root, selector)
-  }
-  return Reflect.apply(query, root, [selector])
-}
-
 export async function embedSVGReferences(
   source: Element,
   root: Element,
@@ -331,7 +311,7 @@ export async function embedSVGReferences(
   if (
     readDOMProperty(root, 'namespaceURI') !== svgNamespace &&
     !readDOMMethod(root, 'matches')('[style*="url("]') &&
-    !queryCaptureRoot(root, 'svg,[style*="url("]')
+    !queryCaptureRoot(root, 'querySelector', 'svg,[style*="url("]')
   )
     return
   const state = new SVGReferenceState({ source, root, options, cloneLocal })
@@ -613,7 +593,7 @@ async function runSVGReferences(state: SVGReferenceState) {
   state.sourceScope = localScope(state.source)
   ;[
     state.root,
-    ...copyDOMCollection(readDOMMethod(state.root, 'querySelectorAll')('*')),
+    ...copyDOMCollection(queryCaptureRoot(state.root, 'querySelectorAll', '*')),
   ].forEach((node) => {
     state.check()
     state.primary.add(node)
@@ -1299,7 +1279,11 @@ async function runSVGReferences(state: SVGReferenceState) {
         state.ids.has(id) &&
         getSVGReference(original) === value
       ) {
-        const collision = queryCaptureRoot(state.root, '#' + CSS.escape(id))
+        const collision = queryCaptureRoot(
+          state.root,
+          'querySelector',
+          '#' + CSS.escape(id),
+        )
         const origin = collision && state.origins.get(collision)
         if (origin && origin.scope !== scope) return '#' + privateId()
       }

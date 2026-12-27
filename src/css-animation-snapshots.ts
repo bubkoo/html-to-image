@@ -1,6 +1,7 @@
 import {
   copyDOMCollection,
   hasDOMProperty,
+  queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
   writeDOMProperty,
@@ -753,7 +754,7 @@ export class CSSAnimationSnapshots {
     const mirrored: string[] = [],
       seen = new Set<Element>()
     const finalSheets = copyDOMCollection(
-      readDOMMethod(root, 'querySelectorAll')('style,link'),
+      queryCaptureRoot(root, 'querySelectorAll', 'style,link'),
     )
     finalSheets.forEach((copy) => {
       if (

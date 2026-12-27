@@ -1,3 +1,5 @@
+import { elementProperty } from './style-parent.js'
+
 // A self-hosted Reflect.get can itself cache a foreign DOM getter. Forward
 // through a transparent proxy so that its property cache sees only the proxy.
 // An explicit receiver preserves native accessors and existing proxy traps.
@@ -31,6 +33,27 @@ export function queryElements(
   selector: string,
 ): NodeListOf<Element> {
   return Reflect.apply(Element.prototype.querySelectorAll, root, [selector])
+}
+
+// Keep clone overrides, including errors, unless the method is the form's
+// own named control or RadioNodeList. Another field can also hide elements.
+export function queryCaptureRoot<
+  K extends 'querySelector' | 'querySelectorAll',
+>(root: Element, key: K, selector: string): ReturnType<Element[K]> {
+  let query = readDOMProperty(root, key)
+  if (
+    typeof query === 'object' &&
+    query !== null &&
+    elementProperty(root, 'localName') === 'form' &&
+    elementProperty(root, 'namespaceURI') === 'http://www.w3.org/1999/xhtml'
+  ) {
+    const fields = Reflect.get(HTMLFormElement.prototype, 'elements', root)
+    if (
+      HTMLFormControlsCollection.prototype.namedItem.call(fields, key) === query
+    )
+      query = Element.prototype[key]
+  }
+  return Reflect.apply(query, root, [selector])
 }
 
 // Resolve the method before evaluating arguments, then retain its receiver.
