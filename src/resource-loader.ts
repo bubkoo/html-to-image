@@ -124,8 +124,13 @@ export function fontGetIdentity(
   return undefined
 }
 
+interface PendingRequest {
+  bytes: Promise<Blob>
+  customURL?: string
+}
+
 export class ResourceLoader {
-  private pending = new Map<string, Promise<Blob>>()
+  private pending = new Map<string, PendingRequest>()
   private responses = new Map<
     string,
     { url: string; custom: boolean; imageFragment: string }
@@ -170,11 +175,20 @@ export class ResourceLoader {
     return diagnostic
   }
 
-  private key(url: string, kind: ResourceKind, contentType?: string) {
+  private key(
+    url: string,
+    kind: ResourceKind,
+    contentType?: string,
+    inlinePoster = false,
+  ) {
     const identity =
       fontGetIdentity(url, kind, this.options) ??
       queryIdentity(url, this.options)
-    return JSON.stringify([identity, kind, contentType])
+    return JSON.stringify([
+      identity,
+      inlinePoster ? 'poster' : kind,
+      contentType,
+    ])
   }
 
   responseURL(url: string, kind: ResourceKind, contentType?: string) {
@@ -192,32 +206,71 @@ export class ResourceLoader {
     )
   }
 
-  load(url: string, kind: ResourceKind, contentType?: string): Promise<Blob> {
-    const key = this.key(url, kind, contentType)
+  load(
+    url: string,
+    usage: ResourceKind | 'poster',
+    contentType?: string,
+  ): Promise<Blob> {
+    const kind = usage === 'poster' ? 'image' : usage
+    // A query becomes part of the data payload. Keep SVG view selection
+    // out of this path because native poster fragments vary across engines.
+    const inline =
+      kind === 'image' && this.options.cacheBust && /^data:[^#]*$/i.test(url)
+    const inlinePoster = inline && usage === 'poster'
+    const key = this.key(url, kind, contentType, inlinePoster)
     const existing = this.pending.get(key)
-    if (existing) return existing
+    if (existing) return existing.bytes
 
-    const request = this.fetch(url, kind, contentType).then(
-      ({ blob, ...response }) => {
-        if (this.pending.get(key) === request) this.responses.set(key, response)
-        return blob
-      },
-    )
-    this.pending.set(key, request)
-    request.catch(() => {
-      if (this.pending.get(key) === request) this.pending.delete(key)
+    // The same data URL may also name an external SVG document. The two
+    // uses share the resolver decision, but need distinct fetch URLs.
+    const peer = inline
+      ? this.pending.get(this.key(url, kind, contentType, !inlinePoster))
+      : undefined
+    const entry: PendingRequest = {
+      bytes: this.fetch(url, kind, contentType, inlinePoster, peer).then(
+        ({ blob, ...response }) => {
+          if (response.custom) entry.customURL = response.url
+          if (this.pending.get(key) === entry) this.responses.set(key, response)
+          return blob
+        },
+      ),
+    }
+    this.pending.set(key, entry)
+    entry.bytes.catch(() => {
+      if (this.pending.get(key) === entry) this.pending.delete(key)
     })
-    return request
+    return entry.bytes
   }
 
-  private async fetch(url: string, kind: ResourceKind, contentType?: string) {
+  private async fetch(
+    url: string,
+    kind: ResourceKind,
+    contentType?: string,
+    inlinePoster = false,
+    peer?: PendingRequest,
+  ) {
     const { signal } = this.context
     if (signal.aborted) throw signal.reason
+    if (peer) {
+      try {
+        const blob = await peer.bytes
+        if (peer.customURL && !signal.aborted)
+          return { blob, url: peer.customURL, custom: true, imageFragment: '' }
+      } catch (error) {
+        // A failed transport says nothing about the other fetch URL.
+        if (error instanceof ResourceResolverError) throw error
+      }
+      if (signal.aborted) throw signal.reason
+    }
     const request = Object.freeze({ url, kind, contentType })
-    const resolvers = [
-      this.options.resources?.resolve,
-      ...(this.options.plugins || []).map((plugin) => plugin.resolveResource),
-    ]
+    const resolvers = peer
+      ? []
+      : [
+          this.options.resources?.resolve,
+          ...(this.options.plugins || []).map(
+            (plugin) => plugin.resolveResource,
+          ),
+        ]
     for (let i = 0; i < resolvers.length; i += 1) {
       const resolve = resolvers[i]
       if (!resolve) continue
@@ -249,7 +302,11 @@ export class ResourceLoader {
     let originalNonce: string[] = []
     let nonce: string | undefined
     // A query string changes an object URL's lookup key in the Blob URL store.
-    if (this.options.cacheBust && requestURL.protocol !== 'blob:') {
+    if (
+      this.options.cacheBust &&
+      requestURL.protocol !== 'blob:' &&
+      !inlinePoster
+    ) {
       nonce = String(Date.now())
       originalNonce = replaceCacheBuster(requestURL, ['_htmlToImage=' + nonce])
     }

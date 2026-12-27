@@ -76,7 +76,9 @@ captures cannot share a stale response or a mutable option cache. Full URLs,
 including query strings, distinguish resources by default. Set
 `includeQueryParams: false` for the legacy identity rule. `cacheBust: true`
 appends a new query value to the actual fetch URL. Blob object URLs keep
-their original lookup keys. No process-wide cache is
+their original lookup keys. Video posters with fragment-free data URLs keep
+their original bytes. When cache busting is enabled, they use a separate
+request key from SVG documents with the same data URL. No process-wide cache is
 retained. Browser HTTP caching is separate: `fetchRequestInit.cache` controls
 the normal fetch, and a resolver owns the options of its own requests.
 Disposal clears library references and cancels work, without forcing browser

@@ -53,7 +53,7 @@ export async function loadResourceDataURL(
   const kind = usage === 'poster' ? 'image' : usage
   const loader = getResourceLoader(options)
   try {
-    const blob = await loader.load(resourceUrl, kind, requestType)
+    const blob = await loader.load(resourceUrl, usage, requestType)
     // Response MIME types are authoritative; extension guesses are a fallback.
     const dataURL = await blobToDataURL(
       blob.type || !contentType ? blob : blob.slice(0, blob.size, contentType),

@@ -610,7 +610,8 @@ const blob = await htmlToImage.toBlob(node, { type: 'image/jpeg', jpegDpi: 300 }
 
 Set to `true` to append the current time to the request URL to bypass the cache.
 Blob object URLs keep their original address because adding a query would
-invalidate the browser's lookup key.
+invalidate the browser's lookup key. For data URL video posters without a
+fragment, adding a query would change the image bytes, so the URL stays intact.
 
 Defaults to `false`
 
