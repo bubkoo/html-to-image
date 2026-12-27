@@ -5,6 +5,8 @@ import { autoScaleDownPng } from './auto-scale-down-png.mjs'
 export const responsiveImageModes = [
   'density',
   'srcset-only',
+  'srcset-root-handler',
+  'srcset-root-recovery',
   'sizes',
   'sizes-auto',
   'sizes-auto-contain',
@@ -594,7 +596,74 @@ export async function checkAutoNone(
   }
 }
 
+async function checkSrcsetRoot({ createRenderer }, broken) {
+  const image = new Image()
+  image.style.cssText = 'display:block;width:16px;height:16px'
+  const blob = await (await fetch(makeColor('blue', 16))).blob()
+  const url = URL.createObjectURL(blob)
+  image.srcset = url + ' 1x'
+  const requests = []
+  let errors = 0
+  const renderer = createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    resources: {
+      resolve({ url, kind }) {
+        requests.push([url, kind])
+        if (broken) return new Blob(['broken'], { type: 'image/png' })
+        return undefined
+      },
+    },
+    async onImageErrorHandler() {
+      errors += 1
+      if (this === image || this.isConnected)
+        throw new Error('Expected recovery on the detached image')
+      await Promise.resolve()
+      this.src = makeColor('lime', 16)
+    },
+  })
+  let capture
+  try {
+    document.body.append(image)
+    await image.decode()
+    const before = image.outerHTML
+    capture = await renderer.capture(image)
+    const svg = await capture.toSvg()
+    if (image.currentSrc !== url || image.outerHTML !== before)
+      throw new Error('Capture changed the responsive source')
+    image.remove()
+    URL.revokeObjectURL(url)
+    const { data, width, height } = await capture.toImageData()
+    const expected = broken ? pixels.lime : pixels.blue
+    if (
+      width !== 16 ||
+      height !== 16 ||
+      !data.every((value, i) => value === expected[i % 4])
+    )
+      throw new Error(`Unexpected srcset root pixels: ${data.slice(0, 4)}`)
+    if (
+      requests.length !== 1 ||
+      requests[0][0] !== url ||
+      requests[0][1] !== 'image' ||
+      errors !== Number(broken) ||
+      decodeURIComponent(svg).includes(url)
+    )
+      throw new Error(
+        'Expected one embedded candidate and recovery only on failure',
+      )
+    return true
+  } finally {
+    image.remove()
+    URL.revokeObjectURL(url)
+    capture?.dispose()
+    renderer.dispose()
+  }
+}
+
 export async function checkResponsiveImage({ createRenderer }, mode) {
+  if (mode === 'srcset-root-handler' || mode === 'srcset-root-recovery')
+    return checkSrcsetRoot({ createRenderer }, mode === 'srcset-root-recovery')
+
   const preserveDensity =
     mode.startsWith('density-') || mode.startsWith('clone-')
   const autoSizes = mode.startsWith('sizes-auto')
