@@ -1,0 +1,73 @@
+@font-face {
+  font-family: 'Fixture Report Font';
+  src: url('./font-metrics.ttf') format('truetype');
+}
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+}
+#report {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: rgb(245, 245, 245);
+}
+#tile {
+  width: 50%;
+  height: 50%;
+  container-type: inline-size;
+  background: rgb(40, 90, 140);
+}
+#container-color {
+  width: 100%;
+  height: 50%;
+  background: rgb(150, 40, 50);
+}
+@container (min-width: 240px) {
+  #container-color {
+    background: rgb(20, 150, 60);
+  }
+}
+#media-color {
+  position: absolute;
+  left: 75vw;
+  top: 0;
+  width: 25vw;
+  height: 25vh;
+  background: rgb(160, 80, 20);
+}
+@media (min-width: 500px) {
+  #media-color {
+    background: rgb(40, 60, 180);
+  }
+}
+#resolution-color {
+  position: absolute;
+  left: 75vw;
+  top: 25vh;
+  width: 25vw;
+  height: 25vh;
+  background: rgb(100, 60, 130);
+}
+@media (min-resolution: 2dppx) {
+  #resolution-color {
+    background: rgb(30, 140, 150);
+  }
+}
+#asset {
+  position: absolute;
+  left: 25vw;
+  top: 75vh;
+  width: 16px;
+  height: 16px;
+}
+#title {
+  position: absolute;
+  top: 52vh;
+  left: 1vw;
+  margin: 0;
+  font:
+    24px 'Fixture Report Font',
+    monospace;
+}

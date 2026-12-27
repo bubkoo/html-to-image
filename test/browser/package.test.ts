@@ -3,6 +3,95 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { autoScaleDownHTTPCases } from './auto-scale-down-http-cases'
 
+test.describe('responsive report export route', () => {
+  test.use({ deviceScaleFactor: 2 })
+  ;[
+    [320, 240, 800],
+    [640, 360, 320],
+  ].forEach(([width, height, hostWidth]) => {
+    test(`export route lays out at ${width}x${height} independently of the host`, async ({
+      page,
+      context,
+    }) => {
+      const reference = await context.newPage()
+      try {
+        await reference.setViewportSize({ width, height })
+        await reference.goto(
+          '/test/browser/fixtures/responsive-export-route.html',
+        )
+        await reference.evaluate(async () => {
+          const report = await (
+            window as typeof window & {
+              reportReady(): Promise<HTMLElement>
+            }
+          ).reportReady()
+          report.getBoundingClientRect()
+          await document.fonts.ready
+        })
+        const nativePng = (
+          await reference.screenshot({ scale: 'css' })
+        ).toString('base64')
+        await page.setViewportSize({ width: hostWidth, height: 500 })
+        await page.goto('/test/browser/umd.html')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        const result = await page.evaluate(
+          async ({ width, height, nativePng }) => {
+            const browser = window as typeof window & {
+              htmlToImage: typeof import('../../src')
+            }
+            const fixtureURL =
+              '/test/browser/fixtures/responsive-export-viewport.mjs'
+            const helperURL = '/examples/report-export/viewport.js'
+            const fixture = await import(/* @vite-ignore */ fixtureURL)
+            const { exportReportAtViewport } = await import(
+              /* @vite-ignore */ helperURL
+            )
+            return fixture.checkResponsiveExport(
+              browser.htmlToImage,
+              exportReportAtViewport,
+              {
+                width,
+                height,
+                nativePng,
+              },
+            )
+          },
+          { width, height, nativePng },
+        )
+        expect(result.state.viewport).toEqual([width, height])
+        expect(result.state.tile).toEqual([width / 2, height / 2])
+        expect(result.state.dpr).toBe(2)
+        expect(result.state.reportAbsentAtLoad).toBe(true)
+        expect(result.state.fontStatusAtClone).toBe('loaded')
+        expect(result.state.asset).toContain(
+          '/test/browser/fixtures/responsive-export-route.png',
+        )
+        expect(result.result.size).toEqual([width, height])
+        expect(result.native.size).toEqual([width, height])
+        expect(result.result.pixels).toEqual([
+          width >= 480 ? [20, 150, 60, 255] : [150, 40, 50, 255],
+          [40, 90, 140, 255],
+          width >= 500 ? [40, 60, 180, 255] : [160, 80, 20, 255],
+          [30, 140, 150, 255],
+          [192, 31, 111, 255],
+        ])
+        expect(result.result.pixels).toEqual(result.native.pixels)
+        expect(result.aborted).toBe('stop route readiness')
+        expect(result.timedOut).toBe('TimeoutError')
+        expect(result.wrongDocument).toBe(
+          'The report must belong to the active export document',
+        )
+        expect(result.disallowed).toBe(
+          'The export route must be same-origin HTTP(S)',
+        )
+        expect(result.hostUnchanged).toBe(true)
+      } finally {
+        await reference.close()
+      }
+    })
+  })
+})
+
 test('report example previews and downloads all three formats', async ({
   page,
 }) => {
