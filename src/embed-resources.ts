@@ -2,7 +2,7 @@ import type { Options, ResourceKind } from './types.js'
 import { resolveUrl } from './util.js'
 import { getMimeType } from './mimes.js'
 import { isDataUrl, makeDataUrl, resourceToDataURL } from './dataurl.js'
-import { fontGetIdentity } from './resource-loader.js'
+import { fontGetIdentity, usesDefaultGet } from './resource-loader.js'
 import { rewriteSVGStyleURLs } from './svg-style-imports.js'
 
 const URL_WITH_FORMAT_REGEX = /url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g
@@ -83,7 +83,18 @@ export async function embedResources(
 
   const filteredCSSText = filterPreferredFontFormat(cssText, options)
   const urls = parseURLs(filteredCSSText)
-  return urls.reduce(
+  // Each embed rewrites every matching token. Processing it again rereads
+  // successful Blobs and retries failed requests after the URL is gone.
+  // Keep observable retries for hooks, query aliases and URL replacements.
+  const requests =
+    urls.length > 1 &&
+    usesDefaultGet(options) &&
+    !options.onEvent &&
+    options.includeQueryParams !== false &&
+    (!options.imagePlaceholder || isDataUrl(options.imagePlaceholder))
+      ? Array.from(new Set(urls))
+      : urls
+  return requests.reduce(
     (deferred, url) =>
       deferred.then((css) =>
         embed(css, url, baseUrl, options, undefined, kind),

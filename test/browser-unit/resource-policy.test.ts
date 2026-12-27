@@ -1,5 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import * as api from '../../src'
+import { embedResources } from '../../src/embed-resources'
+import { CaptureTask } from '../../src/task'
 import { blobToDataURL, ResourceLoader } from '../../src/resource-loader'
 
 const moduleURL = '/test/browser/fixtures/resource-policy.mjs'
@@ -38,6 +40,119 @@ test('escapes image parameters after selecting the first media type', async () =
   expect(await blobToDataURL(custom)).toBe(
     'data:image/x#a;name=plain;base64,eA==',
   )
+})
+
+test('a repeated missing background retries on the next capture', async () => {
+  const fixture = await import(/* @vite-ignore */ moduleURL)
+  expect(await fixture.checkRepeatedBackground(api)).toEqual({
+    statuses: [404, 404],
+    pixels: ['0,255,0,255', '0,255,0,255'],
+  })
+})
+
+test('a repeated font URL is read once and keeps each source', async () => {
+  const style = document.createElement('style')
+  const node = document.createElement('div')
+  node.style.fontFamily = 'RepeatURL'
+  style.textContent =
+    '@font-face{font-family:RepeatURL;src:url("/repeat.ttf") format("truetype"),url("/repeat.ttf")}'
+  document.head.append(style)
+  try {
+    const fetch = vi.spyOn(window, 'fetch').mockImplementation(
+      async () =>
+        new Response(Uint8Array.of(1, 2, 3), {
+          headers: { 'Content-Type': 'font/ttf' },
+        }),
+    )
+    const read = vi.spyOn(FileReader.prototype, 'readAsDataURL')
+    const css = await api.getFontEmbedCSS(node)
+    expect(css.match(/base64,AQID/g)).toHaveLength(2)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(read).toHaveBeenCalledTimes(1)
+  } finally {
+    style.remove()
+  }
+})
+
+test('a failed CSS URL can be retried by a different declaration', async () => {
+  const fetch = vi
+    .spyOn(window, 'fetch')
+    .mockResolvedValueOnce(new Response(null, { status: 404 }))
+    .mockResolvedValueOnce(new Response(Uint8Array.of(1, 2, 3)))
+  const options = {}
+  const task = new CaptureTask(options)
+  try {
+    const url = 'url("asset:missing.png")'
+    expect(await embedResources(url + ', ' + url, null, options)).toBe(
+      'url(""), url("")',
+    )
+    expect(await embedResources(url, null, options)).toContain('base64,AQID')
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(task.diagnostics).toHaveLength(1)
+  } finally {
+    task.dispose()
+  }
+})
+
+test.each(['resolver', 'plugin', 'observer'])(
+  'keeps repeated CSS failures observable to a %s',
+  async (kind) => {
+    vi.spyOn(window, 'fetch').mockImplementation(
+      async () => new Response(null, { status: 404 }),
+    )
+    let calls = 0
+    const error = new Error('second attempt')
+    const visit = () => {
+      calls += 1
+      if (calls === 2) throw error
+      return undefined
+    }
+    const options =
+      kind === 'resolver'
+        ? { resources: { resolve: visit } }
+        : kind === 'plugin'
+          ? { plugins: [{ name: 'visit', resolveResource: visit }] }
+          : { onEvent: visit }
+    const task = new CaptureTask(options)
+    try {
+      const result = embedResources('url(a.png), url(a.png)', null, options)
+      if (kind === 'observer') await expect(result).rejects.toBe(error)
+      else await expect(result).rejects.toMatchObject({ cause: error })
+      expect(calls).toBe(2)
+    } finally {
+      task.dispose()
+    }
+  },
+)
+
+test('preserves legacy query aliases, URL placeholders and POST retries', async () => {
+  const fetch = vi.spyOn(window, 'fetch')
+  const url = 'url("asset:a.png?x")'
+  const css = url + ', ' + url
+  const check = async (options: api.Options, value = css) => {
+    fetch
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(new Response(Uint8Array.of(1, 2, 3)))
+    const task = new CaptureTask(options)
+    try {
+      const result = await embedResources(value, null, options)
+      expect(fetch).toHaveBeenCalledTimes(2)
+      expect(fetch.mock.calls[1][0]).toBe('asset:a.png?x')
+      return result
+    } finally {
+      fetch.mockClear()
+      task.dispose()
+    }
+  }
+  expect(await check({ fetchRequestInit: { method: 'POST' } })).toBe(
+    'url(""), url("")',
+  )
+  expect(await check({ imagePlaceholder: 'asset:a.png?x' })).toContain(
+    'base64,AQID',
+  )
+  expect(
+    await check({ includeQueryParams: false }, css + ', url("asset:a.png?y")'),
+  ).toContain('base64,AQID')
 })
 
 test('HTTP resources deduplicate without clone preloads and expire with captures', async () => {

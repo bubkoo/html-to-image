@@ -148,6 +148,45 @@ export async function checkImageParameters(api, plugin) {
   }
 }
 
+export async function checkRepeatedBackground(api) {
+  const session = await fixture()
+  const node = document.createElement('div')
+  node.style.cssText = 'width:16px;height:16px;background:red'
+  document.body.append(node)
+  try {
+    const url = new URL(
+      session.base + 'auto-scale-down.png?capture=missing',
+      location.href,
+    ).href
+    const tile = document.createElement('canvas')
+    tile.width = tile.height = 8
+    const context = tile.getContext('2d')
+    context.fillStyle = 'lime'
+    context.fillRect(0, 0, 8, 8)
+    const options = {
+      pixelRatio: 1,
+      skipFonts: true,
+      fetchRequestInit: init(),
+      imagePlaceholder: tile.toDataURL(),
+      onClone({ root }) {
+        root.style.backgroundImage = Array(3).fill(`url("${url}")`).join(', ')
+      },
+    }
+    const first = await api.toImageData(node, options)
+    const second = await api.toImageData(node, options)
+    const requests = (await session.stats()).filter(
+      (entry) => entry.marker === 'capture',
+    )
+    return {
+      statuses: requests.map((entry) => entry.status),
+      pixels: [pixel(first, 4, 4), pixel(second, 4, 4)],
+    }
+  } finally {
+    node.remove()
+    await session.cleanup()
+  }
+}
+
 export async function checkResourceCache(api) {
   const session = await fixture()
   const root = scene(session.image, true)
