@@ -78,7 +78,6 @@ export function restoreNativeProgressAppearance(
     !/\b(?:Chrome|HeadlessChrome|Chromium)\//.test(
       readDOMProperty(navigator, 'userAgent'),
     ) ||
-    nodeRoot(source) !== document ||
     elementProperty(source, 'assignedSlot') ||
     readDOMProperty(source, 'position') < 0 ||
     readDOMMethod(style, 'getPropertyValue')('appearance') !== 'auto' ||
@@ -87,7 +86,21 @@ export function restoreNativeProgressAppearance(
   )
     return
 
-  let selectors = cache.get(document)
+  // Document selectors cannot reach an unexposed shadow child. A part or
+  // shadow stylesheet can still opt the control out of native paint.
+  const root = nodeRoot(source)
+  if (
+    root !== document &&
+    (!(root instanceof ShadowRoot) ||
+      readDOMProperty(root, 'mode') !== 'open' ||
+      readDOMProperty(source, 'parentNode') !== root ||
+      readDOMMethod(source, 'hasAttribute')('part') ||
+      readDOMProperty(root, 'styleSheets').length ||
+      readDOMProperty(root, 'adoptedStyleSheets')?.length)
+  )
+    return
+
+  let selectors = root === document ? cache.get(document) : []
   if (selectors === undefined) {
     try {
       selectors = authorPaintSelectors(document)
