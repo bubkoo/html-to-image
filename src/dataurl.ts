@@ -35,6 +35,12 @@ export function getResourceLoader(options: Options) {
 }
 
 export async function resourceToDataURL(
+  ...args: Parameters<typeof loadResourceDataURL>
+) {
+  return (await loadResourceDataURL(...args)).dataURL
+}
+
+export async function loadResourceDataURL(
   resourceUrl: string,
   contentType: string | undefined,
   options: Options,
@@ -46,9 +52,10 @@ export async function resourceToDataURL(
   try {
     const blob = await loader.load(resourceUrl, kind, requestType)
     // Response MIME types are authoritative; extension guesses are a fallback.
-    return await blobToDataURL(
+    const dataURL = await blobToDataURL(
       blob.type || !contentType ? blob : blob.slice(0, blob.size, contentType),
     )
+    return { dataURL, usedPlaceholder: false }
   } catch (error) {
     const signal = getTask(options)?.context.signal || options.signal
     if (signal?.aborted) throw signal.reason
@@ -65,6 +72,6 @@ export async function resourceToDataURL(
         diagnostic,
         cause: error,
       })
-    return placeholder
+    return { dataURL: placeholder, usedPlaceholder: !!placeholder }
   }
 }

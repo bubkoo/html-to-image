@@ -12,7 +12,7 @@ import { Options } from './types.js'
 import { embedResources } from './embed-resources.js'
 import { toArray, isInstanceOfElement, createImage } from './util.js'
 import { getTask } from './task.js'
-import { getResourceLoader, isDataUrl, resourceToDataURL } from './dataurl.js'
+import { getResourceLoader, isDataUrl, loadResourceDataURL } from './dataurl.js'
 import { blobToDataURL, ResourceResolverError } from './resource-loader.js'
 import { getMimeType } from './mimes.js'
 import { getSVGReference, svgNamespace } from './svg-references.js'
@@ -111,6 +111,7 @@ interface StyleContext {
 interface EmbedContext extends StyleContext {
   root: HTMLElement
   recoveryImage?: Element
+  recoverySrcsets?: WeakMap<Element, string | null>
   hasStylesheets?: boolean
 }
 
@@ -857,6 +858,45 @@ async function loadScaleDownPng(url: string, height: string, options: Options) {
   }
 }
 
+// Sibling recovery can run before a slow background even reaches its child
+// images. Record clone inputs once, immediately before the first handler.
+function recoverySrcsets(root: HTMLElement) {
+  const inputs = new WeakMap<Element, string | null>()
+  copyDOMCollection(queryElements(root, 'img')).forEach((image) => {
+    inputs.set(image, readDOMMethod(image, 'getAttribute')('srcset'))
+  })
+  return inputs
+}
+
+function inlineRecovery(image: HTMLImageElement, context: EmbedContext) {
+  const before = context.recoverySrcsets?.get(image)
+  if (before === undefined) return
+  const value = readDOMProperty(image, 'srcset')
+  if (!value || value === before || value.includes('\f')) return
+
+  // Only one self-contained candidate can replace the fallback without a
+  // new request or a choice based on the viewport or display density.
+  const candidate = singleDensityCandidate.exec(responsiveSrcset(image))
+  if (
+    !candidate ||
+    !/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[a-z\d+/]+={0,2}$/i.test(
+      candidate[1],
+    ) ||
+    (candidate[2] && !/^1(?:\.0+)?$/.test(candidate[2])) ||
+    pictureSources(image)?.length !== 0
+  )
+    return
+
+  return {
+    url: candidate[1],
+    discard() {
+      // Another callback may have edited the clone during decoding.
+      if (readDOMProperty(image, 'srcset') === value)
+        writeDOMProperty(image, 'srcset', '')
+    },
+  }
+}
+
 async function embedImageNode(
   clonedNode: HTMLElement | SVGImageElement,
   options: Options,
@@ -903,25 +943,23 @@ async function embedImageNode(
     }
   }
   const missing = options.onImageErrorHandler ? 'image-error-handler' : 'reject'
-  const dataURL =
-    verifiedPng ??
-    (isDataUrl(url)
-      ? url
-      : await resourceToDataURL(
-          url,
-          getMimeType(url),
-          options,
-          'image',
-          missing,
-        ))
+  const resource =
+    verifiedPng || isDataUrl(url)
+      ? undefined
+      : await loadResourceDataURL(url, getMimeType(url), options, 'image', missing)
+  const dataURL = verifiedPng ?? resource?.dataURL ?? url
   const activeImage =
     image &&
     readDocumentProperty(readDOMProperty(image, 'ownerDocument'), 'defaultView')
       ? image
       : undefined
+  const recovery =
+    image && !selection && !activeImage && !resource?.usedPlaceholder
+      ? inlineRecovery(image, context)
+      : undefined
   if (image) {
     writeDOMProperty(image, 'loading', 'eager')
-    writeDOMProperty(image, 'srcset', '')
+    if (!recovery) writeDOMProperty(image, 'srcset', '')
     // The exported SVG has a different viewport. Keep its picture sources
     // from selecting a different resource when the original choice is frozen.
     selection?.sources.forEach((source) => {
@@ -938,6 +976,7 @@ async function embedImageNode(
       await createImage(dataURL, options, activeImage)
   } catch (error) {
     getTask(options)?.check()
+    recovery?.discard()
     if (image) writeDOMProperty(image, 'src', '')
     // An empty URL from a failed fetch has already been reported.
     const diagnostic = dataURL
@@ -946,11 +985,21 @@ async function embedImageNode(
         })
       : undefined
     if (options.onImageErrorHandler) {
+      context.recoverySrcsets ??= recoverySrcsets(context.root)
       await options.onImageErrorHandler.call(clonedNode, new Event('error'))
       return
     }
     if (diagnostic && error instanceof Error) Object.assign(error, { diagnostic })
     throw error
+  }
+  if (recovery) {
+    // A broken sibling replacement must not hide a usable fallback.
+    try {
+      await createImage(recovery.url, options)
+    } catch {
+      getTask(options)?.check()
+      recovery.discard()
+    }
   }
   if (image && selection?.density) {
     const { source, descriptor } = selection.density
