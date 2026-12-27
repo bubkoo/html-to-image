@@ -1,6 +1,7 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { commands, server } from 'vitest/browser'
-import { toImageData } from '../../src'
+import { toImageData, toSvg } from '../../src'
+import { restoreNativeProgressAppearance } from '../../src/progress-appearance'
 
 async function readPixels(url: string) {
   const image = new Image()
@@ -98,3 +99,113 @@ test.runIf(server.browser === 'chromium').each([
     }
   },
 )
+
+function shadowProgress(mode: ShadowRootMode = 'open') {
+  const host = document.createElement('div')
+  host.id = 'shadow-progress'
+  host.style.cssText = 'width:160px;height:18px;background:white'
+  const shadow = host.attachShadow({ mode })
+  const progress = document.createElement('progress')
+  progress.value = 32
+  progress.max = 100
+  progress.style.cssText = 'display:block;width:160px;height:18px'
+  shadow.append(progress)
+  document.body.append(host)
+  return { host, shadow, progress }
+}
+
+test.runIf(
+  server.browser === 'chromium' && navigator.platform.startsWith('Mac'),
+)(
+  'a native progress in a bare shadow root matches its visible pixels',
+  async () => {
+    const { host } = shadowProgress()
+    try {
+      const screenshot =
+        await commands.screenshotScrollSource('#shadow-progress')
+      const native = await readPixels(`data:image/png;base64,${screenshot}`)
+      const exported = await toImageData(host, {
+        pixelRatio: 1,
+        skipFonts: true,
+      })
+      expect([exported.width, exported.height]).toEqual([160, 18])
+      expect(differentChannels(exported, native)).toBe(0)
+    } finally {
+      host.remove()
+    }
+  },
+)
+
+test
+  .runIf(server.browser === 'chromium')
+  .each([
+    'bare',
+    'light',
+    'document',
+    'part',
+    'style',
+    'adopted',
+    'inline',
+    'wrapper',
+    'closed',
+    'fragment',
+  ])('protects shadow progress paint in the %s case', async (name) => {
+  // Check the macOS selection policy separately from native rasterization.
+  const platform = vi
+    .spyOn(navigator, 'platform', 'get')
+    .mockReturnValue('MacIntel')
+  const { host, shadow, progress } = shadowProgress(
+    name === 'closed' ? 'closed' : 'open',
+  )
+  const style = document.createElement('style')
+  try {
+    if (name === 'light') {
+      host.before(progress)
+    } else if (name === 'document' || name === 'part') {
+      style.textContent =
+        name === 'part'
+          ? '#shadow-progress::part(bar){background:none}'
+          : 'progress{border:0}'
+      if (name === 'part') progress.setAttribute('part', 'bar')
+      document.head.append(style)
+    } else if (name === 'style') {
+      style.textContent = ':host > progress{border:0}'
+      shadow.append(style)
+    } else if (name === 'adopted') {
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync('progress{background:none}')
+      shadow.adoptedStyleSheets = [sheet]
+    } else if (name === 'inline') {
+      progress.style.background = 'none'
+    } else if (name === 'wrapper') {
+      const wrapper = document.createElement('div')
+      wrapper.append(progress)
+      shadow.append(wrapper)
+    } else if (name === 'fragment') {
+      // A detached fragment has no computed style. Supply a copied UA box.
+      document.createDocumentFragment().append(progress)
+      const copy = document.createElement('progress').style
+      copy.cssText = 'appearance:auto;background:none'
+      restoreNativeProgressAppearance(progress, copy, new WeakMap())
+      expect(copy.backgroundImage).toBe('none')
+      return
+    }
+    let copied: string | undefined
+    await toSvg(progress, {
+      skipFonts: true,
+      width: 160,
+      height: 18,
+      onCloneNode(input, copy) {
+        if (input === progress) copied = copy.style.backgroundImage
+      },
+    })
+    expect(copied).toBe(
+      ['bare', 'light', 'document'].includes(name) ? '' : 'none',
+    )
+  } finally {
+    host.remove()
+    style.remove()
+    progress.remove()
+    platform.mockRestore()
+  }
+})
