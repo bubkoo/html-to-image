@@ -103,7 +103,7 @@ export class CaptureTask {
       ({ owner }) =>
         !owner ||
         queryCaptureRoot(root, 'matches', owner) ||
-        readDOMMethod(root, 'querySelector')(owner),
+        queryCaptureRoot(root, 'querySelector', owner),
     )
     return {
       text: styles.map(({ rule }) => rule).join('\n'),

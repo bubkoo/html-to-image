@@ -1,5 +1,6 @@
 import {
   copyDOMCollection,
+  queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMProperty,
@@ -356,7 +357,7 @@ export function cloneNativeScroll(
 ) {
   const style = readDOMProperty(clone, 'style')
   const descendants = copyDOMCollection(
-    readDOMMethod(clone, 'querySelectorAll')('*'),
+    queryCaptureRoot(clone, 'querySelectorAll', '*'),
   ) as HTMLElement[]
   const position = readDOMProperty(style, 'position')
   const transform = readDOMProperty(style, 'transform')
