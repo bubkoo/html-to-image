@@ -4964,14 +4964,21 @@ test.describe('Frozen canvas regions', () => {
           format === 'ESM'
             ? await import(/* @vite-ignore */ endpoint)
             : browser.htmlToImage
-        const { checkMixedRegion, checkOriginalRegions } = await import(
-          /* @vite-ignore */ fixtureURL
-        )
+        const {
+          checkDecimalRegions,
+          checkMixedRegion,
+          checkOriginalRegions,
+        } = await import(/* @vite-ignore */ fixtureURL)
         return {
+          decimal: await checkDecimalRegions(api, 1.25),
           mixed: await checkMixedRegion(api),
           original: await checkOriginalRegions(api),
         }
       }, format)
+      expect(result.decimal).toEqual({
+        matches: [true, true, true],
+        narrow: [1, 1],
+      })
       expect(result.mixed).toMatchObject({
         size: [122, 21],
         cssSize: ['60.5px', '10.125px'],

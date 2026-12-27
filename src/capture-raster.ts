@@ -298,22 +298,48 @@ async function drawBitmapBackground(
   }
 }
 
+// Keep the decimal inputs separate until they share an integer scale.
+function decimalUnits(start: number, span: number, limit: number) {
+  const values = [start, span, limit].map(String)
+  if (values.some((value) => value.includes('e'))) return undefined
+
+  const parts = values.map((value) => value.split('.'))
+  const places = Math.max(...parts.map(([, digits = '']) => digits.length))
+  const units = parts.map(([whole, digits = '']) =>
+    Number(whole + digits.padEnd(places, '0')),
+  )
+  return units.every(Number.isSafeInteger) ? units : undefined
+}
+
 // A decimal crop can end exactly on the CSS edge even when subtraction
 // rounds the remaining space down (32 - 31.1 < 0.9). Check only rejected
 // spans. A rounded sum alone would also accept 31 + (1 + Number.EPSILON).
 function endsAtDecimalEdge(start: number, span: number, limit: number) {
   if (start >= limit || span >= limit) return false
-  const values = [start, span, limit].map(String)
-  if (values.some((value) => value.includes('e'))) return false
+  const units = decimalUnits(start, span, limit)
+  return units && units[0] + units[1] === units[2]
+}
 
-  const parts = values.map((value) => value.split('.'))
-  const places = Math.max(...parts.map(([, digits = '']) => digits.length))
-  const [offset, size, edge] = parts.map(([whole, digits = '']) =>
-    Number(whole + digits.padEnd(places, '0')),
-  )
-  return (
-    [offset, size, edge].every(Number.isSafeInteger) && offset + size === edge
-  )
+// Map both sides together. Rounding an exact decimal edge to just below or
+// above an integer would include an extra pixel in the outward crop.
+function pixelBounds(
+  start: number,
+  span: number,
+  limit: number,
+  pixels: number,
+) {
+  const first = (start * pixels) / limit
+  const last = ((start + span) * pixels) / limit
+  if (!Number.isInteger(first) || !Number.isInteger(last)) {
+    const units = decimalUnits(start, span, limit)
+    if (units) {
+      const [offset, size, edge] = units
+      const end = (offset + size) * pixels
+      if (offset + size <= edge && Number.isSafeInteger(end))
+        return [Math.floor((offset * pixels) / edge), Math.ceil(end / edge)]
+    }
+  }
+  return [Math.floor(first), Math.ceil(last)]
 }
 
 function regionPixels(
@@ -345,15 +371,10 @@ function regionPixels(
     (regionHeight > height - y && !endsAtDecimalEdge(y, regionHeight, height))
   )
     throw new RangeError('Canvas region must be inside the capture')
-  const right = x + regionWidth
-  const bottom = y + regionHeight
-
-  const left = Math.floor((x * outputWidth) / width)
-  const top = Math.floor((y * outputHeight) / height)
-  const pixelWidth =
-    Math.min(outputWidth, Math.ceil((right * outputWidth) / width)) - left
-  const pixelHeight =
-    Math.min(outputHeight, Math.ceil((bottom * outputHeight) / height)) - top
+  const [left, right] = pixelBounds(x, regionWidth, width, outputWidth)
+  const [top, bottom] = pixelBounds(y, regionHeight, height, outputHeight)
+  const pixelWidth = Math.min(outputWidth, right) - left
+  const pixelHeight = Math.min(outputHeight, bottom) - top
   if (
     ![left, top, pixelWidth, pixelHeight].every(Number.isSafeInteger) ||
     pixelWidth <= 0 ||
