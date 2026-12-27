@@ -126,8 +126,10 @@ export function fontGetIdentity(
 
 export class ResourceLoader {
   private pending = new Map<string, Promise<Blob>>()
-  private responseURLs = new Map<string, string>()
-  private customResponses = new Set<string>()
+  private responses = new Map<
+    string,
+    { url: string; custom: boolean; imageFragment: string }
+  >()
 
   constructor(
     private readonly options: Options,
@@ -176,11 +178,18 @@ export class ResourceLoader {
   }
 
   responseURL(url: string, kind: ResourceKind, contentType?: string) {
-    return this.responseURLs.get(this.key(url, kind, contentType)) || url
+    return this.responses.get(this.key(url, kind, contentType))?.url || url
   }
 
   isCustomResponse(url: string, kind: ResourceKind, contentType?: string) {
-    return this.customResponses.has(this.key(url, kind, contentType))
+    return this.responses.get(this.key(url, kind, contentType))?.custom ?? false
+  }
+
+  imageFragment(url: string, contentType?: string) {
+    return (
+      this.responses.get(this.key(url, 'image', contentType))?.imageFragment ||
+      ''
+    )
   }
 
   load(url: string, kind: ResourceKind, contentType?: string): Promise<Blob> {
@@ -188,13 +197,12 @@ export class ResourceLoader {
     const existing = this.pending.get(key)
     if (existing) return existing
 
-    const request = this.fetch(url, kind, contentType).then((result) => {
-      if (this.pending.get(key) === request) {
-        this.responseURLs.set(key, result.url)
-        if (result.custom) this.customResponses.add(key)
-      }
-      return result.blob
-    })
+    const request = this.fetch(url, kind, contentType).then(
+      ({ blob, ...response }) => {
+        if (this.pending.get(key) === request) this.responses.set(key, response)
+        return blob
+      },
+    )
     this.pending.set(key, request)
     request.catch(() => {
       if (this.pending.get(key) === request) this.pending.delete(key)
@@ -222,7 +230,7 @@ export class ResourceLoader {
           throw new TypeError(
             'Resource resolvers must return a Blob or undefined',
           )
-        return { blob: result, url, custom: true }
+        return { blob: result, url, custom: true, imageFragment: '' }
       } catch (cause) {
         if (signal.aborted) throw signal.reason
         const error = new ResourceResolverError(cause)
@@ -235,6 +243,7 @@ export class ResourceLoader {
       }
     }
     const requestURL = new URL(url, readDocumentProperty(document, 'baseURI'))
+    const fragment = requestURL.hash
     requestURL.hash = ''
     const originalURL = requestURL.href
     let originalNonce: string[] = []
@@ -277,12 +286,20 @@ export class ResourceLoader {
       // A transport cache-buster is not part of the SVG document identity.
       url: response.url === requestURL.href ? originalURL : finalURL.href,
       custom: false,
+      // SVG views select pixels after the fetch. A redirect can supply a
+      // different fragment even when it only removes our cache buster.
+      imageFragment:
+        kind === 'image' &&
+        !response.redirected &&
+        response.url === requestURL.href &&
+        /^(?:https?|blob):$/.test(requestURL.protocol)
+          ? fragment
+          : '',
     }
   }
 
   clear() {
     this.pending.clear()
-    this.responseURLs.clear()
-    this.customResponses.clear()
+    this.responses.clear()
   }
 }

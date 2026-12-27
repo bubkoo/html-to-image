@@ -8,6 +8,14 @@ export function svgResponseURLServer(request, response) {
     return true
   }
   const path = parts.join('/')
+  if (
+    path === 'sprite.svg' &&
+    url.searchParams.has('redirect') &&
+    url.searchParams.has('_htmlToImage')
+  ) {
+    response.writeHead(302, { Location: 'sprite.svg?redirect=1#paint' }).end()
+    return true
+  }
   if (path === 'chain.svg' || path === 'entry.svg') {
     const target = path === 'chain.svg' ? 'entry.svg' : 'assets/sprite.svg'
     response.writeHead(302, { Location: target + url.search }).end()

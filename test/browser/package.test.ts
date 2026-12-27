@@ -1999,6 +1999,27 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results.every(Boolean)).toBe(true)
   })
 
+  test(`built ${format} preserves embedded SVG image views`, async ({ page }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const results = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = '/test/browser/fixtures/image-views.mjs'
+      const { checkImageViews } = await import(/* @vite-ignore */ fixture)
+      return [await checkImageViews(api, false), await checkImageViews(api, true)]
+    }, format)
+    expect(results).toEqual([true, true])
+  })
+
   test(`built ${format} preserves existing image query bytes with cacheBust`, async ({
     page,
   }) => {

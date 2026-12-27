@@ -44,10 +44,13 @@ export async function loadResourceDataURL(
   resourceUrl: string,
   contentType: string | undefined,
   options: Options,
-  kind: ResourceKind = 'image',
+  usage: ResourceKind | 'poster' = 'image',
   missing: ResourceFallback = 'omit',
   requestType = contentType,
 ) {
+  // A video poster can display the default SVG viewport even when an IMG
+  // using the same HTTP URL displays a named view. Only share the request.
+  const kind = usage === 'poster' ? 'image' : usage
   const loader = getResourceLoader(options)
   try {
     const blob = await loader.load(resourceUrl, kind, requestType)
@@ -55,7 +58,11 @@ export async function loadResourceDataURL(
     const dataURL = await blobToDataURL(
       blob.type || !contentType ? blob : blob.slice(0, blob.size, contentType),
     )
-    return { dataURL, usedPlaceholder: false }
+    const fragment =
+      usage === 'image' && /^data:image\/svg\+xml;/i.test(dataURL)
+        ? loader.imageFragment(resourceUrl, requestType)
+        : ''
+    return { dataURL: dataURL + fragment, usedPlaceholder: false }
   } catch (error) {
     const signal = getTask(options)?.context.signal || options.signal
     if (signal?.aborted) throw signal.reason
