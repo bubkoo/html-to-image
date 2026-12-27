@@ -741,10 +741,11 @@ Defaults to `false`
 
 ### type
 
-A string indicating the image format. The default type is image/png; that type is also used if the given type isn't supported.
-When supplied, `toBlob` returns a blob matching the given image type and quality.
-
-Defaults to `image/png`
+`toBlob` requests this image format from the browser. The default is
+`image/png`. Browsers use PNG for unsupported formats. Check `blob.type`
+before choosing a file extension. If the canvas encoder returns no data,
+`toBlob` resolves to `null`. Encoding errors such as `SecurityError` reject
+the promise.
 
 ### includeStyleProperties
 

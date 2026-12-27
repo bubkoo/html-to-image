@@ -1,4 +1,5 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
+import * as api from '../../src'
 import { canvasToBlob, checkCanvasDimensions } from '../../src/util'
 
 test.each([
@@ -91,3 +92,61 @@ test.each([
     }
   },
 )
+
+test('the Blob fallback reports the encoded format and respects JPEG quality', async () => {
+  const url = '/test/browser/fixtures/canvas-blob.mjs'
+  const fixture = await import(/* @vite-ignore */ url)
+  expect(await fixture.checkBlobFallback(api)).toEqual({
+    type: 'image/png',
+    signature: [137, 80, 78, 71, 13, 10, 26, 10],
+    size: [64, 32],
+    left: [255, 0, 0, 255],
+    right: [0, 0, 255, 255],
+    defaultQuality: true,
+    zeroQuality: true,
+  })
+})
+
+test('a zero-size canvas produces no fallback Blob', async () => {
+  const canvas = document.createElement('canvas')
+  canvas.width = 0
+  Object.defineProperty(canvas, 'toBlob', { value: undefined })
+  expect(canvas.toDataURL()).toBe('data:,')
+  expect(await canvasToBlob(canvas)).toBeNull()
+})
+
+test('failed fallback encodes do not report a successful output', async () => {
+  const node = document.createElement('div')
+  node.style.cssText = 'width:8px;height:8px;background:blue'
+  const outputs: api.CaptureOutput[] = []
+  const renderer = api.createRenderer({
+    skipFonts: true,
+    onEvent(event) {
+      if (event.type === 'output') outputs.push(event.output)
+    },
+  })
+  document.body.append(node)
+  const proto = HTMLCanvasElement.prototype
+  const original = Object.getOwnPropertyDescriptor(proto, 'toBlob')!
+  try {
+    const capture = await renderer.capture(node)
+    await capture.toImageData()
+    outputs.length = 0
+    Object.defineProperty(proto, 'toBlob', { value: undefined })
+    const error = new DOMException('Blocked', 'SecurityError')
+    vi.spyOn(proto, 'toDataURL')
+      .mockReturnValueOnce('data:,')
+      .mockImplementationOnce(() => {
+        throw error
+      })
+    expect(await capture.toBlob()).toBeNull()
+    await expect(capture.toBlob()).rejects.toBe(error)
+    expect(outputs).toHaveLength(0)
+    expect((await capture.toBlob())?.type).toBe('image/png')
+    expect(outputs).toHaveLength(1)
+  } finally {
+    Object.defineProperty(proto, 'toBlob', original)
+    renderer.dispose()
+    node.remove()
+  }
+})
