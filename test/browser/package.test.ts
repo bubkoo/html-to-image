@@ -3704,6 +3704,36 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 
+  test(`built ${format} preserves the encoded format and quality without native toBlob`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/canvas-blob.mjs'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.checkBlobFallback(api)
+    }, format)
+    expect(result).toEqual({
+      type: 'image/png',
+      signature: [137, 80, 78, 71, 13, 10, 26, 10],
+      size: [64, 32],
+      left: [255, 0, 0, 255],
+      right: [0, 0, 255, 255],
+      defaultQuality: true,
+      zeroQuality: true,
+    })
+  })
+
   test(`built ${format} preserves image fragments when ignoring query parameters`, async ({
     page,
   }) => {

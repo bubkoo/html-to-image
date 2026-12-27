@@ -218,15 +218,17 @@ export function canvasToBlob(
   }
 
   return new Promise((resolve) => {
-    const binaryString = readDOMMethod(
-      window,
-      'atob',
-    )(
-      readDOMMethod(canvas, 'toDataURL')(
-        options.type ? options.type : undefined,
-        options.quality ?? undefined,
-      ).split(',')[1],
-    )
+    const type = options.type || undefined
+    const quality =
+      options.quality ?? (type && !/^image\/png$/i.test(type) ? 1 : undefined)
+    const dataURL = readDOMMethod(canvas, 'toDataURL')(type, quality)
+    // A failed encode has no Blob. An unsupported format yields PNG bytes.
+    if (dataURL === 'data:,') {
+      resolve(null)
+      return
+    }
+    const [header, payload] = dataURL.split(',')
+    const binaryString = readDOMMethod(window, 'atob')(payload)
     const len = binaryString.length
     const binaryArray = new Uint8Array(len)
 
@@ -236,7 +238,7 @@ export function canvasToBlob(
 
     resolve(
       new Blob([binaryArray], {
-        type: options.type ? options.type : 'image/png',
+        type: header.slice(5).split(';')[0],
       }),
     )
   })
