@@ -3734,6 +3734,34 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 
+  test(`built ${format} retains quoted SVG clip IDs in PNG output`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/quoted-clip.mjs'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.checkQuotedClip(api)
+    }, format)
+    expect(result).toEqual({
+      reference: 'url("#package(1)")',
+      unchanged: true,
+      size: [40, 40],
+      inside: [255, 0, 0, 255],
+      outside: [0, 128, 0, 255],
+    })
+  })
+
   test(`built ${format} preserves image fragments when ignoring query parameters`, async ({
     page,
   }) => {
