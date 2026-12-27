@@ -2,6 +2,7 @@ import type { Options, ResourceKind } from './types.js'
 import { resolveUrl } from './util.js'
 import { getMimeType } from './mimes.js'
 import { isDataUrl, makeDataUrl, resourceToDataURL } from './dataurl.js'
+import { fontGetIdentity } from './resource-loader.js'
 import { rewriteSVGStyleURLs } from './svg-style-imports.js'
 
 const URL_WITH_FORMAT_REGEX = /url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g
@@ -33,7 +34,17 @@ export async function embed(
     const content = await getContentFromUrl(resolvedURL)
     dataURL = makeDataUrl(content, contentType)
   } else {
-    dataURL = await resourceToDataURL(resolvedURL, contentType, options, kind)
+    // Derive the request hint from the shared font URL. Keep the original
+    // hint for each rule when the server provides no response MIME type.
+    const fontURL = fontGetIdentity(resolvedURL, kind, options)
+    dataURL = await resourceToDataURL(
+      resolvedURL,
+      contentType,
+      options,
+      kind,
+      'omit',
+      fontURL === undefined ? contentType : getMimeType(fontURL),
+    )
   }
   return rewriteSVGStyleURLs(
     cssText,

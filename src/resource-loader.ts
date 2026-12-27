@@ -100,6 +100,30 @@ export function blobToDataURL(blob: Blob): Promise<string> {
   })
 }
 
+function queryIdentity(url: string, options: Options) {
+  return options.includeQueryParams === false
+    ? url.replace(/^([^?#]*)\?[^#]*/, '$1')
+    : url
+}
+
+// The built-in HTTP GET strips fragments before fetching font bytes.
+// Custom resolvers can use the full URL to select different resources.
+export function fontGetIdentity(
+  url: string,
+  kind: ResourceKind,
+  options: Options,
+) {
+  if (
+    kind === 'font' &&
+    /^https?:\/\//i.test(url) &&
+    (options.fetchRequestInit?.method ?? 'GET').toUpperCase() === 'GET' &&
+    !options.resources?.resolve &&
+    !options.plugins?.some((plugin) => plugin.resolveResource)
+  )
+    return queryIdentity(url, options).split('#', 1)[0]
+  return undefined
+}
+
 export class ResourceLoader {
   private pending = new Map<string, Promise<Blob>>()
   private responseURLs = new Map<string, string>()
@@ -145,23 +169,10 @@ export class ResourceLoader {
   }
 
   private key(url: string, kind: ResourceKind, contentType?: string) {
-    // The built-in HTTP GET strips fragments before fetching font bytes.
-    // Custom resolvers can use the full URL to select different resources.
-    const shareFont =
-      kind === 'font' &&
-      /^https?:\/\//i.test(url) &&
-      (this.options.fetchRequestInit?.method ?? 'GET').toUpperCase() === 'GET' &&
-      !this.options.resources?.resolve &&
-      !this.options.plugins?.some((plugin) => plugin.resolveResource)
     const identity =
-      this.options.includeQueryParams === false
-        ? url.replace(/^([^?#]*)\?[^#]*/, '$1')
-        : url
-    return JSON.stringify([
-      shareFont ? identity.split('#', 1)[0] : identity,
-      kind,
-      contentType,
-    ])
+      fontGetIdentity(url, kind, this.options) ??
+      queryIdentity(url, this.options)
+    return JSON.stringify([identity, kind, contentType])
   }
 
   responseURL(url: string, kind: ResourceKind, contentType?: string) {

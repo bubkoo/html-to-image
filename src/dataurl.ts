@@ -40,10 +40,11 @@ export async function resourceToDataURL(
   options: Options,
   kind: ResourceKind = 'image',
   missing: ResourceFallback = 'omit',
+  requestType = contentType,
 ) {
   const loader = getResourceLoader(options)
   try {
-    const blob = await loader.load(resourceUrl, kind, contentType)
+    const blob = await loader.load(resourceUrl, kind, requestType)
     // Response MIME types are authoritative; extension guesses are a fallback.
     return await blobToDataURL(
       blob.type || !contentType ? blob : blob.slice(0, blob.size, contentType),

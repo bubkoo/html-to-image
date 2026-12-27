@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest'
-import { ResourceLoader } from '../../src/resource-loader'
+import { getFontEmbedCSS } from '../../src'
+import { blobToDataURL, ResourceLoader } from '../../src/resource-loader'
 
 test.each([false, true])(
   'redirect metadata keeps semantic URLs and cached identity with cacheBust=%s',
@@ -179,6 +180,57 @@ test('clearing a pending custom result does not restore its provenance', async (
   release(new Blob(['<svg/>']))
   await pending
   expect(loader.isCustomResponse(url, 'image')).toBe(false)
+})
+
+test.each([true, false])(
+  'font GETs share inferred hints but preserve each untyped fallback with includeQueryParams=%s',
+  async (includeQueryParams) => {
+    const bytes = Uint8Array.of(1, 2, 3)
+    const fetch = vi
+      .spyOn(window, 'fetch')
+      .mockImplementation(async () => new Response(bytes))
+    const style = document.createElement('style')
+    style.textContent = ['', '#bold', '#italic.woff2', '?v=1#bold']
+      .map(
+        (suffix, i) =>
+          `@font-face{font-family:HintBatch;font-weight:${100 * (i + 1)};src:url("/face.ttf${suffix}")}`,
+      )
+      .join('')
+    const node = document.createElement('div')
+    node.style.fontFamily = 'HintBatch'
+    document.head.append(style)
+    try {
+      const css = await getFontEmbedCSS(node, { includeQueryParams })
+      expect(fetch).toHaveBeenCalledTimes(includeQueryParams ? 2 : 1)
+      expect(css.match(/base64,/g)).toHaveLength(4)
+      expect(css).toContain('data:application/font-truetype;base64,AQID')
+      expect(css).toContain('data:application/font-woff;base64,AQID')
+      expect(css).toContain(await blobToDataURL(new Blob([bytes])))
+    } finally {
+      style.remove()
+    }
+  },
+)
+
+test('explicit font MIME hints still distinguish shared GETs', async () => {
+  const fetch = vi
+    .spyOn(window, 'fetch')
+    .mockImplementation(async () => new Response('font'))
+  const loader = new ResourceLoader(
+    {},
+    { signal: new AbortController().signal },
+  )
+  const base = 'https://example.test/file.ttf'
+  const url = base + '#italic.woff2'
+  const woff = loader.load(url, 'font', 'application/font-woff')
+  const ttf = loader.load(url, 'font', 'application/font-truetype')
+  expect(woff).not.toBe(ttf)
+  expect(loader.load(base + '#bold', 'font', 'application/font-woff')).toBe(
+    woff,
+  )
+  await Promise.all([woff, ttf])
+  expect(fetch).toHaveBeenCalledTimes(2)
+  loader.clear()
 })
 
 test('default font GET shares fragment variants within one capture only', async () => {
