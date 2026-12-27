@@ -111,6 +111,14 @@ function queryIdentity(url: string, options: Options) {
     : url
 }
 
+export function usesDefaultGet(options: Options) {
+  return (
+    (options.fetchRequestInit?.method ?? 'GET').toUpperCase() === 'GET' &&
+    !options.resources?.resolve &&
+    !options.plugins?.some((plugin) => plugin.resolveResource)
+  )
+}
+
 // The built-in HTTP GET strips fragments before fetching font bytes.
 // Custom resolvers can use the full URL to select different resources.
 export function fontGetIdentity(
@@ -118,13 +126,7 @@ export function fontGetIdentity(
   kind: ResourceKind,
   options: Options,
 ) {
-  if (
-    kind === 'font' &&
-    /^https?:\/\//i.test(url) &&
-    (options.fetchRequestInit?.method ?? 'GET').toUpperCase() === 'GET' &&
-    !options.resources?.resolve &&
-    !options.plugins?.some((plugin) => plugin.resolveResource)
-  )
+  if (kind === 'font' && /^https?:\/\//i.test(url) && usesDefaultGet(options))
     return queryIdentity(url, options).split('#', 1)[0]
   return undefined
 }
