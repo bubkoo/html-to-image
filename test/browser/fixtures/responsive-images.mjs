@@ -32,6 +32,18 @@ export const responsiveImageModes = [
   'recovery-failed-fallback',
   'recovery-placeholder',
   'recovery-newer',
+  'recovery-src-before',
+  'recovery-src-child',
+  'recovery-src-after',
+  'recovery-src-responsive',
+  'recovery-src-invalid',
+  'recovery-src-newer',
+  'recovery-src-failed',
+  'recovery-src-placeholder',
+  'recovery-src-both',
+  'recovery-src-resolver',
+  'recovery-src-external',
+  'recovery-src-picture',
   'sizes',
   'sizes-auto',
   'sizes-auto-contain',
@@ -735,15 +747,18 @@ async function checkSrcsetRecovery({ createRenderer }, mode) {
 }
 
 async function checkSiblingRecovery({ createRenderer }, mode) {
-  const late = mode === 'recovery-after-embed'
-  const deep = mode === 'recovery-before-child'
+  const editSrc = mode.startsWith('recovery-src-')
+  const late = mode === 'recovery-after-embed' || mode === 'recovery-src-after'
+  const deep = mode === 'recovery-before-child' || mode === 'recovery-src-child'
   const tag = deep ? 'feImage' : late ? 'image' : 'img'
   const root = document.createElement('div')
   root.style.cssText = 'width:16px;height:16px'
   const image = new Image()
   image.style.cssText = 'display:block;width:16px;height:16px'
-  const failed = mode === 'recovery-failed-fallback'
-  const placeholder = mode === 'recovery-placeholder'
+  const failed =
+    mode === 'recovery-failed-fallback' || mode === 'recovery-src-failed'
+  const placeholder =
+    mode === 'recovery-placeholder' || mode === 'recovery-src-placeholder'
   const blue = makeColor('blue', 16)
   const red = makeColor('red', 16)
   const lime = makeColor('lime', 16)
@@ -753,8 +768,16 @@ async function checkSiblingRecovery({ createRenderer }, mode) {
     wrapper.style.backgroundImage = `url("${url}")`
     wrapper.append(image)
     root.append(wrapper)
+  } else if (mode === 'recovery-src-picture') {
+    const picture = document.createElement('picture')
+    const source = document.createElement('source')
+    source.media = 'not all'
+    source.srcset = blue
+    picture.append(source, image)
+    root.append(picture)
   } else root.append(image)
-  if (!deep) image.srcset = blue + ' 1x'
+  if ((!editSrc && !deep) || mode === 'recovery-src-responsive')
+    image.srcset = blue + ' 1x'
   image.src = deep ? red : url
   const requests = []
   let calls = 0
@@ -768,7 +791,9 @@ async function checkSiblingRecovery({ createRenderer }, mode) {
     skipFonts: true,
     imagePlaceholder: placeholder
       ? blue
-      : mode === 'recovery-before-embed' || deep
+      : mode === 'recovery-before-embed' ||
+          deep ||
+          mode === 'recovery-src-before'
         ? red
         : undefined,
     onClone({ root: copy }) {
@@ -788,6 +813,7 @@ async function checkSiblingRecovery({ createRenderer }, mode) {
     resources: {
       async resolve(request) {
         requests.push(request.url)
+        if (mode === 'recovery-src-resolver') target.src = lime
         if (!late) await recovered
         if (failed) return new Blob(['broken'], { type: 'image/png' })
         if (placeholder) URL.revokeObjectURL(url)
@@ -805,17 +831,41 @@ async function checkSiblingRecovery({ createRenderer }, mode) {
         throw new Error('Unexpected recovery target')
       this.remove()
       await Promise.resolve()
-      if (late && target.srcset) {
+      if (late && (editSrc ? target.src === url : target.srcset)) {
         await new Promise((resolve) => {
           observer = new MutationObserver(() => resolve())
           observer.observe(target, {
             attributes: true,
-            attributeFilter: ['srcset'],
+            attributeFilter: [editSrc ? 'src' : 'srcset'],
           })
         })
       }
       target.style.objectFit = 'none'
-      if (mode === 'recovery-mixed')
+      if (mode === 'recovery-src-resolver') {
+        if (target.src !== lime)
+          throw new Error('Expected the resolver edit first')
+      } else if (mode === 'recovery-src-both') {
+        target.src = blue
+        target.srcset = lime + ' 1x'
+      } else if (mode === 'recovery-src-external') {
+        target.src = 'https://example.invalid/never.png'
+      } else if (
+        mode === 'recovery-src-invalid' ||
+        mode === 'recovery-src-newer'
+      ) {
+        target.src = 'data:image/png;base64,broken'
+        if (mode === 'recovery-src-newer') {
+          observer = new MutationObserver(() => {
+            observer.disconnect()
+            target.src = lime
+          })
+          observer.observe(target, {
+            attributes: true,
+            attributeFilter: ['crossorigin'],
+          })
+        }
+      } else if (editSrc) target.src = lime
+      else if (mode === 'recovery-mixed')
         target.srcset = lime + ' 1x, ' + url + ' 2x'
       else if (mode === 'recovery-fragment') target.srcset = lime + '#\u0001 1x'
       else if (mode === 'recovery-invalid' || mode === 'recovery-newer') {
@@ -842,13 +892,20 @@ async function checkSiblingRecovery({ createRenderer }, mode) {
     const before = root.outerHTML
     capture = await renderer.capture(root)
     const svg = decodeURIComponent(await capture.toSvg())
+    const keepsSrc = [
+      'recovery-src-before',
+      'recovery-src-child',
+      'recovery-src-after',
+      'recovery-src-responsive',
+      'recovery-src-newer',
+    ].includes(mode)
     if (
       root.outerHTML !== before ||
       calls !== (failed ? 2 : 1) ||
       requests.length !== 1 ||
       requests[0] !== url ||
       svg.includes(url) ||
-      target.src !== (failed || placeholder ? blue : red)
+      target.src !== (failed || placeholder ? blue : keepsSrc ? lime : red)
     )
       throw new Error(`Unexpected fallback or source mutation for ${mode}`)
     root.remove()
@@ -857,7 +914,9 @@ async function checkSiblingRecovery({ createRenderer }, mode) {
     const expected =
       failed || placeholder
         ? pixels.blue
-        : [
+        : keepsSrc ||
+            [
+              'recovery-src-both',
               'recovery-before-embed',
               'recovery-after-embed',
               'recovery-before-child',
