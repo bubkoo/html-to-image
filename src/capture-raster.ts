@@ -1,5 +1,6 @@
 import {
   copyDOMCollection,
+  queryElements,
   readDOMMethod,
   readDOMProperty,
   writeDOMProperty,
@@ -108,7 +109,7 @@ function webKitBackgroundAttempts(root: HTMLElement) {
   }
   if (inspectBackground(root)) return 3
   const descendants = copyDOMCollection(
-    readDOMMethod(root, 'querySelectorAll')('[style*="data:image/" i]'),
+    queryElements(root, '[style*="data:image/" i]'),
   )
   return descendants.some(inspectBackground) ? 3 : attempts
 }
@@ -137,10 +138,7 @@ export function getStabilizationAttempts(
         'backgroundImage',
       ),
     )
-  const candidates = readDOMMethod(
-    root,
-    'querySelectorAll',
-  )('[style*="data:image/svg+xml" i]')
+  const candidates = queryElements(root, '[style*="data:image/svg+xml" i]')
   return usesSVGBackground(root) ||
     copyDOMCollection(candidates).some(usesSVGBackground)
     ? 2

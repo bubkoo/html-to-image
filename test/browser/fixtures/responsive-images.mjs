@@ -7,6 +7,20 @@ export const responsiveImageModes = [
   'srcset-only',
   'srcset-root-handler',
   'srcset-root-recovery',
+  'srcset-root-fallback',
+  'srcset-root-fallback-recovery',
+  'srcset-nested-handler',
+  'srcset-nested-recovery',
+  'srcset-nested-fallback',
+  'srcset-nested-fallback-recovery',
+  'srcset-nested-form',
+  'srcset-root-data',
+  'srcset-root-cache-bust',
+  'srcset-nested-broken-fallback',
+  'srcset-root-child-img',
+  'srcset-sibling-img',
+  'srcset-sibling-image',
+  'srcset-sibling-feImage',
   'sizes',
   'sizes-auto',
   'sizes-auto-contain',
@@ -22,6 +36,7 @@ export const responsiveImageModes = [
   'selected-error',
   'cors',
   'cors-denied',
+  'cors-recovery',
   'density-none',
   'density-scale-down',
   'clone-fit-none',
@@ -596,17 +611,37 @@ export async function checkAutoNone(
   }
 }
 
-async function checkSrcsetRoot({ createRenderer }, broken) {
+async function checkSrcsetRecovery({ createRenderer }, mode) {
+  const broken = mode.endsWith('-recovery')
+  const child = mode === 'srcset-root-child-img'
+  const otherTag =
+    (child || mode.startsWith('srcset-sibling-')) && mode.split('-').pop()
+  const cacheBust = mode === 'srcset-root-cache-bust'
+  const inline = mode === 'srcset-root-data'
+  const form = mode === 'srcset-nested-form'
   const image = new Image()
   image.style.cssText = 'display:block;width:16px;height:16px'
   const blob = await (await fetch(makeColor('blue', 16))).blob()
   const url = URL.createObjectURL(blob)
-  image.srcset = url + ' 1x'
+  const selected = inline ? makeColor('blue', 16) : url
+  image.srcset = selected + ' 1x'
+  if (mode === 'srcset-nested-broken-fallback')
+    image.src = 'data:image/png;base64,broken'
+  else if (mode.includes('-fallback') || inline || cacheBust || child)
+    image.src = makeColor('red', 16)
+  const root = mode.startsWith('srcset-root-')
+    ? image
+    : document.createElement(form ? 'form' : 'div')
+  if (root !== image) {
+    root.style.cssText = 'width:16px;height:16px'
+    root.append(image)
+  }
   const requests = []
   let errors = 0
   const renderer = createRenderer({
     pixelRatio: 1,
     skipFonts: true,
+    cacheBust,
     resources: {
       resolve({ url, kind }) {
         requests.push([url, kind])
@@ -614,46 +649,78 @@ async function checkSrcsetRoot({ createRenderer }, broken) {
         return undefined
       },
     },
+    onClone({ root: copy }) {
+      if (form) {
+        const field = copy.ownerDocument.createElement('input')
+        field.name = 'querySelectorAll'
+        field.type = 'hidden'
+        copy.append(field)
+      }
+      if (!otherTag) return
+      const doc = copy.ownerDocument
+      const other =
+        otherTag === 'img'
+          ? doc.createElement('img')
+          : doc.createElementNS('http://www.w3.org/2000/svg', otherTag)
+      other.setAttribute(
+        otherTag === 'img' ? 'src' : 'href',
+        'data:image/png;base64,broken',
+      )
+      copy.prepend(other)
+    },
     async onImageErrorHandler() {
       errors += 1
       if (this === image || this.isConnected)
         throw new Error('Expected recovery on the detached image')
+      if (otherTag) {
+        if (this.localName !== otherTag) throw new Error('Unexpected recovery')
+        const target = child
+          ? this.parentElement
+          : this.parentElement.querySelector('img:last-child')
+        this.remove()
+        await Promise.resolve()
+        target.srcset = makeColor('lime', 16) + ' 1x'
+        return
+      }
       await Promise.resolve()
       this.src = makeColor('lime', 16)
     },
   })
   let capture
   try {
-    document.body.append(image)
+    document.body.append(root)
     await image.decode()
-    const before = image.outerHTML
-    capture = await renderer.capture(image)
+    const before = root.outerHTML
+    capture = await renderer.capture(root)
     const svg = await capture.toSvg()
-    if (image.currentSrc !== url || image.outerHTML !== before)
+    if (image.currentSrc !== selected || root.outerHTML !== before)
       throw new Error('Capture changed the responsive source')
-    image.remove()
+    root.remove()
     URL.revokeObjectURL(url)
     const { data, width, height } = await capture.toImageData()
-    const expected = broken ? pixels.lime : pixels.blue
+    const expected = cacheBust
+      ? pixels.red
+      : broken || otherTag
+        ? pixels.lime
+        : pixels.blue
     if (
       width !== 16 ||
       height !== 16 ||
       !data.every((value, i) => value === expected[i % 4])
     )
-      throw new Error(`Unexpected srcset root pixels: ${data.slice(0, 4)}`)
+      throw new Error(`Unexpected ${mode} pixels: ${data.slice(0, 4)}`)
     if (
-      requests.length !== 1 ||
-      requests[0][0] !== url ||
-      requests[0][1] !== 'image' ||
-      errors !== Number(broken) ||
+      requests.length !== (otherTag || cacheBust || inline ? 0 : 1) ||
+      requests.some(([key, kind]) => key !== url || kind !== 'image') ||
+      errors !== (broken || otherTag ? 1 : 0) ||
       decodeURIComponent(svg).includes(url)
     )
       throw new Error(
-        'Expected one embedded candidate and recovery only on failure',
+        `Unexpected resource selection or error recovery for ${mode}`,
       )
     return true
   } finally {
-    image.remove()
+    root.remove()
     URL.revokeObjectURL(url)
     capture?.dispose()
     renderer.dispose()
@@ -661,8 +728,8 @@ async function checkSrcsetRoot({ createRenderer }, broken) {
 }
 
 export async function checkResponsiveImage({ createRenderer }, mode) {
-  if (mode === 'srcset-root-handler' || mode === 'srcset-root-recovery')
-    return checkSrcsetRoot({ createRenderer }, mode === 'srcset-root-recovery')
+  if (mode.startsWith('srcset-') && mode !== 'srcset-only')
+    return checkSrcsetRecovery({ createRenderer }, mode)
 
   const preserveDensity =
     mode.startsWith('density-') || mode.startsWith('clone-')
@@ -744,14 +811,20 @@ export async function checkResponsiveImage({ createRenderer }, mode) {
       if (event.type === 'warning') warnings.push(event.diagnostic.resource)
     },
     onImageErrorHandler:
-      mode === 'clone-error-fit-none'
-        ? async function () {
-            await new Promise((resolve) => setTimeout(resolve, 20))
-            this.parentElement.querySelector('picture img').style.objectFit =
-              'none'
-            this.remove()
+      mode === 'cors-recovery'
+        ? () => {
+            throw new Error(
+              'Unexpected recovery for an unselected network request',
+            )
           }
-        : undefined,
+        : mode === 'clone-error-fit-none'
+          ? async function () {
+              await new Promise((resolve) => setTimeout(resolve, 20))
+              this.parentElement.querySelector('picture img').style.objectFit =
+                'none'
+              this.remove()
+            }
+          : undefined,
     exclude: mode === 'picture-filtered' ? ['source'] : [],
     onCloneNode(original, copy) {
       if (original !== image) return
@@ -828,7 +901,9 @@ export async function checkResponsiveImage({ createRenderer }, mode) {
         'cors-denied',
       ].includes(mode)
         ? pixels.lime
-        : ['picture-fallback', 'picture-filtered'].includes(mode)
+        : ['picture-fallback', 'picture-filtered', 'cors-recovery'].includes(
+              mode,
+            )
           ? pixels.red
           : mode === 'cors'
             ? pixels.green
@@ -854,7 +929,7 @@ export async function checkResponsiveImage({ createRenderer }, mode) {
       if (hooks.join(',') !== 'node,root')
         throw new Error('Image clone hooks ran out of order')
       if (
-        mode.startsWith('selected-') || session
+        mode.startsWith('selected-') || (session && mode !== 'cors-recovery')
           ? requests.length !== 1 || requests[0] !== selected
           : requests.length !== 0
       ) {
