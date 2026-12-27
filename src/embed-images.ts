@@ -11,7 +11,7 @@ import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { Options } from './types.js'
 import { embedResources } from './embed-resources.js'
 import { toArray, isInstanceOfElement, createImage } from './util.js'
-import { getTask } from './task.js'
+import { getTask, type CaptureTask } from './task.js'
 import { getResourceLoader, isDataUrl, loadResourceDataURL } from './dataurl.js'
 import { blobToDataURL, ResourceResolverError } from './resource-loader.js'
 import { getMimeType } from './mimes.js'
@@ -189,6 +189,7 @@ const responsiveImages = new WeakMap<
     inputs: string
     unitDensity: boolean
     localRecovery: boolean
+    added?: boolean
     densityCandidate?: ImageDensityCandidate
     scaleDownHeight?: string
   }
@@ -474,6 +475,44 @@ export function rememberResponsiveImage(
     densityCandidate: densityCandidate ?? auto?.densityCandidate,
     scaleDownHeight: auto?.scaleDownHeight,
   })
+}
+
+// An image added by a clone hook has no live currentSrc. A single 1x
+// object URL with no fallback needs neither viewport nor density selection.
+// Identify new nodes while the task can still distinguish original copies.
+export function rememberAddedImages(root: HTMLElement, task: CaptureTask) {
+  if (readDocumentProperty(readDOMProperty(root, 'ownerDocument'), 'defaultView')) return
+  copyDOMCollection(queryElements(root, 'img[srcset]:not([src])')).forEach(
+    (image) => {
+      if (
+        task.getCloneSource(image) ||
+        !isInstanceOfElement(image, HTMLImageElement) ||
+        readDOMProperty(
+          readDOMProperty(image, 'parentElement')!,
+          'localName',
+        ) === 'picture' ||
+        readDOMProperty(image, 'srcset').includes('\f')
+      )
+        return
+      const candidate = singleDensityCandidate.exec(responsiveSrcset(image))
+      if (
+        !candidate ||
+        !/^blob:[^,#?]+$/i.test(candidate[1]) ||
+        (candidate[2] && !/^1(?:\.0+)?$/.test(candidate[2]))
+      )
+        return
+      responsiveImages.set(image, {
+        url: candidate[1],
+        inputs: responsiveInputs(image, []),
+        unitDensity: true,
+        localRecovery: true,
+        added: true,
+        densityCandidate: {
+          descriptor: candidate[2] ? candidate[2] + 'x' : '',
+        },
+      })
+    },
+  )
 }
 
 const pixelSize = /^\d+(?:\.\d+)?px$/
@@ -787,10 +826,11 @@ function selectedImage(
     readDOMProperty(image, 'style'),
     'getPropertyValue',
   )
-  const fit = value('object-fit')
-  const densityCandidate = ['none', 'scale-down'].includes(fit)
-    ? snapshot.densityCandidate
-    : undefined
+  const fit = value('object-fit') || (snapshot.added ? 'fill' : '')
+  const densityCandidate =
+    snapshot.added || ['none', 'scale-down'].includes(fit)
+      ? snapshot.densityCandidate
+      : undefined
   const scaleDownFits =
     fit === 'scale-down' &&
     snapshot.scaleDownHeight === value('height') &&
@@ -1025,7 +1065,11 @@ async function embedImageNode(
     // Keep the selected candidate's intrinsic size in the export after
     // clearing the other candidates. A picture source no longer needs media.
     if (source !== image) readDOMMethod(source, 'removeAttribute')('media')
-    writeDOMProperty(source, 'srcset', `${dataURL} ${descriptor}`)
+    writeDOMProperty(
+      source,
+      'srcset',
+      descriptor ? `${dataURL} ${descriptor}` : dataURL,
+    )
     readDOMMethod(image, 'removeAttribute')('src')
   }
   if (!image) {
