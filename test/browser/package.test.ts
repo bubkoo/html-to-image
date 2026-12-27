@@ -1934,6 +1934,29 @@ test('built UMD preserves fractional font size and text line metrics', async ({
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} keeps disabled font sheets out of automatic discovery`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (format) => {
+      const endpoint = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/disabled-font-sheet.mjs'
+      const api =
+        format === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.checkDisabledFontSheet(api)
+    }, format)
+    expect(result).toBe(true)
+  })
+
   ;['entry.css', 'redirect.css', 'conditional.css'].forEach((entry) => {
     test(`built ${format}: remote font CSS keeps import conditions, order and response URLs: ${entry}`, async ({
       page,
