@@ -166,6 +166,17 @@ test.each([1, 2])(
   },
 )
 
+test.each([1, 1.25])(
+  'a 100px raster keeps decimal regions aligned at ratio %s',
+  async (pixelRatio) => {
+    const fixture = await import(/* @vite-ignore */ fixtures)
+    expect(await fixture.checkDecimalRegions(api, pixelRatio)).toEqual({
+      matches: [true, true, true],
+      narrow: [1, 1],
+    })
+  },
+)
+
 test('region options reject malformed input without rendering', async () => {
   const root = document.createElement('div')
   root.style.cssText = 'width:32px;height:32px;background:red'

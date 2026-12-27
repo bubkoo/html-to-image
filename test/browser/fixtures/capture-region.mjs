@@ -148,6 +148,45 @@ export async function checkOriginalRegions(api, native, layout) {
   }
 }
 
+export async function checkDecimalRegions(api, pixelRatio) {
+  const root = document.createElement('div')
+  root.style.cssText =
+    'width:80px;height:80px;background:linear-gradient(45deg,red,blue)'
+  document.body.append(root)
+  const renderer = api.createRenderer({
+    pixelRatio,
+    canvasWidth: 100 / pixelRatio,
+    canvasHeight: 100 / pixelRatio,
+    skipFonts: true,
+  })
+  try {
+    const capture = await renderer.capture(root)
+    root.remove()
+    const full = await capture.toCanvas()
+    const cases = [
+      [18.4, 8, 0.8, 0.8, 23, 10, 1, 1],
+      [8, 18.4, 0.8, 0.8, 10, 23, 1, 1],
+      [18.399999999999995, 8, 0.8, 0.800000000000002, 22, 10, 2, 2],
+    ]
+    const matches = await Promise.all(
+      cases.map(async ([x, y, width, height, left, top, w, h]) => {
+        const tile = await capture.toCanvas({ region: { x, y, width, height } })
+        const expected = read(full, left, top, w, h)
+        return differences(read(tile), expected) === 0
+      }),
+    )
+    // If the span is too small for decimal scaling, keep both original
+    // bounds together. Moving the first one alone can leave an empty tile.
+    const narrow = await capture.toCanvas({
+      region: { x: 18.4, y: 8, width: Number.EPSILON, height: 0.8 },
+    })
+    return { matches, narrow: [narrow.width, narrow.height] }
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+}
+
 export async function checkMixedRegion(api) {
   const root = document.createElement('div')
   root.style.cssText =
