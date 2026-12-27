@@ -135,7 +135,8 @@ export function createCaptureOutput(
       release()
     },
   }
-  return detachOnDispose(capture, task.diagnostics)
+  // Inlining joins the public methods to the task's closure in the UMD build.
+  return /* @__NOINLINE__ */ detachOnDispose(capture, task.diagnostics)
 }
 
 function disposed(): Promise<never> {
