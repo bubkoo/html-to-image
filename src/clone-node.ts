@@ -762,6 +762,24 @@ function cloneClipPathReferences<T extends HTMLElement>(
   }
 }
 
+// Both HTML and SVG styles lose their disabled state on serialization.
+// Use native accessors, and preserve text that can affect :dir() matches.
+function disabledStyle(node: Element) {
+  if (isInstanceOfElement(node, HTMLStyleElement)) {
+    return (
+      readDOMProperty(node, 'dir') !== 'auto' &&
+      Reflect.get(HTMLStyleElement.prototype, 'disabled', node) === true
+    )
+  }
+  return (
+    typeof SVGStyleElement !== 'undefined' &&
+    isInstanceOfElement(node, SVGStyleElement) &&
+    Reflect.apply(Element.prototype.getAttribute, node, ['dir'])?.toLowerCase() !==
+      'auto' &&
+    Reflect.get(SVGStyleElement.prototype, 'disabled', node) === true
+  )
+}
+
 async function decorate<T extends HTMLElement>(
   nativeNode: T,
   clonedNode: T,
@@ -808,9 +826,6 @@ async function decorate<T extends HTMLElement>(
     // style copies whose text is not exposed to a clone callback.
     if (
       readDOMProperty(nativeNode, 'localName') === 'style' &&
-      isInstanceOfElement(nativeNode, HTMLStyleElement) &&
-      // With dir=auto the text can determine :dir() selector matches.
-      readDOMProperty(nativeNode, 'dir') !== 'auto' &&
       !isRoot &&
       selected == null &&
       !options.onCloneNode &&
@@ -823,8 +838,7 @@ async function decorate<T extends HTMLElement>(
         'none' &&
       !readDOMProperty(clonedNode, 'firstElementChild') &&
       readDOMProperty(clonedNode, 'textContent') &&
-      // Read the browser's flag without invoking instance properties.
-      Reflect.get(HTMLStyleElement.prototype, 'disabled', nativeNode) === true
+      disabledStyle(nativeNode)
     ) {
       getTask(options)?.disabledStyles.push(clonedNode)
     }
