@@ -25,6 +25,14 @@ export function copyDOMCollection<T>(arrayLike: ArrayLike<T>): T[] {
   return arr
 }
 
+// Named form controls can shadow querySelectorAll on the capture root.
+export function queryElements(
+  root: Element,
+  selector: string,
+): NodeListOf<Element> {
+  return Reflect.apply(Element.prototype.querySelectorAll, root, [selector])
+}
+
 // Resolve the method before evaluating arguments, then retain its receiver.
 // Forwarding the original method type preserves DOM overloads.
 export function readDOMMethod<

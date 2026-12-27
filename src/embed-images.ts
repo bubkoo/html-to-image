@@ -2,6 +2,7 @@ import { serializeStyleRules } from './style-serialization.js'
 import {
   copyDOMCollection,
   hasDOMProperty,
+  queryElements,
   readDOMMethod,
   readDOMProperty,
   writeDOMProperty,
@@ -109,6 +110,7 @@ interface StyleContext {
 
 interface EmbedContext extends StyleContext {
   root: HTMLElement
+  recoveryImage?: Element
   hasStylesheets?: boolean
 }
 
@@ -185,6 +187,7 @@ const responsiveImages = new WeakMap<
     url: string
     inputs: string
     unitDensity: boolean
+    localRecovery: boolean
     densityCandidate?: ImageDensityCandidate
     scaleDownHeight?: string
   }
@@ -458,6 +461,16 @@ export function rememberResponsiveImage(
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
     unitDensity,
+    // Don't send fetchRequestInit to a new network destination. Cache busting
+    // changes Blob object URLs and embedding drops their SVG fragments.
+    localRecovery:
+      !!options.onImageErrorHandler &&
+      !sources.length &&
+      unitDensity &&
+      (isDataUrl(url) ||
+        (!options.cacheBust && /^blob:/i.test(url) && !url.includes('#'))) &&
+      readDOMProperty(source, 'naturalWidth') > 0 &&
+      readDOMProperty(source, 'naturalHeight') > 0,
     densityCandidate: densityCandidate ?? auto?.densityCandidate,
     scaleDownHeight: auto?.scaleDownHeight,
   })
@@ -761,14 +774,15 @@ function selectedImage(
   if (!snapshot) return
   responsiveImages.delete(image)
   const { root } = context
-  // A sibling's asynchronous recovery can still change object-fit. An IMG
-  // captured directly has no siblings, and without src its selected candidate
-  // is the only resource we can embed or pass through error recovery.
-  if (
-    options.onImageErrorHandler &&
-    (image !== root || readDOMMethod(image, 'hasAttribute')('src'))
-  )
-    return
+  if (options.onImageErrorHandler) {
+    const srcsetRoot =
+      image === root && !readDOMMethod(image, 'hasAttribute')('src')
+    if (
+      !srcsetRoot &&
+      (!snapshot.localRecovery || image !== context.recoveryImage)
+    )
+      return
+  }
   const value = readDOMMethod(
     readDOMProperty(image, 'style'),
     'getPropertyValue',
@@ -793,10 +807,7 @@ function selectedImage(
   // box or object-fit when the browser paints the SVG.
   context.hasStylesheets ??= Boolean(
     copyDOMCollection(
-      readDOMMethod(
-        root,
-        'querySelectorAll',
-      )('style, link[rel~="stylesheet" i]'),
+      queryElements(root, 'style, link[rel~="stylesheet" i]'),
     ).some((style) => !isUnchangedPseudoStyle(style)) ||
     getTask(options)?.getClonedStyles(root).text,
   )
@@ -988,11 +999,27 @@ async function embedNode<T extends HTMLElement>(
   }
 }
 
+function isolatedImage(root: HTMLElement) {
+  // A sibling's asynchronous recovery can change srcset or object-fit even
+  // after removing itself. Identify the only possible target before embedding.
+  const selector = 'img, image, feImage'
+  const images = queryElements(root, selector)
+  const count = readDOMProperty(images, 'length')
+  if (Reflect.apply(Element.prototype.matches, root, [selector]))
+    return count === 0 ? root : undefined
+  if (count === 1) return readDOMProperty(images, 0)
+}
+
 export async function embedImages<T extends HTMLElement>(
   clonedNode: T,
   options: Options,
 ) {
-  await embedNode(clonedNode, options, { root: clonedNode })
+  await embedNode(clonedNode, options, {
+    root: clonedNode,
+    recoveryImage: options.onImageErrorHandler
+      ? isolatedImage(clonedNode)
+      : undefined,
+  })
 }
 
 export async function embedClonedStyles(
