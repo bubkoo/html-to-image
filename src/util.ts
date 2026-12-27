@@ -328,8 +328,17 @@ export async function svgToDataURL(
   return Promise.resolve()
     .then(() => new XMLSerializer().serializeToString(transform?.(svg) || svg))
     .then((xml) =>
-      // eslint-disable-next-line no-control-regex
-      xml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''),
+      // DOM strings can contain a split surrogate (for example after slicing
+      // an emoji). Match valid pairs first. Keep stripping C0 controls as
+      // before and replace other characters forbidden by XML 1.0.
+      xml.replace(
+        // eslint-disable-next-line no-control-regex
+        /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g,
+        (value) => {
+          if (value.length === 2) return value
+          return value.charCodeAt(0) < 32 ? '' : '\uFFFD'
+        },
+      ),
     )
     .then(encodeURIComponent)
     .then((html) => `data:image/svg+xml;charset=utf-8,${html}`)
