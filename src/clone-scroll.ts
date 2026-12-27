@@ -1,5 +1,6 @@
 import {
   copyDOMCollection,
+  queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMProperty,
@@ -35,7 +36,7 @@ export function cloneScrollState<T extends HTMLElement>(
   )
   const task = getTask(options)
   const descendants = copyDOMCollection(
-    readDOMMethod(clonedNode, 'querySelectorAll')('*'),
+    queryCaptureRoot(clonedNode, 'querySelectorAll', '*'),
   )
   const positioned = descendants.filter((child) =>
     ['fixed', 'absolute'].includes(
