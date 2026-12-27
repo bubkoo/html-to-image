@@ -200,3 +200,29 @@ test.each([
     expect(copy.getAttribute('clip-path')).toBe(`url("${reference}")`)
   },
 )
+
+test.each(['', '#capture-clip', '/no-fragment', 'http://[invalid#plot(1)'])(
+  'keeps clip syntax without a new same-document fragment: %s',
+  async (reference) => {
+    const { root, color } = fixture(reference, false)
+    const requests: string[] = []
+    const dataURL = await toSvg(root, {
+      skipFonts: true,
+      includeStyleProperties: [],
+      resources: {
+        resolve({ url }) {
+          requests.push(url)
+          return undefined
+        },
+      },
+    })
+    const output = await fetch(dataURL).then((response) => response.text())
+    const copy = new DOMParser()
+      .parseFromString(output, 'image/svg+xml')
+      .querySelector('[data-test="color"]')!
+    const original = `url("${reference}")`
+    expect(copy.getAttribute('clip-path')).toBe(original)
+    expect(color.getAttribute('clip-path')).toBe(original)
+    expect(requests).toEqual([])
+  },
+)
