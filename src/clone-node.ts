@@ -22,7 +22,7 @@ import {
 } from './util.js'
 import { getMimeType } from './mimes.js'
 import { getResourceLoader, resourceToDataURL } from './dataurl.js'
-import { rememberResponsiveImage } from './embed-images.js'
+import { rememberFilterImage, rememberResponsiveImage } from './embed-images.js'
 import { getTask } from './task.js'
 import { freezeVideoRaster } from './webkit-video-raster.js'
 import {
@@ -233,6 +233,11 @@ async function cloneSingleNode<T extends HTMLElement>(
         // Keep malformed references for the normal resource error path.
       }
     }
+  } else if (
+    readDOMProperty(copy, 'localName') === 'feImage' &&
+    readDOMProperty(copy, 'namespaceURI') === svgNamespace
+  ) {
+    rememberFilterImage(node, copy)
   }
   return copy
 }
