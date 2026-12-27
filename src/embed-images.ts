@@ -103,16 +103,19 @@ async function embedBackground(
   return background || mask || webkitMask || border || webkitBorder
 }
 
-interface EmbedContext {
+interface StyleContext {
   parserDocument?: Document
-  root?: HTMLElement
+}
+
+interface EmbedContext extends StyleContext {
+  root: HTMLElement
   hasStylesheets?: boolean
 }
 
 async function embedStyleRules(
   node: HTMLElement,
   options: Options,
-  context: EmbedContext,
+  context: StyleContext,
 ) {
   if (
     readDOMProperty(node, 'localName') !== 'style' ||
@@ -758,7 +761,6 @@ function selectedImage(
   if (!snapshot) return
   responsiveImages.delete(image)
   const { root } = context
-  if (!root) return
   // A sibling's asynchronous recovery can still change object-fit. An IMG
   // captured directly has no siblings, and without src its selected candidate
   // is the only resource we can embed or pass through error recovery.
