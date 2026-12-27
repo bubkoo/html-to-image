@@ -194,11 +194,8 @@ function collectFontScopes(node: Element, source: Element, options: Options) {
   return Array.from(scopes.values())
 }
 
-async function collectFontRules(
-  node: Element,
-  options: Options,
-  extra: FontStyle[],
-) {
+async function collectFontRules(scope: FontScope, options: Options) {
+  const { source: node, styles: extra, used } = scope
   const ownerDocument = readDOMProperty(node, 'ownerDocument')
   const view = readDocumentProperty(ownerDocument, 'defaultView') as
     (Window & typeof globalThis) | null
@@ -359,9 +356,53 @@ async function collectFontRules(
     await visitRules(items, base)
   }
 
+  // Filters can observe (or reject) nested imports. Clone hooks can supply
+  // replacement rules. Preserve caller-controlled discovery in both cases.
+  const activeOnly =
+    !options.stylesheetFilter &&
+    !options.onClone &&
+    !options.onCloneNode &&
+    !options.onImageErrorHandler &&
+    !options.plugins?.some(({ transformClone }) => transformClone)
+  let hasRegisteredFamily: boolean | undefined
+  const skipDisabled = (sheet: CSSStyleSheet, style?: Element) => {
+    if (!activeOnly) return false
+    try {
+      // Constructable copies have lost the live style's disabled flag.
+      const owner = style
+        ? readDOMProperty(style as HTMLStyleElement, 'sheet')
+        : sheet
+      if (!owner || readDOMProperty(owner, 'disabled') !== true) return false
+      if (hasRegisteredFamily == null) {
+        // A separate FontFace may still use the disabled rule's font bytes.
+        // FontFaceSet exposes family names but not their original sources.
+        // Lowercasing alone cannot reproduce CSS family matching for all
+        // Unicode names. Keep the old sources when matching is ambiguous.
+        const plain = /^[ -~]*$/
+        const simpleNames = Array.from(used).every((name) => plain.test(name))
+        let found = false
+        readDOMMethod(
+          readDocumentProperty(ownerDocument, 'fonts'),
+          'forEach',
+        )((face) => {
+          const name = normalizeFontFamily(readDOMProperty(face, 'family'))
+          if (!simpleNames || !plain.test(name) || used.has(name)) found = true
+        })
+        hasRegisteredFamily = found
+      }
+      return !hasRegisteredFamily
+    } catch {
+      // An unavailable property on one sheet must not hide later sheets.
+      return false
+    }
+  }
+
   const sheets = new Map<CSSStyleSheet, string>()
-  const addSheet = (sheet: CSSStyleSheet) =>
-    sheets.set(sheet, readDocumentProperty(ownerDocument, 'baseURI'))
+  const addSheet = (sheet: CSSStyleSheet) => {
+    // Imported sheets can still apply via their active parent.
+    if (!skipDisabled(sheet))
+      sheets.set(sheet, readDocumentProperty(ownerDocument, 'baseURI'))
+  }
   const collections = ['styleSheets', 'adoptedStyleSheets'] as const
   collections.forEach((property) => {
     try {
@@ -402,7 +443,10 @@ async function collectFontRules(
   collectShadowSheets(node)
   extra.forEach(({ node, sheet, baseURL }) => {
     // Constructable copies do not retain the original style element's media.
-    if (matchesMedia(readDOMMethod(node, 'getAttribute')('media')))
+    if (
+      !skipDisabled(sheet, node) &&
+      matchesMedia(readDOMMethod(node, 'getAttribute')('media'))
+    )
       sheets.set(sheet, baseURL)
   })
   const collected = Array.from(sheets)
@@ -422,7 +466,7 @@ async function prepareFontCSS(
   const scopes = collectFontScopes(node, source, options)
   const css = await Promise.all(
     scopes.map(async (scope) => {
-      const rules = await collectFontRules(scope.source, options, scope.styles)
+      const rules = await collectFontRules(scope, options)
       const unique = new Set<string>()
       const used = rules.filter((rule) => {
         const identity = JSON.stringify([rule.cssText, rule.baseURL])
