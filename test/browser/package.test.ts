@@ -1969,6 +1969,27 @@ test('built UMD preserves fractional font size and text line metrics', async ({
 })
 
 ;(['ESM', 'UMD'] as const).forEach((format) => {
+  test(`built ${format} embeds a single Blob candidate added by onClone`, async ({ page }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const results = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = '/test/browser/fixtures/added-images.mjs'
+      const { checkAddedImage } = await import(/* @vite-ignore */ fixture)
+      return [await checkAddedImage(api, false), await checkAddedImage(api, true)]
+    }, format)
+    expect(results).toEqual([true, true])
+  })
+
   test(`built ${format} preserves the selected responsive image`, async ({
     page,
   }) => {

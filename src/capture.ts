@@ -13,7 +13,11 @@ import {
   prepareBodyCanvasBackground,
 } from './body-canvas-background.js'
 import { embedWebFonts } from './embed-webfonts.js'
-import { embedImages, embedClonedStyles } from './embed-images.js'
+import {
+  embedImages,
+  embedClonedStyles,
+  rememberAddedImages,
+} from './embed-images.js'
 import type { CaptureTask } from './task.js'
 import { createCaptureOutput } from './capture-output.js'
 import {
@@ -274,6 +278,7 @@ export async function createCapture(
         // eslint-disable-next-line no-await-in-loop
         await plugins[i].transformClone?.(context)
       }
+      if (hasCloneCallbacks) rememberAddedImages(root, task)
       const fixedHooks = rootLayout?.fixedHooks
       if (fixedHooks) {
         finishFixedHookInsets(fixedHooks, source, root, options)
