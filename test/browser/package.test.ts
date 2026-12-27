@@ -3301,6 +3301,33 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
 })
 
 ;['ESM', 'UMD'].forEach((format) => {
+  test(`built ${format} gives resource plugins string MIME hints`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const colors = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const fixtureURL = '/test/browser/fixtures/resource-policy.mjs'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const fixture = await import(/* @vite-ignore */ fixtureURL)
+      return fixture.checkMimeHints(api, true)
+    }, format)
+    expect(colors).toEqual([
+      '0,255,0,255',
+      '0,255,0,255',
+      '0,255,0,255',
+      '0,0,255,255',
+    ])
+  })
+
   test(`built ${format} preserves image fragments when ignoring query parameters`, async ({
     page,
   }) => {

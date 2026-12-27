@@ -4,6 +4,19 @@ import { ResourceLoader } from '../../src/resource-loader'
 
 const moduleURL = '/test/browser/fixtures/resource-policy.mjs'
 
+test.each([false, true])(
+  'MIME hints exclude inherited properties with plugin=%s',
+  async (plugin) => {
+    const fixture = await import(/* @vite-ignore */ moduleURL)
+    expect(await fixture.checkMimeHints(api, plugin)).toEqual([
+      '0,255,0,255',
+      '0,255,0,255',
+      '0,255,0,255',
+      '0,0,255,255',
+    ])
+  },
+)
+
 test('HTTP resources deduplicate without clone preloads and expire with captures', async () => {
   const fixture = await import(/* @vite-ignore */ moduleURL)
   expect(await fixture.checkResourceCache(api)).toEqual({
