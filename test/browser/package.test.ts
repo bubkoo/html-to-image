@@ -3956,6 +3956,28 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     }
   })
 
+  test(`built ${format} keeps disabled SVG styles inert`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const pixels = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const fixture = '/test/browser/fixtures/disabled-svg-style.mjs'
+      const { checkDisabledSVGStyle } = await import(/* @vite-ignore */ fixture)
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      return checkDisabledSVGStyle(api)
+    }, format)
+    expect(pixels).toBe(true)
+  })
+
   test(`built ${format} encodes split surrogate pairs in SVG and PNG`, async ({
     page,
   }) => {
