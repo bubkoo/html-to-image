@@ -189,6 +189,7 @@ const responsiveImages = new WeakMap<
     inputs: string
     unitDensity: boolean
     localRecovery: boolean
+    cellChoice?: boolean
     added?: boolean
     densityCandidate?: ImageDensityCandidate
     scaleDownHeight?: string
@@ -459,19 +460,29 @@ export function rememberResponsiveImage(
     !unitDensity && !densityCandidate && !sources.length
       ? observedAutoImage(source, url, options)
       : undefined
+  const parent = readDOMProperty(source, 'parentElement')
+  const inCell = !!parent && isInstanceOfElement(parent, HTMLTableCellElement)
+  // Don't send fetchRequestInit to a new network destination. A replacement
+  // resource may not contain the original SVG view.
+  const local =
+    (inCell || !!options.onImageErrorHandler) &&
+    !sources.length &&
+    unitDensity &&
+    (isDataUrl(url) || (/^blob:/i.test(url) && !url.includes('#'))) &&
+    readDOMProperty(source, 'naturalWidth') > 0 &&
+    readDOMProperty(source, 'naturalHeight') > 0
+  const candidate =
+    inCell && local && singleDensityCandidate.exec(responsiveSrcset(source))
   responsiveImages.set(copy, {
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
     unitDensity,
-    // Don't send fetchRequestInit to a new network destination. A replacement
-    // resource may not contain the original SVG view.
-    localRecovery:
-      !!options.onImageErrorHandler &&
-      !sources.length &&
-      unitDensity &&
-      (isDataUrl(url) || (/^blob:/i.test(url) && !url.includes('#'))) &&
-      readDOMProperty(source, 'naturalWidth') > 0 &&
-      readDOMProperty(source, 'naturalHeight') > 0,
+    localRecovery: local,
+    cellChoice:
+      !!candidate &&
+      candidate[1] === url &&
+      url !== readDOMProperty(source, 'src') &&
+      (isDataUrl(url) || !/[,?]/.test(url)),
     densityCandidate: densityCandidate ?? auto?.densityCandidate,
     scaleDownHeight: auto?.scaleDownHeight,
   })
@@ -753,10 +764,11 @@ function observedAutoImage(
   return undefined
 }
 
-function hasFixedImageBox(
+function fixedImageBox(
   image: HTMLImageElement,
   fit: string,
   preservesIntrinsicSize: boolean,
+  cellChoice?: boolean,
 ) {
   const value = readDOMMethod(
     readDOMProperty(image, 'style'),
@@ -774,7 +786,7 @@ function hasFixedImageBox(
       return size && !pixelSize.test(size)
     })
   ) {
-    return false
+    return
   }
   if (
     ['width', 'height', 'inline-size', 'block-size'].some((name) => {
@@ -786,7 +798,7 @@ function hasFixedImageBox(
       )
     })
   ) {
-    return false
+    return
   }
 
   // In ordinary flow, the copied pixel dimensions determine the box.
@@ -797,11 +809,22 @@ function hasFixedImageBox(
   while (parent) {
     const style = readDOMProperty(parent, 'style')
     const display = style && readDOMProperty(style, 'display')
+    // A direct child of a cell also participates in normal flow. Keep
+    // this path limited to the single local 1x choice observed in a cell.
+    if (
+      display === 'table-cell' &&
+      cellChoice &&
+      parent === readDOMProperty(image, 'parentElement') &&
+      isInstanceOfElement(parent, HTMLTableCellElement)
+    )
+      return 'cell'
     if (display !== 'contents')
       return ['block', 'inline', 'inline-block', 'flow-root'].includes(display)
+        ? 'flow'
+        : undefined
     parent = readDOMProperty(parent, 'parentElement')
   }
-  return true
+  return 'flow'
 }
 
 function selectedImage(
@@ -835,14 +858,13 @@ function selectedImage(
     fit === 'scale-down' &&
     snapshot.scaleDownHeight === value('height') &&
     hasZeroBorderAndPadding(value)
-  if (
-    !hasFixedImageBox(
-      image,
-      fit,
-      snapshot.unitDensity || !!densityCandidate || scaleDownFits,
-    )
+  const box = fixedImageBox(
+    image,
+    fit,
+    snapshot.unitDensity || !!densityCandidate || scaleDownFits,
+    snapshot.cellChoice,
   )
-    return
+  if (!box) return
   // The copy is inert. A stylesheet in the snapshot can override the copied
   // box or object-fit when the browser paints the SVG.
   context.hasStylesheets ??= Boolean(
@@ -858,6 +880,12 @@ function selectedImage(
   if (!sources || snapshot.inputs !== responsiveInputs(image, sources)) return
   return {
     url: snapshot.url,
+    // A previously decoded object URL can have been revoked. Check it
+    // before replacing the fallback that the older cell path would use.
+    verifyCell:
+      box === 'cell' &&
+      !isDataUrl(snapshot.url) &&
+      !!readDOMMethod(image, 'getAttribute')('src'),
     sources,
     scaleDownPngHeight:
       scaleDownFits && !isDataUrl(snapshot.url)
@@ -873,27 +901,38 @@ function selectedImage(
   }
 }
 
-async function loadScaleDownPng(url: string, height: string, options: Options) {
+async function verifySelection(
+  url: string,
+  height: string | undefined,
+  options: Options,
+) {
   const type = getMimeType(url)
   const loader = getResourceLoader(options)
+  let loaded = false
   try {
-    // Recheck the encoded dimensions because the response can differ from
-    // the bitmap that the page had already decoded when we measured it.
+    // For scale-down, also check the new response against the measured box.
     const blob = await loader.load(url, 'image', type)
-    if (blob.size > (responsivePngDataURLLimit * 3) / 4) return undefined
+    loaded = true
+    if (height && blob.size > (responsivePngDataURLLimit * 3) / 4)
+      return undefined
     const dataURL = await blobToDataURL(
       blob.type || !type ? blob : blob.slice(0, blob.size, type),
     )
-    if (!isLargeScaleDownPng(dataURL, parseFloat(height))) return undefined
+    if (height && !isLargeScaleDownPng(dataURL, parseFloat(height)))
+      return undefined
     await createImage(dataURL, options)
     return dataURL
   } catch (error) {
     const signal = getTask(options)?.context.signal || options.signal
     if (signal?.aborted) throw signal.reason
     if (error instanceof ResourceResolverError) throw error
-    loader.reportFailure(url, 'image', error, 'fallback-source', {
-      reason: 'decode',
-    })
+    loader.reportFailure(
+      url,
+      'image',
+      error,
+      'fallback-source',
+      height || loaded ? { reason: 'decode' } : undefined,
+    )
     return undefined
   }
 }
@@ -970,14 +1009,14 @@ async function embedImageNode(
       readDOMProperty(clonedNode, 'localName') === 'feImage')
   if (!image && !isSVGImage) return
   let selection = image && selectedImage(image, options, context)
-  let verifiedPng: string | undefined
-  if (selection?.scaleDownPngHeight) {
-    verifiedPng = await loadScaleDownPng(
+  let verifiedImage: string | undefined
+  if (selection?.scaleDownPngHeight || selection?.verifyCell) {
+    verifiedImage = await verifySelection(
       selection.url,
       selection.scaleDownPngHeight,
       options,
     )
-    if (!verifiedPng) selection = undefined
+    if (!verifiedImage) selection = undefined
   }
   // An empty src can resolve to the document URL. Keep the styled image box
   // and only embed it when it has a source or a selected responsive image.
@@ -1003,10 +1042,10 @@ async function embedImageNode(
   }
   const missing = options.onImageErrorHandler ? 'image-error-handler' : 'reject'
   const resource =
-    verifiedPng || isDataUrl(url)
+    verifiedImage || isDataUrl(url)
       ? undefined
       : await loadResourceDataURL(url, getMimeType(url), options, 'image', missing)
-  const dataURL = verifiedPng ?? resource?.dataURL ?? url
+  const dataURL = verifiedImage ?? resource?.dataURL ?? url
   const activeImage =
     image &&
     readDocumentProperty(readDOMProperty(image, 'ownerDocument'), 'defaultView')
@@ -1031,7 +1070,7 @@ async function embedImageNode(
     }
   }
   try {
-    if (!verifiedPng || activeImage)
+    if (!verifiedImage || activeImage)
       await createImage(dataURL, options, activeImage)
   } catch (error) {
     getTask(options)?.check()
