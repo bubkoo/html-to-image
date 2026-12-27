@@ -3,10 +3,11 @@ export async function checkAutoScaleDimensions(
   kind,
   skipAutoScale,
   shortSide,
+  longSide,
 ) {
   const wide = kind === 'wide'
-  const width = wide ? 17000 : (shortSide ?? 40)
-  const height = wide ? (shortSide ?? 20) : 20000
+  const width = wide ? (longSide ?? 17000) : (shortSide ?? 40)
+  const height = wide ? (shortSide ?? 20) : (longSide ?? 20000)
   const node = document.createElement('div')
   node.style.cssText = `position:relative;width:${width}px;height:${height}px;background:${kind === 'transparent' ? 'transparent' : 'green'}`
   if (!wide || shortSide !== undefined) {
