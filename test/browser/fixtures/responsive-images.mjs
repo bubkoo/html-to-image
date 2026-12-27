@@ -21,6 +21,17 @@ export const responsiveImageModes = [
   'srcset-sibling-img',
   'srcset-sibling-image',
   'srcset-sibling-feImage',
+  'recovery-before-embed',
+  'recovery-after-embed',
+  'recovery-before-child',
+  'recovery-unchanged',
+  'recovery-mixed',
+  'recovery-density',
+  'recovery-invalid',
+  'recovery-fragment',
+  'recovery-failed-fallback',
+  'recovery-placeholder',
+  'recovery-newer',
   'sizes',
   'sizes-auto',
   'sizes-auto-contain',
@@ -723,7 +734,157 @@ async function checkSrcsetRecovery({ createRenderer }, mode) {
   }
 }
 
+async function checkSiblingRecovery({ createRenderer }, mode) {
+  const late = mode === 'recovery-after-embed'
+  const deep = mode === 'recovery-before-child'
+  const tag = deep ? 'feImage' : late ? 'image' : 'img'
+  const root = document.createElement('div')
+  root.style.cssText = 'width:16px;height:16px'
+  const image = new Image()
+  image.style.cssText = 'display:block;width:16px;height:16px'
+  const failed = mode === 'recovery-failed-fallback'
+  const placeholder = mode === 'recovery-placeholder'
+  const blue = makeColor('blue', 16)
+  const red = makeColor('red', 16)
+  const lime = makeColor('lime', 16)
+  const url = URL.createObjectURL(await (await fetch(red)).blob())
+  if (deep) {
+    const wrapper = document.createElement('div')
+    wrapper.style.backgroundImage = `url("${url}")`
+    wrapper.append(image)
+    root.append(wrapper)
+  } else root.append(image)
+  if (!deep) image.srcset = blue + ' 1x'
+  image.src = deep ? red : url
+  const requests = []
+  let calls = 0
+  let release
+  const recovered = new Promise((resolve) => {
+    release = resolve
+  })
+  let target, observer, capture
+  const renderer = createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    imagePlaceholder: placeholder
+      ? blue
+      : mode === 'recovery-before-embed' || deep
+        ? red
+        : undefined,
+    onClone({ root: copy }) {
+      target = copy.querySelector('img')
+      if (mode === 'recovery-unchanged') target.srcset = lime + ' 1x'
+      const doc = copy.ownerDocument
+      const other =
+        tag === 'img'
+          ? doc.createElement('img')
+          : doc.createElementNS('http://www.w3.org/2000/svg', tag)
+      other.setAttribute(
+        tag === 'img' ? 'src' : 'href',
+        'data:image/png;base64,broken',
+      )
+      copy.prepend(other)
+    },
+    resources: {
+      async resolve(request) {
+        requests.push(request.url)
+        if (!late) await recovered
+        if (failed) return new Blob(['broken'], { type: 'image/png' })
+        if (placeholder) URL.revokeObjectURL(url)
+        return undefined
+      },
+    },
+    async onImageErrorHandler() {
+      calls++
+      if (this === target && failed) {
+        if (this.srcset) throw new Error('Stale srcset would mask recovery')
+        this.src = blue
+        return
+      }
+      if (this.localName !== tag || this === target || this.isConnected)
+        throw new Error('Unexpected recovery target')
+      this.remove()
+      await Promise.resolve()
+      if (late && target.srcset) {
+        await new Promise((resolve) => {
+          observer = new MutationObserver(() => resolve())
+          observer.observe(target, {
+            attributes: true,
+            attributeFilter: ['srcset'],
+          })
+        })
+      }
+      target.style.objectFit = 'none'
+      if (mode === 'recovery-mixed')
+        target.srcset = lime + ' 1x, ' + url + ' 2x'
+      else if (mode === 'recovery-fragment') target.srcset = lime + '#\u0001 1x'
+      else if (mode === 'recovery-invalid' || mode === 'recovery-newer') {
+        target.srcset = 'data:image/png;base64,broken 1x'
+        if (mode === 'recovery-newer') {
+          observer = new MutationObserver(() => {
+            observer.disconnect()
+            target.srcset = lime + ' 1x'
+          })
+          observer.observe(target, {
+            attributes: true,
+            attributeFilter: ['src'],
+          })
+        }
+      } else if (mode === 'recovery-density') target.srcset = lime + ' 2x'
+      else if (mode !== 'recovery-unchanged')
+        target.srcset = deep ? lime : lime + ' 1x'
+      release()
+    },
+  })
+  try {
+    document.body.append(root)
+    await image.decode()
+    const before = root.outerHTML
+    capture = await renderer.capture(root)
+    const svg = decodeURIComponent(await capture.toSvg())
+    if (
+      root.outerHTML !== before ||
+      calls !== (failed ? 2 : 1) ||
+      requests.length !== 1 ||
+      requests[0] !== url ||
+      svg.includes(url) ||
+      target.src !== (failed || placeholder ? blue : red)
+    )
+      throw new Error(`Unexpected fallback or source mutation for ${mode}`)
+    root.remove()
+    URL.revokeObjectURL(url)
+    const { width, height, data } = await capture.toImageData()
+    const expected =
+      failed || placeholder
+        ? pixels.blue
+        : [
+              'recovery-before-embed',
+              'recovery-after-embed',
+              'recovery-before-child',
+              'recovery-newer',
+            ].includes(mode)
+          ? pixels.lime
+          : pixels.red
+    if (
+      width !== 16 ||
+      height !== 16 ||
+      !data.every((value, i) => value === expected[i % 4])
+    )
+      throw new Error(`Unexpected ${mode} pixels: ${data.slice(0, 4)}`)
+    return true
+  } finally {
+    release()
+    observer?.disconnect()
+    root.remove()
+    URL.revokeObjectURL(url)
+    capture?.dispose()
+    renderer.dispose()
+  }
+}
+
 export async function checkResponsiveImage({ createRenderer }, mode) {
+  if (mode.startsWith('recovery-'))
+    return checkSiblingRecovery({ createRenderer }, mode)
   if (mode.startsWith('srcset-') && mode !== 'srcset-only')
     return checkSrcsetRecovery({ createRenderer }, mode)
 
