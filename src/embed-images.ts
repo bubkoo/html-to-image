@@ -111,7 +111,7 @@ interface StyleContext {
 interface EmbedContext extends StyleContext {
   root: HTMLElement
   recoveryImage?: Element
-  recoverySrcsets?: WeakMap<Element, string | null>
+  recoveryInputs?: ReturnType<typeof recoveryInputs>
   hasStylesheets?: boolean
 }
 
@@ -860,39 +860,58 @@ async function loadScaleDownPng(url: string, height: string, options: Options) {
 
 // Sibling recovery can run before a slow background even reaches its child
 // images. Record clone inputs once, immediately before the first handler.
-function recoverySrcsets(root: HTMLElement) {
-  const inputs = new WeakMap<Element, string | null>()
+function recoveryInputs(root: HTMLElement) {
+  const inputs = new WeakMap<
+    Element,
+    { src: string | null; srcset: string | null }
+  >()
   copyDOMCollection(queryElements(root, 'img')).forEach((image) => {
-    inputs.set(image, readDOMMethod(image, 'getAttribute')('srcset'))
+    const attribute = readDOMMethod(image, 'getAttribute')
+    inputs.set(image, { src: attribute('src'), srcset: attribute('srcset') })
   })
   return inputs
 }
 
-function inlineRecovery(image: HTMLImageElement, context: EmbedContext) {
-  const before = context.recoverySrcsets?.get(image)
-  if (before === undefined) return
-  const value = readDOMProperty(image, 'srcset')
-  if (!value || value === before || value.includes('\f')) return
+function inlineRecovery(
+  image: HTMLImageElement,
+  context: EmbedContext,
+  fallback: string,
+) {
+  const before = context.recoveryInputs?.get(image)
+  if (!before) return
+  const attribute = readDOMMethod(image, 'getAttribute')
+  const srcset = attribute('srcset')
+  const key = srcset && srcset !== before.srcset ? 'srcset' : 'src'
+  const value = attribute(key)
+  if (!value || value === before[key] || value.includes('\f')) return
 
-  // Only one self-contained candidate can replace the fallback without a
-  // new request or a choice based on the viewport or display density.
-  const candidate = singleDensityCandidate.exec(responsiveSrcset(image))
+  // A changed srcset takes precedence. Only a single unit-density bitmap
+  // can replace the fallback without another request or viewport selection.
+  let url = value
+  if (key === 'srcset') {
+    const candidate = singleDensityCandidate.exec(responsiveSrcset(image))
+    if (!candidate || (candidate[2] && !/^1(?:\.0+)?$/.test(candidate[2])))
+      return
+    url = candidate[1]
+  } else if (!fallback) {
+    // An inline src was already read directly, with no pending request.
+    return
+  }
   if (
-    !candidate ||
     !/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[a-z\d+/]+={0,2}$/i.test(
-      candidate[1],
+      url,
     ) ||
-    (candidate[2] && !/^1(?:\.0+)?$/.test(candidate[2])) ||
     pictureSources(image)?.length !== 0
   )
     return
 
   return {
-    url: candidate[1],
+    key,
+    url,
     discard() {
       // Another callback may have edited the clone during decoding.
-      if (readDOMProperty(image, 'srcset') === value)
-        writeDOMProperty(image, 'srcset', '')
+      if (attribute(key) === value)
+        writeDOMProperty(image, key, key === 'srcset' ? '' : fallback)
     },
   }
 }
@@ -955,11 +974,11 @@ async function embedImageNode(
       : undefined
   const recovery =
     image && !selection && !activeImage && !resource?.usedPlaceholder
-      ? inlineRecovery(image, context)
+      ? inlineRecovery(image, context, resource?.dataURL ?? '')
       : undefined
   if (image) {
     writeDOMProperty(image, 'loading', 'eager')
-    if (!recovery) writeDOMProperty(image, 'srcset', '')
+    if (recovery?.key !== 'srcset') writeDOMProperty(image, 'srcset', '')
     // The exported SVG has a different viewport. Keep its picture sources
     // from selecting a different resource when the original choice is frozen.
     selection?.sources.forEach((source) => {
@@ -968,7 +987,7 @@ async function embedImageNode(
     if (!activeImage) {
       writeDOMProperty(image, 'decoding', 'sync')
       writeDOMProperty(image, 'crossOrigin', 'anonymous')
-      writeDOMProperty(image, 'src', dataURL)
+      if (recovery?.key !== 'src') writeDOMProperty(image, 'src', dataURL)
     }
   }
   try {
@@ -985,7 +1004,7 @@ async function embedImageNode(
         })
       : undefined
     if (options.onImageErrorHandler) {
-      context.recoverySrcsets ??= recoverySrcsets(context.root)
+      context.recoveryInputs ??= recoveryInputs(context.root)
       await options.onImageErrorHandler.call(clonedNode, new Event('error'))
       return
     }
