@@ -462,8 +462,8 @@ export function rememberResponsiveImage(
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
     unitDensity,
-    // Don't send fetchRequestInit to a new network destination. Embedding
-    // a Blob URL also drops its SVG fragment.
+    // Don't send fetchRequestInit to a new network destination. A replacement
+    // resource may not contain the original SVG view.
     localRecovery:
       !!options.onImageErrorHandler &&
       !sources.length &&

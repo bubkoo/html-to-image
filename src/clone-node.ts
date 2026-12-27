@@ -131,7 +131,7 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
     poster,
     contentType,
     options,
-    'image',
+    'poster',
     'reject',
   )
   try {
