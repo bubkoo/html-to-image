@@ -3,6 +3,7 @@ import { supportsScrollbarReadback } from './webkit-scrollbar-raster.js'
 import {
   copyDOMCollection,
   hasDOMProperty,
+  queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
   writeDOMProperty,
@@ -710,7 +711,7 @@ async function scrollbarRules(
       let prefix = selector.slice(0, marker.offset) || '*'
       if (/\s$|[>+~]$/.test(prefix)) prefix += '*'
       try {
-        if (!readDOMMethod(source, 'matches')(prefix)) return []
+        if (!queryCaptureRoot(source, 'matches', prefix)) return []
       } catch {
         return []
       }

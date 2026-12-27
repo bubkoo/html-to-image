@@ -1,5 +1,5 @@
 import { CSSAnimationSnapshots } from './css-animation-snapshots.js'
-import { readDOMMethod, readDOMProperty } from './dom.js'
+import { queryCaptureRoot, readDOMMethod, readDOMProperty } from './dom.js'
 import { readDocumentProperty } from './document.js'
 import type {
   CaptureDiagnostic,
@@ -102,7 +102,7 @@ export class CaptureTask {
     const styles = this.clonedStyles.filter(
       ({ owner }) =>
         !owner ||
-        readDOMMethod(root, 'matches')(owner) ||
+        queryCaptureRoot(root, 'matches', owner) ||
         readDOMMethod(root, 'querySelector')(owner),
     )
     return {

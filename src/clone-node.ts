@@ -1,5 +1,6 @@
 import {
   copyDOMCollection,
+  queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMMethod,
@@ -982,7 +983,7 @@ export async function cloneNode<T extends HTMLElement>(
     !isRoot &&
     readDOMProperty(node, 'nodeType') === 1 &&
     options.exclude?.some((selector) =>
-      readDOMMethod(node, 'matches')(selector),
+      queryCaptureRoot(node, 'matches', selector),
     )
   ) {
     task?.excludeSource(node)
