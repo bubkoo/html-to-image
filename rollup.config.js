@@ -10,7 +10,8 @@ export default {
       preventAssignment: true,
       'process.env.NODE_ENV': JSON.stringify('production'),
     }),
-    terser(),
+    // Preserve binary image signatures when a classic script inherits a legacy charset.
+    terser({ format: { ascii_only: true } }),
   ],
   output: [
     {
