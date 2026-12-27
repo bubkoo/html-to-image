@@ -20,7 +20,6 @@ export function createCaptureOutput(
   const { width, height } = snapshot
   let svg: string | null = snapshot.svg
   const raster = createCaptureRaster(snapshot, options, task)
-  let disposed = false
 
   const outputRaster = async <T>(
     encode: (canvas: HTMLCanvasElement) => T | Promise<T>,
@@ -42,12 +41,9 @@ export function createCaptureOutput(
     return output
   }
 
-  const capture: Capture = {
+  const capture: Omit<Capture, 'diagnostics' | 'toPixelData'> = {
     width,
     height,
-    get diagnostics() {
-      return Object.freeze([...task.diagnostics])
-    },
     regionRequiresFullRaster: raster.regionRequiresFullRaster,
     toSvg: () =>
       task.run(async () => {
@@ -132,14 +128,47 @@ export function createCaptureOutput(
           ),
         ),
       ),
-    toPixelData: async () => (await capture.toImageData()).data,
     dispose: () => {
-      if (disposed) return
-      disposed = true
       svg = null
       raster.dispose()
       task.dispose()
       release()
+    },
+  }
+  // Inlining joins the public methods to the task's closure in the UMD build.
+  return /* @__NOINLINE__ */ detachOnDispose(capture, task.diagnostics)
+}
+
+function disposed(): Promise<never> {
+  return Promise.reject(new Error('Capture has been disposed'))
+}
+
+// Keeping the public handle or a destructured method must not retain the
+// task, the renderer's release callback or the caller's per-capture options.
+// Keep pending operations intact so disposal can still abort them.
+function detachOnDispose(
+  output: Omit<Capture, 'diagnostics' | 'toPixelData'>,
+  diagnostics: Capture['diagnostics'],
+): Capture {
+  let active: typeof output | undefined = output
+  const capture: Capture = {
+    width: output.width,
+    height: output.height,
+    get diagnostics() {
+      return Object.freeze([...diagnostics])
+    },
+    regionRequiresFullRaster: output.regionRequiresFullRaster,
+    toSvg: () => active?.toSvg() ?? disposed(),
+    toCanvas: (options) => active?.toCanvas(options) ?? disposed(),
+    toPng: () => active?.toPng() ?? disposed(),
+    toJpeg: (encoding = {}) => active?.toJpeg(encoding) ?? disposed(),
+    toBlob: (encoding = {}) => active?.toBlob(encoding) ?? disposed(),
+    toImageData: () => active?.toImageData() ?? disposed(),
+    toPixelData: async () => (await capture.toImageData()).data,
+    dispose: () => {
+      const current = active
+      active = undefined
+      current?.dispose()
     },
   }
   return Object.freeze(capture)

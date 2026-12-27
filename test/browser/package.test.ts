@@ -3909,6 +3909,53 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 
+  test(`built ${format} releases per-call options after disposal`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const held = await page.evaluateHandle(async (build) => {
+      const esmURL = '/es/index.js'
+      const fixture = '/test/browser/fixtures/disposed-capture.mjs'
+      const { holdDisposedCapture } = await import(/* @vite-ignore */ fixture)
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      return holdDisposedCapture(api)
+    }, format)
+    try {
+      const collect = async () => {
+        await page.requestGC()
+        await page.evaluate(() => undefined)
+      }
+      await collect()
+      await collect()
+      await collect()
+      const result = await held.evaluate(async (state) => ({
+        callbackCollected: state.stats.deref() === undefined,
+        reasonCollected: state.reason.deref() === undefined,
+        width: state.capture.width,
+        rejected: await state.toImageData().then(
+          () => false,
+          (error: Error) => /disposed/.test(error.message),
+        ),
+      }))
+      expect(result).toEqual({
+        callbackCollected: true,
+        reasonCollected: true,
+        width: 12,
+        rejected: true,
+      })
+    } finally {
+      await held.dispose()
+    }
+  })
+
   test(`built ${format} uses the iframe's relative feImage in the first PNG`, async ({
     page,
   }) => {
