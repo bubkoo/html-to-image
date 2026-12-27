@@ -35,10 +35,10 @@ export function queryElements(
   return Reflect.apply(Element.prototype.querySelectorAll, root, [selector])
 }
 
-// Keep clone overrides, including errors, unless the method is the form's
+// Keep selector overrides, including errors, unless the method is the form's
 // own named control or RadioNodeList. Another field can also hide elements.
 export function queryCaptureRoot<
-  K extends 'querySelector' | 'querySelectorAll',
+  K extends 'matches' | 'querySelector' | 'querySelectorAll',
 >(root: Element, key: K, selector: string): ReturnType<Element[K]> {
   let query = readDOMProperty(root, key)
   if (

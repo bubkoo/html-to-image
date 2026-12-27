@@ -310,7 +310,7 @@ export async function embedSVGReferences(
 ) {
   if (
     readDOMProperty(root, 'namespaceURI') !== svgNamespace &&
-    !readDOMMethod(root, 'matches')('[style*="url("]') &&
+    !queryCaptureRoot(root, 'matches', '[style*="url("]') &&
     !queryCaptureRoot(root, 'querySelector', 'svg,[style*="url("]')
   )
     return
