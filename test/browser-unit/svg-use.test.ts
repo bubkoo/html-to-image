@@ -496,12 +496,20 @@ test('external feImage still uses the image resolver', async () => {
   )
 })
 
-test('missing shadow feImage cannot bind to the outer tree after flattening', async () => {
-  const root = attach(document.createElement('div'))
+async function checkMissingShadowImage(tag: 'div' | 'form') {
+  const root = attach(document.createElement(tag))
   root.style.cssText = 'width:20px;height:20px;background:white'
   root.innerHTML =
     '<svg style="position:absolute;width:0;height:0"><defs>' +
     '<rect id="outer-tile" width="20" height="20" fill="blue"/></defs></svg><div></div>'
+  if (tag === 'form') {
+    // Skip the initial SVG probe to exercise the later collision lookup.
+    root.style.setProperty('--paint', 'url(#unused)')
+    root.insertAdjacentHTML(
+      'afterbegin',
+      '<input type="hidden" name="querySelector">',
+    )
+  }
   const shadow = root.lastElementChild!.attachShadow({ mode: 'open' })
   shadow.innerHTML =
     '<svg width="20" height="20"><defs><filter id="local-fx" x="0" y="0" width="100%" height="100%">' +
@@ -520,7 +528,13 @@ test('missing shadow feImage cannot bind to the outer tree after flattening', as
   expect(imagePixel(await toImageData(root, options))).toEqual([
     255, 255, 255, 255,
   ])
-})
+}
+
+test('missing shadow feImage cannot bind to the outer tree after flattening', () =>
+  checkMissingShadowImage('div'))
+
+test('checks shadow feImage collisions on a form with a field named querySelector', () =>
+  checkMissingShadowImage('form'))
 
 test('a rejected external feImage resolver remains fatal', async () => {
   const { root, use } = scene('')
