@@ -30,6 +30,7 @@ import {
   getSVGReference,
   restoreSVGInstancePaint,
 } from './svg-references.js'
+import { rewriteSVGStyleURLs } from './svg-style-imports.js'
 import { cloneScrollState } from './clone-scroll.js'
 import { normalizeDocumentViewport } from './document-viewport.js'
 import { cloneFragmentedBlockSize } from './clone-fragments.js'
@@ -708,32 +709,27 @@ function normalizeClipPathURLs(
   value: string,
   sourceDocument: Document,
 ): string {
-  return value.replace(
-    /url\(\s*(?:(["'])(.*?)\1|([^'"\s)]+))\s*\)/gi,
-    (
-      original,
-      _quote,
-      quoted: string | undefined,
-      bare: string | undefined,
-    ) => {
-      const reference = quoted ?? bare
-      if (!reference || reference.startsWith('#')) return original
-      try {
-        const target = new URL(
-          reference,
-          readDocumentProperty(sourceDocument, 'baseURI'),
-        )
-        if (!target.hash) return original
-        const source = new URL(readDocumentProperty(sourceDocument, 'URL'))
-        source.hash = ''
-        const fragment = target.hash
-        target.hash = ''
-        return target.href === source.href ? `url(${fragment})` : original
-      } catch {
-        return original
-      }
-    },
-  )
+  const normalized = rewriteSVGStyleURLs(value, (reference) => {
+    if (!reference || reference.startsWith('#')) return undefined
+    try {
+      const target = new URL(
+        reference,
+        readDocumentProperty(sourceDocument, 'baseURI'),
+      )
+      if (!target.hash) return undefined
+      const source = new URL(readDocumentProperty(sourceDocument, 'URL'))
+      source.hash = ''
+      const fragment = target.hash
+      target.hash = ''
+      return target.href === source.href ? fragment : undefined
+    } catch {
+      return undefined
+    }
+  })
+  // Keep the existing short form for simple IDs. Parentheses and quotes
+  // need the CSS string produced by the URL tokenizer.
+  if (normalized === value) return value
+  return normalized.replace(/^url\("(#[^\\()\s'"]+)"\)$/, 'url($1)')
 }
 
 function cloneClipPathReferences<T extends HTMLElement>(

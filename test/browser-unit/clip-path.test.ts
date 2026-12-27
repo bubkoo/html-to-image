@@ -8,7 +8,7 @@ afterEach(() => {
   nodes.splice(0).forEach((node) => node.remove())
 })
 
-function fixture(reference: string, useStyle: boolean) {
+function fixture(reference: string, useStyle: boolean, id = 'capture-clip') {
   const root = document.createElement('div')
   root.style.cssText = 'width:40px;height:40px;background:green'
   const svg = document.createElementNS(svgNamespace, 'svg')
@@ -16,7 +16,7 @@ function fixture(reference: string, useStyle: boolean) {
   svg.setAttribute('height', '40')
   const defs = document.createElementNS(svgNamespace, 'defs')
   const clip = document.createElementNS(svgNamespace, 'clipPath')
-  clip.id = 'capture-clip'
+  clip.id = id
   const region = document.createElementNS(svgNamespace, 'rect')
   region.setAttribute('width', '20')
   region.setAttribute('height', '40')
@@ -78,6 +78,64 @@ test.each(['attribute', 'inline style'])(
   },
 )
 
+test.each([
+  ['plot(1)', 'plot(1)'],
+  ['plot)end', 'plot)end'],
+  ["plot's", "plot's"],
+  ['plot(1)', 'plot\\28 1\\29'],
+])(
+  'localizes quoted clip IDs with CSS punctuation: %s from %s',
+  async (id, spelling) => {
+    const url = new URL(document.URL)
+    url.hash = ''
+    const reference = `${url.href}#${spelling}`
+    const { root, color } = fixture(reference, false, id)
+    // Rely on the SVG attribute alone. A copied computed style could otherwise
+    // hide a malformed attribute in the rendered output.
+    const options = {
+      includeStyleProperties: [
+        'width',
+        'height',
+        'background-color',
+        'display',
+      ],
+      pixelRatio: 1,
+      skipFonts: true,
+    }
+    const output = await fetch(await toSvg(root, options)).then((r) => r.text())
+    const copy = new DOMParser()
+      .parseFromString(output, 'image/svg+xml')
+      .querySelector('[data-test="color"]')!
+    expect(copy.getAttribute('clip-path')).toBe(`url("#${id}")`)
+    expect(copy.getAttribute('style') || '').not.toContain('clip-path')
+    expect(color.getAttribute('clip-path')).toBe(`url("${reference}")`)
+    const image = await toImageData(root, options)
+    expect(pixel(image, 10, 20)).toEqual([255, 0, 0, 255])
+    expect(pixel(image, 30, 20)).toEqual([0, 128, 0, 255])
+  },
+)
+
+test('a quoted inline clip retains its priority and leaves the source intact', async () => {
+  const url = new URL(document.URL)
+  url.hash = 'plot(1)'
+  const { root, color } = fixture(url.href, true, 'plot(1)')
+  color.style.setProperty('clip-path', `url("${url.href}")`, 'important')
+  const original = color.style.cssText
+  const output = await fetch(await toSvg(root, { skipFonts: true })).then(
+    (response) => response.text(),
+  )
+  const copy = new DOMParser()
+    .parseFromString(output, 'image/svg+xml')
+    .querySelector<SVGRectElement>('[data-test="color"]')!
+  expect(copy.style.getPropertyValue('clip-path')).toContain('#plot(1)')
+  expect(copy.style.getPropertyValue('clip-path')).not.toContain(url.href)
+  expect(copy.style.getPropertyPriority('clip-path')).toBe('important')
+  expect(color.style.cssText).toBe(original)
+  const image = await toImageData(root, { pixelRatio: 1, skipFonts: true })
+  expect(pixel(image, 10, 20)).toEqual([255, 0, 0, 255])
+  expect(pixel(image, 30, 20)).toEqual([0, 128, 0, 255])
+})
+
 test('normalizes a root-relative same-document clip path', async () => {
   const documentUrl = new URL(document.URL)
   const reference = `${documentUrl.pathname}${documentUrl.search}#capture-clip`
@@ -113,6 +171,7 @@ const unavailableClip = `${unavailableSVG}#capture-clip`
 
 test.each([
   unavailableClip,
+  `${new URL(document.URL).origin}/another-page#plot(1)`,
   `${new URL(document.URL).origin}/another-page#capture-clip`,
   `${new URL(document.URL).origin}${
     new URL(document.URL).pathname
