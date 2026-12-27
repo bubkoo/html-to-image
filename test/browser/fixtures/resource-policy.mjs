@@ -107,6 +107,47 @@ export async function checkMimeHints(api, plugin) {
   }
 }
 
+export async function checkImageParameters(api, plugin) {
+  const node = document.createElement('div')
+  node.style.cssText = 'display:flex;width:16px;height:8px;background:red'
+  document.body.append(node)
+  const requests = []
+  const resolve = async ({ url }) => {
+    requests.push(url)
+    const comma = url === 'asset:comma.png'
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 8
+    const context = canvas.getContext('2d')
+    context.fillStyle = comma ? 'lime' : 'blue'
+    context.fillRect(0, 0, 8, 8)
+    const png = await new Promise((resolve) => canvas.toBlob(resolve))
+    assert(png, 'PNG encoding failed')
+    const type = comma ? 'image/png;name="a,b.png"' : 'image/png;name=a#b.png'
+    return png.slice(0, png.size, type)
+  }
+  try {
+    const image = await api.toImageData(node, {
+      pixelRatio: 1,
+      skipFonts: true,
+      onClone({ root }) {
+        root.innerHTML =
+          '<img width="8" height="8" src="asset:comma.png">' +
+          '<img width="8" height="8" src="asset:hash.png">'
+      },
+      ...(plugin
+        ? { plugins: [{ name: 'png', resolveResource: resolve }] }
+        : { resources: { resolve } }),
+    })
+    assert(
+      requests.sort().join() === 'asset:comma.png,asset:hash.png',
+      'Expected one request per image',
+    )
+    return [pixel(image, 4, 4), pixel(image, 12, 4)]
+  } finally {
+    node.remove()
+  }
+}
+
 export async function checkResourceCache(api) {
   const session = await fixture()
   const root = scene(session.image, true)

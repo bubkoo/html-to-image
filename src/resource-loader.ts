@@ -90,7 +90,12 @@ export function blobToDataURL(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     // FileReader copies Blob.type into the data URL. A repeated Content-Type
     // header may arrive as "image/png, image/png", which is not a data URL MIME.
-    const mediaType = firstMediaType(blob.type)
+    const type = firstMediaType(blob.type)
+    // MIME quotes do not protect a data URL from an early payload separator
+    // or fragment. Escape these before FileReader appends the image bytes.
+    const mediaType = /^image\/[^;#]+;/i.test(type)
+      ? type.replace(/,/g, '%2c').replace(/#/g, '%23')
+      : type
     const readable =
       mediaType === blob.type ? blob : blob.slice(0, blob.size, mediaType)
     const reader = new FileReader()
