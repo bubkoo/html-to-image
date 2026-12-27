@@ -787,6 +787,50 @@ cases.forEach((name) => {
     expect(result).toEqual([255, 0, 0, 255])
   })
 
+  test(`built ${format} shares a plain font URL with suffix-like fragments`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const requests: string[] = []
+    page.on('request', (request) => {
+      if (
+        request.resourceType() === 'fetch' &&
+        request.url().includes('font-metrics.ttf')
+      )
+        requests.push(request.url())
+    })
+    const counts = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      const style = document.createElement('style')
+      style.textContent = ['', '#bold', '#italic.woff2', '#regular']
+        .map(
+          (suffix, i) =>
+            `@font-face{font-family:HintBatch;font-weight:${100 * (i + 1)};src:url("/test/browser/fixtures/font-metrics.ttf${suffix}")}`,
+        )
+        .join('')
+      document.head.append(style)
+      const root = document.querySelector<HTMLElement>('#capture')!
+      root.style.font = '20px HintBatch'
+      root.textContent = 'AA'
+      const first = await api.getFontEmbedCSS(root)
+      const next = await api.getFontEmbedCSS(root, { cacheBust: true })
+      return [first, next].map((css) => (css.match(/base64,/g) || []).length)
+    }, format)
+    expect(counts).toEqual([4, 4])
+    expect(requests).toHaveLength(2)
+    expect(new URL(requests[0]).search).toBe('')
+    expect(new URL(requests[1]).searchParams.has('_htmlToImage')).toBe(true)
+  })
+
   test(`built ${format} shares a font GET across fragment-only variants per capture`, async ({
     page,
   }) => {
