@@ -44,6 +44,7 @@ export function copyOptions(
 
 export class CaptureTask {
   readonly cssAnimations = new CSSAnimationSnapshots()
+  readonly disabledStyles: HTMLElement[] = []
   naturalSecondLayers?: WeakSet<Element>
 
   progressAuthorStyles?: WeakMap<Document, string[] | null>
@@ -142,6 +143,7 @@ export class CaptureTask {
   }
 
   clearCloneSources() {
+    this.disabledStyles.length = 0
     this.cloneSources = new WeakMap()
     this.clonedSources = new WeakSet()
     this.excludedSources = new WeakSet()

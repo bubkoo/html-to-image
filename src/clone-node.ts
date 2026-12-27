@@ -802,6 +802,30 @@ async function decorate<T extends HTMLElement>(
     )
     if (viewport?.trailingScrollbar)
       viewport.trailingScrollbar.scrollbarClass = scrollbarClass
+    // A sheet's disabled flag is lost on serialization. Record only hidden
+    // style copies whose text is not exposed to a clone callback.
+    if (
+      readDOMProperty(nativeNode, 'localName') === 'style' &&
+      isInstanceOfElement(nativeNode, HTMLStyleElement) &&
+      // With dir=auto the text can determine :dir() selector matches.
+      readDOMProperty(nativeNode, 'dir') !== 'auto' &&
+      !isRoot &&
+      selected == null &&
+      !options.onCloneNode &&
+      !options.onClone &&
+      !options.onImageErrorHandler &&
+      !options.plugins?.some(({ transformClone }) => transformClone) &&
+      sourceStyle &&
+      readDOMProperty(sourceStyle, 'display') === 'none' &&
+      readDOMProperty(readDOMProperty(clonedNode, 'style'), 'display') ===
+        'none' &&
+      !readDOMProperty(clonedNode, 'firstElementChild') &&
+      readDOMProperty(clonedNode, 'textContent') &&
+      // Read the browser's flag without invoking instance properties.
+      Reflect.get(HTMLStyleElement.prototype, 'disabled', nativeNode) === true
+    ) {
+      getTask(options)?.disabledStyles.push(clonedNode)
+    }
     cloneInputValue(nativeNode, clonedNode)
     cloneOptionSelection(nativeNode, clonedNode)
     cloneClipPathReferences(nativeNode, clonedNode)
