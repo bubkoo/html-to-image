@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import * as api from '../../src'
 import { blobToDataURL } from '../../src/resource-loader'
 
@@ -6,6 +6,88 @@ test('selects a font when a URL contains closing parentheses', async () => {
   const fixture = '/test/browser/fixtures/font-source-list.mjs'
   const { checkFontSourceList } = await import(/* @vite-ignore */ fixture)
   expect(await checkFontSourceList(api)).toBe(true)
+})
+
+test('keeps a preferred trailing variable source and its tech qualifier', async () => {
+  const fixture = '/test/browser/fixtures/font-source-list.mjs'
+  const { checkVariationSource } = await import(/* @vite-ignore */ fixture)
+  expect(await checkVariationSource(api)).toBe(true)
+})
+
+test('keeps a fallback when a leading variable font cannot be decoded', async () => {
+  const sheet = document.createElement('style')
+  const root = document.createElement('div')
+  const family = 'FirstVariable'
+  root.style.cssText = `width:20px;height:20px;font:20px/20px ${family};background:white;color:red`
+  root.textContent = 'A'
+  sheet.textContent = `@font-face {font-family: ${family}; src:
+    url("/test/browser/fixtures/font-variable-settings.ttf") format("truetype") tech(variations),
+    url("/test/browser/fixtures/font-metrics.ttf") format("opentype")}`
+  document.head.append(sheet)
+  document.body.append(root)
+  try {
+    const calls: string[] = []
+    const result = await api.toImageData(root, {
+      pixelRatio: 1,
+      preferredFontFormat: 'truetype',
+      resources: {
+        resolve({ kind, url }) {
+          if (kind !== 'font') return undefined
+          calls.push(new URL(url).pathname)
+          return calls.length === 1
+            ? new Blob(['invalid'], { type: 'font/ttf' })
+            : undefined
+        },
+      },
+    })
+    expect(calls).toEqual([
+      '/test/browser/fixtures/font-variable-settings.ttf',
+      '/test/browser/fixtures/font-metrics.ttf',
+    ])
+    const offset = (8 * result.width + 12) * 4
+    expect(Array.from(result.data.slice(offset, offset + 4))).toEqual([
+      255, 0, 0, 255,
+    ])
+  } finally {
+    root.remove()
+    sheet.remove()
+  }
+})
+
+test('uses the same font requests if the technology check throws', async () => {
+  const root = document.createElement('div')
+  root.style.fontFamily = 'GuardedVariable'
+  const style = document.createElement('style')
+  style.textContent = String.raw`@font-face {font-family: GuardedVariable; src:
+    url("/test/browser/fixtures/font-metrics.ttf?v=x,y;z\"a") format("opentype"),
+    url("/test/browser/fixtures/font-variable-settings.ttf") format("truetype") tech(variations)}`
+  document.head.append(style)
+  const calls: string[] = []
+  const read = () =>
+    api.getFontEmbedCSS(root, {
+      preferredFontFormat: 'truetype',
+      resources: {
+        resolve({ kind, url }) {
+          if (kind === 'font') calls.push(new URL(url).pathname)
+          return undefined
+        },
+      },
+    })
+  const probe = vi.spyOn(CSS, 'supports').mockReturnValue(false)
+  try {
+    const original = await read()
+    probe.mockImplementation(() => {
+      throw new Error('Feature checks unavailable')
+    })
+    expect(await read()).toBe(original)
+    expect(probe).toHaveBeenCalledWith('font-tech(variations)')
+    expect(calls).toEqual(
+      Array(2).fill('/test/browser/fixtures/font-variable-settings.ttf'),
+    )
+  } finally {
+    probe.mockRestore()
+    style.remove()
+  }
 })
 
 test('ignores a missing font source and keeps ordinary format selection', async () => {
