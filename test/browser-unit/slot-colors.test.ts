@@ -13,7 +13,13 @@ test.each([
   'empty',
   'nested',
   'normal',
+  'foreground',
   'compound',
+  'unrelated',
+  'duplicate',
+  'extra',
+  'conditional',
+  'variable',
   'media',
   'disabled',
   'unavailable',
@@ -33,6 +39,22 @@ test.each([
   if (mode === 'nested')
     style.textContent =
       'slot > * { background-color:red!important; & > span { color:blue } }'
+  if (mode === 'foreground')
+    style.textContent = 'slot > * { color:purple!important; background-color:red }'
+  if (mode === 'unrelated')
+    style.textContent = 'slot > * { background-color:red!important; margin:0 }'
+  if (mode === 'duplicate')
+    style.textContent =
+      'slot > * { background-color:blue; background-color:red!important }'
+  if (mode === 'extra')
+    style.textContent =
+      'slot > * { color:blue; color:red; background-color:red!important }'
+  if (mode === 'conditional')
+    style.textContent =
+      '@media all { slot > * { color:purple; background-color:red!important } }'
+  if (mode === 'variable')
+    style.textContent =
+      'slot > * { color:var(--ink); background-color:red!important }'
   if (mode === 'media') style.media = 'print'
   const panel = host.appendChild(document.createElement('div'))
   panel.style.backgroundColor = 'lime'

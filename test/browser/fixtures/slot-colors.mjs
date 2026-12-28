@@ -1,10 +1,17 @@
 // The second slot displays its own fallback. A third identically named slot
 // belongs to a nested shadow and must keep its independent background.
 export async function checkSlotColors(api) {
+  await checkRule(api, 'background-color: red !important;')
+  await checkRule(api, 'color: purple !important; background-color: red !important;')
+  await checkRule(api, 'background-color: red !important; color: purple')
+  return true
+}
+
+async function checkRule(api, declarations) {
   const host = document.createElement('div')
   host.style.cssText = 'width:16px;height:48px'
   const shadow = host.attachShadow({ mode: 'open' })
-  const css = 'slot[name="title"] > div { background-color: red !important; }'
+  const css = 'slot[name="title"] > div { ' + declarations + ' }'
   const slot =
     '<slot name="title"><div style="width:16px;height:16px;background:blue"></div></slot>'
   shadow.innerHTML = '<style>' + css + '</style>' + slot + slot
@@ -68,7 +75,6 @@ export async function checkSlotColors(api) {
     } finally {
       captured.dispose()
     }
-    return true
   } finally {
     renderer.dispose()
     host.remove()
