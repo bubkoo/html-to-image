@@ -65,7 +65,7 @@ function filterPreferredFontFormat(
     // Preserve the existing handling of local() and unlabelled sources.
     const sources = splitCssList(fontSrc)
     let hasParenthesis = false
-    let trailingVariation = false
+    let trailingTechnology = false
     const formats = sources.map((source, i) => {
       const simplePrefix = i > 0 && !hasParenthesis
       const token = rewriteSVGStyleURLs(source, (url) => {
@@ -73,7 +73,7 @@ function filterPreferredFontFormat(
         return 'font'
       })
       const match =
-        /^url\("font"\)\s*format\((["']?)([^"'()]+)\1\)( tech\(variations\))?$/.exec(
+        /^url\("font"\)\s*format\((["']?)([^"'()]+)\1\)(?: tech\(([a-zA-Z0-9-]+(?:, [a-zA-Z0-9-]+)*)\))?$/.exec(
           token,
         )
       if (match?.[3]) {
@@ -86,12 +86,16 @@ function filterPreferredFontFormat(
         )
           return undefined
         try {
-          if (!CSS.supports('font-tech(variations)')) return undefined
+          // Every technology in the list is required, in any order.
+          const supported = match[3]
+            .split(', ')
+            .every((name) => CSS.supports(`font-tech(${name})`))
+          if (!supported) return undefined
         } catch {
           // Keep existing selection when the feature probe is unavailable.
           return undefined
         }
-        trailingVariation = true
+        trailingTechnology = true
       }
       return match?.[2]
     })
@@ -99,7 +103,7 @@ function filterPreferredFontFormat(
     // candidate or change the request policy when there is no exact match.
     const index = formats.indexOf(preferredFontFormat)
     if (
-      (hasParenthesis || trailingVariation) &&
+      (hasParenthesis || trailingTechnology) &&
       formats.every(Boolean) &&
       index !== -1 &&
       index === formats.lastIndexOf(preferredFontFormat)

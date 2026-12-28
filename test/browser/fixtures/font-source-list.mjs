@@ -108,12 +108,12 @@ export async function checkFontSourceList(api) {
 }
 
 // The first source is static. Only the second honors the YTFI axis and ss01.
-export async function checkVariationSource(api) {
+export async function checkVariationSource(api, multiple = false) {
   const family = 'VariableSourceList'
   const first =
     'url("/test/browser/fixtures/font-metrics.ttf") format("opentype")'
-  const second =
-    'url("/test/browser/fixtures/font-variable-settings.ttf") format("truetype") tech(variations)'
+  const technology = multiple ? 'variations, features-opentype' : 'variations'
+  const second = `url("/test/browser/fixtures/font-variable-settings.ttf") format("truetype") tech(${technology})`
   const sheet = document.createElement('style')
   const root = document.createElement('div')
   sheet.textContent = `@font-face {font-family: ${family}; src: ${first}, ${second}}`
@@ -153,7 +153,10 @@ export async function checkVariationSource(api) {
         (url) => url === '/test/browser/fixtures/font-variable-settings.ttf',
       ) &&
       src.includes('data:') &&
-      src.endsWith('tech(variations)') &&
+      (multiple
+        ? src.endsWith('tech(variations, features-opentype)') ||
+          src.endsWith('tech(features-opentype, variations)')
+        : src.endsWith('tech(variations)')) &&
       canvas.width === 100 &&
       canvas.height === 100 &&
       pixel(60, 60) === '255,0,0,255' &&

@@ -14,6 +14,39 @@ test('keeps a preferred trailing variable source and its tech qualifier', async 
   expect(await checkVariationSource(api)).toBe(true)
 })
 
+test('keeps all required technologies on a preferred variable font', async () => {
+  const fixture = '/test/browser/fixtures/font-source-list.mjs'
+  const { checkVariationSource } = await import(/* @vite-ignore */ fixture)
+  expect(await checkVariationSource(api, true)).toBe(true)
+})
+
+test('keeps the previous selection if one required technology is unsupported', async () => {
+  const style = document.createElement('style')
+  const root = document.createElement('div')
+  root.style.fontFamily = 'SeveralTechnologies'
+  style.textContent = `@font-face {font-family: SeveralTechnologies; src:
+    url("/test/browser/fixtures/font-metrics.ttf") format("opentype"),
+    url("/test/browser/fixtures/font-variable-settings.ttf") format("truetype") tech(variations, features-opentype)}`
+  document.head.append(style)
+  const probe = vi.spyOn(CSS, 'supports').mockReturnValue(false)
+  try {
+    const read = () =>
+      api.getFontEmbedCSS(root, { preferredFontFormat: 'truetype' })
+    const original = await read()
+    // Browsers can serialize the same list in a different order.
+    const check = async (unsupported: string) => {
+      probe.mockImplementation((query) => query !== `font-tech(${unsupported})`)
+      expect(await read()).toBe(original)
+      expect(probe).toHaveBeenCalledWith(`font-tech(${unsupported})`)
+    }
+    await check('features-opentype')
+    await check('variations')
+  } finally {
+    probe.mockRestore()
+    style.remove()
+  }
+})
+
 test('keeps a fallback when a leading variable font cannot be decoded', async () => {
   const sheet = document.createElement('style')
   const root = document.createElement('div')
