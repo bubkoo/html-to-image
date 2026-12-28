@@ -14,6 +14,7 @@ test.each([
   'nested',
   'normal',
   'foreground',
+  'comment',
   'compound',
   'unrelated',
   'duplicate',
@@ -41,6 +42,8 @@ test.each([
       'slot > * { background-color:red!important; & > span { color:blue } }'
   if (mode === 'foreground')
     style.textContent = 'slot > * { color:purple!important; background-color:red }'
+  if (mode === 'comment')
+    style.textContent = 'slot > * { color:purple /* !important */ }'
   if (mode === 'unrelated')
     style.textContent = 'slot > * { background-color:red!important; margin:0 }'
   if (mode === 'duplicate')
@@ -58,6 +61,8 @@ test.each([
   if (mode === 'media') style.media = 'print'
   const panel = host.appendChild(document.createElement('div'))
   panel.style.backgroundColor = 'lime'
+  if (mode === 'comment')
+    panel.style.content = 'linear-gradient(currentColor, currentColor)'
   panel.slot = 'title'
   document.body.append(host)
   try {
@@ -89,6 +94,7 @@ test.each([
     )
     const color = copy.querySelector<HTMLElement>('slot > div')!.style
     expect(color.getPropertyPriority('background-color')).toBe('')
+    expect(color.getPropertyPriority('color')).toBe('')
     expect(callback).toBe(mode === 'callback' || mode === 'plugin')
     if (callback) expect(color.backgroundColor).toBe('blue')
   } finally {
