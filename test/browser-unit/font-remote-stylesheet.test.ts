@@ -54,7 +54,14 @@ test('preferredFontFormat embeds each used font face across repeated calls', asy
   }
 })
 
-test.each(['entry.css', 'redirect.css', 'conditional.css', 'le.css', 'be.css'])(
+test.each([
+  'entry.css',
+  'redirect.css',
+  'conditional.css',
+  'le.css',
+  'be.css',
+  'legacy.css',
+])(
   'remote font CSS keeps import conditions, order and response URLs: %s',
   async (entry) => {
     const fixture = await import(/* @vite-ignore */ fixtureURL)
@@ -313,3 +320,56 @@ test.each([
     }
   })
 })
+
+const legacyCSS = 'text/css; charset=windows-1252'
+test.each([
+  ['valid UTF-8 bytes', legacyCSS, 'CafÃ©'],
+  ['missing header', '', 'Café'],
+  ['quoted label', 'text/css; charset="windows-1252"', 'CafÃ©'],
+  ['UTF-8 BOM', legacyCSS, 'Café'],
+  ['repeated header', legacyCSS + ', text/css; charset=utf-8', 'Café'],
+  ['quoted parameter', 'text/css; title="x; charset=windows-1252;"', 'Café'],
+  ['mixed rules', legacyCSS, 'Café'],
+  ['different source', legacyCSS, 'Café'],
+  ['custom stylesheet', legacyCSS, 'Café'],
+])(
+  'only reinterprets explicit legacy font names (%s)',
+  async (mode, type, family) => {
+    await withRemoteFont(async (source, base) => {
+      source.style.fontFamily = '"' + family + '"'
+      let text = '@font-face{font-family:"Café";src:url("./final/font.ttf")}'
+      if (mode === 'UTF-8 BOM') text = '\ufeff' + text
+      if (mode === 'mixed rules') text += 'body{}'
+      if (mode === 'different source')
+        text += '@font-face{font-family:Other;src:url("./café.ttf")}'
+      const blob = new Blob([text], { type })
+      const entry = new URL('entry.css', base).href
+      const fetch = window.fetch.bind(window)
+      const mock = vi
+        .spyOn(window, 'fetch')
+        .mockImplementation((url, init) =>
+          String(url) === entry
+            ? Promise.resolve(new Response(blob))
+            : fetch(url, init),
+        )
+      try {
+        const requested: string[] = []
+        const css = await api.getFontEmbedCSS(source, {
+          resources: {
+            resolve: ({ url }) => {
+              requested.push(url)
+              return url === entry && mode === 'custom stylesheet'
+                ? blob
+                : undefined
+            },
+          },
+        })
+        expect(requested).toEqual([entry, new URL('final/font.ttf', base).href])
+        expect(css).toContain(family)
+        expect(css).toContain('data:font/ttf;base64,')
+      } finally {
+        mock.mockRestore()
+      }
+    })
+  },
+)

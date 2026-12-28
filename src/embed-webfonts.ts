@@ -195,17 +195,15 @@ function collectFontScopes(node: Element, source: Element, options: Options) {
 
 // An imported sheet may inherit its parent's encoding. Recover only direct
 // font declarations so we never follow new imports under a guessed encoding.
-function onlyFontFaces(style: HTMLStyleElement) {
+function directFontSources(style: HTMLStyleElement) {
   const sheet = readDOMProperty(style, 'sheet')
   const rules = sheet && copyDOMCollection(readDOMProperty(sheet, 'cssRules'))
-  return (
-    rules?.length &&
-    rules.every(
-      (rule) =>
-        readDOMProperty(rule, 'type') === CSSRule.FONT_FACE_RULE &&
-        readDOMMethod(readRuleStyle(rule), 'getPropertyValue')('src'),
-    )
+  const sources = rules?.map((rule) =>
+    readDOMProperty(rule, 'type') === CSSRule.FONT_FACE_RULE
+      ? readDOMMethod(readRuleStyle(rule), 'getPropertyValue')('src')
+      : '',
   )
+  return sources?.length && sources.every(Boolean) ? sources : undefined
 }
 
 async function collectFontRules(scope: FontScope, options: Options) {
@@ -338,10 +336,16 @@ async function collectFontRules(scope: FontScope, options: Options) {
       getTask(options)?.check()
       const responseURL = loader.responseURL(url, 'stylesheet')
       if (responseURL !== url && !includeStylesheet(responseURL)) return
-      // Blob.text() can expose a UTF-16 BOM as two replacement characters.
-      // Only reinterpret a native CSS response, never a resolver's text.
+      // Blob.text() always uses UTF-8. A legacy font name can decode as
+      // valid UTF-8 too, so a replacement-character check alone won't work.
+      const windows1252 =
+        /^https?:/i.test(responseURL) &&
+        /^text\/css[ \t]*;[ \t]*charset=(?:windows-1252|"windows-1252")$/i.test(
+          loader.stylesheetType(url) || '',
+        )
+      let checkSources = false
       if (
-        css.startsWith('\ufffd\ufffd') &&
+        (css.startsWith('\ufffd\ufffd') || windows1252) &&
         !loader.isCustomResponse(url, 'stylesheet') &&
         blob.type.split(';')[0].trim().toLowerCase() === 'text/css'
       ) {
@@ -352,6 +356,13 @@ async function collectFontRules(scope: FontScope, options: Options) {
             css = new TextDecoder('utf-16le', { fatal: true }).decode(bytes)
           else if (bytes[0] === 0xfe && bytes[1] === 0xff)
             css = new TextDecoder('utf-16be', { fatal: true }).decode(bytes)
+          else if (
+            windows1252 &&
+            !(bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf)
+          ) {
+            css = new TextDecoder('windows-1252', { fatal: true }).decode(bytes)
+            checkSources = true
+          }
         } catch {
           // Keep the original text if the optional byte read or decode fails.
           getTask(options)?.check()
@@ -360,8 +371,21 @@ async function collectFontRules(scope: FontScope, options: Options) {
       parseStyle ||= createInertStyleParser(ownerDocument)
       const style = parseStyle(css)
       try {
-        if (css !== original && !onlyFontFaces(style))
-          writeDOMProperty(style, 'textContent', original)
+        if (css !== original) {
+          const sources = directFontSources(style)
+          if (!sources) writeDOMProperty(style, 'textContent', original)
+          else if (checkSources) {
+            // Allow different families to match, but never rewrite an
+            // import, URL or local() name based on this header.
+            writeDOMProperty(style, 'textContent', original)
+            const previous = directFontSources(style)
+            if (
+              previous?.length === sources.length &&
+              sources.every((src, i) => previous[i] === src)
+            )
+              writeDOMProperty(style, 'textContent', css)
+          }
+        }
         const sheet = readDOMProperty(style, 'sheet')
         if (!sheet)
           throw new Error('Stylesheet parser did not create a CSS sheet')

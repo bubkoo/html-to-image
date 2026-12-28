@@ -140,7 +140,12 @@ export class ResourceLoader {
   private pending = new Map<string, PendingRequest>()
   private responses = new Map<
     string,
-    { url: string; custom: boolean; imageFragment: string }
+    {
+      url: string
+      custom: boolean
+      imageFragment: string
+      stylesheetType?: string
+    }
   >()
 
   constructor(
@@ -204,6 +209,10 @@ export class ResourceLoader {
 
   isCustomResponse(url: string, kind: ResourceKind, contentType?: string) {
     return this.responses.get(this.key(url, kind, contentType))?.custom ?? false
+  }
+
+  stylesheetType(url: string) {
+    return this.responses.get(this.key(url, 'stylesheet'))?.stylesheetType
   }
 
   imageFragment(url: string, contentType?: string) {
@@ -341,8 +350,12 @@ export class ResourceLoader {
     let blob = await response.blob()
     // Some engines omit charset parameters from Response.blob().type. CSS
     // decoding still needs the network response's declared encoding.
+    let stylesheetType: string | undefined
     if (kind === 'stylesheet') {
-      const type = firstMediaType(response.headers.get('Content-Type') || '')
+      // Keep the full header so a repeated field isn't mistaken for a single
+      // unambiguous charset after normalizing the Blob.
+      stylesheetType = response.headers.get('Content-Type') || ''
+      const type = firstMediaType(stylesheetType)
       if (/;\s*charset\s*=/i.test(type) && type !== blob.type)
         blob = blob.slice(0, blob.size, type)
     }
@@ -351,6 +364,7 @@ export class ResourceLoader {
       // A transport cache-buster is not part of the SVG document identity.
       url: response.url === requestURL.href ? originalURL : finalURL.href,
       custom: false,
+      stylesheetType,
       // SVG views select pixels after the fetch. A redirect can supply a
       // different fragment even when it only removes our cache buster.
       imageFragment:
