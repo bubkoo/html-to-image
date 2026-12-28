@@ -12,6 +12,15 @@ test.each([false, true])(
 )
 
 test.each([false, true])(
+  'preserves posters with an empty fragment (cacheBust=%s)',
+  async (cacheBust) => {
+    const path = '/test/browser/fixtures/poster-urls.mjs'
+    const { checkPosterURLs } = await import(/* @vite-ignore */ path)
+    expect(await checkPosterURLs(api, cacheBust, '#')).toBe(true)
+  },
+)
+
+test.each([false, true])(
   'a cache-busted SVG document does not reuse inline poster bytes (poster first=%s)',
   async (first) => {
     const url =
@@ -43,6 +52,50 @@ test.each([false, true])(
 )
 
 const inline = 'data:image/png;base64,YQ=='
+
+test.each(['#tile', '#svgView(viewBox(0,0,8,16))', '##', '#?'])(
+  'keeps the existing transport for a nonempty poster fragment %s',
+  async (fragment) => {
+    const calls = vi
+      .spyOn(window, 'fetch')
+      .mockResolvedValue(new Response('poster'))
+    try {
+      const loader = new ResourceLoader(
+        { cacheBust: true },
+        { signal: new AbortController().signal },
+      )
+      await loader.load(inline + fragment, 'poster')
+      expect(calls).toHaveBeenCalledTimes(1)
+      expect(String(calls.mock.calls[0][0])).toMatch(
+        /^data:image\/png;base64,YQ==\?_htmlToImage=\d+$/,
+      )
+    } finally {
+      calls.mockRestore()
+    }
+  },
+)
+
+test.each([false, true])(
+  'keeps the empty fragment in shared resolver requests (poster first=%s)',
+  async (first) => {
+    const url = inline + '#'
+    const resolve = vi.fn(() => undefined)
+    const loader = new ResourceLoader(
+      { cacheBust: true, resources: { resolve } },
+      { signal: new AbortController().signal },
+    )
+    const a = loader.load(url, first ? 'poster' : 'image')
+    const b = loader.load(url, first ? 'image' : 'poster')
+    const poster = first ? a : b
+    await expect(first ? b : a).rejects.toThrow()
+    expect(await (await poster).text()).toBe('a')
+    expect(resolve).toHaveBeenCalledTimes(1)
+    expect(resolve).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'image', url }),
+      expect.anything(),
+    )
+  },
+)
 
 test.each([false, true])(
   'a custom image shared with an inline poster resolves once (poster first=%s)',

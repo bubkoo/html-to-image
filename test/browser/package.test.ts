@@ -2398,7 +2398,9 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results).toEqual([true, true])
   })
 
-  test(`built ${format} preserves local video poster URLs`, async ({ page }) => {
+  test(`built ${format} preserves local video poster URLs with or without a trailing #`, async ({
+    page,
+  }) => {
     await page.goto('/test/browser/umd.html')
     if (format === 'UMD')
       await page.addScriptTag({ url: '/dist/html-to-image.js' })
@@ -2414,9 +2416,14 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             ).htmlToImage
       const fixture = '/test/browser/fixtures/poster-urls.mjs'
       const { checkPosterURLs } = await import(/* @vite-ignore */ fixture)
-      return [await checkPosterURLs(api, false), await checkPosterURLs(api, true)]
+      return [
+        await checkPosterURLs(api, false),
+        await checkPosterURLs(api, true),
+        await checkPosterURLs(api, false, '#'),
+        await checkPosterURLs(api, true, '#'),
+      ]
     }, format)
-    expect(results).toEqual([true, true])
+    expect(results).toEqual([true, true, true, true])
   })
 
   test(`built ${format} preserves existing image query bytes with cacheBust`, async ({

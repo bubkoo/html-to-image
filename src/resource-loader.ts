@@ -219,10 +219,11 @@ export class ResourceLoader {
     contentType?: string,
   ): Promise<Blob> {
     const kind = usage === 'poster' ? 'image' : usage
-    // A query becomes part of the data payload. Keep SVG view selection
-    // out of this path because native poster fragments vary across engines.
+    // A trailing # selects no view and is stripped before the fetch. A
+    // cache-busting query would become part of the data payload. Nonempty
+    // fragments can select different SVG views across poster implementations.
     const inline =
-      kind === 'image' && this.options.cacheBust && /^data:[^#]*$/i.test(url)
+      kind === 'image' && this.options.cacheBust && /^data:[^#]*#?$/i.test(url)
     const inlinePoster = inline && usage === 'poster'
     const key = this.key(url, kind, contentType, inlinePoster)
     const existing = this.pending.get(key)
