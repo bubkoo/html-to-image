@@ -653,6 +653,26 @@ Capture waits for a returned Promise before serializing the snapshot. A thrown
 error or rejected Promise rejects capture. Without a handler, image errors
 reject capture. Custom resource resolver errors also reject capture.
 
+A browser can display a cross-origin SVG `<image>` even when its server
+doesn't allow the export to read the bytes. To preserve the original pixels,
+configure CORS on the image server. If a substitute is acceptable, use
+`imagePlaceholder` or set `href` on the failed copy. The copy can already
+have an `href` even if the source used `xlink:href`, and `href` takes priority.
+
+```js
+// fallbackPng is a trusted, self-contained PNG data URL.
+const png = await toPng(node, {
+  onImageErrorHandler() {
+    if (
+      this.namespaceURI !== 'http://www.w3.org/2000/svg' ||
+      this.localName !== 'image'
+    )
+      throw new Error('Unexpected image failure')
+    this.setAttribute('href', fallbackPng)
+  },
+})
+```
+
 ### pixelRatio
 
 The pixel ratio of the captured image. Default use the actual pixel ratio of the device. Set `1` to
