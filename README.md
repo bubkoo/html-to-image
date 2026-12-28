@@ -380,6 +380,39 @@ htmlToImage
   });
 ```
 
+**Importing a chart into a vector editor**
+
+`toSvg` places the captured DOM inside an SVG `<foreignObject>`. A browser
+can display the result even when an editor imports an empty frame. Use
+[`toPng`](#toPng) on the chart container to keep HTML content such as a
+legend in the image.
+
+For editable bars, start with the chart's own SVG. This example uses
+a trusted, static Recharts chart inside `#chart`. The SVG has an explicit
+width, height and `viewBox`. Its bars use solid fills and strokes set by
+page CSS. Copy their paint while the chart is still on the page.
+
+```js
+const chart = document.querySelector('#chart svg.recharts-surface');
+const copy = chart.cloneNode(true);
+const shapes = chart.querySelectorAll('path, rect');
+copy.querySelectorAll('path, rect').forEach((shape, i) => {
+  const style = getComputedStyle(shapes[i]);
+  shape.style.fill = style.fill;
+  shape.style.stroke = style.stroke;
+  shape.style.strokeWidth = style.strokeWidth;
+});
+
+const xml = new XMLSerializer().serializeToString(copy);
+const file = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+download(file, 'chart.svg', 'image/svg+xml');
+```
+
+This uses the [download helper](https://github.com/rndme/download) from
+the PNG example. Fonts, external images, opacity and gradients need
+separate handling. To make an HTML legend editable, draw it inside the
+SVG with shapes and text.
+
 #### toJpeg
 Save and download a compressed JPEG image:
 
