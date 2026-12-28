@@ -193,6 +193,21 @@ function collectFontScopes(node: Element, source: Element, options: Options) {
   return Array.from(scopes.values())
 }
 
+// An imported sheet may inherit its parent's encoding. Recover only direct
+// font declarations so we never follow new imports under a guessed encoding.
+function onlyFontFaces(style: HTMLStyleElement) {
+  const sheet = readDOMProperty(style, 'sheet')
+  const rules = sheet && copyDOMCollection(readDOMProperty(sheet, 'cssRules'))
+  return (
+    rules?.length &&
+    rules.every(
+      (rule) =>
+        readDOMProperty(rule, 'type') === CSSRule.FONT_FACE_RULE &&
+        readDOMMethod(readRuleStyle(rule), 'getPropertyValue')('src'),
+    )
+  )
+}
+
 async function collectFontRules(scope: FontScope, options: Options) {
   const { source: node, styles: extra, used } = scope
   const ownerDocument = readDOMProperty(node, 'ownerDocument')
@@ -317,13 +332,36 @@ async function collectFontRules(scope: FontScope, options: Options) {
     if (fetched.has(url)) return
     fetched.add(url)
     try {
-      const css = await (await loader.load(url, 'stylesheet')).text()
+      const blob = await loader.load(url, 'stylesheet')
+      const original = await blob.text()
+      let css = original
       getTask(options)?.check()
       const responseURL = loader.responseURL(url, 'stylesheet')
       if (responseURL !== url && !includeStylesheet(responseURL)) return
+      // Blob.text() can expose a UTF-16 BOM as two replacement characters.
+      // Only reinterpret a native CSS response, never a resolver's text.
+      if (
+        css.startsWith('\ufffd\ufffd') &&
+        !loader.isCustomResponse(url, 'stylesheet') &&
+        blob.type.split(';')[0].trim().toLowerCase() === 'text/css'
+      ) {
+        try {
+          const bytes = new Uint8Array(await blob.arrayBuffer())
+          getTask(options)?.check()
+          if (bytes[0] === 0xff && bytes[1] === 0xfe)
+            css = new TextDecoder('utf-16le', { fatal: true }).decode(bytes)
+          else if (bytes[0] === 0xfe && bytes[1] === 0xff)
+            css = new TextDecoder('utf-16be', { fatal: true }).decode(bytes)
+        } catch {
+          // Keep the original text if the optional byte read or decode fails.
+          getTask(options)?.check()
+        }
+      }
       parseStyle ||= createInertStyleParser(ownerDocument)
       const style = parseStyle(css)
       try {
+        if (css !== original && !onlyFontFaces(style))
+          writeDOMProperty(style, 'textContent', original)
         const sheet = readDOMProperty(style, 'sheet')
         if (!sheet)
           throw new Error('Stylesheet parser did not create a CSS sheet')

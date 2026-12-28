@@ -68,7 +68,8 @@ export async function checkRemoteFontStylesheet(api, entry) {
     })
     const imported =
       entry === 'redirect.css' ? 'landing/nested.css' : 'import.css'
-    const expectedStylesheets = [entry, imported].map(
+    const direct = entry === 'le.css' || entry === 'be.css'
+    const expectedStylesheets = (direct ? [entry] : [entry, imported]).map(
       (path) => new URL(path, base).href,
     )
     assert(

@@ -87,7 +87,15 @@ export function resourcePolicyServer(root) {
       session.requests.push({ action, path: route })
       response.setHeader('Access-Control-Allow-Origin', '*')
       response.setHeader('Cache-Control', 'no-store')
-      if (route === 'conditional.css') {
+      if (route === 'le.css' || route === 'be.css') {
+        const family = 'RedirectMetrics_' + id.replace(/-/g, '')
+        const css = Buffer.from(
+          `\ufeff@font-face{font-family:${family};src:url("./final/font.ttf")}`,
+          'utf16le',
+        )
+        response.writeHead(200, { 'Content-Type': 'text/css' })
+        response.end(route === 'le.css' ? css : css.swap16())
+      } else if (route === 'conditional.css') {
         response.writeHead(200, { 'Content-Type': 'text/css' })
         response.end(
           '@import "./inactive-media.css" (max-width: 1px);' +
