@@ -122,3 +122,51 @@ separate browser context to control device features and user preferences.
 
 See the [test route](../../test/browser/fixtures/responsive-export-route.html)
 for a small example of asynchronous mounting and image decoding.
+
+## Measure export sizes
+
+Use this diagnostic with a trusted report when the Network panel shows a large
+image. The helper reads the two data URLs in memory and prints no page content.
+It parses the full SVG, so run it separately from timing measurements.
+
+```js
+import { measureExport } from './measure.js'
+
+const report = document.getElementById('report')
+const renderer = window.htmlToImage.createRenderer()
+async function inspect(report, options) {
+  const capture = await renderer.capture(report, options)
+  try {
+    const svg = await capture.toSvg()
+    const jpeg = await capture.toJpeg()
+    const sizes = await measureExport(svg, jpeg)
+    console.table(sizes)
+  } finally {
+    capture.dispose()
+  }
+}
+
+try {
+  await inspect(report, {})
+  await inspect(report, { pixelRatio: 1 })
+  await inspect(report, { pixelRatio: 1, canvasWidth: 1, canvasHeight: 1 })
+} finally {
+  renderer.dispose()
+}
+```
+
+- `svgURLBytes` includes the data URL prefix and percent escapes. `svgBytes`
+  measures the decoded UTF-8 XML a saved SVG would contain.
+- `imageBytes` counts decoded base64 image bytes once per HTML `img[src]`
+  occurrence. Two copies of one image count twice. CSS, fonts and other SVG
+  resources contribute to the XML size but are outside this subtotal.
+- `jpegBytes` counts the file payload after base64 decoding. The dimensions
+  come from decoding the JPEG. For an export made with `toBlob`, read
+  `blob.size` and `blob.type` directly after checking for a null result.
+- For network traffic, record actual HTTP(S) requests during capture, including
+  their cache status and transferred bytes. Separate them from the page's
+  initial image loads. A repeated image can be fetched once and embedded twice.
+
+For a comparison across browsers, keep the same content and record the browser
+version, device pixel ratio, capture options, file type and all four byte counts.
+Keep signed URLs and page contents private.

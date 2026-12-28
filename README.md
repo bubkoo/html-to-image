@@ -332,6 +332,17 @@ An SVG output reports CSS pixels. Raster and region outputs report bitmap pixels
 Read `capture.regionRequiresFullRaster` before requesting a tile to check
 whether it needs the full bitmap. [Diagnostic fields](docs/v2-architecture.md#export-diagnostics)
 
+### Measuring a large export
+
+A browser inspector can show a large `data:image/svg+xml` entry even for a
+1×1 JPEG. The SVG contains the cloned layout, styles and embedded resources.
+`canvasWidth`, `canvasHeight` and `pixelRatio` set the raster dimensions.
+`quality` selects a JPEG encoding quality. The intermediate SVG can remain large.
+
+Measure the [SVG and JPEG sizes](examples/report-export/README.md#measure-export-sizes)
+from a single capture. In the Network panel, check the HTTP(S) requests for
+the original resources separately. A data URL is processed locally.
+
 #### toPng
 Get a PNG image base64-encoded data URL and display it right away:
 
