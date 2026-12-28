@@ -10,14 +10,21 @@ import type { Options } from './types.js'
 
 const html = 'http://www.w3.org/1999/xhtml'
 
-// Only inspect a single, unconditional color declaration. In particular,
-// a nested rule must not look like a simple fallback selector.
+// A fallback rule can set both colors. Only inspect flat declarations so
+// conditional or nested rules cannot be mistaken for a simple slot rule.
 function slotSelector(text: string) {
+  const block = /^\s*slot\b[^{};@\\]*\{([^{}@\\]*)\}\s*$/i.exec(text)
   if (
-    !/^\s*slot\b[^{};@\\]*\{\s*background-color\s*:[^{};@\\!]+!\s*important\s*;?\s*\}\s*$/i.test(
-      text,
-    ) ||
+    !block ||
+    !/!\s*important/i.test(block[1]) ||
     /(?:var|url)\s*\(/i.test(text)
+  )
+    return
+
+  const declarations = block[1].split(';').filter((value) => value.trim())
+  if (
+    declarations.length > 2 ||
+    !declarations.every((value) => /^\s*(?:background-)?color\s*:/i.test(value))
   )
     return
   try {
@@ -26,6 +33,7 @@ function slotSelector(text: string) {
     const rule = sheet.cssRules[0] as CSSStyleRule
     if (
       sheet.cssRules.length === 1 &&
+      rule.style.length === declarations.length &&
       /^slot(?:\[name="[^"\\]+"\])? > (?:\*|[a-z][\w-]*)$/.test(
         rule.selectorText,
       ) &&
