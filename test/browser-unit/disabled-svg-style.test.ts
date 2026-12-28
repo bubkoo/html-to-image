@@ -97,3 +97,37 @@ test.each(['html', 'inline', 'block', 'nested', 'tref', 'dir'])(
     }
   },
 )
+
+test('a sheet hidden after its display was copied keeps its visible text', async () => {
+  const host = document.createElement('div')
+  const sheet = document.createElement('style')
+  const rule = 'rect{fill:red!important}'
+  sheet.textContent = rule
+  sheet.style.display = 'block'
+  host.append(sheet)
+  document.body.append(host)
+  try {
+    sheet.sheet!.disabled = true
+    const result = await api.toSvg(host, {
+      skipFonts: true,
+      stylePropertiesForNode(node) {
+        if (node === sheet) {
+          queueMicrotask(() => {
+            sheet.style.display = 'none'
+          })
+        }
+        return undefined
+      },
+    })
+    const copy = new DOMParser().parseFromString(
+      decodeURIComponent(result.slice(result.indexOf(',') + 1)),
+      'image/svg+xml',
+    )
+    const frozen = copy.querySelector('foreignObject style') as HTMLStyleElement
+    expect(sheet.style.display).toBe('none')
+    expect(frozen.style.display).toBe('block')
+    expect(frozen.textContent).toBe(rule)
+  } finally {
+    host.remove()
+  }
+})
