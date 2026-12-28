@@ -41,7 +41,7 @@ import {
   type RootLayoutPlan,
 } from './root-layout.js'
 import { rememberFixedHookBaseline } from './root-fixed-origin.js'
-import { getStyleParent } from './style-parent.js'
+import { getStyleParent, nodeProperty } from './style-parent.js'
 import { protectAssignedColors } from './slot-colors.js'
 import { restoreLegacyTextStroke } from './text-stroke.js'
 import { restoreNativeProgressAppearance } from './progress-appearance.js'
@@ -761,6 +761,22 @@ function cloneClipPathReferences<T extends HTMLElement>(
   }
 }
 
+// A style directly under svg does not render its text. Chromium and WebKit
+// report inline by default. Leave explicit styles and other parents alone.
+function unpaintedStyle(node: Element, display: string, copy: string) {
+  if (display !== copy) return false
+  if (display === 'none') return true
+  if (
+    display !== 'inline' ||
+    typeof SVGStyleElement === 'undefined' ||
+    !isInstanceOfElement(node, SVGStyleElement) ||
+    Reflect.apply(Element.prototype.hasAttribute, node, ['style'])
+  )
+    return false
+  const parent = nodeProperty(node, 'parentElement')
+  return parent !== null && isInstanceOfElement(parent, SVGSVGElement)
+}
+
 // Both HTML and SVG styles lose their disabled state on serialization.
 // Use native accessors, and preserve text that can affect :dir() matches.
 function disabledStyle(node: Element) {
@@ -832,9 +848,11 @@ async function decorate<T extends HTMLElement>(
       !options.onImageErrorHandler &&
       !options.plugins?.some(({ transformClone }) => transformClone) &&
       sourceStyle &&
-      readDOMProperty(sourceStyle, 'display') === 'none' &&
-      readDOMProperty(readDOMProperty(clonedNode, 'style'), 'display') ===
-        'none' &&
+      unpaintedStyle(
+        nativeNode,
+        readDOMProperty(sourceStyle, 'display'),
+        readDOMProperty(readDOMProperty(clonedNode, 'style'), 'display'),
+      ) &&
       !readDOMProperty(clonedNode, 'firstElementChild') &&
       readDOMProperty(clonedNode, 'textContent') &&
       disabledStyle(nativeNode)
