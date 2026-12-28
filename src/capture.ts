@@ -307,6 +307,16 @@ export async function createCapture(
         bodyBackground &&
         readDOMMethod(root, 'querySelector')('style, link[rel~=stylesheet]')
       await embedWebFonts(root, options, node)
+      // A second sheet can observe a new inline priority via [style], even
+      // when it comes after the shadow host or was embedded with the fonts.
+      if (
+        task.slotGradientColors &&
+        queryElements(root, 'style, link[rel~=stylesheet]').length === 1
+      ) {
+        task.slotGradientColors.forEach((style) =>
+          style.setProperty('color', style.color, 'important'),
+        )
+      }
       task.cssAnimations.prepareSources(root, (copy) =>
         task.getCloneSource(copy),
       )

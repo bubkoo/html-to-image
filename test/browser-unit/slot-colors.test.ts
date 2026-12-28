@@ -8,12 +8,61 @@ test('preserves assigned and fallback colors across shadow roots', async () => {
 })
 
 test.each([
+  'conic-gradient',
+  'repeating-linear-gradient',
+  'repeating-radial-gradient',
+])('preserves currentColor in generated %s content', async (gradient) => {
+  const fixture = '/test/browser/fixtures/slot-colors.mjs'
+  const { checkSlotGradient } = await import(/* @vite-ignore */ fixture)
+  expect(await checkSlotGradient(api, gradient)).toBe(true)
+})
+
+test.each(['shadow', 'outer', 'embedded'])(
+  'keeps inline priority unobservable to a second %s stylesheet',
+  async (location) => {
+    const wrapper = document.createElement('div')
+    const host = wrapper.appendChild(document.createElement('div'))
+    wrapper.style.cssText = 'width:16px;height:16px'
+    host.style.cssText = wrapper.style.cssText
+    const shadow = host.attachShadow({ mode: 'open' })
+    shadow.innerHTML =
+      '<style>slot > div {color:transparent!important}</style><slot></slot>'
+    const panel = host.appendChild(document.createElement('div'))
+    panel.style.cssText =
+      'width:16px;height:16px;background:lime;color:transparent;content:radial-gradient(currentColor,currentColor)'
+    const observer = document.createElement('style')
+    observer.textContent =
+      'slot > div[style*="!important"] {background-color:red!important}'
+    const outer = location === 'outer'
+    if (outer) wrapper.append(observer)
+    if (location === 'shadow') shadow.append(observer)
+    document.body.append(wrapper)
+    try {
+      const image = await api.toImageData(outer ? wrapper : host, {
+        pixelRatio: 1,
+        skipFonts: location !== 'embedded',
+        fontEmbedCSS:
+          location === 'embedded' ? observer.textContent : undefined,
+      })
+      expect(image.data.length).toBe(16 * 16 * 4)
+      const lime = [0, 255, 0, 255]
+      expect(image.data.every((v, i) => v === lime[i % 4])).toBe(true)
+    } finally {
+      wrapper.remove()
+    }
+  },
+)
+
+test.each([
   'callback',
   'plugin',
   'empty',
   'nested',
   'normal',
   'foreground',
+  'fixed',
+  'counter',
+  'quoted',
   'comment',
   'compound',
   'unrelated',
@@ -40,8 +89,9 @@ test.each([
   if (mode === 'nested')
     style.textContent =
       'slot > * { background-color:red!important; & > span { color:blue } }'
-  if (mode === 'foreground')
-    style.textContent = 'slot > * { color:purple!important; background-color:red }'
+  if (['foreground', 'fixed', 'counter', 'quoted'].includes(mode))
+    style.textContent =
+      'slot > * { color:purple!important; background-color:red }'
   if (mode === 'comment')
     style.textContent = 'slot > * { color:purple /* !important */ }'
   if (mode === 'unrelated')
@@ -63,6 +113,13 @@ test.each([
   panel.style.backgroundColor = 'lime'
   if (mode === 'comment')
     panel.style.content = 'linear-gradient(currentColor, currentColor)'
+  if (mode === 'fixed')
+    panel.style.content = 'radial-gradient(transparent, transparent)'
+  if (mode === 'counter')
+    panel.style.content =
+      'radial-gradient(transparent, transparent) counter(currentColor)'
+  if (mode === 'quoted')
+    panel.style.content = '"conic-gradient(currentColor, currentColor)"'
   panel.slot = 'title'
   document.body.append(host)
   try {
