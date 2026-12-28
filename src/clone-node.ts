@@ -42,6 +42,7 @@ import {
 } from './root-layout.js'
 import { rememberFixedHookBaseline } from './root-fixed-origin.js'
 import { getStyleParent } from './style-parent.js'
+import { protectAssignedColors } from './slot-colors.js'
 import { restoreLegacyTextStroke } from './text-stroke.js'
 import { restoreNativeProgressAppearance } from './progress-appearance.js'
 import { bindContentVisibility } from './content-visibility.js'
@@ -282,6 +283,7 @@ async function cloneChildren<T extends HTMLElement>(
   preserveInstancePaint?: boolean,
 ): Promise<T> {
   let children: T[]
+  let shadow: ShadowRoot | null = null
 
   if (
     isSlotElement(nativeNode) &&
@@ -295,12 +297,8 @@ async function cloneChildren<T extends HTMLElement>(
     // The iframe adapter has already cloned its body and descendants.
     return clonedNode
   } else {
-    children = toArray<T>(
-      readDOMProperty(
-        readDOMProperty(nativeNode, 'shadowRoot') ?? nativeNode,
-        'childNodes',
-      ),
-    )
+    shadow = readDOMProperty(nativeNode, 'shadowRoot')
+    children = toArray<T>(readDOMProperty(shadow ?? nativeNode, 'childNodes'))
   }
 
   if (
@@ -341,6 +339,7 @@ async function cloneChildren<T extends HTMLElement>(
     Promise.resolve(),
   )
 
+  if (shadow) protectAssignedColors(shadow, clonedNode, options)
   return clonedNode
 }
 
