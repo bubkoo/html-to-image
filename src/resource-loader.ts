@@ -92,8 +92,8 @@ export function blobToDataURL(blob: Blob): Promise<string> {
     // header may arrive as "image/png, image/png", which is not a data URL MIME.
     const type = firstMediaType(blob.type)
     // MIME quotes do not protect a data URL from an early payload separator
-    // or fragment. Escape these before FileReader appends the image bytes.
-    const mediaType = /^image\/[^;#]+;/i.test(type)
+    // or fragment. Escape them before appending the image or font bytes.
+    const mediaType = /^(?:image|font)\/[^;#]+;/i.test(type)
       ? type.replace(/,/g, '%2c').replace(/#/g, '%23')
       : type
     const readable =
