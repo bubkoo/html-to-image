@@ -1,10 +1,19 @@
-export async function checkFormSelector({ createRenderer }) {
+export async function checkFormSelector(api) {
+  await checkFormImage(api)
+  await checkFormImage(api, 'querySelector')
+  await checkFormImage(api, 'querySelectorAll')
+  await checkFormImage(api, 'matches')
+  return true
+}
+
+async function checkFormImage({ createRenderer }, imageName) {
   const root = document.createElement('form')
   root.style.cssText = 'width:16px;height:16px;background:red'
-  const field = document.createElement('input')
-  field.type = 'hidden'
-  field.name = 'querySelector'
   const image = new Image()
+  const field = imageName ? image : document.createElement('input')
+  const name = imageName || 'querySelector'
+  if (!imageName) field.type = 'hidden'
+  field.name = name
   image.style.cssText = 'display:block;width:16px;height:16px'
   const tile = document.createElement('canvas')
   tile.width = tile.height = 16
@@ -16,13 +25,14 @@ export async function checkFormSelector({ createRenderer }) {
   const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
   let capture
   try {
-    root.append(field, image)
+    if (!imageName) root.append(field)
+    root.append(image)
     document.body.append(root)
     image.src = url
     await image.decode()
-    if (root.querySelector !== field) throw new Error('Missing named field')
+    if (root[name] !== field) throw new Error('Missing named field')
     capture = await renderer.capture(root)
-    if (root.querySelector !== field || image.src !== url)
+    if (root[name] !== field || image.src !== url)
       throw new Error('Source form changed')
     root.remove()
     URL.revokeObjectURL(url)
@@ -35,7 +45,16 @@ export async function checkFormSelector({ createRenderer }) {
       decodeURIComponent(svg.slice(svg.indexOf(',') + 1)),
       'image/svg+xml',
     )
-    return doc.querySelector('input')?.getAttribute('name') === 'querySelector'
+    const tag = imageName ? 'img' : 'input'
+    if (doc.querySelector(tag)?.getAttribute('name') !== name)
+      throw new Error('Missing ' + name + ' field')
+    if (
+      !doc
+        .querySelector('img')
+        ?.getAttribute('src')
+        ?.startsWith('data:image/png')
+    )
+      throw new Error('Missing embedded image')
   } finally {
     capture?.dispose()
     renderer.dispose()
