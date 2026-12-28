@@ -113,6 +113,62 @@ test('an SVG text font-family attribute selects its font face', async () => {
   )
 })
 
+test('CSS font-family overrides an SVG text font-family attribute in the output', async () => {
+  const style = document.createElement('style')
+  style.textContent = '.svg-font-scene .styled { font-family: SvgCssFont }'
+  document.head.append(style)
+  attached.push(style)
+  const root = attach(document.createElement('div'))
+  root.className = 'svg-font-scene'
+  root.innerHTML =
+    '<svg width="60" height="60">' +
+    '<text id="attribute" y="16" font-family="SvgAttributeFont">a</text>' +
+    '<text id="inline" y="32" font-family="SvgAttributeFont" style="font-family: SvgCssFont">b</text>' +
+    '<text id="rule" y="48" font-family="SvgAttributeFont" class="styled">c</text>' +
+    '</svg>'
+  const ids = ['attribute', 'inline', 'rule']
+  const family = (doc: Document, id: string) =>
+    getComputedStyle(doc.getElementById(id)!).fontFamily
+  const source = ids.map((id) => family(document, id))
+  expect(source).toEqual(['SvgAttributeFont', 'SvgCssFont', 'SvgCssFont'])
+
+  const output = await fetch(await toSvg(root, { skipFonts: true })).then(
+    (response) => response.text(),
+  )
+  // A separate document drops the page stylesheet, so only styles carried by
+  // the output decide each text's family.
+  const frame = attach(document.createElement('iframe'))
+  const loaded = new Promise((resolve) =>
+    frame.addEventListener('load', resolve, { once: true }),
+  )
+  frame.srcdoc = `<!DOCTYPE html><body>${output}</body>`
+  await loaded
+  expect(ids.map((id) => family(frame.contentDocument!, id))).toEqual(source)
+  expect(root.querySelector('#rule')?.getAttribute('style')).toBeNull()
+})
+
+test('stylesheet rules style HTML inside an authored SVG foreignObject', async () => {
+  const style = document.createElement('style')
+  style.textContent =
+    '.svg-foreign-scene span.styled { display:inline-block; width:16px; height:16px; background:rgb(0, 128, 0) }'
+  document.head.append(style)
+  attached.push(style)
+  const root = attach(document.createElement('div'))
+  root.className = 'svg-foreign-scene'
+  root.style.cssText = 'width:40px;height:20px'
+  root.innerHTML =
+    '<svg width="40" height="20"><foreignObject width="40" height="20">' +
+    '<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:0;line-height:0">' +
+    '<span style="display:inline-block;width:16px;height:16px;background:rgb(0, 0, 255)"></span>' +
+    '<span class="styled"></span>' +
+    '</div></foreignObject></svg>'
+
+  const image = await toImageData(root, { pixelRatio: 1, skipFonts: true })
+  expect(pixel(image, 8, 8)).toEqual([0, 0, 255, 255])
+  expect(pixel(image, 24, 8)).toEqual([0, 128, 0, 255])
+  expect(root.querySelector('.styled')?.getAttribute('style')).toBeNull()
+})
+
 test.each(['issue', 'nested', 'stripes', 'linear-root', 'linear-nested'])(
   'snapshot preserves native gradient pixels (%s)',
   async (kind) => {
