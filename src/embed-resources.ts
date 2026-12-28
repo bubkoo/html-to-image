@@ -62,22 +62,44 @@ function filterPreferredFontFormat(
   if (!preferredFontFormat) return str
   if (fontSrc && str.includes(`src: ${fontSrc};`)) {
     // A quoted URL can contain closing parentheses, commas and semicolons.
-    // Use the complete CSSOM list only for this case. Preserve the existing
-    // handling of mixed lists (e.g. local() or an unlabelled URL).
+    // Preserve the existing handling of local() and unlabelled sources.
     const sources = splitCssList(fontSrc)
     let hasParenthesis = false
-    const formats = sources.map((source) => {
+    let trailingVariation = false
+    const formats = sources.map((source, i) => {
+      const simplePrefix = i > 0 && !hasParenthesis
       const token = rewriteSVGStyleURLs(source, (url) => {
         if (url.includes(')')) hasParenthesis = true
         return 'font'
       })
-      return /^url\("font"\)\s*format\((["']?)([^"'()]+)\1\)$/.exec(token)?.[2]
+      const match =
+        /^url\("font"\)\s*format\((["']?)([^"'()]+)\1\)( tech\(variations\))?$/.exec(
+          token,
+        )
+      if (match?.[3]) {
+        // The legacy matcher removes "src:" with the preceding formats.
+        // Keep leading tech() sources intact: a later URL can be a fallback.
+        if (
+          !simplePrefix ||
+          i !== sources.length - 1 ||
+          match[2] !== preferredFontFormat
+        )
+          return undefined
+        try {
+          if (!CSS.supports('font-tech(variations)')) return undefined
+        } catch {
+          // Keep existing selection when the feature probe is unavailable.
+          return undefined
+        }
+        trailingVariation = true
+      }
+      return match?.[2]
     })
     // Repeated formats can be independent fallbacks. Do not drop a later
     // candidate or change the request policy when there is no exact match.
     const index = formats.indexOf(preferredFontFormat)
     if (
-      hasParenthesis &&
+      (hasParenthesis || trailingVariation) &&
       formats.every(Boolean) &&
       index !== -1 &&
       index === formats.lastIndexOf(preferredFontFormat)

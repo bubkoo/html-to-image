@@ -106,3 +106,61 @@ export async function checkFontSourceList(api) {
     sheet.remove()
   }
 }
+
+// The first source is static. Only the second honors the YTFI axis and ss01.
+export async function checkVariationSource(api) {
+  const family = 'VariableSourceList'
+  const first =
+    'url("/test/browser/fixtures/font-metrics.ttf") format("opentype")'
+  const second =
+    'url("/test/browser/fixtures/font-variable-settings.ttf") format("truetype") tech(variations)'
+  const sheet = document.createElement('style')
+  const root = document.createElement('div')
+  sheet.textContent = `@font-face {font-family: ${family}; src: ${first}, ${second}}`
+  root.style.cssText = `width:100px;height:100px;font:100px/100px ${family};font-feature-settings:"ss01" 1;font-variation-settings:"YTFI" 500;color:red;background:white`
+  root.textContent = 'A'
+  document.head.append(sheet)
+  document.body.append(root)
+  try {
+    await document.fonts.load(`100px ${family}`, 'A')
+    const calls = []
+    const options = {
+      pixelRatio: 1,
+      preferredFontFormat: 'truetype',
+      resources: {
+        resolve({ kind, url }) {
+          if (kind === 'font') calls.push(new URL(url).pathname)
+          return undefined
+        },
+      },
+    }
+    const image = new Image()
+    image.src = await api.toPng(root, options)
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(image, 0, 0)
+    const pixel = (x, y) =>
+      Array.from(ctx.getImageData(x, y, 1, 1).data).join(',')
+    const css = new CSSStyleSheet()
+    css.replaceSync(await api.getFontEmbedCSS(root, options))
+    const src = css.cssRules[0].style.getPropertyValue('src')
+    return (
+      calls.length === 2 &&
+      calls.every(
+        (url) => url === '/test/browser/fixtures/font-variable-settings.ttf',
+      ) &&
+      src.includes('data:') &&
+      src.endsWith('tech(variations)') &&
+      canvas.width === 100 &&
+      canvas.height === 100 &&
+      pixel(60, 60) === '255,0,0,255' &&
+      pixel(60, 30) === '255,255,255,255'
+    )
+  } finally {
+    root.remove()
+    sheet.remove()
+  }
+}
