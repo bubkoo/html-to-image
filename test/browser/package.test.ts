@@ -4032,6 +4032,28 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     }
   })
 
+  test(`built ${format} selects a font when a URL contains closing parentheses`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const fixture = '/test/browser/fixtures/font-source-list.mjs'
+      const { checkFontSourceList } = await import(/* @vite-ignore */ fixture)
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      return checkFontSourceList(api)
+    }, format)
+    expect(result).toBe(true)
+  })
+
   test(`built ${format} recovers an SVG image after a CORS failure`, async ({
     page,
   }) => {
