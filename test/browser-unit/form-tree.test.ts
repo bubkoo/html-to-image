@@ -8,8 +8,11 @@ const fields = [
   'shadowRoot',
   'ownerDocument',
   'getAttribute',
+  'clientWidth',
+  'clientHeight',
+  'appendChild',
 ] as const
-const names = [...fields, 'children'] as const
+const names = [...fields, 'children', 'insertBefore', 'firstChild'] as const
 
 test.each([...fields, 'frame', 'duplicate'])(
   'captures the form subtree with a named field (%s)',
@@ -20,7 +23,7 @@ test.each([...fields, 'frame', 'duplicate'])(
   },
 )
 
-test('a field named children does not hide a descendant font', async () => {
+test('named fields preserve font discovery and insertion', async () => {
   const path = '/test/browser/fixtures/form-tree.mjs'
   const { checkFormFont } = await import(/* @vite-ignore */ path)
   expect(await checkFormFont(api)).toBe(true)
@@ -28,6 +31,7 @@ test('a field named children does not hide a descendant font', async () => {
 
 test.each(names)('does not register a past form name for %s', (key) => {
   const form = document.createElement('form')
+  if (key === 'firstChild') form.append('before the field')
   const expected = form[key]
   const field = document.createElement('input')
   field.name = key
@@ -47,4 +51,18 @@ test.each(names)('respects an explicit form override for %s', (key) => {
     },
   })
   expect(() => readDOMProperty(form, key)).toThrow(error)
+})
+
+test('a shadowed size getter still receives the form', () => {
+  const form = document.createElement('form')
+  form.innerHTML = '<input name="clientWidth">'
+  const proto = Object.create(Object.getPrototypeOf(form))
+  Object.defineProperty(proto, 'clientWidth', {
+    get() {
+      expect(this).toBe(form)
+      return 23
+    },
+  })
+  Object.setPrototypeOf(form, proto)
+  expect(readDOMProperty(form, 'clientWidth')).toBe(23)
 })
