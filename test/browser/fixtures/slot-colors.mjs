@@ -4,22 +4,29 @@ export async function checkSlotColors(api) {
   await checkRule(api, 'background-color: red !important;')
   await checkRule(api, 'color: purple !important; background-color: red !important;')
   await checkRule(api, 'background-color: red !important; color: purple')
+  await checkRule(api, 'color: red !important;', true)
   return true
 }
 
-async function checkRule(api, declarations) {
+async function checkRule(api, declarations, gradient = false) {
   const host = document.createElement('div')
   host.style.cssText = 'width:16px;height:48px'
   const shadow = host.attachShadow({ mode: 'open' })
   const css = 'slot[name="title"] > div { ' + declarations + ' }'
+  const content = gradient
+    ? ';color:transparent;content:linear-gradient(currentColor,currentColor)'
+    : ''
   const slot =
-    '<slot name="title"><div style="width:16px;height:16px;background:blue"></div></slot>'
-  shadow.innerHTML = '<style>' + css + '</style>' + slot + slot
+    '<slot name="title"><div style="width:16px;height:16px;background:blue' + content + '"></div></slot>'
+  const local = gradient
+    ? '<slot name="title"><div style="width:16px;height:16px;color:blue;background:currentColor"></div></slot>'
+    : slot
+  shadow.innerHTML = '<style>' + css + '</style>' + local + local
   const nested = shadow.appendChild(document.createElement('div'))
   nested.attachShadow({ mode: 'open' }).innerHTML = slot
   const panel = host.appendChild(document.createElement('div'))
   panel.slot = 'title'
-  panel.style.cssText = 'width:16px;height:16px;background:lime'
+  panel.style.cssText = 'width:16px;height:16px;background:lime' + content
   document.body.append(host)
   const options = { pixelRatio: 1, skipFonts: true }
   const renderer = api.createRenderer(options)

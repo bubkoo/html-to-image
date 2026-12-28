@@ -12,7 +12,7 @@ const html = 'http://www.w3.org/1999/xhtml'
 
 // A fallback rule can set both colors. Only inspect flat declarations so
 // conditional or nested rules cannot be mistaken for a simple slot rule.
-function slotSelector(text: string) {
+function slotColors(text: string) {
   const block = /^\s*slot\b[^{};@\\]*\{([^{}@\\]*)\}\s*$/i.exec(text)
   if (
     !block ||
@@ -36,10 +36,13 @@ function slotSelector(text: string) {
       rule.style.length === declarations.length &&
       /^slot(?:\[name="[^"\\]+"\])? > (?:\*|[a-z][\w-]*)$/.test(
         rule.selectorText,
-      ) &&
-      rule.style.getPropertyPriority('background-color') === 'important'
-    )
-      return rule.selectorText
+      )
+    ) {
+      const properties = ['background-color', 'color'].filter(
+        (name) => rule.style.getPropertyPriority(name) === 'important',
+      )
+      if (properties.length) return { selector: rule.selectorText, properties }
+    }
   } catch {
     // A constructable stylesheet is optional.
   }
@@ -75,8 +78,9 @@ export function protectAssignedColors(
       task.disabledStyles.includes(sheet as HTMLElement)
     )
       return
-    const selector = slotSelector(sheet.textContent || '')
-    if (!selector) return
+    const rule = slotColors(sheet.textContent || '')
+    if (!rule) return
+    const { selector, properties } = rule
 
     copyDOMCollection(queryElements(root, selector)).forEach((copy) => {
       const parent = nodeProperty(copy, 'parentElement')
@@ -106,9 +110,20 @@ export function protectAssignedColors(
       )
         return
       const style = elementStyle(copy as HTMLElement)
-      const color = style.getPropertyValue('background-color')
-      if (color && !style.getPropertyPriority('background-color'))
-        style.setProperty('background-color', color, 'important')
+      properties.forEach((name) => {
+        // Firefox can keep currentColor unresolved in a generated gradient.
+        // A newly matching fallback rule must not recolor that image.
+        if (
+          name === 'color' &&
+          !/^linear-gradient\([^"']*\bcurrentcolor\b/i.test(
+            style.getPropertyValue('content'),
+          )
+        )
+          return
+        const value = style.getPropertyValue(name)
+        if (value && !style.getPropertyPriority(name))
+          style.setProperty(name, value, 'important')
+      })
     })
   })
 }
