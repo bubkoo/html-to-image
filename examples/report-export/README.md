@@ -76,6 +76,42 @@ corresponding exported asset. Set `resources.resolve` on a single capture to
 try a report-specific lookup before the shared plugin. Forward the resolver's
 `signal` if it makes an asynchronous request. [Customization contract](../../docs/v2-architecture.md#customization-contract)
 
+## Export a font registered in JavaScript
+
+The browser can measure text with a font added to `document.fonts`. The
+[FontFace interface](https://www.w3.org/TR/css-font-loading-3/#fontface-interface)
+does not expose the original URL or bytes when you enumerate that set.
+Keep the bytes when loading the font. Use a copy in the exported SVG so
+the image can render without access to the page's registered fonts.
+
+This example uses an embeddable TrueType file and a heading styled with
+`font-family: ReportHeading` and `font-weight: 700`. [prepareHeading](./heading.js)
+loads the face and builds a matching data URL rule from the same bytes.
+Use the family, descriptors and file type of your own font.
+
+```js
+import { prepareHeading } from './heading.js'
+
+async function exportWithHeading(report, fontBytes) {
+  const { face, css } = await prepareHeading(fontBytes)
+  document.fonts.add(face)
+  try {
+    const otherFonts = await window.htmlToImage.getFontEmbedCSS(report)
+    return await window.htmlToImage.toPng(report, {
+      fontEmbedCSS: [otherFonts, css].join('\n'),
+      waitForFonts: true,
+    })
+  } finally {
+    document.fonts.delete(face)
+  }
+}
+```
+
+Pass an `ArrayBuffer`, for example from `await response.arrayBuffer()`.
+Supplying `fontEmbedCSS` replaces automatic discovery during capture. Include
+the rules for any other fonts the report uses. If the application already
+owns the registered face, keep it registered for as long as the page needs it.
+
 ## Render at a target viewport
 
 To run the report's media and container queries at a different width, render

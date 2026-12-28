@@ -4054,6 +4054,28 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     expect(result).toBe(true)
   })
 
+  test(`built ${format} embeds a registered heading alongside a stylesheet font`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const fixture = '/test/browser/fixtures/registered-heading.mjs'
+      const { checkRegisteredHeading } = await import(/* @vite-ignore */ fixture)
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      return checkRegisteredHeading(api)
+    }, format)
+    expect(result).toBe(true)
+  })
+
   test(`built ${format} selects a font when a URL contains closing parentheses`, async ({
     page,
   }) => {
