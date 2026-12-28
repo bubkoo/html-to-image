@@ -140,8 +140,8 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
   try {
     return await createImage(dataURL, options)
   } catch (error) {
-    if (dataURL)
-      getResourceLoader(options).reportFailure(
+    if (dataURL) {
+      const diagnostic = getResourceLoader(options).reportFailure(
         poster,
         'image',
         error,
@@ -150,6 +150,9 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
           reason: 'decode',
         },
       )
+      if (error instanceof Error && Object.isExtensible(error))
+        Object.assign(error, { diagnostic })
+    }
     throw error
   }
 }
