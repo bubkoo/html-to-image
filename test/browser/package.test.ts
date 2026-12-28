@@ -4121,7 +4121,7 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
   })
 
 
-  test(`built ${format} keeps disabled SVG styles inert`, async ({
+  test(`built ${format} keeps disabled SVG styles inert at default display`, async ({
     page,
   }) => {
     await page.goto('/test/browser/umd.html')
@@ -4138,7 +4138,10 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         build === 'ESM'
           ? await import(/* @vite-ignore */ esmURL)
           : browser.htmlToImage
-      return checkDisabledSVGStyle(api)
+      return (
+        (await checkDisabledSVGStyle(api)) &&
+        (await checkDisabledSVGStyle(api, true))
+      )
     }, format)
     expect(pixels).toBe(true)
   })

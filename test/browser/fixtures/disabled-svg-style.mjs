@@ -1,4 +1,4 @@
-export async function checkDisabledSVGStyle({ createRenderer }) {
+export async function checkDisabledSVGStyle({ createRenderer }, useDefault = false) {
   const host = document.createElement('div')
   host.style.cssText = 'width:16px;height:16px'
   host.innerHTML = `
@@ -15,6 +15,7 @@ export async function checkDisabledSVGStyle({ createRenderer }) {
   try {
     const style = host.querySelector('#off')
     const rect = host.querySelector('rect')
+    if (useDefault) style.removeAttribute('style')
     const fill = () => getComputedStyle(rect).fill
     if (fill() !== 'rgb(255, 0, 0)') throw new Error('Expected an active rule')
     style.sheet.disabled = true
