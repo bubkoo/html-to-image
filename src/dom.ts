@@ -1,4 +1,4 @@
-import { elementProperty } from './style-parent.js'
+import { elementProperty, nodeProperty } from './style-parent.js'
 
 // A self-hosted Reflect.get can itself cache a foreign DOM getter. Forward
 // through a transparent proxy so that its property cache sees only the proxy.
@@ -8,12 +8,13 @@ const handler: ProxyHandler<object> = Object.freeze(Object.create(null))
 
 // An HTML form exposes its named controls as virtual own properties. They
 // have descriptors but are absent from ownKeys, unlike explicit overrides.
-function namedFormStyle(form: HTMLFormElement) {
+function namedFormProperty(form: HTMLFormElement, key: string) {
   let fields: HTMLFormControlsCollection
   try {
     // Native metadata works across frames and cannot itself be shadowed
     // by controls named localName or namespaceURI.
     if (
+      nodeProperty(form, 'nodeType') !== Node.ELEMENT_NODE ||
       elementProperty(form, 'localName') !== 'form' ||
       elementProperty(form, 'namespaceURI') !== 'http://www.w3.org/1999/xhtml'
     )
@@ -23,11 +24,8 @@ function namedFormStyle(form: HTMLFormElement) {
     // Non-element objects and proxies retain their normal property access.
     return
   }
-  const named = HTMLFormControlsCollection.prototype.namedItem.call(
-    fields,
-    'style',
-  )
-  // A named image can hide style even if it is absent from form.elements.
+  const named = HTMLFormControlsCollection.prototype.namedItem.call(fields, key)
+  // Named images can hide members even when absent from form.elements.
   const field =
     named ||
     HTMLCollection.prototype.namedItem.call(
@@ -36,19 +34,17 @@ function namedFormStyle(form: HTMLFormElement) {
         'http://www.w3.org/1999/xhtml',
         'img',
       ),
-      'style',
+      key,
     )
   // Reading the named property, even its descriptor, adds a past name that
-  // can keep hiding the style after a hook renames a single control.
-  if (field && !Reflect.ownKeys(form).includes('style')) return true
+  // can keep hiding the member after a hook renames a single control.
+  if (field && !Reflect.ownKeys(form).includes(key)) return true
   // Chromium can prioritize a current field over an explicit getter. A
   // previously accessed field can also remain visible after being renamed.
-  const descriptor = Object.getOwnPropertyDescriptor(form, 'style')
+  const descriptor = Object.getOwnPropertyDescriptor(form, key)
   if (
     descriptor?.value &&
-    (field
-      ? descriptor.value === field
-      : !Reflect.ownKeys(form).includes('style'))
+    (field ? descriptor.value === field : !Reflect.ownKeys(form).includes(key))
   )
     return true
 }
@@ -73,8 +69,17 @@ export function readRuleStyle(rule: CSSRule) {
 
 export function readDOMProperty<T, K extends keyof T>(target: T, key: K): T[K] {
   // Skip only the named property. Use the actual prototype and receiver
-  // so a customized form's inherited style getter keeps its normal behavior.
-  if (key === 'style' && namedFormStyle(target as HTMLFormElement))
+  // so a customized form's inherited accessors keep their normal behavior.
+  if (
+    (key === 'style' ||
+      key === 'tagName' ||
+      key === 'childNodes' ||
+      key === 'children' ||
+      key === 'shadowRoot' ||
+      key === 'ownerDocument' ||
+      key === 'getAttribute') &&
+    namedFormProperty(target as HTMLFormElement, key)
+  )
     return readProperty(target, key, Object.getPrototypeOf(target))
   return readProperty(target, key)
 }
