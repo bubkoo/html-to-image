@@ -625,8 +625,10 @@ const blob = await htmlToImage.toBlob(node, { type: 'image/jpeg', jpegDpi: 300 }
 
 Set to `true` to append the current time to the request URL to bypass the cache.
 Blob object URLs keep their original address because adding a query would
-invalidate the browser's lookup key. For data URL video posters without a
-fragment, adding a query would change the image bytes, so the URL stays intact.
+invalidate the browser's lookup key. Video posters with a data URL and no
+fragment or an empty fragment (a trailing `#`) skip the query because it would
+change the image bytes. Nonempty fragments can select an SVG view and retain
+their existing behavior.
 
 Defaults to `false`
 

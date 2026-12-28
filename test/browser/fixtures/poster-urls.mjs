@@ -1,4 +1,8 @@
-export async function checkPosterURLs({ createRenderer }, cacheBust) {
+export async function checkPosterURLs(
+  { createRenderer, toPng },
+  cacheBust,
+  fragment = '',
+) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 16
   const ctx = canvas.getContext('2d')
@@ -16,19 +20,37 @@ export async function checkPosterURLs({ createRenderer }, cacheBust) {
   posters.forEach((poster) => {
     const video = document.createElement('video')
     video.width = video.height = 16
-    video.poster = poster
+    video.poster = poster + fragment
+    if (video.poster !== poster + fragment)
+      throw new Error('Unexpected poster URL')
     root.append(video)
   })
-  const renderer = createRenderer({ pixelRatio: 1, skipFonts: true, cacheBust })
+  const options = { pixelRatio: 1, skipFonts: true, cacheBust }
+  const renderer = createRenderer(options)
   let capture
   try {
     document.body.append(root)
     const original = root.outerHTML
+    const png = fragment ? await toPng(root, options) : undefined
     capture = await renderer.capture(root)
     if (root.outerHTML !== original) throw new Error('Capture changed a poster')
     root.remove()
     const { width, height, data } = await capture.toImageData()
     if (width !== 48 || height !== 16) throw new Error('Unexpected poster size')
+    if (fragment) {
+      if (!png?.startsWith('data:image/png;base64,'))
+        throw new Error('Expected PNG output')
+      const image = new Image()
+      image.src = png
+      await image.decode()
+      if (image.naturalWidth !== width || image.naturalHeight !== height)
+        throw new Error('Unexpected PNG size')
+      canvas.width = width
+      ctx.drawImage(image, 0, 0)
+      const direct = ctx.getImageData(0, 0, width, height).data
+      if (!direct.every((value, i) => value === data[i]))
+        throw new Error('Direct and frozen poster pixels differ')
+    }
     for (let i = 0; i < data.length; i += 4) {
       const green = (i / 4) % width < 16
       if (
