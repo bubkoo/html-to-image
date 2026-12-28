@@ -44,3 +44,28 @@ test.each([
     video.remove()
   }
 })
+
+test('an empty reader result is not reported as a poster decode failure', async () => {
+  const video = document.createElement('video')
+  video.width = 16
+  video.height = 16
+  video.poster = 'data:image/png;base64,YnJva2Vu'
+  document.body.appendChild(video)
+  const warnings: api.CaptureDiagnostic[] = []
+  const read = vi.spyOn(FileReader.prototype, 'result', 'get').mockReturnValue('')
+  try {
+    await expect(
+      api.toPng(video, {
+        skipFonts: true,
+        onEvent(event) {
+          if (event.type === 'warning') warnings.push(event.diagnostic)
+        },
+      }),
+    ).rejects.toThrow('Image could not be loaded')
+    expect(read).toHaveBeenCalledTimes(1)
+    expect(warnings).toEqual([])
+  } finally {
+    read.mockRestore()
+    video.remove()
+  }
+})
