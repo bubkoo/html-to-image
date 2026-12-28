@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import * as api from '../../src'
 
 const fixtureURL = '/test/browser/fixtures/font-remote-stylesheet.mjs'
@@ -54,7 +54,7 @@ test('preferredFontFormat embeds each used font face across repeated calls', asy
   }
 })
 
-test.each(['entry.css', 'redirect.css', 'conditional.css'])(
+test.each(['entry.css', 'redirect.css', 'conditional.css', 'le.css', 'be.css'])(
   'remote font CSS keeps import conditions, order and response URLs: %s',
   async (entry) => {
     const fixture = await import(/* @vite-ignore */ fixtureURL)
@@ -237,6 +237,79 @@ test('nested remote font CSS reports and propagates a resolver error', async () 
       expect(source.outerHTML).toBe(before)
     } finally {
       renderer.dispose()
+    }
+  })
+})
+
+test('keeps the resolver in control of remote stylesheet text', async () => {
+  await withRemoteFont(async (source, base) => {
+    const bytes = new Uint8Array([0xff, 0xfe, 0x7b, 0, 0x7d, 0])
+    const blob = new Blob([bytes], { type: 'text/css' })
+    const reads = vi.spyOn(blob, 'arrayBuffer')
+    const text = vi.spyOn(blob, 'text').mockResolvedValue('\ufffd\ufffd{}')
+    const css = await api.getFontEmbedCSS(source, {
+      resources: {
+        resolve: ({ url }) =>
+          url === new URL('entry.css', base).href ? blob : undefined,
+      },
+    })
+    expect(text).toHaveBeenCalledOnce()
+    expect(reads).not.toHaveBeenCalled()
+    expect(css).not.toContain('@font-face')
+  })
+})
+
+test.each([
+  ['imports', '\ufeff@import "./import.css";'],
+  ['mixed', '\ufeffbody{} @font-face{font-family:Unused;src:url("./font.ttf")}'],
+  ['missing source', '\ufeff@font-face{font-family:Missing}'],
+  ['empty', '\ufeff/**/'],
+  ['read error', '\ufeff@font-face{}'],
+  ['truncated', '\ufeff@font-face{}'],
+  ['other type', '\ufeff@import "./import.css";'],
+  ['no BOM', 'Hello'],
+])('keeps the original remote CSS when recovery is unsafe (%s)', async (mode, text) => {
+  await withRemoteFont(async (source, base) => {
+    const data = new DataView(new ArrayBuffer(text.length * 2))
+    for (let i = 0; i < text.length; i++)
+      data.setUint16(i * 2, text.charCodeAt(i), true)
+    const type = mode === 'other type' ? 'text/plain' : 'text/css'
+    const bytes = mode === 'truncated' ? data.buffer.slice(0, -1) : data.buffer
+    const blob = new Blob([bytes], { type })
+    const reads = vi.spyOn(blob, 'arrayBuffer')
+    if (mode === 'read error') reads.mockRejectedValue(new Error('Read failed'))
+    const family = source.style.fontFamily
+    // Model a UTF-8 read with a usable rule after a malformed prefix.
+    vi.spyOn(blob, 'text').mockResolvedValue(
+      '\ufffd\ufffd{}@font-face{font-family:' +
+        family +
+        ';src:url("./final/local.ttf")}',
+    )
+    const response = new Response(blob)
+    vi.spyOn(response, 'blob').mockResolvedValue(blob)
+    const fetch = window.fetch.bind(window)
+    const mock = vi.spyOn(window, 'fetch').mockImplementation((url, init) =>
+      String(url) === new URL('entry.css', base).href
+        ? Promise.resolve(response)
+        : fetch(url, init),
+    )
+    try {
+      const requested: string[] = []
+      const css = await api.getFontEmbedCSS(source, {
+        resources: {
+          resolve: ({ url }) => {
+            requested.push(url)
+            return undefined
+          },
+        },
+      })
+      expect(reads).toHaveBeenCalledTimes(mode === 'other type' ? 0 : 1)
+      expect(requested).toEqual(
+        ['entry.css', 'final/local.ttf'].map((p) => new URL(p, base).href),
+      )
+      expect(css).toContain('data:font/ttf;base64,')
+    } finally {
+      mock.mockRestore()
     }
   })
 })
