@@ -9,6 +9,15 @@ on:
       - beta
 jobs:
   contributors:
+    # The App's two generated commits would start another SVG writer
+    # using a file SHA from an earlier push. Keep multi-commit pushes.
+    if: >-
+      github.event_name != 'push' ||
+      github.actor != 'biiibooo[bot]' ||
+      github.ref != 'refs/heads/master' ||
+      github.event.commits[0].id != github.sha ||
+      (github.event.head_commit.message != 'chore: update CONTRIBUTORS' &&
+       github.event.head_commit.message != 'chore: update CONTRIBUTORS.svg')
     runs-on: ubuntu-latest
     steps:
       - uses: bubkoo/use-app-token@v1
