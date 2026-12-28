@@ -663,10 +663,17 @@ async function runSVGReferences(state: SVGReferenceState) {
           await loader.load(url, 'image', getMimeType(url)),
         )
         const finalURL = loader.responseURL(url, 'image', getMimeType(url))
-        const document = new DOMParser().parseFromString(
-          state.afterAwait(await blob.text()),
-          'image/svg+xml',
-        )
+        let text = state.afterAwait(await blob.text())
+        // Blob.text() can decode either UTF-16 BOM as two UTF-8 replacement
+        // characters. Check the bytes only on that invalid XML prefix.
+        if (text.startsWith('\ufffd\ufffd')) {
+          const bytes = new Uint8Array(state.afterAwait(await blob.arrayBuffer()))
+          if (bytes[0] === 0xff && bytes[1] === 0xfe)
+            text = new TextDecoder('utf-16le', { fatal: true }).decode(bytes)
+          else if (bytes[0] === 0xfe && bytes[1] === 0xff)
+            text = new TextDecoder('utf-16be', { fatal: true }).decode(bytes)
+        }
+        const document = new DOMParser().parseFromString(text, 'image/svg+xml')
         if (
           readDocumentMethod(document, 'querySelector')('parsererror') ||
           readDOMProperty(
