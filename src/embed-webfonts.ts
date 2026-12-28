@@ -338,11 +338,15 @@ async function collectFontRules(scope: FontScope, options: Options) {
       if (responseURL !== url && !includeStylesheet(responseURL)) return
       // Blob.text() always uses UTF-8. A legacy font name can decode as
       // valid UTF-8 too, so a replacement-character check alone won't work.
+      const type = loader.stylesheetType(url) || ''
       const windows1252 =
         /^https?:/i.test(responseURL) &&
-        /^text\/css[ \t]*;[ \t]*charset=(?:windows-1252|"windows-1252")$/i.test(
-          loader.stylesheetType(url) || '',
-        )
+        (/^text\/css[ \t]*;[ \t]*charset=(?:windows-1252|"windows-1252")$/i.test(
+          type,
+        ) ||
+          (/^text\/css$/i.test(type) &&
+            /^@charset "([^"]*)";/.exec(css)?.[1].toLowerCase() ===
+              'windows-1252'))
       let checkSources = false
       if (
         (css.startsWith('\ufffd\ufffd') || windows1252) &&
@@ -376,7 +380,7 @@ async function collectFontRules(scope: FontScope, options: Options) {
           if (!sources) writeDOMProperty(style, 'textContent', original)
           else if (checkSources) {
             // Allow different families to match, but never rewrite an
-            // import, URL or local() name based on this header.
+            // import, URL or local() name based on the encoding.
             writeDOMProperty(style, 'textContent', original)
             const previous = directFontSources(style)
             if (
