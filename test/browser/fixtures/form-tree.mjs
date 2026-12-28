@@ -11,6 +11,9 @@ export async function checkFormTree(api, mode) {
     'shadowRoot',
     'ownerDocument',
     'getAttribute',
+    'clientWidth',
+    'clientHeight',
+    'appendChild',
   ]
   const names = keys.includes(mode) ? [mode] : keys
   form.style.cssText = 'width:16px;height:16px;background:red;margin:0'
@@ -61,8 +64,11 @@ export async function checkFormFont(api) {
   const sheet = document.createElement('style')
   sheet.textContent =
     '@font-face{font-family:FormTree;src:url(/test/browser/fixtures/font-metrics.ttf)}'
+  // A nested field is not a valid insertion point for the form's style.
   form.innerHTML =
-    '<input type="hidden" name="children"><div style="font-family:FormTree">A</div>'
+    '<input type="hidden" name="children">' +
+    '<input type="hidden" name="insertBefore">' +
+    '<div style="font-family:FormTree"><input type="hidden" name="firstChild">A</div>'
   document.body.append(sheet, form)
   try {
     const css = await api.getFontEmbedCSS(form)

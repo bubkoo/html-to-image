@@ -77,7 +77,12 @@ export function readDOMProperty<T, K extends keyof T>(target: T, key: K): T[K] {
       key === 'children' ||
       key === 'shadowRoot' ||
       key === 'ownerDocument' ||
-      key === 'getAttribute') &&
+      key === 'getAttribute' ||
+      key === 'clientWidth' ||
+      key === 'clientHeight' ||
+      key === 'appendChild' ||
+      key === 'insertBefore' ||
+      key === 'firstChild') &&
     namedFormProperty(target as HTMLFormElement, key)
   )
     return readProperty(target, key, Object.getPrototypeOf(target))
