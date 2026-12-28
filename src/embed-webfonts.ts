@@ -20,6 +20,7 @@ import { createInertStyleParser } from './svg-style-imports.js'
 import { isInstanceOfElement, uuid } from './util.js'
 
 interface FontRule {
+  src: string
   cssText: string
   family: string
   baseURL: string
@@ -261,8 +262,10 @@ async function collectFontRules(scope: FontScope, options: Options) {
       const type = readDOMProperty(rule, 'type')
       if (type === CSSRule.FONT_FACE_RULE) {
         const style = readRuleStyle(rule)
-        if (readDOMMethod(style, 'getPropertyValue')('src')) {
+        const src = readDOMMethod(style, 'getPropertyValue')('src')
+        if (src) {
           rules.push({
+            src,
             cssText: readDOMProperty(rule, 'cssText'),
             family: normalizeFontFamily(
               readDOMMethod(style, 'getPropertyValue')('font-family'),
@@ -503,7 +506,13 @@ async function prepareFontCSS(
               .join(' ')
             cssText = `@font-face { font-family: ${name}; ${rest} }`
           }
-          return embedResources(cssText, rule.baseURL, options, 'font')
+          return embedResources(
+            cssText,
+            rule.baseURL,
+            options,
+            'font',
+            rule.src,
+          )
         }),
       )
     }),

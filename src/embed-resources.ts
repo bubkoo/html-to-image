@@ -1,4 +1,5 @@
 import type { Options, ResourceKind } from './types.js'
+import { splitCssList } from './css-list.js'
 import { resolveUrl } from './util.js'
 import { getMimeType } from './mimes.js'
 import { isDataUrl, makeDataUrl, resourceToDataURL } from './dataurl.js'
@@ -56,15 +57,39 @@ export async function embed(
 function filterPreferredFontFormat(
   str: string,
   { preferredFontFormat }: Options,
+  fontSrc?: string,
 ): string {
-  return !preferredFontFormat
-    ? str
-    : str.replace(FONT_SRC_REGEX, (match: string) => {
-        const preferred = Array.from(match.matchAll(URL_WITH_FORMAT_REGEX)).find(
-          ([, , format]) => format === preferredFontFormat,
-        )
-        return preferred ? `src: ${preferred[0]};` : ''
+  if (!preferredFontFormat) return str
+  if (fontSrc && str.includes(`src: ${fontSrc};`)) {
+    // A quoted URL can contain closing parentheses, commas and semicolons.
+    // Use the complete CSSOM list only for this case. Preserve the existing
+    // handling of mixed lists (e.g. local() or an unlabelled URL).
+    const sources = splitCssList(fontSrc)
+    let hasParenthesis = false
+    const formats = sources.map((source) => {
+      const token = rewriteSVGStyleURLs(source, (url) => {
+        if (url.includes(')')) hasParenthesis = true
+        return 'font'
       })
+      return /^url\("font"\)\s*format\((["']?)([^"'()]+)\1\)$/.exec(token)?.[2]
+    })
+    // Repeated formats can be independent fallbacks. Do not drop a later
+    // candidate or change the request policy when there is no exact match.
+    const index = formats.indexOf(preferredFontFormat)
+    if (
+      hasParenthesis &&
+      formats.every(Boolean) &&
+      index !== -1 &&
+      index === formats.lastIndexOf(preferredFontFormat)
+    )
+      return str.replace(`src: ${fontSrc};`, () => `src: ${sources[index]};`)
+  }
+  return str.replace(FONT_SRC_REGEX, (match: string) => {
+    const preferred = Array.from(match.matchAll(URL_WITH_FORMAT_REGEX)).find(
+      ([, , format]) => format === preferredFontFormat,
+    )
+    return preferred ? `src: ${preferred[0]};` : ''
+  })
 }
 
 export function shouldEmbed(url: string): boolean {
@@ -76,12 +101,13 @@ export async function embedResources(
   baseUrl: string | null,
   options: Options,
   kind: ResourceKind = 'image',
+  fontSrc?: string,
 ): Promise<string> {
   if (!shouldEmbed(cssText)) {
     return cssText
   }
 
-  const filteredCSSText = filterPreferredFontFormat(cssText, options)
+  const filteredCSSText = filterPreferredFontFormat(cssText, options, fontSrc)
   const urls = parseURLs(filteredCSSText)
   // Each embed rewrites every matching token. Processing it again rereads
   // successful Blobs and retries failed requests after the URL is gone.
