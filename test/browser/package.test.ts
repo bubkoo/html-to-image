@@ -4174,9 +4174,9 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
         build === 'ESM'
           ? await import(/* @vite-ignore */ esmURL)
           : browser.htmlToImage
-      return checkVariationSource(api)
+      return [await checkVariationSource(api), await checkVariationSource(api, true)]
     }, format)
-    expect(result).toBe(true)
+    expect(result).toEqual([true, true])
   })
 
   test(`built ${format} recovers an SVG image after a CORS failure`, async ({
