@@ -771,7 +771,8 @@ htmlToImage.toSvg(element2, { fontEmbedCSS });
 
 For fonts registered with `new FontFace()`, build the `@font-face` rules from
 the font data your application loaded. Use self-contained data URLs and the
-same font families and descriptors as on the page.
+same font families and descriptors as on the page. See the [example combining a
+registered heading with stylesheet fonts](examples/report-export/README.md#export-a-font-registered-in-javascript).
 
 ### skipAutoScale
 
