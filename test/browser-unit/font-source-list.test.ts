@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import * as api from '../../src'
+import { blobToDataURL } from '../../src/resource-loader'
 
 test('selects a font when a URL contains closing parentheses', async () => {
   const fixture = '/test/browser/fixtures/font-source-list.mjs'
@@ -67,4 +68,15 @@ test('a font preference leaves background image URLs intact', async () => {
   } finally {
     root.remove()
   }
+})
+
+test.each([
+  ['font/ttf', 'font/ttf'],
+  ['font/ttf; name="a,b"', 'font/ttf; name="a%2cb"'],
+  ['font/ttf; name="a#b"', 'font/ttf; name="a%23b"'],
+  ['font/ttf; name="a%2cb%23c"', 'font/ttf; name="a%2cb%23c"'],
+  ['font/ttf; name="a,b#c", font/woff2', 'font/ttf; name="a%2cb%23c"'],
+])('preserves font bytes with MIME type %s', async (type, expected) => {
+  const url = await blobToDataURL(new Blob(['ABC'], { type }))
+  expect(url).toBe(`data:${expected};base64,QUJD`)
 })

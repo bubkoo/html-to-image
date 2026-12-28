@@ -65,6 +65,28 @@ export async function checkFontSourceList(api) {
     assertCalls('first')
     if (face.cssText !== original) throw new Error('Source rule changed')
 
+    // FileReader includes the Blob's MIME parameters before the payload.
+    // A comma or fragment there must not truncate the embedded font.
+    const response = await fetch('/test/browser/fixtures/font-metrics.ttf')
+    const bytes = await response.arrayBuffer()
+    const typed = await api.getFontEmbedCSS(root, {
+      preferredFontFormat: 'truetype',
+      resources: {
+        resolve: () => new Blob([bytes], { type: 'font/ttf; name="a,b#c"' }),
+      },
+    })
+    const embedded = await api.toImageData(root, {
+      pixelRatio: 1,
+      fontEmbedCSS: typed,
+    })
+    if (
+      !typed.includes('a%2cb%23c') ||
+      embedded.width !== full.width ||
+      embedded.height !== full.height ||
+      !embedded.data.every((value, i) => value === full.data[i])
+    )
+      throw new Error('Font MIME parameters changed the glyph')
+
     // The first source contains parentheses. Keep the second font available
     // if the first one cannot be decoded.
     const fallback = first.replace('opentype', 'truetype')
