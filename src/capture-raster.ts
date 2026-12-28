@@ -336,6 +336,28 @@ function pixelBounds(
       if (offset + size <= edge && Number.isSafeInteger(end))
         return [Math.floor((offset * pixels) / edge), Math.ceil(end / edge)]
     }
+    // A long span such as width / 3 may prevent joint decimal scaling.
+    // Scale the origin and one CSS pixel instead. Only correct the start
+    // when the span falls strictly between the two pixel boundaries that
+    // give the existing end. Equality after division can hide an overrun.
+    const left = Math.ceil(first)
+    const right = Math.ceil(last)
+    if (first < left && right > left) {
+      const origin = decimalUnits(start, 1, limit)
+      if (origin) {
+        const [offset, scale, edge] = origin
+        const position = offset * pixels
+        const end = (right - left) * edge
+        const step = scale * pixels
+        if (
+          [position, end, step].every(Number.isSafeInteger) &&
+          position === left * edge &&
+          span > (end - edge) / step &&
+          span < end / step
+        )
+          return [left, right]
+      }
+    }
   }
   return [Math.floor(first), Math.ceil(last)]
 }

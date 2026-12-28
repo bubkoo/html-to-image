@@ -166,6 +166,11 @@ export async function checkDecimalRegions(api, pixelRatio) {
     const cases = [
       [18.4, 8, 0.8, 0.8, 23, 10, 1, 1],
       [8, 18.4, 0.8, 0.8, 10, 23, 1, 1],
+      // A repeating span cannot share a safe integer scale with the origin.
+      [18.4, 8, 1 / 3, 0.8, 23, 10, 1, 1],
+      [8, 18.4, 0.8, 80 / 3, 10, 23, 1, 34],
+      [18.3, 8, 80 / 3, 0.8, 22, 10, 35, 1],
+      [18.399999999999995, 8, 1 / 3, 0.8, 22, 10, 2, 1],
       [18.399999999999995, 8, 0.8, 0.800000000000002, 22, 10, 2, 2],
     ]
     const matches = await Promise.all(
@@ -180,7 +185,12 @@ export async function checkDecimalRegions(api, pixelRatio) {
     const narrow = await capture.toCanvas({
       region: { x: 18.4, y: 8, width: Number.EPSILON, height: 0.8 },
     })
-    return { matches, narrow: [narrow.width, narrow.height] }
+    // Rounding the sum can hide a span just over one output pixel.
+    // Correcting only the start in that case would shrink it to one pixel.
+    const over = await capture.toCanvas({
+      region: { x: 18.4, y: 8, width: 0.800000000000002, height: 0.8 },
+    })
+    return { matches, narrow: [narrow.width, narrow.height], over: over.width }
   } finally {
     renderer.dispose()
     root.remove()
