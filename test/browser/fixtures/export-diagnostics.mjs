@@ -2,7 +2,45 @@ const missing = 'diagnostic:missing'
 const offline = 'diagnostic:offline'
 const region = { x: 1.25, y: 0.5, width: 4, height: 3.25 }
 
+async function checkPosterFailure(api) {
+  const video = document.createElement('video')
+  video.width = 16
+  video.height = 16
+  video.poster = 'data:image/png;base64,YnJva2Vu'
+  document.body.appendChild(video)
+  const warnings = []
+  try {
+    await api.toPng(video, {
+      skipFonts: true,
+      onEvent(event) {
+        if (event.type === 'warning') warnings.push(event.diagnostic)
+      },
+    })
+  } catch (error) {
+    const diagnostic = error.diagnostic
+    if (
+      !diagnostic ||
+      warnings.length !== 1 ||
+      diagnostic !== warnings[0] ||
+      !Object.isFrozen(diagnostic) ||
+      diagnostic.code !== 'resource-error' ||
+      diagnostic.resource !== 'data:image/png' ||
+      diagnostic.kind !== 'image' ||
+      diagnostic.reason !== 'decode' ||
+      diagnostic.fallback !== 'reject'
+    )
+      throw new Error('Expected the original poster decode diagnostic', {
+        cause: error,
+      })
+    return
+  } finally {
+    video.remove()
+  }
+  throw new Error('Expected the broken video poster to reject')
+}
+
 export async function checkExportDiagnostics(api) {
+  await checkPosterFailure(api)
   const source = document.createElement('div')
   source.style.cssText =
     'width:16px;height:12px;background:white;background-image:url(' +
