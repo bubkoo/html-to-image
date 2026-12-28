@@ -4,17 +4,24 @@ export async function checkSlotColors(api) {
   await checkRule(api, 'background-color: red !important;')
   await checkRule(api, 'color: purple !important; background-color: red !important;')
   await checkRule(api, 'background-color: red !important; color: purple')
-  await checkRule(api, 'color: red !important;', true)
+  await checkSlotGradient(api, 'linear-gradient')
+  await checkSlotGradient(api, 'radial-gradient')
+  await checkSlotGradient(api, 'repeating-conic-gradient')
   return true
 }
 
-async function checkRule(api, declarations, gradient = false) {
+export async function checkSlotGradient(api, gradient) {
+  await checkRule(api, 'color: red !important;', gradient)
+  return true
+}
+
+async function checkRule(api, declarations, gradient) {
   const host = document.createElement('div')
   host.style.cssText = 'width:16px;height:48px'
   const shadow = host.attachShadow({ mode: 'open' })
   const css = 'slot[name="title"] > div { ' + declarations + ' }'
   const content = gradient
-    ? ';color:transparent;content:linear-gradient(currentColor,currentColor)'
+    ? ';color:transparent;content:' + gradient + '(currentColor,currentColor)'
     : ''
   const slot =
     '<slot name="title"><div style="width:16px;height:16px;background:blue' + content + '"></div></slot>'

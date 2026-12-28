@@ -48,6 +48,17 @@ function slotColors(text: string) {
   }
 }
 
+// Match a single generated image, allowing color stops such as rgb(...).
+// In a trailing counter(currentColor) the identifier is a name, not a color.
+function isSingleGradient(content: string) {
+  return (
+    /\bcurrentcolor\b/i.test(content) &&
+    /^(?:repeating-)?(?:linear|radial|conic)-gradient\((?:[^()"'\\]|\([^()"'\\]*\))*\)$/i.test(
+      content,
+    )
+  )
+}
+
 // A fallback selector cannot match light DOM, or another shadow's fallback.
 // After flattening both can become children of a matching slot. Preserve the
 // copied color only there. Other slots can still need the original rule.
@@ -111,18 +122,23 @@ export function protectAssignedColors(
         return
       const style = elementStyle(copy as HTMLElement)
       properties.forEach((name) => {
-        // Firefox can keep currentColor unresolved in a generated gradient.
-        // A newly matching fallback rule must not recolor that image.
-        if (
-          name === 'color' &&
-          !/^linear-gradient\([^"']*\bcurrentcolor\b/i.test(
-            style.getPropertyValue('content'),
-          )
-        )
-          return
         const value = style.getPropertyValue(name)
-        if (value && !style.getPropertyPriority(name))
-          style.setProperty(name, value, 'important')
+        if (!value || style.getPropertyPriority(name)) return
+
+        // Firefox can keep currentColor unresolved in a generated gradient.
+        // Keep the existing linear-gradient path. Check other images against
+        // the complete set of copied stylesheets after assembly.
+        if (name === 'color') {
+          const content = style.getPropertyValue('content')
+          if (!/^linear-gradient\([^"']*\bcurrentcolor\b/i.test(content)) {
+            if (isSingleGradient(content)) {
+              task.slotGradientColors ??= []
+              task.slotGradientColors.push(style)
+            }
+            return
+          }
+        }
+        style.setProperty(name, value, 'important')
       })
     })
   })
