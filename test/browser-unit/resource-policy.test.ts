@@ -155,6 +155,128 @@ test('preserves legacy query aliases, URL placeholders and POST retries', async 
   ).toContain('base64,AQID')
 })
 
+test('a fetchRequestInit function chooses options for each resource request', async () => {
+  const fetch = vi
+    .spyOn(window, 'fetch')
+    .mockImplementation(async () => new Response(Uint8Array.of(1, 2, 3)))
+  const requests: api.ResourceRequest[] = []
+  const options: api.Options = {
+    fetchRequestInit: (request) => {
+      requests.push(request)
+      return request.url.includes('private')
+        ? { credentials: 'include', headers: { 'X-Policy': 'private' } }
+        : undefined
+    },
+  }
+  const task = new CaptureTask(options)
+  try {
+    const css = await embedResources(
+      'url("asset:private.png"), url("asset:public.woff2")',
+      null,
+      options,
+      'font',
+    )
+    expect(css).toContain('base64,AQID')
+    expect(requests.map(({ url, kind }) => [url, kind])).toEqual([
+      ['asset:private.png', 'font'],
+      ['asset:public.woff2', 'font'],
+    ])
+    expect(requests.every(Object.isFrozen)).toBe(true)
+    const init = (url: string) =>
+      fetch.mock.calls.find(([input]) => input === url)![1]!
+    expect(init('asset:private.png').credentials).toBe('include')
+    expect(new Headers(init('asset:private.png').headers).get('X-Policy')).toBe(
+      'private',
+    )
+    expect(init('asset:public.woff2').credentials).toBeUndefined()
+    expect(init('asset:public.woff2').signal).toBeInstanceOf(AbortSignal)
+  } finally {
+    task.dispose()
+  }
+})
+
+test('a throwing fetchRequestInit function rejects the capture like a resolver', async () => {
+  const fetch = vi
+    .spyOn(window, 'fetch')
+    .mockImplementation(async () => new Response(Uint8Array.of(1, 2, 3)))
+  const root = document.createElement('div')
+  root.style.cssText =
+    'width:10px;height:10px;background-image:url("asset:throws.png")'
+  document.body.append(root)
+  const error = new Error('request policy failed')
+  const diagnostics: api.CaptureDiagnostic[] = []
+  try {
+    const capture = api.toSvg(root, {
+      fetchRequestInit: () => {
+        throw error
+      },
+      onEvent: (event) => {
+        if (event.type === 'warning') diagnostics.push(event.diagnostic)
+      },
+    })
+    await expect(capture).rejects.toThrow('Custom resource resolver failed')
+    await expect(capture).rejects.toHaveProperty('cause', error)
+    expect(diagnostics).toMatchObject([
+      {
+        code: 'resource-error',
+        resource: 'asset:throws.png',
+        kind: 'image',
+        reason: 'resolver',
+        fallback: 'reject',
+      },
+    ])
+    expect(fetch).not.toHaveBeenCalled()
+  } finally {
+    root.remove()
+  }
+})
+
+test('a renderer fetchRequestInit function applies to each capture until overridden', async () => {
+  const fetch = vi
+    .spyOn(window, 'fetch')
+    .mockImplementation(async () => new Response(Uint8Array.of(1, 2, 3)))
+  const root = document.createElement('div')
+  root.style.cssText =
+    'width:10px;height:10px;background-image:url("asset:renderer.png")'
+  document.body.append(root)
+  const urls: string[] = []
+  const renderer = api.createRenderer({
+    fetchRequestInit: ({ url }) => {
+      urls.push(url)
+      return { headers: { 'X-Policy': 'renderer' } }
+    },
+  })
+  const header = () =>
+    new Headers(fetch.mock.calls.at(-1)![1]!.headers).get('X-Policy')
+  try {
+    await renderer.toSvg(root)
+    expect(header()).toBe('renderer')
+    await renderer.toSvg(root)
+    expect(header()).toBe('renderer')
+    expect(urls).toEqual(['asset:renderer.png', 'asset:renderer.png'])
+    await renderer.toSvg(root, {
+      fetchRequestInit: { headers: { 'X-Policy': 'call' } },
+    })
+    expect(header()).toBe('call')
+    expect(urls).toHaveLength(2)
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+})
+
+test('a fetchRequestInit function applies a per-URL credential policy over HTTP', async () => {
+  const fixture = await import(/* @vite-ignore */ moduleURL)
+  expect(await fixture.checkResourceRequestInit(api)).toMatchObject({
+    negativeControl: true,
+    privateCredential: true,
+    publicCredential: false,
+    font: true,
+    publicImage: true,
+    sourceUnchanged: true,
+  })
+})
+
 test('HTTP resources deduplicate without clone preloads and expire with captures', async () => {
   const fixture = await import(/* @vite-ignore */ moduleURL)
   expect(await fixture.checkResourceCache(api)).toEqual({

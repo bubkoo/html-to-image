@@ -76,6 +76,7 @@
       checkResourceCache,
       checkNativeCachePolicy,
       checkResourceCredentials,
+      checkResourceRequestInit,
       checkRelativeCloneAssets,
     } from './fixtures/resource-policy.mjs'
 
@@ -371,6 +372,10 @@
 
     await test('per-URL resource credentials', async () => {
       await checkResourceCredentials({ toSvg, toImageData })
+    })
+
+    await test('per-URL request options', async () => {
+      await checkResourceRequestInit({ toSvg, toImageData })
     })
 
     await test('relative clone resources and callback errors', async () => {

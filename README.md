@@ -218,28 +218,23 @@ fetches again subject to the browser's HTTP cache. To request revalidation,
 use `fetchRequestInit: { cache: 'no-cache' }`. Disposal releases library-owned
 references; it does not clear the browser's HTTP cache or force garbage collection.
 
-For different credentials by URL, let a resolver handle selected resources and
-return `undefined` for the normal fetch policy:
+For different credentials by URL, pass a function as `fetchRequestInit`. It
+receives each resource request (`url`, `kind` and `contentType`) and returns the
+`fetch` options for that request:
 
 ```ts
 const renderer = createRenderer({
-  fetchRequestInit: { credentials: 'include' },
-  resources: {
-    resolve: async ({ url }, { signal }) => {
-      if (new URL(url).origin !== 'https://public-assets.example.com') {
-        return undefined
-      }
-      const response = await fetch(url, { credentials: 'omit', signal })
-      if (!response.ok) throw new Error(`Asset request failed: ${response.status}`)
-      return response.blob()
-    },
-  },
+  fetchRequestInit: ({ url }) =>
+    new URL(url).origin === 'https://public-assets.example.com'
+      ? { credentials: 'omit' }
+      : { credentials: 'include' },
 })
 ```
 
-Resolvers own their fetch options, status checks and cancellation. Global
-`fetchRequestInit` applies to the normal fetch path. Servers must permit the
-chosen CORS and credential policy; `include` is not a general Safari fix.
+The library still performs the request, checks its status and cancels it with
+the capture. A resolver in `resources.resolve` is for supplying the bytes
+yourself. Servers must permit the chosen CORS and credential policy; `include`
+is not a general Safari fix.
 
 #### Show image download progress during export
 
@@ -664,6 +659,16 @@ change the image bytes. Nonempty fragments can select an SVG view and retain
 their existing behavior.
 
 Defaults to `false`
+
+### fetchRequestInit
+
+Options passed as the second argument of `fetch` when the library requests an
+image, font or stylesheet. Pass a function to choose them per request: it
+receives `{ url, kind, contentType }` and returns the options, or `undefined`
+for the browser defaults. A `signal` returned by the function is ignored; use
+`signal` to cancel a capture. An error thrown by the function rejects the
+capture like a resolver error. Resources returned by `resources.resolve` or a
+plugin are not fetched by the library and do not use this option.
 
 ### includeQueryParams
 

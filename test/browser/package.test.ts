@@ -880,6 +880,7 @@ const cases = [
   'resource cache lifetime',
   'native HTTP cache policy',
   'per-URL resource credentials',
+  'per-URL request options',
   'relative clone resources and callback errors',
   'per-node customization',
   'shadow slot fallback and assignment',
@@ -3521,6 +3522,18 @@ const resourceCases = [
   {
     name: 'per-URL resource credentials',
     method: 'checkResourceCredentials',
+    expected: {
+      negativeControl: true,
+      privateCredential: true,
+      publicCredential: false,
+      font: true,
+      publicImage: true,
+      sourceUnchanged: true,
+    },
+  },
+  {
+    name: 'per-URL request options',
+    method: 'checkResourceRequestInit',
     expected: {
       negativeControl: true,
       privateCredential: true,

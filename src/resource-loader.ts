@@ -111,9 +111,12 @@ function queryIdentity(url: string, options: Options) {
     : url
 }
 
+// A request-init function may choose a method per request.
 export function usesDefaultGet(options: Options) {
+  const init = options.fetchRequestInit
   return (
-    (options.fetchRequestInit?.method ?? 'GET').toUpperCase() === 'GET' &&
+    typeof init !== 'function' &&
+    (init?.method ?? 'GET').toUpperCase() === 'GET' &&
     !options.resources?.resolve &&
     !options.plugins?.some((plugin) => plugin.resolveResource)
   )
@@ -318,12 +321,23 @@ export class ResourceLoader {
       nonce = String(Date.now())
       originalNonce = replaceCacheBuster(requestURL, ['_htmlToImage=' + nonce])
     }
+    const init = this.options.fetchRequestInit
+    let requestInit: RequestInit | undefined
+    try {
+      requestInit = typeof init === 'function' ? init(request) : init
+    } catch (cause) {
+      // A request-init function is user code; fail like a custom resolver.
+      const error = new ResourceResolverError(cause)
+      try {
+        this.reportFailure(url, kind, error, 'reject')
+      } catch {
+        // Keep the request-init failure if a warning observer throws.
+      }
+      throw error
+    }
     let response: Response
     try {
-      response = await fetch(requestURL.href, {
-        ...this.options.fetchRequestInit,
-        signal,
-      })
+      response = await fetch(requestURL.href, { ...requestInit, signal })
     } catch (error) {
       if (signal.aborted) throw signal.reason
       throw new ResourceFetchError(errorMessage(error))

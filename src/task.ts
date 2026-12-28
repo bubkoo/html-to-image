@@ -33,7 +33,10 @@ export function copyOptions(
   options.includeStyleProperties = options.includeStyleProperties
     ? [...options.includeStyleProperties]
     : undefined
-  if (options.fetchRequestInit) {
+  if (
+    options.fetchRequestInit &&
+    typeof options.fetchRequestInit !== 'function'
+  ) {
     options.fetchRequestInit = {
       ...options.fetchRequestInit,
       headers: new Headers(options.fetchRequestInit.headers),
@@ -203,7 +206,11 @@ export class CaptureTask {
     this.resources = new ResourceLoader(options, this.context, (diagnostic) =>
       this.warn(diagnostic),
     )
-    const signals = [options.signal, options.fetchRequestInit?.signal]
+    const init = options.fetchRequestInit
+    const signals = [
+      options.signal,
+      typeof init === 'function' ? undefined : init?.signal,
+    ]
     signals.forEach((signal) => {
       if (!signal) return
       const abort = () => this.controller.abort(signal.reason)

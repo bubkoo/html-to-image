@@ -334,7 +334,17 @@ export async function checkNativeCachePolicy(api) {
   }
 }
 
-export async function checkResourceCredentials(api) {
+export function checkResourceCredentials(api) {
+  return checkCredentialPolicy(api, false)
+}
+
+// The same per-URL policy, chosen by a fetchRequestInit function instead of a
+// resolver that fetches public resources itself.
+export function checkResourceRequestInit(api) {
+  return checkCredentialPolicy(api, true)
+}
+
+async function checkCredentialPolicy(api, byRequest) {
   const session = await fixture()
   const publicOrigin = new URL(location.href)
   publicOrigin.port = String(Number(location.port) + 1)
@@ -379,24 +389,38 @@ export async function checkResourceCredentials(api) {
       failed,
       'global include unexpectedly accepted wildcard CORS resources',
     )
-    const image = await api.toImageData(root, {
-      pixelRatio: 1,
-      fetchRequestInit,
-      resources: {
-        resolve: async ({ url, kind }, { signal }) => {
-          calls.push({ url, kind })
-          if (new URL(url).origin !== publicOrigin.origin) return undefined
-          const response = await fetch(url, {
-            credentials: 'omit',
-            signal,
-            headers: { 'X-HTML-To-Image-Test': 'capture' },
-          })
-          if (!response.ok)
-            throw new Error(`test resource status ${response.status}`)
-          return response.blob()
-        },
-      },
+    const publicInit = Object.freeze({
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: Object.freeze({ 'X-HTML-To-Image-Test': 'capture' }),
     })
+    const policy = byRequest
+      ? {
+          fetchRequestInit: ({ url, kind }) => {
+            calls.push({ url, kind })
+            return new URL(url).origin === publicOrigin.origin
+              ? publicInit
+              : fetchRequestInit
+          },
+        }
+      : {
+          fetchRequestInit,
+          resources: {
+            resolve: async ({ url, kind }, { signal }) => {
+              calls.push({ url, kind })
+              if (new URL(url).origin !== publicOrigin.origin) return undefined
+              const response = await fetch(url, {
+                credentials: 'omit',
+                signal,
+                headers: { 'X-HTML-To-Image-Test': 'capture' },
+              })
+              if (!response.ok)
+                throw new Error(`test resource status ${response.status}`)
+              return response.blob()
+            },
+          },
+        }
+    const image = await api.toImageData(root, { pixelRatio: 1, ...policy })
     assert(
       pixel(image, 10, 10) === '255,0,0,255',
       `private image pixel missing: ${pixel(image, 10, 10)}`,
@@ -408,13 +432,13 @@ export async function checkResourceCredentials(api) {
     )
     assert(
       calls.some((entry) => entry.url === publicFont && entry.kind === 'font'),
-      'font resolver was not used',
+      'font request policy was not used',
     )
     assert(
       calls.some(
         (entry) => entry.url === publicImage && entry.kind === 'image',
       ),
-      'image resolver was not used',
+      'image request policy was not used',
     )
     const requests = await session.stats()
     const privateRequests = requests.filter(
