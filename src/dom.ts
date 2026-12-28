@@ -110,8 +110,8 @@ export function queryElements(
   return Reflect.apply(Element.prototype.querySelectorAll, root, [selector])
 }
 
-// Keep selector overrides, including errors, unless the method is the form's
-// own named control or RadioNodeList. Another field can also hide elements.
+// Keep selector overrides, including errors. A form's named images may
+// hide the method without appearing in its controls collection.
 export function queryCaptureRoot<
   K extends 'matches' | 'querySelector' | 'querySelectorAll',
 >(root: Element, key: K, selector: string): ReturnType<Element[K]> {
@@ -119,15 +119,9 @@ export function queryCaptureRoot<
   if (
     typeof query === 'object' &&
     query !== null &&
-    elementProperty(root, 'localName') === 'form' &&
-    elementProperty(root, 'namespaceURI') === 'http://www.w3.org/1999/xhtml'
-  ) {
-    const fields = Reflect.get(HTMLFormElement.prototype, 'elements', root)
-    if (
-      HTMLFormControlsCollection.prototype.namedItem.call(fields, key) === query
-    )
-      query = Element.prototype[key]
-  }
+    namedFormProperty(root as HTMLFormElement, key)
+  )
+    query = Element.prototype[key]
   return Reflect.apply(query, root, [selector])
 }
 

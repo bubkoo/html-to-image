@@ -1,11 +1,50 @@
 import { expect, test } from 'vitest'
 import * as api from '../../src'
 
-test('freezes a form image when a control is named querySelector', async () => {
+test('freezes form images when fields or images hide selectors', async () => {
   const path = '/test/browser/fixtures/form-selector.mjs'
   const { checkFormSelector } = await import(/* @vite-ignore */ path)
   expect(await checkFormSelector(api)).toBe(true)
 })
+
+test.each(['id', 'duplicates', 'iframe', 'clone'])(
+  'keeps an image named querySelector on a form (%s)',
+  async (mode) => {
+    const frame = document.createElement('iframe')
+    if (mode === 'iframe') document.body.append(frame)
+    const doc = mode === 'iframe' ? frame.contentDocument! : document
+    const form = doc.createElement('form')
+    form.style.cssText = 'width:16px;height:16px;background:lime'
+    const image = doc.createElement('img')
+    image.hidden = true
+    if (mode === 'id') image.id = 'querySelector'
+    else if (mode !== 'clone') image.name = 'querySelector'
+    form.append(image)
+    if (mode === 'duplicates') form.append(image.cloneNode())
+    doc.body.append(form)
+    try {
+      const svg = await api.toSvg(form, {
+        skipFonts: true,
+        onClone:
+          mode === 'clone'
+            ? ({ root }) => {
+                root.querySelector('img')!.name = 'querySelector'
+              }
+            : undefined,
+      })
+      const copy = new DOMParser().parseFromString(
+        decodeURIComponent(svg.split(',')[1]),
+        'image/svg+xml',
+      )
+      expect(
+        copy.querySelectorAll('img[name="querySelector"], img#querySelector'),
+      ).toHaveLength(mode === 'duplicates' ? 2 : 1)
+    } finally {
+      form.remove()
+      frame.remove()
+    }
+  },
+)
 
 test.each(['id', 'duplicates', 'iframe', 'clone', 'elements'])(
   'captures a form with a shadowed selector method (%s)',
@@ -82,12 +121,15 @@ test.each(['div', 'form'])(
   },
 )
 
-test.each(['div', 'form', 'null'])(
+test.each(['div', 'form', 'image', 'null'])(
   'preserves a non-callable selector override (%s)',
   async (mode) => {
     const source = document.createElement(mode === 'div' ? 'div' : 'form')
     source.style.cssText = 'width:16px;height:16px'
-    source.innerHTML = '<input type="hidden" name="other">'
+    source.innerHTML =
+      mode === 'image'
+        ? '<img hidden name="other">'
+        : '<input type="hidden" name="other">'
     document.body.append(source)
     try {
       await expect(
