@@ -5,7 +5,8 @@ function assert(condition, message) {
 export async function withRemoteFont(run, entry = 'entry.css') {
   const id = crypto.randomUUID()
   const prefix = `/test/browser/resource-policy/${id}/`
-  const family = `RedirectMetrics_${id.replace(/-/g, '')}`
+  const name = `RedirectMetrics_${id.replace(/-/g, '')}`
+  const family = entry === 'legacy.css' ? name + 'é' : name
   const origin = new URL(location.href)
   origin.port = String(Number(origin.port) + 1)
   const base = new URL(prefix + 'font-stylesheet/', origin)
@@ -68,7 +69,7 @@ export async function checkRemoteFontStylesheet(api, entry) {
     })
     const imported =
       entry === 'redirect.css' ? 'landing/nested.css' : 'import.css'
-    const direct = entry === 'le.css' || entry === 'be.css'
+    const direct = ['le.css', 'be.css', 'legacy.css'].includes(entry)
     const expectedStylesheets = (direct ? [entry] : [entry, imported]).map(
       (path) => new URL(path, base).href,
     )

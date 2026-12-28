@@ -2115,7 +2115,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(result).toBe(true)
   })
 
-  ;['entry.css', 'redirect.css', 'conditional.css', 'le.css', 'be.css'].forEach((entry) => {
+  ;['entry.css', 'redirect.css', 'conditional.css', 'le.css', 'be.css', 'legacy.css'].forEach((entry) => {
     test(`built ${format}: remote font CSS keeps import conditions, order and response URLs: ${entry}`, async ({
       page,
     }) => {
