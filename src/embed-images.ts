@@ -956,16 +956,33 @@ async function verifySelection(
 
 // Sibling recovery can run before a slow background even reaches its child
 // images. Record clone inputs once, immediately before the first handler.
-function recoveryInputs(root: HTMLElement) {
-  const inputs = new WeakMap<
+function recoveryInputs(root: HTMLElement, options: Options) {
+  const html = new WeakMap<
     Element,
     { src: string | null; srcset: string | null }
   >()
   copyDOMCollection(queryElements(root, 'img')).forEach((image) => {
     const attribute = readDOMMethod(image, 'getAttribute')
-    inputs.set(image, { src: attribute('src'), srcset: attribute('srcset') })
+    html.set(image, { src: attribute('src'), srcset: attribute('srcset') })
   })
-  return inputs
+  const svg = new WeakMap<Element, string>()
+  // A clone hook can give another writer access to these references before
+  // the first recovery. Keep normal embedding in that case.
+  if (
+    !options.onClone &&
+    !options.onCloneNode &&
+    !options.plugins?.some(({ transformClone }) => transformClone)
+  )
+    copyDOMCollection(queryElements(root, 'image')).forEach((node) => {
+      if (
+        readDOMProperty(node, 'namespaceURI') !== svgNamespace ||
+        readDocumentProperty(readDOMProperty(node, 'ownerDocument'), 'defaultView')
+      )
+        return
+      const href = readDOMMethod(node, 'getAttribute')('href')
+      if (href) svg.set(node, href)
+    })
+  return { html, svg }
 }
 
 function inlineRecovery(
@@ -973,7 +990,7 @@ function inlineRecovery(
   context: EmbedContext,
   fallback: string,
 ) {
-  const before = context.recoveryInputs?.get(image)
+  const before = context.recoveryInputs?.html.get(image)
   if (!before) return
   const attribute = readDOMMethod(image, 'getAttribute')
   const srcset = attribute('srcset')
@@ -1107,7 +1124,7 @@ async function embedImageNode(
         })
       : undefined
     if (options.onImageErrorHandler) {
-      context.recoveryInputs ??= recoveryInputs(context.root)
+      context.recoveryInputs ??= recoveryInputs(context.root, options)
       await options.onImageErrorHandler.call(clonedNode, new Event('error'))
       return
     }
@@ -1136,11 +1153,32 @@ async function embedImageNode(
     readDOMMethod(image, 'removeAttribute')('src')
   }
   if (!image) {
-    readDOMMethod(clonedNode, 'setAttribute')('href', dataURL)
+    const before = context.recoveryInputs?.svg.get(clonedNode)
+    const write = readDOMMethod(clonedNode, 'setAttribute')
+    const current =
+      before &&
+      resource &&
+      !resource.usedPlaceholder &&
+      readDOMMethod(clonedNode, 'getAttribute')('href')
+    const replacement =
+      current && current !== before && readResponsivePngSize(current)
+        ? current
+        : undefined
+    if (!replacement) write('href', dataURL)
     readDOMMethod(clonedNode, 'removeAttributeNS')(
       'http://www.w3.org/1999/xlink',
       'href',
     )
+    if (replacement) {
+      try {
+        await createImage(replacement, options)
+      } catch {
+        getTask(options)?.check()
+        // Do not undo a newer edit made while the replacement was decoding.
+        if (readDOMMethod(clonedNode, 'getAttribute')('href') === replacement)
+          write('href', dataURL)
+      }
+    }
   }
 }
 
