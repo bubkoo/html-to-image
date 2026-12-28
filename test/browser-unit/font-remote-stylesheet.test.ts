@@ -61,6 +61,8 @@ test.each([
   'le.css',
   'be.css',
   'legacy.css',
+  'declared.css',
+  'declared-import.css',
 ])(
   'remote font CSS keeps import conditions, order and response URLs: %s',
   async (entry) => {
@@ -324,6 +326,34 @@ test.each([
 const legacyCSS = 'text/css; charset=windows-1252'
 test.each([
   ['valid UTF-8 bytes', legacyCSS, 'CafÃ©'],
+  ['declared', 'text/css', 'CafÃ©', '@charset "WINDOWS-1252";'],
+  [
+    'BOM before declaration',
+    'text/css',
+    'Café',
+    '\ufeff@charset "windows-1252";',
+  ],
+  [
+    'HTTP precedence',
+    'text/css; charset=utf-8',
+    'Café',
+    '@charset "windows-1252";',
+  ],
+  ['leading space', 'text/css', 'Café', ' @charset "windows-1252";'],
+  ['extra space', 'text/css', 'Café', '@charset  "windows-1252";'],
+  ['uppercase rule', 'text/css', 'Café', '@CHARSET "windows-1252";'],
+  [
+    'custom declared stylesheet',
+    'text/css',
+    'Café',
+    '@charset "windows-1252";',
+  ],
+  [
+    'declared with different source',
+    'text/css',
+    'Café',
+    '@charset "windows-1252";',
+  ],
   ['missing header', '', 'Café'],
   ['quoted label', 'text/css; charset="windows-1252"', 'CafÃ©'],
   ['UTF-8 BOM', legacyCSS, 'Café'],
@@ -334,15 +364,18 @@ test.each([
   ['custom stylesheet', legacyCSS, 'Café'],
 ])(
   'only reinterprets explicit legacy font names (%s)',
-  async (mode, type, family) => {
+  async (mode, type, family, declaration = '') => {
     await withRemoteFont(async (source, base) => {
       source.style.fontFamily = '"' + family + '"'
       let text = '@font-face{font-family:"Café";src:url("./final/font.ttf")}'
       if (mode === 'UTF-8 BOM') text = '\ufeff' + text
       if (mode === 'mixed rules') text += 'body{}'
-      if (mode === 'different source')
+      if (
+        mode === 'different source' ||
+        mode === 'declared with different source'
+      )
         text += '@font-face{font-family:Other;src:url("./café.ttf")}'
-      const blob = new Blob([text], { type })
+      const blob = new Blob([declaration, text], { type })
       const entry = new URL('entry.css', base).href
       const fetch = window.fetch.bind(window)
       const mock = vi
@@ -358,7 +391,9 @@ test.each([
           resources: {
             resolve: ({ url }) => {
               requested.push(url)
-              return url === entry && mode === 'custom stylesheet'
+              return url === entry &&
+                (mode === 'custom stylesheet' ||
+                  mode === 'custom declared stylesheet')
                 ? blob
                 : undefined
             },

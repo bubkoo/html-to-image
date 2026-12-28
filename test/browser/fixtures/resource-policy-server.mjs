@@ -87,14 +87,19 @@ export function resourcePolicyServer(root) {
       session.requests.push({ action, path: route })
       response.setHeader('Access-Control-Allow-Origin', '*')
       response.setHeader('Cache-Control', 'no-store')
-      if (route === 'legacy.css') {
+      if (route === 'declared-import.css') {
+        response.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' })
+        response.end('@import "./declared.css";')
+      } else if (route === 'legacy.css' || route === 'declared.css') {
+        const declared = route === 'declared.css'
         const family = 'RedirectMetrics_' + id.replace(/-/g, '') + 'é'
         response.writeHead(200, {
-          'Content-Type': 'text/css; charset=windows-1252',
+          'Content-Type': declared ? 'text/css' : 'text/css; charset=windows-1252',
         })
         response.end(
           Buffer.from(
-            `@font-face{font-family:${family};src:url("./final/font.ttf")}`,
+            (declared ? '@charset "windows-1252";' : '') +
+              `@font-face{font-family:${family};src:url("./final/font.ttf")}`,
             'latin1',
           ),
         )
