@@ -3,6 +3,75 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { autoScaleDownHTTPCases } from './auto-scale-down-http-cases'
 
+test.describe('report export sizes', () => {
+  test.use({ deviceScaleFactor: 2 })
+  ;(['ESM', 'UMD'] as const).forEach((format) => {
+    test(`built ${format} separates image transfers from SVG and JPEG bytes`, async ({
+      page,
+    }, testInfo) => {
+      await page.goto('/test/browser/umd.html')
+      if (format === 'UMD')
+        await page.addScriptTag({ url: '/dist/html-to-image.js' })
+      const rows = await page.evaluate(async (build) => {
+        const endpoint = '/es/index.js'
+        const fixture = '/test/browser/fixtures/export-size.mjs'
+        const { measureReport } = await import(/* @vite-ignore */ fixture)
+        const api =
+          build === 'ESM'
+            ? await import(/* @vite-ignore */ endpoint)
+            : (
+                window as typeof window & {
+                  htmlToImage: typeof import('../../src')
+                }
+              ).htmlToImage
+        return [
+          await measureReport(api, {}),
+          await measureReport(api, { pixelRatio: 1 }),
+          await measureReport(api, {
+            pixelRatio: 1,
+            canvasWidth: 1,
+            canvasHeight: 1,
+            type: 'image/jpeg',
+          }),
+        ]
+      }, format)
+      const report = JSON.stringify({
+        browser: testInfo.project.name,
+        format,
+        rows,
+      })
+      await testInfo.attach('export-size.json', {
+        body: report,
+        contentType: 'application/json',
+      })
+      process.stdout.write('Export sizes ' + report + '\n')
+      const dimensions = [
+        [164, 146],
+        [82, 73],
+        [1, 1],
+      ]
+      rows.forEach((row, index) => {
+        expect(row.canvas).toEqual(dimensions[index])
+        expect(row.decoded).toEqual(dimensions[index])
+        expect([row.jpegWidth, row.jpegHeight]).toEqual(dimensions[index])
+        expect(row.captureBytes).toBe(164)
+        expect(row.rasterBytes).toBe(0)
+        expect(row.directBytes).toBe(164)
+        expect(row.imageBytes).toBe(328)
+        expect(row.svgURLBytes).toBeGreaterThan(row.svgBytes)
+        expect(row.svgBytes).toBeGreaterThan(row.imageBytes)
+        expect(row.jpegBytes).toBeGreaterThan(0)
+        expect(row.directJpegBytes).toBeGreaterThan(0)
+        if (index < 2)
+          expect(row.center).toEqual([
+            [192, 49, 144, 255],
+            [192, 49, 144, 255],
+          ])
+      })
+    })
+  })
+})
+
 test.describe('responsive report export route', () => {
   test.use({ deviceScaleFactor: 2 })
   ;[
