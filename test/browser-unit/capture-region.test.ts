@@ -171,8 +171,9 @@ test.each([1, 1.25])(
   async (pixelRatio) => {
     const fixture = await import(/* @vite-ignore */ fixtures)
     expect(await fixture.checkDecimalRegions(api, pixelRatio)).toEqual({
-      matches: [true, true, true],
+      matches: [true, true, true, true, true, true, true],
       narrow: [1, 1],
+      over: 2,
     })
   },
 )

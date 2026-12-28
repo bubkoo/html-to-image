@@ -5827,8 +5827,9 @@ test.describe('Frozen canvas regions', () => {
         }
       }, format)
       expect(result.decimal).toEqual({
-        matches: [true, true, true],
+        matches: [true, true, true, true, true, true, true],
         narrow: [1, 1],
+        over: 2,
       })
       expect(result.mixed).toMatchObject({
         size: [122, 21],
