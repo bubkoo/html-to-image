@@ -2199,9 +2199,10 @@ test('built UMD preserves fractional font size and text line metrics', async ({
       return [
         await checkCellImage(api, 'fallback'),
         await checkCellImage(api, 'revoked'),
+        await checkCellImage(api, 'width'),
       ]
     }, format)
-    expect(results).toEqual([true, true])
+    expect(results).toEqual([true, true, true])
   })
 
   test(`built ${format} preserves the selected responsive image`, async ({

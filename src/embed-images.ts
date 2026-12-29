@@ -452,6 +452,31 @@ function findPictureDensityCandidate(
   return candidate
 }
 
+function isSingleCellChoice(
+  image: HTMLImageElement,
+  copy: HTMLImageElement,
+  url: string,
+) {
+  const srcset = responsiveSrcset(image)
+  const density = singleDensityCandidate.exec(srcset)
+  if (density)
+    return (
+      density[1] === url &&
+      url !== readDOMProperty(image, 'src') &&
+      (isDataUrl(url) || !/[,?]/.test(url))
+    )
+
+  // The unit-density check already matched the width to a fixed sizes
+  // value. Keep lists and any change to fallback requests out of this path.
+  const width = /^(\S+)[\t\n\f\r ]+([1-9]\d*)w$/.exec(srcset)
+  if (!width || width[1] !== url) return false
+  const size = readResponsivePngSize(url)
+  if (!size || size.width !== Number(width[2])) return false
+  // Check the copied fallback without invoking a live src getter again.
+  const fallback = Element.prototype.getAttribute.call(copy, 'src')
+  return !!fallback && url !== fallback && !!readResponsivePngSize(fallback)
+}
+
 export function rememberResponsiveImage(
   source: HTMLImageElement,
   copy: HTMLImageElement,
@@ -488,18 +513,12 @@ export function rememberResponsiveImage(
     (isDataUrl(url) || (/^blob:/i.test(url) && !url.includes('#'))) &&
     readDOMProperty(source, 'naturalWidth') > 0 &&
     readDOMProperty(source, 'naturalHeight') > 0
-  const candidate =
-    inCell && local && singleDensityCandidate.exec(responsiveSrcset(source))
   responsiveImages.set(copy, {
     url,
     inputs: responsiveInputs(copy, isRoot ? [] : sources),
     unitDensity,
     localRecovery: local,
-    cellChoice:
-      !!candidate &&
-      candidate[1] === url &&
-      url !== readDOMProperty(source, 'src') &&
-      (isDataUrl(url) || !/[,?]/.test(url)),
+    cellChoice: inCell && local && isSingleCellChoice(source, copy, url),
     densityCandidate: densityCandidate ?? auto?.densityCandidate,
     scaleDownHeight: auto?.scaleDownHeight,
   })
