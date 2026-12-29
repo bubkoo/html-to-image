@@ -401,6 +401,8 @@ test
     'stable',
     'yield',
     'clone',
+    'tinted',
+    'transparent',
     'forced',
     'unavailable',
     'layer',
@@ -413,6 +415,12 @@ test
     root.innerHTML =
       '<progress value="0.5"></progress><progress id="next-bar" value="0.5"></progress>'
     const first = root.querySelector('progress')!
+    const paint =
+      boundary === 'tinted'
+        ? 'rgba(255, 0, 0, 0.25)'
+        : boundary === 'transparent'
+          ? 'rgba(255, 0, 0, 0)'
+          : 'rgb(255, 0, 0)'
     const update = () => {
       const image =
         boundary === 'layer'
@@ -420,7 +428,7 @@ test
           : boundary === 'border'
             ? 'border-image-source:linear-gradient(red,blue)'
             : ''
-      sheet.textContent = `#next-bar{background:red;opacity:.5;${image}}`
+      sheet.textContent = `#next-bar{background:${paint};opacity:.5;${image}}`
     }
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
     const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
@@ -467,8 +475,8 @@ test
       )
       const bar = doc.querySelector<HTMLProgressElement>('#next-bar')!
       expect(bar.style.opacity).toBe('0.5')
-      const keep = ['stable', 'yield', 'clone'].includes(boundary)
-      expect(bar.style.backgroundColor).toBe(keep ? 'rgb(255, 0, 0)' : '')
+      const keep = ['stable', 'yield', 'clone', 'tinted'].includes(boundary)
+      expect(bar.style.backgroundColor).toBe(keep ? paint : '')
     } finally {
       vi.unstubAllGlobals()
       vi.restoreAllMocks()
@@ -478,29 +486,28 @@ test
   },
 )
 
-test.runIf(server.browser === 'chromium')(
-  'keeps solid slotted paint on the first control without an exposed slot',
-  async () => {
+test
+  .runIf(server.browser === 'chromium')
+  .each(['rgb(255, 0, 0)', 'rgba(10, 20, 30, 0.05)'])(
+  'keeps slotted paint (%s) on the first control without an exposed slot',
+  async (paint) => {
     const host = document.body.appendChild(document.createElement('div'))
     const bar = host.appendChild(document.createElement('progress'))
     bar.value = 0.5
     const shadow = host.attachShadow({ mode: 'closed' })
-    shadow.innerHTML =
-      '<style>::slotted(progress){background:red}</style><slot></slot>'
+    shadow.innerHTML = `<style>::slotted(progress){background:${paint}}</style><slot></slot>`
     const platform = vi
       .spyOn(navigator, 'platform', 'get')
       .mockReturnValue('MacIntel')
     try {
       expect(bar.assignedSlot).toBeNull()
-      expect(getComputedStyle(bar).backgroundColor).toBe('rgb(255, 0, 0)')
+      expect(getComputedStyle(bar).backgroundColor).toBe(paint)
       const svg = await toSvg(bar, { skipFonts: true })
       const doc = new DOMParser().parseFromString(
         decodeURIComponent(svg.split(',')[1]),
         'image/svg+xml',
       )
-      expect(doc.querySelector('progress')!.style.backgroundColor).toBe(
-        'rgb(255, 0, 0)',
-      )
+      expect(doc.querySelector('progress')!.style.backgroundColor).toBe(paint)
     } finally {
       platform.mockRestore()
       host.remove()
