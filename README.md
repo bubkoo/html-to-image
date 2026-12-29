@@ -596,7 +596,21 @@ or
 htmlToImage.toPng(node, {filter:filter})
 ```
 
-Not called on the root node.
+The filter runs on descendants only. For example, a `<canvas>` can contain
+a fallback image for browsers that cannot display the canvas. A broken
+fallback image can reject capture even when the bitmap is visible. If you
+only need the bitmap, exclude that specific image by identity.
+
+```ts
+const fallback = canvas.querySelector('img[data-fallback]')
+const png = await htmlToImage.toPng(canvas, {
+  filter: (node) => node !== fallback,
+})
+```
+
+Capture skips the excluded image, so it reports no load or decode warning
+for that node. The browser may already have requested the image when it
+loaded the page.
 
 ### backgroundColor
 
