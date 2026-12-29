@@ -6012,16 +6012,19 @@ test.describe('Frozen canvas regions', () => {
             ? await import(/* @vite-ignore */ endpoint)
             : browser.htmlToImage
         const {
+          checkBorderShapeRegion,
           checkDecimalRegions,
           checkMixedRegion,
           checkOriginalRegions,
         } = await import(/* @vite-ignore */ fixtureURL)
         return {
+          shaped: await checkBorderShapeRegion(api, 'row'),
           decimal: await checkDecimalRegions(api, 1.25),
           mixed: await checkMixedRegion(api),
           original: await checkOriginalRegions(api),
         }
       }, format)
+      expect(result.shaped).toBe(true)
       expect(result.decimal).toEqual({
         matches: [true, true, true, true, true, true, true],
         narrow: [1, 1],

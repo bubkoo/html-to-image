@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { server } from 'vitest/browser'
 import * as api from '../../src'
 
@@ -238,3 +238,47 @@ test('scrollable rows stay on the full-raster path', async () => {
     root.remove()
   }
 })
+
+test.each(['root', 'row'])(
+  'region pixels respect border-shape on the %s',
+  async (target) => {
+    const { checkBorderShapeRegion } = await import(/* @vite-ignore */ fixtures)
+    expect(await checkBorderShapeRegion(api, target)).toBe(true)
+  },
+)
+
+test.each(['none', 'inset(0)', 'inset(0%)', 'inset(8px)'])(
+  'a tall stack only paints a tile directly for rectangular borders (%s)',
+  async (shape) => {
+    const root = document.body.appendChild(document.createElement('div'))
+    root.style.cssText = 'width:32px;height:18000px;overflow:hidden'
+    const row = root.appendChild(document.createElement('div'))
+    row.style.cssText = 'width:32px;height:18000px;background:red'
+    row.style.setProperty('border-shape', shape)
+    const render = vi.fn()
+    const renderer = api.createRenderer({
+      skipFonts: true,
+      pixelRatio: 1,
+      onEvent(event) {
+        if (event.type === 'stage' && event.stage === 'render') render()
+      },
+    })
+    try {
+      const capture = await renderer.capture(root)
+      const region = { x: 0, y: 0, width: 16, height: 16 }
+      if (shape === 'inset(8px)' && CSS.supports('border-shape', shape)) {
+        expect(capture.regionRequiresFullRaster).toBe(true)
+        await expect(capture.toCanvas({ region })).rejects.toThrow(RangeError)
+        expect(render).not.toHaveBeenCalled()
+      } else {
+        expect(capture.regionRequiresFullRaster).toBe(false)
+        const tile = await capture.toCanvas({ region })
+        const pixel = tile.getContext('2d')!.getImageData(0, 0, 1, 1)
+        expect(Array.from(pixel.data)).toEqual([255, 0, 0, 255])
+      }
+    } finally {
+      renderer.dispose()
+      root.remove()
+    }
+  },
+)

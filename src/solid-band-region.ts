@@ -89,6 +89,10 @@ function plainBox(node: Element) {
     unpaintedEdges.some((name) => !['', '0px'].includes(value(name)))
   )
     return
+  // Even borderless boxes can clip their background to a border shape.
+  // Zero insets still cover the entire box, including on tall rows.
+  if (!['', 'none', 'inset(0px)', 'inset(0%)'].includes(value('border-shape')))
+    return
   return value
 }
 
