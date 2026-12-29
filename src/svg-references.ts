@@ -65,7 +65,7 @@ const svgGeometryNames = new Set([
   'rect',
 ])
 
-const unstyledCurrentColor = new WeakSet<Element>()
+const unstyledGroupPaint = new WeakSet<Element>()
 
 function usesCurrentColor(node: Element, name: string) {
   return (
@@ -77,26 +77,37 @@ function usesCurrentColor(node: Element, name: string) {
 // A same-color override can disappear between cloning and resolving uses.
 // Check before computed styles overwrite the imported attributes. A path
 // cache hit supplies a separate styled copy for this particular shape.
-export function rememberSVGCurrentColor(
+export function rememberSVGGroupPaint(
   source: Element,
   imported: Element,
   copy = imported,
 ) {
+  const type = elementProperty(imported, 'localName')
   if (
-    !svgGeometryNames.has(elementProperty(imported, 'localName')) ||
-    Element.prototype.hasAttribute.call(imported, 'id') ||
-    Element.prototype.hasAttribute.call(imported, 'style') ||
-    (!usesCurrentColor(imported, 'fill') &&
-      !usesCurrentColor(imported, 'stroke'))
+    (type !== 'g' &&
+      (!svgGeometryNames.has(type) ||
+        Element.prototype.hasAttribute.call(imported, 'id'))) ||
+    Element.prototype.hasAttribute.call(imported, 'style')
   )
     return
   try {
+    if (
+      !usesCurrentColor(imported, 'fill') &&
+      !usesCurrentColor(imported, 'stroke') &&
+      !Element.prototype.matches.call(
+        source,
+        type === 'g'
+          ? 'defs > g[id], defs > g[id] > g:not([id]):only-child'
+          : 'defs > g[id] > g:not([id]):only-child > :only-child',
+      )
+    )
+      return
     const doc = nodeProperty(source, 'ownerDocument')!
     if (
       !Reflect.get(Document.prototype, 'styleSheets', doc).length &&
       !Reflect.get(Document.prototype, 'adoptedStyleSheets', doc)?.length
     )
-      unstyledCurrentColor.add(copy)
+      unstyledGroupPaint.add(copy)
   } catch {
     // Retain the computed paint if the source sheets are unavailable.
   }
@@ -120,6 +131,53 @@ function queueGroupCurrentColor(
   } catch {
     // A wrapped style may not be a native declaration.
   }
+}
+
+// Remove a property from all three levels together. An equal-valued
+// override on any one of them must still take precedence over the use.
+function queueNestedGroupPaint(
+  state: SVGReferenceState,
+  defs: Element,
+  group: Element,
+  inner: Element,
+) {
+  const leaf = elementProperty(inner, 'firstElementChild')
+  const has = (node: Element, name: string) =>
+    Element.prototype.hasAttribute.call(node, name)
+  if (
+    !leaf ||
+    elementProperty(inner, 'childElementCount') !== 1 ||
+    !svgGeometryNames.has(elementProperty(leaf, 'localName')) ||
+    has(inner, 'id') ||
+    has(leaf, 'id')
+  )
+    return
+  const chain = [group, inner, leaf]
+  if (
+    !chain.every(
+      (node) =>
+        elementProperty(node, 'namespaceURI') === svgNamespace &&
+        unstyledGroupPaint.has(node),
+    )
+  )
+    return
+  const style = (node: Element) =>
+    Reflect.get(SVGElement.prototype, 'style', node) as CSSStyleDeclaration
+  const inherited = style(defs)
+  const styles = chain.map(style)
+  const get = CSSStyleDeclaration.prototype.getPropertyValue
+  const paint = (name: string) => {
+    const value = get.call(inherited, name)
+    if (
+      value &&
+      chain.every(
+        (node, i) => !has(node, name) && get.call(styles[i], name) === value,
+      )
+    )
+      styles.forEach((item) => state.groupPaint.push([item, name]))
+  }
+  paint('fill')
+  paint('stroke')
 }
 
 export function restoreSVGInstancePaint(
@@ -1033,6 +1091,16 @@ async function runSVGReferences(state: SVGReferenceState) {
         return
       const children = copyDOMCollection(readDOMProperty(copy, 'children'))
       if (
+        !rules.length &&
+        elementProperty(parent, 'localName') === 'defs' &&
+        elementProperty(parent, 'namespaceURI') === svgNamespace &&
+        children.length === 1 &&
+        elementProperty(children[0], 'localName') === 'g'
+      ) {
+        queueNestedGroupPaint(state, parent, copy, children[0])
+        return
+      }
+      if (
         !children.length ||
         !children.every(
           (child) =>
@@ -1047,7 +1115,7 @@ async function runSVGReferences(state: SVGReferenceState) {
         if (shape) restoreCapturedInstancePaint(shape, child, scope, true)
       })
     }
-    if (groupChild && !rules.length && unstyledCurrentColor.has(copy))
+    if (groupChild && !rules.length && unstyledGroupPaint.has(copy))
       queueGroupCurrentColor(state, copy, target)
     const getTarget = readDOMMethod(target, 'getPropertyValue')
     const getParent = readDOMMethod(parentStyle, 'getPropertyValue')
