@@ -315,3 +315,35 @@ export async function checkScaledRegions(api) {
     root.remove()
   }
 }
+
+export async function checkBorderShapeRegion(api, target) {
+  const root = document.createElement('div')
+  root.style.cssText = 'width:64px;height:64px;overflow:hidden'
+  ;['red', 'blue'].forEach((color) => {
+    const row = root.appendChild(document.createElement('div'))
+    row.style.cssText = `width:64px;height:32px;background:${color}`
+  })
+  const box = target === 'root' ? root : root.firstElementChild
+  box.style.setProperty('border-shape', 'inset(8px)')
+  document.body.append(root)
+  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  try {
+    const capture = await renderer.capture(root)
+    root.remove()
+    const region = { x: 0, y: 0, width: 64, height: 32 }
+    const tile = await capture.toCanvas({ region })
+    const full = await capture.toCanvas()
+    const actual = read(tile)
+    const expected = read(full, 0, 0, 64, 32)
+    const supported = CSS.supports('border-shape', 'inset(8px)')
+    return (
+      capture.regionRequiresFullRaster === supported &&
+      actual.data[3] === (supported ? 0 : 255) &&
+      actual.data[(16 * 64 + 32) * 4] === 255 &&
+      differences(actual, expected) === 0
+    )
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+}
