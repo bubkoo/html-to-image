@@ -2,6 +2,7 @@ import {
   copyDOMCollection,
   hasDOMProperty,
   queryCaptureRoot,
+  queryElements,
   readDOMMethod,
   readDOMProperty,
   readOptionalDOMMethod,
@@ -11,6 +12,7 @@ import { readDocumentMethod, readDocumentProperty } from './document.js'
 import type { Options } from './types.js'
 import { getResourceLoader } from './dataurl.js'
 import { ResourceResolverError } from './resource-loader.js'
+import { nodeProperty } from './style-parent.js'
 import { getTask } from './task.js'
 import { getMimeType } from './mimes.js'
 import { uuid } from './util.js'
@@ -887,53 +889,110 @@ async function runSVGReferences(state: SVGReferenceState) {
   }
 
   let hasSVGAnimation: boolean | undefined
+  let unsafeGroupStyles: boolean | undefined
   const checkedCapturedPaint = new WeakSet<Element>()
   const restoreCapturedInstancePaint = (
     original: Element,
     copy: Element,
     scope: Scope,
+    groupChild = false,
   ) => {
-    if (!task || !svgGeometryNames.has(readDOMProperty(original, 'localName')))
-      return
+    if (!task) return
+    const type = readDOMProperty(groupChild ? copy : original, 'localName')
+    if (type !== 'g' && !svgGeometryNames.has(type)) return
     if (checkedCapturedPaint.has(original)) return
-    checkedCapturedPaint.add(original)
+    // A directly referenced shape still needs its own animation check,
+    // even if we already saw it as a child of a referenced group.
+    if (!groupChild) checkedCapturedPaint.add(original)
     const { options } = state
-    const document = readDOMProperty(original, 'ownerDocument')
+    const group = type === 'g' || groupChild
+    // Group inspection is new. Do not invoke application overrides on the
+    // source, or consume the checks reserved for a directly referenced shape.
+    const owner = group ? nodeProperty : readDOMProperty
+    const document = owner(original, 'ownerDocument')
     if (
       scope.external ||
       state.scopeRoot(scope) !== document ||
-      readDOMProperty(state.source, 'ownerDocument') !== document ||
+      owner(state.source, 'ownerDocument') !== document ||
       options.stylePropertiesForNode ||
       options.includeStyleProperties ||
       options.onCloneNode ||
       options.onClone ||
       options.plugins?.some(({ transformClone }) => transformClone) ||
-      !hasDOMProperty('getAnimations', original) ||
-      readDOMMethod(original, 'getAnimations')().length
+      (!group &&
+        (!hasDOMProperty('getAnimations', original) ||
+          readDOMMethod(original, 'getAnimations')().length))
     )
       return
 
     const parent = readDOMProperty(copy, 'parentElement')
     if (
       !parent ||
-      task.getCloneSource(parent) !== readDOMProperty(original, 'parentElement')
+      task.getCloneSource(parent) !== owner(original, 'parentElement')
     )
       return
     const rules = pageInstancePaintRules()
     if (rules.length === instancePaintProperties.length) return
-    hasSVGAnimation ??= Boolean(
-      readDocumentMethod(document, 'querySelector')(svgMotion),
-    )
-    if (hasSVGAnimation) return
+    if (group) {
+      if (
+        !state.primary.has(copy) ||
+        options.fontEmbedCSS ||
+        options.onImageErrorHandler ||
+        options.filter ||
+        options.onEvent
+      )
+        return
+      // Copied styles can observe [style]. Combining sheets or wrapping a
+      // sheet in @media can invalidate namespace rules during replay.
+      unsafeGroupStyles ??=
+        /@namespace\b/i.test(state.pageStyles!()) ||
+        queryElements(state.root, 'style, link[rel~="stylesheet" i]').length >
+          0 ||
+        Boolean(Document.prototype.querySelector.call(document, svgMotion))
+      if (unsafeGroupStyles) return
+    } else {
+      hasSVGAnimation ??= Boolean(
+        readDocumentMethod(document, 'querySelector')(svgMotion),
+      )
+      if (hasSVGAnimation) return
+    }
 
-    const source = readDOMProperty(original as SVGElement, 'style')
+    const source = group
+      ? Reflect.get(SVGElement.prototype, 'style', original)
+      : readDOMProperty(original as SVGElement, 'style')
     const target = readDOMProperty(copy as SVGElement, 'style')
     const parentStyle = readDOMProperty(parent as HTMLElement, 'style')
-    const getSource = readDOMMethod(source, 'getPropertyValue')
+    const getSource = group
+      ? CSSStyleDeclaration.prototype.getPropertyValue.bind(source)
+      : readDOMMethod(source, 'getPropertyValue')
     if (!parentStyle || getSource('all')) return
+    if (type === 'g') {
+      if (
+        Element.prototype.getAnimations?.call(original, { subtree: true })
+          .length !== 0
+      )
+        return
+      const children = copyDOMCollection(readDOMProperty(copy, 'children'))
+      if (
+        !children.length ||
+        !children.every(
+          (child) =>
+            readDOMProperty(child, 'namespaceURI') === svgNamespace &&
+            svgGeometryNames.has(readDOMProperty(child, 'localName')),
+        )
+      )
+        return
+      // Compare each shape with the group's frozen paint before removing it.
+      children.forEach((child) => {
+        const shape = task.getCloneSource(child)
+        if (shape) restoreCapturedInstancePaint(shape, child, scope, true)
+      })
+    }
     const getTarget = readDOMMethod(target, 'getPropertyValue')
     const getParent = readDOMMethod(parentStyle, 'getPropertyValue')
-    const hasAttribute = readDOMMethod(original, 'hasAttribute')
+    const hasAttribute = group
+      ? Element.prototype.hasAttribute.bind(original)
+      : readDOMMethod(original, 'hasAttribute')
     // The visible shape inherits from its copied parent. Its instances inherit
     // from their own <use>, so the inherited snapshot must stay out of the shape.
     instancePaintProperties.forEach((name) => {
