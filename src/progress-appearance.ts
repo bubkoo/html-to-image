@@ -93,8 +93,12 @@ function hasSolidBackground(style: CSSStyleDeclaration, cached: boolean) {
   // throw or hide an image that would trigger a new resource request.
   try {
     const get = CSSStyleDeclaration.prototype.getPropertyValue.bind(style)
+    const color = get('background-color')
+    // A positive alpha distinguishes authored paint from the transparent
+    // native background. Even a non-black color can have zero alpha.
     return (
-      get('background-color').startsWith('rgb(') &&
+      (color.startsWith('rgb(') ||
+        /^rgba\(\d+, \d+, \d+, 0\.0*[1-9]\d*\)$/.test(color)) &&
       get('background-image') === 'none' &&
       get('border-image-source') === 'none'
     )
