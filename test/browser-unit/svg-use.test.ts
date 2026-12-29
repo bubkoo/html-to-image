@@ -1241,3 +1241,204 @@ test.each(['shared', 'separate'])(
     )
   },
 )
+
+test.each([
+  'passive',
+  'source first',
+  'active',
+  'two hosts',
+  'light duplicates',
+  'slotted',
+  'missing outer',
+  'missing shadow',
+  'missing legacy',
+  'missing encoded',
+  'missing literal',
+  'missing no alias',
+  'escaped',
+  'inline',
+  'keep selector',
+  'keep target',
+])('isolates %s SVG references across flattened shadow roots', async (mode) => {
+  const doc = attach(document.createElement('iframe')).contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px;background:white'
+  const name = mode === 'escaped' ? 'tile.foo' : 'tile'
+  const svg = (content: string, shown = true) =>
+    '<svg width="' +
+    (shown ? 16 : 0) +
+    '" height="' +
+    (shown ? 16 : 0) +
+    '" style="display:block">' +
+    content +
+    '</svg>'
+  const tile = (color: string) =>
+    '<defs><rect id="' +
+    name +
+    '" width="16" height="16" fill="' +
+    color +
+    '"/></defs>'
+  const use = '<use href="#' + name + '"/>'
+  const missing = mode.startsWith('missing')
+  const inner = mode === 'missing shadow'
+  let ref = use
+  if (mode === 'missing legacy') ref = '<use xlink:href="#tile"/>'
+  if (mode === 'missing literal') ref = '<use/>'
+  if (mode === 'missing no alias') ref = '<use href="#absent"/>'
+  const target = missing && !inner ? '' : tile('lime')
+  const source = svg(
+    (mode === 'light duplicates' ? tile('blue') : '') +
+      target +
+      (inner ? '' : ref),
+    !inner,
+  )
+  const host = '<div id="host"></div>'
+  root.innerHTML = mode === 'source first' ? source + host : host + source
+  const owner = root.querySelector('#host')!
+  const shadow = owner.attachShadow({ mode: 'open' })
+  shadow.innerHTML = svg(
+    inner
+      ? ref
+      : tile(mode === 'keep selector' ? 'lime' : 'red') +
+          (mode === 'active' ? use : ''),
+    inner,
+  )
+  if (mode === 'two hosts') {
+    const second = doc.createElement('div')
+    owner.after(second)
+    second.attachShadow({ mode: 'open' }).innerHTML = svg(tile('orange'), false)
+  }
+  if (mode === 'slotted') {
+    shadow.appendChild(doc.createElement('slot'))
+    owner.appendChild(root.lastElementChild!)
+  }
+  if (mode === 'missing literal') {
+    shadow.querySelector('rect')!.id = 'tile'
+    root.querySelector('use')!.setAttribute('xlink:href', '#tile')
+  }
+  if (mode === 'missing encoded')
+    root.querySelector('use')!.setAttribute('href', '#%74ile')
+  if (mode === 'keep selector') {
+    const sheet = root.appendChild(doc.createElement('style'))
+    sheet.textContent = 'use:not([href="#tile"]){opacity:0!important}'
+  }
+  if (mode === 'inline') root.querySelector('rect')!.style.fill = 'lime'
+  const renderer = createRenderer({
+    skipFonts: true,
+    pixelRatio: 1,
+    onCloneNode:
+      mode === 'keep target'
+        ? (original, copy) => {
+            if (original.id === 'tile' && original.getRootNode() === doc)
+              copy.id = 'chosen'
+          }
+        : undefined,
+  })
+  const before = root.innerHTML
+  const snapshot = await renderer.capture(root)
+  try {
+    expect(root.innerHTML).toBe(before)
+    root.remove()
+    const image = await snapshot.toImageData()
+    expect([image.width, image.height]).toEqual([16, 16])
+    const expected = missing
+      ? [255, 255, 255, 255]
+      : mode === 'light duplicates'
+        ? [0, 0, 255, 255]
+        : [0, 255, 0, 255]
+    expect(image.data.every((v, i) => v === expected[i % 4])).toBe(true)
+    const source = decodeURIComponent(await snapshot.toSvg())
+    const parsed = new DOMParser().parseFromString(
+      source.slice(source.indexOf('<')),
+      'image/svg+xml',
+    )
+    const href = Array.from(parsed.querySelectorAll('use'))
+      .pop()!
+      .getAttribute('href')!
+    expect(href.startsWith('#')).toBe(true)
+    if (missing) expect(parsed.getElementById(href.slice(1))).toBeNull()
+    else if (mode === 'keep target') expect(href).toBe('#chosen')
+    else if (['source first', 'active', 'keep selector'].includes(mode))
+      expect(href).toBe('#tile')
+    else expect(href).not.toBe('#' + name)
+  } finally {
+    snapshot.dispose()
+    renderer.dispose()
+  }
+})
+
+test.each([
+  'transformed',
+  'font styles',
+  'html target',
+  'rebound source',
+  'already moved',
+  'renamed target',
+])('keeps the local SVG href for %s', async (mode) => {
+  const doc = attach(document.createElement('iframe')).contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px'
+  root.innerHTML =
+    '<div></div><svg width="16" height="16"><use href="#tile"/></svg><i></i>'
+  const host = root.firstElementChild!
+  if (mode === 'html target') host.id = 'tile'
+  else
+    host.attachShadow({ mode: 'open' }).innerHTML =
+      '<svg width="0" height="0"><defs><rect id="tile" width="16" height="16"/></defs>' +
+      (mode === 'already moved' ? '<use href="#tile"/>' : '') +
+      '</svg>'
+  if (mode === 'renamed target')
+    root
+      .querySelector('svg')!
+      .insertAdjacentHTML(
+        'afterbegin',
+        '<defs><rect id="tile" width="16" height="16"/></defs>',
+      )
+  const use = root.querySelector('use')!
+  const source = decodeURIComponent(
+    await toSvg(root, {
+      skipFonts: true,
+      fontEmbedCSS: mode === 'font styles' ? 'use {fill:blue}' : undefined,
+      plugins:
+        mode === 'transformed'
+          ? [{ name: 'rename', transformClone() {} }]
+          : undefined,
+      filter: (n) => {
+        if (mode === 'renamed target' && n.localName === 'i')
+          root.querySelector('rect')!.id = 'moved'
+        if (mode === 'rebound source' && n.localName === 'i')
+          use.setAttribute('href', '#moved')
+        return true
+      },
+    }),
+  )
+  const parsed = new DOMParser().parseFromString(
+    source.slice(source.indexOf('<')),
+    'image/svg+xml',
+  )
+  expect(
+    Array.from(parsed.querySelectorAll('use')).pop()!.getAttribute('href'),
+  ).toBe('#tile')
+  if (mode === 'rebound source') expect(use.getAttribute('href')).toBe('#moved')
+})
+
+test('isolating a shadow collision does not read the source ID again', async () => {
+  const doc = attach(document.createElement('iframe')).contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px'
+  root.innerHTML =
+    '<div></div><svg width="16" height="16"><defs><rect id="tile" width="16" height="16" fill="lime"/></defs><use href="#tile"/></svg>'
+  root.firstElementChild!.attachShadow({ mode: 'open' }).innerHTML =
+    '<svg width="0" height="0" style="display:block"><defs><rect id="tile" width="16" height="16" fill="red"/></defs></svg>'
+  let reads = 0
+  Object.defineProperty(root.querySelector('rect')!, 'id', {
+    get() {
+      reads += 1
+      if (reads > 3) throw new Error('Unexpected source ID read')
+      return 'tile'
+    },
+  })
+  const result = await toImageData(root, { skipFonts: true, pixelRatio: 1 })
+  expect([result.width, result.height]).toEqual([16, 16])
+  expect(result.data.every((v, i) => v === (i % 2 === 0 ? 0 : 255))).toBe(true)
+})
