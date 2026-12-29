@@ -12,7 +12,7 @@ import { readDocumentMethod, readDocumentProperty } from './document.js'
 import type { Options } from './types.js'
 import { getResourceLoader } from './dataurl.js'
 import { ResourceResolverError } from './resource-loader.js'
-import { nodeProperty } from './style-parent.js'
+import { elementProperty, nodeProperty } from './style-parent.js'
 import { getTask } from './task.js'
 import { getMimeType } from './mimes.js'
 import { uuid } from './util.js'
@@ -64,6 +64,63 @@ const svgGeometryNames = new Set([
   'polyline',
   'rect',
 ])
+
+const unstyledCurrentColor = new WeakSet<Element>()
+
+function usesCurrentColor(node: Element, name: string) {
+  return (
+    Element.prototype.getAttribute.call(node, name)?.toLowerCase() ===
+    'currentcolor'
+  )
+}
+
+// A same-color override can disappear between cloning and resolving uses.
+// Check before computed styles overwrite the imported attributes. A path
+// cache hit supplies a separate styled copy for this particular shape.
+export function rememberSVGCurrentColor(
+  source: Element,
+  imported: Element,
+  copy = imported,
+) {
+  if (
+    !svgGeometryNames.has(elementProperty(imported, 'localName')) ||
+    Element.prototype.hasAttribute.call(imported, 'id') ||
+    Element.prototype.hasAttribute.call(imported, 'style') ||
+    (!usesCurrentColor(imported, 'fill') &&
+      !usesCurrentColor(imported, 'stroke'))
+  )
+    return
+  try {
+    const doc = nodeProperty(source, 'ownerDocument')!
+    if (
+      !Reflect.get(Document.prototype, 'styleSheets', doc).length &&
+      !Reflect.get(Document.prototype, 'adoptedStyleSheets', doc)?.length
+    )
+      unstyledCurrentColor.add(copy)
+  } catch {
+    // Retain the computed paint if the source sheets are unavailable.
+  }
+}
+
+function queueGroupCurrentColor(
+  state: SVGReferenceState,
+  copy: Element,
+  style: CSSStyleDeclaration,
+) {
+  // Inspect the copied color before its inherited declaration is removed.
+  const get = CSSStyleDeclaration.prototype.getPropertyValue.bind(style)
+  try {
+    const color = get('color')
+    const restore = (name: string) => {
+      if (color && usesCurrentColor(copy, name) && get(name) === color)
+        state.groupPaint.push([style, name])
+    }
+    restore('fill')
+    restore('stroke')
+  } catch {
+    // A wrapped style may not be a native declaration.
+  }
+}
 
 export function restoreSVGInstancePaint(
   original: SVGElement,
@@ -199,6 +256,7 @@ class SVGReferenceState {
   aliases = new Map<Element, string>()
   visited = new WeakSet<Element>()
   primary = new WeakSet<Element>()
+  groupPaint: [CSSStyleDeclaration, string][] = []
   ids = new Set<string>()
   definitions?: SVGDefsElement
   stylePolicy?: Promise<SVGStylePolicy | undefined>
@@ -286,6 +344,7 @@ class SVGReferenceState {
     this.ids.clear()
     this.styledScopes.clear()
     this.activeUses.clear()
+    this.groupPaint.length = 0
     this.origins = new WeakMap()
     this.visited = new WeakSet()
     this.primary = new WeakSet()
@@ -988,6 +1047,8 @@ async function runSVGReferences(state: SVGReferenceState) {
         if (shape) restoreCapturedInstancePaint(shape, child, scope, true)
       })
     }
+    if (groupChild && !rules.length && unstyledCurrentColor.has(copy))
+      queueGroupCurrentColor(state, copy, target)
     const getTarget = readDOMMethod(target, 'getPropertyValue')
     const getParent = readDOMMethod(parentStyle, 'getPropertyValue')
     const hasAttribute = group
@@ -1648,4 +1709,18 @@ async function runSVGReferences(state: SVGReferenceState) {
     }
   }
   state.afterAwait(await visit(state.root, state.sourceScope!))
+  // A nested use can carry its definition parent's computed color into an
+  // instance. Check the completed graph, including definitions added by visit,
+  // and only unfreeze paint for direct uses in anonymous top-level SVGs.
+  if (
+    state.groupPaint.length &&
+    !queryElements(
+      state.root,
+      'use[id], :not(svg) > use, svg[id] > use, svg svg > use',
+    ).length
+  ) {
+    state.groupPaint.forEach(([style, name]) => {
+      CSSStyleDeclaration.prototype.removeProperty.call(style, name)
+    })
+  }
 }
