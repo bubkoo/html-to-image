@@ -144,6 +144,83 @@ function plainFillOpacity(style: CSSStyleDeclaration) {
   return undefined
 }
 
+// A hidden instance can uncover differences in gradient sampling, rounded
+// corners or scrollbars. Only restore it in an otherwise empty, flat box.
+function isolatedIcon(state: SVGReferenceState) {
+  const { root, source } = state
+  const svgNode = (node: Element) =>
+    elementProperty(node, 'namespaceURI') === svgNamespace
+  const plain = (node: Element) => {
+    const svg = svgNode(node)
+    const proto = svg ? SVGElement.prototype : HTMLElement.prototype
+    const get = CSSStyleDeclaration.prototype.getPropertyValue.bind(
+      Reflect.get(proto, 'style', node),
+    )
+    return (
+      get('display') === 'block' &&
+      get('position') === 'static' &&
+      get('overflow') === (svg ? 'hidden' : 'visible') &&
+      get('opacity') === '1' &&
+      get('mix-blend-mode') === 'normal' &&
+      get('background-clip') === 'border-box' &&
+      /^(?:rgb\(|rgba\(0, 0, 0, 0\)$)/.test(get('background-color')) &&
+      ['margin', 'padding', 'border-width'].every(
+        (name) => get(name) === '0px',
+      ) &&
+      // WebKit omits all four corners when there is no radius.
+      ['top-left', 'top-right', 'bottom-left', 'bottom-right'].every((corner) =>
+        /^(?:0px)?$/.test(get('border-' + corner + '-radius')),
+      ) &&
+      [
+        'background-image',
+        'box-shadow',
+        'filter',
+        'transform',
+        'clip-path',
+        'border-image-source',
+        'mask-image',
+        'outline-style',
+        'scale',
+        'rotate',
+        'translate',
+        'perspective',
+        'backdrop-filter',
+        'resize',
+      ].every((name) => get(name) === 'none')
+    )
+  }
+  let svg = root
+  if (
+    elementProperty(root, 'localName') === 'div' &&
+    elementProperty(root, 'namespaceURI') === 'http://www.w3.org/1999/xhtml'
+  ) {
+    if (elementProperty(root, 'childElementCount') !== 1 || !plain(root))
+      return false
+    svg = elementProperty(root, 'firstElementChild')!
+  }
+  if (
+    !svgNode(svg) ||
+    elementProperty(svg, 'localName') !== 'svg' ||
+    !plain(svg)
+  )
+    return false
+  // Root margins were normalized before this pass. Look at the parsed
+  // declaration so escaped property names still count.
+  const proto = svgNode(source) ? SVGElement.prototype : HTMLElement.prototype
+  const original = Reflect.get(proto, 'style', source)
+  return (
+    !/(?:^|;)\s*margin(?:-|:)/i.test(
+      Reflect.get(CSSStyleDeclaration.prototype, 'cssText', original),
+    ) &&
+    copyDOMCollection(elementProperty(svg, 'children')).every(
+      (child) =>
+        svgNode(child) &&
+        ['defs', 'use'].includes(elementProperty(child, 'localName')),
+    ) &&
+    !nodeProperty(root, 'textContent')?.trim()
+  )
+}
+
 // A frozen 1 anywhere in this chain can make a transparent instance opaque.
 // Inspect the snapshot before restoring inherited stroke on flat groups.
 function rememberGroupOpacity(
@@ -152,6 +229,7 @@ function rememberGroupOpacity(
   layers: Element[],
 ) {
   const styles: CSSStyleDeclaration[] = []
+  let inheritsVisibility = true
   for (let i = 0; i < layers.length; i += 1) {
     const layer = layers[i]
     if (
@@ -163,8 +241,19 @@ function rememberGroupOpacity(
       return
     const style = Reflect.get(SVGElement.prototype, 'style', layer)
     if (plainFillOpacity(style) !== '1') return
+    // An explicit visible override can paint inside a hidden instance.
+    // It must not block restoration of an unrelated transparent fill.
+    if (
+      Element.prototype.hasAttribute.call(layer, 'visibility') ||
+      CSSStyleDeclaration.prototype.getPropertyValue.call(
+        style,
+        'visibility',
+      ) !== 'visible'
+    )
+      inheritsVisibility = false
     styles.push(style)
   }
+  if (!inheritsVisibility) state.inheritsVisibility = false
   state.groupOpacity.set(original, styles)
 }
 
@@ -351,6 +440,8 @@ class SVGReferenceState {
   primary = new WeakSet<Element>()
   groupOpacity = new Map<Element, CSSStyleDeclaration[]>()
   transparentUses = new WeakSet<Element>()
+  hiddenUses = new WeakSet<Element>()
+  inheritsVisibility = true
   groupPaint: [CSSStyleDeclaration, string][] = []
   foreignFirst = new Map<string, Element[]>()
   ids = new Set<string>()
@@ -443,6 +534,8 @@ class SVGReferenceState {
     this.activeUses.clear()
     this.groupOpacity.clear()
     this.transparentUses = new WeakSet()
+    this.hiddenUses = new WeakSet()
+    this.inheritsVisibility = true
     this.groupPaint.length = 0
     this.origins = new WeakMap()
     this.visited = new WeakSet()
@@ -1654,14 +1747,19 @@ async function runSVGReferences(state: SVGReferenceState) {
       const alias = state.afterAwait(
         await copyDefinition(definition, owner, instance !== undefined),
       )
-      if (
-        instance &&
-        state.groupOpacity.has(definition) &&
-        plainFillOpacity(
-          Reflect.get(SVGElement.prototype, 'style', instance),
-        ) === '0'
-      )
-        state.transparentUses.add(instance)
+      if (instance && state.groupOpacity.has(definition)) {
+        const style = Reflect.get(SVGElement.prototype, 'style', instance)
+        const opacity = plainFillOpacity(style)
+        if (opacity === '0') state.transparentUses.add(instance)
+        if (
+          opacity === '1' &&
+          CSSStyleDeclaration.prototype.getPropertyValue.call(
+            style,
+            'visibility',
+          ) === 'hidden'
+        )
+          state.hiddenUses.add(instance)
+      }
       return alias ? localReference(alias, kind) : value
     } finally {
       if (instance) state.activeUses.delete(edgeKey)
@@ -1909,19 +2007,26 @@ async function runSVGReferences(state: SVGReferenceState) {
       'use[id], :not(svg) > use, svg[id] > use, svg svg > use',
     ).length
   ) {
-    // A transparent layer can expose a mispainted use underneath, even
+    // Invisible layers can expose a mispainted use underneath, even
     // from a different definition. Leave mixed or shared graphs unchanged.
-    if (
-      state.groupOpacity.size &&
-      copyDOMCollection(queryElements(state.root, 'use, feImage')).every(
-        (node) => state.transparentUses.has(node),
+    if (state.groupOpacity.size) {
+      const uses = copyDOMCollection(queryElements(state.root, 'use, feImage'))
+      const restore = (name: string) => {
+        state.groupOpacity.forEach((styles) => {
+          styles.forEach((style) => state.groupPaint.push([style, name]))
+        })
+      }
+      if (uses.every((node) => state.transparentUses.has(node)))
+        restore('fill-opacity')
+      if (
+        uses.length &&
+        state.inheritsVisibility &&
+        uses.every((node) => state.hiddenUses.has(node)) &&
+        !Object.keys(state.options.style ?? {}).length &&
+        isolatedIcon(state)
       )
-    )
-      state.groupOpacity.forEach((styles) => {
-        styles.forEach((style) =>
-          state.groupPaint.push([style, 'fill-opacity']),
-        )
-      })
+        restore('visibility')
+    }
     state.groupPaint.forEach(([style, name]) => {
       CSSStyleDeclaration.prototype.removeProperty.call(style, name)
     })

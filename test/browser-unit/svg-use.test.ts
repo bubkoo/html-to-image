@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'vitest'
 import { createRenderer, toImageData, toSvg } from '../../src'
 import { embedSVGReferences } from '../../src/svg-references'
+import { cloneNode } from '../../src/clone-node'
 import { CaptureTask } from '../../src/task'
 
 const attached: Element[] = []
@@ -1441,4 +1442,190 @@ test('isolating a shadow collision does not read the source ID again', async () 
   const result = await toImageData(root, { skipFonts: true, pixelRatio: 1 })
   expect([result.width, result.height]).toEqual([16, 16])
   expect(result.data.every((v, i) => v === (i % 2 === 0 ? 0 : 255))).toBe(true)
+})
+
+test.each([
+  'flat',
+  'nested',
+  'paths',
+  'second definition',
+  'inline use',
+  'visible group',
+  'visible inner',
+  'visible leaf',
+  'inline leaf',
+  'visible use',
+  'transparent with override',
+])('preserves %s visibility in a standalone SVG icon', async (mode) => {
+  const frame = attach(document.createElement('iframe'))
+  const doc = frame.contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:32px;height:16px;background:yellow'
+  const visible = 'visibility="visible"'
+  const group = mode === 'visible group' ? visible : ''
+  const inner = mode === 'visible inner' ? visible : ''
+  let leaf =
+    mode === 'visible leaf' || mode === 'transparent with override'
+      ? visible
+      : ''
+  // Fix the paint separately so a styled leaf tests visibility in isolation.
+  if (mode === 'inline leaf') leaf = 'style="visibility:visible;fill:red"'
+  const geometry =
+    mode === 'paths'
+      ? '<path d="M0 0H8V16H0Z"/><path d="M8 0H16V16H8Z"/>'
+      : '<rect width="16" height="16" ' + leaf + '/>'
+  const shape =
+    mode === 'flat' ? geometry : '<g ' + inner + '>' + geometry + '</g>'
+  const second = mode === 'second definition'
+  let attributes = 'visibility="hidden"'
+  if (mode === 'inline use') attributes = 'style="visibility:hidden"'
+  if (mode === 'visible use') attributes = visible
+  if (mode === 'transparent with override') attributes += ' fill-opacity="0"'
+  root.innerHTML =
+    '<svg width="32" height="16" style="display:block">' +
+    '<defs><g id="icon" ' +
+    group +
+    '>' +
+    shape +
+    '</g>' +
+    (second ? '<g id="other">' + shape + '</g>' : '') +
+    '</defs><use href="#icon" fill="red" ' +
+    attributes +
+    '/>' +
+    (second
+      ? '<use href="#other" x="16" fill="blue" visibility="hidden"/>'
+      : '') +
+    '</svg>'
+  const before = root.outerHTML
+  const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+  const snapshot = await renderer.capture(root)
+  try {
+    expect(root.outerHTML).toBe(before)
+    frame.remove()
+    const { data, width, height } = await snapshot.toImageData()
+    expect([width, height]).toEqual([32, 16])
+    const shown = mode.startsWith('visible') || mode === 'inline leaf'
+    expect(
+      data.every((v, i) => {
+        const red = shown && (i / 4) % width < 16
+        return v === (i % 4 === 2 || (red && i % 4 === 1) ? 0 : 255)
+      }),
+    ).toBe(true)
+  } finally {
+    snapshot.dispose()
+    renderer.dispose()
+  }
+})
+
+test.each([
+  'gradient behind',
+  'rounded corner',
+  'scrollbars',
+  'sibling',
+  'overlay',
+  'mixed visibility',
+  'inline margin',
+  'text',
+  'named use',
+  'shared filter',
+  'wrapper',
+  'inline style',
+  'style option',
+  'visibility attribute',
+  'authored rule',
+  'missing target',
+  'foreign content',
+  'marker',
+])('keeps the standalone SVG icon guard for %s', async (mode) => {
+  const doc = attach(document.createElement('iframe')).contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px;background:lime'
+  if (mode === 'rounded corner') root.style.borderRadius = '4px'
+  if (mode === 'scrollbars') root.style.overflow = 'scroll'
+  if (mode === 'inline margin') root.style.marginLeft = '-2px'
+  if (mode === 'authored rule')
+    doc.head.appendChild(doc.createElement('style')).textContent =
+      'rect { visibility: visible }'
+  const shape = '<rect width="16" height="16"/>'
+  let child = shape
+  if (mode === 'inline style') child = '<rect style="visibility:visible"/>'
+  if (mode === 'visibility attribute') child = '<rect visibility="visible"/>'
+  if (mode === 'marker') child = '<path d="M0 0H8" marker-end="url(#m)"/>'
+  let other = ''
+  if (mode === 'mixed visibility') other = '<use href="#icon" x="16"/>'
+  if (mode === 'missing target') other = '<use href="#absent"/>'
+  if (mode === 'shared filter')
+    other = '<defs><filter id="f"><feImage href="#icon"/></filter></defs>'
+  if (mode === 'overlay') other = shape
+  if (mode === 'foreign content') other = '<foreignObject/>'
+  if (mode === 'gradient behind')
+    other =
+      '<defs><linearGradient id="g"><stop stop-color="lime"/></linearGradient></defs>' +
+      '<rect width="16" height="16" fill="url(#g)"/>'
+  const name = mode === 'named use' ? 'id="u"' : ''
+  const svg =
+    '<svg width="16" height="16" style="display:block">' +
+    '<defs><g id="icon">' +
+    child +
+    '</g></defs>' +
+    other +
+    '<use href="#icon" fill="lime" visibility="hidden" ' +
+    name +
+    '/></svg>'
+  root.innerHTML = mode === 'wrapper' ? '<div>' + svg + '</div>' : svg
+  if (mode === 'sibling') root.appendChild(doc.createElement('div'))
+  if (mode === 'text') root.append('hello')
+  const xml = decodeURIComponent(
+    await toSvg(root, {
+      skipFonts: true,
+      style: mode === 'style option' ? { opacity: '0.5' } : undefined,
+    }),
+  )
+  const copy = new DOMParser().parseFromString(
+    xml.slice(xml.indexOf('<')),
+    'image/svg+xml',
+  )
+  expect(copy.querySelector<SVGGElement>('#icon')?.style.visibility).toBe(
+    'visible',
+  )
+})
+
+test('a standalone SVG icon keeps the viewport when the source is removed', async () => {
+  const frame = attach(document.createElement('iframe'))
+  const root = frame.contentDocument!.body
+  root.innerHTML =
+    '<svg width="16" height="16" style="display:block">' +
+    '<defs><g id="icon"><rect width="16" height="16"/></g></defs>' +
+    '<use href="#icon" visibility="hidden"/></svg>'
+  const icon = root.querySelector('svg')!
+  const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+  const snapshot = await renderer.capture(icon)
+  try {
+    frame.remove()
+    const result = await snapshot.toImageData()
+    expect([result.width, result.height]).toEqual([16, 16])
+    expect(result.data.every((value) => value === 0)).toBe(true)
+  } finally {
+    snapshot.dispose()
+    renderer.dispose()
+  }
+})
+
+test('cloning a standalone SVG icon preserves hidden visibility without renderer defaults', async () => {
+  const doc = attach(document.createElement('iframe')).contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px;--margin-hint:1px'
+  root.innerHTML =
+    '<svg width="16" height="16" style="display:block">' +
+    '<defs><g id="icon"><rect width="16" height="16"/></g></defs>' +
+    '<use href="#icon" visibility="hidden"/></svg>'
+  const task = new CaptureTask({})
+  try {
+    const copy = await cloneNode(root, task.options, true)
+    expect(copy?.querySelector('use')?.style.visibility).toBe('hidden')
+    expect(copy?.querySelector('g')?.style.visibility).toBe('')
+    expect(copy?.querySelector('rect')?.style.visibility).toBe('')
+  } finally {
+    task.dispose()
+  }
 })
