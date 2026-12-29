@@ -900,3 +900,105 @@ test('a rejected external feImage resolver remains fatal', async () => {
     }),
   ).rejects.toThrow('Custom resource resolver failed')
 })
+
+test.each([
+  'fill',
+  'stroke',
+  'sheet',
+  'adopted',
+  'inline',
+  'plain',
+  'paths',
+  'leaf-id',
+  'own color',
+])('keeps the paint source of a grouped %s across local uses', async (mode) => {
+  const frame = attach(document.createElement('iframe'))
+  const doc = frame.contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:48px;height:16px;background:white'
+  const shape =
+    mode === 'paths'
+      ? '<path d="M0 0h8v16H0z" fill="currentColor"/>' +
+        '<path d="M8 0h8v16H8z" fill="currentColor"/>'
+      : mode === 'stroke'
+        ? '<path d="M0 8H16" stroke-width="16" stroke="currentColor"/>'
+        : '<rect width="16" height="16" fill="currentColor"' +
+          (mode === 'inline' ? ' style="fill:black"' : '') +
+          '/>'
+  root.innerHTML =
+    '<svg width="48" height="16" style="display:block">' +
+    '<g id="icon">' +
+    shape +
+    '</g>' +
+    '<use href="#icon" x="16" color="lime" fill="blue"/>' +
+    '<use href="#icon" x="32" color="blue" fill="lime"/></svg>'
+  if (mode === 'sheet') {
+    doc.head.appendChild(doc.createElement('style')).textContent =
+      '#icon rect { fill:black }'
+  } else if (mode === 'adopted') {
+    const sheet = new doc.defaultView!.CSSStyleSheet()
+    sheet.replaceSync('#icon rect { fill:black }')
+    doc.adoptedStyleSheets = [sheet]
+  } else if (mode === 'leaf-id') {
+    root.querySelector('rect')!.id = 'leaf'
+    root.querySelector('rect')!.setAttribute('fill', 'black')
+  } else if (mode === 'own color') {
+    root.querySelector('rect')!.setAttribute('color', 'black')
+  } else if (mode === 'plain') {
+    root.querySelector('rect')!.setAttribute('fill', 'black')
+  }
+  const before = root.outerHTML
+  const renderer = createRenderer({ skipFonts: true, pixelRatio: 1 })
+  const snapshot = await renderer.capture(root)
+  try {
+    expect(root.outerHTML).toBe(before)
+    frame.remove()
+    const { data, width, height } = await snapshot.toImageData()
+    expect([width, height]).toEqual([48, 16])
+    const dynamic = mode === 'fill' || mode === 'stroke' || mode === 'paths'
+    const black = [0, 0, 0, 255]
+    const bands = [
+      black,
+      dynamic ? [0, 255, 0, 255] : black,
+      dynamic ? [0, 0, 255, 255] : black,
+    ]
+    expect(
+      data.every(
+        (value, i) =>
+          value === bands[Math.floor(((i / 4) % width) / 16)][i % 4],
+      ),
+    ).toBe(true)
+  } finally {
+    snapshot.dispose()
+    renderer.dispose()
+  }
+})
+
+test.each(['use', 'group'])(
+  'keeps the captured paint through an intermediate %s with a colored parent',
+  async (type) => {
+    const frame = attach(document.createElement('iframe'))
+    const doc = frame.contentDocument!
+    const root = doc.body.appendChild(doc.createElement('div'))
+    root.style.cssText = 'width:16px;height:16px;background:white'
+    root.innerHTML =
+      '<svg width="16" height="16" style="display:block"><defs>' +
+      '<g id="icon"><rect width="16" height="16" fill="currentColor"/></g>' +
+      '<g color="red">' +
+      (type === 'use'
+        ? '<use id="middle" href="#icon"/>'
+        : '<g id="middle"><use href="#icon"/></g>') +
+      '</g></defs><use href="#middle" color="black"/></svg>'
+    const renderer = createRenderer({ skipFonts: true, pixelRatio: 1 })
+    const snapshot = await renderer.capture(root)
+    try {
+      frame.remove()
+      const { data, width, height } = await snapshot.toImageData()
+      expect([width, height]).toEqual([16, 16])
+      expect(data.every((v, i) => v === (i % 4 === 3 ? 255 : 0))).toBe(true)
+    } finally {
+      snapshot.dispose()
+      renderer.dispose()
+    }
+  },
+)

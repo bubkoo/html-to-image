@@ -28,6 +28,7 @@ import { freezeVideoRaster } from './webkit-video-raster.js'
 import {
   embedSVGReferences,
   getSVGReference,
+  rememberSVGCurrentColor,
   restoreSVGInstancePaint,
 } from './svg-references.js'
 import { rewriteSVGStyleURLs } from './svg-style-imports.js'
@@ -372,6 +373,8 @@ function cloneCSSStyle<T extends HTMLElement>(
   const sourceStyle = prepared?.style ?? computedStyle(nativeNode)
   const declarations = prepared?.declarations
   const task = getTask(options)
+  if (task && selected == null && !(clonedNode instanceof HTMLElement))
+    rememberSVGCurrentColor(nativeNode, clonedNode)
   const priority = prepareInlineStylePriority(
     Reflect.apply(Element.prototype.getAttribute, nativeNode, ['style']),
     readDOMProperty(clonedNode, 'ownerDocument'),
@@ -558,6 +561,7 @@ function cloneSiblingPathStyle<T extends HTMLElement>(
     attributes.forEach((attribute) =>
       setAttribute(readDOMMethod(attribute, 'cloneNode')(false) as Attr),
     )
+    rememberSVGCurrentColor(nativeNode, clonedNode, copy)
     return { copy, style }
   }
 
