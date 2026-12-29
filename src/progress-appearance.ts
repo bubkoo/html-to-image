@@ -88,6 +88,28 @@ function bareSlot(slot: HTMLSlotElement) {
   )
 }
 
+function hasSolidBackground(style: CSSStyleDeclaration, cached: boolean) {
+  // Read the actual declarations. A custom getter on the copy can
+  // throw or hide an image that would trigger a new resource request.
+  try {
+    const get = CSSStyleDeclaration.prototype.getPropertyValue.bind(style)
+    return (
+      get('background-color').startsWith('rgb(') &&
+      get('background-image') === 'none' &&
+      get('border-image-source') === 'none'
+    )
+  } catch {
+    // Proxies may fail the native receiver check. Retain the old check
+    // only for bars that already used these properties.
+    return (
+      cached &&
+      readDOMProperty(style, 'backgroundColor').startsWith('rgb(') &&
+      readDOMProperty(style, 'backgroundImage') === 'none' &&
+      readDOMProperty(style, 'borderImageSource') === 'none'
+    )
+  }
+}
+
 export function restoreNativeProgressAppearance(
   source: HTMLProgressElement,
   style: CSSStyleDeclaration,
@@ -159,7 +181,7 @@ export function restoreNativeProgressAppearance(
   let selectors: string[] | null | undefined
   if (root !== document) selectors = []
   else if (!slot) selectors = cache.get(document)
-  const cached = root === document && !slot && selectors !== undefined
+  const cached = selectors !== undefined
   if (selectors === undefined) {
     try {
       selectors = authorPaintSelectors(document)
@@ -185,20 +207,20 @@ export function restoreNativeProgressAppearance(
   )
     return
 
-  // A stylesheet can load after the first bar populated the selector list.
-  // Native progress paint is transparent. Keep a solid RGB background
-  // without introducing new image requests or freezing forced colors.
-  if (
-    cached &&
-    readDOMProperty(style, 'backgroundColor').startsWith('rgb(') &&
-    readDOMProperty(style, 'backgroundImage') === 'none' &&
-    readDOMProperty(style, 'borderImageSource') === 'none'
-  ) {
+  // Document selectors miss closed-slot styles even on the first bar.
+  // A stylesheet can also load after the selector list was cached.
+  // Native paint is transparent except under forced colors.
+  if (root === document && !slot) {
     try {
-      const forced = readDOMMethod(view, 'matchMedia')('(forced-colors: active)')
-      if (readDOMProperty(forced, 'matches') === false) return
+      if (hasSolidBackground(style, cached)) {
+        const forced = readDOMMethod(
+          view,
+          'matchMedia',
+        )('(forced-colors: active)')
+        if (readDOMProperty(forced, 'matches') === false) return
+      }
     } catch {
-      // Keep the previous behavior when the media query is unavailable.
+      // Leave native paint alone if the style or media query is unavailable.
     }
   }
 

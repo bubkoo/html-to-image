@@ -477,3 +477,91 @@ test
     }
   },
 )
+
+test.runIf(server.browser === 'chromium')(
+  'keeps solid slotted paint on the first control without an exposed slot',
+  async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const bar = host.appendChild(document.createElement('progress'))
+    bar.value = 0.5
+    const shadow = host.attachShadow({ mode: 'closed' })
+    shadow.innerHTML =
+      '<style>::slotted(progress){background:red}</style><slot></slot>'
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    try {
+      expect(bar.assignedSlot).toBeNull()
+      expect(getComputedStyle(bar).backgroundColor).toBe('rgb(255, 0, 0)')
+      const svg = await toSvg(bar, { skipFonts: true })
+      const doc = new DOMParser().parseFromString(
+        decodeURIComponent(svg.split(',')[1]),
+        'image/svg+xml',
+      )
+      expect(doc.querySelector('progress')!.style.backgroundColor).toBe(
+        'rgb(255, 0, 0)',
+      )
+    } finally {
+      platform.mockRestore()
+      host.remove()
+    }
+  },
+)
+
+test.runIf(server.browser === 'chromium').each([
+  ['backgroundColor', '', 'rgb(255, 0, 0)'],
+  ['backgroundImage', 'background-image:linear-gradient(red,blue)', ''],
+  ['borderImageSource', 'border-image-source:linear-gradient(red,blue)', ''],
+])(
+  'reads progress paint from CSS even with a custom %s getter',
+  (key, image, expected) => {
+    const bar = document.body.appendChild(document.createElement('progress'))
+    bar.value = 0.5
+    const copy = document.createElement('progress').style
+    copy.cssText = `appearance:auto;background-color:rgb(255,0,0);background-image:none;border-image-source:none;${image}`
+    const getter = vi.fn(() => {
+      throw new Error('Unexpected style getter')
+    })
+    Object.defineProperty(copy, key, { get: getter })
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    try {
+      restoreNativeProgressAppearance(bar, copy, new WeakMap([[document, []]]))
+      expect(getter).not.toHaveBeenCalled()
+      expect(copy.getPropertyValue('background-color')).toBe(expected)
+    } finally {
+      platform.mockRestore()
+      bar.remove()
+    }
+  },
+)
+
+test.runIf(server.browser === 'chromium').each([false, true])(
+  'preserves previous paint for a wrapped style (cached: %s)',
+  (cached) => {
+    const bar = document.body.appendChild(document.createElement('progress'))
+    bar.value = 0.5
+    const copy = document.createElement('progress').style
+    copy.cssText =
+      'appearance:auto;background-color:rgb(255,0,0);background-image:none;border-image-source:none'
+    const wrapped = new Proxy(copy, {
+      get(target, key) {
+        const value = Reflect.get(target, key)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+    const cache = new WeakMap<Document, string[]>()
+    if (cached) cache.set(document, [])
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    try {
+      restoreNativeProgressAppearance(bar, wrapped, cache)
+      expect(copy.backgroundColor).toBe(cached ? 'rgb(255, 0, 0)' : '')
+    } finally {
+      platform.mockRestore()
+      bar.remove()
+    }
+  },
+)
