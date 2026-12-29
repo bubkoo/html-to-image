@@ -2234,6 +2234,29 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results.every(Boolean)).toBe(true)
   })
 
+  test(`built ${format} keeps inherited paint in local SVG groups`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = '/test/browser/fixtures/svg-group-paint.mjs'
+      const { checkSVGGroupPaint } = await import(/* @vite-ignore */ fixture)
+      return checkSVGGroupPaint(api)
+    }, format)
+    expect(result).toBe(true)
+  })
+
   test(`built ${format} preserves embedded SVG image views`, async ({ page }) => {
     await page.goto('/test/browser/umd.html')
     if (format === 'UMD')

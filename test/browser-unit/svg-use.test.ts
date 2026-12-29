@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest'
-import { toImageData, toSvg } from '../../src'
+import { createRenderer, toImageData, toSvg } from '../../src'
 
 const attached: Element[] = []
 const namespace = 'http://www.w3.org/2000/svg'
@@ -161,6 +161,173 @@ test('local uses inherit paint independently of their visible source shape', asy
     [255, 0, 0, 255],
   ])
 })
+
+test('local uses inherit group paint without replacing explicit fills', async () => {
+  const fixture = '/test/browser/fixtures/svg-group-paint.mjs'
+  const { checkSVGGroupPaint } = await import(/* @vite-ignore */ fixture)
+  expect(await checkSVGGroupPaint({ createRenderer })).toBe(true)
+})
+
+test.each(['group', 'shape'])(
+  'a %s can be referenced first without changing the other instance',
+  async (first) => {
+    const root = attach(document.createElement('div'))
+    root.style.cssText = 'width:40px;height:20px'
+    const group = '<use href="#paint-set" fill="lime"/>'
+    const child = '<use href="#paint-leaf" x="20" fill="blue"/>'
+    root.innerHTML =
+      '<svg width="40" height="20"><defs><g id="paint-set">' +
+      '<rect id="paint-leaf" width="20" height="20"/></g></defs>' +
+      (first === 'group' ? group + child : child + group) +
+      '</svg>'
+    const pixels = async () => {
+      const result = await toImageData(root, { skipFonts: true, pixelRatio: 1 })
+      return [10, 30].map((x) => {
+        const start = (10 * result.width + x) * 4
+        return Array.from(result.data.slice(start, start + 4))
+      })
+    }
+    expect(await pixels()).toEqual([
+      [0, 255, 0, 255],
+      [0, 0, 255, 255],
+    ])
+    const sheet = attach(document.createElement('style'))
+    sheet.textContent = '#paint-set rect {fill:purple}'
+    expect(await pixels()).toEqual([
+      [128, 0, 128, 255],
+      [128, 0, 128, 255],
+    ])
+  },
+)
+
+test('group inspection leaves animation overrides to direct shape references', async () => {
+  const svg = attach(document.createElementNS(namespace, 'svg'))
+  svg.setAttribute('width', '20')
+  svg.setAttribute('height', '20')
+  svg.innerHTML =
+    '<defs><g id="observed-group"><rect id="observed-leaf" width="20" height="20"/></g></defs>' +
+    '<use href="#observed-group" fill="lime"/>'
+  const error = new Error('Direct shape probe')
+  svg.querySelectorAll('g, rect').forEach((node) => {
+    Object.defineProperty(node, 'getAnimations', {
+      get() {
+        throw error
+      },
+    })
+  })
+  const options = { skipFonts: true, pixelRatio: 1 }
+  expect(imagePixel(await toImageData(svg, options))).toEqual([0, 255, 0, 255])
+  const direct = document.createElementNS(namespace, 'use')
+  direct.setAttribute('href', '#observed-leaf')
+  svg.append(direct)
+  await expect(toSvg(svg, options)).rejects.toBe(error)
+})
+
+test.each(['copied', 'embedded'])(
+  'keeps group styles observed by a %s sheet',
+  async (sheet) => {
+    const root = attach(document.createElement('div'))
+    root.style.cssText = 'width:20px;height:20px;background:white'
+    root.innerHTML =
+      '<svg width="20" height="20" style="fill:gray"><defs>' +
+      '<g id="guarded-group"><rect width="20" height="20"/></g>' +
+      '</defs><use href="#guarded-group"/></svg>'
+    const observer =
+      '#guarded-group rect[style]:not([style*=" fill: rgb(128, 128, 128)"]){opacity:0!important}'
+    if (sheet === 'copied')
+      root.appendChild(document.createElement('style')).textContent = observer
+    const result = await toImageData(root, {
+      pixelRatio: 1,
+      fontEmbedCSS: sheet === 'embedded' ? observer : undefined,
+    })
+    expect(imagePixel(result)).toEqual([128, 128, 128, 255])
+  },
+)
+
+test.each(['namespace', 'media', 'event', 'filter', 'accessor'])(
+  'preserves same-color group declarations at the %s boundary',
+  async (mode) => {
+    const root = attach(document.createElement('div'))
+    root.style.cssText = 'width:20px;height:20px'
+    root.innerHTML =
+      '<svg width="20" height="20" style="fill:gray"><defs>' +
+      '<g id="same-paint"><rect width="20" height="20"/></g>' +
+      '</defs><use href="#same-paint" fill="lime"/></svg>'
+    const shape = root.querySelector('rect')!
+    if (mode === 'namespace' || mode === 'media') {
+      attach(document.createElement('style')).textContent = 'body{margin:0}'
+      const sheet = attach(document.createElement('style'))
+      if (mode === 'media') sheet.media = 'screen'
+      sheet.textContent =
+        '@namespace s url("http://www.w3.org/2000/svg"); #same-paint s|rect{fill:gray}'
+    } else {
+      shape.style.fill = 'gray'
+      if (mode === 'accessor')
+        Object.defineProperty(shape, 'hasAttribute', {
+          get() {
+            throw new Error('Unexpected group lookup')
+          },
+        })
+    }
+    const image = await toImageData(root, {
+      pixelRatio: 1,
+      skipFonts: true,
+      onEvent:
+        mode === 'event'
+          ? (e) => {
+              if (e.type === 'stage' && e.stage === 'transform')
+                shape.style.removeProperty('fill')
+            }
+          : undefined,
+      filter:
+        mode === 'filter'
+          ? (node) => {
+              if (node.localName === 'use') shape.style.removeProperty('fill')
+              return true
+            }
+          : undefined,
+    })
+    if (mode === 'filter' || mode === 'event') expect(shape.style.fill).toBe('')
+    expect(imagePixel(image)).toEqual([128, 128, 128, 255])
+  },
+)
+
+test.each(['empty', 'nested', 'animated'])(
+  'leaves the frozen paint of the %s group intact',
+  async (mode) => {
+    const svg = attach(document.createElementNS(namespace, 'svg'))
+    svg.setAttribute('width', '20')
+    svg.setAttribute('height', '20')
+    svg.style.fill = 'gray'
+    svg.innerHTML =
+      '<g id="frozen-paint"></g><use href="#frozen-paint" fill="lime"/>'
+    const group = svg.querySelector('g')!
+    let animation: Animation | undefined
+    if (mode === 'nested')
+      group.innerHTML = '<g><rect width="20" height="20"/></g>'
+    if (mode === 'animated') {
+      group.innerHTML = '<rect width="20" height="20"/>'
+      animation = group.firstElementChild!.animate(
+        { fill: ['gray', 'gray'] },
+        60000,
+      )
+      animation.pause()
+      expect(group.getAnimations({ subtree: true })).toContain(animation)
+    }
+    try {
+      const url = await toSvg(svg, { skipFonts: true })
+      const copy = new DOMParser().parseFromString(
+        decodeURIComponent(url.split(',')[1]),
+        'image/svg+xml',
+      )
+      expect(copy.querySelector<SVGGElement>('g')!.style.fill).toBe(
+        'rgb(128, 128, 128)',
+      )
+    } finally {
+      animation?.cancel()
+    }
+  },
+)
 
 test('an external SVG symbol is fetched through the resource resolver and made local', async () => {
   const reference = 'https://assets.example.test/icons.svg#icon'
