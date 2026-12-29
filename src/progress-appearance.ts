@@ -15,8 +15,14 @@ import {
 
 const paint = /^(?:background|border)(?:-|$)/
 
-function declaresControlPaint(style: CSSStyleDeclaration) {
-  return copyDOMCollection(style).some(
+function declaresControlPaint(style: CSSStyleDeclaration, assigned = false) {
+  const properties = assigned
+    ? Array.from(
+        { length: Reflect.get(CSSStyleDeclaration.prototype, 'length', style) },
+        (_, i) => CSSStyleDeclaration.prototype.item.call(style, i),
+      )
+    : copyDOMCollection(style)
+  return properties.some(
     (property) => property === 'all' || paint.test(property),
   )
 }
@@ -108,7 +114,7 @@ export function restoreNativeProgressAppearance(
   if (
     position < 0 ||
     readDOMMethod(style, 'getPropertyValue')('appearance') !== 'auto' ||
-    declaresControlPaint(elementStyle(source)) ||
+    declaresControlPaint(elementStyle(source), !!slot) ||
     (slot
       ? Element.prototype.getAnimations.call(source)
       : readDOMMethod(source, 'getAnimations')()
@@ -148,7 +154,11 @@ export function restoreNativeProgressAppearance(
     }
   }
 
-  let selectors = root === document ? cache.get(document) : []
+  // A hook can change document paint between siblings. Assigned bars
+  // previously skipped the cache entirely, so do not read or seed it here.
+  let selectors: string[] | null | undefined
+  if (root !== document) selectors = []
+  else if (!slot) selectors = cache.get(document)
   if (selectors === undefined) {
     try {
       selectors = authorPaintSelectors(document)
@@ -156,7 +166,7 @@ export function restoreNativeProgressAppearance(
       // A stylesheet we cannot read may style the control.
       selectors = null
     }
-    cache.set(document, selectors)
+    if (!slot) cache.set(document, selectors)
   }
   const matches =
     slot || fallback

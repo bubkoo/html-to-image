@@ -336,6 +336,7 @@ test.runIf(server.browser === 'chromium').each(['assigned', 'fallback'])(
     Object.defineProperty(slot, 'parentNode', { get: unexpected })
     Object.defineProperty(progress, 'matches', { get: unexpected })
     if (assigned) {
+      Object.defineProperty(progress.style, 'length', { get: unexpected })
       Object.defineProperty(progress, 'position', { get: unexpected })
       Object.defineProperty(progress, 'getAnimations', { get: unexpected })
     }
@@ -344,6 +345,52 @@ test.runIf(server.browser === 'chromium').each(['assigned', 'fallback'])(
     } finally {
       platform.mockRestore()
       host.remove()
+    }
+  },
+)
+
+test.runIf(server.browser === 'chromium').each([
+  ['assigned', 'ordinary'],
+  ['assigned', 'assigned'],
+  ['ordinary', 'assigned'],
+])(
+  'a %s bar does not hide new document paint on a later %s bar',
+  async (first, second) => {
+    const root = document.body.appendChild(document.createElement('div'))
+    const sheet = document.head.appendChild(document.createElement('style'))
+    const add = (kind: string) => {
+      const { host, shadow, progress } = shadowProgress()
+      host.removeAttribute('id')
+      if (kind === 'assigned') {
+        shadow.append(document.createElement('slot'))
+        host.append(progress)
+        root.append(host)
+      } else {
+        host.remove()
+        root.append(progress)
+      }
+      return progress
+    }
+    const one = add(first)
+    const two = add(second)
+    two.id = 'later-bar'
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    try {
+      const colors: string[] = []
+      await toSvg(root, {
+        skipFonts: true,
+        onCloneNode(source, copy) {
+          if (source === one) sheet.textContent = '#later-bar{background:red}'
+          if (source === two) colors.push(copy.style.backgroundColor)
+        },
+      })
+      expect(colors).toEqual(['rgb(255, 0, 0)'])
+    } finally {
+      platform.mockRestore()
+      root.remove()
+      sheet.remove()
     }
   },
 )
