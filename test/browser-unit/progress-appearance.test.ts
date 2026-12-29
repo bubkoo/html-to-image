@@ -394,3 +394,86 @@ test.runIf(server.browser === 'chromium').each([
     }
   },
 )
+
+test
+  .runIf(server.browser === 'chromium')
+  .each([
+    'stable',
+    'yield',
+    'clone',
+    'forced',
+    'unavailable',
+    'layer',
+    'border',
+  ])(
+  'copies current document paint for successive progress bars (%s)',
+  async (boundary) => {
+    const root = document.body.appendChild(document.createElement('div'))
+    const sheet = document.head.appendChild(document.createElement('style'))
+    root.innerHTML =
+      '<progress value="0.5"></progress><progress id="next-bar" value="0.5"></progress>'
+    const first = root.querySelector('progress')!
+    const update = () => {
+      const image =
+        boundary === 'layer'
+          ? 'background-image:linear-gradient(red,blue)'
+          : boundary === 'border'
+            ? 'border-image-source:linear-gradient(red,blue)'
+            : ''
+      sheet.textContent = `#next-bar{background:red;opacity:.5;${image}}`
+    }
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+    const uncertain = boundary === 'forced' || boundary === 'unavailable'
+    if (uncertain) {
+      const query = window.matchMedia.bind(window)
+      vi.spyOn(window, 'matchMedia').mockImplementation((media) => {
+        if (media !== '(forced-colors: active)') return query(media)
+        if (boundary === 'unavailable') throw new Error('Unavailable')
+        return query('all')
+      })
+    }
+    if (boundary === 'stable') update()
+    if (boundary === 'yield') {
+      // Force exactly one real task boundary after inspecting the first bar.
+      const position = first.position
+      vi.spyOn(first, 'position', 'get').mockImplementation(() => {
+        clock.mockReturnValue(20)
+        return position
+      })
+      vi.stubGlobal(
+        'MessageChannel',
+        class extends MessageChannel {
+          constructor() {
+            super()
+            this.port1.addEventListener('message', update, { once: true })
+          }
+        },
+      )
+    }
+    try {
+      const svg = await toSvg(root, {
+        skipFonts: true,
+        ...(boundary !== 'stable' &&
+          boundary !== 'yield' && {
+            onCloneNode(node) {
+              if (node === first) update()
+            },
+          }),
+      })
+      const doc = new DOMParser().parseFromString(
+        decodeURIComponent(svg.split(',')[1]),
+        'image/svg+xml',
+      )
+      const bar = doc.querySelector<HTMLProgressElement>('#next-bar')!
+      expect(bar.style.opacity).toBe('0.5')
+      const keep = ['stable', 'yield', 'clone'].includes(boundary)
+      expect(bar.style.backgroundColor).toBe(keep ? 'rgb(255, 0, 0)' : '')
+    } finally {
+      vi.unstubAllGlobals()
+      vi.restoreAllMocks()
+      root.remove()
+      sheet.remove()
+    }
+  },
+)
