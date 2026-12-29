@@ -8,6 +8,7 @@ import { readDocumentProperty } from './document.js'
 import type { NestedBlockSizePlan } from './nested-block-size.js'
 import type { DocumentViewport } from './document-viewport.js'
 import type { Options } from './types.js'
+import type { CanvasBackground } from './body-canvas-background.js'
 import {
   allowsExternalFixedOffsets,
   externalFixedOffsets,
@@ -204,6 +205,7 @@ export interface RootLayoutPlan {
   readonly visibility?: ContentVisibilityPlan
   readonly fixedHooks?: ExternalFixedHooks
   readonly fractionalFixed?: Map<string, FractionalFixedTransform>
+  bodyCanvas?: { width: number; height: number; background?: CanvasBackground }
   retainedInsets?: RetainedInsetPlan
 }
 

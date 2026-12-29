@@ -34,6 +34,20 @@ test.each([
     propagated: false,
   },
   {
+    case: 'HTML inline-size container',
+    rootStyle: 'container-type:inline-size',
+    bodyStyle: '',
+    override: false,
+    propagated: false,
+  },
+  {
+    case: 'body size container',
+    rootStyle: '',
+    bodyStyle: 'container-type:size;',
+    override: false,
+    propagated: false,
+  },
+  {
     case: 'clone background override',
     rootStyle: '',
     bodyStyle: '',
@@ -126,6 +140,16 @@ test.each([
   ['ordinary opacity', '', 'opacity:1', {}, 255],
   ['painted root', 'background:white', '', {}, 128],
   ['paint containment', '', 'contain:paint', {}, 128],
+  ['HTML size container', 'height:40px;container-type:size', '', {}, 128],
+  ['body inline-size container', '', 'container-type:inline-size', {}, 128],
+  ['scroll state only', '', 'container-type:scroll-state', {}, 255],
+  [
+    'size and scroll state',
+    '',
+    'container-type:size scroll-state',
+    {},
+    CSS.supports('container-type', 'size scroll-state') ? 128 : 255,
+  ],
   ['explicit width', '', '', { width: 40 }, 128],
   ['clone hook', '', '', { onClone: () => undefined }, 128],
   // Keep translucent colors on the existing single-layer path.
@@ -277,3 +301,47 @@ test('does not reapply an earlier sampling mode to a changed clone', () => {
   expect(plate.style.imageRendering).toBe('')
   expect(body.style.imageRendering).toBe('auto')
 })
+
+test.each([
+  ['body', 'inline-size', 'normal', 255],
+  ['html', 'size', 'normal', 255],
+  ['body', 'normal', 'size', 128],
+  ['html', 'normal', 'inline-size', 128],
+] as const)(
+  'uses %s containment when copying styles (%s to %s)',
+  async (target, initial, updated, alpha) => {
+    const frame = document.createElement('iframe')
+    frame.srcdoc =
+      '<!doctype html><html style="height:40px;overflow:hidden"><body style="margin:0;width:40px;height:40px;background:rgb(20,40,60);opacity:.5"><div></div></body></html>'
+    const loaded = new Promise<void>((resolve) => {
+      frame.onload = () => resolve()
+    })
+    document.body.append(frame)
+    try {
+      await loaded
+      const doc = frame.contentDocument!
+      const container = target === 'html' ? doc.documentElement : doc.body
+      container.style.containerType = initial
+      const pending = toCanvas(doc.body, {
+        skipFonts: true,
+        pixelRatio: 1,
+        onEvent(event) {
+          if (event.type === 'stage' && event.stage === 'transform') {
+            // Changes after cloning must not alter the captured styles.
+            container.style.containerType = initial
+            doc.body.style.backgroundColor = 'red'
+          }
+        },
+      })
+      await Promise.resolve()
+      container.style.containerType = updated
+      doc.body.style.backgroundColor = 'blue'
+      const canvas = await pending
+      expect(doc.body.style.backgroundColor).toBe('red')
+      const pixel = canvas.getContext('2d')!.getImageData(12, 12, 1, 1)
+      expect(Array.from(pixel.data)).toEqual([0, 0, 255, alpha])
+    } finally {
+      frame.remove()
+    }
+  },
+)

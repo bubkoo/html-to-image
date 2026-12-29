@@ -3,7 +3,7 @@ import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import type { Options } from './types.js'
 import { hasLocalTransform } from './webkit-fractional-grid.js'
 
-interface CanvasBackground {
+export interface CanvasBackground {
   solid: boolean
   left: number
   top: number
@@ -13,6 +13,12 @@ interface CanvasBackground {
   imageRendering?: string
 }
 
+// Size containers imply containment even when computed contain is none.
+// The scroll-state keyword alone does not stop background propagation.
+function isSizeContainer(containerType: string) {
+  return /(?:^|\s)(?:inline-)?size(?:\s|$)/.test(containerType)
+}
+
 export function prepareBodyCanvasBackground(
   body: HTMLElement,
   options: Options,
@@ -20,7 +26,6 @@ export function prepareBodyCanvasBackground(
   height: number,
 ): CanvasBackground | undefined {
   if (
-    readDOMProperty(body, 'localName') !== 'body' ||
     options.width != null ||
     options.height != null ||
     options.includeStyleProperties ||
@@ -70,6 +75,7 @@ export function prepareBodyCanvasBackground(
         value('display') !== 'block' ||
         value('position') !== 'static' ||
         value('contain') !== 'none' ||
+        isSizeContainer(value('container-type')) ||
         !['', 'visible'].includes(value('content-visibility')) ||
         hasLocalTransform(value),
     ) ||

@@ -46,6 +46,7 @@ import { getStyleParent, nodeProperty } from './style-parent.js'
 import { protectAssignedColors } from './slot-colors.js'
 import { restoreLegacyTextStroke } from './text-stroke.js'
 import { restoreNativeProgressAppearance } from './progress-appearance.js'
+import { prepareBodyCanvasBackground } from './body-canvas-background.js'
 import { bindContentVisibility } from './content-visibility.js'
 import {
   prepareInlineStylePriority,
@@ -826,6 +827,17 @@ async function decorate<T extends HTMLElement>(
     const sourceStyle =
       styledPath?.style ??
       cloneCSSStyle(nativeNode, clonedNode, options, selected, isRoot)
+    // Keep background propagation in sync with the copied body style.
+    // Stylesheets can change while cloning the body's children.
+    const canvas = isRoot ? rootLayout?.bodyCanvas : undefined
+    if (canvas) {
+      canvas.background = prepareBodyCanvasBackground(
+        nativeNode,
+        options,
+        canvas.width,
+        canvas.height,
+      )
+    }
     if (svgStyles?.preserveInstancePaint && selected == null) {
       restoreSVGInstancePaint(
         nativeNode as unknown as SVGElement,
