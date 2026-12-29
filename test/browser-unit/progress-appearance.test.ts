@@ -565,3 +565,89 @@ test.runIf(server.browser === 'chromium').each([false, true])(
     }
   },
 )
+
+test.runIf(server.browser === 'chromium').each([
+  ['svg|path', '', ''],
+  ['svg|path, svg|rect', '', ''],
+  ['html|progress', 'none', 'none'],
+  ['html|progress.marked', '', 'none'],
+  ['html|progress.marked\u00a0', 'none', 'none'],
+  ['svg|path, progress', 'none', 'none'],
+  ['progress:not(svg|path)', 'none', 'none'],
+  ['*|progress', 'none', 'none'],
+  ['[lang|=de]', '', ''],
+] as const)(
+  'captures ordinary progress with %s paint',
+  async (selector, first, second) => {
+    const root = document.createElement('div')
+    const style = document.createElement('style')
+    style.textContent = [
+      '@namespace svg url("http://www.w3.org/2000/svg");',
+      '@namespace html url("http://www.w3.org/1999/xhtml");',
+      selector + '{border:0}',
+    ].join('')
+    root.innerHTML =
+      '<progress value="0.4"></progress><progress class="marked" value="0.6"></progress>'
+    document.head.append(style)
+    document.body.append(root)
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    try {
+      const before = root.outerHTML
+      const svg = await toSvg(root, { skipFonts: true })
+      const doc = new DOMParser().parseFromString(
+        decodeURIComponent(svg.split(',')[1]),
+        'image/svg+xml',
+      )
+      expect(
+        Array.from(
+          doc.querySelectorAll('progress'),
+          (bar) => bar.style.backgroundImage,
+        ),
+      ).toEqual([first, second])
+      expect(root.outerHTML).toBe(before)
+    } finally {
+      platform.mockRestore()
+      root.remove()
+      style.remove()
+    }
+  },
+)
+
+test.runIf(server.browser === 'chromium')(
+  'keeps errors from an overridden progress matcher for qualified selectors',
+  async () => {
+    const style = document.createElement('style')
+    style.textContent =
+      '@namespace svg url("http://www.w3.org/2000/svg");svg|path{border:0}'
+    const bar = document.createElement('progress')
+    bar.value = 0.5
+    const failure = new DOMException('custom matcher', 'SyntaxError')
+    bar.matches = (selector) => {
+      if (selector === 'svg|path') throw failure
+      return Element.prototype.matches.call(bar, selector)
+    }
+    document.head.append(style)
+    document.body.append(bar)
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    try {
+      await expect(toSvg(bar, { skipFonts: true })).rejects.toBe(failure)
+    } finally {
+      platform.mockRestore()
+      bar.remove()
+      style.remove()
+    }
+  },
+)
+
+test('leaves progress paint in a document without a browsing context alone', () => {
+  const doc = document.implementation.createHTMLDocument()
+  const bar = doc.createElement('progress')
+  const copy = doc.createElement('progress').style
+  copy.backgroundColor = 'red'
+  restoreNativeProgressAppearance(bar, copy, new WeakMap())
+  expect(copy.backgroundColor).toBe('red')
+})

@@ -117,7 +117,8 @@ export function restoreNativeProgressAppearance(
 ) {
   const document = readDOMProperty(source, 'ownerDocument')
   const view = readDocumentProperty(document, 'defaultView')
-  const navigator = view && readDOMProperty(view, 'navigator')
+  if (!view) return
+  const navigator = readDOMProperty(view, 'navigator')
   if (
     !navigator ||
     !readDOMProperty(navigator, 'platform').startsWith('Mac') ||
@@ -193,17 +194,35 @@ export function restoreNativeProgressAppearance(
   }
   const matches =
     slot || fallback
-      ? Element.prototype.matches.bind(source)
-      : readDOMMethod(source, 'matches')
+      ? Element.prototype.matches
+      : readDOMProperty(source, 'matches')
   if (
     !selectors ||
-    selectors.some(
-      (selector) =>
-        /:visited|:scope/.test(selector) ||
-        // matches() cannot resolve a stylesheet's namespace prefixes.
-        (slot && selector.includes('|')) ||
-        matches(selector),
-    )
+    selectors.some((selector) => {
+      if (/:visited|:scope/.test(selector) || (slot && selector.includes('|')))
+        return true
+      try {
+        return Reflect.apply(matches, source, [selector])
+      } catch (error) {
+        // A stylesheet can declare namespace prefixes that matches() cannot
+        // resolve. Only recover from the native selector parser's rejection.
+        if (
+          !selector.includes('|') ||
+          matches !== view.Element.prototype.matches ||
+          !(error instanceof view.DOMException && error.name === 'SyntaxError')
+        )
+          throw error
+        // Dropping the prefix from a simple compound only broadens it.
+        // A non-match still rules out paint, e.g. svg|path on progress.
+        // Keep the copy for lists with any possible or uncertain match.
+        return selector.split(',').some((part) => {
+          // CSS identifiers can contain non-ASCII spaces. Only skip the
+          // normal space serialized after a comma.
+          const simple = /^ ?[\w-]+\|([\w-]+(?:[.#][\w-]+)*)$/.exec(part)
+          return !simple || Reflect.apply(matches, source, [simple[1]])
+        })
+      }
+    })
   )
     return
 
