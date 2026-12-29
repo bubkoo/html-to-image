@@ -98,7 +98,7 @@ export function rememberSVGGroupPaint(
         source,
         type === 'g'
           ? 'defs > g[id], defs > g[id] > g:not([id]):only-child'
-          : 'defs > g[id] > g:not([id]):only-child > :only-child',
+          : 'defs > g[id] > *, defs > g[id] > g:not([id]):only-child > *',
       )
     )
       return
@@ -131,6 +131,41 @@ function queueGroupCurrentColor(
   } catch {
     // A wrapped style may not be a native declaration.
   }
+}
+
+function plainFillOpacity(style: CSSStyleDeclaration) {
+  const get = CSSStyleDeclaration.prototype.getPropertyValue.bind(style)
+  if (
+    ['stroke', 'filter', 'marker-start', 'marker-mid', 'marker-end'].every(
+      (name) => get(name) === 'none',
+    )
+  )
+    return get('fill-opacity')
+  return undefined
+}
+
+// A frozen 1 anywhere in this chain can make a transparent instance opaque.
+// Inspect the snapshot before restoring inherited stroke on flat groups.
+function rememberGroupOpacity(
+  state: SVGReferenceState,
+  original: Element,
+  layers: Element[],
+) {
+  const styles: CSSStyleDeclaration[] = []
+  for (let i = 0; i < layers.length; i += 1) {
+    const layer = layers[i]
+    if (
+      elementProperty(layer, 'namespaceURI') !== svgNamespace ||
+      !unstyledGroupPaint.has(layer) ||
+      (i > 0 && Element.prototype.hasAttribute.call(layer, 'id')) ||
+      Element.prototype.hasAttribute.call(layer, 'fill-opacity')
+    )
+      return
+    const style = Reflect.get(SVGElement.prototype, 'style', layer)
+    if (plainFillOpacity(style) !== '1') return
+    styles.push(style)
+  }
+  state.groupOpacity.set(original, styles)
 }
 
 // Remove a property from all three levels together. An equal-valued
@@ -314,6 +349,8 @@ class SVGReferenceState {
   aliases = new Map<Element, string>()
   visited = new WeakSet<Element>()
   primary = new WeakSet<Element>()
+  groupOpacity = new Map<Element, CSSStyleDeclaration[]>()
+  transparentUses = new WeakSet<Element>()
   groupPaint: [CSSStyleDeclaration, string][] = []
   ids = new Set<string>()
   definitions?: SVGDefsElement
@@ -402,6 +439,8 @@ class SVGReferenceState {
     this.ids.clear()
     this.styledScopes.clear()
     this.activeUses.clear()
+    this.groupOpacity.clear()
+    this.transparentUses = new WeakSet()
     this.groupPaint.length = 0
     this.origins = new WeakMap()
     this.visited = new WeakSet()
@@ -1090,13 +1129,25 @@ async function runSVGReferences(state: SVGReferenceState) {
       )
         return
       const children = copyDOMCollection(readDOMProperty(copy, 'children'))
-      if (
+      const definition =
         !rules.length &&
         elementProperty(parent, 'localName') === 'defs' &&
-        elementProperty(parent, 'namespaceURI') === svgNamespace &&
+        elementProperty(parent, 'namespaceURI') === svgNamespace
+      if (
+        definition &&
         children.length === 1 &&
         elementProperty(children[0], 'localName') === 'g'
       ) {
+        const shapes = copyDOMCollection(
+          elementProperty(children[0], 'children'),
+        )
+        if (
+          shapes.length &&
+          shapes.every((shape) =>
+            svgGeometryNames.has(elementProperty(shape, 'localName')),
+          )
+        )
+          rememberGroupOpacity(state, original, [copy, children[0], ...shapes])
         queueNestedGroupPaint(state, parent, copy, children[0])
         return
       }
@@ -1109,6 +1160,7 @@ async function runSVGReferences(state: SVGReferenceState) {
         )
       )
         return
+      if (definition) rememberGroupOpacity(state, original, [copy, ...children])
       // Compare each shape with the group's frozen paint before removing it.
       children.forEach((child) => {
         const shape = task.getCloneSource(child)
@@ -1540,6 +1592,14 @@ async function runSVGReferences(state: SVGReferenceState) {
       const alias = state.afterAwait(
         await copyDefinition(definition, owner, instance !== undefined),
       )
+      if (
+        instance &&
+        state.groupOpacity.has(definition) &&
+        plainFillOpacity(
+          Reflect.get(SVGElement.prototype, 'style', instance),
+        ) === '0'
+      )
+        state.transparentUses.add(instance)
       return alias ? localReference(alias, kind) : value
     } finally {
       if (instance) state.activeUses.delete(edgeKey)
@@ -1781,12 +1841,25 @@ async function runSVGReferences(state: SVGReferenceState) {
   // instance. Check the completed graph, including definitions added by visit,
   // and only unfreeze paint for direct uses in anonymous top-level SVGs.
   if (
-    state.groupPaint.length &&
+    (state.groupPaint.length || state.groupOpacity.size) &&
     !queryElements(
       state.root,
       'use[id], :not(svg) > use, svg[id] > use, svg svg > use',
     ).length
   ) {
+    // A transparent layer can expose a mispainted use underneath, even
+    // from a different definition. Leave mixed or shared graphs unchanged.
+    if (
+      state.groupOpacity.size &&
+      copyDOMCollection(queryElements(state.root, 'use, feImage')).every(
+        (node) => state.transparentUses.has(node),
+      )
+    )
+      state.groupOpacity.forEach((styles) => {
+        styles.forEach((style) =>
+          state.groupPaint.push([style, 'fill-opacity']),
+        )
+      })
     state.groupPaint.forEach(([style, name]) => {
       CSSStyleDeclaration.prototype.removeProperty.call(style, name)
     })
