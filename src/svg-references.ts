@@ -352,6 +352,7 @@ class SVGReferenceState {
   groupOpacity = new Map<Element, CSSStyleDeclaration[]>()
   transparentUses = new WeakSet<Element>()
   groupPaint: [CSSStyleDeclaration, string][] = []
+  foreignFirst = new Map<string, Element[]>()
   ids = new Set<string>()
   definitions?: SVGDefsElement
   stylePolicy?: Promise<SVGStylePolicy | undefined>
@@ -436,6 +437,7 @@ class SVGReferenceState {
     this.external.clear()
     this.copies.clear()
     this.aliases.clear()
+    this.foreignFirst.clear()
     this.ids.clear()
     this.styledScopes.clear()
     this.activeUses.clear()
@@ -755,12 +757,22 @@ async function runSVGReferences(state: SVGReferenceState) {
   ].forEach((node) => {
     state.check()
     state.primary.add(node)
-    if (readDOMProperty(node, 'id')) state.ids.add(readDOMProperty(node, 'id'))
+    const id = readDOMProperty(node, 'id')
     const original = task?.getCloneSource(node)
     if (original) {
+      const scope = localScope(original)
+      // After flattening, the first match may come from a different tree.
+      // An active shadow definition can still receive a private ID later.
+      if (id) {
+        const earlier = state.foreignFirst.get(id)
+        if (earlier) earlier.push(node)
+        else if (scope !== state.sourceScope && !state.ids.has(id))
+          state.foreignFirst.set(id, [node])
+      }
       state.copies.set(original, node)
-      state.origins.set(node, { source: original, scope: localScope(original) })
+      state.origins.set(node, { source: original, scope })
     }
+    if (id) state.ids.add(id)
   })
   const append = (node: Element) => {
     state.check()
@@ -1187,6 +1199,25 @@ async function runSVGReferences(state: SVGReferenceState) {
     })
   }
 
+  // Replayed selectors can match the rewritten ID or href. Keep explicit
+  // clone transformations and snapshots that carry author rules unchanged.
+  let canIsolate: boolean | undefined
+  const canIsolateLocalIDs = () => {
+    const { options } = state
+    canIsolate ??=
+      !options.onClone &&
+      !options.onCloneNode &&
+      !options.fontEmbedCSS &&
+      !options.plugins?.some(({ transformClone }) => transformClone) &&
+      !queryElements(state.root, 'style,link[rel~="stylesheet" i],' + svgMotion)
+        .length
+    return canIsolate
+  }
+  const shadowed = (id: string, target: Element) => {
+    const named = state.foreignFirst.get(id)
+    if (!named || !canIsolateLocalIDs()) return false
+    return named.find((node) => elementProperty(node, 'id') === id) !== target
+  }
   const copyDefinition = async (
     original: Element,
     scope: Scope,
@@ -1209,12 +1240,13 @@ async function runSVGReferences(state: SVGReferenceState) {
       if (fromUse) restoreCapturedInstancePaint(original, existing, scope)
       // Referenced SVG targets from flattened source trees need a private
       // identity. Preserve unrelated IDs and explicit clone-time ID changes.
-      const id =
-        readDOMProperty(existing, 'id') &&
-        (state.scopeRoot(scope) === state.scopeRoot(state.sourceScope!) ||
-          readDOMProperty(existing, 'id') !== readDOMProperty(original, 'id'))
-          ? readDOMProperty(existing, 'id')
-          : privateId()
+      const current = readDOMProperty(existing, 'id')
+      const keep =
+        current &&
+        (state.scopeRoot(scope) === state.scopeRoot(state.sourceScope!)
+          ? !shadowed(current, existing)
+          : current !== readDOMProperty(original, 'id'))
+      const id = keep ? current : privateId()
       writeDOMProperty(existing, 'id', id)
       state.aliases.set(original, id)
       state.afterAwait(await visit(existing, scope))
@@ -1518,8 +1550,38 @@ async function runSVGReferences(state: SVGReferenceState) {
       return value
     }
     if (!definition) {
-      // Flattening a shadow tree can make an unresolved filter input bind
-      // to an unrelated element. Preserve already localized iframe aliases.
+      // A missing local target must not bind to an unrelated definition
+      // after flattening. Preserve already localized iframe aliases.
+      if (
+        instance &&
+        value.startsWith('#') &&
+        state.ids.has(id) &&
+        canIsolateLocalIDs()
+      ) {
+        const href =
+          Element.prototype.getAttribute.call(original, 'href') ??
+          Element.prototype.getAttributeNS.call(
+            original,
+            xlinkNamespace,
+            'href',
+          ) ??
+          Element.prototype.getAttribute.call(original, 'xlink:href')
+        if (value === href) {
+          // A source may have been renamed since cloning. A matching
+          // snapshot node in this scope is not evidence of a missing target.
+          const matches = copyDOMCollection(
+            queryElements(state.root, '#' + CSS.escape(id)),
+          )
+          if (
+            matches.length &&
+            matches.every((node) => {
+              const origin = state.origins.get(node)
+              return origin && origin.scope !== scope
+            })
+          )
+            return '#' + privateId()
+        }
+      }
       if (
         link &&
         readDOMProperty(link, 'localName') === 'feImage' &&
