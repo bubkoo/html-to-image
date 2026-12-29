@@ -34,6 +34,20 @@ test.each([
     propagated: false,
   },
   {
+    case: 'HTML inline-size container',
+    rootStyle: 'container-type:inline-size',
+    bodyStyle: '',
+    override: false,
+    propagated: false,
+  },
+  {
+    case: 'body size container',
+    rootStyle: '',
+    bodyStyle: 'container-type:size;',
+    override: false,
+    propagated: false,
+  },
+  {
     case: 'clone background override',
     rootStyle: '',
     bodyStyle: '',
@@ -126,6 +140,16 @@ test.each([
   ['ordinary opacity', '', 'opacity:1', {}, 255],
   ['painted root', 'background:white', '', {}, 128],
   ['paint containment', '', 'contain:paint', {}, 128],
+  ['HTML size container', 'height:40px;container-type:size', '', {}, 128],
+  ['body inline-size container', '', 'container-type:inline-size', {}, 128],
+  ['scroll state only', '', 'container-type:scroll-state', {}, 255],
+  [
+    'size and scroll state',
+    '',
+    'container-type:size scroll-state',
+    {},
+    CSS.supports('container-type', 'size scroll-state') ? 128 : 255,
+  ],
   ['explicit width', '', '', { width: 40 }, 128],
   ['clone hook', '', '', { onClone: () => undefined }, 128],
   // Keep translucent colors on the existing single-layer path.

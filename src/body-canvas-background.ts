@@ -13,6 +13,12 @@ interface CanvasBackground {
   imageRendering?: string
 }
 
+// Size containers imply containment even when computed contain is none.
+// The scroll-state keyword alone does not stop background propagation.
+function isSizeContainer(containerType: string) {
+  return /(?:^|\s)(?:inline-)?size(?:\s|$)/.test(containerType)
+}
+
 export function prepareBodyCanvasBackground(
   body: HTMLElement,
   options: Options,
@@ -70,6 +76,7 @@ export function prepareBodyCanvasBackground(
         value('display') !== 'block' ||
         value('position') !== 'static' ||
         value('contain') !== 'none' ||
+        isSizeContainer(value('container-type')) ||
         !['', 'visible'].includes(value('content-visibility')) ||
         hasLocalTransform(value),
     ) ||
