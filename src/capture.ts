@@ -309,11 +309,11 @@ export async function createCapture(
       // A second sheet can observe a new inline priority via [style], even
       // when it comes after the shadow host or was embedded with the fonts.
       if (
-        task.slotGradientColors &&
+        task.slotPriorities &&
         queryElements(root, 'style, link[rel~=stylesheet]').length === 1
       ) {
-        task.slotGradientColors.forEach((style) =>
-          style.setProperty('color', style.color, 'important'),
+        task.slotPriorities.forEach(([style, name]) =>
+          style.setProperty(name, style.getPropertyValue(name), 'important'),
         )
       }
       task.cssAnimations.prepareSources(root, (copy) =>

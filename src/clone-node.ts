@@ -43,7 +43,7 @@ import {
 } from './root-layout.js'
 import { rememberFixedHookBaseline } from './root-fixed-origin.js'
 import { getStyleParent, nodeProperty } from './style-parent.js'
-import { protectAssignedColors } from './slot-colors.js'
+import { protectAssignedStyles } from './slot-colors.js'
 import { restoreLegacyTextStroke } from './text-stroke.js'
 import { restoreNativeProgressAppearance } from './progress-appearance.js'
 import { prepareBodyCanvasBackground } from './body-canvas-background.js'
@@ -344,7 +344,7 @@ async function cloneChildren<T extends HTMLElement>(
     Promise.resolve(),
   )
 
-  if (shadow) protectAssignedColors(shadow, clonedNode, options)
+  if (shadow) protectAssignedStyles(shadow, clonedNode, options)
   return clonedNode
 }
 

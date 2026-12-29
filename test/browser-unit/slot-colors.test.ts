@@ -184,3 +184,63 @@ test('a universal fallback selector leaves SVG and existing priorities alone', a
     host.remove()
   }
 })
+
+test.each(['display:none', 'visibility:hidden', 'opacity:0'])(
+  'a hidden fallback (%s) leaves distributed content visible',
+  async (declaration) => {
+    const host = document.createElement('div')
+    host.style.cssText = 'width:16px;height:16px;background:white'
+    host.attachShadow({ mode: 'open' }).innerHTML =
+      `<style>slot > div {${declaration}!important}</style>` +
+      '<slot><div style="width:16px;height:16px;background:red"></div></slot>'
+    const panel = host.appendChild(document.createElement('div'))
+    panel.style.cssText = 'width:16px;height:16px;background:lime'
+    document.body.append(host)
+    try {
+      const pixel = async () => {
+        const image = await api.toImageData(host, {
+          pixelRatio: 1,
+          skipFonts: true,
+        })
+        return Array.from(image.data.slice(0, 4))
+      }
+      expect(await pixel()).toEqual([0, 255, 0, 255])
+      panel.remove()
+      expect(await pixel()).toEqual([255, 255, 255, 255])
+    } finally {
+      host.remove()
+    }
+  },
+)
+
+test('a distributed panel does not require the shadow mode accessor', async () => {
+  const host = document.createElement('div')
+  host.style.cssText = 'width:16px;height:16px;background:white'
+  const shadow = host.attachShadow({ mode: 'open' })
+  shadow.innerHTML =
+    '<style>slot > * {display:none!important}</style><slot></slot>'
+  Object.defineProperty(shadow, 'mode', {
+    get() {
+      throw new Error('unexpected mode read')
+    },
+  })
+  const panel = host.appendChild(document.createElement('div'))
+  panel.style.cssText = 'width:16px;height:16px;background:lime'
+  document.body.append(host)
+  try {
+    const image = await api.toImageData(host, {
+      pixelRatio: 1,
+      skipFonts: true,
+    })
+    expect(Array.from(image.data.slice(0, 4))).toEqual([0, 255, 0, 255])
+
+    panel.style.setProperty('display', 'none', 'important')
+    const hidden = await api.toImageData(host, {
+      pixelRatio: 1,
+      skipFonts: true,
+    })
+    expect(Array.from(hidden.data.slice(0, 4))).toEqual([255, 255, 255, 255])
+  } finally {
+    host.remove()
+  }
+})

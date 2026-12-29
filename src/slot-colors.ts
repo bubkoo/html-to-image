@@ -10,9 +10,9 @@ import type { Options } from './types.js'
 
 const html = 'http://www.w3.org/1999/xhtml'
 
-// A fallback rule can set both colors. Only inspect flat declarations so
-// conditional or nested rules cannot be mistaken for a simple slot rule.
-function slotColors(text: string) {
+// Accept a flat fallback rule that sets colors or hides the fallback with
+// a single declaration. Keep nested rules and conditional values intact.
+function fallbackRule(text: string) {
   const block = /^\s*slot\b[^{};@\\]*\{([^{}@\\]*)\}\s*$/i.exec(text)
   if (
     !block ||
@@ -22,9 +22,17 @@ function slotColors(text: string) {
     return
 
   const declarations = block[1].split(';').filter((value) => value.trim())
+  const hidesContent =
+    declarations.length === 1 &&
+    /^\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)\s*!\s*important\s*$/i.test(
+      declarations[0],
+    )
   if (
-    declarations.length > 2 ||
-    !declarations.every((value) => /^\s*(?:background-)?color\s*:/i.test(value))
+    !hidesContent &&
+    (declarations.length > 2 ||
+      !declarations.every((value) =>
+        /^\s*(?:background-)?color\s*:/i.test(value),
+      ))
   )
     return
   try {
@@ -38,10 +46,13 @@ function slotColors(text: string) {
         rule.selectorText,
       )
     ) {
-      const properties = ['background-color', 'color'].filter(
-        (name) => rule.style.getPropertyPriority(name) === 'important',
-      )
-      if (properties.length) return { selector: rule.selectorText, properties }
+      const properties = (
+        hidesContent
+          ? ['display', 'visibility', 'opacity']
+          : ['background-color', 'color']
+      ).filter((name) => rule.style.getPropertyPriority(name) === 'important')
+      if (properties.length)
+        return { selector: rule.selectorText, properties, hidesContent }
     }
   } catch {
     // A constructable stylesheet is optional.
@@ -59,10 +70,9 @@ function isSingleGradient(content: string) {
   )
 }
 
-// A fallback selector cannot match light DOM, or another shadow's fallback.
-// After flattening both can become children of a matching slot. Preserve the
-// copied color only there. Other slots can still need the original rule.
-export function protectAssignedColors(
+// Flattening makes assigned content a child of the slot. Keep its copied
+// styles without removing the rule from genuine fallback content.
+export function protectAssignedStyles(
   shadow: ShadowRoot,
   root: HTMLElement,
   options: Options,
@@ -89,7 +99,7 @@ export function protectAssignedColors(
       task.disabledStyles.includes(sheet as HTMLElement)
     )
       return
-    const rule = slotColors(sheet.textContent || '')
+    const rule = fallbackRule(sheet.textContent || '')
     if (!rule) return
     const { selector, properties } = rule
 
@@ -108,6 +118,18 @@ export function protectAssignedColors(
         elementProperty(copy, 'namespaceURI') !== html
       )
         return
+      // The native assignedSlot already identifies an open slot. Do not
+      // consult a user-defined shadow.mode for these newly handled rules.
+      if (rule.hidesContent) {
+        if (elementProperty(original, 'assignedSlot') !== slot) return
+        const style = elementStyle(copy as HTMLElement)
+        const name = properties[0]
+        if (style.getPropertyValue(name) && !style.getPropertyPriority(name)) {
+          task.slotPriorities ??= []
+          task.slotPriorities.push([style, name])
+        }
+        return
+      }
       const owner = nodeRoot(slot)
       if (
         !owner ||
@@ -132,8 +154,8 @@ export function protectAssignedColors(
           const content = style.getPropertyValue('content')
           if (!/^linear-gradient\([^"']*\bcurrentcolor\b/i.test(content)) {
             if (isSingleGradient(content)) {
-              task.slotGradientColors ??= []
-              task.slotGradientColors.push(style)
+              task.slotPriorities ??= []
+              task.slotPriorities.push([style, name])
             }
             return
           }
