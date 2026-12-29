@@ -73,9 +73,9 @@ export interface Options {
   /** Full URL is the resource identity by default. Set false for legacy query stripping. */
   includeQueryParams?: boolean
   /**
-   * A data URL for a placeholder image that will be used when fetching
-   * an image fails. Defaults to an empty string and will render empty
-   * areas for failed images.
+   * A replacement data URL for a failed image fetch. Use a transparent
+   * image to leave the area empty. By default, an unhandled failure to
+   * load or decode an `<img>` rejects capture.
    */
   imagePlaceholder?: string
   /**
