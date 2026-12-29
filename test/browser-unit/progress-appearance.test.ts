@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { commands, server } from 'vitest/browser'
-import { toImageData, toSvg } from '../../src'
+import { toCanvas, toImageData, toSvg } from '../../src'
 import { restoreNativeProgressAppearance } from '../../src/progress-appearance'
 
 async function readPixels(url: string) {
@@ -209,3 +209,141 @@ test
     platform.mockRestore()
   }
 })
+
+test
+  .runIf(server.browser === 'chromium')
+  .each([
+    'assigned',
+    'fallback',
+    'slotted rule',
+    'document rule',
+    'adopted sheet',
+    'fallback rule',
+    'wrapped slot',
+    'namespaced rule',
+    'other platform',
+  ])('preserves the %s progress paint in a slot', async (mode) => {
+  const mac = navigator.platform.startsWith('Mac')
+  const { host, shadow, progress } = shadowProgress()
+  const slot = document.createElement('slot')
+  const style = document.createElement('style')
+  shadow.append(slot)
+  if (mode.startsWith('fallback')) slot.append(progress)
+  else host.append(progress)
+  if (mode === 'slotted rule') {
+    style.textContent = '::slotted(progress){border:0}'
+    shadow.append(style)
+  } else if (mode === 'document rule') {
+    style.textContent = '#shadow-progress > progress{background:none}'
+    document.head.append(style)
+  } else if (mode === 'adopted sheet') {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync('::slotted(progress){background:none}')
+    shadow.adoptedStyleSheets = [sheet]
+  } else if (mode === 'fallback rule') {
+    style.textContent = 'slot > progress{border:0}'
+    shadow.append(style)
+  } else if (mode === 'namespaced rule') {
+    style.textContent =
+      '@namespace svg url("http://www.w3.org/2000/svg");svg|path{border:0}'
+    document.head.append(style)
+  } else if (mode === 'wrapped slot') {
+    const wrapper = shadow.appendChild(document.createElement('div'))
+    wrapper.append(slot)
+  }
+  try {
+    const before = host.outerHTML + shadow.innerHTML
+    if (
+      mac &&
+      !['wrapped slot', 'namespaced rule', 'other platform'].includes(mode)
+    ) {
+      const screenshot =
+        await commands.screenshotScrollSource('#shadow-progress')
+      const native = await readPixels(`data:image/png;base64,${screenshot}`)
+      const canvas = await toCanvas(host)
+      expect([canvas.width, canvas.height]).toEqual([160, 18])
+      const image = canvas.getContext('2d')!.getImageData(0, 0, 160, 18)
+      expect(differentChannels(image, native)).toBe(0)
+    }
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue(
+      mode === 'other platform' ? 'Win32' : 'MacIntel',
+    )
+    const svg = await toSvg(host)
+    const copy = new DOMParser().parseFromString(
+      decodeURIComponent(svg.split(',')[1]),
+      'image/svg+xml',
+    )
+    const bar = copy.querySelector<HTMLProgressElement>('slot > progress')!
+    expect(bar.style.backgroundImage).toBe(
+      mode === 'assigned' || mode === 'fallback' ? '' : 'none',
+    )
+    expect(host.outerHTML + shadow.innerHTML).toBe(before)
+  } finally {
+    vi.restoreAllMocks()
+    style.remove()
+    host.remove()
+  }
+})
+
+test.runIf(server.browser === 'chromium')(
+  'restoring fallback progress paint does not read slot assignments again',
+  async () => {
+    const { host, shadow, progress } = shadowProgress()
+    const slot = shadow.appendChild(document.createElement('slot'))
+    slot.append(progress)
+    const assigned = slot.assignedNodes.bind(slot)
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    let calls = 0
+    let reads = 0
+    Object.defineProperty(slot, 'assignedNodes', {
+      get() {
+        reads += 1
+        return () => {
+          calls += 1
+          if (calls > 1) throw new Error('Duplicate slot assignment lookup')
+          return assigned()
+        }
+      },
+    })
+    try {
+      await toSvg(progress)
+      expect([reads, calls]).toEqual([0, 0])
+      await toSvg(host)
+      expect(calls).toBe(1)
+    } finally {
+      platform.mockRestore()
+      host.remove()
+    }
+  },
+)
+
+test.runIf(server.browser === 'chromium').each(['assigned', 'fallback'])(
+  'does not introduce extra accessors for %s progress paint',
+  async (mode) => {
+    const { host, shadow, progress } = shadowProgress()
+    const slot = shadow.appendChild(document.createElement('slot'))
+    const assigned = mode === 'assigned'
+    if (assigned) host.append(progress)
+    else slot.append(progress)
+    const platform = vi
+      .spyOn(navigator, 'platform', 'get')
+      .mockReturnValue('MacIntel')
+    const unexpected = () => {
+      throw new Error('Unexpected lookup')
+    }
+    Object.defineProperty(slot, 'parentNode', { get: unexpected })
+    Object.defineProperty(progress, 'matches', { get: unexpected })
+    if (assigned) {
+      Object.defineProperty(progress, 'position', { get: unexpected })
+      Object.defineProperty(progress, 'getAnimations', { get: unexpected })
+    }
+    try {
+      expect(await toSvg(host)).toContain('data:image/svg+xml')
+    } finally {
+      platform.mockRestore()
+      host.remove()
+    }
+  },
+)
