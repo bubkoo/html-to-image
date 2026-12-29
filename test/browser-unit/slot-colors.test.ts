@@ -244,3 +244,82 @@ test('a distributed panel does not require the shadow mode accessor', async () =
     host.remove()
   }
 })
+
+test.each(['display:none', 'visibility:hidden', 'opacity:0'])(
+  'a fallback rule (%s) stays in its own shadow tree',
+  async (declaration) => {
+    const host = document.createElement('div')
+    host.style.cssText = 'width:16px;height:16px;background:white'
+    const shadow = host.attachShadow({ mode: 'open' })
+    shadow.innerHTML =
+      `<style>slot[name="a"] > div {${declaration}!important}</style>` +
+      '<slot name="a"><div style="position:absolute;inset:0;background:red"></div></slot>'
+    const inner = shadow
+      .appendChild(document.createElement('div'))
+      .attachShadow({ mode: 'open' })
+    inner.innerHTML =
+      '<slot name="a"><div style="width:16px;height:8px;background:lime"></div></slot>'
+    Object.defineProperty(inner, 'mode', {
+      get() {
+        throw new Error('unexpected mode read')
+      },
+    })
+    document.body.append(host)
+    try {
+      const image = await api.toImageData(host, {
+        pixelRatio: 1,
+        skipFonts: true,
+      })
+      expect(Array.from(image.data.slice(0, 4))).toEqual([0, 255, 0, 255])
+      expect(Array.from(image.data.slice(-4))).toEqual([255, 255, 255, 255])
+    } finally {
+      host.remove()
+    }
+  },
+)
+
+test.each(['fragment', 'text', 'document'])(
+  'does not promote a stale inner fallback after moving to a different %s',
+  async (change) => {
+    const host = document.createElement('div')
+    host.style.cssText = 'width:16px;height:16px'
+    const outer = host.attachShadow({ mode: 'open' })
+    outer.innerHTML = '<style>slot > div {display:none!important}</style>'
+    const panel = outer.appendChild(document.createElement('div'))
+    const inner = panel.attachShadow({ mode: 'open' })
+    inner.innerHTML = '<slot><div style="display:block">fallback</div></slot>'
+    const slot = inner.querySelector('slot')!
+    const last = outer.appendChild(document.createElement('span'))
+    document.body.append(host)
+    try {
+      const svg = await api.toSvg(host, {
+        skipFonts: true,
+        filter(node) {
+          if (node === last) {
+            if (change === 'fragment') {
+              const fragment = document.createDocumentFragment()
+              Object.defineProperty(fragment, 'mode', { value: 'open' })
+              fragment.append(slot)
+            } else if (change === 'text') {
+              panel.append(' ')
+            } else {
+              document.implementation.createHTMLDocument().adoptNode(panel)
+            }
+          }
+          return true
+        },
+      })
+      const copy = new DOMParser().parseFromString(
+        decodeURIComponent(svg.split(',')[1]),
+        'image/svg+xml',
+      )
+      expect(
+        copy
+          .querySelector<HTMLElement>('slot > div')!
+          .style.getPropertyPriority('display'),
+      ).toBe('')
+    } finally {
+      host.remove()
+    }
+  },
+)

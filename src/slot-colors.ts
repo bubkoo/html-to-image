@@ -70,6 +70,35 @@ function isSingleGradient(content: string) {
   )
 }
 
+// A flattened inner slot can also match an outer tree's fallback rule.
+// Only protect real fallback children of a different open shadow tree.
+function isNestedFallback(shadow: ShadowRoot, slot: Element, child: Element) {
+  const owner = nodeRoot(slot)
+  if (
+    !owner ||
+    owner === shadow ||
+    nodeProperty(child, 'parentElement') !== slot ||
+    nodeProperty(owner, 'ownerDocument') !==
+      nodeProperty(shadow, 'ownerDocument')
+  )
+    return false
+
+  try {
+    const mode = Object.getOwnPropertyDescriptor(
+      ShadowRoot.prototype,
+      'mode',
+    )!.get!
+    return (
+      Reflect.apply(mode, shadow, []) === 'open' &&
+      Reflect.apply(mode, owner, []) === 'open' &&
+      HTMLSlotElement.prototype.assignedNodes.call(slot).length === 0
+    )
+  } catch {
+    // A slot can have moved to an ordinary document fragment during capture.
+    return false
+  }
+}
+
 // Flattening makes assigned content a child of the slot. Keep its copied
 // styles without removing the rule from genuine fallback content.
 export function protectAssignedStyles(
@@ -121,7 +150,12 @@ export function protectAssignedStyles(
       // The native assignedSlot already identifies an open slot. Do not
       // consult a user-defined shadow.mode for these newly handled rules.
       if (rule.hidesContent) {
-        if (elementProperty(original, 'assignedSlot') !== slot) return
+        const assigned = elementProperty(original, 'assignedSlot')
+        if (
+          assigned !== slot &&
+          (assigned !== null || !isNestedFallback(shadow, slot, original))
+        )
+          return
         const style = elementStyle(copy as HTMLElement)
         const name = properties[0]
         if (style.getPropertyValue(name) && !style.getPropertyPriority(name)) {
