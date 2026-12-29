@@ -301,3 +301,47 @@ test('does not reapply an earlier sampling mode to a changed clone', () => {
   expect(plate.style.imageRendering).toBe('')
   expect(body.style.imageRendering).toBe('auto')
 })
+
+test.each([
+  ['body', 'inline-size', 'normal', 255],
+  ['html', 'size', 'normal', 255],
+  ['body', 'normal', 'size', 128],
+  ['html', 'normal', 'inline-size', 128],
+] as const)(
+  'uses %s containment when copying styles (%s to %s)',
+  async (target, initial, updated, alpha) => {
+    const frame = document.createElement('iframe')
+    frame.srcdoc =
+      '<!doctype html><html style="height:40px;overflow:hidden"><body style="margin:0;width:40px;height:40px;background:rgb(20,40,60);opacity:.5"><div></div></body></html>'
+    const loaded = new Promise<void>((resolve) => {
+      frame.onload = () => resolve()
+    })
+    document.body.append(frame)
+    try {
+      await loaded
+      const doc = frame.contentDocument!
+      const container = target === 'html' ? doc.documentElement : doc.body
+      container.style.containerType = initial
+      const pending = toCanvas(doc.body, {
+        skipFonts: true,
+        pixelRatio: 1,
+        onEvent(event) {
+          if (event.type === 'stage' && event.stage === 'transform') {
+            // Changes after cloning must not alter the captured styles.
+            container.style.containerType = initial
+            doc.body.style.backgroundColor = 'red'
+          }
+        },
+      })
+      await Promise.resolve()
+      container.style.containerType = updated
+      doc.body.style.backgroundColor = 'blue'
+      const canvas = await pending
+      expect(doc.body.style.backgroundColor).toBe('red')
+      const pixel = canvas.getContext('2d')!.getImageData(12, 12, 1, 1)
+      expect(Array.from(pixel.data)).toEqual([0, 0, 255, alpha])
+    } finally {
+      frame.remove()
+    }
+  },
+)

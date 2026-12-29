@@ -13,10 +13,7 @@ import {
   prepareDocumentViewport,
   wrapDocumentViewport,
 } from './document-viewport.js'
-import {
-  paintBodyCanvasBackground,
-  prepareBodyCanvasBackground,
-} from './body-canvas-background.js'
+import { paintBodyCanvasBackground } from './body-canvas-background.js'
 import { embedWebFonts } from './embed-webfonts.js'
 import {
   embedImages,
@@ -181,10 +178,10 @@ export async function createCapture(
         options.onClone ||
         options.onCloneNode ||
         plugins.some(({ transformClone }) => transformClone)
-      const bodyBackground =
-        html && !hasCloneCallbacks
-          ? prepareBodyCanvasBackground(source, options, width, height)
-          : undefined
+      const captureBody =
+        html &&
+        !hasCloneCallbacks &&
+        readDOMProperty(source, 'localName') === 'body'
       const chromiumThumb =
         html &&
         !viewport &&
@@ -245,6 +242,7 @@ export async function createCapture(
       rootLayout = html
         ? prepareRootLayout(source, options, viewport, allowFractionalFixed)
         : undefined
+      if (captureBody && rootLayout) rootLayout.bodyCanvas = { width, height }
       let sampling: CaptureSnapshot['bitmapSampling']
       if (
         nativeRatio === 2 &&
@@ -270,6 +268,7 @@ export async function createCapture(
         undefined,
         rootLayout,
       ))!
+      const bodyBackground = rootLayout?.bodyCanvas?.background
       firefoxVideo?.rememberClone(root)
       // Retain the inert document across async resource work. WebKit can lose
       // a detached copy's document/base URL when only its nodes remain alive.

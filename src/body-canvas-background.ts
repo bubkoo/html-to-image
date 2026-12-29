@@ -3,7 +3,7 @@ import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
 import type { Options } from './types.js'
 import { hasLocalTransform } from './webkit-fractional-grid.js'
 
-interface CanvasBackground {
+export interface CanvasBackground {
   solid: boolean
   left: number
   top: number
@@ -26,7 +26,6 @@ export function prepareBodyCanvasBackground(
   height: number,
 ): CanvasBackground | undefined {
   if (
-    readDOMProperty(body, 'localName') !== 'body' ||
     options.width != null ||
     options.height != null ||
     options.includeStyleProperties ||
