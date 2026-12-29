@@ -1002,3 +1002,93 @@ test.each(['use', 'group'])(
     }
   },
 )
+
+test.each([
+  'fill',
+  'stroke',
+  'path',
+  'sheet',
+  'adopted',
+  'outer',
+  'inner',
+  'leaf',
+  'inline',
+  'style',
+  'authored stroke',
+  'named group',
+  'named leaf',
+  'siblings',
+  'nested',
+  'empty',
+])('preserves %s paint through an anonymous group in defs', async (mode) => {
+  const frame = attach(document.createElement('iframe'))
+  const doc = frame.contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:32px;height:16px;background:white'
+  const stroke = mode.endsWith('stroke')
+  const property = stroke ? 'stroke' : 'fill'
+  const shape = stroke
+    ? '<path d="M0 8H16" stroke-width="16" fill="none"/>'
+    : mode === 'path'
+      ? '<path d="M0 0h16v16H0z"/>'
+      : '<rect width="16" height="16"/>'
+  root.innerHTML =
+    '<svg width="32" height="16" style="display:block" ' +
+    property +
+    '="gray"><defs><g id="icon"><g>' +
+    shape +
+    '</g></g></defs>' +
+    '<use href="#icon" ' +
+    property +
+    '="lime"/><use x="16" href="#icon" ' +
+    property +
+    '="blue"/></svg>'
+  const group = root.querySelector('g')!
+  const inner = group.querySelector('g')!
+  const leaf = group.querySelector('rect,path')!
+  if (mode === 'outer') group.setAttribute('fill', 'gray')
+  if (mode === 'inner') inner.setAttribute('fill', 'gray')
+  if (mode === 'leaf') leaf.setAttribute('fill', 'gray')
+  if (mode === 'inline') inner.setAttribute('style', 'fill:gray')
+  if (mode === 'style') leaf.setAttribute('style', 'fill:gray')
+  if (mode === 'authored stroke') inner.setAttribute('stroke', 'gray')
+  if (mode === 'named group' || mode === 'named leaf') {
+    const target = mode === 'named group' ? inner : leaf
+    target.setAttribute('id', 'named')
+    target.setAttribute('fill', 'gray')
+  }
+  if (mode === 'siblings' || mode === 'nested') {
+    leaf.setAttribute('fill', 'gray')
+    if (mode === 'siblings') inner.appendChild(leaf.cloneNode())
+    else inner.innerHTML = '<g>' + inner.innerHTML + '</g>'
+  }
+  if (mode === 'empty') leaf.remove()
+  if (mode === 'sheet') {
+    doc.head.appendChild(doc.createElement('style')).textContent =
+      '#icon g { fill: gray }'
+  }
+  if (mode === 'adopted') {
+    const sheet = new doc.defaultView!.CSSStyleSheet()
+    sheet.replaceSync('#icon g { fill: gray }')
+    doc.adoptedStyleSheets = [sheet]
+  }
+  const renderer = createRenderer({ skipFonts: true, pixelRatio: 1 })
+  const snapshot = await renderer.capture(root)
+  try {
+    frame.remove()
+    const { data, width, height } = await snapshot.toImageData()
+    expect([width, height]).toEqual([32, 16])
+    const dynamic = ['fill', 'stroke', 'path'].includes(mode)
+    const fixed = mode === 'empty' ? [255, 255, 255, 255] : [128, 128, 128, 255]
+    const bands = dynamic ? [[0, 255, 0, 255], [0, 0, 255, 255]] : [fixed, fixed]
+    expect(
+      data.every(
+        (value, i) =>
+          value === bands[Math.floor(((i / 4) % width) / 16)][i % 4],
+      ),
+    ).toBe(true)
+  } finally {
+    snapshot.dispose()
+    renderer.dispose()
+  }
+})
