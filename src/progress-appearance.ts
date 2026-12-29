@@ -159,6 +159,7 @@ export function restoreNativeProgressAppearance(
   let selectors: string[] | null | undefined
   if (root !== document) selectors = []
   else if (!slot) selectors = cache.get(document)
+  const cached = root === document && !slot && selectors !== undefined
   if (selectors === undefined) {
     try {
       selectors = authorPaintSelectors(document)
@@ -183,6 +184,23 @@ export function restoreNativeProgressAppearance(
     )
   )
     return
+
+  // A stylesheet can load after the first bar populated the selector list.
+  // Native progress paint is transparent. Keep a solid RGB background
+  // without introducing new image requests or freezing forced colors.
+  if (
+    cached &&
+    readDOMProperty(style, 'backgroundColor').startsWith('rgb(') &&
+    readDOMProperty(style, 'backgroundImage') === 'none' &&
+    readDOMProperty(style, 'borderImageSource') === 'none'
+  ) {
+    try {
+      const forced = readDOMMethod(view, 'matchMedia')('(forced-colors: active)')
+      if (readDOMProperty(forced, 'matches') === false) return
+    } catch {
+      // Keep the previous behavior when the media query is unavailable.
+    }
+  }
 
   // Blink disables native progress paint if its background or border is
   // authored, even when the declaration repeats a browser default.
