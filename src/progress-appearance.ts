@@ -6,12 +6,23 @@ import {
   readRuleStyle,
 } from './dom.js'
 import { readDocumentProperty } from './document.js'
-import { elementProperty, elementStyle, nodeRoot } from './style-parent.js'
+import {
+  elementProperty,
+  elementStyle,
+  nodeProperty,
+  nodeRoot,
+} from './style-parent.js'
 
 const paint = /^(?:background|border)(?:-|$)/
 
-function declaresControlPaint(style: CSSStyleDeclaration) {
-  return copyDOMCollection(style).some(
+function declaresControlPaint(style: CSSStyleDeclaration, assigned = false) {
+  const properties = assigned
+    ? Array.from(
+        { length: Reflect.get(CSSStyleDeclaration.prototype, 'length', style) },
+        (_, i) => CSSStyleDeclaration.prototype.item.call(style, i),
+      )
+    : copyDOMCollection(style)
+  return properties.some(
     (property) => property === 'all' || paint.test(property),
   )
 }
@@ -65,6 +76,18 @@ function authorPaintSelectors(document: Document): string[] | null {
   return selectors
 }
 
+// Slot parents can have their own accessors. Inspect only platform state
+// when deciding whether a direct child participates in bare distribution.
+function bareSlot(slot: HTMLSlotElement) {
+  const shadow = nodeProperty(slot, 'parentNode')
+  return (
+    shadow instanceof ShadowRoot &&
+    Reflect.get(ShadowRoot.prototype, 'mode', shadow) === 'open' &&
+    !Reflect.get(ShadowRoot.prototype, 'styleSheets', shadow).length &&
+    !Reflect.get(ShadowRoot.prototype, 'adoptedStyleSheets', shadow)?.length
+  )
+}
+
 export function restoreNativeProgressAppearance(
   source: HTMLProgressElement,
   style: CSSStyleDeclaration,
@@ -78,30 +101,64 @@ export function restoreNativeProgressAppearance(
     !readDOMProperty(navigator, 'platform').startsWith('Mac') ||
     !/\b(?:Chrome|HeadlessChrome|Chromium)\//.test(
       readDOMProperty(navigator, 'userAgent'),
-    ) ||
-    elementProperty(source, 'assignedSlot') ||
-    readDOMProperty(source, 'position') < 0 ||
-    readDOMMethod(style, 'getPropertyValue')('appearance') !== 'auto' ||
-    declaresControlPaint(elementStyle(source)) ||
-    readDOMMethod(source, 'getAnimations')().length
+    )
   )
     return
 
-  // Document selectors cannot reach an unexposed shadow child. A part or
-  // shadow stylesheet can still opt the control out of native paint.
-  const root = nodeRoot(source)
+  const slot = elementProperty(source, 'assignedSlot')
+  // Assigned bars previously returned before these lookups. Avoid invoking
+  // custom accessors while retaining them for ordinary and fallback bars.
+  const position = slot
+    ? Reflect.get(HTMLProgressElement.prototype, 'position', source)
+    : readDOMProperty(source, 'position')
   if (
-    root !== document &&
-    (!(root instanceof ShadowRoot) ||
-      readDOMProperty(root, 'mode') !== 'open' ||
-      readDOMProperty(source, 'parentNode') !== root ||
-      readDOMMethod(source, 'hasAttribute')('part') ||
-      readDOMProperty(root, 'styleSheets').length ||
-      readDOMProperty(root, 'adoptedStyleSheets')?.length)
+    position < 0 ||
+    readDOMMethod(style, 'getPropertyValue')('appearance') !== 'auto' ||
+    declaresControlPaint(elementStyle(source), !!slot) ||
+    (slot
+      ? Element.prototype.getAnimations.call(source)
+      : readDOMMethod(source, 'getAnimations')()
+    ).length
   )
     return
 
-  let selectors = root === document ? cache.get(document) : []
+  // Slotted light DOM can still match document selectors. A fallback
+  // control is only exposed to its shadow's styles or via a part.
+  const root = nodeRoot(source)
+  let fallback = false
+  if (slot) {
+    if (root !== document || !bareSlot(slot)) return
+  } else if (root !== document) {
+    if (
+      !(root instanceof ShadowRoot) ||
+      readDOMProperty(root, 'mode') !== 'open'
+    )
+      return
+    const parent = readDOMProperty(source, 'parentNode')
+    if (parent === root) {
+      if (
+        readDOMMethod(source, 'hasAttribute')('part') ||
+        readDOMProperty(root, 'styleSheets').length ||
+        readDOMProperty(root, 'adoptedStyleSheets')?.length
+      )
+        return
+    } else {
+      // cloneChildren already resolved the slot's assigned nodes.
+      if (
+        !(parent instanceof HTMLSlotElement) ||
+        !bareSlot(parent) ||
+        Element.prototype.hasAttribute.call(source, 'part')
+      )
+        return
+      fallback = true
+    }
+  }
+
+  // A hook can change document paint between siblings. Assigned bars
+  // previously skipped the cache entirely, so do not read or seed it here.
+  let selectors: string[] | null | undefined
+  if (root !== document) selectors = []
+  else if (!slot) selectors = cache.get(document)
   if (selectors === undefined) {
     try {
       selectors = authorPaintSelectors(document)
@@ -109,13 +166,20 @@ export function restoreNativeProgressAppearance(
       // A stylesheet we cannot read may style the control.
       selectors = null
     }
-    cache.set(document, selectors)
+    if (!slot) cache.set(document, selectors)
   }
-  const matches = readDOMMethod(source, 'matches')
+  const matches =
+    slot || fallback
+      ? Element.prototype.matches.bind(source)
+      : readDOMMethod(source, 'matches')
   if (
     !selectors ||
     selectors.some(
-      (selector) => /:visited|:scope/.test(selector) || matches(selector),
+      (selector) =>
+        /:visited|:scope/.test(selector) ||
+        // matches() cannot resolve a stylesheet's namespace prefixes.
+        (slot && selector.includes('|')) ||
+        matches(selector),
     )
   )
     return
