@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'vitest'
 import { createRenderer, toImageData, toSvg } from '../../src'
+import { embedSVGReferences } from '../../src/svg-references'
+import { CaptureTask } from '../../src/task'
 
 const attached: Element[] = []
 const namespace = 'http://www.w3.org/2000/svg'
@@ -328,6 +330,67 @@ test.each(['empty', 'nested', 'animated'])(
     }
   },
 )
+
+test('standalone reference embedding shares one local copy without a capture task', async () => {
+  const definitions = attach(document.createElementNS(namespace, 'svg'))
+  definitions.innerHTML = '<rect id="shared-leaf" width="8" height="8"/>'
+  const source = attach(document.createElementNS(namespace, 'svg'))
+  source.innerHTML =
+    '<use href="#shared-leaf"/><use href="#shared-leaf" x="8"/>'
+  const copy = source.cloneNode(true) as SVGSVGElement
+  let copies = 0
+  await embedSVGReferences(source, copy, {}, async (node) => {
+    copies += 1
+    return node.cloneNode(true) as Element
+  })
+  expect(copies).toBe(1)
+  expect(copy.querySelectorAll('defs > #shared-leaf')).toHaveLength(1)
+  const links = Array.from(copy.querySelectorAll('use'), (use) =>
+    use.getAttribute('href'),
+  )
+  expect(links).toEqual(['#shared-leaf', '#shared-leaf'])
+  expect(source.querySelector('defs')).toBeNull()
+})
+
+test('group paint leaves an unmapped copy child alone', async () => {
+  const source = attach(document.createElementNS(namespace, 'svg'))
+  source.innerHTML =
+    '<g id="mapped-group"><rect width="8" height="8"/></g>' +
+    '<use href="#mapped-group" fill="lime"/>'
+  const copy = source.cloneNode(true) as SVGSVGElement
+  const group = copy.querySelector('g')!
+  const child = copy.querySelector('rect')!
+  copy.style.fill = 'gray'
+  group.style.fill = 'gray'
+  child.style.fill = 'gray'
+  const task = new CaptureTask({})
+  try {
+    task.registerClone(copy, source)
+    task.registerClone(group, source.querySelector('g')!)
+    await embedSVGReferences(source, copy, task.options, async () => null)
+    expect(group.style.fill).toBe('')
+    expect(child.style.fill).toBe(copy.style.fill)
+  } finally {
+    task.dispose()
+  }
+})
+
+test('a direct use keeps frozen paint when SVG animation is present', async () => {
+  const svg = attach(document.createElementNS(namespace, 'svg'))
+  svg.setAttribute('width', '40')
+  svg.setAttribute('height', '20')
+  svg.style.fill = 'gray'
+  svg.innerHTML =
+    '<rect id="animated-paint" width="20" height="20"/>' +
+    '<use href="#animated-paint" x="20" fill="lime"/>' +
+    '<animate attributeName="fill" begin="indefinite" to="red" dur="1s"/>'
+  const url = await toSvg(svg, { skipFonts: true })
+  const copy = new DOMParser().parseFromString(
+    decodeURIComponent(url.split(',')[1]),
+    'image/svg+xml',
+  )
+  expect(copy.querySelector('rect')!.style.fill).toBe('rgb(128, 128, 128)')
+})
 
 test('an external SVG symbol is fetched through the resource resolver and made local', async () => {
   const reference = 'https://assets.example.test/icons.svg#icon'
