@@ -1092,3 +1092,152 @@ test.each([
     renderer.dispose()
   }
 })
+
+test.each([
+  'flat',
+  'nested',
+  'siblings',
+  'paths',
+  'multiple',
+  'inline use',
+  'opaque',
+  'explicit group',
+  'explicit inner',
+  'explicit shape',
+  'inline shape',
+  'sheet',
+])('preserves %s SVG group fill opacity per instance', async (mode) => {
+  const frame = attach(document.createElement('iframe'))
+  const doc = frame.contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:32px;height:16px;background:yellow'
+  const override = 'fill-opacity="1"'
+  const group = mode === 'explicit group' ? override : ''
+  const inner = mode === 'explicit inner' ? override : ''
+  let leaf = mode === 'explicit shape' ? override : ''
+  if (mode === 'inline shape') leaf = 'style="fill-opacity:1"'
+  if (mode === 'sheet') {
+    const sheet = doc.head.appendChild(doc.createElement('style'))
+    sheet.textContent = 'rect { fill-opacity: 1 }'
+  }
+  let geometry = '<rect width="16" height="16" ' + leaf + '/>'
+  if (mode === 'siblings')
+    geometry =
+      '<rect width="8" height="16"/><rect x="8" width="8" height="16"/>'
+  if (mode === 'paths')
+    geometry = '<path d="M0 0H8V16H0Z"/><path d="M8 0H16V16H8Z"/>'
+  if (mode === 'nested' || mode === 'explicit inner' || mode === 'paths')
+    geometry = '<g ' + inner + '>' + geometry + '</g>'
+  const opacity =
+    mode === 'inline use' ? 'style="fill-opacity:0"' : 'fill-opacity="0"'
+  const first =
+    '<use href="#icon" fill="red" ' +
+    (mode === 'opaque' ? override : opacity) +
+    '/>'
+  const second =
+    mode === 'multiple'
+      ? '<use href="#icon" x="16" fill="blue" fill-opacity="0"/>'
+      : ''
+  root.innerHTML =
+    '<svg width="32" height="16" style="display:block" fill="blue">' +
+    '<defs><g id="icon" ' +
+    group +
+    '>' +
+    geometry +
+    '</g></defs>' +
+    first +
+    second +
+    '</svg>'
+  const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+  const capture = await renderer.capture(root)
+  try {
+    root.remove()
+    const { width, height, data } = await capture.toImageData()
+    expect([width, height]).toEqual([32, 16])
+    const visible =
+      mode.startsWith('explicit') ||
+      ['opaque', 'inline shape', 'sheet'].includes(mode)
+    const left = visible ? [255, 0, 0, 255] : [255, 255, 0, 255]
+    const right = [255, 255, 0, 255]
+    expect(
+      data.every((v, i) => v === ((i / 4) % width < 16 ? left : right)[i % 4]),
+    ).toBe(true)
+  } finally {
+    capture.dispose()
+    renderer.dispose()
+  }
+})
+
+test.each([
+  'fraction first',
+  'fraction last',
+  'decorated use',
+  'stroke',
+  'nested use',
+  'id',
+  'empty',
+  'text',
+  'shared filter',
+  'named inner',
+])('keeps captured fill opacity for a group with %s', async (mode) => {
+  const doc = attach(document.createElement('iframe')).contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px'
+  const partial = '<use href="#icon" x="16" fill-opacity=".5"/>'
+  const stroke = mode === 'stroke' ? 'stroke="blue"' : ''
+  let shape = '<rect width="16" height="16" ' + stroke + '/>'
+  if (mode === 'named inner')
+    shape =
+      '<g id="mid" fill="currentColor"><rect width="16" height="16" fill="currentColor"/></g>'
+  if (mode === 'empty') shape = '<g/>'
+  if (mode === 'text') shape = '<g><text>visible</text></g>'
+  if (mode === 'id') shape = '<rect id="leaf" width="16" height="16"/>'
+  let use = '<use href="#icon" fill-opacity="0"/>'
+  if (mode === 'shared filter')
+    use += '<filter id="filter"><feImage href="#icon"/></filter>'
+  if (mode === 'fraction first') use = partial + use
+  if (mode === 'fraction last') use += partial
+  if (mode === 'decorated use')
+    use += '<use href="#icon" x="16" stroke="blue"/>'
+  if (mode === 'nested use') use = '<g>' + use + '</g>'
+  root.innerHTML =
+    '<svg width="16" height="16"><defs><g id="icon">' +
+    shape +
+    '</g></defs>' +
+    use +
+    '</svg>'
+  const svg = decodeURIComponent(await toSvg(root, { skipFonts: true }))
+  const parsed = new DOMParser().parseFromString(
+    svg.slice(svg.indexOf('<')),
+    'image/svg+xml',
+  )
+  expect(parsed.querySelector<SVGGElement>('#icon')?.style.fillOpacity).toBe(
+    '1',
+  )
+})
+
+test.each(['shared', 'separate'])(
+  'retains overlapping uses of %s definitions',
+  async (mode) => {
+    const doc = attach(document.createElement('iframe')).contentDocument!
+    const root = doc.body.appendChild(doc.createElement('div'))
+    root.style.cssText = 'width:16px;height:16px;background:gray'
+    const shape = '<rect width="16" height="16"/>'
+    const separate = mode === 'separate'
+    root.innerHTML =
+      '<svg width="16" height="16" style="display:block">' +
+      '<defs><g id="top">' +
+      shape +
+      '</g></defs>' +
+      (separate ? '<defs><g id="bottom">' + shape + '</g></defs>' : '') +
+      '<use href="#' +
+      (separate ? 'bottom' : 'top') +
+      '" fill="red" visibility="hidden"/>' +
+      '<use href="#top" fill="gray" fill-opacity="0"/></svg>'
+    const image = await toImageData(root, { skipFonts: true, pixelRatio: 1 })
+    expect([image.width, image.height]).toEqual([16, 16])
+    expect(image.data.every((v, i) => v === (i % 4 === 3 ? 255 : 128))).toBe(
+      true,
+    )
+  },
+)
