@@ -15,7 +15,9 @@ export async function checkCellImage({ createRenderer }, mode) {
   const url = URL.createObjectURL(
     await new Promise((resolve) => canvas.toBlob(resolve)),
   )
-  const selected = mode === 'data' ? canvas.toDataURL() : url
+  const widthMode = mode.startsWith('width')
+  const inline = mode === 'data' || (widthMode && mode !== 'width-blob')
+  const selected = inline ? canvas.toDataURL() : url
   const requests = []
   const warnings = []
   const renderer = createRenderer({
@@ -29,6 +31,7 @@ export async function checkCellImage({ createRenderer }, mode) {
     },
     onClone({ root }) {
       const copy = root.querySelector('img')
+      if (mode === 'width-edited') copy.sizes = '8px'
       if (mode === 'limited') copy.style.maxWidth = '100%'
       if (mode === 'edited') copy.srcset = fallback + ' 1x'
       if (mode === 'moved-in') root.querySelector('td').append(copy)
@@ -68,7 +71,7 @@ export async function checkCellImage({ createRenderer }, mode) {
       wrapper.append(image)
     } else cell.append(image)
     document.body.append(table)
-    if (mode !== 'only') {
+    if (mode !== 'only' && mode !== 'width-only') {
       await new Promise((resolve, reject) => {
         image.onload = resolve
         image.onerror = reject
@@ -82,11 +85,35 @@ export async function checkCellImage({ createRenderer }, mode) {
         if (image.currentSrc === selected) resolve()
       }
       image.onerror = reject
-      image.srcset = selected + ' 1x'
+      if (widthMode) {
+        image.sizes =
+          mode === 'width-density'
+            ? '8px'
+            : mode === 'width-mislabeled'
+              ? '32px'
+              : '16px'
+        image.srcset =
+          selected +
+          (mode === 'width-list'
+            ? ' 16w, ' + selected + ' 16w'
+            : mode === 'width-higher' || mode === 'width-mislabeled'
+              ? ' 32w'
+              : ' 16w')
+      } else image.srcset = selected + ' 1x'
     })
     await image.decode()
     if (!image.complete || image.currentSrc !== selected)
       throw new Error('No native selection')
+    if (mode === 'width') {
+      // A custom element can count accesses or throw on a redundant read.
+      let reads = 0
+      Object.defineProperty(image, 'src', {
+        get() {
+          if (++reads > 2) throw new Error('Unexpected fallback read')
+          return fallback
+        },
+      })
+    }
     const original = table.outerHTML
     if (mode.startsWith('revoked')) URL.revokeObjectURL(url)
     capture = await renderer.capture(table)
@@ -105,12 +132,20 @@ export async function checkCellImage({ createRenderer }, mode) {
       'sibling',
       'edited',
       'limited',
+      'width-blob',
+      'width-edited',
+      'width-higher',
+      'width-mislabeled',
+      'width-density',
+      'width-list',
     ].includes(mode)
     const rgba = failed || unchanged ? [0, 0, 255, 255] : [0, 255, 0, 255]
+    if (mode === 'width-only' && !svg.includes(selected + ' 16w'))
+      throw new Error('Changed an image without a fallback')
     if (data.some((value, i) => value !== rgba[i % 4]))
       throw new Error('Wrong cell image')
     if (
-      mode === 'data' || unchanged
+      inline || unchanged
         ? requests.length
         : requests.length !== 1 ||
           requests[0][0] !== 'image' ||
