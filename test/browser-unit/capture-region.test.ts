@@ -282,3 +282,56 @@ test.each(['none', 'inset(0)', 'inset(0%)', 'inset(8px)'])(
     }
   },
 )
+
+test.each([
+  ['root', 'both', true],
+  ['root', 'horizontal', true],
+  ['root', 'vertical', true],
+  ['root', 'none', false],
+  ['row', 'both', false],
+] as const)(
+  'region pixels match the full capture for %s resize: %s',
+  async (target, resize, requiresFull) => {
+    const { checkResizeRegion } = await import(/* @vite-ignore */ fixtures)
+    expect(await checkResizeRegion(api, resize, target)).toEqual({
+      requiresFull,
+      differences: 0,
+    })
+  },
+)
+
+test('tall resizable stacks report the full-raster limit before drawing', async () => {
+  const root = document.body.appendChild(document.createElement('div'))
+  root.style.cssText = 'width:32px;height:18000px;overflow:hidden;resize:both'
+  const row = root.appendChild(document.createElement('div'))
+  row.style.cssText = 'width:32px;height:18000px;background:red'
+  const render = vi.fn()
+  const renderer = api.createRenderer({
+    skipFonts: true,
+    pixelRatio: 1,
+    onEvent(event) {
+      if (event.type === 'stage' && event.stage === 'render') render()
+    },
+  })
+  const region = { x: 0, y: 17900, width: 32, height: 100 }
+  try {
+    const resizable = await renderer.capture(root)
+    root.style.resize = 'none'
+    const plain = await renderer.capture(root)
+    root.remove()
+    expect(resizable.regionRequiresFullRaster).toBe(true)
+    await expect(resizable.toCanvas({ region })).rejects.toThrow(
+      'This region requires a full-size raster beyond the canvas dimension limit',
+    )
+    expect(render).not.toHaveBeenCalled()
+    expect(plain.regionRequiresFullRaster).toBe(false)
+    const tile = await plain.toCanvas({ region })
+    expect(render).toHaveBeenCalled()
+    expect([tile.width, tile.height]).toEqual([32, 100])
+    const pixel = tile.getContext('2d')!.getImageData(31, 99, 1, 1)
+    expect(Array.from(pixel.data)).toEqual([255, 0, 0, 255])
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+})

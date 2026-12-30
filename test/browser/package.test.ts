@@ -6016,14 +6016,17 @@ test.describe('Frozen canvas regions', () => {
           checkDecimalRegions,
           checkMixedRegion,
           checkOriginalRegions,
+          checkResizeRegion,
         } = await import(/* @vite-ignore */ fixtureURL)
         return {
+          resize: await checkResizeRegion(api, 'both'),
           shaped: await checkBorderShapeRegion(api, 'row'),
           decimal: await checkDecimalRegions(api, 1.25),
           mixed: await checkMixedRegion(api),
           original: await checkOriginalRegions(api),
         }
       }, format)
+      expect(result.resize).toEqual({ requiresFull: true, differences: 0 })
       expect(result.shaped).toBe(true)
       expect(result.decimal).toEqual({
         matches: [true, true, true, true, true, true, true],
