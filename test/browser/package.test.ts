@@ -4415,6 +4415,81 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 
+  test(`built ${format} preserves CSS d:none for sibling SVG paths`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    await page.addStyleTag({
+      content: '.segments path:nth-child(even) { d: none }',
+    })
+    const chart = page.locator('#capture')
+    await chart.evaluate((root) => {
+      root.style.cssText = 'width:80px;height:20px;background:white'
+      const paths = [2, 22, 42, 62].map((x) => `<path d="M${x} 2h16v16h-16z"/>`)
+      root.innerHTML =
+        '<svg class="segments" width="80" height="20">' +
+        paths.join('') +
+        '</svg>'
+    })
+    const native = await chart.screenshot()
+    const result = await page.evaluate(
+      async ({ build, reference }) => {
+        const esmURL = '/es/index.js'
+        const api: typeof import('../../src') =
+          build === 'ESM'
+            ? await import(/* @vite-ignore */ esmURL)
+            : (
+                window as typeof window & {
+                  htmlToImage: typeof import('../../src')
+                }
+              ).htmlToImage
+        const root = document.querySelector<HTMLElement>('#capture')!
+        const options = { skipFonts: true, pixelRatio: devicePixelRatio }
+        const png = await api.toPng(root, options)
+        const renderer = api.createRenderer(options)
+        try {
+          const frozen = await renderer.capture(root)
+          root.remove()
+          try {
+            const pixels = async (src: string) => {
+              const image = new Image()
+              image.src = src
+              await image.decode()
+              const canvas = document.createElement('canvas')
+              canvas.width = 80 * devicePixelRatio
+              canvas.height = 20 * devicePixelRatio
+              if (
+                image.width !== canvas.width ||
+                image.height !== canvas.height
+              )
+                throw new Error('Unexpected chart dimensions')
+              const ctx = canvas.getContext('2d')!
+              ctx.drawImage(image, 0, 0)
+              return ctx.getImageData(0, 0, canvas.width, canvas.height).data
+            }
+            const expected = await pixels(reference)
+            const first = await pixels(png)
+            const replay = await pixels(await frozen.toPng())
+            return expected.findIndex(
+              (v, i) => v !== first[i] || v !== replay[i],
+            )
+          } finally {
+            frozen.dispose()
+          }
+        } finally {
+          renderer.dispose()
+        }
+      },
+      {
+        build: format,
+        reference: 'data:image/png;base64,' + native.toString('base64'),
+      },
+    )
+    expect(result).toBe(-1)
+  })
+
   ;['#tile', 'umd.html#tile'].forEach((href) => {
     test(`built ${format} preserves local feImage pixels without fetching the document (${href})`, async ({
       page,

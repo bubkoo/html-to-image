@@ -12,6 +12,7 @@ import {
   readOptionalDocumentProperty,
 } from './document.js'
 import type { Options } from './types.js'
+import { rememberEmptyPath } from './style-serialization.js'
 import { applyStyle } from './apply-style.js'
 import { clonePseudoElements } from './clone-pseudos.js'
 import {
@@ -831,6 +832,26 @@ async function decorate<T extends HTMLElement>(
     const sourceStyle =
       styledPath?.style ??
       cloneCSSStyle(nativeNode, clonedNode, options, selected, isRoot)
+    // A sibling template deliberately omits d. Check each path after a
+    // possible cache hit so it cannot inherit another path's geometry.
+    if (
+      sourceStyle &&
+      selected == null &&
+      !options.onImageErrorHandler &&
+      readDOMProperty(clonedNode, 'localName') === 'path' &&
+      readDOMProperty(clonedNode, 'namespaceURI') === svgNamespace &&
+      readDOMMethod(clonedNode, 'getAttribute')('d')
+    ) {
+      // Reading computed d serializes every point of a long path. A
+      // nonempty box already rules out d:none, even for a cached sibling.
+      const box = Element.prototype.getBoundingClientRect.call(nativeNode)
+      if (
+        !box.width &&
+        !box.height &&
+        readDOMMethod(sourceStyle, 'getPropertyValue')('d') === 'none'
+      )
+        rememberEmptyPath(clonedNode)
+    }
     // Keep background propagation in sync with the copied body style.
     // Stylesheets can change while cloning the body's children.
     const canvas = isRoot ? rootLayout?.bodyCanvas : undefined
