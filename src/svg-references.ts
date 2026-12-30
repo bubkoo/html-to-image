@@ -1953,6 +1953,42 @@ async function runSVGReferences(state: SVGReferenceState) {
       state.release(paint)
     }
   }
+  // A same-document feImage URL can paint a local SVG element. Loading
+  // the page as an image instead makes the decoder receive HTML.
+  function filterImageHref(
+    href: string,
+    node: Element,
+    original: Element,
+    scope: Scope,
+  ) {
+    if (
+      href.startsWith('#') ||
+      !href.includes('#') ||
+      scope.external ||
+      !/^https?:/.test(scope.url) ||
+      /\s$/.test(href) ||
+      !canIsolateLocalIDs()
+    )
+      return href
+    const base = baseFor(original, scope)
+    if (base !== readDOMProperty(node, 'baseURI')) return href
+    let target: URL
+    try {
+      target = new URL(href, base)
+    } catch {
+      return href
+    }
+    const fragment = target.hash
+    target.hash = ''
+    // Keep ambiguous decoders, missing targets and other URLs (including
+    // different queries) on the normal resolver and error handling path.
+    if (!fragment || fragment.includes('%') || target.href !== scope.url)
+      return href
+    const tile = find(scope, fragment.slice(1))
+    return tile && readDOMProperty(tile, 'namespaceURI') === svgNamespace
+      ? fragment
+      : href
+  }
   async function visit(node: Element, fallback: Scope): Promise<void> {
     state.check()
     if (state.visited.has(node)) return
@@ -1963,8 +1999,10 @@ async function runSVGReferences(state: SVGReferenceState) {
     const original = origin?.source || state.source
     const scope = origin?.scope || fallback
     if (readDOMProperty(node, 'namespaceURI') === svgNamespace) {
-      const href = getSVGReference(node)
+      let href = getSVGReference(node)
       const name = readDOMProperty(node, 'localName')
+      if (href && name === 'feImage' && origin)
+        href = filterImageHref(href, node, original, scope)
       if (
         href &&
         (definitionLinks.has(name) ||

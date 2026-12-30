@@ -660,9 +660,14 @@ test('an SVG image without a reference has no pixels and needs no resource', asy
   expect(requests).toEqual([])
 })
 
-test.each(['href', 'xlink:href'])(
-  'feImage %s resolves a local definition without fetching the page',
-  async (attribute) => {
+test.each([
+  ['href', 'fragment'],
+  ['xlink:href', 'fragment'],
+  ['href', 'absolute'],
+  ['xlink:href', 'relative'],
+])(
+  'feImage %s resolves a local definition without fetching the page (%s)',
+  async (attribute, form) => {
     const { root, use } = scene('')
     const svg = use.parentElement!
     svg.innerHTML =
@@ -670,6 +675,15 @@ test.each(['href', 'xlink:href'])(
       '<filter id="local-filter" x="0" y="0" width="100%" height="100%">' +
       `<feImage ${attribute}="#local-tile" width="20" height="20"/></filter></defs>` +
       '<rect width="20" height="20" filter="url(#local-filter)"/>'
+    const image = svg.querySelector('feImage')!
+    if (form === 'absolute')
+      image.setAttribute('href', new URL('#local-tile', document.URL).href)
+    if (form === 'relative')
+      image.setAttributeNS(
+        'http://www.w3.org/1999/xlink',
+        'xlink:href',
+        location.pathname + location.search + '#local-tile',
+      )
     if (attribute === 'xlink:href') {
       // Exercise a dependency outside the captured subtree as well.
       const extra = attach(document.createElementNS(namespace, 'svg'))
@@ -815,6 +829,67 @@ test('moving the source base after cloning does not redirect a frozen feImage', 
     },
   })
   expect(requests).toEqual([expected])
+})
+
+test('feImage keeps nonlocal and ambiguous fragments on the image path', async () => {
+  const { root, use } = scene('')
+  const svg = use.parentElement!
+  svg.innerHTML =
+    '<defs><rect id="local-tile"/><filter><feImage/></filter></defs>'
+  root.id = 'html-target'
+  const image = svg.querySelector('feImage')!
+  const page = new URL(document.URL)
+  page.hash = ''
+  const requests: string[] = []
+  const options = filterOptions(requests)
+  const links = [
+    new URL('?other#local-tile', page).href,
+    page.href + '#missing',
+    page.href + '#html-target',
+    page.href + '#',
+    page.href + '#local-%74ile',
+    page.href + '#local-tile ',
+    'http://[invalid#local-tile',
+  ]
+  for (let i = 0; i < links.length; i += 1) {
+    image.setAttribute('href', links[i])
+    // eslint-disable-next-line no-await-in-loop
+    await toSvg(root, options)
+  }
+  expect(requests).toEqual(links.map((link) => link.trim()))
+})
+
+test('a relative feImage in a different document keeps its source URL', async () => {
+  const frame = attach(document.createElement('iframe'))
+  const loaded = new Promise<void>((resolve) => {
+    frame.onload = () => resolve()
+  })
+  frame.src = '/test/browser/umd.html?frame'
+  await loaded
+  const body = frame.contentDocument!.body
+  body.innerHTML =
+    '<svg><defs><rect id="tile"/><filter><feImage href="image.svg#tile"/></filter></defs></svg>'
+  const requests: string[] = []
+  await toSvg(frame, filterOptions(requests))
+  expect(requests).toEqual([new URL('image.svg#tile', body.baseURI).href])
+})
+
+test('feImage does not reimport a same-page target removed by a clone hook', async () => {
+  const { root, use } = scene('')
+  const svg = use.parentElement!
+  svg.innerHTML =
+    '<defs><rect id="local-tile"/><filter><feImage/></filter></defs>'
+  const href = new URL('#local-tile', document.URL).href
+  svg.querySelector('feImage')!.setAttribute('href', href)
+  const requests: string[] = []
+  const source = await toSvg(root, {
+    ...filterOptions(requests),
+    onClone({ root: copy }) {
+      copy.querySelector('#local-tile')!.remove()
+    },
+  })
+  expect(requests).toEqual([href])
+  expect(decodeURIComponent(source)).not.toContain('id="local-tile"')
 })
 
 test('external feImage still uses the image resolver', async () => {
