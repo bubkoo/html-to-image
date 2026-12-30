@@ -110,6 +110,18 @@ export function queryElements(
   return Reflect.apply(Element.prototype.querySelectorAll, root, [selector])
 }
 
+// A control named nodeType can hide the element type on a form. Keep the
+// ordinary read so exclusion never uncovers an otherwise hidden accessor.
+export function canMatchSelector(node: Node) {
+  const type: unknown = readDOMProperty(node, 'nodeType')
+  return (
+    type === Node.ELEMENT_NODE ||
+    (typeof type === 'object' &&
+      type !== null &&
+      namedFormProperty(node as HTMLFormElement, 'nodeType'))
+  )
+}
+
 // Keep selector overrides, including errors. A form's named images may
 // hide the method without appearing in its controls collection.
 export function queryCaptureRoot<

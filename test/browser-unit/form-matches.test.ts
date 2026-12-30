@@ -86,3 +86,55 @@ test.each(['root', 'nested'])(
     }
   },
 )
+
+test.each(['field', 'duplicate', 'image', 'keep', 'root'])(
+  'respects exclude on forms with a field named nodeType (%s)',
+  async (mode) => {
+    const path = '/test/browser/fixtures/form-matches.mjs'
+    const { checkFormExclusion } = await import(/* @vite-ignore */ path)
+    const included = mode === 'keep' || mode === 'root'
+    expect(await checkFormExclusion(api, mode)).toEqual({
+      included,
+      requests: included ? 1 : 0,
+      visits: mode === 'keep' ? 1 : 0,
+    })
+  },
+)
+
+test('exclusion does not expose a hidden nodeType getter', async () => {
+  const root = document.createElement('div')
+  const form = document.createElement('form')
+  const proto = Object.create(Object.getPrototypeOf(form))
+  Object.defineProperty(proto, 'nodeType', {
+    get() {
+      return Node.COMMENT_NODE
+    },
+  })
+  Object.setPrototypeOf(form, proto)
+  form.innerHTML = '<input type="hidden" name="nodeType">'
+  root.append(form)
+  document.body.append(root)
+  try {
+    const svg = await api.toSvg(root, { exclude: ['.unused'], skipFonts: true })
+    expect(decodeURIComponent(svg)).toContain('<form')
+  } finally {
+    root.remove()
+  }
+})
+
+test.each([null, {}])(
+  'preserves explicit non-element nodeType values (%s)',
+  async (value) => {
+    const root = document.createElement('div')
+    const form = document.createElement('form')
+    Object.defineProperty(form, 'nodeType', { value })
+    root.append(form)
+    document.body.append(root)
+    try {
+      const svg = await api.toSvg(root, { exclude: ['form'], skipFonts: true })
+      expect(decodeURIComponent(svg)).toContain('<form')
+    } finally {
+      root.remove()
+    }
+  },
+)
