@@ -173,6 +173,9 @@ export function solidBandRegions(
   )
     return
 
+  // The browser can paint a resize handle over the last solid row.
+  if (!['', 'none'].includes(value('resize'))) return
+
   const first = plainBox(readDOMProperty(children, 0))
   if (!first) return
   const position = first('position')

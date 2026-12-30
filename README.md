@@ -515,9 +515,12 @@ Region coordinates are in CSS pixels. Output pixels are rounded outward to the
 requested bounds and use the capture's canvas dimensions and pixel ratio.
 Regions outside the capture, non-finite values, and empty regions reject with a
 `RangeError`. On a plain stack of opaque rows that fits a canvas dimension,
-each requested tile is painted without decoding the full image. Other shapes
-use the same frozen raster as `toCanvas()` and require a full-size raster to be
-within the browser's canvas limit; otherwise they reject before rendering.
+each requested tile is painted without decoding the full image. Other layouts
+use the same frozen raster as `toCanvas()`, including resizable roots whose
+handles may cover part of a row. With automatic scaling enabled
+(the default), these requests reject before rendering if either dimension of
+the full bitmap exceeds 16,384 pixels. Check `capture.regionRequiresFullRaster`
+before requesting a tile.
 
 #### toPixelData
 Get the raw RGBA pixel data. `toPixelData` returns a `Uint8ClampedArray`;

@@ -347,3 +347,30 @@ export async function checkBorderShapeRegion(api, target) {
     root.remove()
   }
 }
+
+export async function checkResizeRegion(api, resize, target = 'root') {
+  const root = document.createElement('div')
+  root.style.cssText = 'width:40px;height:40px;overflow:hidden'
+  ;['red', 'rgb(200,180,160)'].forEach((color) => {
+    const row = root.appendChild(document.createElement('div'))
+    row.style.cssText = `width:40px;height:20px;background:${color}`
+  })
+  const box = target === 'root' ? root : root.lastElementChild
+  box.style.resize = resize
+  document.body.append(root)
+  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  try {
+    const capture = await renderer.capture(root)
+    root.remove()
+    const region = { x: 20, y: 20, width: 20, height: 20 }
+    const tile = await capture.toCanvas({ region })
+    const full = await capture.toCanvas()
+    return {
+      requiresFull: capture.regionRequiresFullRaster,
+      differences: differences(read(tile), read(full, 20, 20, 20, 20)),
+    }
+  } finally {
+    renderer.dispose()
+    root.remove()
+  }
+}
