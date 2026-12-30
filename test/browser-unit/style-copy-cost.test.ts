@@ -244,3 +244,130 @@ test.each([
     source.remove()
   }
 })
+
+test.each(['single', 'first', 'last'])(
+  'external CSS can remove %s path geometry without changing sibling attributes',
+  async (mode) => {
+    const style = document.createElement('style')
+    style.textContent = '[data-chart] .empty { d: none }'
+    const source = document.createElement('div')
+    source.setAttribute('data-chart', '')
+    source.style.cssText = 'width:40px;height:20px;background:white'
+    const left = 'M2 2 H18 V18 H2Z'
+    const right = 'M22 2 H38 V18 H22Z'
+    source.innerHTML =
+      '<svg width="40" height="20">' +
+      `<path class="${mode === 'last' ? 'line' : 'empty'}" d="${left}"/>` +
+      (mode === 'single'
+        ? ''
+        : `<path class="${mode === 'first' ? 'line' : 'empty'}" d="${right}"/>`) +
+      '</svg>'
+    document.head.append(style)
+    document.body.append(source)
+    try {
+      const options = { skipFonts: true, pixelRatio: 1 }
+      const supports = CSS.supports('d', 'none')
+      const canvas = await toCanvas(source, options)
+      const sample = (x: number) =>
+        Array.from(canvas.getContext('2d')!.getImageData(x, 10, 1, 1).data)
+      const white = [255, 255, 255, 255]
+      const black = [0, 0, 0, 255]
+      expect(sample(10)).toEqual(supports && mode !== 'last' ? white : black)
+      expect(sample(30)).toEqual(
+        mode === 'single' || (supports && mode === 'last') ? white : black,
+      )
+      const svg = decodeURIComponent(await toSvg(source, options))
+      expect(svg).toContain(`d="${left}"`)
+      if (mode !== 'single') expect(svg).toContain(`d="${right}"`)
+    } finally {
+      source.remove()
+      style.remove()
+    }
+  },
+)
+
+test('a use instance can supply geometry to an empty definition', async () => {
+  const style = document.createElement('style')
+  style.textContent = '.chart-segment { d: var(--segment, none) }'
+  const source = document.createElement('div')
+  source.style.cssText = 'width:20px;height:20px;background:white'
+  const d = 'M2 2 H18 V18 H2Z'
+  source.innerHTML =
+    '<svg width="20" height="20"><defs><g id="chart-key">' +
+    `<path class="chart-segment" d="${d}"/></g></defs>` +
+    `<use href="#chart-key" style='--segment:path("${d}")'/></svg>`
+  document.head.append(style)
+  document.body.append(source)
+  try {
+    const canvas = await toCanvas(source, { skipFonts: true, pixelRatio: 1 })
+    const pixel = canvas.getContext('2d')!.getImageData(10, 10, 1, 1)
+    expect(Array.from(pixel.data)).toEqual([0, 0, 0, 255])
+  } finally {
+    source.remove()
+    style.remove()
+  }
+})
+
+test('a clone hook can replace the geometry of a hidden path', async () => {
+  const style = document.createElement('style')
+  style.textContent = '.chart-hidden { d: none }'
+  const source = document.createElement('div')
+  source.style.cssText = 'width:20px;height:20px;background:white'
+  source.innerHTML =
+    '<svg width="20" height="20"><path class="chart-hidden" d="M0 0H4V4Z"/></svg>'
+  document.head.append(style)
+  document.body.append(source)
+  try {
+    const canvas = await toCanvas(source, {
+      skipFonts: true,
+      pixelRatio: 1,
+      onClone({ root }) {
+        root.querySelector('path')!.setAttribute('d', 'M2 2 H18 V18 H2Z')
+      },
+    })
+    const pixel = canvas.getContext('2d')!.getImageData(10, 10, 1, 1)
+    expect(Array.from(pixel.data)).toEqual([0, 0, 0, 255])
+  } finally {
+    source.remove()
+    style.remove()
+  }
+})
+
+test('shared path CSS preserves foreign metadata also named style', async () => {
+  const style = document.createElement('style')
+  style.textContent = '.chart-overridden { d: none !important }'
+  const source = document.createElement('div')
+  source.style.cssText = 'width:40px;height:20px;background:white'
+  source.innerHTML =
+    '<svg width="40" height="20">' +
+    '<path class="chart-overridden" d="M2 2H18V18H2Z"/>' +
+    '<path class="chart-overridden" d="M22 2H38V18H22Z"/></svg>'
+  source.querySelectorAll('path').forEach((path, index) => {
+    path.setAttributeNS('urn:metadata', 'style', 'series-' + index)
+    path.style.setProperty('d', 'path("M2 2H38V18H2Z")')
+  })
+  document.head.append(style)
+  document.body.append(source)
+  try {
+    const options = { skipFonts: true, pixelRatio: 1 }
+    const url = await toSvg(source, options)
+    const xml = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+    const doc = new DOMParser().parseFromString(xml, 'image/svg+xml')
+    const paths = Array.from(doc.querySelectorAll('path'))
+    const metadata = paths.map((path) =>
+      path.getAttributeNS('urn:metadata', 'style'),
+    )
+    expect(metadata).toEqual(['series-0', 'series-1'])
+    expect(paths[0].getAttribute('data-html-to-image-style')).toBeTruthy()
+    expect(paths[1].getAttribute('data-html-to-image-style')).toBe(
+      paths[0].getAttribute('data-html-to-image-style'),
+    )
+    const context = (await toCanvas(source, options)).getContext('2d')!
+    const color = CSS.supports('d', 'none') ? 255 : 0
+    expect(context.getImageData(10, 10, 1, 1).data[0]).toBe(color)
+    expect(context.getImageData(30, 10, 1, 1).data[0]).toBe(color)
+  } finally {
+    source.remove()
+    style.remove()
+  }
+})

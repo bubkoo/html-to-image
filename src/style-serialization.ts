@@ -302,9 +302,18 @@ export function prepareSnapshotAttributes(root: Element) {
   }
 }
 
+const emptyPaths = new WeakSet<Element>()
+
+// A path with CSS d:none still carries its original d attribute. Defer
+// freezing it until we can exclude clone hooks, selectors and <use>,
+// where an instance may supply its own geometry through a variable.
+export function rememberEmptyPath(copy: Element) {
+  emptyPaths.add(copy)
+}
+
 export function shareSVGPathStyles(svg: SVGElement, newName: () => string) {
   const paths = readDOMMethod(svg, 'querySelectorAll')('path[style]:empty')
-  if (paths.length < 2) return
+  if (!paths.length || (paths.length === 1 && !emptyPaths.has(paths[0]))) return
 
   const attribute = 'data-html-to-image-style'
   // These nodes can observe attribute selectors or change the cascade of
@@ -320,8 +329,13 @@ export function shareSVGPathStyles(svg: SVGElement, newName: () => string) {
   const groups = new Map<string, Element[]>()
   copyDOMCollection(paths).forEach((path) => {
     if (readDOMProperty(path, 'namespaceURI') !== namespace) return
-    const declarations = readDOMMethod(path, 'getAttribute')('style')
+    // Foreign metadata can also have the qualified name "style".
+    let declarations = readDOMMethod(path, 'getAttributeNS')(null, 'style')
     if (!declarations) return
+    if (emptyPaths.has(path)) {
+      declarations += ';d:none;'
+      readDOMMethod(path, 'setAttributeNS')(null, 'style', declarations)
+    }
     const group = groups.get(declarations)
     if (group) group.push(path)
     else groups.set(declarations, [path])
@@ -353,7 +367,7 @@ export function shareSVGPathStyles(svg: SVGElement, newName: () => string) {
     rules.push(rule)
     group.forEach((path) => {
       readDOMMethod(path, 'setAttribute')(attribute, value)
-      readDOMMethod(path, 'removeAttribute')('style')
+      readDOMMethod(path, 'removeAttributeNS')(null, 'style')
     })
   })
   if (rules.length) {
