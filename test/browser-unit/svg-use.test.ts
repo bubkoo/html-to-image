@@ -1815,6 +1815,18 @@ test('ordinary SVG images keep the short circuit for an explicit href', async ()
   expect(imagePixel(image)).toEqual([0, 0, 255, 255])
 })
 
+test('cloning without a capture task preserves paint template references', async () => {
+  const root = attach(document.createElement('div'))
+  root.innerHTML =
+    '<svg><defs><linearGradient id="tile" class="source"/>' +
+    '<linearGradient id="paint" href="#tile"/></defs></svg>'
+  const copy = await cloneNode(root, { skipFonts: true }, true)
+  const href = copy!.querySelector('#paint')!.getAttribute('href')!
+  expect(href).toMatch(/^#.+/)
+  expect(copy!.querySelector(href)!.classList.contains('source')).toBe(true)
+  expect(root.querySelector('#paint')!.getAttribute('href')).toBe('#tile')
+})
+
 test.each(['linearGradient', 'radialGradient', 'pattern'])(
   'missing paint templates stay unresolved across shadow boundaries for %s',
   async (name) => {
@@ -1836,9 +1848,9 @@ test.each(['linearGradient', 'radialGradient', 'pattern'])(
       '</defs><rect width="16" height="16" fill="url(#paint) lime"/></svg>'
     const root = attach(document.createElement('div'))
     root.style.cssText = 'width:16px;height:16px;background:white'
-    const shadow = root.appendChild(document.createElement('div')).attachShadow({
-      mode: 'open',
-    })
+    const shadow = root
+      .appendChild(document.createElement('div'))
+      .attachShadow({ mode: 'open' })
     const inside = name !== 'radialGradient'
     shadow.innerHTML = inside ? visible : template
     root.insertAdjacentHTML('beforeend', inside ? template : visible)
