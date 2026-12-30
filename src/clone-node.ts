@@ -94,10 +94,14 @@ async function cloneVideoElement(video: HTMLVideoElement, options: Options) {
   const width = readDOMProperty(video, 'videoWidth')
   const height = readDOMProperty(video, 'videoHeight')
   const hasCurrentData = ready >= readDOMProperty(video, 'HAVE_CURRENT_DATA')
+  const emptyBox =
+    ready === readDOMProperty(video, 'HAVE_NOTHING') ||
+    (!!currentSrc && hasCurrentData && width === 0 && height === 0)
+  // An empty HTML poster attribute can reflect the document's base URL.
   if (
-    !poster &&
-    (ready === readDOMProperty(video, 'HAVE_NOTHING') ||
-      (currentSrc && hasCurrentData && width === 0 && height === 0))
+    emptyBox &&
+    (!poster ||
+      Element.prototype.getAttributeNS.call(video, null, 'poster') === '')
   ) {
     // Pending and audio-only media still have a visible styled box.
     const empty = readDocumentMethod(document, 'createElement')('canvas')

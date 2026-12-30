@@ -158,3 +158,34 @@ test('a video frame keeps its intrinsic aspect ratio inside object-fit: contain'
     )
   })
 })
+
+test.each(['empty', 'selected', 'audio-only'])(
+  'an empty poster attribute leaves the styled video box visible: %s',
+  async (mode) => {
+    const url = '/test/browser/fixtures/empty-video.mjs'
+    const { checkEmptyPoster } = await import(/* @vite-ignore */ url)
+    expect(await checkEmptyPoster({ toImageData }, mode)).toEqual({
+      requests: [],
+      selected: mode !== 'empty',
+    })
+  },
+)
+
+test('poster metadata cannot hide the HTML video poster', async () => {
+  const video = document.createElement('video')
+  video.style.cssText = 'display:block;width:16px;height:16px;background:blue'
+  const poster = document.createElement('canvas')
+  poster.width = poster.height = 16
+  const ctx = poster.getContext('2d')!
+  ctx.fillStyle = 'red'
+  ctx.fillRect(0, 0, 16, 16)
+  video.setAttributeNS('urn:metadata', 'poster', '')
+  video.setAttributeNS(null, 'poster', poster.toDataURL())
+  document.body.append(video)
+  try {
+    const image = await toImageData(video, { pixelRatio: 1, skipFonts: true })
+    expect(Array.from(image.data.slice(0, 4))).toEqual([255, 0, 0, 255])
+  } finally {
+    video.remove()
+  }
+})
