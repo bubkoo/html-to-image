@@ -85,6 +85,8 @@ export class CaptureTask {
 
   readonly diagnostics: CaptureDiagnostic[] = []
 
+  paintRoots?: WeakMap<Element, Node>
+
   private cloneSources = new WeakMap<Element, Element>()
 
   private clonedSources = new WeakSet<Element>()
@@ -146,6 +148,7 @@ export class CaptureTask {
   clearCloneSources() {
     this.disabledStyles.length = 0
     this.slotPriorities = undefined
+    this.paintRoots = undefined
     this.cloneSources = new WeakMap()
     this.clonedSources = new WeakSet()
     this.excludedSources = new WeakSet()
