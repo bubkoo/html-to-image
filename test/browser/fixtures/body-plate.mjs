@@ -262,14 +262,14 @@ export async function bodyPlateCase(api, mode = 'small') {
         src.set.call(this, value)
       },
     })
-    let error, first
+    let error, first, canvas
     try {
       if (mode === 'png') {
         const url = await api.toPng(body, opts)
         check(body.outerHTML === before, 'toPng mutated source')
         first = await readPng(url)
       } else {
-        const canvas = await snap.toCanvas()
+        canvas = await snap.toCanvas()
         check(canvas.width === 320 && canvas.height === 360, 'canvas size')
         first = canvas.getContext('2d').getImageData(0, 0, 320, 360).data
       }
@@ -313,11 +313,34 @@ export async function bodyPlateCase(api, mode = 'small') {
       check(draws[0] === original, mode + ' unexpected private source')
     }
     if (snap && !error) {
-      const replay = await readPng(await snap.toPng())
-      check(
-        replay.every((v, i) => v === first[i]),
-        'frozen pixels changed',
+      const png = await snap.toPng()
+      const replay = await readPng(png)
+      // A returned canvas is a copy. Compare the retained bitmap before
+      // encoding and a separate native PNG round trip from the copy.
+      const retained = (await snap.toImageData()).data
+      const native = await readPng(canvas.toDataURL('image/png'))
+      const index = first.findIndex(
+        (v, i) => v !== retained[i] || v !== replay[i] || v !== native[i],
       )
+      if (index >= 0) {
+        const pixel = Math.floor(index / 4)
+        const rgba = (data) => data.slice(pixel * 4, pixel * 4 + 4).join(',')
+        throw new Error(
+          mode +
+            ' frozen pixel at ' +
+            (pixel % 320) +
+            ',' +
+            Math.floor(pixel / 320) +
+            ' canvas=' +
+            rgba(first) +
+            ' retained=' +
+            rgba(retained) +
+            ' PNG=' +
+            rgba(replay) +
+            ' native PNG=' +
+            rgba(native),
+        )
+      }
       check((await snap.toSvg()) === original, 'public SVG changed')
       check(draws.length === (fallback ? 2 : 1), 'snapshot rerasterized')
     }
