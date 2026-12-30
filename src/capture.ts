@@ -55,7 +55,12 @@ import {
   disposeContentVisibility,
   finishContentVisibility,
 } from './content-visibility.js'
-import { getImageSize, getPixelRatio, nodeToDataURL } from './util.js'
+import {
+  exceedsCanvasDimensions,
+  getImageSize,
+  getPixelRatio,
+  nodeToDataURL,
+} from './util.js'
 
 // Fractional background tiles snap both edges to device pixels. Check the
 // origin before cloning, since resource loads and callbacks can move the page.
@@ -368,7 +373,18 @@ export async function createCapture(
         !bodyHasStylesheet &&
         !clonedStyles
           ? (svg: SVGElement) => {
-              paintBodyCanvasBackground(svg, root, bodyBackground)
+              paintBodyCanvasBackground(
+                svg,
+                root,
+                bodyBackground,
+                width === canvasWidth &&
+                  height === canvasHeight &&
+                  [width, height, pixelRatio].every(Number.isInteger) &&
+                  !exceedsCanvasDimensions(
+                    width * pixelRatio,
+                    height * pixelRatio,
+                  ),
+              )
               return svg
             }
           : taskSVGTransform

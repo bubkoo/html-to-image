@@ -1,4 +1,4 @@
-import { readDOMMethod, readDOMProperty } from './dom.js'
+import { copyDOMCollection, readDOMMethod, readDOMProperty } from './dom.js'
 import { elementProperty, elementStyle } from './style-parent.js'
 
 const html = 'http://www.w3.org/1999/xhtml'
@@ -65,10 +65,10 @@ const unpaintedEdges = ['top', 'right', 'bottom', 'left'].flatMap((side) => [
   `border-${side}-width`,
 ])
 
-function plainBox(node: Element) {
+function plainBox(node: Element, tag: 'div' | 'body' = 'div') {
   if (
     elementProperty(node, 'namespaceURI') !== html ||
-    elementProperty(node, 'localName') !== 'div'
+    elementProperty(node, 'localName') !== tag
   )
     return
   const has = readDOMMethod(node, 'hasAttribute')
@@ -94,6 +94,54 @@ function plainBox(node: Element) {
   if (!['', 'none', 'inset(0px)', 'inset(0%)'].includes(value('border-shape')))
     return
   return value
+}
+
+// A positioned background can cover normal-flow content in a later
+// foreignObject in WebKit. Only reorder fully opaque, pixel-aligned fills.
+// Glyphs and translucent fills can round differently on a canvas.
+export function hasSolidBodyBlocks(body: HTMLElement) {
+  try {
+    if (!readDOMProperty(body, 'firstElementChild')) return false
+    const value = plainBox(body, 'body')
+    if (
+      !value ||
+      value('position') !== 'static' ||
+      ['overflow-x', 'overflow-y'].some((name) => value(name) !== 'visible') ||
+      !['', 'normal', 'nowrap'].includes(value('white-space')) ||
+      !['', 'collapse'].includes(value('white-space-collapse')) ||
+      ['column-count', 'column-width'].some(
+        (name) => !['', 'auto'].includes(value(name)),
+      )
+    )
+      return false
+    return copyDOMCollection(readDOMProperty(body, 'childNodes')).every(
+      (node) => {
+        const type = readDOMProperty(node, 'nodeType')
+        if (type === Node.COMMENT_NODE) return true
+        if (type === Node.TEXT_NODE)
+          return /^[\t\n\f\r ]*$/.test(
+            readDOMProperty(node, 'textContent') || '',
+          )
+        if (type !== Node.ELEMENT_NODE || readDOMProperty(node, 'firstChild'))
+          return false
+        const block = plainBox(node as Element)
+        return (
+          !!block &&
+          block('position') === 'static' &&
+          ['overflow-x', 'overflow-y'].every(
+            (name) => block(name) === 'visible',
+          ) &&
+          ['width', 'height'].every((name) =>
+            /^[1-9]\d*px$/.test(block(name)),
+          ) &&
+          /^rgb\(\d+, \d+, \d+\)$/.test(block('background-color'))
+        )
+      },
+    )
+  } catch {
+    // An optional stacking correction must not reject a capture.
+    return false
+  }
 }
 
 /** Record opaque, contiguous rows whose edges land on the capture's pixel grid. */
