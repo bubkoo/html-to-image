@@ -1,4 +1,8 @@
 export async function checkSVGGroupPaint(api) {
+  return (await checkInheritedFill(api)) && (await checkCurrentColor(api))
+}
+
+async function checkInheritedFill(api) {
   const root = document.createElement('div')
   root.style.cssText = 'width:48px;height:16px'
   root.innerHTML =
@@ -33,5 +37,42 @@ export async function checkSVGGroupPaint(api) {
     capture?.dispose()
     renderer.dispose()
     root.remove()
+  }
+}
+
+async function checkCurrentColor(api) {
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  const doc = frame.contentDocument
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:48px;height:16px'
+  // The last four columns use a vertical tab, which is not CSS whitespace.
+  // XML cleanup strips it, but the invalid fill must keep its computed black.
+  root.innerHTML =
+    '<svg width="48" height="16" style="display:block">' +
+    '<g id="icon"><rect width="6" height="16" fill=" CurrentCoLor\t"/>' +
+    '<path d="M6 8H12" stroke-width="16" stroke="\fcurrentColor\n"/>' +
+    '<rect x="12" width="4" height="16" fill="\vcurrentColor\v"/></g>' +
+    '<use href="#icon" x="16" color="lime"/>' +
+    '<use href="#icon" x="32" color="blue"/></svg>'
+  const before = root.outerHTML
+  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  let capture
+  try {
+    capture = await renderer.capture(root)
+    if (root.outerHTML !== before) throw new Error('Changed group attributes')
+    frame.remove()
+    const { data, width, height } = await capture.toImageData()
+    if (width !== 48 || height !== 16) throw new Error('Wrong SVG size')
+    const black = [0, 0, 0, 255]
+    const colors = [black, [0, 255, 0, 255], [0, 0, 255, 255]]
+    return data.every((value, i) => {
+      const x = Math.floor(i / 4) % width
+      const expected = x % 16 < 12 ? colors[Math.floor(x / 16)] : black
+      return value === expected[i % 4]
+    })
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    frame.remove()
   }
 }

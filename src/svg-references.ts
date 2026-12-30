@@ -68,10 +68,10 @@ const svgGeometryNames = new Set([
 const unstyledGroupPaint = new WeakSet<Element>()
 
 function usesCurrentColor(node: Element, name: string) {
-  return (
-    Element.prototype.getAttribute.call(node, name)?.toLowerCase() ===
-    'currentcolor'
-  )
+  const value = Element.prototype.getAttribute.call(node, name)
+  // Only CSS whitespace can surround the keyword. String.trim() also
+  // removes vertical tabs, which can turn an invalid paint into a live one.
+  return value != null && /^[\t\n\f\r ]*currentcolor[\t\n\f\r ]*$/i.test(value)
 }
 
 // A same-color override can disappear between cloning and resolving uses.
