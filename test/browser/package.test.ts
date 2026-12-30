@@ -4415,6 +4415,71 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     })
   })
 
+  test(`built ${format} paints a solid body color independently of attachment`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 160, height: 90 })
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const results = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      document.documentElement.style.overflow = 'hidden'
+      const body = document.body
+      body.style.cssText =
+        'margin:0;height:200vh;opacity:.5;background:rgb(20,40,60)'
+      body.innerHTML =
+        '<div style="width:8px;height:8px;background:rgb(60,80,100)"></div>'
+      const renderer = api.createRenderer({ pixelRatio: 1 })
+      try {
+        const sample = async (attachment: string) => {
+          body.style.backgroundAttachment = attachment
+          const canvas = await api.toCanvas(body, { pixelRatio: 1 })
+          const capture = await renderer.capture(body)
+          try {
+            body.style.backgroundColor = 'lime'
+            const frozen = await capture.toCanvas()
+            const ctx = canvas.getContext('2d')!
+            const pixels = (image: HTMLCanvasElement) =>
+              image.getContext('2d')!.getImageData(0, 0, 160, 180).data
+            const replay = pixels(frozen)
+            return {
+              size: [canvas.width, canvas.height],
+              page: Array.from(ctx.getImageData(80, 130, 1, 1).data),
+              marker: Array.from(ctx.getImageData(4, 4, 1, 1).data),
+              stable:
+                frozen.width === canvas.width &&
+                frozen.height === canvas.height &&
+                pixels(canvas).every((v, i) => replay[i] === v),
+            }
+          } finally {
+            capture.dispose()
+            body.style.backgroundColor = 'rgb(20,40,60)'
+          }
+        }
+        return [await sample('fixed'), await sample('local')]
+      } finally {
+        renderer.dispose()
+      }
+    }, format)
+    expect(results).toEqual(
+      Array(2).fill({
+        size: [160, 180],
+        page: [20, 40, 60, 255],
+        marker: [40, 60, 80, 255],
+        stable: true,
+      }),
+    )
+  })
+
   test(`built ${format} preserves CSS d:none for sibling SVG paths`, async ({
     page,
   }) => {
