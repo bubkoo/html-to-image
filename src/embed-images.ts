@@ -16,7 +16,12 @@ import { getTask, type CaptureTask } from './task.js'
 import { getResourceLoader, isDataUrl, loadResourceDataURL } from './dataurl.js'
 import { blobToDataURL, ResourceResolverError } from './resource-loader.js'
 import { getMimeType } from './mimes.js'
-import { getSVGReference, svgNamespace } from './svg-references.js'
+import {
+  getSVGReference,
+  readSVGAttribute,
+  svgHrefWriter,
+  svgNamespace,
+} from './svg-references.js'
 import { isUnchangedPseudoStyle } from './clone-pseudos.js'
 import { staticPngSize } from './snapshot-density.js'
 import { supportedSafari272 } from './webkit-fractional-grid.js'
@@ -998,7 +1003,7 @@ function recoveryInputs(root: HTMLElement, options: Options) {
         readDocumentProperty(readDOMProperty(node, 'ownerDocument'), 'defaultView')
       )
         return
-      const href = readDOMMethod(node, 'getAttribute')('href')
+      const href = readSVGAttribute(node, 'href')
       if (href) svg.set(node, href)
     })
   return { html, svg }
@@ -1173,17 +1178,17 @@ async function embedImageNode(
   }
   if (!image) {
     const before = context.recoveryInputs?.svg.get(clonedNode)
-    const write = readDOMMethod(clonedNode, 'setAttribute')
+    const write = svgHrefWriter(clonedNode)
     const current =
       before &&
       resource &&
       !resource.usedPlaceholder &&
-      readDOMMethod(clonedNode, 'getAttribute')('href')
+      readSVGAttribute(clonedNode, 'href')
     const replacement =
       current && current !== before && readResponsivePngSize(current)
         ? current
         : undefined
-    if (!replacement) write('href', dataURL)
+    if (!replacement) write(dataURL)
     readDOMMethod(clonedNode, 'removeAttributeNS')(
       'http://www.w3.org/1999/xlink',
       'href',
@@ -1194,8 +1199,8 @@ async function embedImageNode(
       } catch {
         getTask(options)?.check()
         // Do not undo a newer edit made while the replacement was decoding.
-        if (readDOMMethod(clonedNode, 'getAttribute')('href') === replacement)
-          write('href', dataURL)
+        if (readSVGAttribute(clonedNode, 'href') === replacement)
+          write(dataURL)
       }
     }
   }

@@ -28,6 +28,7 @@ import { freezeVideoRaster } from './webkit-video-raster.js'
 import {
   embedSVGReferences,
   getSVGReference,
+  svgHrefWriter,
   rememberSVGGroupPaint,
   restoreSVGInstancePaint,
 } from './svg-references.js'
@@ -227,8 +228,7 @@ async function cloneSingleNode<T extends HTMLElement>(
     const href = getSVGReference(node)
     if (href) {
       try {
-        readDOMMethod(copy, 'setAttribute')(
-          'href',
+        svgHrefWriter(copy)(
           new URL(href, readDOMProperty(node, 'baseURI')).href,
         )
         readDOMMethod(copy, 'removeAttributeNS')(

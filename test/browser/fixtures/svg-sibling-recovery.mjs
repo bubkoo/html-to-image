@@ -42,6 +42,7 @@ export async function checkSVGSiblingRecovery(api, mode) {
   let calls = 0
   let copied
   let observer
+  let updated
   try {
     const result = await api.toImageData(root, {
       pixelRatio: 1,
@@ -83,13 +84,13 @@ export async function checkSVGSiblingRecovery(api, mode) {
           sibling.setAttributeNS(xlink, 'xlink:href', green)
         if (mode === 'before' || mode === 'legacy')
           sibling.setAttribute('href', green)
-        if (mode === 'broken' || mode === 'later') {
+        if (mode === 'broken' || mode === 'later' || mode === 'metadata') {
           // Retain the PNG structure but invalidate the IHDR width and CRC.
           const bytes = atob(green.split(',')[1])
           const invalid = bytes.slice(0, 16) + '\0\0\0\0' + bytes.slice(20)
           const broken = 'data:image/png;base64,' + btoa(invalid)
           sibling.setAttribute('href', broken)
-          if (mode === 'later') {
+          if (mode === 'later' || mode === 'metadata') {
             sibling.setAttributeNS(xlink, 'xlink:href', red)
             observer = new MutationObserver((records) => {
               observer.disconnect()
@@ -98,8 +99,18 @@ export async function checkSVGSiblingRecovery(api, mode) {
               if (
                 records[0].attributeNamespace === xlink &&
                 sibling.getAttribute('href') === broken
-              )
-                sibling.setAttribute('href', blue)
+              ) {
+                if (mode === 'metadata') {
+                  // The plain href still needs recovery. An unrelated attribute
+                  // now appears first in qualified-name lookups.
+                  sibling.removeAttributeNS(null, 'href')
+                  sibling.setAttributeNS('urn:meta', 'href', 'keep')
+                  sibling.setAttributeNS(null, 'href', broken)
+                  updated = sibling
+                } else {
+                  sibling.setAttribute('href', blue)
+                }
+              }
             })
             observer.observe(sibling, { attributes: true })
           }
@@ -115,6 +126,11 @@ export async function checkSVGSiblingRecovery(api, mode) {
       calls !== 1
     )
       throw new Error('Unexpected sibling capture or source change')
+    if (
+      mode === 'metadata' &&
+      updated?.getAttributeNS('urn:meta', 'href') !== 'keep'
+    )
+      throw new Error('The unrelated SVG metadata was overwritten')
     const expected =
       mode === 'before' || mode === 'legacy'
         ? [0, 255, 0, 255]

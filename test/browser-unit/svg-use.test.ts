@@ -1629,3 +1629,113 @@ test('cloning a standalone SVG icon preserves hidden visibility without renderer
     task.dispose()
   }
 })
+
+test.each(['image', 'feImage'])(
+  'a foreign xlink prefix on %s does not request or draw an image',
+  async (tag) => {
+    const root = attach(document.createElement('div'))
+    root.style.cssText = 'width:20px;height:20px;background:lime'
+    const other = 'urn:app:other'
+    const url = URL.createObjectURL(new Blob(['metadata']))
+    URL.revokeObjectURL(url)
+    const payload = `<${tag} width="20" height="20" xlink:href="${url}"/>`
+    const content =
+      tag === 'image'
+        ? payload
+        : `<defs><filter id="fx">${payload}</filter></defs><rect width="20" height="20" filter="url(#fx)"/>`
+    const original = new DOMParser().parseFromString(
+      `<svg xmlns="${namespace}" xmlns:xlink="${other}" width="20" height="20">${content}</svg>`,
+      'image/svg+xml',
+    )
+    root.append(document.importNode(original.documentElement, true))
+    const requests: string[] = []
+    const renderer = createRenderer({
+      skipFonts: true,
+      pixelRatio: 1,
+      resources: {
+        resolve({ url }) {
+          requests.push(url)
+          return undefined
+        },
+      },
+    })
+    try {
+      const capture = await renderer.capture(root)
+      try {
+        expect(requests).toEqual([])
+        const image = await capture.toImageData()
+        expect(imagePixel(image)).toEqual([0, 255, 0, 255])
+        const svg = await capture.toSvg()
+        const doc = new DOMParser().parseFromString(
+          decodeURIComponent(svg.split(',')[1]),
+          'image/svg+xml',
+        )
+        const copy = doc.querySelector(tag)!
+        expect(copy.getAttributeNS(other, 'href')).toBe(url)
+        expect(copy.getAttributeNS(null, 'href')).toBeNull()
+      } finally {
+        capture.dispose()
+      }
+    } finally {
+      renderer.dispose()
+    }
+  },
+)
+
+test.each(['href', 'xlink:href'])(
+  'a namespaced attribute spelled %s cannot override the active use target',
+  async (name) => {
+    const { root, use } = scene('#unused')
+    const origin = document.createElementNS(namespace, 'rect')
+    origin.setAttribute('id', 'actual')
+    origin.setAttribute('width', '20')
+    origin.setAttribute('height', '20')
+    origin.setAttribute('fill', 'blue')
+    const defs = document.createElementNS(namespace, 'defs')
+    defs.append(origin)
+    use.before(defs)
+    use.removeAttribute('href')
+    use.setAttributeNS('urn:meta', name, '#unrelated')
+    if (name === 'href') {
+      use.setAttributeNS('http://www.w3.org/1999/xlink', 'real:href', '#actual')
+    } else {
+      use.setAttribute('href', '#actual')
+    }
+    const svg = await toSvg(root, { skipFonts: true })
+    const doc = new DOMParser().parseFromString(
+      decodeURIComponent(svg.split(',')[1]),
+      'image/svg+xml',
+    )
+    const copy = doc.querySelector('use')!
+    expect(copy.getAttributeNS(null, 'href')).toBe('#actual')
+    expect(copy.getAttributeNS('urn:meta', 'href')).toBe('#unrelated')
+    expect(use.getAttributeNS('urn:meta', 'href')).toBe('#unrelated')
+  },
+)
+
+test('ordinary SVG images keep the short circuit for an explicit href', async () => {
+  const root = attach(document.createElement('div'))
+  root.style.cssText = 'width:20px;height:20px'
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')!
+  context.fillStyle = 'blue'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  root.innerHTML =
+    `<svg width="20" height="20"><image width="20" height="20" href="${canvas.toDataURL()}"/></svg>`
+  const unexpected = () => {
+    throw new Error('unexpected namespaced image method')
+  }
+  Object.defineProperty(root.querySelector('image')!, 'getAttributeNS', {
+    get: unexpected,
+  })
+  const image = await toImageData(root, {
+    skipFonts: true,
+    pixelRatio: 1,
+    onClone({ root: copy }) {
+      Object.defineProperty(copy.querySelector('image')!, 'setAttributeNS', {
+        get: unexpected,
+      })
+    },
+  })
+  expect(imagePixel(image)).toEqual([0, 0, 255, 255])
+})
