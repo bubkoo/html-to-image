@@ -212,4 +212,7 @@ export function paintBodyCanvasBackground(
     writeDOMProperty(style, 'zIndex', '-1')
   readDOMMethod(layer, 'appendChild')(plate)
   readDOMMethod(svg, 'insertBefore')(layer, foreground)
+  // A clipped HTML root is not part of a body snapshot. Retain the
+  // original raster source when its geometry or visibility is uncertain.
+  return aligned && background.canLowerPlate && !background.solid
 }

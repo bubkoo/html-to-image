@@ -273,6 +273,86 @@ function parseSnapshot(source: string): Element | undefined {
   }
 }
 
+// The source has a generated body plate and a separate opacity group.
+// Only replace the plate in a private copy when cover is an integer crop
+// at backing resolution. No author selector may observe the new tag.
+function synchronizeBodyPlate(svg: Element, width: number, height: number) {
+  if (svg.children.length !== 2 || svg.querySelector('style, link')) return
+  const layer = svg.children[0]
+  const plate = layer.firstElementChild as HTMLElement | null
+  const body = svg.children[1].firstElementChild as HTMLElement | null
+  if (
+    !plate ||
+    !body ||
+    layer.childNodes.length !== 1 ||
+    plate.localName !== 'div' ||
+    plate.hasChildNodes() ||
+    body.localName !== 'body' ||
+    !(+body.style.opacity > 0 && +body.style.opacity < 1)
+  )
+    return
+  const foreground = body.style
+  if (
+    foreground.display !== 'block' ||
+    foreground.position !== 'static' ||
+    foreground.visibility !== 'visible' ||
+    foreground.imageRendering !== 'auto' ||
+    foreground.mixBlendMode !== 'normal' ||
+    foreground.isolation !== 'auto' ||
+    [
+      'animation-name',
+      'filter',
+      'backdrop-filter',
+      'mask-image',
+      'clip-path',
+      'transform',
+    ].some((name) => foreground.getPropertyValue(name) !== 'none')
+  )
+    return
+  const style = plate.style
+  if (
+    style.top !== '0px' ||
+    style.left !== '0px' ||
+    style.width !== `${width}px` ||
+    style.height !== `${height}px` ||
+    style.padding !== '0px' ||
+    style.zIndex ||
+    style.imageRendering ||
+    style.backgroundPosition !== '50% 50%' ||
+    style.backgroundSize !== 'cover' ||
+    style.backgroundRepeat !== 'repeat' ||
+    style.backgroundBlendMode !== 'normal' ||
+    style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+  )
+    return
+  const match = /^url\("(data:image\/png;base64,[a-zA-Z0-9+/]+=*)"\)$/.exec(
+    style.backgroundImage,
+  )
+  const size = match && staticPngSize(match[1], true)
+  if (
+    !size ||
+    size.width * size.height * 4 <= 500 * 1024 ||
+    size.width > 2048 ||
+    size.height > 2048 ||
+    size.width * size.height > 1024 * 1024
+  )
+    return
+  const x = size.width - width * 2
+  const y = size.height - height * 2
+  if (x < 0 || y < 0 || (x && y) || x % 4 || y % 4) return
+  // The placeholder is transparent. WebKit consults the host's decoding
+  // mode when drawing the CSS background, which remains the only paint.
+  const img = svg.ownerDocument.createElementNS(htmlNS, 'img')
+  img.setAttribute('decoding', 'sync')
+  img.setAttribute(
+    'src',
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==',
+  )
+  img.setAttribute('style', plate.getAttribute('style')!)
+  layer.replaceChild(img, plate)
+  return true
+}
+
 function hasLinearGradientBackground(svg: Element, allowNonRepeating: boolean) {
   // Cloned backgrounds are inline declarations. Qualify the actual image
   // layer so text, custom properties and image URLs cannot select this context.
@@ -1138,6 +1218,7 @@ export function prepareRasterSnapshot(
   svgShapeReadback?: EmbeddedImagePhase,
   opaqueBackgroundPossible = true,
   fractionalFixed?: ReadonlyMap<string, FractionalFixedTransform>,
+  bodyPlate = false,
 ) {
   let rasterSource = source
   let denseSource: string | undefined
@@ -1557,6 +1638,17 @@ export function prepareRasterSnapshot(
       // Keep the original raster path if the private rewrite is not exact.
     }
   }
+  let bodyPlateSource: string | undefined
+  if (bodyPlate && eligible && svg && !normalizeRaster && !denseSource) {
+    try {
+      if (synchronizeBodyPlate(svg, width, height)) {
+        const candidate = serialize(svg)
+        if (candidate.length <= 1_000_000) bodyPlateSource = candidate
+      }
+    } catch {
+      // A missing guarantee keeps the original SVG as the raster source.
+    }
+  }
   if (svg && normalizeRaster) {
     try {
       rasterSource = serialize(svg)
@@ -1572,6 +1664,7 @@ export function prepareRasterSnapshot(
     ...(appliedVideoViewport ? { videoViewport: appliedVideoViewport } : {}),
     ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
+    ...(bodyPlateSource ? { bodyPlateSource } : {}),
     ...(denseImageSmoothingQuality ? { denseImageSmoothingQuality } : {}),
     ...(denseCrop ? { denseCrop } : {}),
     ...(pictureLayer ? { pictureLayer } : {}),

@@ -38,6 +38,7 @@ import {
   sourceWebKitImagePhase,
   sourceWebKitSVGShapeGrid,
   sourceWebKitRatio,
+  supportsBodyPlate,
   supportedSafari272,
 } from './webkit-fractional-grid.js'
 import {
@@ -187,6 +188,15 @@ export async function createCapture(
         html &&
         !hasCloneCallbacks &&
         readDOMProperty(source, 'localName') === 'body'
+      // Resource callbacks can detach the frame or move the source body.
+      // Keep the source display evidence as a primitive before cloning.
+      const allowBodyPlate =
+        captureBody &&
+        pixelRatio === 2 &&
+        !options.onImageErrorHandler &&
+        !options.fontEmbedCSS &&
+        options.stabilizationAttempts == null &&
+        supportsBodyPlate(node)
       const chromiumThumb =
         html &&
         !viewport &&
@@ -367,13 +377,14 @@ export async function createCapture(
         !chromiumThumb &&
         !styles.insetScrollbarShadow &&
         !task.fractionalFixed.size
+      let bodyPlate = false
       const svgTransform =
         canRearrangeSnapshot &&
         bodyBackground &&
         !bodyHasStylesheet &&
         !clonedStyles
           ? (svg: SVGElement) => {
-              paintBodyCanvasBackground(
+              const painted = paintBodyCanvasBackground(
                 svg,
                 root,
                 bodyBackground,
@@ -385,6 +396,7 @@ export async function createCapture(
                     height * pixelRatio,
                   ),
               )
+              bodyPlate = allowBodyPlate && !!painted
               return svg
             }
           : taskSVGTransform
@@ -432,6 +444,7 @@ export async function createCapture(
         : null
       const snapshot: CaptureSnapshot = {
         svg,
+        bodyPlate,
         solidBands,
         opaqueBackgroundPossible:
           !!svgTransform || mayHaveOpaqueBackground(rasterRoot),
