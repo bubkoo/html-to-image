@@ -315,13 +315,35 @@ export async function bodyPlateCase(api, mode = 'small') {
     if (snap && !error) {
       const png = await snap.toPng()
       const replay = await readPng(png)
-      // A returned canvas is a copy. Compare the retained bitmap before
-      // encoding and a separate native PNG round trip from the copy.
+      // Compare the returned copy and the retained bitmap separately
+      // from the two independent PNG round trips.
       const retained = (await snap.toImageData()).data
-      const native = await readPng(canvas.toDataURL('image/png'))
-      const index = first.findIndex(
-        (v, i) => v !== retained[i] || v !== replay[i] || v !== native[i],
+      const nativePng = canvas.toDataURL('image/png')
+      const native = await readPng(nativePng)
+      const copy = await snap.toCanvas()
+      check(
+        copy !== canvas && copy.width === 320 && copy.height === 360,
+        'replay canvas identity or size',
       )
+      const again = copy.getContext('2d').getImageData(0, 0, 320, 360).data
+      // The filtered control uses the original SVG. On WebKitGTK its
+      // translucent green (179 at alpha 128) decodes as 177 even through
+      // the browser's own PNG. Require identical encoded bytes for that
+      // control and compare like-for-like channels with no tolerance.
+      if (mode === 'filtered') check(png === nativePng, 'filtered PNG bytes')
+      const index = first.findIndex((v, i) => {
+        if (v !== retained[i] || v !== again[i] || replay[i] !== native[i])
+          return true
+        if (v === replay[i]) return false
+        const pixel = Math.floor(i / 4)
+        const filteredMarker =
+          mode === 'filtered' &&
+          pixel % 320 < 32 &&
+          pixel < 32 * 320 &&
+          i % 4 === 1 &&
+          first[i + 2] === 128
+        return !filteredMarker
+      })
       if (index >= 0) {
         const pixel = Math.floor(index / 4)
         const rgba = (data) => data.slice(pixel * 4, pixel * 4 + 4).join(',')
@@ -335,6 +357,8 @@ export async function bodyPlateCase(api, mode = 'small') {
             rgba(first) +
             ' retained=' +
             rgba(retained) +
+            ' second canvas=' +
+            rgba(again) +
             ' PNG=' +
             rgba(replay) +
             ' native PNG=' +
