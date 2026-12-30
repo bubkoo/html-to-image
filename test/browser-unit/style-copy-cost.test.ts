@@ -418,3 +418,56 @@ test('CSS d:none hides paths with titles, descriptions and whitespace without sh
     style.remove()
   }
 })
+
+test('CSS d:none survives generated pseudo rules without sharing path styles', async () => {
+  const style = document.createElement('style')
+  style.textContent = `
+    .chart::before, .chart::after {
+      content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: blue
+    }
+    .chart .link { d: none }
+  `
+  const root = document.createElement('div')
+  root.className = 'chart'
+  root.style.cssText = 'position:relative;width:60px;height:20px;background:white'
+  root.innerHTML =
+    '<svg width="60" height="20">' +
+    '<path class="link" d="M2 2h16v16h-16z"/>' +
+    '<path d="M22 2h16v16h-16z"/><path d="M42 2h16v16h-16z"/>' +
+    '</svg>'
+  document.head.append(style)
+  document.body.append(root)
+  try {
+    const before = root.outerHTML
+    const options = { skipFonts: true, pixelRatio: 1 }
+    const canvas = await toCanvas(root, options)
+    const sample = (x: number) =>
+      Array.from(canvas.getContext('2d')!.getImageData(x, 10, 1, 1).data)
+    const url = await toSvg(root, options)
+    const doc = new DOMParser().parseFromString(
+      decodeURIComponent(url.slice(url.indexOf(',') + 1)),
+      'image/svg+xml',
+    )
+    expect(root.outerHTML).toBe(before)
+    expect(doc.querySelectorAll('style')).toHaveLength(2)
+    expect(doc.querySelector('[data-html-to-image-style]')).toBeNull()
+    expect(sample(0)).toEqual([0, 0, 255, 255])
+    expect(sample(30)).toEqual([0, 0, 0, 255])
+    expect(sample(50)).toEqual([0, 0, 0, 255])
+    expect(sample(10)).toEqual(
+      CSS.supports('d', 'none') ? [255, 255, 255, 255] : [0, 0, 0, 255],
+    )
+    // An author selector can still observe a change to the path's style.
+    const observer = document.createElement('style')
+    observer.textContent =
+      '.chart path[style*=";d:none;"] + path { fill: red !important }'
+    root.append(observer)
+    const observed = await toCanvas(root, options)
+    expect(
+      Array.from(observed.getContext('2d')!.getImageData(30, 10, 1, 1).data),
+    ).toEqual([0, 0, 0, 255])
+  } finally {
+    root.remove()
+    style.remove()
+  }
+})

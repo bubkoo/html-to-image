@@ -8,18 +8,15 @@ import {
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
+import {
+  isUnchangedPseudoStyle,
+  rememberPseudoStyle,
+} from './style-serialization.js'
 import { uuid, getStyleProperties } from './util.js'
 
+export { isUnchangedPseudoStyle }
+
 type Pseudo = ':before' | ':after'
-
-const generatedPseudoStyles = new WeakMap<Element, string | null>()
-
-export function isUnchangedPseudoStyle(element: Element) {
-  return (
-    generatedPseudoStyles.get(element) ===
-    readDOMProperty(element, 'textContent')
-  )
-}
 
 function formatCSSText(style: CSSStyleDeclaration) {
   const content = readDOMMethod(style, 'getPropertyValue')('content')
@@ -102,10 +99,7 @@ function clonePseudoElement<T extends HTMLElement>(
     styleElement,
     'appendChild',
   )(getPseudoElementStyle(className, pseudo, style, selected))
-  generatedPseudoStyles.set(
-    styleElement,
-    readDOMProperty(styleElement, 'textContent'),
-  )
+  rememberPseudoStyle(styleElement)
   readDOMMethod(clonedNode, 'appendChild')(styleElement)
   animationState?.rememberPseudo(
     clonedNode,
@@ -162,7 +156,7 @@ export function sharePseudoStyles(root: Element) {
       // Keep each helper in place so the clone's child structure is stable.
       const text = index === 0 ? selectors + declarations : '/**/'
       writeDOMProperty(style, 'textContent', text)
-      generatedPseudoStyles.set(style, text)
+      rememberPseudoStyle(style)
     })
   })
 }
