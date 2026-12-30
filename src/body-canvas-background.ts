@@ -1,5 +1,6 @@
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import { readDOMMethod, readDOMProperty, writeDOMProperty } from './dom.js'
+import { hasSolidBodyBlocks } from './solid-band-region.js'
 import type { Options } from './types.js'
 import { hasLocalTransform } from './webkit-fractional-grid.js'
 
@@ -11,6 +12,7 @@ export interface CanvasBackground {
   height: number
   padding: string
   imageRendering?: string
+  canLowerPlate?: boolean
 }
 
 // Size containers imply containment even when computed contain is none.
@@ -113,8 +115,31 @@ export function prepareBodyCanvasBackground(
     sampling === bodyValue('image-rendering')
       ? sampling
       : undefined
+  // The cloned body does not include any clipping applied by HTML.
+  // Do not expose previously hidden blocks in that case.
+  let canLowerPlate = false
+  if (!solid && [rootWidth, rootHeight, x, y].every(Number.isInteger)) {
+    try {
+      canLowerPlate =
+        readDOMProperty(bodyBox, 'width') === width &&
+        readDOMProperty(bodyBox, 'height') === height &&
+        ['column-count', 'column-width'].every(
+          (name) => rootValue(name) === 'auto',
+        ) &&
+        [
+          'clip-path',
+          'mask-image',
+          '-webkit-mask-image',
+          'mask-border-source',
+          '-webkit-mask-box-image-source',
+        ].every((name) => ['', 'none'].includes(rootValue(name)))
+    } catch {
+      // Keep the existing layer order when optional styles are unavailable.
+    }
+  }
   return {
     solid,
+    canLowerPlate,
     imageRendering,
     left: Math.min(0, x),
     top: Math.min(0, y),
@@ -128,6 +153,7 @@ export function paintBodyCanvasBackground(
   svg: SVGElement,
   body: HTMLElement,
   background: CanvasBackground,
+  aligned = false,
 ) {
   const foreground = readDOMProperty(body, 'parentElement')
   const bodyStyle = readDOMProperty(body, 'style')
@@ -169,6 +195,8 @@ export function paintBodyCanvasBackground(
   const setForeground = readDOMMethod(bodyStyle, 'setProperty')
   setForeground('background-image', 'none')
   setForeground('background-color', 'transparent')
+  if (aligned && background.canLowerPlate && hasSolidBodyBlocks(body))
+    writeDOMProperty(style, 'zIndex', '-1')
   readDOMMethod(layer, 'appendChild')(plate)
   readDOMMethod(svg, 'insertBefore')(layer, foreground)
 }

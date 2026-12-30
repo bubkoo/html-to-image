@@ -345,3 +345,118 @@ test.each([
     }
   },
 )
+
+test('keeps opaque blocks above a propagated body image', async () => {
+  const frame = document.createElement('iframe')
+  frame.style.cssText = 'border:0;width:40px;height:20px'
+  frame.srcdoc = `<!doctype html><html style="overflow:hidden">
+    <body style="margin:0;width:100%;height:200vh;background:linear-gradient(blue,blue) center/cover">
+      <div style="width:8px;height:4px;background:red"></div>
+      <div style="width:16px;height:8px;background:lime"></div>
+    </body></html>`
+  const loaded = new Promise<void>((resolve) => {
+    frame.onload = () => resolve()
+  })
+  document.body.append(frame)
+  try {
+    await loaded
+    const body = frame.contentDocument!.body
+    const before = body.outerHTML
+    const canvas = await toCanvas(body, { pixelRatio: 1 })
+    const context = canvas.getContext('2d')!
+    const pixel = (x: number, y: number) =>
+      Array.from(context.getImageData(x, y, 1, 1).data)
+    expect(pixel(7, 3)).toEqual([255, 0, 0, 255])
+    expect(pixel(8, 3)).toEqual([0, 0, 255, 255])
+    expect(pixel(15, 4)).toEqual([0, 255, 0, 255])
+    expect(pixel(16, 4)).toEqual([0, 0, 255, 255])
+    expect(pixel(0, 12)).toEqual([0, 0, 255, 255])
+    expect(body.outerHTML).toBe(before)
+  } finally {
+    frame.remove()
+  }
+})
+
+test.each([
+  ['ordinary', '', '', '', '', 1, '-1'],
+  ['HTML clipping', 'clip-path:inset(8px 0 0)', '', '', '', 1, ''],
+  [
+    'HTML mask',
+    'mask-image:linear-gradient(transparent,black)',
+    '',
+    '',
+    '',
+    1,
+    '',
+  ],
+  ['HTML columns', 'column-count:2', '', '', '', 1, ''],
+  ['body columns', '', 'column-count:2', '', '', 1, ''],
+  ['fractional offset', '', 'margin-left:.5px', '', '', 1, ''],
+  ['fractional output', '', '', '', '', 1.5, ''],
+  ['text', '', '', '', 'Text', 1, ''],
+  ['nested', '', '', '', '<span></span>', 1, ''],
+  ['positioned', '', 'margin:8px', 'position:absolute;z-index:-2', '', 1, ''],
+  ['translucent', '', '', 'background:rgba(20,40,61,.99)', '', 1, ''],
+  ['shadow', '', '', 'box-shadow:0 0 2px red', '', 1, ''],
+] as const)(
+  'preserves body image stacking boundaries for %s',
+  async (_, html, body, block, text, pixelRatio, zIndex) => {
+    const frame = document.createElement('iframe')
+    frame.style.cssText = 'border:0;width:40px;height:40px'
+    frame.srcdoc = `<!doctype html><html style="overflow:hidden;${html}">
+      <body style="margin:0;height:40px;background:linear-gradient(white,white);${body}">
+        <div style="width:8px;height:8px;background:red"></div>
+        <div style="width:8px;height:8px;background:blue;${block}">${text}</div>
+      </body></html>`
+    const loaded = new Promise<void>((resolve) => {
+      frame.onload = () => resolve()
+    })
+    document.body.append(frame)
+    try {
+      await loaded
+      const uri = await toSvg(frame.contentDocument!.body, { pixelRatio })
+      const svg = new DOMParser().parseFromString(
+        decodeURIComponent(uri.slice(uri.indexOf(',') + 1)),
+        'image/svg+xml',
+      )
+      const layers = svg.querySelectorAll('foreignObject')
+      expect(layers).toHaveLength(2)
+      const plate = layers[0].firstElementChild as HTMLElement
+      expect(plate.style.zIndex).toBe(zIndex)
+    } finally {
+      frame.remove()
+    }
+  },
+)
+
+test('keeps the original layer order when block inspection fails', () => {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  const foreground = document.createElementNS(ns, 'foreignObject')
+  const body = document.createElement('body')
+  body.style.cssText = 'background:linear-gradient(white,white)'
+  Object.defineProperty(body, 'firstElementChild', {
+    get() {
+      throw new Error('Unavailable child')
+    },
+  })
+  foreground.append(body)
+  svg.append(foreground)
+  paintBodyCanvasBackground(
+    svg,
+    body,
+    {
+      solid: false,
+      width: 40,
+      height: 40,
+      left: 0,
+      top: 0,
+      padding: '0px',
+      canLowerPlate: true,
+    },
+    true,
+  )
+  const plate = svg.firstElementChild!.firstElementChild as HTMLElement
+  expect(plate.style.backgroundImage).toContain('linear-gradient')
+  expect(plate.style.zIndex).toBe('')
+})
