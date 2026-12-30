@@ -388,14 +388,12 @@ const paintProperties = [
 const paintPropertySet = new Set(paintProperties)
 const svgMotion =
   'animate,animateColor,animateMotion,animateTransform,set,discard'
-const definitionLinks = new Set([
-  'use',
+export const paintTemplates: readonly string[] = [
   'linearGradient',
   'radialGradient',
   'pattern',
-  'textPath',
-  'mpath',
-])
+]
+const definitionLinks = new Set(['use', ...paintTemplates, 'textPath', 'mpath'])
 
 interface Scope {
   root?: Document | DocumentFragment | Element
@@ -1673,10 +1671,11 @@ async function runSVGReferences(state: SVGReferenceState) {
       return value
     }
     if (!definition) {
-      // A missing local target must not bind to an unrelated definition
-      // after flattening. Preserve already localized iframe aliases.
+      // A missing use target or paint template must stay unresolved after
+      // flattening. Preserve already localized iframe aliases.
+      const paintRoot = link && task?.paintRoots?.get(link)
       if (
-        instance &&
+        (instance || (paintRoot && paintRoot === state.scopeRoot(scope))) &&
         value.startsWith('#') &&
         state.ids.has(id) &&
         canIsolateLocalIDs()
@@ -1699,7 +1698,12 @@ async function runSVGReferences(state: SVGReferenceState) {
             matches.length &&
             matches.every((node) => {
               const origin = state.origins.get(node)
-              return origin && origin.scope !== scope
+              return (
+                origin &&
+                origin.scope !== scope &&
+                (instance ||
+                  task?.paintRoots?.get(node) === state.scopeRoot(origin.scope))
+              )
             })
           )
             return '#' + privateId()

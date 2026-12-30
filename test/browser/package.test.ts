@@ -4652,6 +4652,36 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     expect(colors.replay).toEqual(colors.first)
   })
 
+  test(`built ${format} keeps missing paint templates local to the source tree`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(esmURL)
+          : (window as unknown as { htmlToImage: typeof import('../../src') })
+              .htmlToImage
+      const root = document.querySelector<HTMLElement>('#capture')!
+      root.style.cssText = 'width:16px;height:16px;background:white'
+      root.innerHTML =
+        '<svg width="0" height="0" style="display:block"><defs>' +
+        '<linearGradient id="tile"><stop stop-color="red"/></linearGradient>' +
+        '</defs></svg>'
+      const host = root.appendChild(document.createElement('div'))
+      host.attachShadow({ mode: 'open' }).innerHTML =
+        '<svg width="16" height="16" style="display:block"><defs>' +
+        '<linearGradient id="paint" href="#tile"/></defs>' +
+        '<rect width="16" height="16" fill="url(#paint)"/></svg>'
+      const canvas = await api.toCanvas(root, { pixelRatio: 1 })
+      return Array.from(canvas.getContext('2d')!.getImageData(8, 8, 1, 1).data)
+    }, format)
+    expect(result).toEqual([255, 255, 255, 255])
+  })
+
   ;['#tile', 'umd.html#tile'].forEach((href) => {
     test(`built ${format} preserves local feImage pixels without fetching the document (${href})`, async ({
       page,

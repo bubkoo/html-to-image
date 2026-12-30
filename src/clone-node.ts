@@ -31,6 +31,7 @@ import {
   getSVGReference,
   svgHrefWriter,
   rememberSVGGroupPaint,
+  paintTemplates,
   restoreSVGInstancePaint,
 } from './svg-references.js'
 import { rewriteSVGStyleURLs } from './svg-style-imports.js'
@@ -44,7 +45,7 @@ import {
   type RootLayoutPlan,
 } from './root-layout.js'
 import { rememberFixedHookBaseline } from './root-fixed-origin.js'
-import { getStyleParent, nodeProperty } from './style-parent.js'
+import { getStyleParent, nodeProperty, nodeRoot } from './style-parent.js'
 import { protectAssignedStyles } from './slot-colors.js'
 import { restoreLegacyTextStroke } from './text-stroke.js'
 import { restoreNativeProgressAppearance } from './progress-appearance.js'
@@ -244,11 +245,25 @@ async function cloneSingleNode<T extends HTMLElement>(
         // Keep malformed references for the normal resource error path.
       }
     }
-  } else if (
-    readDOMProperty(copy, 'localName') === 'feImage' &&
-    readDOMProperty(copy, 'namespaceURI') === svgNamespace
-  ) {
-    rememberFilterImage(node, copy)
+  } else {
+    const name = readDOMProperty(copy, 'localName')
+    if (
+      name === 'feImage' &&
+      readDOMProperty(copy, 'namespaceURI') === svgNamespace
+    ) {
+      rememberFilterImage(node, copy)
+    } else if (
+      paintTemplates.includes(name) &&
+      readDOMProperty(copy, 'namespaceURI') === svgNamespace
+    ) {
+      // A template may move to another tree before resource resolution.
+      const task = getTask(options)
+      const root = nodeRoot(node)
+      if (task && root) {
+        task.paintRoots ??= new WeakMap()
+        task.paintRoots.set(copy, root)
+      }
+    }
   }
   return copy
 }

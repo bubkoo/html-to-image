@@ -1814,3 +1814,89 @@ test('ordinary SVG images keep the short circuit for an explicit href', async ()
   })
   expect(imagePixel(image)).toEqual([0, 0, 255, 255])
 })
+
+test.each(['linearGradient', 'radialGradient', 'pattern'])(
+  'missing paint templates stay unresolved across shadow boundaries for %s',
+  async (name) => {
+    const pattern = name === 'pattern'
+    const attributes = pattern
+      ? ' width="16" height="16" patternUnits="userSpaceOnUse"'
+      : ''
+    const red = pattern
+      ? '<rect width="16" height="16" fill="red"/>'
+      : '<stop stop-color="red"/><stop offset="1" stop-color="red"/>'
+    const template =
+      '<svg width="0" height="0" style="display:block"><defs>' +
+      `<${name} id="tile"${attributes}>${red}</${name}>` +
+      '</defs></svg>'
+    const href = name === 'radialGradient' ? 'xlink:href' : 'href'
+    const visible =
+      '<svg width="16" height="16" style="display:block"><defs>' +
+      `<${name} id="paint" class="alias" ${href}="#tile"${attributes}/>` +
+      '</defs><rect width="16" height="16" fill="url(#paint) lime"/></svg>'
+    const root = attach(document.createElement('div'))
+    root.style.cssText = 'width:16px;height:16px;background:white'
+    const shadow = root.appendChild(document.createElement('div')).attachShadow({
+      mode: 'open',
+    })
+    const inside = name !== 'radialGradient'
+    shadow.innerHTML = inside ? visible : template
+    root.insertAdjacentHTML('beforeend', inside ? template : visible)
+    const before = [root.innerHTML, shadow.innerHTML]
+    const renderer = createRenderer({ pixelRatio: 1, skipFonts: true })
+    const capture = await renderer.capture(root)
+    try {
+      expect([root.innerHTML, shadow.innerHTML]).toEqual(before)
+      root.remove()
+      const image = await capture.toImageData()
+      const expected = pattern ? [0, 255, 0, 255] : [255, 255, 255, 255]
+      expect([image.width, image.height]).toEqual([16, 16])
+      expect(image.data.every((v, i) => v === expected[i % 4])).toBe(true)
+      const source = decodeURIComponent(await capture.toSvg())
+      const doc = new DOMParser().parseFromString(
+        source.slice(source.indexOf('<')),
+        'image/svg+xml',
+      )
+      const ref = doc.querySelector('.alias')!.getAttribute(href)!
+      expect(ref).toMatch(/^#.+/)
+      expect(doc.getElementById(ref.slice(1))).toBeNull()
+      expect(doc.getElementById('tile')).not.toBeNull()
+    } finally {
+      capture.dispose()
+      renderer.dispose()
+    }
+  },
+)
+
+test.each(['template', 'reference'])(
+  'preserves a cloned gradient when its %s changes trees',
+  async (part) => {
+    const root = attach(document.createElement('div'))
+    root.style.cssText = 'width:16px;height:16px;background:white'
+    root.innerHTML =
+      '<svg width="16" height="16" style="display:block"><defs>' +
+      '<linearGradient id="tile"><stop stop-color="lime"/></linearGradient>' +
+      '<linearGradient id="paint" href="#tile"/></defs>' +
+      '<rect width="16" height="16" fill="url(#paint) blue"/></svg>'
+    const other = attach(document.createElement('div')).attachShadow({
+      mode: 'open',
+    })
+    const moved = root.querySelector(part === 'template' ? '#tile' : '#paint')!
+    const options = { pixelRatio: 1, skipFonts: true }
+    // WebKit can vary within a solid gradient. Compare every channel
+    // against an independent capture with the original tree intact.
+    const control = await toImageData(root, options)
+    expect(control.data.some((v, i) => i % 4 === 0 && v === 0)).toBe(true)
+    expect(control.data.some((v, i) => i % 4 === 1 && v === 255)).toBe(true)
+    const image = await toImageData(root, {
+      ...options,
+      onEvent(event) {
+        if (event.type === 'stage' && event.stage === 'resources')
+          other.appendChild(moved)
+      },
+    })
+    expect(moved.getRootNode()).toBe(other)
+    expect([image.width, image.height]).toEqual([16, 16])
+    expect(image.data).toEqual(control.data)
+  },
+)
