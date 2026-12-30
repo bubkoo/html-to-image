@@ -165,3 +165,27 @@ export async function createEmptyVideoFixture(mode) {
     throw error
   }
 }
+
+// An empty poster attribute can reflect the document URL even though the
+// browser does not use it as an image. Keep the fixture's pixel checks.
+export async function checkEmptyPoster({ toImageData }, mode) {
+  const fixture = await createEmptyVideoFixture(mode)
+  const requests = []
+  try {
+    fixture.video.setAttribute('poster', '')
+    const result = await fixture.run((node, options) =>
+      toImageData(node, {
+        ...options,
+        resources: {
+          resolve({ url }) {
+            requests.push(url)
+            throw new Error('Unexpected poster request')
+          },
+        },
+      }),
+    )
+    return { requests, selected: result.selectedSource }
+  } finally {
+    fixture.dispose()
+  }
+}
