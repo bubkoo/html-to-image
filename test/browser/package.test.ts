@@ -4305,6 +4305,53 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     expect(pixels).toBe(true)
   })
 
+  test(`built ${format} keeps frozen PNGs usable after a hook adds an invalid comment`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const green = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+      }
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ esmURL)
+          : browser.htmlToImage
+      const root = document.body.appendChild(document.createElement('div'))
+      root.style.cssText = 'width:16px;height:16px;background:lime'
+      const renderer = api.createRenderer({
+        skipFonts: true,
+        pixelRatio: 1,
+        onCloneNode(_, copy) {
+          copy.append(document.createComment('bad -- comment'))
+        },
+      })
+      try {
+        const capture = await renderer.capture(root)
+        root.remove()
+        const image = new Image()
+        image.src = await capture.toPng()
+        await image.decode()
+        const context = document.createElement('canvas').getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return (
+          image.naturalWidth === 16 &&
+          image.naturalHeight === 16 &&
+          context
+            .getImageData(0, 0, 16, 16)
+            .data.every((v, i) => v === (i % 2 ? 255 : 0))
+        )
+      } finally {
+        renderer.dispose()
+        root.remove()
+      }
+    }, format)
+    expect(green).toBe(true)
+  })
+
   test(`built ${format} encodes split surrogate pairs in SVG and PNG`, async ({
     page,
   }) => {
