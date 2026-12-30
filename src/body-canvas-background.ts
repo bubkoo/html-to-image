@@ -21,6 +21,20 @@ function isSizeContainer(containerType: string) {
   return /(?:^|\s)(?:inline-)?size(?:\s|$)/.test(containerType)
 }
 
+function unclippedRoot(rootValue: (name: string) => string) {
+  try {
+    return [
+      'clip-path',
+      'mask-image',
+      '-webkit-mask-image',
+      'mask-border-source',
+      '-webkit-mask-box-image-source',
+    ].every((name) => ['', 'none'].includes(rootValue(name)))
+  } catch {
+    return false
+  }
+}
+
 export function prepareBodyCanvasBackground(
   body: HTMLElement,
   options: Options,
@@ -61,10 +75,15 @@ export function prepareBodyCanvasBackground(
       (bodyValue('opacity') === '1' ||
         !/^rgb\(\d+, \d+, \d+\)$/.test(bodyValue('background-color')))) ||
     rootValue('background-image') !== 'none' ||
-    !['transparent', 'rgba(0, 0, 0, 0)'].includes(
-      rootValue('background-color'),
-    ) ||
-    !/^scroll(?:,\s*scroll)*$/.test(bodyValue('background-attachment'))
+    !['transparent', 'rgba(0, 0, 0, 0)'].includes(rootValue('background-color'))
+  )
+    return
+
+  // Attachment positions images, never the canvas color. A clipped HTML
+  // element can hide that color outside the exported body.
+  if (
+    !/^scroll(?:,\s*scroll)*$/.test(bodyValue('background-attachment')) &&
+    (!solid || !unclippedRoot(rootValue))
   )
     return
 
@@ -126,13 +145,7 @@ export function prepareBodyCanvasBackground(
         ['column-count', 'column-width'].every(
           (name) => rootValue(name) === 'auto',
         ) &&
-        [
-          'clip-path',
-          'mask-image',
-          '-webkit-mask-image',
-          'mask-border-source',
-          '-webkit-mask-box-image-source',
-        ].every((name) => ['', 'none'].includes(rootValue(name)))
+        unclippedRoot(rootValue)
     } catch {
       // Keep the existing layer order when optional styles are unavailable.
     }

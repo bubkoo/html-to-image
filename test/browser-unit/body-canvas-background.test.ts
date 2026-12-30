@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 import { createRenderer, toCanvas, toSvg } from '../../src'
-import { paintBodyCanvasBackground } from '../../src/body-canvas-background'
+import {
+  paintBodyCanvasBackground,
+  prepareBodyCanvasBackground,
+} from '../../src/body-canvas-background'
 import { hasSolidBodyBlocks } from '../../src/solid-band-region'
 
 test.each([
@@ -19,6 +22,22 @@ test.each([
     sampleRow: [100, 120, 140, 255],
     override: false,
     propagated: true,
+  },
+  {
+    case: 'fixed image attachment',
+    rootStyle: '',
+    bodyStyle: 'background-attachment:fixed !important;',
+    sampleRow: [20, 40, 60, 255],
+    override: false,
+    propagated: false,
+  },
+  {
+    case: 'local image attachment',
+    rootStyle: '',
+    bodyStyle: 'background-attachment:local !important;',
+    sampleRow: [20, 40, 60, 255],
+    override: false,
+    propagated: false,
   },
   {
     case: 'painted HTML background',
@@ -137,6 +156,36 @@ test.each([
 
 test.each([
   ['transparent root', '', '', {}, 255],
+  ['fixed attachment', '', 'background-attachment:fixed', {}, 255],
+  ['local attachment', '', 'background-attachment:local', {}, 255],
+  [
+    'fixed attachment and transparent foreground',
+    '',
+    'background-attachment:fixed;opacity:0',
+    {},
+    255,
+  ],
+  [
+    'fixed attachment under an HTML clip',
+    'clip-path:inset(0 50% 0 0)',
+    'background-attachment:fixed',
+    {},
+    128,
+  ],
+  [
+    'transparent body under an HTML clip',
+    'clip-path:inset(0 50% 0 0)',
+    'background-attachment:local;opacity:0',
+    {},
+    0,
+  ],
+  [
+    'local attachment under an HTML mask',
+    'mask-image:linear-gradient(black,transparent)',
+    'background-attachment:local',
+    {},
+    128,
+  ],
   ['transparent foreground', '', 'opacity:0', {}, 255],
   ['ordinary opacity', '', 'opacity:1', {}, 255],
   ['painted root', 'background:white', '', {}, 128],
@@ -178,7 +227,9 @@ test.each([
         Array.from(context.getImageData(x, y, 1, 1).data)
       expect([canvas.width, canvas.height]).toEqual([40, 40])
       expect(pixel(20, 30)[3]).toBe(alpha)
-      if (doc.body.style.opacity === '0') {
+      if (alpha === 0) {
+        expect(pixel(30, 30)).toEqual([0, 0, 0, 0])
+      } else if (doc.body.style.opacity === '0') {
         expect(pixel(4, 4)).toEqual([20, 40, 60, 255])
       } else if (doc.body.style.opacity === '1') {
         const svg = decodeURIComponent(await toSvg(doc.body))
@@ -194,6 +245,43 @@ test.each([
     }
   },
 )
+
+test('keeps a fixed body color in place if the HTML mask cannot be read', async () => {
+  const frame = document.createElement('iframe')
+  frame.srcdoc =
+    '<!doctype html><body style="background:red fixed;opacity:.5"></body>'
+  const loaded = new Promise<void>((resolve) => {
+    frame.onload = () => resolve()
+  })
+  document.body.append(frame)
+  try {
+    await loaded
+    const view = frame.contentWindow!
+    const doc = view.document
+    const computed = view.getComputedStyle.bind(view)
+    let attempted = false
+    view.getComputedStyle = (element, pseudo) => {
+      const style = computed(element, pseudo)
+      if (element === doc.documentElement) {
+        const read = style.getPropertyValue.bind(style)
+        Object.defineProperty(style, 'getPropertyValue', {
+          value(name: string) {
+            if (name === 'mask-image') {
+              attempted = true
+              throw new Error('unavailable')
+            }
+            return read(name)
+          },
+        })
+      }
+      return style
+    }
+    expect(prepareBodyCanvasBackground(doc.body, {}, 40, 40)).toBeUndefined()
+    expect(attempted).toBe(true)
+  } finally {
+    frame.remove()
+  }
+})
 
 test.each([
   { solid: false, image: 'none' },
