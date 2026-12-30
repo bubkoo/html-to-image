@@ -2356,6 +2356,29 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results).toEqual([true, true, true])
   })
 
+  test(`built ${format} excludes forms with a field named nodeType`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const results = await page.evaluate(async (build) => {
+      const endpoint = '/es/index.js'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : (
+              window as typeof window & {
+                htmlToImage: typeof import('../../src')
+              }
+            ).htmlToImage
+      const fixture = '/test/browser/fixtures/form-matches.mjs'
+      const { checkFormExclusion } = await import(/* @vite-ignore */ fixture)
+      return checkFormExclusion(api, 'field')
+    }, format)
+    expect(results).toEqual({ included: false, requests: 0, visits: 0 })
+  })
+
   test(`built ${format} preserves scrolling with named form selectors`, async ({
     page,
   }) => {

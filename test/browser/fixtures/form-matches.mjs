@@ -52,3 +52,61 @@ export async function checkFormMatches({ createRenderer }, mode) {
     frame.remove()
   }
 }
+
+export async function checkFormExclusion({ createRenderer }, mode) {
+  const outer = document.createElement('div')
+  outer.style.cssText = 'width:16px;height:16px;background:lime'
+  const form = document.createElement('form')
+  form.style.cssText = 'width:16px;height:16px;background:red;margin:0'
+  form.innerHTML =
+    '<input type="hidden" name="matches">' +
+    '<input type="hidden" name="nodeType">' +
+    '<img style="display:none" src="/test/browser/fixtures/responsive-export-route.png">'
+  if (mode === 'duplicate') form.append(form.children[1].cloneNode())
+  if (mode === 'image') {
+    form.children[1].remove()
+    form.querySelector('img').name = 'nodeType'
+  }
+  outer.append(form)
+  document.body.append(outer)
+  let requests = 0
+  let visits = 0
+  const renderer = createRenderer({
+    pixelRatio: 1,
+    skipFonts: true,
+    exclude: [mode === 'keep' ? '.unused' : 'form'],
+    filter(node) {
+      if (node === form) visits += 1
+      return true
+    },
+    resources: {
+      resolve() {
+        requests += 1
+        return undefined
+      },
+    },
+  })
+  let capture
+  try {
+    const before = outer.outerHTML
+    capture = await renderer.capture(mode === 'root' ? form : outer)
+    if (before !== outer.outerHTML) throw new Error('Source form changed')
+    outer.remove()
+    const { width, height, data } = await capture.toImageData()
+    const keep = mode === 'keep' || mode === 'root'
+    const pixel = keep ? [255, 0, 0, 255] : [0, 255, 0, 255]
+    if (width !== 16 || height !== 16) throw new Error('Unexpected size')
+    if (data.some((v, i) => v !== pixel[i % 4]))
+      throw new Error('Unexpected exclusion pixels')
+    const svg = decodeURIComponent(await capture.toSvg())
+    return {
+      included: svg.includes('<form'),
+      requests,
+      visits,
+    }
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    outer.remove()
+  }
+}

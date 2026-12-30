@@ -1,4 +1,5 @@
 import {
+  canMatchSelector,
   copyDOMCollection,
   queryCaptureRoot,
   readDOMMethod,
@@ -1072,7 +1073,7 @@ export async function cloneNode<T extends HTMLElement>(
   if (readDOMProperty(node, 'nodeType') === Node.COMMENT_NODE) return null
   if (
     !isRoot &&
-    readDOMProperty(node, 'nodeType') === 1 &&
+    canMatchSelector(node) &&
     options.exclude?.some((selector) =>
       queryCaptureRoot(node, 'matches', selector),
     )
