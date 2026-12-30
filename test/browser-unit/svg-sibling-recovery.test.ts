@@ -10,6 +10,7 @@ test.each([
   'plugin',
   'broken',
   'later',
+  'metadata',
 ])(
   'a pending SVG sibling respects image recovery for %s',
   async (mode) => {

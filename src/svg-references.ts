@@ -322,19 +322,49 @@ export function restoreSVGInstancePaint(
   })
 }
 
+// A foreign attribute can have the qualified name "href" or "xlink:href".
+// Only switch to namespace-aware access in that case. Ordinary nodes keep
+// the same DOM method calls, including overrides on the source or clone.
+function hasForeignAttribute(node: Element, name: string) {
+  const attribute = Element.prototype.getAttributeNode.call(node, name)
+  return (
+    attribute &&
+    attribute !== Element.prototype.getAttributeNodeNS.call(node, null, name)
+  )
+}
+
+export function readSVGAttribute(node: Element, name: 'href' | 'xlink:href') {
+  const value = readDOMMethod(node, 'getAttribute')(name)
+  return value != null && hasForeignAttribute(node, name)
+    ? readDOMMethod(node, 'getAttributeNS')(null, name)
+    : value
+}
+
+export function svgHrefWriter(node: Element) {
+  const set = readDOMMethod(node, 'setAttribute')
+  return (value: string) => {
+    // A recovery callback can add metadata while a replacement decodes.
+    if (hasForeignAttribute(node, 'href'))
+      readDOMMethod(node, 'setAttributeNS')(null, 'href', value)
+    else set('href', value)
+  }
+}
+
 export function getSVGReference(node: Element) {
   return (
-    readDOMMethod(node, 'getAttribute')('href') ??
+    readSVGAttribute(node, 'href') ??
     readDOMMethod(node, 'getAttributeNS')(xlinkNamespace, 'href') ??
-    readDOMMethod(node, 'getAttribute')('xlink:href')
+    readSVGAttribute(node, 'xlink:href')
   )
 }
 
 export function setSVGReference(node: Element, value: string) {
-  readDOMMethod(node, 'setAttribute')('href', value)
+  svgHrefWriter(node)(value)
   const legacy =
     readDOMMethod(node, 'getAttributeNodeNS')(xlinkNamespace, 'href') ||
-    readDOMMethod(node, 'getAttributeNode')('xlink:href')
+    (hasForeignAttribute(node, 'xlink:href')
+      ? readDOMMethod(node, 'getAttributeNodeNS')(null, 'xlink:href')
+      : readDOMMethod(node, 'getAttributeNode')('xlink:href'))
   if (legacy) writeDOMProperty(legacy, 'value', value)
 }
 
@@ -1652,13 +1682,13 @@ async function runSVGReferences(state: SVGReferenceState) {
         canIsolateLocalIDs()
       ) {
         const href =
-          Element.prototype.getAttribute.call(original, 'href') ??
+          Element.prototype.getAttributeNS.call(original, null, 'href') ??
           Element.prototype.getAttributeNS.call(
             original,
             xlinkNamespace,
             'href',
           ) ??
-          Element.prototype.getAttribute.call(original, 'xlink:href')
+          Element.prototype.getAttributeNS.call(original, null, 'xlink:href')
         if (value === href) {
           // A source may have been renamed since cloning. A matching
           // snapshot node in this scope is not evidence of a missing target.
