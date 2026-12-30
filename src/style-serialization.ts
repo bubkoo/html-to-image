@@ -312,7 +312,7 @@ export function rememberEmptyPath(copy: Element) {
 }
 
 export function shareSVGPathStyles(svg: SVGElement, newName: () => string) {
-  const paths = readDOMMethod(svg, 'querySelectorAll')('path[style]:empty')
+  const paths = readDOMMethod(svg, 'querySelectorAll')('path[style]')
   if (!paths.length || (paths.length === 1 && !emptyPaths.has(paths[0]))) return
 
   const attribute = 'data-html-to-image-style'
@@ -336,6 +336,13 @@ export function shareSVGPathStyles(svg: SVGElement, newName: () => string) {
       declarations += ';d:none;'
       readDOMMethod(path, 'setAttributeNS')(null, 'style', declarations)
     }
+    // Titles, descriptions and whitespace do not restore hidden geometry.
+    // Keep the original :empty restriction for sharing declarations only.
+    if (
+      readDOMProperty(path, 'firstChild') &&
+      !readDOMMethod(path, 'matches')(':empty')
+    )
+      return
     const group = groups.get(declarations)
     if (group) group.push(path)
     else groups.set(declarations, [path])
