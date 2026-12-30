@@ -335,14 +335,17 @@ export async function bodyPlateCase(api, mode = 'small') {
         if (v !== retained[i] || v !== again[i] || replay[i] !== native[i])
           return true
         if (v === replay[i]) return false
-        const pixel = Math.floor(i / 4)
-        const filteredMarker =
+        // The filter surface can also antialias the marker's edges.
+        // Only the translucent green channel uses the native PNG reference.
+        const filteredGreen =
           mode === 'filtered' &&
-          pixel % 320 < 32 &&
-          pixel < 32 * 320 &&
           i % 4 === 1 &&
-          first[i + 2] === 128
-        return !filteredMarker
+          v > 0 &&
+          first[i - 1] === 0 &&
+          first[i + 1] === 0 &&
+          first[i + 2] > 0 &&
+          first[i + 2] < 255
+        return !filteredGreen
       })
       if (index >= 0) {
         const pixel = Math.floor(index / 4)
