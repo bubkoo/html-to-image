@@ -48,8 +48,27 @@ export function supportedSafari272(userAgent?: string, vendor?: string) {
 
 /** Read and release the source realm synchronously; retain only its number. */
 export function sourceWebKitRatio(node: CaptureNode) {
+  return supportedSafari272() ? sourceDeviceRatio(node) : 0
+}
+
+export function supportsBodyPlate(node: CaptureNode) {
   try {
-    if (!supportedSafari272()) return 0
+    return (
+      navigator.vendor === 'Apple Computer, Inc.' &&
+      navigator.platform.startsWith('Mac') &&
+      /AppleWebKit\/605\.1\.15 \(KHTML, like Gecko\) Version\/26\.5\.2 Safari\/605\.1\.15$/.test(
+        navigator.userAgent,
+      ) &&
+      !CSS.supports('-webkit-touch-callout', 'none') &&
+      sourceDeviceRatio(node) === 2
+    )
+  } catch {
+    return false
+  }
+}
+
+function sourceDeviceRatio(node: CaptureNode) {
+  try {
     const owner = nodeProperty(node, 'ownerDocument')
     const getter = Object.getOwnPropertyDescriptor(
       Document.prototype,

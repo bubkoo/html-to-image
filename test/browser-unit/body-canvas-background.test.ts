@@ -1,9 +1,10 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { createRenderer, toCanvas, toSvg } from '../../src'
 import {
   paintBodyCanvasBackground,
   prepareBodyCanvasBackground,
 } from '../../src/body-canvas-background'
+import { supportsBodyPlate } from '../../src/webkit-fractional-grid'
 import { hasSolidBodyBlocks } from '../../src/solid-band-region'
 
 test.each([
@@ -563,4 +564,28 @@ test('only ignores non-painting nodes between solid blocks', () => {
   expect(hasSolidBodyBlocks(body)).toBe(true)
   gap.data = '\u00a0'
   expect(hasSolidBodyBlocks(body)).toBe(false)
+})
+
+test('freezes a centered body image and its translucent marker', async () => {
+  const path = '/test/browser/fixtures/body-plate.mjs'
+  const { bodyPlateCase } = await import(/* @vite-ignore */ path)
+  expect(await bodyPlateCase({ createRenderer }, 'small')).toBe('small')
+})
+
+test('checks the desktop body plate policy and handles unavailable metadata', () => {
+  const ratio = window.devicePixelRatio
+  const ua =
+    'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Safari/605.1.15'
+  const agent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua)
+  vi.spyOn(navigator, 'vendor', 'get').mockReturnValue('Apple Computer, Inc.')
+  vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+  expect(supportsBodyPlate(document.body)).toBe(
+    ratio === 2 && !CSS.supports('-webkit-touch-callout', 'none'),
+  )
+  agent.mockReturnValue(ua.replace('26.5.2', '26.5.1'))
+  expect(supportsBodyPlate(document.body)).toBe(false)
+  agent.mockImplementation(() => {
+    throw new Error('unavailable')
+  })
+  expect(supportsBodyPlate(document.body)).toBe(false)
 })

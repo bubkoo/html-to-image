@@ -6467,3 +6467,91 @@ test.describe('Frozen flow canvas regions at DPR1', () => {
     })
   })
 })
+
+test.describe('body background plate at DPR 2', () => {
+  test.use({ deviceScaleFactor: 2 })
+  ;(['UMD', 'ESM'] as const).forEach((format) => {
+    test(`built ${format} preserves the body plate and frozen foreground`, async ({
+      page,
+      browserName,
+    }) => {
+      const run = async (version: null | '26.5.2' | '26.5.1') => {
+        await page.goto('/test/browser/umd.html')
+        if (version) {
+          await page.evaluate((release) => {
+            const agent =
+              'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ' +
+              'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/' +
+              release +
+              ' Safari/605.1.15'
+            Object.defineProperties(navigator, {
+              userAgent: { configurable: true, value: agent },
+              vendor: { configurable: true, value: 'Apple Computer, Inc.' },
+              platform: { configurable: true, value: 'MacIntel' },
+            })
+          }, version)
+        }
+        if (format === 'UMD')
+          await page.addScriptTag({ url: '/dist/html-to-image.js' })
+        return page.evaluate(
+          async ({ format, version }) => {
+            const path = '/test/browser/fixtures/body-plate.mjs'
+            const helper = await import(/* @vite-ignore */ path)
+            const esm = '/es/index.js'
+            const api =
+              format === 'ESM'
+                ? await import(/* @vite-ignore */ esm)
+                : (
+                    window as typeof window & {
+                      htmlToImage: typeof import('../../src')
+                    }
+                  ).htmlToImage
+            if (window.devicePixelRatio !== 2) throw new Error('DPR 2 required')
+            const modes: string[] = !version
+              ? ['small']
+              : version === '26.5.1'
+                ? ['other-UA']
+                : format === 'ESM'
+                  ? ['private', 'png']
+                  : helper.policyCases
+            const passed: string[] = []
+            for (let i = 0; i < modes.length; i++) {
+              // Instrument the current realm for one snapshot at a time.
+              // eslint-disable-next-line no-await-in-loop
+              passed.push(await helper.bodyPlateCase(api, modes[i]))
+            }
+            return passed
+          },
+          { format, version },
+        )
+      }
+      expect(await run(null)).toEqual(['small'])
+      if (browserName === 'webkit') {
+        expect(await run('26.5.2')).toEqual(
+          format === 'UMD'
+            ? [
+                'private',
+                'png',
+                'below',
+                'misaligned',
+                'filtered',
+                'root-clip',
+                'limit',
+                'left',
+                'rgba',
+                'opaque',
+                'injected',
+                'font',
+                'handler',
+                'explicit',
+                'private-error',
+                'both-errors',
+                'cancel',
+              ]
+            : ['private', 'png'],
+        )
+        if (format === 'UMD') expect(await run('26.5.1')).toEqual(['other-UA'])
+      }
+    })
+  })
+})

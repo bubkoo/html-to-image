@@ -61,6 +61,7 @@ export function getContext(
 
 export interface CaptureSnapshot {
   readonly svg: string
+  readonly bodyPlate?: boolean
   readonly solidBands?: readonly SolidBand[]
   readonly opaqueBackgroundPossible: boolean
   readonly width: number
@@ -547,6 +548,10 @@ export function createCaptureRaster(
           autoScaled ? undefined : svgShapeReadback,
           opaqueBackgroundPossible,
           autoScaled ? undefined : fractionalFixed,
+          snapshot.bodyPlate &&
+            !autoScaled &&
+            attempts === 1 &&
+            source === serialized,
         )
         videoRaster = undefined
         firefoxVideoFrame = undefined
@@ -569,8 +574,8 @@ export function createCaptureRaster(
           width * pixelRatio <= 2048 &&
           height * pixelRatio <= 2048 &&
           width * height * pixelRatio * pixelRatio <= 1024 * 1024
-        // At 2x the final CSS raster must retain its own sampling. Only the
-        // first, discarded pass may carry a synchronous bitmap copy.
+        // A separate bitmap copy is confined to a discarded first pass.
+        // The body plate keeps CSS sampling on the single retained draw.
         const firstSource =
           isolatedBitmap &&
           nativeRatio === 2 &&
@@ -583,7 +588,7 @@ export function createCaptureRaster(
                 snapshot.naturalSecondLayer,
                 attempts === 3 ? 'png' : 'jpeg',
               )
-            : undefined
+            : prepared.bodyPlateSource
         task.check()
         for (let attempt = 0; attempt < attempts; attempt += 1) {
           // Re-rasterize the same serialized SVG. Re-cloning would capture a
