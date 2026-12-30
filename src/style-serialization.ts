@@ -302,6 +302,27 @@ export function prepareSnapshotAttributes(root: Element) {
   }
 }
 
+const generatedPseudoStyles = new WeakMap<Element, string | null>()
+
+export function rememberPseudoStyle(style: Element) {
+  generatedPseudoStyles.set(style, readDOMProperty(style, 'textContent'))
+}
+
+export function isUnchangedPseudoStyle(element: Element) {
+  return (
+    generatedPseudoStyles.get(element) ===
+    readDOMProperty(element, 'textContent')
+  )
+}
+
+function isSimplePseudoStyle(style: Element) {
+  if (!isUnchangedPseudoStyle(style)) return false
+  const text = readDOMProperty(style, 'textContent')!
+  // A generated declaration can itself contain braces. Only accept a
+  // single declaration block or the placeholder left by sharePseudoStyles.
+  return text === '/**/' || !/[{}]/.test(text.slice(text.indexOf('{') + 1, -1))
+}
+
 const emptyPaths = new WeakSet<Element>()
 
 // A path with CSS d:none still carries its original d attribute. Defer
@@ -320,27 +341,36 @@ export function shareSVGPathStyles(svg: SVGElement, newName: () => string) {
   // declarations moved into a stylesheet.
   if (
     readDOMMethod(svg, 'querySelector')(
-      `style,link,script,use,animate,animateMotion,animateTransform,set,[${attribute}]`,
+      `link,script,use,animate,animateMotion,animateTransform,set,[${attribute}]`,
     )
   )
+    return
+
+  // Generated pseudo selectors do not observe path attributes. They can
+  // coexist with frozen geometry, but keep path declarations inline.
+  const styles = readDOMMethod(svg, 'querySelectorAll')('style')
+  if (styles.length && !copyDOMCollection(styles).every(isSimplePseudoStyle))
     return
 
   const namespace = 'http://www.w3.org/2000/svg'
   const groups = new Map<string, Element[]>()
   copyDOMCollection(paths).forEach((path) => {
+    const hidden = emptyPaths.has(path)
+    if (styles.length && !hidden) return
     if (readDOMProperty(path, 'namespaceURI') !== namespace) return
     // Foreign metadata can also have the qualified name "style".
     let declarations = readDOMMethod(path, 'getAttributeNS')(null, 'style')
     if (!declarations) return
-    if (emptyPaths.has(path)) {
+    if (hidden) {
       declarations += ';d:none;'
       readDOMMethod(path, 'setAttributeNS')(null, 'style', declarations)
     }
     // Titles, descriptions and whitespace do not restore hidden geometry.
     // Keep the original :empty restriction for sharing declarations only.
     if (
-      readDOMProperty(path, 'firstChild') &&
-      !readDOMMethod(path, 'matches')(':empty')
+      styles.length ||
+      (readDOMProperty(path, 'firstChild') &&
+        !readDOMMethod(path, 'matches')(':empty'))
     )
       return
     const group = groups.get(declarations)
