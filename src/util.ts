@@ -10,6 +10,7 @@ import {
   serializeStyle,
   shareSVGPathStyles,
 } from './style-serialization.js'
+import { elementProperty, nodeProperty } from './style-parent.js'
 import type { Options } from './types.js'
 import { getTask } from './task.js'
 
@@ -321,12 +322,85 @@ export function createImage(
   })
 }
 
+// Source comments are skipped while cloning. Hooks can add new HTML
+// comments which XMLSerializer writes verbatim, even when XML forbids them.
+function serializeSnapshot(svg: SVGElement) {
+  const xml = new XMLSerializer().serializeToString(svg)
+  if (
+    typeof document === 'undefined' ||
+    !xml.includes('<!--') ||
+    xml.includes('<?') ||
+    xml.includes('<![CDATA[')
+  )
+    return xml
+
+  // A custom DOM may serialize correctly without full traversal support.
+  // Only the optional comment repair may fall back to that serialization.
+  try {
+    return repairComments(svg, xml)
+  } catch {
+    return xml
+  }
+}
+
+// Align whole DOM comments without changing the hook's copy or notifying its
+// observers. Only inspect elements when a template can own separate contents.
+function repairComments(svg: SVGElement, xml: string) {
+  const mask =
+    NodeFilter.SHOW_COMMENT +
+    (xml.includes('<template') || xml.includes(':template')
+      ? NodeFilter.SHOW_ELEMENT
+      : 0)
+  const walk = (root: Node) =>
+    Document.prototype.createTreeWalker.call(document, root, mask)
+  const walkers = [walk(svg)]
+  let cursor = 0
+  let start = 0
+  let output = ''
+  while (walkers.length) {
+    const node = walkers[walkers.length - 1].nextNode()
+    if (!node) {
+      walkers.pop()
+    } else if (nodeProperty(node, 'nodeType') === Node.COMMENT_NODE) {
+      const data = nodeProperty(node, 'nodeValue')!
+      const at = xml.indexOf('<!--', cursor)
+      const token = `<!--${data}-->`
+      if (at < 0 || !xml.startsWith(token, at)) return xml
+      cursor = at + token.length
+      // The XML character pass below can join hyphens or expose a final one.
+      const clean = data.replace(
+        // eslint-disable-next-line no-control-regex
+        /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,
+        '',
+      )
+      if (clean.includes('-->')) return xml
+      if (clean.includes('--') || clean.endsWith('-')) {
+        // Keep text nodes separate, including split surrogate pairs.
+        output += xml.slice(start, at) + '<!---->'
+        start = cursor
+      }
+    } else if (
+      elementProperty(node as Element, 'localName') === 'template' &&
+      elementProperty(node as Element, 'namespaceURI') ===
+        'http://www.w3.org/1999/xhtml'
+    ) {
+      // The contents are serialized here but are not DOM children.
+      walkers.push(
+        walk(Reflect.get(HTMLTemplateElement.prototype, 'content', node)),
+      )
+    }
+  }
+  return start && !xml.includes('<!--', cursor)
+    ? output + xml.slice(start)
+    : xml
+}
+
 export async function svgToDataURL(
   svg: SVGElement,
   transform?: (svg: SVGElement) => SVGElement | undefined,
 ): Promise<string> {
   return Promise.resolve()
-    .then(() => new XMLSerializer().serializeToString(transform?.(svg) || svg))
+    .then(() => serializeSnapshot(transform?.(svg) || svg))
     .then((xml) =>
       // DOM strings can contain a split surrogate (for example after slicing
       // an emoji). Match valid pairs first. Keep stripping C0 controls as
