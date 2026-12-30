@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { createRenderer, toCanvas, toSvg } from '../../src'
 import { paintBodyCanvasBackground } from '../../src/body-canvas-background'
+import { hasSolidBodyBlocks } from '../../src/solid-band-region'
 
 test.each([
   {
@@ -459,4 +460,19 @@ test('keeps the original layer order when block inspection fails', () => {
   const plate = svg.firstElementChild!.firstElementChild as HTMLElement
   expect(plate.style.backgroundImage).toContain('linear-gradient')
   expect(plate.style.zIndex).toBe('')
+})
+
+test('only ignores non-painting nodes between solid blocks', () => {
+  const body = document.createElement('body')
+  const block = document.createElement('div')
+  body.style.cssText = 'display:block;position:static;overflow:visible'
+  block.style.cssText =
+    'display:block;position:static;overflow:visible;width:8px;height:4px;background-color:rgb(255, 0, 0)'
+  const gap = document.createTextNode('')
+  body.append(block, document.createComment('separator'), gap, block.cloneNode())
+  expect(hasSolidBodyBlocks(body)).toBe(true)
+  gap.data = ' \n\t'
+  expect(hasSolidBodyBlocks(body)).toBe(true)
+  gap.data = '\u00a0'
+  expect(hasSolidBodyBlocks(body)).toBe(false)
 })
