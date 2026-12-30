@@ -371,3 +371,50 @@ test('shared path CSS preserves foreign metadata also named style', async () => 
     style.remove()
   }
 })
+
+test('CSS d:none hides paths with titles, descriptions and whitespace without sharing their styles', async () => {
+  const style = document.createElement('style')
+  style.textContent = '.annotated path:not(:last-child) { d: none }'
+  const source = document.createElement('div')
+  source.style.cssText = 'width:80px;height:20px;background:white'
+  const contents = [
+    '<title>Line A</title>',
+    '<desc>Line B</desc>',
+    ' ',
+    '<title>Line C</title>',
+  ]
+  source.innerHTML =
+    '<svg class="annotated" width="80" height="20">' +
+    contents
+      .map((text, i) => `<path d="M${20 * i + 2} 2h16v16h-16z">${text}</path>`)
+      .join('') +
+    '</svg>'
+  document.head.append(style)
+  document.body.append(source)
+  try {
+    const options = { skipFonts: true, pixelRatio: 1 }
+    const before = source.outerHTML
+    const canvas = await toCanvas(source, options)
+    const url = await toSvg(source, options)
+    const xml = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+    const paths = new DOMParser()
+      .parseFromString(xml, 'image/svg+xml')
+      .querySelectorAll('path')
+    expect(paths).toHaveLength(4)
+    expect(source.outerHTML).toBe(before)
+    const original = source.querySelectorAll('path')
+    paths.forEach((path, i) => {
+      expect(path.textContent).toBe(original[i].textContent)
+      expect(path.getAttribute('d')).toBe(original[i].getAttribute('d'))
+      expect(path.hasAttribute('data-html-to-image-style')).toBe(false)
+      const pixel = canvas.getContext('2d')!.getImageData(20 * i + 10, 10, 1, 1)
+      const hidden = CSS.supports('d', 'none') && i < 3
+      expect(Array.from(pixel.data)).toEqual(
+        hidden ? [255, 255, 255, 255] : [0, 0, 0, 255],
+      )
+    })
+  } finally {
+    source.remove()
+    style.remove()
+  }
+})

@@ -4555,6 +4555,53 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     expect(result).toBe(-1)
   })
 
+  test(`built ${format} preserves CSS d:none on a named path after removal`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const colors = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(esmURL)
+          : (window as unknown as { htmlToImage: typeof import('../../src') })
+              .htmlToImage
+      const root = document.querySelector<HTMLElement>('#capture')!
+      root.style.cssText = 'width:20px;height:20px;background:white'
+      root.innerHTML =
+        '<svg width="20" height="20"><path class="link" d="M2 2h16v16h-16z"><title>Line</title></path></svg>'
+      const style = document.createElement('style')
+      style.textContent = '.link { d:none }'
+      document.head.append(style)
+      const options = { skipFonts: true, pixelRatio: 1 }
+      const sample = (c: HTMLCanvasElement) =>
+        Array.from(c.getContext('2d')!.getImageData(10, 10, 1, 1).data)
+      const first = sample(await api.toCanvas(root, options))
+      const renderer = api.createRenderer(options)
+      try {
+        const frozen = await renderer.capture(root)
+        root.remove()
+        style.remove()
+        try {
+          return {
+            first,
+            replay: sample(await frozen.toCanvas()),
+            supported: CSS.supports('d', 'none'),
+          }
+        } finally {
+          frozen.dispose()
+        }
+      } finally {
+        renderer.dispose()
+      }
+    }, format)
+    const expected = colors.supported ? [255, 255, 255, 255] : [0, 0, 0, 255]
+    expect(colors.first).toEqual(expected)
+    expect(colors.replay).toEqual(expected)
+  })
+
   ;['#tile', 'umd.html#tile'].forEach((href) => {
     test(`built ${format} preserves local feImage pixels without fetching the document (${href})`, async ({
       page,
