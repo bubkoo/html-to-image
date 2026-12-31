@@ -6,6 +6,7 @@ import {
   safeInsetShadowRules,
 } from './inset-shadow-snapshot.js'
 import {
+  bodyPlateSize,
   canReadbackPictureBitmap,
   canReframeVideoSnapshot,
   canScaleEmbeddedImage,
@@ -325,10 +326,11 @@ function synchronizeBodyPlate(svg: Element, width: number, height: number) {
     style.backgroundColor !== 'rgba(0, 0, 0, 0)'
   )
     return
-  const match = /^url\("(data:image\/png;base64,[a-zA-Z0-9+/]+=*)"\)$/.exec(
-    style.backgroundImage,
-  )
-  const size = match && staticPngSize(match[1], true)
+  const match =
+    /^url\("(data:image\/(?:png|jpeg);base64,[a-zA-Z0-9+/]+=*)"\)$/.exec(
+      style.backgroundImage,
+    )
+  const size = match && bodyPlateSize(match[1])
   if (
     !size ||
     size.width * size.height * 4 <= 500 * 1024 ||
