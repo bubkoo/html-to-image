@@ -1,5 +1,9 @@
 export async function checkSVGGroupPaint(api) {
-  return (await checkInheritedFill(api)) && (await checkCurrentColor(api))
+  return (
+    (await checkInheritedFill(api)) &&
+    (await checkCurrentColor(api)) &&
+    (await checkSuppressedStroke(api))
+  )
 }
 
 async function checkInheritedFill(api) {
@@ -70,6 +74,33 @@ async function checkCurrentColor(api) {
       const expected = x % 16 < 12 ? colors[Math.floor(x / 16)] : black
       return value === expected[i % 4]
     })
+  } finally {
+    capture?.dispose()
+    renderer.dispose()
+    frame.remove()
+  }
+}
+
+async function checkSuppressedStroke(api) {
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  const doc = frame.contentDocument
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px;color:white;background:white'
+  root.innerHTML =
+    '<svg width="16" height="16" style="display:block">' +
+    '<defs><g id="icon"><path d="M0 8H16" fill="none" ' +
+    'stroke=" currentColor " stroke-width="16"/></g></defs>' +
+    '<use href="#icon" color="blue" stroke-opacity="0"/></svg>'
+  const before = root.outerHTML
+  const renderer = api.createRenderer({ pixelRatio: 1, skipFonts: true })
+  let capture
+  try {
+    capture = await renderer.capture(root)
+    if (root.outerHTML !== before) throw new Error('Changed the source icon')
+    frame.remove()
+    const { width, height, data } = await capture.toImageData()
+    if (width !== 16 || height !== 16) throw new Error('Wrong icon size')
+    return data.every((v) => v === 255)
   } finally {
     capture?.dispose()
     renderer.dispose()

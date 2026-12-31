@@ -124,7 +124,7 @@ function queueGroupCurrentColor(
     const color = get('color')
     const restore = (name: string) => {
       if (color && usesCurrentColor(copy, name) && get(name) === color)
-        state.groupPaint.push([style, name])
+        state.groupPaint.push([style, name, copy])
     }
     restore('fill')
     restore('stroke')
@@ -255,6 +255,59 @@ function rememberGroupOpacity(
   }
   if (!inheritsVisibility) state.inheritsVisibility = false
   state.groupOpacity.set(original, styles)
+}
+
+// A copied visible or opaque stroke can paint even when the sole use
+// suppresses it. Limit this to an isolated, stroke-only definition. Another
+// use, an exposed fill or a visible source can reveal unrelated pixels.
+function restoreIconStroke(
+  state: SVGReferenceState,
+  use: Element,
+  leaf: Element,
+) {
+  if (
+    elementProperty(use, 'namespaceURI') !== svgNamespace ||
+    elementProperty(use, 'localName') !== 'use' ||
+    (state.options.style && Object.keys(state.options.style).length)
+  )
+    return
+  const style = (node: Element) =>
+    Reflect.get(SVGElement.prototype, 'style', node) as CSSStyleDeclaration
+  const get = (node: Element, name: string) =>
+    CSSStyleDeclaration.prototype.getPropertyValue.call(style(node), name)
+  const hidden = get(use, 'visibility') === 'hidden'
+  const transparent = get(use, 'stroke-opacity') === '0'
+  if ((!hidden && !transparent) || !isolatedIcon(state)) return
+
+  const group = nodeProperty(leaf, 'parentElement')
+  if (
+    !group ||
+    !unstyledGroupPaint.has(group) ||
+    !Element.prototype.matches.call(group, 'defs > g[id]') ||
+    elementProperty(group, 'childElementCount') !== 1 ||
+    elementProperty(leaf, 'childElementCount') ||
+    get(leaf, 'fill') !== 'none' ||
+    ![group, leaf, use].every((node) =>
+      ['filter', 'marker-start', 'marker-mid', 'marker-end'].every(
+        (name) => get(node, name) === 'none',
+      ),
+    )
+  )
+    return
+
+  const restore = (name: string, initial: string) => {
+    if (
+      [group, leaf].every(
+        (node) =>
+          !Element.prototype.hasAttribute.call(node, name) &&
+          get(node, name) === initial,
+      )
+    ) {
+      state.groupPaint.push([style(group), name], [style(leaf), name])
+    }
+  }
+  if (hidden) restore('visibility', 'visible')
+  if (transparent) restore('stroke-opacity', '1')
 }
 
 // Remove a property from all three levels together. An equal-valued
@@ -470,7 +523,7 @@ class SVGReferenceState {
   transparentUses = new WeakSet<Element>()
   hiddenUses = new WeakSet<Element>()
   inheritsVisibility = true
-  groupPaint: [CSSStyleDeclaration, string][] = []
+  groupPaint: [CSSStyleDeclaration, string, Element?][] = []
   foreignFirst = new Map<string, Element[]>()
   ids = new Set<string>()
   definitions?: SVGDefsElement
@@ -2081,8 +2134,13 @@ async function runSVGReferences(state: SVGReferenceState) {
   ) {
     // Invisible layers can expose a mispainted use underneath, even
     // from a different definition. Leave mixed or shared graphs unchanged.
-    if (state.groupOpacity.size) {
+    // Use the actual queued shape, independent of unrelated defs order.
+    const stroke = state.groupPaint.find(
+      ([, paint, node]) => node && paint === 'stroke',
+    )?.[2]
+    if (state.groupOpacity.size || stroke) {
       const uses = copyDOMCollection(queryElements(state.root, 'use, feImage'))
+      if (stroke && uses.length === 1) restoreIconStroke(state, uses[0], stroke)
       const restore = (name: string) => {
         state.groupOpacity.forEach((styles) => {
           styles.forEach((style) => state.groupPaint.push([style, name]))
