@@ -122,19 +122,30 @@ export function canMatchSelector(node: Node) {
   )
 }
 
-// Keep selector overrides, including errors. A form's named images may
-// hide the method without appearing in its controls collection.
+// Keep overrides, including errors. A form's named images may hide
+// methods without appearing in its controls collection.
+function captureRootMethod<
+  K extends
+    'matches' | 'querySelector' | 'querySelectorAll' | 'getBoundingClientRect',
+>(root: Element, key: K): Element[K] {
+  const method = readDOMProperty(root, key)
+  if (
+    typeof method === 'object' &&
+    method !== null &&
+    namedFormProperty(root as HTMLFormElement, key)
+  )
+    return Element.prototype[key]
+  return method
+}
+
 export function queryCaptureRoot<
   K extends 'matches' | 'querySelector' | 'querySelectorAll',
 >(root: Element, key: K, selector: string): ReturnType<Element[K]> {
-  let query = readDOMProperty(root, key)
-  if (
-    typeof query === 'object' &&
-    query !== null &&
-    namedFormProperty(root as HTMLFormElement, key)
-  )
-    query = Element.prototype[key]
-  return Reflect.apply(query, root, [selector])
+  return Reflect.apply(captureRootMethod(root, key), root, [selector])
+}
+
+export function forceFontLayout(root: Element) {
+  Reflect.apply(captureRootMethod(root, 'getBoundingClientRect'), root, [])
 }
 
 // Resolve the method before evaluating arguments, then retain its receiver.
