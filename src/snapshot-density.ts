@@ -455,6 +455,62 @@ export function staticPngSize(
   }
 }
 
+// A frame header alone cannot prove the crop. EXIF can follow it and
+// rotate the decoded image. Accept a plain JFIF header, tables and one
+// baseline frame with a single scan. Leave all other JPEGs on the SVG path.
+export function bodyPlateSize(source: string) {
+  const prefix = 'data:image/jpeg;base64,'
+  if (!source.startsWith(prefix)) return staticPngSize(source, true)
+  let bytes: string
+  try {
+    bytes = atob(source.slice(prefix.length))
+  } catch {
+    return undefined
+  }
+  // JFIF 1.01, square pixels, no thumbnail.
+  if (
+    !bytes.startsWith(
+      '\xff\xd8\xff\xe0\x00\x10JFIF\0\x01\x01\0\0\x01\0\x01\0\0',
+    ) ||
+    !bytes.endsWith('\xff\xd9')
+  )
+    return undefined
+  const word = (i: number) =>
+    bytes.charCodeAt(i) * 256 + bytes.charCodeAt(i + 1)
+  let size: { width: number; height: number } | undefined
+  const end = bytes.length - 2
+  for (let i = 20; i + 4 <= end;) {
+    const marker = word(i)
+    const length = word(i + 2)
+    const next = i + 2 + length
+    if (length < 2 || next > end) return undefined
+    if (marker === 0xffc0) {
+      if (
+        size ||
+        length !== 17 ||
+        bytes.charCodeAt(i + 4) !== 8 ||
+        bytes.charCodeAt(i + 9) !== 3
+      )
+        return undefined
+      size = { width: word(i + 7), height: word(i + 5) }
+    } else if (marker === 0xffda) {
+      if (length !== 12 || bytes.charCodeAt(i + 4) !== 3 || next === end)
+        return undefined
+      // A literal FF in the entropy data must be followed by a zero.
+      for (
+        let j = bytes.indexOf('\xff', next);
+        j < end;
+        j = bytes.indexOf('\xff', j + 2)
+      ) {
+        if (bytes.charCodeAt(j + 1) !== 0) return undefined
+      }
+      return size
+    } else if (marker !== 0xffdb && marker !== 0xffc4) return undefined
+    i = next
+  }
+  return undefined
+}
+
 // Orientation is only a hint for selecting the candidate geometry. The
 // decoder must still confirm the resulting dimensions before drawing.
 type JpegOrientation = 'encoded' | 'transposed'

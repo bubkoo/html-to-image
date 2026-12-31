@@ -118,6 +118,36 @@ async function readPng(url) {
   return ctx.getImageData(0, 0, 320, 360).data
 }
 
+// Baseline JFIF, 384 x 360. The left half is black and the right half
+// white, aligned with JPEG blocks. Do not decode it before capture.
+export const plateJpeg =
+  'data:image/jpeg;base64,' +
+  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB' +
+  'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEB' +
+  'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB' +
+  'AQEBAQH/wAARCAFoAYADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAU' +
+  'EAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAA' +
+  'AAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJ/4AAAAAAAAAAAAAAAAAAAAAAAL' +
+  '/AAAAAAAAAAAAAAAAAAAAAAAAIA4AAAAAAAAAAAAAAAAAAAAAAAL'.repeat(22) +
+  '/AAAAAAAAAAAAAAAAAAAAAAAAP/Z'
+
+function verifyJpeg(data) {
+  for (let i = 0; i < data.length; i += 4) {
+    const x = (i / 4) % 320
+    const marker = x < 32 && i < 4 * 320 * 32
+    const gray = x < 160 ? 0 : 255
+    if (
+      data[i] !== gray ||
+      data[i + 1] !== (marker ? 128 : gray) ||
+      data[i + 2] !== gray ||
+      data[i + 3] !== 255
+    )
+      throw new Error(
+        'Unexpected JPEG pixel at ' + i / 4 + ': ' + data.slice(i, i + 4),
+      )
+  }
+}
+
 // The caller supplies a fresh Playwright page with either its real UA or an
 // explicitly simulated WebKit context. No engine detection in the oracle.
 export const policyCases = [
@@ -138,13 +168,15 @@ export const policyCases = [
   'private-error',
   'both-errors',
   'cancel',
+  'jpeg',
 ]
 
 export async function bodyPlateCase(api, mode = 'small') {
   const seed = ['small', 'other-UA', ...policyCases].indexOf(mode)
   check(seed >= 0, 'unknown mode')
   const width = { small: 320, below: 352, misaligned: 358 }[mode] || 356
-  const image = await rgbPng(width, seed, mode === 'rgba')
+  const image =
+    mode === 'jpeg' ? plateJpeg : await rgbPng(width, seed, mode === 'rgba')
   const frame = document.createElement('iframe')
   frame.style.cssText =
     'display:block;position:fixed;top:0;left:0;width:160px;height:90px;border:0'
@@ -174,6 +206,7 @@ export async function bodyPlateCase(api, mode = 'small') {
     }
   const active = [
     'private',
+    'jpeg',
     'png',
     'private-error',
     'both-errors',
@@ -286,6 +319,7 @@ export async function bodyPlateCase(api, mode = 'small') {
     check(draws.length === (fallback ? 2 : 1), mode + ' load count')
     if (['small', 'private', 'below', 'png'].includes(mode))
       verifyPixels(first, width, seed)
+    if (mode === 'jpeg') verifyJpeg(first)
     if (active) {
       const { plate, content } = parse(draws[0])
       check(
