@@ -6609,7 +6609,7 @@ test.describe('body background plate at DPR 2', () => {
               : version === '26.5.1'
                 ? ['other-UA']
                 : format === 'ESM'
-                  ? ['private', 'png', 'jpeg']
+                  ? ['private', 'png', 'jpeg', 'half', 'half-error']
                   : helper.policyCases
             const passed: string[] = []
             for (let i = 0; i < modes.length; i++) {
@@ -6645,8 +6645,13 @@ test.describe('body background plate at DPR 2', () => {
                 'both-errors',
                 'cancel',
                 'jpeg',
+                'half',
+                'half-odd',
+                'half-foreground',
+                'half-fill',
+                'half-error',
               ]
-            : ['private', 'png', 'jpeg'],
+            : ['private', 'png', 'jpeg', 'half', 'half-error'],
         )
         if (format === 'UMD') expect(await run('26.5.1')).toEqual(['other-UA'])
       }

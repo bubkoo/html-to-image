@@ -22,17 +22,25 @@ function chunk(type, bytes) {
   return out
 }
 
-async function rgbPng(width, seed, rgba) {
+async function rgbPng(width, seed, rgba, height = 360) {
   const n = rgba ? 4 : 3
   const header = new Uint8Array(13)
   const size = new DataView(header.buffer)
   size.setUint32(0, width)
-  size.setUint32(4, 360)
+  size.setUint32(4, height)
   header.set([8, rgba ? 6 : 2], 8)
-  const bytes = new Uint8Array((width * n + 1) * 360)
-  for (let y = 0; y < 360; y++) {
+  const bytes = new Uint8Array((width * n + 1) * height)
+  for (let y = 0; y < height; y++) {
     let i = y * (width * n + 1) + 1 // row filter = None
     for (let x = 0; x < width; x++) {
+      if (height === 720) {
+        // A high-contrast surround outside the expected center crop.
+        const inner = x >= 32 && x < width - 32
+        bytes[i++] = inner ? 64 : 255
+        bytes[i++] = inner ? 128 : 0
+        bytes[i++] = inner ? 192 : 0
+        continue
+      }
       const dx = x - (width - 320) / 2
       const marker = dx >= 0 && dx < 32 && y < 32
       bytes[i++] = marker ? 0 : 40 + (x % 7) * 8
@@ -169,14 +177,26 @@ export const policyCases = [
   'both-errors',
   'cancel',
   'jpeg',
+  'half',
+  'half-odd',
+  'half-foreground',
+  'half-fill',
+  'half-error',
 ]
 
 export async function bodyPlateCase(api, mode = 'small') {
   const seed = ['small', 'other-UA', ...policyCases].indexOf(mode)
   check(seed >= 0, 'unknown mode')
-  const width = { small: 320, below: 352, misaligned: 358 }[mode] || 356
+  const half = mode.startsWith('half')
+  const width = half
+    ? mode === 'half-odd'
+      ? 788
+      : 784
+    : { small: 320, below: 352, misaligned: 358 }[mode] || 356
   const image =
-    mode === 'jpeg' ? plateJpeg : await rgbPng(width, seed, mode === 'rgba')
+    mode === 'jpeg'
+      ? plateJpeg
+      : await rgbPng(width, seed, mode === 'rgba', half ? 720 : 360)
   const frame = document.createElement('iframe')
   frame.style.cssText =
     'display:block;position:fixed;top:0;left:0;width:160px;height:90px;border:0'
@@ -208,11 +228,13 @@ export async function bodyPlateCase(api, mode = 'small') {
     'private',
     'jpeg',
     'png',
+    'half',
+    'half-error',
     'private-error',
     'both-errors',
     'cancel',
   ].includes(mode)
-  const fallback = mode === 'private-error' || mode === 'both-errors'
+  const fallback = ['private-error', 'half-error', 'both-errors'].includes(mode)
   document.body.append(frame)
   try {
     await ready
@@ -226,6 +248,9 @@ export async function bodyPlateCase(api, mode = 'small') {
     if (mode === 'opaque') body.style.opacity = '1'
     body.innerHTML =
       '<div><div style="width:16px;height:16px;background:lime"></div></div>'
+    if (half && mode !== 'half-foreground') body.replaceChildren()
+    if (mode === 'half-fill')
+      body.style.borderImage = 'linear-gradient(red, blue) 0 fill / 1'
     if (mode === 'font') {
       frame.contentDocument.styleSheets[0].insertRule(
         '@font-face {font-family:Proof;src:local("Arial")}',
@@ -284,10 +309,7 @@ export async function bodyPlateCase(api, mode = 'small') {
             queueMicrotask(() => controller.abort(reason))
             return
           }
-          if (
-            mode === 'both-errors' ||
-            (mode === 'private-error' && value !== original)
-          ) {
+          if (mode === 'both-errors' || (fallback && value !== original)) {
             queueMicrotask(() => this.dispatchEvent(new Event('error')))
             return
           }
@@ -295,6 +317,24 @@ export async function bodyPlateCase(api, mode = 'small') {
         src.set.call(this, value)
       },
     })
+    const context = HTMLCanvasElement.prototype
+    const get = context.getContext
+    const readback = new WeakSet()
+    const paint = CanvasRenderingContext2D.prototype
+    const draw = paint.drawImage
+    const sampling = []
+    if (half) {
+      context.getContext = function (...args) {
+        const result = get.apply(this, args)
+        if (args[1]?.willReadFrequently) readback.add(result)
+        return result
+      }
+      paint.drawImage = function (source, ...args) {
+        if (source.src?.startsWith('data:image/svg+xml'))
+          sampling.push([readback.has(this), this.imageSmoothingQuality])
+        return draw.call(this, source, ...args)
+      }
+    }
     let error, first, canvas
     try {
       if (mode === 'png') {
@@ -308,6 +348,11 @@ export async function bodyPlateCase(api, mode = 'small') {
       }
     } catch (e) {
       error = e
+    } finally {
+      if (half) {
+        context.getContext = get
+        paint.drawImage = draw
+      }
     }
     if (mode === 'both-errors')
       check(
@@ -320,6 +365,20 @@ export async function bodyPlateCase(api, mode = 'small') {
     if (['small', 'private', 'below', 'png'].includes(mode))
       verifyPixels(first, width, seed)
     if (mode === 'jpeg') verifyJpeg(first)
+    if (mode === 'half') {
+      const rgba = [64, 128, 192, 255]
+      const wrong = first.findIndex((value, i) => value !== rgba[i % 4])
+      check(wrong < 0, 'half-size center crop at channel ' + wrong)
+      check(
+        sampling.length === 1 && sampling[0][0] && sampling[0][1] === 'high',
+        'half-size sampling',
+      )
+    }
+    if (mode === 'half-error')
+      check(
+        sampling.length === 1 && !sampling[0][0] && sampling[0][1] !== 'high',
+        'fallback changed sampling',
+      )
     if (active) {
       const { plate, content } = parse(draws[0])
       check(

@@ -339,9 +339,27 @@ function synchronizeBodyPlate(svg: Element, width: number, height: number) {
     size.width * size.height > 1024 * 1024
   )
     return
-  const x = size.width - width * 2
-  const y = size.height - height * 2
-  if (x < 0 || y < 0 || (x && y) || x % 4 || y % 4) return
+  // A 2:1 reduction needs a different surface. Do not resample foreground
+  // text or shapes, or introduce a fractional CSS background offset.
+  const half = size.width >= width * 4 && size.height >= height * 4
+  const unit = half ? 4 : 2
+  const x = size.width - width * unit
+  const y = size.height - height * unit
+  if (x < 0 || y < 0 || (x && y) || x % (unit * 2) || y % (unit * 2)) return
+  if (
+    half &&
+    (body.hasChildNodes() ||
+      foreground.content !== 'normal' ||
+      foreground.appearance !== 'none' ||
+      foreground.borderImageSource !== 'none' ||
+      foreground.boxShadow !== 'none' ||
+      foreground.outlineStyle !== 'none' ||
+      ['top', 'right', 'bottom', 'left'].some(
+        (side) =>
+          foreground.getPropertyValue('border-' + side + '-width') !== '0px',
+      ))
+  )
+    return
   // The placeholder is transparent. WebKit consults the host's decoding
   // mode when drawing the CSS background, which remains the only paint.
   const img = svg.ownerDocument.createElementNS(htmlNS, 'img')
@@ -352,7 +370,7 @@ function synchronizeBodyPlate(svg: Element, width: number, height: number) {
   )
   img.setAttribute('style', plate.getAttribute('style')!)
   layer.replaceChild(img, plate)
-  return true
+  return half ? 'half' : 'original'
 }
 
 function hasLinearGradientBackground(svg: Element, allowNonRepeating: boolean) {
@@ -1641,11 +1659,16 @@ export function prepareRasterSnapshot(
     }
   }
   let bodyPlateSource: string | undefined
+  let halfSizePlate = false
   if (bodyPlate && eligible && svg && !normalizeRaster && !denseSource) {
     try {
-      if (synchronizeBodyPlate(svg, width, height)) {
+      const sampling = synchronizeBodyPlate(svg, width, height)
+      if (sampling) {
         const candidate = serialize(svg)
-        if (candidate.length <= 1_000_000) bodyPlateSource = candidate
+        if (candidate.length <= 1_000_000) {
+          bodyPlateSource = candidate
+          halfSizePlate = sampling === 'half'
+        }
       }
     } catch {
       // A missing guarantee keeps the original SVG as the raster source.
@@ -1667,6 +1690,7 @@ export function prepareRasterSnapshot(
     ...(readFrequently ? { readFrequently } : {}),
     ...(denseSource ? { denseSource } : {}),
     ...(bodyPlateSource ? { bodyPlateSource } : {}),
+    ...(halfSizePlate ? { halfSizePlate } : {}),
     ...(denseImageSmoothingQuality ? { denseImageSmoothingQuality } : {}),
     ...(denseCrop ? { denseCrop } : {}),
     ...(pictureLayer ? { pictureLayer } : {}),

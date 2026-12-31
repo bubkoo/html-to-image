@@ -625,13 +625,20 @@ export function createCaptureRaster(
             'height',
             `${canvasHeight}px`,
           )
+          // Use the native downsampling path only for the private SVG.
+          // A failed load can have restored the original source.
+          const halfSizePlate =
+            prepared.halfSizePlate &&
+            readDOMProperty(image, 'src') === prepared.bodyPlateSource
           const ctx = getContext(
             canvas,
             prepared.opaque,
-            prepared.readFrequently ||
+            halfSizePlate ||
+              prepared.readFrequently ||
               (!prepared.opaque && rasterSource === prepared.denseSource),
           )
-          if (
+          if (halfSizePlate) ctx.imageSmoothingQuality = 'high'
+          else if (
             rasterSource === prepared.denseSource &&
             prepared.denseImageSmoothingQuality
           )
