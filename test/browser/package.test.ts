@@ -2447,6 +2447,42 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     expect(results).toEqual([true, true, true])
   })
 
+  test(`built ${format} preserves paired form pseudos with a field named className`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+
+    // Hiding the caret can leave an empty style attribute on the fields.
+    await page.exposeFunction('formShot', async () =>
+      (
+        await page
+          .locator('#form-pair')
+          .screenshot({ scale: 'css', caret: 'initial' })
+      ).toString('base64'),
+    )
+    const results = await page.evaluate(async (build) => {
+      const browser = window as typeof window & {
+        htmlToImage: typeof import('../../src')
+        formShot: () => Promise<string>
+      }
+      const endpoint = '/es/index.js'
+      const api =
+        build === 'ESM'
+          ? await import(/* @vite-ignore */ endpoint)
+          : browser.htmlToImage
+      const fixture = '/test/browser/fixtures/form-tree.mjs'
+      const { checkFormPseudos } = await import(/* @vite-ignore */ fixture)
+      return [
+        await checkFormPseudos(api, 'name', browser.formShot),
+        await checkFormPseudos(api, 'foreign', browser.formShot),
+        await checkFormPseudos(api, 'media', browser.formShot),
+      ]
+    }, format)
+    expect(results).toEqual([true, true, true])
+  })
+
   test(`built ${format} preserves form content behind named fields`, async ({
     page,
   }) => {

@@ -8,7 +8,7 @@ const handler: ProxyHandler<object> = Object.freeze(Object.create(null))
 
 // An HTML form exposes its named controls as virtual own properties. They
 // have descriptors but are absent from ownKeys, unlike explicit overrides.
-function namedFormProperty(form: HTMLFormElement, key: string) {
+export function namedFormProperty(form: HTMLFormElement, key: string) {
   let fields: HTMLFormControlsCollection
   try {
     // Native metadata works across frames and cannot itself be shadowed

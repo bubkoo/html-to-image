@@ -1,7 +1,9 @@
 import type { Options } from './types.js'
+import { elementProperty, nodeProperty } from './style-parent.js'
 import { getTask } from './task.js'
 import {
   copyDOMCollection,
+  namedFormProperty,
   queryCaptureRoot,
   readDOMMethod,
   readDOMProperty,
@@ -9,6 +11,7 @@ import {
 } from './dom.js'
 import { readDocumentMethod, readDocumentProperty } from './document.js'
 import {
+  isSimplePseudoStyle,
   isUnchangedPseudoStyle,
   rememberPseudoStyle,
 } from './style-serialization.js'
@@ -119,8 +122,38 @@ export function clonePseudoElements<T extends HTMLElement>(
   clonePseudoElement(nativeNode, clonedNode, ':after', selected, options)
 }
 
+// A named control can hide className during both writes, so only the
+// ::after class survives. Reuse it for ::before without changing the
+// attributes observed by selectors and clone callbacks.
+function pairedFormSelector(
+  style: Element,
+  next: Element | undefined,
+  selector: string,
+) {
+  if (!next || !selector.endsWith('::before')) return
+  const form = nodeProperty(style, 'parentElement')
+  if (
+    !form ||
+    form !== nodeProperty(next, 'parentElement') ||
+    Object.getPrototypeOf(form) !== HTMLFormElement.prototype ||
+    !namedFormProperty(form as HTMLFormElement, 'className') ||
+    Reflect.ownKeys(form).includes('className') ||
+    !isSimplePseudoStyle(style) ||
+    !isSimplePseudoStyle(next)
+  )
+    return
+  const classes = elementProperty(form, 'classList')
+  const name = classes.item(classes.length - 1)
+  if (
+    name &&
+    !classes.contains(selector.slice(1, -'::before'.length)) &&
+    readDOMProperty(next, 'textContent')!.startsWith('.' + name + '::after{')
+  )
+    return '.' + name + '::before'
+}
+
 /** Share unchanged generated rules when the copy has no author stylesheet. */
-export function sharePseudoStyles(root: Element) {
+export function sharePseudoStyles(root: Element, pairForms = true) {
   const styles = copyDOMCollection(
     queryCaptureRoot(root, 'querySelectorAll', 'style,link'),
   )
@@ -131,11 +164,18 @@ export function sharePseudoStyles(root: Element) {
     return
 
   const groups = new Map<string, { selector: string; style: Element }[]>()
-  styles.forEach((style) => {
+  styles.forEach((style, index) => {
     const text = readDOMProperty(style, 'textContent')!
     const brace = text.indexOf('{')
     const declarations = text.slice(brace)
-    const member = { selector: text.slice(0, brace), style }
+    const selector = text.slice(0, brace)
+    const paired =
+      pairForms && pairedFormSelector(style, styles[index + 1], selector)
+    if (paired) {
+      writeDOMProperty(style, 'textContent', paired + declarations)
+      rememberPseudoStyle(style)
+    }
+    const member = { selector: paired || selector, style }
     const group = groups.get(declarations)
     if (group) group.push(member)
     else groups.set(declarations, [member])
