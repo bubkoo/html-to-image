@@ -147,3 +147,74 @@ test.each(['div', 'form', 'image', 'null'])(
     }
   },
 )
+
+test.each(['input', 'image', 'duplicate', 'iframe', 'past name'])(
+  'waits for fonts on a form with a hidden layout method (%s)',
+  async (mode) => {
+    const frame = document.createElement('iframe')
+    if (mode === 'iframe') document.body.append(frame)
+    const doc = mode === 'iframe' ? frame.contentDocument! : document
+    const form = doc.body.appendChild(doc.createElement('form'))
+    form.style.cssText = 'margin:0;width:16px;height:16px;background:lime'
+    const field = form.appendChild(
+      mode === 'image' ? doc.createElement('img') : doc.createElement('input'),
+    )
+    field.name = 'getBoundingClientRect'
+    field.hidden = true
+    if (mode === 'duplicate') form.append(field.cloneNode())
+    if (mode === 'past name') {
+      // Reading a named field can keep the alias alive after a rename.
+      void form.getBoundingClientRect
+      field.name = 'renamed'
+    }
+    const before = form.outerHTML
+    const renderer = api.createRenderer({
+      skipFonts: true,
+      waitForFonts: true,
+      pixelRatio: 1,
+    })
+    try {
+      const capture = await renderer.capture(form)
+      expect(form.outerHTML).toBe(before)
+      form.remove()
+      frame.remove()
+      const { data, width, height } = await capture.toImageData()
+      expect([width, height]).toEqual([16, 16])
+      expect(data.every((v, i) => v === (i % 2 ? 255 : 0))).toBe(true)
+    } finally {
+      renderer.dispose()
+      form.remove()
+      frame.remove()
+    }
+  },
+)
+
+test.each(['method', 'getter', 'object'])(
+  'retains a custom form layout %s when waiting for fonts',
+  async (mode) => {
+    const form = document.body.appendChild(document.createElement('form'))
+    const failure = new Error('custom layout')
+    let reads = 0
+    let receivedForm = false
+    Object.defineProperty(form, 'getBoundingClientRect', {
+      get() {
+        reads += 1
+        if (mode === 'getter') throw failure
+        if (mode === 'object') return {}
+        return function (this: Element) {
+          receivedForm = this === form
+          throw failure
+        }
+      },
+    })
+    try {
+      const result = api.toSvg(form, { waitForFonts: true, skipFonts: true })
+      if (mode === 'object') await expect(result).rejects.toThrow(TypeError)
+      else await expect(result).rejects.toBe(failure)
+      expect(reads).toBe(1)
+      expect(receivedForm).toBe(mode === 'method')
+    } finally {
+      form.remove()
+    }
+  },
+)

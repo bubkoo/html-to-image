@@ -1963,8 +1963,15 @@ test('built UMD preserves fractional font size and text line metrics', async ({
   )
 })
 
-;(['ESM', 'UMD'] as const).forEach((format) => {
-  test(`built ${format} waits for the source document font layout before capture`, async ({
+;([
+  ['ESM', 'div'],
+  ['UMD', 'div'],
+  ['ESM', 'form'],
+  ['UMD', 'form'],
+] as const).forEach((scenario) => {
+  const [format, tag] = scenario
+  const suffix = tag === 'form' ? ' on a form with a named field' : ''
+  test(`built ${format} waits for the source document font layout before capture${suffix}`, async ({
     page,
   }) => {
     await page.goto('/test/browser/umd.html')
@@ -1981,7 +1988,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
     })
     await page.exposeFunction('releaseFontRequest', release)
     try {
-      const result = await page.evaluate(async (build) => {
+      const result = await page.evaluate(async ([build, element]) => {
         const browser = window as typeof window & {
           htmlToImage: typeof import('../../src')
           releaseFontRequest: () => Promise<void>
@@ -2005,10 +2012,17 @@ test('built UMD preserves fractional font size and text line metrics', async ({
         stylesheet.textContent =
           '@font-face{font-family:CaptureReady;src:url(/capture-font-ready.ttf);font-display:swap}'
         owner.head.append(stylesheet)
-        const node = owner.createElement('div')
+        const node = owner.createElement(element)
         node.style.cssText =
           'display:inline-block;font:20px/20px CaptureReady,monospace;color:red;background:white'
         node.textContent = 'AAAA'
+        if (element === 'form') {
+          node.style.margin = '0'
+          const input = owner.createElement('input')
+          input.type = 'hidden'
+          input.name = 'getBoundingClientRect'
+          node.append(input)
+        }
         owner.body.append(node)
 
         const renderer = api.createRenderer({
@@ -2062,7 +2076,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
             defaultWidth,
             sourceStatusWhilePending,
             readyStatus,
-            sourceWidth: node.getBoundingClientRect().width,
+            sourceWidth: Element.prototype.getBoundingClientRect.call(node).width,
             output: [image.width, image.height],
             glyph: Array.from(image.data.slice(glyphStart, glyphStart + 4)),
             cancelledWithReason,
@@ -2073,7 +2087,7 @@ test('built UMD preserves fractional font size and text line metrics', async ({
           renderer.dispose()
           frame.remove()
         }
-      }, format)
+      }, scenario)
       expect(result.defaultWidth).toBeLessThan(80)
       expect(result).toMatchObject({
         sourceStatusWhilePending: 'loading',

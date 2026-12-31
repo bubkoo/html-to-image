@@ -1,4 +1,5 @@
 import {
+  forceFontLayout,
   queryElements,
   readDOMMethod,
   readDOMProperty,
@@ -130,7 +131,7 @@ export async function createCapture(
         const fonts = readDocumentProperty(owner, 'fonts')
         if (fonts) {
           // Layout discovers fonts used by elements added in this task.
-          readDOMMethod(source, 'getBoundingClientRect')()
+          forceFontLayout(source)
           await waitForFontLayout(
             readDOMProperty(fonts, 'ready'),
             task.context.signal,
