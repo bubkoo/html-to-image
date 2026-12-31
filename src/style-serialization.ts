@@ -315,7 +315,7 @@ export function isUnchangedPseudoStyle(element: Element) {
   )
 }
 
-function isSimplePseudoStyle(style: Element) {
+export function isSimplePseudoStyle(style: Element) {
   if (!isUnchangedPseudoStyle(style)) return false
   const text = readDOMProperty(style, 'textContent')!
   // A generated declaration can itself contain braces. Only accept a

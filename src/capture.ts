@@ -428,7 +428,9 @@ export async function createCapture(
         !clonedStyles &&
         !options.includeStyleProperties &&
         !options.stylePropertiesForNode
-      if (completeStyles) sharePseudoStyles(rasterRoot)
+      // Image error recovery can also edit classes on the detached copy.
+      if (completeStyles)
+        sharePseudoStyles(rasterRoot, !options.onImageErrorHandler)
       const svg = await nodeToDataURL(
         rasterRoot,
         width,
