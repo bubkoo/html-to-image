@@ -471,3 +471,67 @@ test('CSS d:none survives generated pseudo rules without sharing path styles', a
     style.remove()
   }
 })
+
+test('CSS d:none survives childless styles when all paths are empty', async () => {
+  const style = document.createElement('style')
+  style.textContent = '.chart .link { d:none }'
+  const root = document.createElement('div')
+  root.className = 'chart'
+  root.style.cssText = 'width:60px;height:20px;background:white'
+  root.innerHTML =
+    '<style></style><svg width="60" height="20"><style></style>' +
+    '<path class="link" d="M2 2h16v16h-16z"/>' +
+    '<path class="link" d="M22 2h16v16h-16z"/>' +
+    '<rect x="42" y="2" width="16" height="16"/></svg>'
+  document.head.append(style)
+  document.body.append(root)
+  try {
+    const before = root.outerHTML
+    const options = { pixelRatio: 1, skipFonts: true }
+    const sample = (canvas: HTMLCanvasElement, x: number) =>
+      Array.from(canvas.getContext('2d')!.getImageData(x, 10, 1, 1).data)
+    const canvas = await toCanvas(root, options)
+    const black = [0, 0, 0, 255]
+    const empty = CSS.supports('d', 'none') ? [255, 255, 255, 255] : black
+    expect(sample(canvas, 10)).toEqual(empty)
+    expect(sample(canvas, 30)).toEqual(empty)
+    expect(sample(canvas, 50)).toEqual(black)
+    const url = await toSvg(root, options)
+    const doc = new DOMParser().parseFromString(
+      decodeURIComponent(url.slice(url.indexOf(',') + 1)),
+      'image/svg+xml',
+    )
+    expect(root.outerHTML).toBe(before)
+    expect(doc.querySelectorAll('style:empty')).toHaveLength(2)
+    expect(doc.querySelector('[data-html-to-image-style]')).toBeNull()
+    root.querySelector('style')!.textContent =
+      '.chart path[style*=";d:none;"] + rect { fill:red!important }'
+    expect(sample(await toCanvas(root, options), 50)).toEqual(black)
+  } finally {
+    root.remove()
+    style.remove()
+  }
+})
+
+test('childless styles preserve overlapping paths with CSS geometry', async () => {
+  const style = document.createElement('style')
+  style.textContent =
+    '.chart .shown { d:path("M2 2H18V18H2Z") } .chart .link { d:none }'
+  const root = document.createElement('div')
+  root.className = 'chart'
+  root.style.cssText = 'width:20px;height:20px;background:white'
+  root.innerHTML =
+    '<style></style><svg width="20" height="20">' +
+    '<path class="shown" d="M0 0"/><path class="link" d="M2 2H18V18H2Z"/></svg>'
+  document.head.append(style)
+  document.body.append(root)
+  try {
+    const canvas = await toCanvas(root, { pixelRatio: 1, skipFonts: true })
+    expect(
+      Array.from(canvas.getContext('2d')!.getImageData(10, 10, 1, 1).data),
+    ).toEqual([0, 0, 0, 255])
+  } finally {
+    root.remove()
+    style.remove()
+  }
+})

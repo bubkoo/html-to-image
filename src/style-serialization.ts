@@ -7,6 +7,7 @@ import {
   writeDOMProperty,
 } from './dom.js'
 import { readDocumentMethod } from './document.js'
+import { nodeProperty } from './style-parent.js'
 
 const family = (name: string) =>
   /^(?:mask(?:-|$)|-webkit-mask(?:-|$))/.test(name)
@@ -346,11 +347,22 @@ export function shareSVGPathStyles(svg: SVGElement, newName: () => string) {
   )
     return
 
-  // Generated pseudo selectors do not observe path attributes. They can
-  // coexist with frozen geometry, but keep path declarations inline.
   const styles = readDOMMethod(svg, 'querySelectorAll')('style')
-  if (styles.length && !copyDOMCollection(styles).every(isSimplePseudoStyle))
-    return
+  if (styles.length) {
+    // Simple generated pseudo rules cannot observe path attributes.
+    const authored = copyDOMCollection(styles).filter(
+      (style) => !isSimplePseudoStyle(style),
+    )
+    if (authored.length) {
+      // Childless styles serialize without rules, even after insertRule().
+      // Only restore an entirely empty set of paths here. A visible path
+      // can depend on CSS geometry that is absent from the snapshot.
+      if (authored.some((style) => nodeProperty(style, 'firstChild') !== null))
+        return
+      const all = readDOMMethod(svg, 'querySelectorAll')('path')
+      if (!copyDOMCollection(all).every((path) => emptyPaths.has(path))) return
+    }
+  }
 
   const namespace = 'http://www.w3.org/2000/svg'
   const groups = new Map<string, Element[]>()
