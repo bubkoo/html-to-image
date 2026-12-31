@@ -171,6 +171,119 @@ test('local uses inherit group paint without replacing explicit fills', async ()
   expect(await checkSVGGroupPaint({ createRenderer })).toBe(true)
 })
 
+test.each([
+  'hidden',
+  'transparent',
+  'visible leaf',
+  'opaque group',
+  'visible use',
+  'fill opacity',
+  'target first',
+  'target last',
+])('preserves an isolated currentColor stroke for %s', async (mode) => {
+  const doc = attach(document.createElement('iframe')).contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px;color:white;background:white'
+  let paint = 'visibility="hidden"'
+  const other = '<g id="other"><path stroke="currentColor" fill="none"/></g>'
+  if (mode === 'visible use') paint = ''
+  if (mode === 'fill opacity') paint = 'fill-opacity="0"'
+  if (mode === 'transparent' || mode === 'opaque group')
+    paint = 'stroke-opacity="0"'
+  root.innerHTML =
+    '<svg width="16" height="16" style="display:block">' +
+    '<defs>' +
+    (mode === 'target last' ? other : '') +
+    '<g id="icon" ' +
+    (mode === 'opaque group' ? 'stroke-opacity="1"' : '') +
+    '><path d="M0 8H16" stroke-width="16" fill="none" stroke="currentColor" ' +
+    (mode === 'visible leaf' ? 'visibility="visible"' : '') +
+    '/></g>' +
+    (mode === 'target first' ? other : '') +
+    '</defs><use href="#icon" color="blue" ' +
+    paint +
+    '/></svg>'
+  const image = await toImageData(root, { skipFonts: true, pixelRatio: 1 })
+  expect([image.width, image.height]).toEqual([16, 16])
+  const blue = [
+    'visible use',
+    'visible leaf',
+    'opaque group',
+    'fill opacity',
+  ].includes(mode)
+  expect(image.data.every((v, i) => v === (blue && i % 4 < 2 ? 0 : 255))).toBe(
+    true,
+  )
+})
+
+test.each(['visibility="hidden"', 'stroke-opacity="0"'])(
+  'keeps overlapping currentColor strokes invisible with %s',
+  async (paint) => {
+    const doc = attach(document.createElement('iframe')).contentDocument!
+    const root = doc.body.appendChild(doc.createElement('div'))
+    root.style.cssText = 'width:16px;height:16px;background:white'
+    // Removing only the upper stroke can expose a frozen nonzero width.
+    root.innerHTML =
+      '<svg width="16" height="16" style="display:block">' +
+      '<defs><g id="icon"><path d="M0 8.5H16" fill="none" stroke="currentColor"/></g></defs>' +
+      '<use href="#icon" stroke-width="0" color="red"/>' +
+      '<use href="#icon" color="white" ' +
+      paint +
+      '/></svg>'
+    const image = await toImageData(root, { skipFonts: true, pixelRatio: 1 })
+    expect([image.width, image.height]).toEqual([16, 16])
+    expect(image.data.every((v) => v === 255)).toBe(true)
+  },
+)
+
+test('does not expose a frozen fill rule behind a transparent stroke', async () => {
+  const doc = attach(document.createElement('iframe')).contentDocument!
+  const root = doc.body.appendChild(doc.createElement('div'))
+  root.style.cssText = 'width:16px;height:16px;background:white'
+  // With evenodd, tracing the same square twice leaves the fill empty.
+  root.innerHTML =
+    '<svg width="16" height="16" style="display:block">' +
+    '<defs><g id="icon"><path d="M0 0H16V16H0Z M0 0H16V16H0Z" ' +
+    'fill="red" stroke="currentColor" stroke-width="16"/></g></defs>' +
+    '<use href="#icon" color="white" fill-rule="evenodd" stroke-opacity="0"/></svg>'
+  const image = await toImageData(root, { skipFonts: true, pixelRatio: 1 })
+  expect([image.width, image.height]).toEqual([16, 16])
+  expect(image.data.every((v) => v === 255)).toBe(true)
+})
+
+test.each(['multiple shapes', 'overlay', 'style option', 'inline group'])(
+  'retains the copied stroke in a group with %s',
+  async (mode) => {
+    const doc = attach(document.createElement('iframe')).contentDocument!
+    const root = doc.body.appendChild(doc.createElement('div'))
+    root.style.cssText = 'width:16px;height:16px'
+    const line = '<path d="M0 8H16" fill="none" stroke="currentColor"/>'
+    root.innerHTML =
+      '<svg width="16" height="16" style="display:block">' +
+      '<defs><g id="icon" ' +
+      (mode === 'inline group' ? 'style="stroke-opacity:1"' : '') +
+      '>' +
+      line +
+      (mode === 'multiple shapes' ? line : '') +
+      '</g></defs>' +
+      (mode === 'overlay' ? '<rect width="16" height="16"/>' : '') +
+      '<use href="#icon" stroke-opacity="0"/></svg>'
+    const xml = decodeURIComponent(
+      await toSvg(root, {
+        skipFonts: true,
+        style: mode === 'style option' ? { opacity: '0.5' } : undefined,
+      }),
+    )
+    const copy = new DOMParser().parseFromString(
+      xml.slice(xml.indexOf('<')),
+      'image/svg+xml',
+    )
+    expect(
+      copy.querySelector<SVGPathElement>('path')?.style.strokeOpacity,
+    ).toBe('1')
+  },
+)
+
 test.each(['group', 'shape'])(
   'a %s can be referenced first without changing the other instance',
   async (first) => {
