@@ -4772,6 +4772,48 @@ test('built UMD preserves document-local iframe fonts and reusable CSS', async (
     expect(colors.replay).toEqual(colors.first)
   })
 
+  test(`built ${format} preserves CSS d:none from an inserted rule`, async ({
+    page,
+  }) => {
+    await page.goto('/test/browser/umd.html')
+    if (format === 'UMD')
+      await page.addScriptTag({ url: '/dist/html-to-image.js' })
+    const result = await page.evaluate(async (build) => {
+      const esmURL = '/es/index.js'
+      const api: typeof import('../../src') =
+        build === 'ESM'
+          ? await import(esmURL)
+          : (window as unknown as { htmlToImage: typeof import('../../src') })
+              .htmlToImage
+      const root = document.querySelector<HTMLElement>('#capture')!
+      root.style.cssText = 'width:20px;height:20px;background:white'
+      root.innerHTML =
+        '<style></style><svg width="20" height="20"><path class="link" d="M2 2h16v16h-16z"/></svg>'
+      const style = root.querySelector('style')!
+      style.sheet!.insertRule('.link { d:none }')
+      const options = { skipFonts: true, pixelRatio: 1 }
+      const pixel = (c: HTMLCanvasElement) =>
+        Array.from(c.getContext('2d')!.getImageData(10, 10, 1, 1).data)
+      const first = pixel(await api.toCanvas(root, options))
+      const renderer = api.createRenderer(options)
+      try {
+        const capture = await renderer.capture(root)
+        root.remove()
+        return {
+          first,
+          replay: pixel(await capture.toCanvas()),
+          supported: CSS.supports('d', 'none'),
+        }
+      } finally {
+        renderer.dispose()
+      }
+    }, format)
+    expect(result.first).toEqual(
+      result.supported ? [255, 255, 255, 255] : [0, 0, 0, 255],
+    )
+    expect(result.replay).toEqual(result.first)
+  })
+
   test(`built ${format} keeps missing paint templates local to the source tree`, async ({
     page,
   }) => {
