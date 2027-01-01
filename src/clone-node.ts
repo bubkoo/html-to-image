@@ -283,10 +283,6 @@ type StyleDeclarations = {
 type SiblingPathStyles = {
   parent: Element
   consecutiveMisses: number
-  standardProperties?: {
-    owner: Document
-    names: readonly string[]
-  }
   last?: {
     attributes: readonly (readonly [string | null, string])[]
     declarations: StyleDeclarations
@@ -428,7 +424,8 @@ function cloneCSSStyle<T extends HTMLElement>(
       const getValue = readDOMMethod(sourceStyle, 'getPropertyValue')
       const setProperty = readDOMMethod(targetStyle, 'setProperty')
       const properties =
-        declarations?.properties ?? getStyleProperties(sourceStyle, selected)
+        declarations?.properties ??
+        getStyleProperties(sourceStyle, selected, nativeNode, options)
       properties.forEach((name, index) => {
         let value = declarations?.values[index] ?? getValue(name)
         if (
@@ -533,22 +530,7 @@ function cloneSiblingPathStyle<T extends HTMLElement>(
   const style = computedStyle(nativeNode)
   if (readDOMProperty(style, 'cssText')) return undefined
   const get = readDOMMethod(style, 'getPropertyValue')
-  const owner = readDOMProperty(nativeNode, 'ownerDocument')
-  const standard = cache.standardProperties
-  // CSSOM enumerates supported properties before any element-specific custom
-  // properties. The same length as a standard-only list admits name reuse.
-  const properties =
-    standard?.owner === owner &&
-    standard.names.length === readDOMProperty(style, 'length')
-      ? standard.names
-      : getStyleProperties(style)
-  if (
-    standard?.owner !== owner &&
-    properties.length &&
-    properties.every((name) => !name.startsWith('--'))
-  ) {
-    cache.standardProperties = { owner, names: properties }
-  }
+  const properties = getStyleProperties(style, undefined, nativeNode, options)
   // An SVG path starting with a moveto is kept in the d attribute. Its
   // unquoted contents are not a CSS path() string.
   const declarations = {

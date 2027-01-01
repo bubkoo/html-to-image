@@ -28,34 +28,18 @@ function formatCSSText(style: CSSStyleDeclaration) {
 
 function formatCSSProperties(
   style: CSSStyleDeclaration,
-  selected?: readonly string[],
+  properties: readonly string[],
 ) {
-  return getStyleProperties(style, selected)
+  const getValue = readDOMMethod(style, 'getPropertyValue')
+  const getPriority = readDOMMethod(style, 'getPropertyPriority')
+  return properties
     .map((name) => {
-      const value = readDOMMethod(style, 'getPropertyValue')(name)
-      const priority = readDOMMethod(style, 'getPropertyPriority')(name)
+      const value = getValue(name)
+      const priority = getPriority(name)
 
       return `${name}: ${value}${priority ? ' !important' : ''};`
     })
     .join(' ')
-}
-
-function getPseudoElementStyle(
-  className: string,
-  pseudo: Pseudo,
-  style: CSSStyleDeclaration,
-  selected?: readonly string[],
-): Text {
-  const selector = `.${className}:${pseudo}`
-  const cssText =
-    readDOMProperty(style, 'cssText') && selected == null
-      ? formatCSSText(style)
-      : formatCSSProperties(style, selected)
-
-  return readDocumentMethod(
-    document,
-    'createTextNode',
-  )(`${selector}{${cssText}}`)
 }
 
 function clonePseudoElement<T extends HTMLElement>(
@@ -98,17 +82,25 @@ function clonePseudoElement<T extends HTMLElement>(
   }
 
   const styleElement = readDocumentMethod(document, 'createElement')('style')
+  const selector = `.${className}:${pseudo}`
+  const cssText =
+    readDOMProperty(style, 'cssText') && selected == null
+      ? formatCSSText(style)
+      : formatCSSProperties(
+          style,
+          getStyleProperties(style, selected, nativeNode, options),
+        )
   readDOMMethod(
     styleElement,
     'appendChild',
-  )(getPseudoElementStyle(className, pseudo, style, selected))
+  )(readDocumentMethod(document, 'createTextNode')(`${selector}{${cssText}}`))
   rememberPseudoStyle(styleElement)
   readDOMMethod(clonedNode, 'appendChild')(styleElement)
   animationState?.rememberPseudo(
     clonedNode,
     animationPseudo,
     styleElement,
-    `.${className}:${pseudo}`,
+    selector,
   )
 }
 

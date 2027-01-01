@@ -168,6 +168,7 @@ export class CaptureTask {
     Element,
     { style: CSSStyleDeclaration; values: Map<string, string> }
   >()
+  standardStyleProperties = new WeakMap<Document, readonly string[]>()
 
   private cleanups: (() => void)[] = []
 
@@ -259,6 +260,7 @@ export class CaptureTask {
 
   clearInheritedStyles() {
     this.inheritedStyles = new WeakMap()
+    this.standardStyleProperties = new WeakMap()
   }
 
   maybeYieldClone(): Promise<void> | undefined {
