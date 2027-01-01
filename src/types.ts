@@ -121,11 +121,11 @@ export interface Options {
   type?: string
 
   /**
-   *
-   *the second parameter of  window.fetch (Promise<Response> fetch(input[, init]))
-   *
+   * The second parameter of `window.fetch` for the default resource fetch.
+   * A function receives each resource request and returns the options for
+   * that request, for example to send credentials to one origin only.
    */
-  fetchRequestInit?: RequestInit
+  fetchRequestInit?: RequestInit | ResourceRequestInit
   /** Handle a detached image's load/decode failure; returned promises are awaited. */
   onImageErrorHandler?: OnErrorEventHandler
 }
@@ -149,6 +149,16 @@ export interface ResourceRequest {
   readonly kind: ResourceKind
   readonly contentType?: string
 }
+
+/**
+ * Return the `fetch` options for one default resource request, or `undefined`
+ * for the browser defaults. A returned `signal` is ignored; use the `signal`
+ * option to cancel a capture. A thrown error rejects the capture like an error
+ * from a resource resolver.
+ */
+export type ResourceRequestInit = (
+  request: ResourceRequest,
+) => RequestInit | undefined
 
 export type ResourceResolver = (
   request: ResourceRequest,

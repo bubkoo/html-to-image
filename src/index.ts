@@ -23,6 +23,7 @@ export type {
   ResourceKind,
   ResourceOptions,
   ResourceRequest,
+  ResourceRequestInit,
   ResourceResolver,
 } from './types.js'
 
