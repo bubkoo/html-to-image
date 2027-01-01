@@ -2,6 +2,77 @@ import { expect, test } from 'vitest'
 import { toCanvas, toSvg } from '../../src'
 import { serializeStyle } from '../../src/style-serialization'
 
+test('computed names are shared without sharing variables or pseudo paint', async () => {
+  const sheet = document.createElement('style')
+  sheet.textContent = `
+    [data-copy-names] > div::before {
+      content: ""; display: block; width: 20px; height: 10px;
+      background: var(--left, var(--right));
+    }
+    [data-copy-names] > div:nth-child(odd)::before { --odd: 1; }
+    [data-copy-names] > div:nth-child(even)::before { --even: 2; }
+  `
+  const root = document.createElement('div')
+  root.dataset.copyNames = ''
+  root.style.width = '20px'
+  const variables = ['--left', '--right', '--left']
+  const colors = ['red', 'green', 'blue']
+  variables.forEach((name, index) => {
+    const child = document.createElement('div')
+    child.style.setProperty(name, colors[index])
+    root.append(child)
+  })
+  document.body.append(sheet, root)
+  const native = window.getComputedStyle
+  const count = native(root).length
+  let indexed = 0
+  let priorities = 0
+  const copied: string[] = []
+  const pseudos: string[] = []
+  try {
+    window.getComputedStyle = (element, pseudo) => {
+      const style = native(element, pseudo)
+      if (element.parentNode !== root) return style
+      return new Proxy(style, {
+        get(target, key) {
+          if (typeof key === 'string' && /^\d+$/.test(key)) indexed += 1
+          if (pseudo && key === 'getPropertyPriority') priorities += 1
+          const value = Reflect.get(target, key, target)
+          return typeof value === 'function' ? value.bind(target) : value
+        },
+      })
+    }
+    const canvas = await toCanvas(root, {
+      skipFonts: true,
+      pixelRatio: 1,
+      onCloneNode(node, clone) {
+        if (node.parentNode === root) {
+          copied.push(clone.style.getPropertyValue(variables[copied.length]))
+          pseudos.push(clone.querySelector('style')?.textContent ?? '')
+        }
+      },
+    })
+    expect(copied).toEqual(colors)
+    expect(pseudos[0]).toMatch(/--odd:\s*1;/)
+    expect(pseudos[1]).toMatch(/--even:\s*2;/)
+    expect(pseudos[2]).toMatch(/--odd:\s*1;/)
+    const ctx = canvas.getContext('2d')!
+    expect(
+      [5, 15, 25].map((y) => Array.from(ctx.getImageData(10, y, 1, 1).data)),
+    ).toEqual([
+      [255, 0, 0, 255],
+      [0, 128, 0, 255],
+      [0, 0, 255, 255],
+    ])
+    expect(indexed).toBeLessThan(count * 2)
+    expect(priorities).toBeLessThan(count)
+  } finally {
+    window.getComputedStyle = native
+    sheet.remove()
+    root.remove()
+  }
+})
+
 test('a copied style without a mask border keeps its native text', () => {
   const source = document.createElement('div')
   source.style.cssText = 'width:20px;height:10px;background:green'

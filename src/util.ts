@@ -54,16 +54,38 @@ export function toArray<T>(arrayLike: any): T[] {
 export function getStyleProperties(
   style?: CSSStyleDeclaration,
   selected?: readonly string[],
+  node?: Element,
+  options?: Options,
 ): readonly string[] {
-  return selected != null
-    ? selected
-    : toArray(
-        style ||
-          readDOMMethod(
-            window,
-            'getComputedStyle',
-          )(readDocumentProperty(document, 'documentElement')),
-      )
+  if (selected != null) return selected
+  const computed =
+    style ||
+    readDOMMethod(
+      window,
+      'getComputedStyle',
+    )(readDocumentProperty(document, 'documentElement'))
+  const cache = options && getTask(options)?.standardStyleProperties
+  if (!cache || !node) return toArray(computed)
+
+  // CSSOM lists supported longhands first. Only their names are shared.
+  // Custom properties can differ even between two lists of the same length.
+  const owner = readDOMProperty(node, 'ownerDocument')
+  const standard = cache.get(owner)
+  const length = readDOMProperty(computed, 'length')
+  if (standard && length >= standard.length) {
+    if (length === standard.length) return standard
+    const names = standard.slice()
+    const item = readDOMMethod(computed, 'item')
+    for (let i = standard.length; i < length; i += 1) names.push(item(i))
+    return names
+  }
+  const names = toArray<string>(computed)
+  if (!standard && names.length) {
+    const firstCustom = names.findIndex((name) => name.startsWith('--'))
+    if (firstCustom !== 0)
+      cache.set(owner, firstCustom < 0 ? names : names.slice(0, firstCustom))
+  }
+  return names
 }
 
 function getNodeDimension(
